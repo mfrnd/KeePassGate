@@ -1,0 +1,24 @@
+What the Windows side gave of the machine to an unelevated token on 2026-12-14, page combining
+off since 11:51:43 UTC (RUN.md 5.1).
+
+hostwatch.ps1 -Once, 12:01:45 UTC, WSL down:
+perf status 0, available pages 4718395; total 24508 MB, available 18431 MB, cache 8165 MB, commit 6449 MB
+vmmemWSL: none
+Memory Compression: ws 69 MB, faults 18557414
+BIOS: QEMU / Standard PC (Q35 + ICH9, 2009) / Proxmox distribution of EDK II 4.2026.08-1
+
+wsl.exe --version:
+WSL version: 3.0.5.0
+Kernel version: 6.18.58.1-1
+Windows version: 10.0.26300.10251
+
+The user's .wslconfig, its only setting (no memory, processors, swap or autoMemoryReclaim given,
+each at WSL's default):
+[wsl2]
+guiApplications=false
+
+Denied to the unelevated token, each a reading that needs elevation:
+Get-MMAgent (PageCombining, MemoryCompression): Cannot connect to CIM server. Access denied
+Get-CimInstance Win32_ComputerSystem, Win32_BIOS, Win32_OperatingSystem, Win32_PageFileUsage: Access denied
+WMI's raw performance classes of memory and of the process vmmemWSL: Access denied
+Get-Counter: Internal performance counter API call failed. Error: c0000bb8.

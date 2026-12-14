@@ -1,0 +1,196 @@
+The moments brought about beside the watches on 2026-12-14 (UTC); RUN.md 5.7 item 6.
+== memmoments.sh drop idle60 read idle90 drop idle60 read idle60 compact idle60 anon idle60 read idle240
+MOMENT idle-30 12:13:47.455 free=11590 cached=89
+MOMENT drop-start 12:14:17.491 free=11593 cached=90
+MOMENT drop-end 12:14:17.543 free=11640 cached=75
+MOMENT idle-60 12:14:17.557 free=11639 cached=75
+MOMENT read-start 12:15:17.564 free=11643 cached=75
+3083+0 records in
+3083+0 records out
+3232759808 bytes (3.2 GB, 3.0 GiB) copied, 5.45084 s, 593 MB/s
+MOMENT read-end 12:15:23.026 free=8560 cached=3158
+MOMENT idle-90 12:15:23.031 free=8560 cached=3158
+MOMENT drop-start 12:16:53.037 free=8560 cached=3158
+MOMENT drop-end 12:16:53.070 free=11643 cached=75
+MOMENT idle-60 12:16:53.085 free=11642 cached=75
+MOMENT read-start 12:17:53.117 free=11674 cached=75
+3083+0 records in
+3083+0 records out
+3232759808 bytes (3.2 GB, 3.0 GiB) copied, 4.90135 s, 660 MB/s
+MOMENT read-end 12:17:58.047 free=8589 cached=3158
+MOMENT idle-60 12:17:58.051 free=8589 cached=3158
+MOMENT compact-start 12:18:58.163 free=11553 cached=75
+MOMENT compact-end 12:18:58.307 free=11678 cached=75
+MOMENT idle-60 12:18:58.313 free=11677 cached=75
+MOMENT anon-start 12:19:58.340 free=11677 cached=75
+written
+MOMENT anon-end 12:20:23.529 free=11631 cached=79
+MOMENT idle-60 12:20:23.534 free=11630 cached=79
+MOMENT read-start 12:21:23.541 free=11675 cached=79
+3083+0 records in
+3083+0 records out
+3232759808 bytes (3.2 GB, 3.0 GiB) copied, 5.01964 s, 644 MB/s
+MOMENT read-end 12:21:28.574 free=8588 cached=3162
+MOMENT idle-240 12:21:28.579 free=8587 cached=3162
+MOMENT done 12:25:28.602 free=11671 cached=75
+== emumoments.sh, 12 rounds of 100 s (a save in the first round only: its round counter was taken by the wait for adb, mended since)
+MOMENT emulator-start 12:28:46.940 free=11588 cached=143
+### 2026-12-14T12:29:28.533Z booted after 42 s
+MOMENT booted 12:29:36.568 free=6145 cached=2102
+MOMENT prep-start 12:29:41.577 free=5649 cached=2328
+Success
+MOMENT prep-end 12:29:54.864 free=4807 cached=2571
+MOMENT save-start 12:29:54.871 free=4807 cached=2571
+console 'avd snapshot save kpg-pc': 'OK' after 8.35 s
+MOMENT save-end 12:30:03.441 free=1816 cached=5274
+MOMENT steps-1 12:30:03.462 free=1815 cached=5274
+MOMENT steps-1-end 12:31:46.569 free=1683 cached=5363
+MOMENT drop-start 12:31:46.772 free=1682 cached=5363
+MOMENT drop-end 12:31:46.954 free=6988 cached=153
+MOMENT load-1-start 12:31:46.973 free=6988 cached=153
+console 'avd snapshot load kpg-pc': 'OK' after 4.95 s
+MOMENT load-2-end 12:31:52.857 free=4088 cached=2874
+MOMENT steps-2 12:31:52.873 free=4088 cached=2874
+MOMENT steps-2-end 12:33:34.291 free=3943 cached=3014
+MOMENT load-2-start 12:33:34.499 free=3943 cached=3014
+console 'avd snapshot load kpg-pc': 'OK' after 1.09 s
+MOMENT load-1-end 12:33:36.059 free=3975 cached=2982
+MOMENT steps-3 12:33:36.074 free=3975 cached=2982
+MOMENT steps-3-end 12:35:17.356 free=3947 cached=3023
+MOMENT drop-start 12:35:17.476 free=3947 cached=3023
+MOMENT drop-end 12:35:17.560 free=6811 cached=154
+MOMENT load-3-start 12:35:17.583 free=6811 cached=154
+console 'avd snapshot load kpg-pc': 'OK' after 6.13 s
+MOMENT load-1-end 12:35:24.357 free=4095 cached=2875
+MOMENT steps-4 12:35:24.367 free=4094 cached=2875
+MOMENT steps-4-end 12:37:04.099 free=3959 cached=3002
+MOMENT load-4-start 12:37:04.345 free=3958 cached=3002
+console 'avd snapshot load kpg-pc': 'OK' after 1.17 s
+MOMENT load-1-end 12:37:05.949 free=3993 cached=2968
+MOMENT steps-5 12:37:05.955 free=3993 cached=2968
+MOMENT steps-5-end 12:38:46.978 free=3954 cached=3011
+MOMENT drop-start 12:38:47.087 free=3953 cached=3011
+MOMENT drop-end 12:38:47.159 free=6809 cached=153
+MOMENT load-5-start 12:38:47.177 free=6809 cached=153
+console 'avd snapshot load kpg-pc': 'OK' after 1.98 s
+MOMENT load-1-end 12:38:49.693 free=4091 cached=2871
+MOMENT steps-6 12:38:49.708 free=4091 cached=2871
+MOMENT steps-6-end 12:40:32.899 free=3961 cached=3006
+MOMENT load-6-start 12:40:33.121 free=3962 cached=3006
+console 'avd snapshot load kpg-pc': 'OK' after 1.48 s
+MOMENT load-1-end 12:40:34.957 free=4004 cached=2970
+MOMENT steps-7 12:40:34.969 free=4004 cached=2970
+MOMENT steps-7-end 12:42:16.640 free=3965 cached=3011
+MOMENT drop-start 12:42:16.822 free=3965 cached=3011
+MOMENT drop-end 12:42:16.879 free=6816 cached=154
+MOMENT load-7-start 12:42:16.899 free=6816 cached=154
+console 'avd snapshot load kpg-pc': 'OK' after 2.43 s
+MOMENT load-1-end 12:42:19.848 free=4090 cached=2872
+MOMENT steps-8 12:42:19.863 free=4089 cached=2872
+MOMENT steps-8-end 12:44:00.993 free=3961 cached=3011
+MOMENT load-8-start 12:44:01.207 free=3960 cached=3011
+console 'avd snapshot load kpg-pc': 'OK' after 1.43 s
+MOMENT load-1-end 12:44:03.009 free=3997 cached=2974
+MOMENT steps-9 12:44:03.015 free=3997 cached=2974
+MOMENT steps-9-end 12:45:46.002 free=3963 cached=3013
+MOMENT drop-start 12:45:46.286 free=3963 cached=3013
+MOMENT drop-end 12:45:46.332 free=6826 cached=154
+MOMENT load-9-start 12:45:46.352 free=6825 cached=154
+console 'avd snapshot load kpg-pc': 'OK' after 1.93 s
+MOMENT load-1-end 12:45:48.842 free=4098 cached=2874
+MOMENT steps-10 12:45:48.850 free=4097 cached=2874
+MOMENT steps-10-end 12:47:32.011 free=3972 cached=3013
+MOMENT load-10-start 12:47:32.192 free=3971 cached=3013
+console 'avd snapshot load kpg-pc': 'OK' after 1.10 s
+MOMENT load-1-end 12:47:33.783 free=4014 cached=2977
+MOMENT steps-11 12:47:33.793 free=4014 cached=2977
+MOMENT steps-11-end 12:49:18.419 free=3965 cached=3015
+MOMENT drop-start 12:49:18.623 free=3965 cached=3015
+MOMENT drop-end 12:49:18.690 free=6826 cached=153
+MOMENT load-11-start 12:49:18.713 free=6825 cached=153
+console 'avd snapshot load kpg-pc': 'OK' after 2.04 s
+MOMENT load-1-end 12:49:21.353 free=4098 cached=2875
+MOMENT steps-12 12:49:21.358 free=4097 cached=2875
+MOMENT steps-12-end 12:51:05.214 free=3975 cached=3007
+MOMENT load-12-start 12:51:05.335 free=3975 cached=3007
+console 'avd snapshot load kpg-pc': 'OK' after 1.27 s
+MOMENT load-1-end 12:51:07.265 free=4020 cached=2971
+MOMENT stop 12:51:07.272 free=4020 cached=2971
+console 'avd snapshot delete kpg-pc': 'OK' after 0.10 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+MOMENT done 12:51:15.489 free=11196 cached=507
+== winalloc.ps1 -GB 8 -Seconds 120, then -GB 15 -Seconds 90
+take start 12:55:01.922
+taken 12:55:43.061
+let go 12:57:43.295
+take start 12:58:42.139
+taken 13:00:01.071
+let go 13:01:31.753
+== WSL's page cache filled and churned: every file of 50 MB or more of the AVD, the system images and the emulator work directory read again and again for 6 minutes
+MOMENT fill-start 13:20:00.591 free=11582 cached=77
+MOMENT fill-round 13:20:21.339 free=967 cached=10650
+MOMENT fill-round 13:20:27.867 free=496 cached=11133
+MOMENT fill-round 13:20:33.574 free=97 cached=11510
+MOMENT fill-round 13:20:38.888 free=145 cached=11445
+MOMENT fill-round 13:20:44.566 free=117 cached=11514
+MOMENT fill-round 13:20:50.205 free=132 cached=11469
+MOMENT fill-round 13:20:55.580 free=103 cached=11519
+MOMENT fill-round 13:21:02.694 free=125 cached=11457
+MOMENT fill-round 13:21:08.762 free=108 cached=11500
+MOMENT fill-round 13:21:14.367 free=134 cached=11457
+MOMENT fill-round 13:21:19.947 free=112 cached=11499
+MOMENT fill-round 13:21:25.595 free=105 cached=11509
+MOMENT fill-round 13:21:30.810 free=109 cached=11498
+MOMENT fill-round 13:21:36.348 free=117 cached=11492
+MOMENT fill-round 13:21:41.560 free=106 cached=11495
+MOMENT fill-round 13:21:47.005 free=121 cached=11501
+MOMENT fill-round 13:21:53.019 free=146 cached=11452
+MOMENT fill-round 13:21:58.109 free=157 cached=11447
+MOMENT fill-round 13:22:03.892 free=99 cached=11508
+MOMENT fill-round 13:22:09.365 free=119 cached=11515
+MOMENT fill-round 13:22:15.063 free=102 cached=11502
+MOMENT fill-round 13:22:20.585 free=95 cached=11534
+MOMENT fill-round 13:22:26.172 free=102 cached=11510
+MOMENT fill-round 13:22:31.497 free=102 cached=11540
+MOMENT fill-round 13:22:36.981 free=107 cached=11538
+MOMENT fill-round 13:22:42.058 free=96 cached=11534
+MOMENT fill-round 13:22:47.562 free=92 cached=11550
+MOMENT fill-round 13:22:53.504 free=118 cached=11522
+MOMENT fill-round 13:22:58.793 free=104 cached=11545
+MOMENT fill-round 13:23:04.265 free=102 cached=11555
+MOMENT fill-round 13:23:09.705 free=102 cached=11558
+MOMENT fill-round 13:23:15.165 free=93 cached=11551
+MOMENT fill-round 13:23:20.368 free=92 cached=11556
+MOMENT fill-round 13:23:25.567 free=95 cached=11525
+MOMENT fill-round 13:23:30.984 free=101 cached=11552
+MOMENT fill-round 13:23:36.069 free=99 cached=11543
+MOMENT fill-round 13:23:41.284 free=109 cached=11535
+MOMENT fill-round 13:23:46.766 free=100 cached=11576
+MOMENT fill-round 13:23:52.657 free=157 cached=11526
+MOMENT fill-round 13:23:58.815 free=92 cached=11567
+MOMENT fill-round 13:24:04.196 free=92 cached=11546
+MOMENT fill-round 13:24:09.402 free=104 cached=11533
+MOMENT fill-round 13:24:15.212 free=95 cached=11559
+MOMENT fill-round 13:24:21.962 free=93 cached=11590
+MOMENT fill-round 13:24:26.741 free=113 cached=11555
+MOMENT fill-round 13:24:32.171 free=108 cached=11600
+MOMENT fill-round 13:24:38.877 free=93 cached=11605
+MOMENT fill-round 13:24:42.430 free=103 cached=11599
+MOMENT fill-round 13:24:47.825 free=84 cached=11617
+MOMENT fill-round 13:24:52.845 free=104 cached=11582
+MOMENT fill-round 13:24:58.690 free=85 cached=11606
+MOMENT fill-round 13:25:03.593 free=111 cached=11575
+MOMENT fill-round 13:25:08.830 free=91 cached=11618
+MOMENT fill-round 13:25:13.818 free=98 cached=11611
+MOMENT fill-round 13:25:18.552 free=111 cached=11602
+MOMENT fill-round 13:25:23.527 free=109 cached=11597
+MOMENT fill-round 13:25:28.765 free=95 cached=11594
+MOMENT fill-round 13:25:33.765 free=118 cached=11553
+MOMENT fill-round 13:25:38.640 free=97 cached=11588
+MOMENT fill-round 13:25:42.783 free=97 cached=11600
+MOMENT fill-round 13:25:49.287 free=100 cached=11602
+MOMENT fill-round 13:25:53.662 free=94 cached=11605
+MOMENT fill-round 13:25:58.350 free=100 cached=11608
+MOMENT fill-round 13:26:04.405 free=98 cached=11604
+MOMENT fill-end 13:26:04.438 free=100 cached=11604

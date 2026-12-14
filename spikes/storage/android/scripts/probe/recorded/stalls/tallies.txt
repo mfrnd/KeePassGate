@@ -1,0 +1,283 @@
+==== 12:12:40 to 12:28:40 UTC: WSL alone, memmoments.sh (the page cache dropped, read, compacted; anonymous memory let go)
+== python stalls.py looks.txt hostwatch.txt 12:12:40 12:28:40
+looks 471, 12:12:40 to 12:28:40
+guest stalls over 30 ms: 33; longest 2988 ms
+Windows' stalls over 40 ms: 37; longest 4994 ms
+vmmemWSL's working set falling 100 MB or more within 4 s: 22
+  12:16:52 to 12:16:56: 3705 to 3060 MB; guest stalls 1, Windows stalls 1
+  12:16:54 to 12:16:59: 3706 to 2424 MB; guest stalls 2, Windows stalls 3
+  12:16:57 to 12:17:01: 3060 to 1796 MB; guest stalls 3, Windows stalls 3
+  12:16:59 to 12:17:04: 2424 to 1156 MB; guest stalls 3, Windows stalls 4
+  12:17:02 to 12:17:07: 1796 to 628 MB; guest stalls 2, Windows stalls 3
+  12:17:05 to 12:17:09: 1156 to 628 MB; guest stalls 1, Windows stalls 1
+  12:18:54 to 12:18:58: 3675 to 3009 MB; guest stalls 1, Windows stalls 1
+  12:18:56 to 12:19:01: 3676 to 2369 MB; guest stalls 2, Windows stalls 2
+  12:18:59 to 12:19:03: 3009 to 1729 MB; guest stalls 2, Windows stalls 2
+  12:19:01 to 12:19:06: 2369 to 1093 MB; guest stalls 2, Windows stalls 2
+  12:19:04 to 12:19:08: 1729 to 597 MB; guest stalls 2, Windows stalls 1
+  12:19:06 to 12:19:10: 1093 to 597 MB; guest stalls 1, Windows stalls 1
+  12:20:22 to 12:20:28: 3666 to 3002 MB; guest stalls 2, Windows stalls 2
+  12:20:25 to 12:20:31: 3593 to 2395 MB; guest stalls 3, Windows stalls 3
+  12:20:29 to 12:20:35: 3002 to 1768 MB; guest stalls 3, Windows stalls 4
+  12:20:33 to 12:20:45: 2239 to 602 MB; guest stalls 7, Windows stalls 10
+  12:20:43 to 12:20:47: 1039 to 597 MB; guest stalls 3, Windows stalls 3
+  12:22:35 to 12:22:43: 3675 to 2466 MB; guest stalls 2, Windows stalls 4
+  12:22:41 to 12:22:51: 3014 to 1841 MB; guest stalls 3, Windows stalls 4
+  12:22:48 to 12:22:55: 2214 to 1212 MB; guest stalls 4, Windows stalls 4
+  12:22:52 to 12:23:04: 1841 to 591 MB; guest stalls 5, Windows stalls 5
+  12:22:58 to 12:23:06: 857 to 591 MB; guest stalls 2, Windows stalls 2
+guest stalls outside those falls: 3
+  12:14:19.467 91 ms
+  12:14:19.849 313 ms
+  12:17:27.843 46 ms
+Windows' stalls outside them: 2
+  12:14:19 318 ms
+  12:17:28 52 ms
+reads over 10 ms by canary: z 3 of 471, rnd 2 of 471, r2 1 of 471, z2 2 of 471, zp 1 of 471, ff 2 of 471, yz 1 of 471, ysame 2 of 471, yrnd 1 of 471, f 2 of 471
+by content: random 4, zeros 9, same page 2, 0xFF 2
+by place in the look: 1: 2, 2: 2, 3: 2, 4: 2, 5: 1, 6: 2, 10: 1, 12: 2, 13: 1, 14: 2
+marks (z over 10 ms and 8 times rnd): 1
+  12:20:37.775 even z=44.0 rnd=1.6
+the same test the other way, rnd against z: 1
+  12:14:19.374 odd rnd=156.2 z=0.9
+mirrors (r2 against z2): 1
+  12:20:42.566 even r2=114.6 z2=0.8
+== python firstread.py looks.txt 12:12:40 12:28:40 1
+438 looks with no stall; reads over 1.0 ms by canary and place (slow/looks):
+  z: place 1 6/220, place 3 4/218
+  rnd: place 2 5/220, place 4 1/218
+  r2: place 1 5/218, place 3 4/220
+  z2: place 2 1/218, place 4 5/220
+over 10 ms and 8 times the other of its pair, in every look (with a stall of the guest, without):
+  pair read first, zeros against random: 2, 0
+  pair read first, random against zeros: 0, 0
+  pair read second, zeros against random: 0, 0
+  pair read second, random against zeros: 2, 0
+== python bykind.py looks.txt hostwatch.txt 12:12:40 12:28:40 2 1
+guest: 438 looks with no stall (33 with one), reads over 2.0 ms: z 2, rnd 0, r2 2, z2 1, zp 0, ff 0, same 0, zw 0, zw-w 0, zd 0, yz 0, yff 0, ysame 0, yrnd 0, f-w 14, f 0
+Windows: 897 lines with no stall, reads over 1.0 ms: z 0, ff 0, same 0, unique 0, yz 1, yff 1, ysame 1, yunique 0
+
+==== 12:28:40 to 12:51:20 UTC: emumoments.sh: the emulator started, a state prepared and saved, twelve stretches of steps and loads
+== python stalls.py looks.txt hostwatch.txt 12:28:40 12:51:20
+looks 675, 12:28:40 to 12:51:20
+guest stalls over 30 ms: 16; longest 1020 ms
+Windows' stalls over 40 ms: 12; longest 291 ms
+vmmemWSL's working set falling 100 MB or more within 4 s: 12
+  12:31:44 to 12:31:49: 10577 to 9701 MB; guest stalls 1, Windows stalls 1
+  12:31:47 to 12:31:53: 10578 to 9533 MB; guest stalls 2, Windows stalls 2
+  12:31:50 to 12:31:55: 9987 to 9075 MB; guest stalls 2, Windows stalls 1
+  12:31:53 to 12:31:57: 9533 to 8595 MB; guest stalls 1, Windows stalls 0
+  12:31:55 to 12:32:00: 9075 to 8329 MB; guest stalls 0, Windows stalls 0
+  12:31:58 to 12:32:02: 8596 to 8323 MB; guest stalls 0, Windows stalls 0
+  12:35:13 to 12:35:20: 8366 to 7884 MB; guest stalls 2, Windows stalls 2
+  12:51:04 to 12:51:08: 8333 to 8001 MB; guest stalls 1, Windows stalls 1
+  12:51:06 to 12:51:11: 8329 to 6929 MB; guest stalls 2, Windows stalls 3
+  12:51:09 to 12:51:14: 8001 to 6147 MB; guest stalls 2, Windows stalls 3
+  12:51:12 to 12:51:16: 6929 to 5473 MB; guest stalls 2, Windows stalls 2
+  12:51:14 to 12:51:19: 6147 to 4842 MB; guest stalls 2, Windows stalls 1
+guest stalls outside those falls: 6
+  12:29:24.537 58 ms
+  12:29:40.894 46 ms
+  12:30:11.356 71 ms
+  12:35:54.627 189 ms
+  12:39:08.349 31 ms
+  12:39:56.864 52 ms
+Windows' stalls outside them: 3
+  12:29:34 54 ms
+  12:35:23 74 ms
+  12:35:55 196 ms
+reads over 10 ms by canary: z 1 of 675, ff 1 of 675, f 1 of 675
+by content: zeros 2, 0xFF 1
+by place in the look: 1: 1, 6: 1, 14: 1
+marks (z over 10 ms and 8 times rnd): 1
+  12:30:19.465 even z=27.4 rnd=0.6
+the same test the other way, rnd against z: 0
+mirrors (r2 against z2): 0
+== python firstread.py looks.txt 12:28:40 12:51:20 1
+659 looks with no stall; reads over 1.0 ms by canary and place (slow/looks):
+  z: place 1 29/327, place 3 9/332
+  rnd: place 2 29/327, place 4 22/332
+  r2: place 1 49/332, place 3 20/327
+  z2: place 2 8/332, place 4 5/327
+over 10 ms and 8 times the other of its pair, in every look (with a stall of the guest, without):
+  pair read first, zeros against random: 0, 1
+  pair read first, random against zeros: 0, 0
+  pair read second, zeros against random: 0, 0
+  pair read second, random against zeros: 0, 0
+== python bykind.py looks.txt hostwatch.txt 12:28:40 12:51:20 2 1
+guest: 659 looks with no stall (16 with one), reads over 2.0 ms: z 6, rnd 6, r2 5, z2 0, zp 2, ff 4, same 2, zw 7, zw-w 2, zd 0, yz 7, yff 1, ysame 1, yrnd 2, f-w 236, f 2
+Windows: 1324 lines with no stall, reads over 1.0 ms: z 21, ff 12, same 6, unique 6, yz 16, yff 3, ysame 2, yunique 4
+
+==== 12:54:30 to 13:03:00 UTC: winalloc.ps1: 8 and then 15 GB of Windows memory taken up
+== python stalls.py looks.txt hostwatch.txt 12:54:30 13:03:00
+looks 254, 12:54:30 to 13:03:00
+guest stalls over 30 ms: 1; longest 35 ms
+Windows' stalls over 40 ms: 1; longest 48 ms
+vmmemWSL's working set falling 100 MB or more within 4 s: 0
+guest stalls outside those falls: 1
+  12:55:03.410 35 ms
+Windows' stalls outside them: 1
+  12:55:04 48 ms
+reads over 10 ms by canary: 
+by content: 
+by place in the look: 
+marks (z over 10 ms and 8 times rnd): 0
+the same test the other way, rnd against z: 0
+mirrors (r2 against z2): 0
+== python firstread.py looks.txt 12:54:30 13:03:00 1
+253 looks with no stall; reads over 1.0 ms by canary and place (slow/looks):
+  z: place 1 6/126, place 3 1/127
+  rnd: place 2 3/126, place 4 0/127
+  r2: place 1 1/127, place 3 2/126
+  z2: place 2 1/127, place 4 2/126
+over 10 ms and 8 times the other of its pair, in every look (with a stall of the guest, without):
+  pair read first, zeros against random: 0, 0
+  pair read first, random against zeros: 0, 0
+  pair read second, zeros against random: 0, 0
+  pair read second, random against zeros: 0, 0
+== python bykind.py looks.txt hostwatch.txt 12:54:30 13:03:00 2 1
+guest: 253 looks with no stall (1 with one), reads over 2.0 ms: z 1, rnd 1, r2 0, z2 0, zp 0, ff 0, same 0, zw 0, zw-w 0, zd 0, yz 0, yff 0, ysame 0, yrnd 0, f-w 3, f 1
+Windows: 503 lines with no stall, reads over 1.0 ms: z 0, ff 0, same 0, unique 0, yz 1, yff 1, ysame 0, yunique 0
+
+==== 13:03:00 to 13:16:00 UTC: the gate of 5.9, k2a-store.txt
+== python stalls.py looks.txt hostwatch.txt 13:03:00 13:16:00
+looks 387, 13:03:00 to 13:16:00
+guest stalls over 30 ms: 10; longest 428 ms
+Windows' stalls over 40 ms: 4; longest 445 ms
+vmmemWSL's working set falling 100 MB or more within 4 s: 14
+  13:15:15 to 13:15:19: 12185 to 11642 MB; guest stalls 0, Windows stalls 0
+  13:15:17 to 13:15:21: 12185 to 11281 MB; guest stalls 0, Windows stalls 0
+  13:15:19 to 13:15:24: 11642 to 10424 MB; guest stalls 2, Windows stalls 2
+  13:15:22 to 13:15:27: 11281 to 9073 MB; guest stalls 2, Windows stalls 2
+  13:15:25 to 13:15:30: 10424 to 7836 MB; guest stalls 1, Windows stalls 1
+  13:15:28 to 13:15:33: 9073 to 6681 MB; guest stalls 1, Windows stalls 1
+  13:15:31 to 13:15:35: 7836 to 5471 MB; guest stalls 0, Windows stalls 0
+  13:15:33 to 13:15:37: 6681 to 4318 MB; guest stalls 0, Windows stalls 0
+  13:15:35 to 13:15:40: 5471 to 3438 MB; guest stalls 0, Windows stalls 0
+  13:15:38 to 13:15:43: 4318 to 2488 MB; guest stalls 1, Windows stalls 0
+  13:15:41 to 13:15:45: 3438 to 1907 MB; guest stalls 1, Windows stalls 0
+  13:15:43 to 13:15:47: 2488 to 1417 MB; guest stalls 0, Windows stalls 0
+  13:15:45 to 13:15:49: 1907 to 962 MB; guest stalls 0, Windows stalls 0
+  13:15:47 to 13:15:51: 1417 to 960 MB; guest stalls 0, Windows stalls 0
+guest stalls outside those falls: 6
+  13:03:55.172 142 ms
+  13:04:34.057 38 ms
+  13:04:55.867 88 ms
+  13:04:58.559 61 ms
+  13:05:10.736 30 ms
+  13:05:30.984 32 ms
+Windows' stalls outside them: 1
+  13:04:56 166 ms
+reads over 10 ms by canary: z 1 of 387, z2 1 of 387, zp 2 of 387, yz 1 of 387, yff 2 of 387, yrnd 1 of 387
+by content: 0xFF 2, zeros 5, random 1
+by place in the look: 1: 1, 2: 1, 5: 2, 10: 1, 11: 2, 13: 1
+marks (z over 10 ms and 8 times rnd): 1
+  13:04:23.769 even z=32.9 rnd=0.9
+the same test the other way, rnd against z: 0
+mirrors (r2 against z2): 0
+== python firstread.py looks.txt 13:03:00 13:16:00 1
+377 looks with no stall; reads over 1.0 ms by canary and place (slow/looks):
+  z: place 1 20/189, place 3 8/188
+  rnd: place 2 11/189, place 4 12/188
+  r2: place 1 22/188, place 3 5/189
+  z2: place 2 8/188, place 4 6/189
+over 10 ms and 8 times the other of its pair, in every look (with a stall of the guest, without):
+  pair read first, zeros against random: 0, 2
+  pair read first, random against zeros: 0, 0
+  pair read second, zeros against random: 0, 0
+  pair read second, random against zeros: 0, 0
+== python bykind.py looks.txt hostwatch.txt 13:03:00 13:16:00 2 1
+guest: 377 looks with no stall (10 with one), reads over 2.0 ms: z 10, rnd 2, r2 2, z2 2, zp 1, ff 2, same 0, zw 4, zw-w 3, zd 1, yz 4, yff 5, ysame 3, yrnd 3, f-w 138, f 1
+Windows: 764 lines with no stall, reads over 1.0 ms: z 3, ff 0, same 0, unique 0, yz 13, yff 8, ysame 3, yunique 6
+
+==== 13:20:00 to 13:27:30 UTC: WSL's page cache filled from the disk and churned, its free memory from 11.6 GB to about 100 MB
+== python stalls.py looks.txt hostwatch.txt 13:20:00 13:27:30
+looks 218, 13:20:00 to 13:27:30
+guest stalls over 30 ms: 43; longest 471 ms
+Windows' stalls over 40 ms: 46; longest 708 ms
+vmmemWSL's working set falling 100 MB or more within 4 s: 0
+guest stalls outside those falls: 43
+  13:20:24.841 335 ms
+  13:20:56.841 288 ms
+  13:21:02.569 65 ms
+  13:21:04.843 193 ms
+  13:21:07.513 230 ms
+  13:21:09.898 138 ms
+  13:21:16.298 55 ms
+  13:21:48.079 146 ms
+  13:21:50.226 33 ms
+  13:21:59.054 92 ms
+  13:22:01.279 45 ms
+  13:22:03.769 178 ms
+  13:22:05.932 56 ms
+  13:22:08.091 135 ms
+  13:22:14.598 91 ms
+  13:22:25.520 35 ms
+  13:22:29.623 42 ms
+  13:22:38.014 41 ms
+  13:22:48.817 132 ms
+  13:22:53.385 268 ms
+Windows' stalls outside them: 46
+  13:20:22 87 ms
+  13:20:24 486 ms
+  13:20:52 46 ms
+  13:20:57 129 ms
+  13:20:58 139 ms
+  13:21:02 67 ms
+  13:21:04 186 ms
+  13:21:07 242 ms
+  13:21:09 330 ms
+  13:21:17 93 ms
+  13:21:48 161 ms
+  13:21:50 279 ms
+  13:21:59 113 ms
+  13:22:01 96 ms
+  13:22:14 110 ms
+  13:22:17 41 ms
+  13:22:26 41 ms
+  13:22:34 41 ms
+  13:22:38 48 ms
+  13:22:40 54 ms
+reads over 10 ms by canary: z 6 of 218, rnd 15 of 218, r2 13 of 218, z2 3 of 218, zp 1 of 218, ff 12 of 218, same 11 of 218, zw 2 of 218, zd 7 of 218, yz 2 of 218, yff 8 of 218, ysame 4 of 218, yrnd 4 of 218
+by content: zeros 21, random 32, 0xFF 20, same page 15
+by place in the look: 1: 11, 2: 8, 3: 8, 4: 10, 5: 1, 6: 12, 7: 11, 8: 2, 9: 7, 10: 2, 11: 8, 12: 4, 13: 4
+marks (z over 10 ms and 8 times rnd): 0
+the same test the other way, rnd against z: 10
+  13:24:29.140 odd rnd=130.3 z=10.0
+  13:24:34.011 odd rnd=122.4 z=8.1
+  13:24:44.596 even rnd=103.4 z=11.9
+  13:24:47.340 odd rnd=162.1 z=8.8
+  13:24:56.176 odd rnd=89.8 z=0.8
+  13:25:05.636 odd rnd=93.1 z=8.0
+  13:25:09.783 odd rnd=19.8 z=0.6
+  13:25:24.961 even rnd=105.5 z=2.1
+  13:25:31.377 odd rnd=107.3 z=3.8
+  13:25:38.095 even rnd=166.9 z=19.1
+mirrors (r2 against z2): 12
+  13:24:29.140 odd r2=174.9 z2=11.4
+  13:24:36.176 even r2=171.4 z2=5.2
+  13:24:42.555 odd r2=11.3 z2=0.6
+  13:24:44.596 even r2=83.9 z2=8.1
+  13:24:47.340 odd r2=69.8 z2=0.7
+  13:24:53.854 even r2=87.7 z2=3.7
+  13:25:02.840 even r2=206.2 z2=22.2
+  13:25:09.783 odd r2=90.8 z2=8.6
+  13:25:31.377 odd r2=197.2 z2=8.4
+  13:25:38.095 even r2=133.7 z2=9.8
+  13:25:45.893 odd r2=96.1 z2=8.4
+  13:26:00.199 even r2=96.8 z2=9.7
+== python firstread.py looks.txt 13:20:00 13:27:30 1
+175 looks with no stall; reads over 1.0 ms by canary and place (slow/looks):
+  z: place 1 20/92, place 3 12/83
+  rnd: place 2 14/92, place 4 13/83
+  r2: place 1 18/83, place 3 12/92
+  z2: place 2 10/83, place 4 7/92
+over 10 ms and 8 times the other of its pair, in every look (with a stall of the guest, without):
+  pair read first, zeros against random: 0, 0
+  pair read first, random against zeros: 2, 7
+  pair read second, zeros against random: 0, 0
+  pair read second, random against zeros: 2, 11
+== python bykind.py looks.txt hostwatch.txt 13:20:00 13:27:30 2 1
+guest: 175 looks with no stall (43 with one), reads over 2.0 ms: z 14, rnd 14, r2 17, z2 10, zp 8, ff 11, same 9, zw 2, zw-w 2, zd 4, yz 7, yff 7, ysame 3, yrnd 3, f-w 20, f 0
+Windows: 396 lines with no stall, reads over 1.0 ms: z 0, ff 0, same 0, unique 0, yz 1, yff 0, ysame 1, yunique 0
+

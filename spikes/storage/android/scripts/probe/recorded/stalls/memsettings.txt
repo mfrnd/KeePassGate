@@ -1,0 +1,210 @@
+== kernel
+6.18.58.1-microsoft-standard-WSL2
+initrd=\initrd.img WSL_ROOT_INIT=1 panic=-1 nr_cpus=12 hv_utils.timesync_implicit=1 printk.devkmsg=on page_reporting.page_reporting_order=5 hv_storvsc.storvsc_max_hw_queues=4 console=hvc0 debug pty.legacy_count=0 WSL_ENABLE_CRASH_DUMP=1
+
+== memory
+MemTotal:       12215052 kB
+MemFree:          109204 kB
+MemAvailable:    5850940 kB
+Buffers:           17360 kB
+Cached:          5901452 kB
+SwapCached:            0 kB
+Active:          6616328 kB
+Inactive:        5188324 kB
+Active(anon):    3137964 kB
+Inactive(anon):  2816856 kB
+Active(file):    3478364 kB
+Inactive(file):  2371468 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:       3145728 kB
+SwapFree:        3145596 kB
+Dirty:             30992 kB
+Writeback:             0 kB
+AnonPages:       5689072 kB
+Mapped:           222740 kB
+Shmem:             68960 kB
+KReclaimable:     101704 kB
+Slab:             167100 kB
+SReclaimable:     101704 kB
+SUnreclaim:        65396 kB
+12
+== swap
+Filename				Type		Size		Used		Priority
+/dev/sdc                                partition	3145728		132		-2
+== THP
+/sys/kernel/mm/transparent_hugepage/enabled: always [madvise] never 
+/sys/kernel/mm/transparent_hugepage/defrag: always defer defer+madvise [madvise] never 
+/sys/kernel/mm/transparent_hugepage/shmem_enabled: always within_size advise [never] deny force 
+/sys/kernel/mm/transparent_hugepage/use_zero_page: 1 
+/sys/kernel/mm/transparent_hugepage/khugepaged/defrag: 1 
+/sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none: 511 
+/sys/kernel/mm/transparent_hugepage/khugepaged/scan_sleep_millisecs: 10000 
+/sys/kernel/mm/transparent_hugepage/khugepaged/pages_to_scan: 4096 
+/sys/kernel/mm/transparent_hugepage/khugepaged/full_scans: 3 
+/sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed: 768 
+/sys/kernel/mm/transparent_hugepage/shrink_underused: 1 
+== KSM
+/sys/kernel/mm/ksm/advisor_max_cpu: 70 
+/sys/kernel/mm/ksm/advisor_max_pages_to_scan: 30000 
+/sys/kernel/mm/ksm/advisor_min_pages_to_scan: 500 
+/sys/kernel/mm/ksm/advisor_mode: [none] scan-time 
+/sys/kernel/mm/ksm/advisor_target_scan_time: 200 
+/sys/kernel/mm/ksm/full_scans: 0 
+/sys/kernel/mm/ksm/general_profit: 0 
+/sys/kernel/mm/ksm/ksm_zero_pages: 0 
+/sys/kernel/mm/ksm/max_page_sharing: 256 
+/sys/kernel/mm/ksm/merge_across_nodes: 1 
+/sys/kernel/mm/ksm/pages_scanned: 0 
+/sys/kernel/mm/ksm/pages_shared: 0 
+/sys/kernel/mm/ksm/pages_sharing: 0 
+/sys/kernel/mm/ksm/pages_skipped: 0 
+/sys/kernel/mm/ksm/pages_to_scan: 100 
+/sys/kernel/mm/ksm/pages_unshared: 0 
+/sys/kernel/mm/ksm/pages_volatile: 0 
+/sys/kernel/mm/ksm/run: 0 
+/sys/kernel/mm/ksm/sleep_millisecs: 20 
+/sys/kernel/mm/ksm/smart_scan: 1 
+/sys/kernel/mm/ksm/stable_node_chains: 0 
+/sys/kernel/mm/ksm/stable_node_chains_prune_millisecs: 2000 
+/sys/kernel/mm/ksm/stable_node_dups: 0 
+/sys/kernel/mm/ksm/use_zero_pages: 0 
+== zswap
+/sys/module/zswap/parameters/*: 
+== page reporting
+/sys/module/page_reporting/parameters/page_reporting_order: 5 
+== vm sysctls
+/proc/sys/vm/swappiness: 60 
+/proc/sys/vm/compaction_proactiveness: 20 
+/proc/sys/vm/extfrag_threshold: 500 
+/proc/sys/vm/watermark_scale_factor: 10 
+/proc/sys/vm/watermark_boost_factor: 15000 
+/proc/sys/vm/min_free_kbytes: 45056 
+/proc/sys/vm/overcommit_memory: 0 
+/proc/sys/vm/zone_reclaim_mode: 0 
+/proc/sys/vm/compact_unevictable_allowed: 1 
+/proc/sys/vm/vfs_cache_pressure: 100 
+/proc/sys/vm/dirty_ratio: 20 
+/proc/sys/vm/dirty_background_ratio: 10 
+/proc/sys/vm/unprivileged_userfaultfd: 0 
+/proc/sys/kernel/numa_balancing: 
+== modules
+kvm_intel kvm irqbypass br_netfilter bridge stp llc ip_tables tun 
+== config
+# CONFIG_NUMA_BALANCING is not set
+CONFIG_HYPERVISOR_GUEST=y
+CONFIG_SWAP=y
+# CONFIG_ZSWAP is not set
+CONFIG_ZSMALLOC=m
+# CONFIG_ZSMALLOC_STAT is not set
+CONFIG_ZSMALLOC_CHAIN_SIZE=8
+CONFIG_MEMORY_HOTPLUG=y
+CONFIG_MEMORY_HOTREMOVE=y
+CONFIG_COMPACTION=y
+CONFIG_PAGE_REPORTING=y
+CONFIG_MIGRATION=y
+CONFIG_KSM=y
+CONFIG_TRANSPARENT_HUGEPAGE=y
+# CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS is not set
+CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
+# CONFIG_TRANSPARENT_HUGEPAGE_NEVER is not set
+# CONFIG_IDLE_PAGE_TRACKING is not set
+# CONFIG_LRU_GEN is not set
+# CONFIG_DAMON is not set
+CONFIG_HYPERV_VSOCKETS=y
+CONFIG_ZRAM=m
+# CONFIG_ZRAM_BACKEND_LZ4 is not set
+# CONFIG_ZRAM_BACKEND_LZ4HC is not set
+# CONFIG_ZRAM_BACKEND_ZSTD is not set
+# CONFIG_ZRAM_BACKEND_DEFLATE is not set
+# CONFIG_ZRAM_BACKEND_842 is not set
+CONFIG_ZRAM_BACKEND_FORCE_LZO=y
+CONFIG_ZRAM_BACKEND_LZO=y
+CONFIG_ZRAM_DEF_COMP_LZORLE=y
+# CONFIG_ZRAM_DEF_COMP_LZO is not set
+CONFIG_ZRAM_DEF_COMP="lzo-rle"
+# CONFIG_ZRAM_WRITEBACK is not set
+# CONFIG_ZRAM_TRACK_ENTRY_ACTIME is not set
+# CONFIG_ZRAM_MEMORY_TRACKING is not set
+# CONFIG_ZRAM_MULTI_COMP is not set
+CONFIG_HYPERV_STORAGE=y
+CONFIG_HYPERV_NET=y
+CONFIG_HYPERV_KEYBOARD=y
+# CONFIG_VIRTIO_BALLOON is not set
+CONFIG_HYPERV=y
+# CONFIG_HYPERV_VTL_MODE is not set
+CONFIG_HYPERV_TIMER=y
+CONFIG_HYPERV_UTILS=y
+CONFIG_HYPERV_BALLOON=y
+CONFIG_HYPERV_VMBUS=y
+CONFIG_HYPERV_IOMMU=y
+# CONFIG_HYPERV_TESTING is not set
+/sys/kernel/mm/lru_gen/enabled: 
+/sys/kernel/mm/lru_gen/min_ttl_ms: 
+== damon
+ls: cannot access '/sys/kernel/mm/damon/admin/kdamonds': No such file or directory
+== cgroups
+0::/non-systemd
+/sys/fs/cgroup/memory.max: max 
+/sys/fs/cgroup/memory.swap.max: max 
+== kernel lines
+[    0.000000] Command line: initrd=\initrd.img WSL_ROOT_INIT=1 panic=-1 nr_cpus=12 hv_utils.timesync_implicit=1 printk.devkmsg=on page_reporting.page_reporting_order=5 hv_storvsc.storvsc_max_hw_queues=4 console=hvc0 debug pty.legacy_count=0 WSL_ENABLE_CRASH_DUMP=1
+[    0.000661] ACPI: Reserving FACP table memory at [mem 0x101000-0x101113]
+[    0.000665] ACPI: Reserving DSDT table memory at [mem 0x1011b8-0x11f2d3]
+[    0.000668] ACPI: Reserving FACS table memory at [mem 0x101114-0x101153]
+[    0.000671] ACPI: Reserving OEM0 table memory at [mem 0x101154-0x1011b7]
+[    0.000674] ACPI: Reserving SRAT table memory at [mem 0x11f2d4-0x11f643]
+[    0.000677] ACPI: Reserving APIC table memory at [mem 0x11f644-0x11f6eb]
+[    0.001148] Early memory node ranges
+[    0.097590] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.097594] PM: hibernation: Registered nosave memory: [mem 0x000a0000-0x001fffff]
+[    0.097598] PM: hibernation: Registered nosave memory: [mem 0xf8000000-0xffffffff]
+[    0.103920] Kernel command line: initrd=\initrd.img WSL_ROOT_INIT=1 panic=-1 nr_cpus=12 hv_utils.timesync_implicit=1 printk.devkmsg=on page_reporting.page_reporting_order=5 hv_storvsc.storvsc_max_hw_queues=4 console=hvc0 debug pty.legacy_count=0 WSL_ENABLE_CRASH_DUMP=1
+[    0.266235] APIC: send_IPI() replaced with hv_send_ipi()
+[    0.266242] APIC: send_IPI_mask() replaced with hv_send_ipi_mask()
+[    0.266246] APIC: send_IPI_mask_allbutself() replaced with hv_send_ipi_mask_allbutself()
+[    0.266251] APIC: send_IPI_allbutself() replaced with hv_send_ipi_allbutself()
+[    0.266255] APIC: send_IPI_all() replaced with hv_send_ipi_all()
+[    0.266259] APIC: send_IPI_self() replaced with hv_send_ipi_self()
+[    0.266270] APIC: eoi() replaced with hv_apic_eoi_write()
+[    0.266284] APIC: read() replaced with hv_apic_read()
+[    0.266368] APIC: write() replaced with hv_apic_write()
+[    0.266372] APIC: icr_write() replaced with hv_apic_icr_write()
+[    0.266376] APIC: icr_read() replaced with hv_apic_icr_read()
+[    0.267199] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.270748] Freeing SMP alternatives memory: 52K
+[    0.823947] Memory: 12196616K/12546684K available (18792K kernel code, 2626K rwdata, 13312K rodata, 4120K init, 3304K bss, 341872K reserved, 0K cma-reserved)
+[    0.824410] x86/mm: Memory block size: 128MB
+[    0.880967] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.895788] hv_vmbus: Vmbus version:5.3
+[    0.953895] Freeing initrd memory: 3412K
+[    0.967259] hv_vmbus: registering driver hv_pci
+[    0.967938] hv_pci c4b741f5-5582-4c98-8f8b-2e082933c396: PCI VMBus probing: Using version 0x10004
+[    0.970685] hv_pci c4b741f5-5582-4c98-8f8b-2e082933c396: PCI host bridge to bus 5582:00
+[    1.208530] hv_vmbus: registering driver hv_storvsc
+[    1.212137] hv_vmbus: registering driver hv_netvsc
+[    1.213055] hv_vmbus: registering driver hyperv_keyboard
+[    1.236976] hv_utils: Registering HyperV Utility Driver
+[    1.237682] hv_vmbus: registering driver hv_utils
+[    1.238313] hv_vmbus: registering driver hv_balloon
+[    1.239169] hv_vmbus: registering driver dxgkrnl
+[    1.239686] hv_utils: TimeSync IC version 4.0
+[    1.240897] hv_balloon: Using Dynamic Memory protocol version 2.0
+[    1.246220] Free page reporting enabled
+[    1.246645] hv_balloon: Cold memory discard hint enabled with order 5
+[    1.256801] hv_vmbus: registering driver hv_sock
+[    1.311311] Freeing unused kernel image (initmem) memory: 4120K
+[    1.314283] Freeing unused kernel image (text/rodata gap) memory: 1684K
+[    1.315971] Freeing unused kernel image (rodata/data gap) memory: 1024K
+[    1.424159] WSL (1 - mini_init): WSL user cgroup created with memory.max=12474658816 (totalram=12508213248, reserved=33554432)
+[    1.542197] Adding 3145728k swap on /dev/sdc.  Priority:-2 extents:1 across:3145728k 
+[   49.371809] hv_balloon: Max. dynamic memory size: 12254 MB
+[  131.642548] MemoryReclaim (162): drop_caches: 3
+[  681.877532] MemoryReclaim (162): drop_caches: 3
+[  771.937022] MemoryReclaim (162): drop_caches: 3
+[  831.956357] MemoryReclaim (162): drop_caches: 3
+[  992.058746] MemoryReclaim (162): drop_caches: 3
+[ 1042.078839] MemoryReclaim (162): drop_caches: 3
+[ 2832.247701] MemoryReclaim (162): drop_caches: 3
+== vmstat
+nr_free_pages 25388 nr_free_pages_blocks 6656 nr_zone_inactive_anon 704525 nr_zone_active_anon 784493 nr_zone_inactive_file 593035 nr_zone_active_file 869801 nr_zone_unevictable 0 nr_zone_write_pending 7987 nr_mlock 0 nr_zspages 0 nr_free_cma 0 numa_hit 6516594 numa_miss 0 numa_foreign 0 numa_interleave 1236 numa_local 6516594 numa_other 0 nr_inactive_anon 704525 nr_active_anon 784493 nr_inactive_file 593035 nr_active_file 869801 nr_unevictable 0 nr_slab_reclaimable 25428 nr_slab_unreclaimable 16416 nr_isolated_anon 0 nr_isolated_file 0 workingset_nodes 720 workingset_refault_anon 0 workingset_refault_file 1339 workingset_activate_anon 0 workingset_activate_file 1339 workingset_restore_anon 0 workingset_restore_file 0 workingset_nodereclaim 0 nr_anon_pages 1422527 nr_mapped 55758 nr_file_pages 1480116 nr_dirty 7987 nr_writeback 0 nr_shmem 17240 nr_shmem_hugepages 0 nr_shmem_pmdmapped 0 nr_file_hugepages 710 nr_file_pmdmapped 0 nr_anon_transparent_hugepages 336 nr_vmscan_write 33 nr_vmscan_immediate_reclaim 33 nr_dirtied 1655692 nr_written 1641384 nr_throttled_written 0 nr_kernel_misc_reclaimable 0 nr_foll_pin_acquired 0 nr_foll_pin_released 0 nr_kernel_stack 6716 nr_page_table_pages 5616 nr_sec_page_table_pages 1132 nr_iommu_pages 0 nr_swapcached 0 pgdemote_kswapd 0 pgdemote_direct 0 pgdemote_khugepaged 0 pgdemote_proactive 0 nr_hugetlb 0 nr_balloon_pages 0 nr_kernel_file_pages 0 nr_dirty_threshold 292495 nr_dirty_background_threshold 146069 nr_memmap_pages 0 nr_memmap_boot_pages 49152 pgpgin 32596904 pgpgout 6499764 pswpin 0 pswpout 3 pgalloc_dma32 1957193 pgalloc_normal 15756823 pgalloc_movable 0 pgalloc_device 0 allocstall_dma32 0 allocstall_normal 0 allocstall_movable 16 allocstall_device 0 pgskip_dma32 0 pgskip_normal 0 pgskip_movable 0 pgskip_device 0 pgfree 17799745 pgactivate 8862879 pgdeactivate 2055 pglazyfree 0 pgfault 6312580 pgmajfault 1163 pglazyfreed 0 pgrefill 2531 pgreuse 1362028 pgsteal_kswapd 54953 pgsteal_direct 5148 pgsteal_khugepaged 0 pgsteal_proactive 0 pgscan_kswapd 80630 pgscan_direct 5509 pgscan_khugepaged 0 pgscan_proactive 0 pgscan_direct_throttle 0 pgscan_anon 8894 pgscan_file 77245 pgsteal_anon 33 pgsteal_file 60068 zone_reclaim_success 0 zone_reclaim_failed 0 pginodesteal 0 slabs_scanned 91580 kswapd_inodesteal 0 kswapd_low_wmark_hit_quickly 18 kswapd_high_wmark_hit_quickly 0 pageoutrun 34 pgrotated 11998 drop_pagecache 18 drop_slab 7 oom_kill 0 pgmigrate_success 47444 pgmigrate_fail 5453 thp_migration_success 0 thp_migration_fail 0 thp_migration_split 0 compact_migrate_scanned 15115627 compact_free_scanned 529514 compact_isolated 102193 compact_stall 47 compact_fail 40 compact_success 7 compact_daemon_wake 25 compact_daemon_migrate_scanned 13791 compact_daemon_free_scanned 53675 htlb_buddy_alloc_success 0 htlb_buddy_alloc_fail 0 unevictable_pgs_culled 0 unevictable_pgs_scanned 0 unevictable_pgs_rescued 0 unevictable_pgs_mlocked 0 unevictable_pgs_munlocked 0 unevictable_pgs_cleared 0 unevictable_pgs_stranded 0 thp_fault_alloc 2830 thp_fault_fallback 11 thp_fault_fallback_charge 0 thp_collapse_alloc 768 thp_collapse_alloc_failed 0 thp_file_alloc 0 thp_file_fallback 0 thp_file_fallback_charge 0 thp_file_mapped 2 thp_split_page 0 thp_split_page_failed 0 thp_deferred_split_page 2166 thp_underused_split_page 0 thp_split_pmd 2210 thp_scan_exceed_none_pte 22 thp_scan_exceed_swap_pte 0 thp_scan_exceed_share_pte 0 thp_split_pud 0 thp_zero_page_alloc 2 thp_zero_page_alloc_failed 0 thp_swpout 0 thp_swpout_fallback 0 swap_ra 0 swap_ra_hit 0 swpin_zero 0 swpout_zero 30 ksm_swpin_copy 0 cow_ksm 0 direct_map_level2_splits 20 direct_map_level3_splits 0 direct_map_level2_collapses 0 direct_map_level3_collapses 0 nr_unstable 0 
