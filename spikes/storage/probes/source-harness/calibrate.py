@@ -16,6 +16,13 @@ A cell may carry variants: the same steps with a step of the app's surrounding c
 otherwise (a touch made by the screen while a save runs on another thread). A cell agrees when its
 own script agrees; "agrees as <variant>" names the variant that agrees when the script does not.
 Prints one line per cell and the counts per kind, and writes the same to out\\calibrate-<program>.txt.
+
+    ... calibrate.py --k2a 1.16-r2 [--ground <ground>] k2a [k2a-bg]
+
+runs the Keepass2Android sets on another release's harness (section 5), into
+work\\calibrate-<release>\\<set>\\ and out\\calibrate-<set>-<release>.txt; `--ground` holds the
+cells to another record laid out as the ground is (the android family's `ground-k2a-1.16-r2\\`),
+and adds the record's name to the directory's and the output's.
 """
 import os
 import shutil
@@ -24,6 +31,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as c  # noqa: E402
+
+ARGS = sys.argv[1:]
+OPTIONS = ("--k2a", "--ground")
+RELEASE = ARGS[ARGS.index("--k2a") + 1] if "--k2a" in ARGS else "1.15-r6"
+SUFFIX = "" if RELEASE == "1.15-r6" else "-" + RELEASE
+if "--ground" in ARGS:
+    c.GROUND = Path(ARGS[ARGS.index("--ground") + 1]).resolve()
+    SUFFIX += "-" + c.GROUND.name
+c.K2A = c.k2a_at(RELEASE)
 import cells_android as cells  # noqa: E402
 
 VERBOSE = "-v" in sys.argv
@@ -47,7 +63,9 @@ def run_program(program, cell_list):
     # A set of cells is named for its harness, `k2a` or `kpdx`, and may carry a suffix of its own
     # (`kpdx-dx`), which names its directory and its output.
     harness = program.split("-")[0]
-    outdir = c.WORK / "calibrate" / program
+    if SUFFIX and harness != "k2a":
+        raise SystemExit("--k2a and --ground run the Keepass2Android sets alone, not " + program)
+    outdir = c.WORK / ("calibrate" + SUFFIX) / program
     if outdir.exists():
         shutil.rmtree(outdir)
     outdir.mkdir(parents=True)
@@ -125,12 +143,13 @@ def run_program(program, cell_list):
         total = [total[0] + n, total[1] + ok, total[2] + var]
     lines.append("%-6s %-18s %3d of %3d agree%s" % (program, "all", total[1], total[0], ("; %d more as a variant" % total[2]) if total[2] else ""))
     text = "\n".join(lines) + "\n"
-    (c.OUT / ("calibrate-%s.txt" % program)).write_text(text, encoding="utf-8")
+    (c.OUT / ("calibrate-%s%s.txt" % (program, SUFFIX))).write_text(text, encoding="utf-8")
     sys.stdout.write(text)
 
 
 def main():
-    progs = [p for p in sys.argv[1:] if not p.startswith("-")] or ["k2a", "kpdx"]
+    values = [ARGS[i + 1] for i, a in enumerate(ARGS[:-1]) if a in OPTIONS]
+    progs = [p for p in ARGS if not p.startswith("-") and p not in values] or ["k2a", "kpdx"]
     for p in progs:
         run_program(p, cells.cells(p))
 

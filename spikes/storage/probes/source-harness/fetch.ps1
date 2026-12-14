@@ -9,6 +9,8 @@
     SHA-256, and a mismatch stops the script.
 
       work\src\k2a\          Keepass2Android, tag v1.15-r6
+      work\src\k2a-1.16-r2\  Keepass2Android, tag v1.16-r2, the release the Android measurement
+                             was run again on
       work\src\kpdx-4.5.8\   KeePassDX, tag 4.5.8 (the newest release on 2026-11-16 as well)
       work\tools\libargon2\  libargon2.dll, the reference Argon2 built for Windows x64, taken from
                              the NuGet package Argon2.Bindings 1.21.0 (MIT); it exports the
@@ -55,6 +57,9 @@ function Get-Pinned([string] $Url, [string] $File, [string] $Sha256) {
 }
 
 Get-Source 'k2a' 'https://github.com/PhilippC/keepass2android' 'v1.15-r6' 'bbcf3787c75bd5b8a9769576191129b5dd9e8bc0'
+# The release the Android measurement was run again on (spikes\storage\android\RUN.md 5.1), whose
+# harness `-p:K2aRelease=1.16-r2` builds beside 1.15-r6's.
+Get-Source 'k2a-1.16-r2' 'https://github.com/PhilippC/keepass2android' 'v1.16-r2' '0130bb8207e6d95aa65d08331ee105351f2f450c'
 Get-Source 'kpdx-4.5.8' 'https://github.com/Kunzisoft/KeePassDX' '4.5.8' '77ecfa8654a5bd0d79d512f8fa71c0af8a29b554'
 
 $argonDir = Join-Path $tools 'libargon2'
@@ -82,4 +87,6 @@ foreach ($p in $projects) {
     Invoke-Native { dotnet build (Join-Path $here $p) -c Release -v quiet -nologo } | Write-Host
     if ($LASTEXITCODE -ne 0) { throw "dotnet build $p exited with $LASTEXITCODE" }
 }
+Invoke-Native { dotnet build (Join-Path $here 'k2a\K2aHarness.csproj') -c Release -v quiet -nologo -p:K2aRelease=1.16-r2 } | Write-Host
+if ($LASTEXITCODE -ne 0) { throw "dotnet build of the 1.16-r2 harness exited with $LASTEXITCODE" }
 Write-Host 'source-harness: fetched and built'

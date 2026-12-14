@@ -76,6 +76,7 @@ Every download is checked against the SHA-256 below before use, and a mismatch s
 | What | Version | From | SHA-256 |
 | --- | --- | --- | --- |
 | Keepass2Android source | tag `v1.15-r6` | `https://github.com/PhilippC/keepass2android` | commit `bbcf3787c75bd5b8a9769576191129b5dd9e8bc0` |
+| Keepass2Android source, the release the android family was run again on (7.4) | tag `v1.16-r2` | `https://github.com/PhilippC/keepass2android` | commit `0130bb8207e6d95aa65d08331ee105351f2f450c` |
 | KeePassDX source | tag `4.5.8` | `https://github.com/Kunzisoft/KeePassDX` | commit `77ecfa8654a5bd0d79d512f8fa71c0af8a29b554` |
 | Argon2.Bindings (its `runtimes\win-x64\native\libargon2.dll`, MIT) | 1.21.0 | `https://www.nuget.org/api/v2/package/Argon2.Bindings/1.21.0` | package `d7691ee528c66018db913ae86aa4c4e35c94726aafc7a43b73f3671d8a25b1da`; the DLL `3644bfd3f0cf7d509bbe7074397c75f1e55d69e5313b50cad2ae8d86c803b647` |
 | Temurin JDK | 17.0.21+9 | Adoptium's GitHub release, `OpenJDK17U-jdk_x64_windows_hotspot_17.0.21_9.zip` | `98518ecf554465057ee5509462631deeee374bc368c12a411d225cd29381f84b` |
@@ -245,6 +246,24 @@ a fresh JVM after every job that did not end, so every PHONE-open run is the fir
 under the endpoint scanner a fresh JVM spent longer than that reading its own class files, so jobs
 were stopped that were not looping; the limit on processor time replaced it.
 
+### 7.4 Keepass2Android 1.16-r2
+
+The android family's measurement was run again on Keepass2Android 1.16-r2 (that family's `RUN.md`
+5.1), and the harness with it: `fetch.ps1` clones tag
+`v1.16-r2` into `work\src\k2a-1.16-r2\`, and `dotnet build k2a\K2aHarness.csproj -c Release
+-p:K2aRelease=1.16-r2` builds it into `k2a\bin\1.16-r2\` beside 1.15-r6's, from the same
+`StandIns.cs` and `Driver.cs`. **The files it compiles are the same at both tags**: `git diff
+v1.15-r6 v1.16-r2 -- src/KeePassLib2Android src/Kp2aBusinessLogic/database/KdbxDatabaseFormat.cs`
+is empty, so the harness runs the same code of both releases.
+
+`calibrate.py --k2a 1.16-r2 k2a`, on 2026-12-14, held the 60 cells to the ground of 1.15-r6 as 7.1
+has them: 57 agree and 3 more as the variant, every line of `recorded\calibrate-k2a-1.16-r2.txt`
+that of `calibrate-k2a.txt` but the jobs' time, 2082 ms against 2070 (`--ground` holds the same
+cells to another record, with that record's name in the output's). The k2a-store measurement's jobs
+(`spikes\storage\android\scripts\source\run-source.ps1 -Release 1.16-r2`), read by the product's
+reader, made 18 blocks, each the ground's `k2a-store\source\read.txt` block (`compare_read.py`
+both ways).
+
 ## 8. Measurement 1: the places of the format (`places.py`)
 
 The kdbx-places family's phone bases, made by that family's `android\make-bases.py` into
@@ -359,7 +378,8 @@ file under the scanner.
 
 ## 12. What is recorded, and what was replaced
 
-`recorded\` holds this run's output as `out\` had it: `calibrate-k2a.txt`, `calibrate-kpdx.txt`,
+`recorded\` holds this run's output as `out\` had it: `calibrate-k2a.txt`,
+`calibrate-k2a-1.16-r2.txt` (7.4), `calibrate-kpdx.txt`,
 `repeat-kpdx.txt`, `places-table.md`, `places-k2a.txt`, `places-kpdx.txt`, `places-kplib.txt`,
 `places-k2a-harness.txt`, `places-kpdx-harness.txt`, `store-table.md`, `long-<program>-summary.txt`
 and `long-<program>-findings.txt`,

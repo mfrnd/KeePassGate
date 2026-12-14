@@ -4,7 +4,16 @@
        that `fetch.ps1` puts in `work\src\k2a\`, unchanged, beside the stand-ins in `StandIns.cs`
        for the few Android and Java types it touches, and the app's `KdbxDatabaseFormat.cs`, the
        format its loader and its save use. No file of Keepass2Android is carried here: the sources
-       are compiled from where the fetch left them. `Driver.cs` drives them as the app does. -->
+       are compiled from where the fetch left them. `Driver.cs` drives them as the app does.
+       `-p:K2aRelease=1.16-r2` compiles the release `fetch.ps1` puts in `work\src\k2a-1.16-r2\`
+       instead, into `bin\1.16-r2\` and `obj\1.16-r2\`; 1.15-r6's build stays where it is. -->
+  <PropertyGroup>
+    <K2aRelease Condition="'$(K2aRelease)' == ''">1.15-r6</K2aRelease>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(K2aRelease)' != '1.15-r6'">
+    <OutputPath>bin\$(K2aRelease)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(K2aRelease)\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -17,6 +26,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>$(NoWarn);CS0618;CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS1998;CS8632;SYSLIB0021;SYSLIB0022;SYSLIB0023;SYSLIB0041;SYSLIB0045;SYSLIB0014;SYSLIB0039;SYSLIB0057;SYSLIB0060;CA1416;CA2022</NoWarn>
     <K2aSrc>$(MSBuildThisFileDirectory)..\work\src\k2a\src\</K2aSrc>
+    <K2aSrc Condition="'$(K2aRelease)' != '1.15-r6'">$(MSBuildThisFileDirectory)..\work\src\k2a-$(K2aRelease)\src\</K2aSrc>
   </PropertyGroup>
 
   <ItemGroup>

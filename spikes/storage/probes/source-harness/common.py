@@ -28,6 +28,14 @@ DUMPER2 = HERE / "dumper2" / "bin" / "Release" / "net48" / "StoreProbeDX.exe"
 K2A = HERE / "k2a" / "bin" / "Release" / "net10.0" / "K2aHarness.exe"
 KPDX_DIR = HERE / "kpdx"
 
+
+def k2a_at(release):
+    """The Keepass2Android harness of a release: 1.15-r6's in `k2a\\bin\\Release\\`, another's in
+    `k2a\\bin\\<release>\\Release\\`, where `-p:K2aRelease=<release>` builds it (section 5)."""
+    if release == "1.15-r6":
+        return K2A
+    return HERE / "k2a" / "bin" / release / "Release" / "net10.0" / "K2aHarness.exe"
+
 NOW_CUTOFF = "2026-11-15T12:00:00Z"
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 RANDOM_ID = re.compile(r"~[0-9a-f]{8}\b")

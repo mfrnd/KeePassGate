@@ -2,7 +2,8 @@
 .SYNOPSIS
     Runs the k2a-store measurement's saves, edits and merges through Keepass2Android 1.15-r6's own
     database code (the source harness), into a files directory the product's reader takes as it
-    takes the emulator's.
+    takes the emulator's. -Release 1.16-r2 runs them through that release's harness, which
+    `fetch.ps1` builds beside 1.15-r6's.
 
 .DESCRIPTION
     -Files names a directory holding `bases\big-A.kdbx`, `bases\big-B.kdbx` and `bases\big.certs`,
@@ -15,10 +16,11 @@
 
         powershell.exe -NoProfile -File spikes\storage\android\scripts\source\run-source.ps1 -Files <dir>
 #>
-param([Parameter(Mandatory)] [string] $Files, [int] $Runs = 2)
+param([Parameter(Mandatory)] [string] $Files, [int] $Runs = 2, [string] $Release = '1.15-r6')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$harness = Join-Path $here '..\..\..\probes\source-harness\k2a\bin\Release\net10.0\K2aHarness.exe'
+$bin = if ($Release -eq '1.15-r6') { 'bin' } else { "bin\$Release" }
+$harness = Join-Path $here "..\..\..\probes\source-harness\k2a\$bin\Release\net10.0\K2aHarness.exe"
 $harness = [IO.Path]::GetFullPath($harness)
 if (-not (Test-Path $harness)) { throw "build the source harness first: $harness" }
 if (-not (Test-Path (Join-Path (Split-Path $harness) 'libargon2.dll'))) { throw 'libargon2.dll is not beside the harness: run fetch.ps1, then build' }
