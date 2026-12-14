@@ -1,0 +1,24 @@
+# cspell:ignore SIGSTOP SIGCONT dumpsys aerr multiinstance
+Android's dialog for a program not responding, as the emulator shows it (2026-12-14 10:18 UTC):
+kpg30 started as run.py starts it, booted in 41 s, Keepass2Android started by monkey and its
+process stopped by SIGSTOP 10 s later, a tap and BACK given to it; the dialog shown at once
+(`dumpsys window windows`: Window{5194218 u0 Application Not Responding:
+keepass2android.keepass2android}), dumped by `uiautomator dump`; every node with its text,
+resource id, class and package, in the dump's order:
+
+text="" resource-id="" class="android.widget.FrameLayout" package="android"
+text="" resource-id="" class="android.widget.FrameLayout" package="android"
+text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="android"
+text="" resource-id="android:id/parentPanel" class="android.widget.LinearLayout" package="android"
+text="" resource-id="android:id/topPanel" class="android.widget.LinearLayout" package="android"
+text="" resource-id="android:id/title_template" class="android.widget.LinearLayout" package="android"
+text="Keepass2Android isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android"
+text="" resource-id="android:id/customPanel" class="android.widget.FrameLayout" package="android"
+text="" resource-id="android:id/custom" class="android.widget.FrameLayout" package="android"
+text="" resource-id="" class="android.widget.LinearLayout" package="android"
+text="Close app" resource-id="android:id/aerr_close" class="android.widget.Button" package="android"
+text="Wait" resource-id="android:id/aerr_wait" class="android.widget.Button" package="android"
+
+No node of the program's own window is in the dump: while the dialog shows, UI automation sees its
+window alone. The program continued (SIGCONT), cleared, and the emulator stopped by `adb emu kill`,
+exit 0, leaving `multiinstance.lock` empty.

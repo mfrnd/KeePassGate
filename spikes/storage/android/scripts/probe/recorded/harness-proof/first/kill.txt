@@ -1,0 +1,2 @@
+# cspell:ignore SIGSEGV
+2026-12-14T09:55:14.618Z SIGSEGV to 614 after the load of proof-r34

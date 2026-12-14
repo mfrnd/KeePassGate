@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
 # cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre srcname
-# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV RUNSY qcow
+# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV RUNSY qcow aerr
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
 
