@@ -1,0 +1,76 @@
+run 20261214T103824Z: 4 cases, reset by snapshot, states b
+PART emulator 938.79 2026-12-14T10:38:24.727Z
+the stale lock kpg30.avd/multiinstance.lock taken away: it names no process
+### 2026-12-14T10:38:24.785Z waiting for boot (up to 600 s)
+### 2026-12-14T10:39:10.006Z booted after 46 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec 14 10:39:16 UTC 2026
+Mon Dec 14 10:39:17 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 531: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 997.40 2026-12-14T10:39:23.336Z
+PART prep b 1007.18 2026-12-14T10:39:33.122Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state b: prefs set B:  <boolean name="permit_cleartext_traffic" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+PART snapshot-save b 1010.94 2026-12-14T10:39:36.882Z
+OK
+PART cases 1019.61 2026-12-14T10:39:45.553Z
+PASS 2026-12-14T10:39:20.861Z: Windows took WSL's zero-filled pages back, the canary read in 51 ms
+  bg-b-amcoff-r40: 0 fatal exception(s) in the device log
+CASE 2026-12-14T10:47:45.610Z k2a-sy bg-b-amcoff-r40: rc=0, 479.4 s: snapshot load 11.2 s, session 11.0 s, the file put in place 2.5 s, the steps 452.1 s, the pull 2.7 s; A PASS at 2026-12-14T10:41:53.329Z in its steps
+PASS 2026-12-14T10:41:53.329Z: Windows took WSL's zero-filled pages back, the canary read in 298 ms
+  bg-b-amcoff-r41: 0 fatal exception(s) in the device log
+CASE 2026-12-14T10:55:51.870Z k2a-sy bg-b-amcoff-r41: rc=0, 486.2 s: snapshot load 15.9 s, session 8.5 s, the file put in place 0.7 s, the steps 458.2 s, the pull 2.7 s
+  bg-b-amcoff-r42: 0 fatal exception(s) in the device log
+CASE 2026-12-14T11:03:39.303Z k2a-sy bg-b-amcoff-r42: rc=0, 467.4 s: snapshot load 6.0 s, session 8.0 s, the file put in place 0.7 s, the steps 450.1 s, the pull 2.6 s; A PASS at 2026-12-14T10:56:58.097Z in its steps
+PASS 2026-12-14T10:56:58.097Z: Windows took WSL's zero-filled pages back, the canary read in 45 ms
+  bg-b-amcoff-r43: 0 fatal exception(s) in the device log
+CASE 2026-12-14T11:11:57.486Z k2a-sy bg-b-amcoff-r43: rc=0, 498.0 s: snapshot load 35.4 s, session 8.5 s, the file put in place 0.7 s, the steps 450.8 s, the pull 2.6 s; A PASS at 2026-12-14T11:04:02.684Z in its load; A PASS at 2026-12-14T11:04:06.754Z in its load
+PART cases-done 2951.55 2026-12-14T11:11:57.486Z
+PART stopped 2960.33 2026-12-14T11:12:06.264Z
+PASS 2026-12-14T11:04:02.684Z: Windows took WSL's zero-filled pages back, the canary read in 21 ms
+PASS 2026-12-14T11:04:06.754Z: Windows took WSL's zero-filled pages back, the canary read in 64 ms
+4 cases, 0 failed
+3 cases a pass came during
+  bg-b-amcoff-r40 (steps)
+  bg-b-amcoff-r42 (steps)
+  bg-b-amcoff-r43 (load, load)
