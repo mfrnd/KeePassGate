@@ -69,7 +69,7 @@ program at all.
 | --- | --- | --- | --- |
 | KeePass | 2.62 | Compatible with conditions, and the reference the others are held against | Copies are brought together with Synchronize; Overwrite is never the answer to a changed file; Save As never goes over the open file |
 | KeePassXC | 2.8.0 | Compatible with conditions | Overwrite is never the answer to a changed file, nor Ignore followed by a save; what another copy deleted comes back in its merge |
-| Keepass2Android | 1.15-r6 | Compatible with conditions | "No, overwrite" is never the answer to "Merge changes?"; "Always merge on conflict" is a setting of each installation; changes saved while the server is out of reach wait until "Synchronize database..." |
+| Keepass2Android | 1.15-r6, 1.16-r2 | Compatible with conditions | "No, overwrite" is never the answer to "Merge changes?"; "Always merge on conflict" is a setting of each installation; changes saved while the server is out of reach wait until "Synchronize database..." |
 | KeePassDX | 4.5.8 | Incompatible, as measured: criteria 2 and 3 | none found |
 | KeePassDroid | 2.7 | Incompatible, as measured: criteria 2 and 3 | none found |
 | Every other program and release | | Not measured | |
@@ -94,25 +94,26 @@ entry of the operator's deleted in a copy comes back, and an entry the plugin re
 and stays out of force (`measured-desktop-windows`, `measured-store-as-a-whole`,
 `measured-decided-store`, `measured-rules-cut-parts`).
 
-**Keepass2Android 1.15-r6.** Run on an Android 11 emulator over two files the plugin wrote, with
-1,198 entries in its group and fields of up to 25,032 characters: every save and merge kept every
-entry of the plugin's group with its protection and history, and every deletion record, and so did
-an edit and a record edited by hand in its own code, compiled for the desktop. The plugin read each
-result as it read the file opened, or as KeePass's own Synchronize of the same two files. "Merge
-changes?" came before anything was written, on the phone's own storage and over WebDAV, in every
-run that reached it: one WebDAV run ended first in a crash of the program's own, its
+**Keepass2Android 1.15-r6 and 1.16-r2.** Run on an Android 11 emulator over two files the plugin
+wrote, with 1,198 entries in its group and fields of up to 25,032 characters: every save and merge
+kept every entry of the plugin's group with its protection and history, and every deletion record,
+and so did an edit and a record edited by hand in its own code, compiled for the desktop. The plugin
+read each result as it read the file opened, or as KeePass's own Synchronize of the same two files.
+"Merge changes?" came before anything was written, on the phone's own storage and over WebDAV, in
+every run that reached it: one WebDAV run ended first in a crash of the program's own, its
 [issue #1936](https://github.com/PhilippC/keepass2android/issues/1936), and wrote nothing. "Yes,
-merge" gave KeePass's result line for line. Its own code, compiled for the
-desktop, ran 2,100 saves and 2,400 merges with no difference from KeePass's (`measured-k2a-store`).
-"No, overwrite" puts the phone's older copy over the file (`measured-overwrite`,
-`measured-k2a-synchronize`). "Always merge on conflict" takes the question away and merges every
-time, losing nothing measured, but it belongs to the installation: a phone set up again, or
-another phone, starts with it off and asks again. A change saved while the server is out of reach
-waits in the phone's cache with no message, and nothing sends it by itself once the server is back
-(`measured-k2a-background`). Its Synchronize keeps a single recycle bin, chosen as KeePass's own
-Synchronize chooses it, and in the 24 files it wrote every entry of the plugin's group that either
-copy held and no deletion record names arrived intact, the records of bins among them
-(`measured-bins`).
+merge" gave KeePass's result line for line. Its own code, compiled for the desktop, ran 2,100 saves
+and 2,400 merges with no difference from KeePass's (`measured-k2a-store`). "No, overwrite" puts the
+phone's older copy over the file (`measured-overwrite`, `measured-k2a-synchronize`). "Always merge
+on conflict" takes the question away and merges every time, losing nothing measured, but it belongs
+to the installation: a phone set up again, or another phone, starts with it off and asks again. A
+change saved while the server is out of reach waits in the phone's cache with no message, and
+nothing sends it by itself once the server is back (`measured-k2a-background`). Its Synchronize
+keeps a single recycle bin, chosen as KeePass's own Synchronize chooses it, and in the 24 files it
+wrote every entry of the plugin's group that either copy held and no deletion record names arrived
+intact, the records of bins among them (`measured-bins`). 1.16-r2 ran through the same cases and
+ended in each as 1.15-r6 did, the crash of issue #1936 included, which it still has
+(`measured-k2a-1.16-r2`).
 
 **KeePassDX 4.5.8.** It wrote its older copy over a replaced file at its next save in 22 runs of
 22, its warning, where it appeared at all, offering OK alone. Its merge applies a deletion from the
