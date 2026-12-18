@@ -28,12 +28,14 @@ namespace KeePassGate.Spec
     /// `maxProperties` caps how many it holds, each member an object of strings whose names the
     /// schema fixes with `properties`, `required` and `additionalProperties: false`, and whose
     /// strings are held to what a string at the top is held to. That is one level of nesting,
-    /// declared and checked, and nothing inside a map's member may be a list or a map. The router
-    /// reads a body with a map allowed under the names the schema declares a map under,
-    /// `SpecOperation.Maps`, and under no other, and refuses to load a document in which an
-    /// operation declares a map its handler does not name. **No more than `JsonBody` reads,
-    /// either**: an array may hold no more than `JsonBody.MaxItems` items, a map no more than
-    /// `JsonBody.MaxMapMembers` members, and a body or a map's member no more than
+    /// declared and checked, and nothing inside a map's member may be a list or a map. **This
+    /// reverses the rule that a body is one flat object**, for the reason `JsonBody` gives:
+    /// `createEntry` takes an entry's custom fields with it, under `fields`, so that the entry and
+    /// its fields are one write. The router reads a body with a map allowed under the names the
+    /// schema declares a map under, `SpecOperation.Maps`, and under no other, and refuses to load a
+    /// document in which an operation declares a map its handler does not name. **No more than
+    /// `JsonBody` reads, either**: an array may hold no more than `JsonBody.MaxItems` items, a map
+    /// no more than `JsonBody.MaxMapMembers` members, and a body or a map's member no more than
     /// `JsonBody.MaxMembers` members, because the reader refuses a larger body before this is
     /// asked, and a document allowing more would offer bodies nothing accepts. No schema library
     /// does this job. The cheapest brings two assemblies and a license an MIT plugin cannot take;

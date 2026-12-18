@@ -73,6 +73,18 @@ namespace KeePassGate.Vault
         bool Protects(string field);
 
         /// <summary>
+        /// Whether the plugin's store keeps this name for itself, on whichever entry it is: a
+        /// name beginning `KPG.`, byte for byte or as an entry's own strings compare names.
+        /// </summary>
+        /// <remarks>
+        /// **A rule about names, which asks the database nothing**, so a handler may ask it
+        /// before a change has found its node. Asked of a name a new entry is to be made with,
+        /// which no route could name again: every route answers a string of the store as a
+        /// string the entry does not hold, `STORE.md` §633.
+        /// </remarks>
+        bool Reserves(string field);
+
+        /// <summary>
         /// What <paramref name="read"/> returned, with the database held still for the whole of it.
         /// </summary>
         /// <remarks>
@@ -207,18 +219,31 @@ namespace KeePassGate.Vault
 
         /// <summary>
         /// Puts a new entry in a group, holding the five standard fields whether or not they are
-        /// named.
+        /// named, and the custom fields it is made with.
         /// </summary>
         /// <param name="expiry">
         /// When the new entry expires, or null, as <see cref="VaultExpiry.Never"/>, for an entry
         /// that does not expire.
         /// </param>
-        /// <param name="asking">As <see cref="CreateGroup"/> takes it, about the group.</param>
+        /// <param name="asking">
+        /// As <see cref="CreateGroup"/> takes it, about the group, guarded where any string the
+        /// entry would be made with is protected, a custom field among them.
+        /// </param>
+        /// <param name="custom">
+        /// The custom fields the entry is made with, or null for none, each stored as
+        /// <see cref="CreateField"/> stores a field and in the same change as the entry, so the
+        /// entry is made with every field or not at all. A name the database cannot tell from one
+        /// of the five, or from another name here, is <see cref="VaultWrite.Conflict"/>, answered
+        /// before whether a dialog is filling the group, as <see cref="CreateField"/> answers a
+        /// name taken. A name that is empty or that <see cref="Reserves"/> is a failure on this
+        /// side, since the handler refuses both before asking.
+        /// </param>
         VaultWrite CreateEntry(
             string groupUuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null);
+            VaultExpiry expiry = null,
+            IReadOnlyList<VaultNewField> custom = null);
 
         /// <summary>
         /// Sets the strings named on an entry, and one it already holds keeps the protection it had.

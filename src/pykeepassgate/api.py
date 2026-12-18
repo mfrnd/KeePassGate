@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
-from .client import ROOT, GateClient, Renewal, Status
+from .client import ROOT, GateClient, NewField, Renewal, Status
 from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
 from .errors import (
     AmbiguousName,
@@ -115,6 +115,7 @@ __all__ = [
     "IncompatibleGate",
     "KeyPassword",
     "MalformedToken",
+    "NewField",
     "NotAdmitted",
     "NotPaired",
     "Pairing",

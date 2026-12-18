@@ -18,8 +18,8 @@ import base64
 import contextlib
 import json
 import os
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -106,6 +106,20 @@ class Status:
     database: str
     version: str
     revision: str
+
+
+@dataclass(frozen=True)
+class NewField:
+    """A custom field `create_entry` makes with its entry, under its name in `fields`.
+
+    `value` and `protected` are `create_field`'s: `protected=True` stores the value protected
+    whatever the field is called, and leaving it `False` sends no marker, so the database
+    protects the value only where it protects that name. Its repr leaves the value out, as every
+    repr here leaves out what it holds.
+    """
+
+    value: str = field(repr=False)
+    protected: bool = False
 
 
 @dataclass(frozen=True)
@@ -871,20 +885,34 @@ class GateClient:
         url: str | None = None,
         notes: str | None = None,
         expires: datetime | Literal["auto", False] | None = None,
+        fields: Mapping[str, NewField] | None = None,
     ) -> str:
         """Put a new entry in a group, and answer with what addresses it.
-
-        Only the five standard strings, because adding anything else is a different verb: use
-        `create_field` afterwards, which is what `create` and `update` being separate means.
 
         `expires` is when the entry expires: a moment with a time zone; `"auto"`, for whatever
         KeePass's options give every new entry, which is none unless the operator switched that
         on; or `False`, or leaving it out, for an entry that does not expire. Nothing is assumed:
         the options apply only when asked for.
+
+        `fields` are the custom fields the entry is made with, by name, each a `NewField`, at most
+        32 of them, and the entry is made with all of them or with none, in one write, so a failure
+        cannot leave an entry missing a field, as making it and then calling `create_field` for each
+        could. That reverses what this method held before, that anything beyond the five standard
+        strings is added afterwards, because adding a field is a different verb from making an
+        entry; `create_field` is still how a field is added to an entry that exists.
+
+        Each field is held to what `create_field` holds a field to and asks what it asks,
+        `protected` beside `create` for a protected value: refused by the rules, the whole entry
+        is `RouteRefused` with `404`. A name that is one of the five standard fields, or that the
+        database cannot tell from one of them or from another name in `fields`, is `409`, and a
+        name `create_field` would refuse as malformed, or a name beginning `KPG.`, is `400`.
         """
         body = self._standard(title, username, password, url, notes)
         if expires is not None:
             body[EXPIRES] = _expiry(expires, creating=True)
+
+        if fields:
+            body["fields"] = {name: _new_field(new) for name, new in fields.items()}
 
         return made(self._request("POST", f"/groups/{_segment(group)}/entries", body, _refuse))
 
@@ -1912,6 +1940,19 @@ def _moment(value: object) -> datetime:
             return moment.replace(tzinfo=UTC)
 
     raise ProtocolError("the gate refused a renewal until a moment this client cannot read")
+
+
+def _new_field(new: NewField) -> dict[str, str]:
+    """A custom field as `createEntry` takes it, with its marker sent only when it is `True`.
+
+    `create_field` sends the marker the same way, so `protected=False` means here what it means
+    there: whatever the database protects under that name, and never a protection taken away.
+    """
+    sent = {"value": new.value}
+    if new.protected:
+        sent["protected"] = "true"
+
+    return sent
 
 
 def _refuse(reply: transport.Response) -> None:

@@ -325,9 +325,10 @@ That is the grant to give a program that has to work out which entry it is looki
 does not tell it enough to tell two entries apart, and `R` used to tell it everything.
 
 **It governs changing them too.** A rule with `U` and without `P` can correct an address and cannot
-overwrite a password; one with `C` and without `P` can add a field and not a protected one. This is
-worth more than it looks: a program that quietly replaces a password with one somebody else chose
-has taken the account, and nothing in a log of "an entry was updated" states which happened.
+overwrite a password; a rule with `C` and without `P` can add a field and not a protected field, to
+an entry that is there or with an entry it makes. This is worth more than it looks: a program that
+quietly replaces a password with a password somebody else chose has taken the account, and nothing
+in a log of "an entry was updated" states which happened.
 
 **A write verb reaches further than the entry it is written on.** KeePass resolves what some
 fields hold rather than using them as they stand: a URL it is told to open, a value being copied, an

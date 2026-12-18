@@ -585,6 +585,34 @@ namespace KeePassGate.Vault
         }
     }
 
+    /// <summary>
+    /// A custom field an entry is made with: its name, its value, and whether the request marks
+    /// it protected.
+    /// </summary>
+    /// <remarks>
+    /// **What `CreateField` takes, gathered so that an entry can take several.** A name the
+    /// database protects is stored protected whichever way <see cref="IsProtected"/> is, as
+    /// <see cref="IVault.CreateField"/> stores it, and that is settled inside the change.
+    /// </remarks>
+    public sealed class VaultNewField
+    {
+        public VaultNewField(string name, string value, bool isProtected)
+        {
+            Name = name;
+            Value = value;
+            IsProtected = isProtected;
+        }
+
+        /// <summary>The name, as the request spelled it.</summary>
+        public string Name { get; private set; }
+
+        /// <summary>The value, as the request spelled it.</summary>
+        public string Value { get; private set; }
+
+        /// <summary>Whether the request marks the value protected.</summary>
+        public bool IsProtected { get; private set; }
+    }
+
     /// <summary>What a create or an update asks of an entry's expiry.</summary>
     /// <remarks>
     /// **Null wherever one is taken means the request named none**, which a create reads as an

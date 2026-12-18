@@ -8,6 +8,7 @@ using KeePassGate.Diagnostics;
 using KeePassGate.Spec;
 using KeePassGate.Transport;
 using KeePassGate.Vault;
+using Microsoft.OpenApi.Models;
 
 namespace KeePassGate.Pipeline
 {
@@ -75,7 +76,10 @@ namespace KeePassGate.Pipeline
         /// handler that reads its body flat. An operation that is not here reads no map.
         /// </remarks>
         internal static readonly IReadOnlyDictionary<string, IReadOnlyCollection<string>> Maps =
-            new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.Ordinal);
+            new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.Ordinal)
+            {
+                { GateOperations.CreateEntry, new[] { FieldsMember } },
+            };
 
         /// <summary>
         /// The member an entry's expiry travels under: answered by a read, and taken by a create
@@ -88,6 +92,29 @@ namespace KeePassGate.Pipeline
 
         /// <summary>The query parameter that leaves expired entries out of a listing when it is `false`.</summary>
         private const string IncludeExpiredParameter = "includeExpired";
+
+        /// <summary>
+        /// The member of a create's body holding the custom fields its entry is made with, keyed
+        /// by name: the one map a handler here reads, <see cref="Maps"/>.
+        /// </summary>
+        internal const string FieldsMember = "fields";
+
+        /// <summary>
+        /// What the name of a custom field a create makes is held to, which is what `createField`
+        /// holds its `name` to: at least one character and at most 512, counted as the document
+        /// counts them.
+        /// </summary>
+        /// <remarks>
+        /// **Here rather than in the document**, because a name is the key of a map and OpenAPI
+        /// 3.0 holds the keys of a map to nothing, having no `propertyNames`.
+        /// `EmbeddedDocumentTests` holds this to agreeing with the `name` `createField` declares.
+        /// </remarks>
+        internal static readonly OpenApiSchema FieldName = new OpenApiSchema
+        {
+            Type = "string",
+            MinLength = 1,
+            MaxLength = 512,
+        };
 
         public static void ListGroups(IGateContext context)
         {
@@ -320,17 +347,88 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            // With the map the schema declares, as the router read it. Read flat, a body making
+            // custom fields would read as no body at all, and the entry would be made with the five
+            // empty, without the values the body named and without its custom fields.
+            var body = JsonBody.Read(context.Body, Maps[GateOperations.CreateEntry]);
+
             VaultExpiry expiry;
-            if (!Expiring(context, true, out expiry))
+            if (!Expiring(body, true, out expiry))
             {
                 context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
                 return;
             }
 
+            IReadOnlyList<VaultNewField> custom;
+            if (!Custom(context, vault, body, out custom))
+            {
+                return;
+            }
+
             // Whether a protected value may be set is asked by the write, of the group it finds
-            // and of what the database protects at that moment: `Asking` has the reason.
+            // and of what the database protects at that moment: `Asking` has the reason. A custom
+            // field marked protected is a protected value, so the switch is asked of the group as
+            // it is asked for the password, which is where `createField` would ask it of the entry
+            // this makes: the entry holds no rule of its own, so the group's rules are its rules.
             Answer(context, vault.CreateEntry(
-                Captured(context, "uuid"), Standard(context), Asking(context, false, Setting(AclVerb.Create)), expiry));
+                Captured(context, "uuid"), Standard(body), Asking(context, false, Setting(AclVerb.Create)), expiry, custom));
+        }
+
+        /// <summary>
+        /// The custom fields a create's body makes its entry with, or false once one of them is
+        /// refused, in which case the refusal is written.
+        /// </summary>
+        /// <remarks>
+        /// **The questions `CreateField` asks of its body, with its answers.** A `protected`
+        /// marker this does not read, a name outside the lengths `createField` declares,
+        /// <see cref="FieldName"/>, and a name the routes could not name again,
+        /// <see cref="Unnameable"/>, are each `400 malformed`; the router has held each value and
+        /// marker to the schema of a map's member, which repeats `createField`'s.
+        ///
+        /// **A name of the plugin's store is `400 malformed` too**, where `createField` answers
+        /// `404`. That answer is about the node the route names, which here is the group, and a
+        /// client told the group is out of reach would be told something that is not so; the name
+        /// is refused for what it is, whatever the database holds, as a name no route could name
+        /// again, since every route answers a string of the store as a string the entry does not
+        /// hold.
+        ///
+        /// Whether a name is taken, by one of the five or by another name in the body, is the
+        /// vault's to answer, inside the change and before whether a dialog is filling the group,
+        /// as `CreateField` leaves it.
+        /// </remarks>
+        private static bool Custom(
+            IGateContext context, IVault vault, JsonBody body, out IReadOnlyList<VaultNewField> custom)
+        {
+            custom = null;
+
+            var map = body == null ? null : body.Map(FieldsMember);
+            if (map == null)
+            {
+                return true;
+            }
+
+            var fields = new List<VaultNewField>(map.Count);
+            foreach (var member in map)
+            {
+                bool marked;
+                if (!Marked(member.Value.Text("protected"), out marked)
+                    || !BodyCheck.Fits(FieldName, member.Key)
+                    || vault.Reserves(member.Key))
+                {
+                    context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
+                    return false;
+                }
+
+                if (Unnameable(context, member.Key, FieldRouteCharacters))
+                {
+                    return false;
+                }
+
+                fields.Add(new VaultNewField(member.Key, member.Value.Text("value"), marked));
+            }
+
+            custom = fields;
+            return true;
         }
 
         public static void UpdateEntry(IGateContext context)
@@ -341,15 +439,17 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            var body = JsonBody.Read(context.Body);
+
             VaultExpiry expiry;
-            if (!Expiring(context, false, out expiry))
+            if (!Expiring(body, false, out expiry))
             {
                 context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
                 return;
             }
 
             Answer(context, vault.UpdateEntry(
-                Captured(context, "uuid"), Standard(context), Asking(context, true, Setting(AclVerb.Update)), expiry));
+                Captured(context, "uuid"), Standard(body), Asking(context, true, Setting(AclVerb.Update)), expiry));
         }
 
         public static void DeleteEntry(IGateContext context)
@@ -909,12 +1009,12 @@ namespace KeePassGate.Pipeline
 
         /// <summary>The standard fields a body named, and only those it named.</summary>
         /// <remarks>
-        /// `expires` is the one member of those bodies that is not a string the entry holds, and
-        /// <see cref="Expiring"/> reads it instead: written here, it would be a custom field.
+        /// `expires` is the one string of those bodies that is not a string the entry holds, and
+        /// <see cref="Expiring"/> reads it instead: written here, it would be a custom field. A
+        /// create's `fields` is a map rather than a string, which <see cref="Custom"/> reads.
         /// </remarks>
-        private static IReadOnlyDictionary<string, string> Standard(IGateContext context)
+        private static IReadOnlyDictionary<string, string> Standard(JsonBody body)
         {
-            var body = JsonBody.Read(context.Body);
             var fields = new Dictionary<string, string>(StringComparer.Ordinal);
 
             if (body == null)
@@ -952,11 +1052,10 @@ namespace KeePassGate.Pipeline
         /// and `BodyCheck` implements neither `format` nor `enum`, so it refuses at startup a
         /// schema declaring either.
         /// </remarks>
-        private static bool Expiring(IGateContext context, bool creating, out VaultExpiry expiry)
+        private static bool Expiring(JsonBody body, bool creating, out VaultExpiry expiry)
         {
             expiry = null;
 
-            var body = JsonBody.Read(context.Body);
             var asked = body == null ? null : body.Text(ExpiresMember);
 
             if (asked == null)

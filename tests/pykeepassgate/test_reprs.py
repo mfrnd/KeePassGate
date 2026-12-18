@@ -18,7 +18,7 @@ import pytest
 
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate import refs, transport
-from pykeepassgate.client import GateClient
+from pykeepassgate.client import GateClient, NewField
 from pykeepassgate.errors import (
     AmbiguousName,
     GateError,
@@ -160,6 +160,10 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
         }
     )
     printed.append(refusal(lambda: refs.resolve(paired, beyond, f"{SENTINEL}{{S:übung}}")))
+
+    # A field a program is about to make with its entry, protected and not: what it holds is a
+    # value as much as anything read is.
+    printed += [NewField(SENTINEL, protected=True), NewField(SENTINEL)]
 
     kinds = {type(each) for each in printed}
     assert {

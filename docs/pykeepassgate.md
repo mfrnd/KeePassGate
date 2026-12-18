@@ -584,6 +584,10 @@ uuid = client.create_entry(
     password="...",
     url="https://invented.invalid",
     expires="auto",
+    fields={
+        "Environment": api.NewField("staging"),
+        "Deploy key": api.NewField("...", protected=True),
+    },
 )
 
 client.update_entry(uuid, notes="Made by the build agent.")
@@ -618,6 +622,15 @@ expiry off, as rotating an expired password wants. Left out, a new entry does no
 update leaves the expiry as it is. A moment is sent in UTC to the second, and one with no time zone
 is refused with `ValueError` before anything is sent, because which instant it names would be a
 guess.
+
+**Custom fields come with the entry**, as `fields`, each a `NewField` holding the value and whether
+it is protected, as `create_field` takes them, and at most 32 of them. The entry is made with every
+field or with none, in one write, so a program making an entry for a secret is never left with the
+entry and not the secret, as making the entry and then adding each field could leave it. A field is
+held to what `create_field` holds a field to, and a protected field needs `P` beside `C`. A name
+that is one of the five standard fields, or that the database cannot tell from one of them or from
+another name in `fields`, is `RouteRefused` with `409`, and a name beginning `KPG.` is
+`RouteRefused` with `400`.
 
 Groups are written the same way:
 

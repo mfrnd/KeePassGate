@@ -32,9 +32,13 @@ namespace KeePassGate.Transport
     /// and the router hands it the names the operation's schema declares a map under. So an object
     /// arriving where no schema declares a map is refused here exactly as it always was, and every
     /// text read without a name, which is every string of the plugin's store and every rule kept
-    /// there, is still one flat object or nothing. A map holds at most <see cref="MaxMapMembers"/>
-    /// members and each of them at most <see cref="MaxMembers"/> strings; a list, a number or an
-    /// object inside a map's member is refused, and so is anything deeper.
+    /// there, is still one flat object or nothing. **This reverses the rule that a body is one flat
+    /// object of strings and arrays of strings**, and for one reason: `createEntry` takes an
+    /// entry's custom fields with the entry, so that an entry and its fields are one write, and a
+    /// failure between two requests cannot leave an entry missing a field. A map holds at most
+    /// <see cref="MaxMapMembers"/> members and each of them at most <see cref="MaxMembers"/>
+    /// strings; a list, a number or an object inside a map's member is refused, and so is anything
+    /// deeper.
     ///
     /// **What it does not refuse is a trailing comma, a comment inside the object, a string or a
     /// name in single quotes, a name in no quotes at all, `\'` inside a string, a tab, line feed

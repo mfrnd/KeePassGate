@@ -19,7 +19,7 @@ from urllib.parse import quote
 import pytest
 
 from pykeepassgate import credentials as credentials_module
-from pykeepassgate.client import ROOT, GateClient
+from pykeepassgate.client import ROOT, GateClient, NewField
 from pykeepassgate.errors import ProtocolError, Withheld
 from pykeepassgate.model import Access, Attachment, Entry, Field, Fields, Group, Identity
 from pykeepassgate.testing import FakeGate, identified
@@ -513,6 +513,33 @@ def test_an_entry_is_made_changed_and_removed(gate: FakeGate, paired: GateClient
     assert gate.requests[-1] == ("DELETE", f"/entries/{UUID}")
 
 
+def test_an_entry_and_its_custom_fields_are_one_request(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    """The fields go with the entry, so nothing is left to send once the entry is made.
+
+    A field left unmarked sends no marker, as `create_field` sends none, and an empty mapping
+    sends no `fields` at all.
+    """
+    sent: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return 201, json.dumps({"uuid": UUID})
+
+    gate.handler = answer
+
+    assert paired.create_entry(title="an invented service", fields=FIELDS) == UUID
+    assert gate.requests == [("POST", f"/groups/{ROOT}/entries")]
+    assert sent == [{"Title": "an invented service", "fields": FIELDS_SENT}]
+
+    paired.create_entry(title="an invented service", fields={})
+    assert sent[-1] == {"Title": "an invented service"}
+
+    paired.create_entry(fields={"left open": NewField("", protected=False)})
+    assert sent[-1] == {"fields": {"left open": {"value": ""}}}
+
+
 def test_every_create_takes_the_201_the_document_declares(
     gate: FakeGate, paired: GateClient
 ) -> None:
@@ -827,6 +854,16 @@ STANDARD_SENT = {
     "Notes": "invented notes",
 }
 
+#: Custom fields an entry is made with, the first protected, and what goes on the wire for them.
+FIELDS = {
+    "api key": NewField("not-a-real-key", protected=True),
+    "region": NewField("invented-region"),
+}
+FIELDS_SENT = {
+    "api key": {"value": "not-a-real-key", "protected": "true"},
+    "region": {"value": "invented-region"},
+}
+
 ATTACHED = base64.b64encode(b"an invented attachment").decode("ascii")
 REPLACED = base64.b64encode(b"replaced").decode("ascii")
 
@@ -836,7 +873,7 @@ MOMENT = datetime(2031, 2, 3, 4, 5, 6, tzinfo=UTC)
 #: Every call that puts a caller's value into a path or a body: the operation it is meant to be,
 #: the call, what fills the path's parameters, and the body it has to send, or None for none.
 #: Every optional argument is given, so a body missing a member the client can write is wrong.
-WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, str] | None]] = [
+WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, Any] | None]] = [
     ("readGroup", lambda c: c.group(AWKWARD), {"uuid": AWKWARD}, None),
     ("listSubgroups", lambda c: c.subgroups(AWKWARD), {"uuid": AWKWARD}, None),
     (
@@ -857,9 +894,9 @@ WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, 
     ("readEntry", lambda c: c.entry(AWKWARD), {"uuid": AWKWARD}, None),
     (
         "createEntry",
-        lambda c: c.create_entry(AWKWARD, **STANDARD, expires="auto"),
+        lambda c: c.create_entry(AWKWARD, **STANDARD, expires="auto", fields=FIELDS),
         {"uuid": AWKWARD},
-        {**STANDARD_SENT, "expires": "auto"},
+        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT},
     ),
     (
         "updateEntry",
@@ -971,9 +1008,10 @@ def disagreements(
 ) -> list[str]:
     """What the gate's own body check would refuse about this value, as far as this wire goes.
 
-    The subset `BodyCheck` implements: objects with required and undeclared members, and strings
-    with their lengths. A schema using anything else fails here rather than being waved through,
-    for the reason the plugin refuses one at startup.
+    The subset `BodyCheck` implements: objects with required and undeclared members, a map with
+    the schema of its members and how many it holds, and strings with their lengths. A schema
+    using anything else fails here rather than being waved through, for the reason the plugin
+    refuses such a schema at startup.
     """
     schema = resolved(schema, document)
     kind = schema.get("type")
@@ -984,8 +1022,14 @@ def disagreements(
         members: dict[str, Any] = schema.get("properties", {})
         required: list[str] = schema.get("required", [])
         found = [f"{where} lacks {name}" for name in required if name not in value]
-        if schema.get("additionalProperties") is False:
+        each = schema.get("additionalProperties")
+        if each is False:
             found += [f"{where} carries {name}" for name in value if name not in members]
+        if isinstance(each, dict):
+            if len(value) > schema.get("maxProperties", len(value)):
+                found.append(f"{where} holds more members than declared")
+            for name, member in value.items():
+                found += disagreements(member, each, document, f"{where}.{name}")
         for name, member in value.items():
             if name in members:
                 found += disagreements(member, members[name], document, f"{where}.{name}")
@@ -1011,7 +1055,7 @@ def test_every_call_sends_what_its_operation_declares(
     operation: str,
     call: Callable[[GateClient], object],
     parameters: dict[str, str],
-    body: dict[str, str] | None,
+    body: dict[str, Any] | None,
 ) -> None:
     """Method, path and body, each held to the routing table rather than to this file.
 

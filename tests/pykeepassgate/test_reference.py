@@ -350,6 +350,20 @@ def test_the_expiry_this_client_reads_and_writes_is_the_member_the_document_decl
     assert "expires" in inspect.signature(GateClient.update_entry).parameters
 
 
+def test_a_field_made_with_its_entry_is_the_member_the_document_declares(
+    document: dict[str, Any],
+) -> None:
+    """`NewField` holds what a member of `fields` holds, and `create_entry` takes them."""
+    schemas = document["components"]["schemas"]
+    mapped = schemas["NewEntry"]["properties"]["fields"]["additionalProperties"]
+
+    assert mapped == {"$ref": "#/components/schemas/NewField"}
+    assert set(schemas["NewField"]["properties"]) == set(
+        inspect.signature(api.NewField).parameters
+    )
+    assert "fields" in inspect.signature(GateClient.create_entry).parameters
+
+
 def test_a_field_listing_declares_its_fields_and_no_other_member(
     document: dict[str, Any],
 ) -> None:

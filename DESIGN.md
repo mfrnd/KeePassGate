@@ -1244,15 +1244,21 @@ The OpenAPI document is the routing table, and it ships as an embedded resource.
   `spikes/json-reading`.
 - **A body is flat except where its schema declares a map**, which is one construct: a member of
   `type: object` whose `additionalProperties` is the schema of each of its members, an object of
-  strings with fixed names, and whose `maxProperties` bounds it. It is read under the names the
-  operation's schema declares a map under, `SpecOperation.Maps`, and an object under any other name
-  is refused before a schema is asked, as it always was. The router refuses to load a document in
-  which an operation declares a map its handler does not name, `VaultHandlers.Maps`, so a map
-  reaches no handler that reads its body flat. `BodyCheck` implements those keywords in that place
-  and refuses them in every other, a list or a map inside a map's member included. **Nothing else
-  loosens**: the store's strings, the rules among them, are read by the flat reader, which refuses
-  an object anywhere inside them. The subset grew by that one construct and is still small enough
-  for a checker of its own, so the counts on `spikes/json-reading` still decide against a library.
+  strings with fixed names, and whose `maxProperties` bounds it. `createEntry` declares the one map
+  there is, under `fields`, and that reverses the rule this section held from the start, one flat
+  object of strings and arrays of strings, from which `API.md` §409 argued that an entry's fields
+  are added one request at a time. A program making an entry with several protected fields then
+  needed a request for each, and a failure between them left an entry missing a field, so
+  `createEntry` takes the custom fields with the entry, the operator's ruling of 2026-12-18, and the
+  entry with every field is one write. A map is read under the names the operation's schema declares
+  a map under, `SpecOperation.Maps`, and an object under any other name is refused before a schema
+  is asked, as it always was. The router refuses to load a document in which an operation declares a
+  map its handler does not name, `VaultHandlers.Maps`, so a map reaches no handler that reads its
+  body flat. `BodyCheck` implements those keywords in that place and refuses them in every other, a
+  list or a map inside a map's member included. **Nothing else loosens**: the store's strings, the
+  rules among them, are read by the flat reader, which refuses an object anywhere inside them. The
+  subset grew by that one construct and is still small enough for a checker of its own, so the
+  counts on `spikes/json-reading` still decide against a library.
 - An undeclared path has no handler to reach, so **spec-first routing is default deny** by
   construction, which is the same posture as the ACL.
 

@@ -539,14 +539,18 @@ designing around them.
   were measured and refused, on assembly count and on license. The counts are on
   `spikes/json-reading`, and re-proposing an alternative means arguing with them.
 
-  **A map is the one nesting**: a member of `type: object` whose `additionalProperties` is an object
-  of strings with fixed names and whose `maxProperties` bounds it, read under the names the
-  operation's schema declares a map under, `SpecOperation.Maps`, and refused under any other. The
-  router refuses to load a document in which an operation declares a map its handler does not name,
-  `VaultHandlers.Maps`. `BodyCheck` implements those keywords there and refuses them everywhere
-  else. **Nothing else loosens**: every string of the store, the rules among them, is read by the
-  flat reader, which refuses an object inside it as it always did, and the subset is still small
-  enough that the counts on `spikes/json-reading` decide against a library. `DESIGN.md` §118.
+  **A map is the one nesting, and `createEntry` is where the document declares it**, so that an
+  entry and its custom fields are one write and a failure between two requests cannot leave an entry
+  missing a field. That reverses the rule that a body is one flat object of strings and arrays of
+  strings, from which `API.md` §409 argued that a field is added one request at a time. The map is a
+  member of `type: object` whose `additionalProperties` is an object of strings with fixed names and
+  whose `maxProperties` bounds it, read under the names the operation's schema declares a map under,
+  `SpecOperation.Maps`, and refused under any other. The router refuses to load a document in which
+  an operation declares a map its handler does not name, `VaultHandlers.Maps`. `BodyCheck`
+  implements those keywords there and refuses them everywhere else. **Nothing else loosens**: every
+  string of the store, the rules among them, is read by the flat reader, which refuses an object
+  inside it as it always did, and the subset is still small enough that the counts on
+  `spikes/json-reading` decide against a library. `DESIGN.md` §118.
 
   **And nothing here escapes a JSON string.** A response, an audit line, an ACL document, a
   profile list, a pairing bundle: every value this plugin writes as one goes out through that
