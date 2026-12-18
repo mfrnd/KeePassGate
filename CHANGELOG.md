@@ -25,6 +25,13 @@ none, since it releases both.
 - **`create_entry` takes custom fields** as `fields`, a mapping of each name to a `NewField`, at
   most 32, which holds the value and whether it is protected as `create_field` takes them, and sends
   them in the request that makes the entry.
+- **`pykeepassgate add` takes custom fields** as `--field NAME=VALUE` and `--protected-field`, given
+  again for each field, the name ending at the first `=`. `--protected-field` takes either form:
+  `NAME=VALUE` takes the value from the command line, which puts it in the process list, and gives
+  several protected values in one command; `NAME` alone reads the value as `--password` reads the
+  password, asked for at a terminal and read from standard input otherwise. Standard input holds one
+  value, so without a terminal only one of `--password` and a `--protected-field NAME` may read it,
+  and a second is exit 2 with nothing sent. The two forms mix in one command.
 
 ## 0.4.1, the plugin, 2026-12-18
 
