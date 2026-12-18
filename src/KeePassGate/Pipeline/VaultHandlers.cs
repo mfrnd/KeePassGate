@@ -66,6 +66,18 @@ namespace KeePassGate.Pipeline
         public const int Created = 201;
 
         /// <summary>
+        /// The members a handler here reads a map under, by the operation it answers, which are
+        /// the only maps those operations may declare.
+        /// </summary>
+        /// <remarks>
+        /// **The router holds the document to this as the plugin loads**, so a map an operation
+        /// declares and its handler does not name stops the plugin loading rather than reaching a
+        /// handler that reads its body flat. An operation that is not here reads no map.
+        /// </remarks>
+        internal static readonly IReadOnlyDictionary<string, IReadOnlyCollection<string>> Maps =
+            new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.Ordinal);
+
+        /// <summary>
         /// The member an entry's expiry travels under: answered by a read, and taken by a create
         /// and an update beside KeePass's five strings.
         /// </summary>

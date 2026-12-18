@@ -174,6 +174,22 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_rule_s_version_holding_a_map_fails_its_check_though_a_request_body_may_hold_a_map()
+        {
+            // `JsonBody` reads a map where a request body's schema declares a map and nowhere else,
+            // and a string of the store is read with none, so a rule kept there is one flat object
+            // of strings as it always was. The same content with a string in the map's place
+            // passes, since a reader passes over a member it does not know, so what fails is the
+            // map and nothing else.
+            var flat = StoreComposer.Content(("after", string.Empty), ("doc", "row:R"), ("fields", "x"), ("object", Rule("pf")));
+            var mapped = flat.Replace("\"fields\":\"x\"", "\"fields\":{\"a\":{\"value\":\"x\"}}");
+            Assume.That(mapped, Is.Not.EqualTo(flat));
+
+            Assert.That(Checks(One, StoreComposer.Version(One, Rule("pf"), flat).Strings), Is.True);
+            Assert.That(Checks(One, StoreComposer.Version(One, Rule("pf"), mapped).Strings), Is.False);
+        }
+
+        [Test]
         public void A_line_feed_in_a_part_and_an_item_named_otherwise_each_fail_the_version()
         {
             var head = Head(One, 1, Format());

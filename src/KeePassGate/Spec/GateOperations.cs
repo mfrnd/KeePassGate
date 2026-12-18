@@ -204,7 +204,8 @@ namespace KeePassGate.Spec
                 Handlers(version, revision, pairing, renewal, access == null ? null : access.Admissions),
                 Guards(pairing, renewal),
                 Nodes(),
-                access);
+                access,
+                VaultHandlers.Maps);
         }
 
         /// <summary>

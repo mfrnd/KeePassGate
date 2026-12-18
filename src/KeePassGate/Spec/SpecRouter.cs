@@ -168,6 +168,22 @@ namespace KeePassGate.Spec
             IReadOnlyDictionary<string, OperationGuard> guards,
             IReadOnlyDictionary<string, NodeSelector> nodes,
             AccessCheck access)
+            : this(document, handlers, guards, nodes, access, null)
+        {
+        }
+
+        /// <summary>The same, with the maps each operation's handler reads.</summary>
+        /// <param name="maps">
+        /// The members each handler reads a map under, by operation, or null for none. A map the
+        /// document declares and its handler does not name stops the plugin loading.
+        /// </param>
+        public SpecRouter(
+            SpecDocument document,
+            IReadOnlyDictionary<string, OperationHandler> handlers,
+            IReadOnlyDictionary<string, OperationGuard> guards,
+            IReadOnlyDictionary<string, NodeSelector> nodes,
+            AccessCheck access,
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>> maps)
         {
             if (document == null)
             {
@@ -209,6 +225,42 @@ namespace KeePassGate.Spec
 
             Assert();
             AssertAuthorized();
+            AssertMapped(maps);
+        }
+
+        /// <summary>Holds every map the document declares to a handler that names it.</summary>
+        /// <remarks>
+        /// **The reader takes a map wherever a schema declares a map**, so without this the
+        /// document alone would decide where a body may nest, and a map declared by mistake, or for
+        /// a handler written before it, would reach a handler that reads its body flat and never
+        /// looks at what the map carried. Held to the members the handler names, such a map stops
+        /// the plugin loading. A member a handler names and the document does not declare a map
+        /// under needs nothing here: the router refuses an object there before the handler runs.
+        /// </remarks>
+        private void AssertMapped(IReadOnlyDictionary<string, IReadOnlyCollection<string>> maps)
+        {
+            foreach (var operation in _document.Operations)
+            {
+                IReadOnlyCollection<string> reads = null;
+                if (maps != null)
+                {
+                    maps.TryGetValue(operation.OperationId, out reads);
+                }
+
+                var named = reads == null
+                    ? new HashSet<string>(StringComparer.Ordinal)
+                    : new HashSet<string>(reads, StringComparer.Ordinal);
+                foreach (var member in operation.Maps)
+                {
+                    if (!named.Contains(member))
+                    {
+                        throw new InvalidOperationException(
+                            operation.OperationId + " declares a map under " + member +
+                            " that its handler does not name, so the handler would read the body" +
+                            " without it.");
+                    }
+                }
+            }
         }
 
         /// <summary>The delegate bound under a name, refusing a binding to nothing.</summary>
@@ -1078,7 +1130,8 @@ namespace KeePassGate.Spec
 
         private static bool Checked(IGateContext context, SpecOperation operation)
         {
-            var body = JsonBody.Read(context.Body);
+            // With a map allowed where the schema declares a map and nowhere else.
+            var body = JsonBody.Read(context.Body, operation.Maps);
 
             var refusal = BodyCheck.Validate(operation.Body, body);
             if (refusal == null)

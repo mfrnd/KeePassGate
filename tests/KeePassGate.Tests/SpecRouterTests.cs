@@ -241,7 +241,8 @@ namespace KeePassGate.Tests
                 handlers,
                 null,
                 GateOperations.Nodes(),
-                new AccessCheck(null));
+                new AccessCheck(null),
+                VaultHandlers.Maps);
 
             router.Handle(Request("POST", "/pair/hello", ClientIdentity.Stranger("db"), Hello));
 
@@ -371,6 +372,39 @@ namespace KeePassGate.Tests
                 GateOperations.Document, handlers, guards, nodes, new AccessCheck(NullGateAudit.Instance)));
 
             Assert.That(raised.Message, Does.Contain(named).And.Contain("bound to no " + kind));
+        }
+
+        [Test]
+        public void A_map_its_handler_does_not_name_stops_the_router_loading()
+        {
+            // The reader takes a map wherever a schema declares a map, so the document alone
+            // would otherwise decide where a body may nest, and a handler reading its body flat
+            // would never look at what the map carried.
+            var document = SpecDocument.Parse(
+                "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{" +
+                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\"," +
+                "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":" +
+                "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"fields\":" +
+                "{\"type\":\"object\",\"maxProperties\":2,\"additionalProperties\":" +
+                "{\"type\":\"object\",\"additionalProperties\":false," +
+                "\"properties\":{\"value\":{\"type\":\"string\"}}}}}}}}}," +
+                "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}}}");
+            var handlers = new Dictionary<string, OperationHandler> { { "writeA", Nothing } };
+
+            SpecRouter Built(IReadOnlyDictionary<string, IReadOnlyCollection<string>> maps) =>
+                new SpecRouter(document, handlers, null, null, null, maps);
+
+            var unnamed = Assert.Throws<InvalidOperationException>(() => Built(null));
+            Assert.That(unnamed.Message, Does.Contain("writeA").And.Contain("fields"), "no table at all");
+
+            var elsewhere = new Dictionary<string, IReadOnlyCollection<string>> { { "writeB", new[] { "fields" } } };
+            Assert.Throws<InvalidOperationException>(() => Built(elsewhere), "named for another operation");
+
+            var other = new Dictionary<string, IReadOnlyCollection<string>> { { "writeA", new[] { "Fields" } } };
+            Assert.Throws<InvalidOperationException>(() => Built(other), "another member, by case alone");
+
+            var named = new Dictionary<string, IReadOnlyCollection<string>> { { "writeA", new[] { "fields" } } };
+            Assert.That(Built(named), Is.Not.Null, "the member its handler names");
         }
 
         private static void Nothing(IGateContext context)
