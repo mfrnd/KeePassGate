@@ -1430,7 +1430,7 @@ namespace KeePassGate.Ui
 
             lines.AddRange(profiles.Select(profile => "Profile " + profile));
             lines.Add("Client key " + record.ClientKey);
-            lines.Add("Certificate " + record.AdmissionKey);
+            lines.Add("Admission key " + record.AdmissionKey);
             return string.Join(Environment.NewLine, lines);
         }
 
@@ -1469,7 +1469,7 @@ namespace KeePassGate.Ui
 
             if (unread.Certificate != null)
             {
-                lines.Add("Certificate " + unread.Certificate);
+                lines.Add("Admission key " + unread.Certificate);
             }
 
             lines.Add("Entry " + unread.Entry);

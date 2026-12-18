@@ -1068,11 +1068,11 @@ namespace KeePassGate.Tests
                    + (answer == null ? string.Empty : answer + Environment.NewLine)
                    + string.Concat(record.Profiles.Select(profile => "Profile " + profile + Environment.NewLine))
                    + "Client key " + record.ClientKey + Environment.NewLine
-                   + "Certificate " + record.AdmissionKey;
+                   + "Admission key " + record.AdmissionKey;
         }
 
         [Test]
-        public void Each_row_names_its_client_key_and_its_certificate_in_full()
+        public void Each_row_names_its_client_key_and_its_admission_key_in_full()
         {
             // Two rows under one name are one client that renewed or two that chose the name, and
             // the client key in the tooltip is what tells which; the certificate's own is the key
