@@ -237,21 +237,34 @@ namespace KeePassGate.Host.Tests
                         "a fact drawn after the page was scaled kept the unscaled gap");
                 }
 
-                // And the profile name box, which the page never sizes: it kept the width a text
-                // box is born with at every scaling while the label and the button beside it grew,
-                // so at 200 percent it showed half as many characters of a name as at 100.
-                using (var plain = NewPanel(false, false))
+                // And the profile name box, which fills what its row leaves between the label and
+                // the Add button. It once kept the width a text box is born with at every scaling
+                // while the label and the button beside it grew, so at 200 percent it showed half
+                // as many characters of a name as at 100; filling the row, it is never narrower
+                // than that born width grown with the dialog.
                 using (var panel = NewPanel(false, false))
+                using (var born = new TextBox())
                 {
                     panel.Scale(scale);
+                    panel.Font = scaled.Font;
+                    LayOut(panel, area);
+                    Show(ControlTree.FindByName<Control>(panel, ProfileList.ControlName));
 
-                    // The room inside it, since a box's frame is drawn at the same width whatever
-                    // the scaling and only what it holds grows.
-                    var before = ControlTree.FindByName<TextBox>(plain, ProfileList.NameBoxName).ClientSize.Width;
-                    var after = ControlTree.FindByName<TextBox>(panel, ProfileList.NameBoxName).ClientSize.Width;
+                    var row = ControlTree.FindByName<Control>(panel, ProfileList.AddingRowName);
+                    var box = ControlTree.FindByName<TextBox>(panel, ProfileList.NameBoxName);
+                    var add = ControlTree.FindByName<Button>(panel, ProfileList.AddButtonName);
+                    var label = ControlTree.FindByName<Label>(panel, ProfileList.NameLabelName);
+                    var at = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
 
-                    Assert.That(after, Is.EqualTo(before * scale.Width).Within(1),
-                        "the profile name box did not grow with the dialog");
+                    Assert.That(label.Height, Is.LessThan(2 * label.Font.Height),
+                        "the label beside the profile name box wrapped" + at);
+
+                    Assert.That(box.Right + box.Margin.Right, Is.EqualTo(add.Left - add.Margin.Left),
+                        "the profile name box stops short of the Add button" + at);
+                    Assert.That(add.Right + add.Margin.Right, Is.EqualTo(row.ClientSize.Width - row.Padding.Right),
+                        "the Add button does not end where its row ends" + at);
+                    Assert.That(box.Width, Is.GreaterThanOrEqualTo((int)(born.Width * scale.Width)),
+                        "the profile name box is narrower than a text box is born, grown with the dialog" + at);
                 }
             }
         }
