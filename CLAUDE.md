@@ -475,9 +475,9 @@ designing around them.
   display area, a few pixels more even after the icon's share of the strip, and `TabRoom` holds a
   fit test to the smaller of the two, so the tests are strict by that padding on purpose.
   `GateTabFitsTests` measures it against the real dialog, including the longest text every label
-  can hold at once. **The KPG tab has four pages of its own**, "Certificate Authority",
-  "Profiles", "Clients" and "Store", because subjects competing for one page is what makes a tab
-  that has to be shortened rather than read. Each page is measured in the room that page is
+  can hold at once. **The KPG tab has five pages of its own**, "Certificate Authority",
+  "Profiles", "Clients", "Assignments" and "Store", because subjects competing for one page is
+  what makes a tab that has to be shortened rather than read. Each page is measured in the room that page is
   given, not all of them in the sum, which is the whole point of there being several. A
   `TabControl` with no window handle never sizes its pages, so the measurement creates one and
   brings each page to the front before believing what it is told. **What does not fit a page is a
