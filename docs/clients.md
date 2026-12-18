@@ -26,7 +26,7 @@ no **X**.
 
 **Resting the pointer on a row names its profiles and its keys in full**: each profile as the row
 marks it, the **client key**, which is the fingerprint of the certificate the client paired with
-and stays the same through every renewal, and the **certificate**, the fingerprint of the
+and stays the same through every renewal, and the **admission key**, the fingerprint of the
 certificate this row admits. The [audit file](audit.md) names both on every line, as `clientKey` and
 `admissionKey`. A name is the program's own choice and need not be unique, so two clients under
 one name are two programs that chose the same name, such as one program on two machines, each

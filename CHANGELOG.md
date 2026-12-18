@@ -20,6 +20,10 @@ none, since it releases both.
   title in the group carries a mark. A group made by an earlier release keeps the name and notes
   it was given, since the plugin never changes them, and nothing reads either, so renaming that
   group by hand changes nothing.
+- **A row's tooltip on the Clients page names the certificate's fingerprint `Admission key`**,
+  where it read `Certificate`, the name the audit file and `GET /gate/whoami` give it as
+  `admissionKey`. Until a client renews, the line carries the same fingerprint as `Client key`
+  above it, since the client key is the admission key of the certificate the client paired with.
 
 ## 0.4.0, 2026-12-13
 
