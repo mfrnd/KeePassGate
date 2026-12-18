@@ -78,9 +78,10 @@ namespace KeePassGate.Vault
         /// </summary>
         /// <remarks>
         /// **A rule about names, which asks the database nothing**, so a handler may ask it
-        /// before a change has found its node. Asked of a name a new entry is to be made with,
-        /// which no route could name again: every route answers a string of the store as a
-        /// string the entry does not hold, `STORE.md` §633.
+        /// before a change has found its node. Asked of the name of every field a create is to
+        /// make, `createField`'s and each of a new entry's alike, since no route could name such
+        /// a field again: every route answers a string of the store as a string the entry does
+        /// not hold, `STORE.md` §633.
         /// </remarks>
         bool Reserves(string field);
 
@@ -197,12 +198,23 @@ namespace KeePassGate.Vault
         /// change asks about the node its target answers for, a field's and an attachment's
         /// being their entry, and a create's being the group it goes into.
         ///
+        /// The four changes naming a part of an entry in their path, <see cref="UpdateField"/>,
+        /// <see cref="DeleteField"/>, <see cref="UpdateAttachment"/> and
+        /// <see cref="DeleteAttachment"/>, answer <see cref="VaultWrite.Lacks"/> where the entry
+        /// is reached and the part is not there for the change: a name the entry does not hold,
+        /// a string whose name begins `KPG.` whether or not the entry holds it, and, for the two
+        /// about a string, a protected string <see cref="VaultAsking.AllowsField"/> refuses. A
+        /// string of the store is never asked about protected values, so that no line the audit
+        /// is handed tells such a string from a name the entry does not hold. That is asked after
+        /// the entry's own question and before everything below.
+        ///
         /// It answers besides whether the change is made only while the node still holds what
         /// `If-Match` named, and whether its answer carries the tag it leaves. The precondition
         /// is asked under the writer's lock, against the node as the change finds it, and after
         /// every refusal that does not depend on it, as RFC 9110 section 13.2.1 orders them, so
-        /// a node that is gone is still `404`, one that is taken or not empty still `409`, and
-        /// one under an open dialog still `503 busy`. Answered
+        /// a node that is gone is still `404`, a part that is not there for the change still
+        /// `404`, a node that is taken or not empty still `409`, and a node under an open dialog
+        /// still `503 busy`. Answered
         /// <see cref="VaultWrite.PreconditionFailed"/> when it does not hold, and an update
         /// naming nothing to change is asked it as well.
         /// </param>
@@ -265,7 +277,10 @@ namespace KeePassGate.Vault
         VaultWrite DeleteEntry(string uuid, VaultAsking asking);
 
         /// <summary>Adds a string that is not there, and refuses one that is.</summary>
-        /// <param name="name">Not empty, for the reason <see cref="CreateGroup"/> gives.</param>
+        /// <param name="name">
+        /// Not empty, for the reason <see cref="CreateGroup"/> gives, and not a name the store
+        /// keeps, <see cref="Reserves"/>, which the handler refuses before asking.
+        /// </param>
         /// <param name="isProtected">
         /// Whether the request marks the string protected. A name the database protects is stored
         /// protected whichever way this is, and that is settled inside the change, so the rules

@@ -78,6 +78,19 @@ none, since it releases both.
   `admission key`, the two values lined up, so the person running the client can read out the key
   the audit file names the client by. `renew` prints it there too when the gate's answer named a
   key other than the key stored.
+- **A field or an attachment the entry does not carry is `404 no field` or `404 no attachment`**
+  on the routes naming the part, where it was `404 no such route`, the answer an entry that is not
+  there gets. The new word is answered once the rules let the caller reach the entry for the
+  operation; an entry that is not there, or that the caller may not reach, is still
+  `no such route`. On those routes a name beginning `KPG.` is `no field` whether or not the entry
+  holds it, and so is a protected value the caller may not write or strip, which was
+  `no such route` as well. A `head` still answers the status alone, and a create's refusals by
+  the rules are unchanged.
+- **A name beginning `KPG.` sent to `createField` is `400 malformed`**, where it was
+  `404 no such route`, which told a program that had reached the entry that the entry was not
+  there. It is now the answer `createEntry` gives such a name under `fields`, the same word from
+  the same check. A program the rules do not let reach the entry is still answered
+  `no such route`, whatever the body names.
 
 ### Breaking for operators
 

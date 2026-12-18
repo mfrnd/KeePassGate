@@ -5483,8 +5483,11 @@ private key as well.
 recycle bin included; and on any other entry every field whose name begins `KPG.`. Absent means:
 in no listing and no sweep, not readable, left out of the tag a client compares, not offered by
 the routes that tell a client what it may do at a node, and answered like a node that is not
-there. The reference client follows field references through these same routes, so it cannot
-follow a reference to what they do not serve (reasoning).
+there, except that such a field named in the path of a route about one field is answered like a
+field the entry does not hold, `openapi.yaml` §515, and a body that would make such a field is
+`400 malformed`, as the `name` of `createField` in `openapi.yaml` describes. The reference client
+follows field references through these same routes, so it cannot follow a reference to what they
+do not serve (reasoning).
 
 **Refused on every write.** Creating, renaming, updating or stripping a field whose name begins
 `KPG.`, on any entry; any change to an entry of the store or to the plugin's group; and deleting
@@ -5515,8 +5518,9 @@ leaves out:
 - **On every other entry, every string whose name begins `KPG.`**, compared byte for byte and as
   the entry's own dictionary compares names, so a spelling that collates to such a name is such
   a name as well. Such a string is in no view, so in no answer and no tag; changing or stripping
-  such a string is answered as a string the entry does not hold is, and creating such a string is
-  answered `404`, whether or not the entry holds it.
+  such a string is answered as a string the entry does not hold is, and a body that would create
+  such a string, through `createField` or among the fields of `createEntry`, is `400 malformed`,
+  whether or not the entry holds it, as the `name` of `createField` in `openapi.yaml` describes.
 
 **What follows from telling a record by its tag.** An ordinary entry of the operator's whose
 identifier begins with a tag is absent too: a random identifier meets a given tag about once in 17

@@ -336,6 +336,37 @@ namespace KeePassGate.Host.Tests
             Assert.That(Records(), Is.EqualTo(records));
         }
 
+        [TestCase("GET")]
+        [TestCase("HEAD")]
+        [TestCase("PUT")]
+        [TestCase("DELETE")]
+        public void A_string_of_the_store_on_an_entry_the_caller_reaches_is_a_field_the_entry_does_not_carry(string method)
+        {
+            // The pairs above hold each of these, byte for byte, to a name the entry does not
+            // hold, and would pass as well if both answered as the entry, so the word is pinned
+            // here, `openapi.yaml` §515: the caller reaches this entry, so a name the plugin keeps
+            // for itself is the field's `404`, carried or not, protected or not, and whatever tag
+            // is named.
+            AddTheStore();
+            var store = Snapshot();
+            var body = method == "PUT" ? Bodies.Of(("value", Stored)) : null;
+            var expected = HttpResponse.ErrorBody(VaultHandlers.NoFieldError);
+
+            foreach (var field in new[] { "KPG.Note", StoreFormat.DataField, "KPG.New", "Absent.Field" })
+            {
+                var path = "/entries/" + Id(_stranger) + "/fields/" + field;
+                foreach (var ifMatch in new[] { null, "*", "\"" + new string('0', 32) + "\"" })
+                {
+                    var answer = Send(new Request(method, path, body, ifMatch));
+
+                    Assert.That(answer.Status, Is.EqualTo(404), method + " " + field + " " + ifMatch);
+                    Assert.That(answer.Document(), Is.EqualTo(expected), method + " " + field + " " + ifMatch);
+                }
+            }
+
+            Assert.That(Snapshot(), Is.EqualTo(store));
+        }
+
         /// <summary>
         /// How an operation names a node, read off the operation itself, or
         /// <see cref="Names.Unknown"/> for a way this test does not know how to drive.
@@ -517,15 +548,18 @@ namespace KeePassGate.Host.Tests
             }
 
             // A string of the store on an entry that is not the store's: absent as a string the
-            // entry does not hold is, whether the entry holds it or not.
+            // entry does not hold is, whether the entry holds it or not, and a body that would
+            // make such a string answered as a name no route could name again, which it is, as
+            // the map above has it, and nothing is made.
             var stranger = Id(_stranger);
             foreach (var field in new[] { "KPG.Note", StoreFormat.DataField, "KPG.New" })
             {
                 if ((names & Names.FieldInBody) != 0)
                 {
-                    var created = Bodies.Of(("name", field), ("value", Stored));
-                    var store = new Request(operation.Method, Target(path, stranger, null), created);
-                    yield return new Pair(store, store.With(Target(path, absent, null)));
+                    var target = Target(path, stranger, null);
+                    yield return new Pair(
+                        new Request(operation.Method, target, Bodies.Of(("name", field), ("value", Stored))),
+                        new Request(operation.Method, target, Bodies.Of(("name", ".."), ("value", Stored))));
                     continue;
                 }
 

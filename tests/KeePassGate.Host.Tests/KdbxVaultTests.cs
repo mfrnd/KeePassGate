@@ -259,6 +259,43 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_part_the_entry_does_not_carry_is_told_from_an_entry_that_is_not_there()
+        {
+            // `openapi.yaml` §515, as this vault answers it: each of the four changes naming a
+            // part answers a name the entry does not hold as that kind of part, and an entry that
+            // is not there as the node, whichever part the change names.
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+            var gone = new string('f', 32);
+
+            foreach (var (write, part) in new[]
+            {
+                (_vault.UpdateField(uuid, "NotThere", "x", VaultAskings.Free), VaultPart.Field),
+                (_vault.DeleteField(uuid, "NotThere", VaultAskings.Free), VaultPart.Field),
+                (_vault.UpdateAttachment(uuid, "absent.txt", new byte[] { 1 }, VaultAskings.Free), VaultPart.Attachment),
+                (_vault.DeleteAttachment(uuid, "absent.txt", VaultAskings.Free), VaultPart.Attachment),
+            })
+            {
+                Assert.That(write.Ok, Is.False, write.Reason);
+                Assert.That(write.Lacking, Is.EqualTo(part), write.Reason);
+            }
+
+            foreach (var write in new[]
+            {
+                _vault.UpdateField(gone, "NotThere", "x", VaultAskings.Free),
+                _vault.DeleteField(gone, "NotThere", VaultAskings.Free),
+                _vault.UpdateAttachment(gone, "absent.txt", new byte[] { 1 }, VaultAskings.Free),
+                _vault.DeleteAttachment(gone, "absent.txt", VaultAskings.Free),
+            })
+            {
+                Assert.That(write.Ok, Is.False, write.Reason);
+                Assert.That(write.Lacking, Is.Null, write.Reason);
+                Assert.That(write.Reason, Is.EqualTo(VaultWrite.Missing().Reason));
+            }
+
+            Assert.That(_vault.Whole(uuid).Attachments, Is.Empty, "nothing is written by asking");
+        }
+
+        [Test]
         public void Changing_a_protected_field_leaves_it_protected()
         {
             // Whether a field is protected is something the operator arranged. Writing a value is
@@ -674,6 +711,22 @@ namespace KeePassGate.Host.Tests
             });
 
             Assert.That(made.IsFailed, Is.True, made.Reason);
+            Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
+        public void A_name_of_the_store_is_never_written_onto_an_entry_that_is_there()
+        {
+            // The handler refuses such a name before asking, as it refuses it among the fields of
+            // a new entry, so a name arriving here is a defect on this side, answered as a defect
+            // and not as an entry that is not there.
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+            var before = Describe();
+
+            var made = _vault.CreateField(uuid, "KPG.invented", "planted", false, VaultAskings.Free);
+
+            Assert.That(made.IsFailed, Is.True, made.Reason);
+            Assert.That(made.Reason, Is.Not.EqualTo(VaultWrite.Missing().Reason), "the entry is there");
             Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
         }
 

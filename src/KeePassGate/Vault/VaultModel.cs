@@ -278,6 +278,7 @@ namespace KeePassGate.Vault
         private readonly Func<VaultFound, VaultSight> _sight;
         private readonly VaultPrecondition _precondition;
         private readonly bool _answers;
+        private readonly Func<VaultFound, bool> _field;
 
         /// <summary>The questions one change asks, each of the node the change finds.</summary>
         /// <param name="allowed">Whether the caller may make this change to what was found.</param>
@@ -288,22 +289,51 @@ namespace KeePassGate.Vault
         /// </param>
         /// <param name="precondition">What `If-Match` asked of the node, or null.</param>
         /// <param name="answers">Whether the answer carries the tag the change leaves.</param>
+        /// <param name="field">
+        /// Whether the caller may change the string a route naming that string names, asked of
+        /// the entry the change found once <paramref name="allowed"/> has let it through, or null
+        /// for a change that asks nothing of the kind: <see cref="AllowsField"/>.
+        /// </param>
         public VaultAsking(
             Func<VaultFound, bool> allowed,
             Func<VaultFound, VaultSight> sight,
             VaultPrecondition precondition,
-            bool answers)
+            bool answers,
+            Func<VaultFound, bool> field = null)
         {
             _allowed = allowed;
             _sight = sight;
             _precondition = precondition;
             _answers = answers;
+            _field = field;
         }
 
         /// <summary>Whether the change may be made to what it found.</summary>
         public bool Allows(VaultFound found)
         {
             return _allowed != null && found != null && _allowed(found);
+        }
+
+        /// <summary>
+        /// Whether the change may be made to the string it names, once it may be made to the entry
+        /// holding it.
+        /// </summary>
+        /// <remarks>
+        /// **A question of its own because its refusal reads as a part and not as a node.** The
+        /// two routes naming a string to change or take away ask here whether the string is a
+        /// protected value the caller may not set or take away, and a refusal is answered as a
+        /// string the entry does not carry, <see cref="VaultWrite.Lacks"/>: a refusal that read
+        /// differently from that absence would tell a caller which names hold a secret, and the
+        /// caller reached the entry, so answering it as the entry not reached would be a
+        /// different answer from the absence beside it. A change naming no string in its path asks
+        /// its question inside <see cref="Allows"/>, and its refusal is the node's.
+        ///
+        /// **True for a change handed no such question**, since <see cref="Allows"/> is what a
+        /// change with no questions is refused by.
+        /// </remarks>
+        public bool AllowsField(VaultFound found)
+        {
+            return _field == null || (found != null && _field(found));
         }
 
         /// <summary>
@@ -389,11 +419,11 @@ namespace KeePassGate.Vault
 
     /// <summary>What happened to a change, and whether it is worth trying again.</summary>
     /// <remarks>
-    /// Pairing's three answers with four more that a change to a named node can have and an
-    /// admission record cannot: a create's identifier, a conflict, a node that is not there, and
-    /// a node that no longer holds what `If-Match` said. `Busy` is told apart from
-    /// a failure because a dialog open on the node will not be open forever, and a client that
-    /// knows the difference can wait instead of giving up.
+    /// Pairing's answers with those a change to a named node can have and an admission
+    /// record cannot: a create's identifier, a conflict, a node that is not there, a part an
+    /// entry does not carry, and a node that no longer holds what `If-Match` named. `Busy` is told
+    /// apart from a failure because a dialog open on the node will not be open forever, and a
+    /// client that knows the difference can wait instead of giving up.
     ///
     /// **The refusals are told apart from this plugin failing**, which is what `IsFailed`,
     /// `IsUnsaved` and `IsUnverified` are for. Everything else here is an answer about the
@@ -483,6 +513,18 @@ namespace KeePassGate.Vault
         /// </summary>
         public string Word { get; private set; }
 
+        /// <summary>
+        /// The kind of part the change named inside an entry it reached and did not find there,
+        /// or null for every other answer.
+        /// </summary>
+        /// <remarks>
+        /// **Told apart from <see cref="Missing"/> and <see cref="Refused"/>**, which are about the
+        /// node and are answered alike, so that a caller the rules let reach the entry learns that
+        /// the entry is there and the part is not, `openapi.yaml` §515. A caller that may reach
+        /// the entry learns nothing by it that the entry's own routes do not already show it.
+        /// </remarks>
+        public VaultPart? Lacking { get; private set; }
+
         /// <summary>What was created, when something was.</summary>
         public string Uuid { get; private set; }
 
@@ -569,10 +611,35 @@ namespace KeePassGate.Vault
             return new VaultWrite(false, false, false, null, reason) { IsUnverified = true };
         }
 
-        /// <summary>Nothing of that name is there, which every route answers the same way.</summary>
+        /// <summary>
+        /// A node that is not there, which every route answers as it answers a node the rules
+        /// refuse. A part an entry does not carry is <see cref="Lacks"/>.
+        /// </summary>
         public static VaultWrite Missing()
         {
             return new VaultWrite(false, false, false, null, "there is nothing there");
+        }
+
+        /// <summary>
+        /// The entry is there and the change may be made to it, and no part of that name is there
+        /// for the change.
+        /// </summary>
+        /// <remarks>
+        /// The field kind covers a field the entry does not carry, a string whose name begins
+        /// `KPG.`, which is the plugin's own and no part of any entry a route serves, `STORE.md`
+        /// §633, whether or not the entry holds it, and a protected string the caller may not set
+        /// or take away, <see cref="VaultAsking.AllowsField"/>. The attachment kind covers an
+        /// attachment the entry does not carry.
+        /// </remarks>
+        public static VaultWrite Lacks(VaultPart part)
+        {
+            var reason = "no such " + Named(part) + " is there for this change";
+            return new VaultWrite(false, false, false, null, reason) { Lacking = part };
+        }
+
+        private static string Named(VaultPart part)
+        {
+            return part == VaultPart.Attachment ? "attachment" : "field";
         }
 
         /// <summary>
@@ -611,6 +678,15 @@ namespace KeePassGate.Vault
 
         /// <summary>Whether the request marks the value protected.</summary>
         public bool IsProtected { get; private set; }
+    }
+
+    /// <summary>
+    /// A part of an entry a route names: a string it holds, or an attachment it holds.
+    /// </summary>
+    public enum VaultPart
+    {
+        Field,
+        Attachment,
     }
 
     /// <summary>What a create or an update asks of an entry's expiry.</summary>

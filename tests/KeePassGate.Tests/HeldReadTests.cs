@@ -313,16 +313,16 @@ namespace KeePassGate.Tests
             Assert.That(_vault.ValueWorkHeld, Is.GreaterThan(0));
         }
 
-        [TestCase("/entries/{entry}/fields/Absent")]
-        [TestCase("/entries/{entry}/attachments/absent.txt")]
-        public void A_name_an_entry_does_not_hold_is_found_missing_once_the_hold_has_ended(string path)
+        [TestCase("/entries/{entry}/fields/Absent", VaultHandlers.NoFieldError)]
+        [TestCase("/entries/{entry}/attachments/absent.txt", VaultHandlers.NoAttachmentError)]
+        public void A_name_an_entry_does_not_hold_is_found_missing_once_the_hold_has_ended(string path, string word)
         {
             // Looking a name up makes the view's strings or attachments, so it is done after the
-            // hold with the rest, and answered as it always was.
+            // hold with the rest, and answered as the part the entry does not carry.
             var context = Asked("GET", path);
 
             Assert.That(context.Status, Is.EqualTo(404), context.Document());
-            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody(word)));
             Assert.That(_vault.ValueWorkHeld, Is.Zero);
         }
 

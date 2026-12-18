@@ -52,10 +52,17 @@ namespace KeePassGate.Pipeline
     /// line per invisible entry would bury the decisions worth reading.
     ///
     /// **Absent and refused answer the same 404** for the node an operation is about, which the
-    /// router decides, and these use the same words for the things underneath it. A node that has
-    /// gone by the time a change's turn comes is absent too, and a change the rules refuse inside
-    /// its turn answers as that node does. A database that locked while the change waited is not
-    /// absent, and `Answer` is where the two part.
+    /// router decides, and these use the same words for the node wherever they find it missing.
+    /// A node that has gone by the time a change's turn comes is absent too, and a change the
+    /// rules refuse inside its turn answers as that node does. A database that locked while the
+    /// change waited is not absent, and `Answer` is where the two part.
+    ///
+    /// **A part the entry does not carry is a 404 of its own word**, `no field` or
+    /// `no attachment`, `openapi.yaml` §515, on the routes naming a part, once the caller has
+    /// reached the entry: a string the plugin keeps for itself and a protected value the caller
+    /// may not set or take away are answered as that absence too, whether or not the entry
+    /// holds the string. A caller reaching the entry learns nothing by it that the entry's own
+    /// routes do not show it already.
     ///
     /// Inside an answer they are told apart on purpose. A route that is allowed and a value that is
     /// not gives `null` beside a `protected` member saying which could have been withheld, because
@@ -379,18 +386,9 @@ namespace KeePassGate.Pipeline
         /// refused, in which case the refusal is written.
         /// </summary>
         /// <remarks>
-        /// **The questions `CreateField` asks of its body, with its answers.** A `protected`
-        /// marker this does not read, a name outside the lengths `createField` declares,
-        /// <see cref="FieldName"/>, and a name the routes could not name again,
-        /// <see cref="Unnameable"/>, are each `400 malformed`; the router has held each value and
-        /// marker to the schema of a map's member, which repeats `createField`'s.
-        ///
-        /// **A name of the plugin's store is `400 malformed` too**, where `createField` answers
-        /// `404`. That answer is about the node the route names, which here is the group, and a
-        /// client told the group is out of reach would be told something that is not so; the name
-        /// is refused for what it is, whatever the database holds, as a name no route could name
-        /// again, since every route answers a string of the store as a string the entry does not
-        /// hold.
+        /// **The questions `CreateField` asks of its body, with its answers**, asked of each field
+        /// by <see cref="Makes"/>, which `CreateField` asks them through; the router has held each
+        /// value and marker to the schema of a map's member, which repeats `createField`'s.
         ///
         /// Whether a name is taken, by one of the five or by another name in the body, is the
         /// vault's to answer, inside the change and before whether a dialog is filling the group,
@@ -411,15 +409,7 @@ namespace KeePassGate.Pipeline
             foreach (var member in map)
             {
                 bool marked;
-                if (!Marked(member.Value.Text("protected"), out marked)
-                    || !BodyCheck.Fits(FieldName, member.Key)
-                    || vault.Reserves(member.Key))
-                {
-                    context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
-                    return false;
-                }
-
-                if (Unnameable(context, member.Key, FieldRouteCharacters))
+                if (!Makes(context, vault, member.Key, member.Value.Text("protected"), out marked))
                 {
                     return false;
                 }
@@ -429,6 +419,45 @@ namespace KeePassGate.Pipeline
 
             custom = fields;
             return true;
+        }
+
+        /// <summary>
+        /// Whether a custom field may be made under this name and with this marker, and which of
+        /// the two markers it carries, or false once it is refused, in which case the refusal is
+        /// written: `400 malformed`, for the field `createField` makes and for each field
+        /// `createEntry` makes under `fields` alike.
+        /// </summary>
+        /// <remarks>
+        /// **One place for both creates**, so that a field refused by either create is refused by
+        /// the other, with the same answer and after the same questions. A marker this does not
+        /// read, <see cref="Marked"/>, is refused rather than read as `false`: everything else in
+        /// this plugin denies on a marker it does not recognize, and this marker used to be the
+        /// exception, so a caller that meant to store a secret stored it in clear and was told
+        /// `201`. So is a name outside the lengths `createField` declares,
+        /// <see cref="FieldName"/>, which the router has already held `createField`'s own name
+        /// to; a name of the plugin's store; and a name the routes could not name again,
+        /// <see cref="Unnameable"/>.
+        ///
+        /// **A name of the plugin's store is refused for what it is**, whatever the database
+        /// holds. Every route answers a string of the store as a string the entry does not hold,
+        /// `STORE.md` §633, so no route could name such a string again. `createField` used to
+        /// answer it as a node that is not there, `404 no such route`, which told a caller that
+        /// had reached the entry that the entry was not there, and on `createEntry`, whose node is
+        /// the group, it would tell a caller the group was not there.
+        ///
+        /// **Asked after the router and before the vault.** So a caller the rules do not let
+        /// reach the node is answered as a node that is not there whatever the body names, and
+        /// the rules at the write are never asked about such a name, nor whether it is taken.
+        /// </remarks>
+        private static bool Makes(IGateContext context, IVault vault, string name, string marker, out bool marked)
+        {
+            if (!Marked(marker, out marked) || name == null || !BodyCheck.Fits(FieldName, name) || vault.Reserves(name))
+            {
+                context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
+                return false;
+            }
+
+            return !Unnameable(context, name, FieldRouteCharacters);
         }
 
         public static void UpdateEntry(IGateContext context)
@@ -542,11 +571,12 @@ namespace KeePassGate.Pipeline
             // no value. A request refused by its condition has taken the tag, and reads no
             // value beyond that. The tag, which every caller reaching this route is handed,
             // reads a value the first time a tag is taken over that value, every value in the
-            // caller's sight at worst; a value out of that sight is never read. Null is an
-            // entry that is not there or a name the entry does not hold. The view is taken
-            // inside the hold, and the name is looked for in it and the tag taken after it,
-            // `Later`: finding a name makes the view's strings, which grows with how many the
-            // entry holds.
+            // caller's sight at worst; a value out of that sight is never read. A null view is
+            // an entry that is not there, and a null string a name the entry does not hold,
+            // which the view's strings leave every name beginning `KPG.` out of. The view is
+            // taken inside the hold, and the name is looked for in it and the tag taken after
+            // it, `Later`: finding a name makes the view's strings, which grows with how many
+            // the entry holds.
             //
             // The saving on a refusal is the whole of the reason for reading late. It is not a
             // claim that a value a caller is refused is safer for not having been decrypted:
@@ -572,7 +602,7 @@ namespace KeePassGate.Pipeline
                 var field = view.Field(name);
                 if (field == null)
                 {
-                    Unreachable(context);
+                    Lacking(context, VaultPart.Field);
                     return;
                 }
 
@@ -614,18 +644,9 @@ namespace KeePassGate.Pipeline
             var uuid = Captured(context, "uuid");
             var name = body == null ? null : body.Text("name");
 
+            // Asked as each field `createEntry` makes is asked, with the same answer, `Makes`.
             bool marked;
-            if (!Marked(body == null ? null : body.Text("protected"), out marked))
-            {
-                // A marker this cannot read is refused rather than read as `false`. Everything
-                // else in this plugin denies on a marker it does not recognize, and this one used
-                // to be the exception: anything that was not the word `true` meant not protected,
-                // so a caller that meant to store a secret stored it in clear and was told 201.
-                context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
-                return;
-            }
-
-            if (Unnameable(context, name, FieldRouteCharacters))
+            if (!Makes(context, vault, name, body == null ? null : body.Text("protected"), out marked))
             {
                 return;
             }
@@ -651,12 +672,13 @@ namespace KeePassGate.Pipeline
 
             // Both halves of protected, which the vault finds: what the database decides about
             // the name and the flag this string carries. While only the flag was asked, this
-            // route wrote a password the entry route refused.
+            // route wrote a password the entry route refused. Asked as the field's question,
+            // so that a refusal reads as the field not being there, `VaultAsking.AllowsField`.
             Answer(context, vault.UpdateField(
                 Captured(context, "uuid"),
                 Captured(context, "name"),
                 written,
-                Asking(context, true, Setting(AclVerb.Update))));
+                Asking(context, true, field: Setting(AclVerb.Update))));
         }
 
         public static void StripField(IGateContext context)
@@ -680,10 +702,11 @@ namespace KeePassGate.Pipeline
             // protected field off as before, because it has nowhere to put anything back. What is
             // refused is a rule that could create in its place and could not have created the
             // protected value it is taking away: any rule the client holds, each asked on its own.
+            // Refused as the field not being there, as `UpdateField` refuses.
             Answer(context, vault.DeleteField(
                 Captured(context, "uuid"),
                 Captured(context, "name"),
-                Asking(context, true, (inside, found) =>
+                Asking(context, true, field: (inside, found) =>
                     !found.Guarded || !CouldPutBackUnprotected(inside, found.Node))));
         }
 
@@ -804,10 +827,10 @@ namespace KeePassGate.Pipeline
             var uuid = Captured(context, "uuid");
             var name = Captured(context, "name");
 
-            // Null is an entry that is not there, a name the entry does not hold, or attachments
-            // out of the caller's sight. An attachment the caller may list and not read is in
-            // the view with no bytes behind it, and is answered as the same absence: the router
-            // refused that caller before this ran.
+            // Null is an entry that is not there, and attachments out of the caller's sight are
+            // answered as that entry: the router refused such a caller before this ran, and an
+            // attachment it may list and not read is in the view with no bytes behind it. A name
+            // the entry does not hold is the attachment's own absence, `no attachment`, below.
             var view = View(context, vault, uuid);
             if (view == null || view.Sight.Attachments != VaultAttachmentSight.Read)
             {
@@ -822,7 +845,7 @@ namespace KeePassGate.Pipeline
                 var attachment = view.Attachment(name);
                 if (attachment == null)
                 {
-                    Unreachable(context);
+                    Lacking(context, VaultPart.Attachment);
                     return;
                 }
 
@@ -988,6 +1011,25 @@ namespace KeePassGate.Pipeline
         {
             context.Respond(404, HttpResponse.ErrorBody(SpecRouter.UnreachableError));
         }
+
+        /// <summary>
+        /// What a route naming a part of an entry answers when the caller reached the entry and
+        /// the entry carries no such part for it.
+        /// </summary>
+        private static void Lacking(IGateContext context, VaultPart part)
+        {
+            var word = part == VaultPart.Attachment ? NoAttachmentError : NoFieldError;
+            context.Respond(404, HttpResponse.ErrorBody(word));
+        }
+
+        /// <summary>
+        /// The word a `404` carries on a route naming a field, where the caller reached the entry
+        /// and the entry carries no such field for it, `openapi.yaml` §515.
+        /// </summary>
+        public const string NoFieldError = "no field";
+
+        /// <summary>The same word, on a route naming an attachment.</summary>
+        public const string NoAttachmentError = "no attachment";
 
         private static string Captured(IGateContext context, string name)
         {
@@ -1696,12 +1738,19 @@ namespace KeePassGate.Pipeline
         /// <param name="answers">Whether the answer carries the tag the change leaves.</param>
         /// <param name="also">
         /// What this change asks beside the router's question, of the request as it is decided
-        /// inside the turn, or null when the router's question is all there is.
+        /// inside the turn, or null when the router's question is all there is. Its refusal is
+        /// the node's.
+        /// </param>
+        /// <param name="field">
+        /// What a change on a route naming a string asks about that string, of the same request,
+        /// once the router's question has let it through, or null for a change that asks
+        /// nothing of the kind. Its refusal is the string's, <see cref="VaultAsking.AllowsField"/>.
         /// </param>
         private static VaultAsking Asking(
             IGateContext context,
             bool answers,
-            Func<IGateContext, VaultFound, bool> also = null)
+            Func<IGateContext, VaultFound, bool> also = null,
+            Func<IGateContext, VaultFound, bool> field = null)
         {
             object left;
             var again = context.Items.TryGetValue(SpecRouter.InsideItem, out left) ? left as DecidedInside : null;
@@ -1718,7 +1767,8 @@ namespace KeePassGate.Pipeline
                 },
                 found => inside == null ? null : Sight(inside, found),
                 Precondition(context),
-                answers);
+                answers,
+                field == null ? (Func<VaultFound, bool>)null : found => inside != null && field(inside, found));
         }
 
         /// <summary>
@@ -1732,8 +1782,9 @@ namespace KeePassGate.Pipeline
         /// whenever an operator turns a protection on, since KeePass does not go back and
         /// re-flag what is already there. Overwriting either is setting a secret.
         ///
-        /// **Refused as the rules refusing the change is**, the same `404`, for the reason
-        /// `Answer` gives.
+        /// **Refused as a `404`**, for the reason `Answer` gives: as the rules refusing the
+        /// change is where the route names the entry or creates, and as the field not being there
+        /// on `updateField`, which asks it as the field's question.
         /// </remarks>
         private static Func<IGateContext, VaultFound, bool> Setting(AclVerb verb)
         {
@@ -2075,6 +2126,11 @@ namespace KeePassGate.Pipeline
         /// database by noticing which refusals differ. It costs an honest caller a clearer
         /// message, and the message it would have wanted is on the tab of whoever wrote the rule.
         ///
+        /// **A part the entry does not carry is answered as that part**, `no field` or
+        /// `no attachment`, since the caller reached the entry, and on the routes naming a string
+        /// a protected value the caller may not set or take away is that absence as well, so that
+        /// the two refusals beside each other do not differ either.
+        ///
         /// **A change whose caller the database stopped admitting while it waited is answered
         /// before this**, inside the change's turn and as that caller's next request is, which
         /// <see cref="DecidedInside"/> describes. The refusal still arrives here, and its `404`
@@ -2203,6 +2259,12 @@ namespace KeePassGate.Pipeline
             if (write.IsConflict)
             {
                 context.Respond(409, HttpResponse.ErrorBody("conflict"));
+                return;
+            }
+
+            if (write.Lacking.HasValue)
+            {
+                Lacking(context, write.Lacking.Value);
                 return;
             }
 
