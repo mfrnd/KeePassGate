@@ -50,10 +50,10 @@ whole set under `KeePassGate`: the DLLs, `KeePassGate.pdb`, the license and
 `THIRD-PARTY-NOTICES.md`. The sums name each file under `KeePassGate/` and the zip by its own name,
 so they are checked where the zip lies: put both in one directory, extract the zip there, check the
 sums in that directory, and only then copy the folder into `plugins`. In PowerShell, in that
-directory, with the zip's own name in the first line:
+directory, holding no other zip of KeePassGate, since the first line will not choose between two:
 
 ```powershell
-Expand-Archive KeePassGate-0.4.0.zip -DestinationPath .
+Expand-Archive KeePassGate-*.zip -DestinationPath .
 Get-Content SHA256SUMS | ForEach-Object {
     $hash, $name = $_ -split '  ', 2
     $found = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash
