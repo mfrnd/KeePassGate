@@ -19,7 +19,7 @@ no **X**.
 | | |
 | --- | --- |
 | **Client** | the name the program asked to be called when it paired, or `earlier certificate` on a row under it. A name too long for the column is cut, and the row's tooltip holds it whole; the column is always wide enough for the text of a row under a client, at every display scaling |
-| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile |
+| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile, and double-clicking the count opens the [Assignments](#assignments) page at the client |
 | **Admitted (UTC)** | when that certificate was approved, to the second |
 | **Until (UTC)** | when that certificate stops working, or why it does not work at all |
 | **X** | on a client's first row: revokes the client, with every certificate it holds |
@@ -113,6 +113,51 @@ The list is read from the open database rather than remembered, so it never show
 has gone or misses one that has arrived. A program that pairs while this dialog is open is added
 to the list as it is approved, without the page having to be left and come back to, and bringing
 the page to the front reads the database again anyway.
+
+## Assignments
+
+The **Assignments** page, after **Clients**, lists each profile each admitted client holds, a line
+for each pair of client and profile. Nothing on it changes anything: what a client holds is
+approved when it pairs or renews, and a client or a certificate is taken away on the **Clients**
+page.
+
+| | |
+| --- | --- |
+| **Client** | the client, by the name the Clients page gives it |
+| **Profile** | a profile the client holds. A profile this database no longer names is dimmed and marked "(removed)", and grants nothing unless the name is added back |
+
+**The lines are grouped by client**, each client's profiles under it in order of name, and the
+client is named on the first line of its group only, with a line drawn under each group. Clicking
+the **Profile** heading groups them by profile instead, each profile's clients under it, and
+clicking the heading of the column that already groups reverses the order of the groups, while the
+lines inside each group keep their order. The arrow on a heading shows which column groups, and
+which way.
+
+**From the keyboard**, Shift and F10 or the menu key on the list opens a menu holding **Group by
+client**, **Group by profile** and **Reverse order**, with a check beside what is in force and
+the other grouping highlighted, so Enter switches to it. The right button opens the same menu.
+
+A group is kept by the client key, not by the name, so two programs that chose the same name are
+two groups, each named with the start of its client key, "agent (3f2a9c1e)". Resting the pointer
+on a line names its client, its profile and the client key in full, on a later line of a group
+as well, where the group's own cell is empty, and a screen reader is told the client and the
+profile of every line.
+
+**Only the clients the gate lets in are listed**, the clients every count of clients on the tab
+counts, so a profile's lines here are as many as the **Clients** count on the Profiles page. A
+row of the Clients page that admits nobody has no line: a certificate that has expired or is not
+yet valid, a row marked `not this authority`, `not for client use`, `listed twice` or
+`not counted`, and a record that cannot be read. A client that renewed holds the profiles of each
+of its certificates that the gate lets in, and a client that holds no profile has no line.
+
+**Double-clicking a count opens the page at what it counts.** The count of profiles on a row of
+the Clients page opens it grouped by client, with that client's lines selected and in view, and
+the **Clients** count on the [Profiles page](access-control.md#naming-profiles) opens it grouped
+by profile, with that profile's lines selected.
+
+**The page shows what OK would apply.** A client revoked or a certificate taken away on the
+Clients page, or a profile removed or added back on the Profiles page, is on this page at once,
+before OK is pressed.
 
 ## Revoking
 

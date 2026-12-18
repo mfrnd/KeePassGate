@@ -11,13 +11,27 @@ none, since it releases both.
 
 ## 0.4.1, the plugin, unreleased
 
+### New
+
+- **The Assignments page**, after **Clients** on the KPG tab, lists each profile each admitted
+  client holds, a line for each pair, read only. It is grouped by client, and a click on the
+  **Profile** heading groups it by profile; a click on the heading that already groups reverses
+  the order of the groups. The group's client or profile is on its first line, a line is drawn
+  under each group, and every line's tooltip and its name to a screen reader carry both halves of
+  the pair. Shift and F10 or the menu key on the list opens a menu grouping it from the keyboard.
+  Two clients under one name are two groups, each named with the start of its client key. A
+  profile the database no longer names is dimmed and marked "(removed)". Only the clients the gate
+  lets in are listed, the clients the Profiles page counts, and the page shows what OK would
+  apply. A double-click on a count of profiles on the Clients page opens it at that client, and a
+  double-click on a count of clients on the Profiles page opens it at that profile.
+
 ### Changed
 
 - **The Clients page counts each certificate's profiles** where it listed them a line at a time:
   the profiles that grant, then in parentheses how many more the certificate holds that the
   database no longer names, as `2 (+1)`, the parentheses left out where there are none. The column
   is as wide as its count and the name takes the room it leaves. The row's tooltip names each
-  profile as before.
+  profile as before, and the Assignments page lists them.
 - **The plugin's group is named `KeePassGate (internal state)`**, and its notes ask that nothing
   in it be added, edited or deleted by hand, name the KPG tab as where it is managed, and give
   what deleting the entries that hold the store key costs. The entries that hold the key keep the

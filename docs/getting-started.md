@@ -182,10 +182,11 @@ plugins may add more. The item under **Tools** states the name in full.
 
 ![The KPG tab on a database with no authority](images/authority-before-creating.png)
 
-The tab has four pages, because it covers four subjects. **Certificate Authority** is what this
-database can issue. **Profiles** is the names it can issue for. **Clients** is who holds what it
-already issued. **Store** is where the records of all three are kept, and how much room it has,
-[below](#compacting-the-store).
+The tab has a page for each of the four subjects it covers, and a fifth that reads two of them
+together. **Certificate Authority** is what this database can issue. **Profiles** is the names it
+can issue for. **Clients** is who holds what it already issued, and **Assignments**, after it,
+lists the profiles each of those clients holds. **Store** is where the records of all three are
+kept, and how much room it has, [below](#compacting-the-store).
 
 Everything here is about this one database. What the plugin is and whether it is listening are on
 the window above, because those answers are the same whichever database is open.

@@ -15,10 +15,12 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// **What a client may reach is counted beside its name**, in the same row the revoke gesture
-    /// acts on, and named whole in the row's tooltip. This reverses a cell that listed every
+    /// acts on, and named whole in the row's tooltip and on the Assignments page, which a
+    /// double-click on the count opens at the client. This reverses a cell that listed every
     /// profile a line at a time, which was argued as one place to look rather than two: the
     /// operator ruled in December 2026 that a row growing a line per profile cost the list more rows
-    /// than it bought. What stays is the argument's point, that a revocation is never a guess
+    /// than it bought, and that the pairs of client and profile are a list of their own, read
+    /// either way round. What stays is the argument's point, that a revocation is never a guess
     /// about what goes with it: the count is on the row the X is on.
     ///
     /// **A client's certificates are a group of rows**, `STORE.md` §648. The rows are grouped by
@@ -196,8 +198,9 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// An admission keeps every name it was approved for, and the gate grants a client only
         /// the ones the database still names, so such a name is held and grants nothing. It is
-        /// named, in the row's tooltip, rather than left out, because adding the name back gives it
-        /// to this client again, and the row is where the operator looks to see who holds what.
+        /// named, in the row's tooltip here and dimmed on the Assignments page, rather than left
+        /// out, because adding the name back gives it to this client again, and those are where
+        /// the operator looks to see who holds what.
         /// </remarks>
         public const string RemovedSuffix = " (removed)";
 
@@ -210,7 +213,8 @@ namespace KeePassGate.Ui
         /// </summary>
         public static readonly string ProfilesTip = Tooltips.Wrapped(
             "The profiles this certificate holds that grant, then in parentheses how many more it holds that "
-            + "the database no longer names, which grant nothing. The row's tooltip names each.");
+            + "the database no longer names, which grant nothing. The row's tooltip names each. Double-click a "
+            + "count to see the client's profiles on the Assignments page.");
 
         /// <summary>
         /// What the profiles column shows of a certificate: how many of its profiles the database
@@ -231,6 +235,12 @@ namespace KeePassGate.Ui
                 ? count + " (+" + removed.ToString(CultureInfo.InvariantCulture) + ")"
                 : count;
         }
+
+        /// <summary>
+        /// Raised when a double-click on a certificate's count asks for the client's profiles on the
+        /// Assignments page, with the client's key.
+        /// </summary>
+        public event EventHandler<AssignmentsAskedEventArgs> AssignmentsAsked;
 
         /// <summary>The row's menu, by name.</summary>
         public const string MenuName = "KpgClientMenu";
@@ -458,7 +468,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("a client's menu could not note the choice", () => _chosen = e.ClickedItem);
             _menu.Closed += (sender, e) =>
                 WindowHandlers.Run("a client's menu could not be closed", () => OnMenuClosed(sender, e));
-            ((ClientGrid)_grid).MenuAsked = ShowMenu;
+            ((MenuGrid)_grid).MenuAsked = ShowMenu;
 
             // **One line under the grid rather than two.** What the last gesture did wins where
             // it and the line stating nobody is admitted would collide, because it is the newer
@@ -1189,7 +1199,7 @@ namespace KeePassGate.Ui
 
         private DataGridView BuildGrid()
         {
-            var grid = new ClientGrid
+            var grid = new MenuGrid("a message to the clients list could not be handled")
             {
                 Name = ListName,
 
@@ -1212,7 +1222,7 @@ namespace KeePassGate.Ui
 
                 // **One row per certificate, a line tall**, as tall as the font makes a line at
                 // whatever size the dialog scales the page to. What the certificate was admitted to
-                // is a count, and the names are in the row's tooltip.
+                // is a count, and the names are in the row's tooltip and on the Assignments page.
                 AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
             };
 
@@ -1253,7 +1263,9 @@ namespace KeePassGate.Ui
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the clients list could not be carried out",
                     () => OnCellClick(sender, e));
-
+            grid.CellDoubleClick += (sender, e) =>
+                WindowHandlers.Run("a double-click on the clients list could not be carried out",
+                    () => OnCellDoubleClick(e));
             grid.CellPainting += (sender, e) =>
                 WindowHandlers.Run("the clients list could not be drawn", () => OnCellPainting(sender, e));
             grid.FontChanged += (sender, e) =>
@@ -1346,6 +1358,57 @@ namespace KeePassGate.Ui
             }
 
             Revoke(e.RowIndex);
+        }
+
+        /// <summary>
+        /// A double-click on a certificate's count asks for its client's profiles, a message after
+        /// the double-click.
+        /// </summary>
+        /// <remarks>
+        /// **Later rather than here**, because what answers it brings another page forward, which
+        /// reads the database again and fills this grid afresh, and a grid whose rows are cleared
+        /// inside its own mouse event goes on handling that event over rows that are gone. The
+        /// client is taken now, by its key, so a refill meanwhile changes nothing about whose
+        /// profiles are asked for.
+        /// </remarks>
+        private void OnCellDoubleClick(DataGridViewCellEventArgs e)
+        {
+            if (_filling || e.RowIndex < 0 || e.RowIndex >= _rows.Count || e.ColumnIndex != ProfilesColumn
+                || _rows[e.RowIndex].Record == null)
+            {
+                return;
+            }
+
+            var client = _rows[e.RowIndex].ClientKey;
+            Later("the Assignments page could not be opened at a client", () => AskAssignments(client));
+        }
+
+        /// <summary>
+        /// Asks for the profiles of a row's client on the Assignments page, by the row's place in
+        /// the list, as a double-click on its count does: on a row of an admission that reads, and
+        /// nothing on any other row.
+        /// </summary>
+        /// <remarks>
+        /// Public for the reason <see cref="Revoke"/> is. Asks at once, where the double-click asks
+        /// a message later.
+        /// </remarks>
+        public void ShowAssignments(int index)
+        {
+            if (index < 0 || index >= _rows.Count || _rows[index].Record == null)
+            {
+                return;
+            }
+
+            AskAssignments(_rows[index].ClientKey);
+        }
+
+        private void AskAssignments(string clientKey)
+        {
+            var asked = AssignmentsAsked;
+            if (asked != null)
+            {
+                asked(this, new AssignmentsAskedEventArgs(AssignmentGrouping.Client, clientKey));
+            }
         }
 
         /// <summary>
@@ -1635,7 +1698,7 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            Later(() =>
+            Later("a choice from a client's menu could not be carried out", () =>
             {
                 var row = RowOf(id);
                 if (chosen == _allowItem)
@@ -1663,9 +1726,11 @@ namespace KeePassGate.Ui
         /// it. Straight through when there is no window yet, which is how a test reaches the same
         /// path.
         /// </remarks>
-        private void Later(Action work)
+        /// <param name="what">What a defect in the work is recorded as.</param>
+        /// <param name="work">The work.</param>
+        private void Later(string what, Action work)
         {
-            Action guarded = () => WindowHandlers.Run("a choice from a client's menu could not be carried out", () =>
+            Action guarded = () => WindowHandlers.Run(what, () =>
             {
                 try
                 {
@@ -1702,51 +1767,6 @@ namespace KeePassGate.Ui
             }
 
             base.Dispose(disposing);
-        }
-
-        /// <summary>
-        /// A grid that hands a request for a menu, from the pointer or the keyboard, to the list.
-        /// </summary>
-        /// <remarks>
-        /// `WM_CONTEXTMENU` is what all three send: the right button released over the grid, Shift
-        /// and F10, and the menu key, the keyboard's with no position. Taken here rather than by
-        /// giving the grid a `ContextMenuStrip`, which opens wherever the pointer is, or in the
-        /// middle of the grid for the keyboard, rather than at the row the menu is about, and acts
-        /// on no row at all.
-        /// </remarks>
-        private sealed class ClientGrid : DataGridView
-        {
-            // cspell:ignore CONTEXTMENU
-            private const int ContextMenuMessage = 0x007B;
-
-            public Action<Point?> MenuAsked { get; set; }
-
-            protected override void WndProc(ref Message m)
-            {
-                var copy = m;
-                WindowHandlers.Run("a message to the clients list could not be handled", () =>
-                {
-                    if (copy.Msg == ContextMenuMessage && MenuAsked != null)
-                    {
-                        // Minus one in both halves when the keyboard asked, and a point on the
-                        // screen, each half signed, when the pointer did.
-                        var position = unchecked((int)copy.LParam.ToInt64());
-                        if (position == -1)
-                        {
-                            MenuAsked(null);
-                        }
-                        else
-                        {
-                            MenuAsked(new Point((short)(position & 0xFFFF), (short)((position >> 16) & 0xFFFF)));
-                        }
-
-                        return;
-                    }
-
-                    base.WndProc(ref copy);
-                });
-                m = copy;
-            }
         }
 
         /// <summary>

@@ -838,6 +838,114 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        [TestCase(1.00f)]
+        [TestCase(1.25f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void The_assignments_page_scrolls_down_and_never_across_with_every_cut_text_whole_in_its_tooltip(float scaling)
+        {
+            // The longest text a cell can hold, in both columns at once: two clients under the
+            // longest name a client may have, so each is named with the start of its client key,
+            // and the longest name a profile may have, removed, so it carries its mark. Enough
+            // clients besides that the list has more lines than room, in both groupings, with the
+            // line under the list and without it, in every state of the tab, at every scaling.
+            var longestClient = "a-client-named-at-the-greatest-length-" + new string('x', 26);
+            var longestProfile = "a-profile-named-at-the-greatest-length-" + new string('x', 25);
+            Assert.That(longestClient.Length, Is.EqualTo(AuthorityIssuer.MaxSubjectLength));
+            Assert.That(AuthorityIssuer.IsUsableProfileName(longestProfile + "x"), Is.False);
+
+            var admitted = new DateTimeOffset(2026, 10, 11, 18, 42, 7, TimeSpan.Zero);
+            var records = new List<AdmissionRecord>();
+            var names = new[] { longestClient, longestClient }
+                .Concat(Enumerable.Range(0, 12).Select(at => "agent-" + at.ToString("D2", CultureInfo.InvariantCulture)));
+            foreach (var name in names)
+            {
+                using (var certificate = ClientCertificate(name, admitted))
+                {
+                    records.Add(AdmissionRecord.For(
+                        certificate, admitted, new[] { longestProfile, "ops", "reader" }, StoredAdmissions.AnyIssuer));
+                }
+
+                admitted = admitted.AddMinutes(-3);
+            }
+
+            var reaches = records.ToDictionary(record => record.AdmissionKey, record => ClientReach.Reaches);
+            var named = new[] { "ops", "reader" };
+            var now = admitted.AddDays(1);
+
+            using (var scaled = scaling > 1.00f ? ScaledDialog(scaling) : null)
+            {
+                var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
+                var where = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
+
+                foreach (var unreadable in new[] { false, true })
+                {
+                    foreach (var state in States())
+                    {
+                        using (var panel = state.Panel)
+                        {
+                            if (scaled != null)
+                            {
+                                panel.Scale(Spacing.ScaleOf(scaled.Dialog));
+                                panel.Font = scaled.Font;
+                            }
+
+                            LayOut(panel, area);
+
+                            var list = ControlTree.FindByName<AssignmentList>(panel, AssignmentList.ControlName);
+                            Assert.That(list, Is.Not.Null, "the tab has no Assignments page");
+                            Show(list);
+
+                            foreach (var grouping in new[] { AssignmentGrouping.Client, AssignmentGrouping.Profile })
+                            {
+                                list.Fill(new AdmissionListing(records, !unreadable), reaches, named, now);
+                                list.SelectGroup(grouping, null);
+                                list.PerformLayout();
+
+                                var grid = ControlTree.FindByName<DataGridView>(list, AssignmentList.ListName);
+                                var what = (unreadable ? "under the line that the list could not be read, " : string.Empty)
+                                           + grouping + ", " + state.Description + where;
+
+                                var columns = grid.Columns.Cast<DataGridViewColumn>().Sum(column => column.Width);
+                                var cut = new List<string>();
+                                foreach (DataGridViewRow row in grid.Rows)
+                                {
+                                    foreach (DataGridViewCell cell in row.Cells)
+                                    {
+                                        var value = Convert.ToString(cell.FormattedValue, CultureInfo.InvariantCulture);
+                                        if (cell.PreferredSize.Width > grid.Columns[cell.ColumnIndex].Width
+                                            && !(cell.ToolTipText ?? string.Empty).Contains(value))
+                                        {
+                                            cut.Add(value + " needs " + cell.PreferredSize.Width + " in "
+                                                    + grid.Columns[cell.ColumnIndex].Width + " and its tooltip does not hold it");
+                                        }
+                                    }
+                                }
+
+                                TestContext.Out.WriteLine(what + ": columns " + columns + " of " + grid.ClientSize.Width
+                                                          + ", list " + grid.Height + ", showing "
+                                                          + grid.DisplayedRowCount(false) + " lines of " + grid.Rows.Count);
+
+                                Assert.That(list.Rows.Count(row => row.Client.StartsWith(longestClient + " (", StringComparison.Ordinal)),
+                                    Is.EqualTo(6), what + ": the two clients under one name are not told apart");
+                                Assert.That(list.Rows.Any(row => row.Removed && row.Profile == longestProfile), Is.True);
+                                Assert.That(columns, Is.LessThanOrEqualTo(grid.ClientSize.Width),
+                                    what + ": the columns are " + columns + " wide in " + grid.ClientSize.Width);
+                                Assert.That(grid.DisplayedRowCount(false), Is.LessThan(grid.Rows.Count),
+                                    what + ": the list scrolls down through its lines");
+                                Assert.That(grid.HorizontalScrollingOffset, Is.Zero);
+                                Assert.That(cut, Is.Empty, what + ": " + string.Join("; ", cut));
+                                Assert.That(grid.Height, Is.GreaterThanOrEqualTo(MinimumListHeight),
+                                    what + " leaves the list " + grid.Height + " pixels, which is not a list.");
+                                Assert.That(list.Stated, Is.EqualTo(unreadable ? ClientList.UnreadableText : null));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         /// <summary>A client certificate whose dates do not move, for a row that reads the same every run.</summary>
         private static X509Certificate2 ClientCertificate(string name, DateTimeOffset issued)
         {

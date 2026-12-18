@@ -1146,6 +1146,31 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Asking_for_a_row_s_assignments_names_its_client_by_key_and_a_record_that_does_not_read_asks_nothing()
+        {
+            var older = Record("agent-fictitious", "reader");
+            var renewed = Renewal(older);
+            var unread = new UnreadAdmission(new string('e', 32), new string('c', 64), null);
+            var asked = new List<AssignmentsAskedEventArgs>();
+
+            using (var list = new ClientList(Allows, Allows, Allows))
+            {
+                list.AssignmentsAsked += (sender, e) => asked.Add(e);
+                list.Fill(Listings.Of(new[] { renewed, older }, new[] { unread }, 0, true), null, null);
+
+                list.ShowAssignments(1);
+                Assert.That(asked.Select(e => e.Grouping), Is.EqualTo(new[] { AssignmentGrouping.Client }));
+                Assert.That(asked.Select(e => e.Key), Is.EqualTo(new[] { older.ClientKey }),
+                    "an earlier certificate's count opens its client's group, by the client key");
+
+                asked.Clear();
+                list.ShowAssignments(list.Rows.ToList().FindIndex(row => row.Unread == unread));
+                list.ShowAssignments(99);
+                Assert.That(asked, Is.Empty, "no admission that reads, so no profiles to open at");
+            }
+        }
+
+        [Test]
         public void Every_profile_a_row_holds_is_named_whole_in_its_tooltip()
         {
             // The row counts its profiles, and the tooltip is where they are named, whole however
