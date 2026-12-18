@@ -740,9 +740,11 @@ namespace KeePassGate.Tests
             // Only `any` answers with what a caller holds. A read answers with what the entry holds,
             // and a handler that found grants on it could mistake them for its own question's.
             object found = "nothing looked";
+            object sealedFound = "nothing looked";
             OperationHandler handler = context =>
             {
                 context.Items.TryGetValue(SpecRouter.GrantsItem, out found);
+                context.Items.TryGetValue(SpecRouter.SealedItem, out sealedFound);
                 context.Respond(200, "{}");
             };
             NodeSelector node = context => _node;
@@ -759,6 +761,37 @@ namespace KeePassGate.Tests
 
             Assert.That(asked.Status, Is.EqualTo(200));
             Assert.That(found, Is.Null);
+            Assert.That(sealedFound, Is.Null, "nor whether the node is sealed");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_question_about_every_verb_reaches_its_handler_with_the_node_s_own_seal(bool refuses)
+        {
+            // Beside the grants and from the same decision: the node's own box, and not the box of
+            // the group above it, which refuses here whichever way the node's own is set.
+            var group = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("a group").Sealing("reader", AclVerb.Read);
+            _node = group.Child("an entry").Holding(Rules.Node(refuses, ("reader", "L")));
+            object handed = null;
+            OperationHandler handler = request =>
+            {
+                request.Items.TryGetValue(SpecRouter.SealedItem, out handed);
+                request.Respond(200, "{}");
+            };
+            NodeSelector node = request => _node;
+
+            var router = new SpecRouter(
+                SpecDocument.Parse(Asking),
+                new Dictionary<string, OperationHandler> { { "getEntryAccess", handler }, { "headEntryAccess", handler } },
+                null,
+                new Dictionary<string, NodeSelector> { { "getEntryAccess", node }, { "headEntryAccess", node } },
+                new AccessCheck(_audit));
+
+            var context = Context("GET", "/entries/7b1c/access", Paired("reader"), null);
+            router.Handle(context);
+
+            Assert.That(context.Status, Is.EqualTo(200));
+            Assert.That(handed, Is.EqualTo(refuses));
         }
 
         [Test]

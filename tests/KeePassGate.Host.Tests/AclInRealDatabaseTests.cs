@@ -104,6 +104,46 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_question_about_every_verb_reports_the_seal_the_editor_shows_on_the_node()
+        {
+            // The box the KPG tab draws on a node, read as the tab reads it, from the store's rules
+            // at the node's identifier, against what the gate answers about the node: for the root,
+            // a group refusing what it does not name, an entry in it with no rule of its own, an
+            // entry in it refusing as well, and a group beside it whose box was never set.
+            var database = _database.Database;
+            StoreSeeds.Rule(_store, Id(database.RootGroup), ("reader", "R"));
+            var closed = GroupUnderRoot("Closed");
+            StoreSeeds.Seal(_store, Id(closed), ("reader", "RL"));
+            var inside = EntryIn(closed);
+            var sealedInside = EntryIn(closed);
+            StoreSeeds.Seal(_store, Id(sealedInside), ("reader", "R"));
+            var open = GroupUnderRoot("Open");
+
+            using (var readings = new StoreReadings(database, CurrentThread.Instance, null))
+            {
+                Func<StoredRules> rules = () => readings.Rules(database, database.RootGroup);
+                var nodes = new (string Name, string Id, IAclNode Node, bool Sealed)[]
+                {
+                    ("the root", Id(database.RootGroup), KdbxNodes.Of(database.RootGroup, CurrentThread.Instance, rules), false),
+                    ("the group", Id(closed), KdbxNodes.Of(closed, CurrentThread.Instance, rules), true),
+                    ("an entry in it", Id(inside), KdbxNodes.Of(inside, CurrentThread.Instance, rules), false),
+                    ("an entry in it refusing too", Id(sealedInside), KdbxNodes.Of(sealedInside, CurrentThread.Instance, rules), true),
+                    ("the group beside it", Id(open), KdbxNodes.Of(open, CurrentThread.Instance, rules), false),
+                };
+
+                foreach (var node in nodes)
+                {
+                    var shown = GrantSheet.Of(rules().At(node.Id), null, null, null).Box;
+                    var decision = AclResolver.DecideAny(node.Node, Reader);
+
+                    Assert.That(decision.Permitted, Is.True, node.Name + " is answered");
+                    Assert.That(decision.Sealed, Is.EqualTo(shown != GrantBox.Cleared), node.Name + ", where the tab shows " + shown);
+                    Assert.That(decision.Sealed, Is.EqualTo(node.Sealed), node.Name);
+                }
+            }
+        }
+
+        [Test]
         public void A_grant_survives_being_saved_and_opened_again()
         {
             // Believed only after a save, a close and a reopen, because a value present in memory

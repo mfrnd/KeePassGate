@@ -11,6 +11,12 @@ none, since it releases both.
 
 ## 0.5.0, unreleased
 
+### Breaking for programs and client authors
+
+- **The answer to what a client may do at a group or an entry gains a member**, `sealed`, beside
+  `grants`. The 0.4 routing document declared `Access` with `additionalProperties: false`, so a
+  program that holds the answer to that schema refuses the 0.5 answer.
+
 ### New
 
 - **`createEntry` takes custom fields with the entry**, under `fields`, keyed by name, each a
@@ -32,6 +38,13 @@ none, since it releases both.
   password, asked for at a terminal and read from standard input otherwise. Standard input holds one
   value, so without a terminal only one of `--password` and a `--protected-field NAME` may read it,
   and a second is exit 2 with nothing sent. The two forms mix in one command.
+- **What a client may do at a group or an entry is answered with `sealed`** beside the masks:
+  `true` where the node's own rules refuse every profile they do not name, which is the KPG tab's
+  **Refuse any profile not named here** on that node, the box's third mark and a setting whose
+  record is missing or unreadable counted as ticked, and `false` where it is cleared. A program
+  given a group can check by it that a grant made above the group reaches no profile the group
+  does not name, which its own masks cannot show. It is about that node alone, not a group above
+  it, and names no profile.
 
 ## 0.4.1, the plugin, 2026-12-18
 

@@ -747,6 +747,15 @@ nothing but `S` or `D` is left out, since it reaches nothing removing does not a
 or an entry where none of its profiles may do anything is answered as one that does not exist, and
 the audit records the question as it records any other.
 
+**It is told whether Refuse any profile not named here is ticked there**, as well, so a program
+given a group can check that a grant made above the group reaches no profile the group does not
+name. The box counts as ticked in its third mark and where a record of the setting is missing or
+unreadable, since the gate refuses then as it does for a ticked box. Only the box on that group
+or entry is reported, not a box on a group above it. It is told no profile it does not hold, nor
+what the rules there grant such a profile. Where the box is ticked, it does learn that each of
+its own profiles granted anything there is named by the rules there, since nothing from above
+reaches any other profile.
+
 Nothing else is asked. An entry KeePass shows as expired, by its date or after **Expire Now**, is
 still served, because expiry is KeePass's advice to whoever uses the entry rather than a control.
 A program holding `R` is told when an entry expires, one holding `L` may ask a listing to leave the

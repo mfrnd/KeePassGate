@@ -1203,6 +1203,17 @@ protected title or URL is also read where one profile's mask holds `read` and an
 with `protected`, since a listing shows that client both, §137 above; every other protected value
 needs `read` and `protected` in one mask.
 
+**The answer carries the node's own switch as well**, as `sealed`: whether the switch refuses, which
+is when the KPG tab shows **Refuse any profile not named here** on the node ticked, in its third
+mark, or standing for a version lost or out of form. It comes from the same rules of the node as
+the masks, read in the same hold, so the two describe the node at a single moment. It is read
+beside the walk rather than taken from it, since the walk for a profile whose row answers at the
+node never reads the switch there. A client is told only its own masks, and a program given a
+group asked for a way to check that the group refuses every profile it was not given, since a
+group that does not looks right until somebody adds a rule above it. It is about the node and no
+profile: it names none, and a switch refusing further up is not reported at a node under it, as
+the box on that node does not show it.
+
 `AclResolver` returns why as well as whether, naming the node whose rule decided by its identifier
 and never by its title, because those reasons reach the audit log, §120, and a log is meant to be
 readable by somebody not entitled to know what the database holds.

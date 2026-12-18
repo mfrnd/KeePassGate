@@ -20,11 +20,26 @@ strip is `strip`, delete is `delete`, list is `list`. No route decides for itsel
 checks the routing document by reading each `operationId` beside its `x-kpg-verb`, and a route
 added later has one obvious answer rather than an argument. The two routes asking what a client
 may do at a node do none of the six, so they are named `get` and declare `any`, which asks about
-all of them at once. Their answer is made by the walk every other question takes, `DESIGN.md`
+all of them at once. Their masks are made by the walk every other question takes, `DESIGN.md`
 §137, so a mask is what the gate grants the profile at the node as the rules stand: what
 arrives from above cut to a limit the node holds, the letters that all versions hold of a rule
 changed apart in copies of the database, and no letter where a version of the rule was lost or
-cannot be read. A client is told the result and never which of those made it.
+cannot be read. A mask tells the client the result and not which of those made it. `sealed`,
+below, is read beside the walk rather than made by it, and where it is true, a mask granting
+anything there comes from a rule at the node rather than from above.
+
+**Beside the masks the answer carries `sealed`**: whether the node's own rules refuse every
+profile they do not name, which is the KPG tab's **Refuse any profile not named here** on that
+node. The box counts as ticked in its third mark, where copies of the database set it
+differently, and where it stands for a setting whose record is missing or unreadable, since the
+gate refuses then as it does for a ticked box. A client is told only its own masks, so without it
+a program given a group cannot check that the group keeps every other profile out: a group that
+lets through whatever a rule above comes to grant somebody else and a group that refuses it look
+the same from inside. It is the node's own setting and nothing more. The answer names no profile
+the client does not hold, and nothing about what the rules grant such a profile. Where `sealed`
+is true, a profile the client holds that is granted anything there is named by the rules there,
+since nothing from above reaches any other profile. A group above that refuses is not reported
+at a node under it, as the box on that node does not show it either.
 
 **The node is the nearest addressable thing.** A field and an attachment are not nodes, so a rule
 about them is a rule on the entry that holds them. A create's node is the container it goes into,

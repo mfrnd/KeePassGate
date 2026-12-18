@@ -1108,8 +1108,12 @@ paths:
         rather than a promise that every operation it names succeeds: removing the group asks the
         group above it as well, from the same profile, and `S` is reported though no operation
         strips a group, as `Access` explains. One mask per profile, because a switch reaches only
-        the verbs of its own rule. Answered `404` unless some profile is granted some verb here, as
-        a group that is not there is. Like every question the rules answer about a node, each
+        the verbs of its own rule. Beside the masks, `sealed` answers whether the group's own rules
+        refuse every profile they do not name, which no mask can show, since a client is told only
+        its own: a group that lets through whatever a rule above comes to grant another profile and
+        a group that refuses it answer this client with the same masks. Answered `404` unless
+        some profile is granted some verb here, as a group that is not there is, and then nothing
+        about the seal is answered either. Like every question the rules answer about a node, each
         request is written to the audit: `permitted` when some profile is granted some verb, and
         `refused` otherwise.
       x-kpg-verb: any
@@ -1880,7 +1884,8 @@ paths:
       description: |
         The same question as a group's, asked of an entry, and its fields and attachments with it:
         neither is a node of its own, so what a rule says about them is said on the entry. It is
-        written to the audit as a group's is.
+        written to the audit as a group's is. Its `sealed` is about the entry's own rules, whatever
+        the groups above it refuse.
       x-kpg-verb: any
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1998,11 +2003,12 @@ components:
     # gate refuses. §511
     Access:
       type: object
-      required: [grants]
+      required: [grants, sealed]
       additionalProperties: false
       description: |
-        A client holding `.R...L.P` under `reader` and `C.....A.` under `uploader` at a node is
-        answered `{"grants":{"reader":".R...L.P","uploader":"C.....A."}}` there.
+        A client holding `.R...L.P` under `reader` and `C.....A.` under `uploader` at a node whose
+        own rules refuse every profile they do not name is answered
+        `{"grants":{"reader":".R...L.P","uploader":"C.....A."},"sealed":true}` there.
       properties:
         grants:
           type: object
@@ -2028,6 +2034,23 @@ components:
             alone, as the KPG tab shows a rule there, so `S` is reported on a group though no
             operation strips one: a mask says what the rules grant at the node rather than which
             operations would succeed on it.
+        sealed:
+          type: boolean
+          description: |
+            Whether this node's own rules refuse every profile they do not name, which is the box
+            **Refuse any profile not named here** on the KPG tab of this node: `true` where it is
+            ticked, in its third mark, where copies of the database set it differently, and where
+            it stands for a setting whose record is missing or unreadable, since the gate refuses
+            in each as it does for a ticked box. Then a profile with no rule here receives nothing
+            from a group above, here or anywhere below, though a node below that names such a
+            profile grants what its own rule grants. `false` where the box is cleared, and a
+            profile with no rule here then receives what arrives from above, as far as this node
+            lets it through. It is about this node's own rules alone, so it is `false` at a node
+            under a group that refuses what it does not name, unless the node refuses as well. The
+            answer names no profile this client does not hold, and what the rules here grant such
+            a profile is not answered. Where it is `true`, a profile of this client granted
+            anything here is named by the rules here, since nothing from above reaches any other
+            profile.
 
     EntryFields:
       type: object

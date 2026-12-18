@@ -139,7 +139,7 @@ def test_the_gate_says_what_each_profile_may_do_at_a_node(
     assert gate.requests[-1] == ("GET", f"/entries/{UUID}/access")
 
     declared = document["components"]["schemas"]["Access"]
-    assert set(declared["required"]) == set(declared["properties"]) == {"grants"}
+    assert set(declared["required"]) == set(declared["properties"]) == {"grants", "sealed"}
 
 
 @pytest.mark.parametrize(

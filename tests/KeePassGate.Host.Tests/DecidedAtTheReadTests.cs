@@ -111,6 +111,31 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_box_ticked_under_a_question_about_what_the_client_may_do_is_the_next_answer_s(
+            [Range(1, 9)] int after)
+        {
+            // The seal is read in the hold the masks are read in, so an answer is the group as it
+            // stood at a single moment: the operator ticking its box and narrowing the client's
+            // rule behind the question changes neither half of it, and the next question gets
+            // both changes together.
+            Action seal = () => DatabaseRules.Seal(_database.Database, _group, ("agent", "RL"));
+            var operatorNext = new OperatorNext(after, seal);
+
+            var answer = Send(operatorNext, "/groups/{group}/access");
+
+            Assert.That(answer.Status, Is.EqualTo(200), answer.Document());
+            Assert.That(answer.Document(), Is.EqualTo("{\"grants\":{\"agent\":\".R...LA.\"},\"sealed\":false}"));
+
+            if (!operatorNext.Ran)
+            {
+                seal();
+            }
+
+            Assert.That(Send(CurrentThread.Instance, "/groups/{group}/access").Document(),
+                Is.EqualTo("{\"grants\":{\"agent\":\".R...L..\"},\"sealed\":true}"));
+        }
+
+        [Test]
         public void The_first_hold_of_a_read_is_one_the_operator_s_edit_does_follow()
         {
             // So that the cases above are about an edit that ran: after the first hold it does,
