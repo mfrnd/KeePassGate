@@ -14,10 +14,12 @@ namespace KeePassGate.Ui
     /// gesture that revokes a client.
     /// </summary>
     /// <remarks>
-    /// **One list, not two.** What a client may reach is shown beside its name, in the same row the
-    /// revoke gesture acts on. A separate list of names with the profiles somewhere else would be
-    /// two places to look, two places to keep in step, and a revoke that says nothing about what is
-    /// being taken away.
+    /// **What a client may reach is counted beside its name**, in the same row the revoke gesture
+    /// acts on, and named whole in the row's tooltip. This reverses a cell that listed every
+    /// profile a line at a time, which was argued as one place to look rather than two: the
+    /// operator ruled in December 2026 that a row growing a line per profile cost the list more rows
+    /// than it bought. What stays is the argument's point, that a revocation is never a guess
+    /// about what goes with it: the count is on the row the X is on.
     ///
     /// **A client's certificates are a group of rows**, `STORE.md` §648. The rows are grouped by
     /// client key, the certificate admitted last first. The first row of a group is the client's
@@ -194,10 +196,41 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// An admission keeps every name it was approved for, and the gate grants a client only
         /// the ones the database still names, so such a name is held and grants nothing. It is
-        /// listed, dimmed, rather than left out, because adding the name back gives it to this
-        /// client again, and the row is where the operator looks to see who holds what.
+        /// named, in the row's tooltip, rather than left out, because adding the name back gives it
+        /// to this client again, and the row is where the operator looks to see who holds what.
         /// </remarks>
         public const string RemovedSuffix = " (removed)";
+
+        /// <summary>The heading of the column counting the profiles a certificate holds.</summary>
+        public const string ProfilesHeader = "Profiles";
+
+        /// <summary>
+        /// What the heading of the profiles column shows under the pointer: what the count holds,
+        /// and where the profiles are named.
+        /// </summary>
+        public static readonly string ProfilesTip = Tooltips.Wrapped(
+            "The profiles this certificate holds that grant, then in parentheses how many more it holds that "
+            + "the database no longer names, which grant nothing. The row's tooltip names each.");
+
+        /// <summary>
+        /// What the profiles column shows of a certificate: how many of its profiles the database
+        /// names, and, where it holds any the database no longer names, how many more in
+        /// parentheses, "2 (+1)".
+        /// </summary>
+        /// <remarks>
+        /// **A count rather than the names**, the operator's ruling of December 2026, as wide as its
+        /// widest count. The names that grant come first because they are what the row admits to;
+        /// the removed ones are a count of their own because they grant nothing until a name is
+        /// added back, and the parentheses are left out where there are none, so a certificate
+        /// holding two names that grant reads `2`.
+        /// </remarks>
+        public static string CountText(int granting, int removed)
+        {
+            var count = granting.ToString(CultureInfo.InvariantCulture);
+            return removed > 0
+                ? count + " (+" + removed.ToString(CultureInfo.InvariantCulture) + ")"
+                : count;
+        }
 
         /// <summary>The row's menu, by name.</summary>
         public const string MenuName = "KpgClientMenu";
@@ -1097,10 +1130,11 @@ namespace KeePassGate.Ui
             }
 
             var record = row.Record;
+            var removed = record.Profiles.Count(Removed);
             return new object[]
             {
                 row.Own ? Describe(record) : EarlierText,
-                record.Profiles.Count == 0 ? "nothing" : string.Join(Environment.NewLine, Profiles(record)),
+                CountText(record.Profiles.Count - removed, removed),
                 Stamp(record.Admitted),
                 NotAdmitted(row.Standing) ?? Reach(record, reaches, now),
                 RevokeMark
@@ -1176,34 +1210,25 @@ namespace KeePassGate.Ui
                 BackgroundColor = SystemColors.Window,
                 ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
 
-                // **One row per certificate, however many profiles it holds.** A certificate is
-                // one thing that was admitted once, so it is one row; what varies is how much it
-                // was admitted to. Comma separated, that ran along a column narrow enough to need
-                // reading twice, and a profile that wrapped mid-name read as two. A line each is
-                // the shape of the thing: a list.
-                //
-                // The row grows a line for each rather than the list being cut. A name wider than
-                // the column keeps its one line and ends in an ellipsis, read whole in the row's
-                // tooltip, as `PaintProfiles` sets out.
+                // **One row per certificate, a line tall**, as tall as the font makes a line at
+                // whatever size the dialog scales the page to. What the certificate was admitted to
+                // is a count, and the names are in the row's tooltip.
                 AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
             };
 
-            // Top, and read across as well as down: a name level with the middle of three
-            // profiles is a name that looks like it belongs to the second one.
-            grid.DefaultCellStyle.Alignment = DataGridViewContentAlignment.TopLeft;
-
-            // **Nothing wraps except the profiles.** A wrapped name, date or fingerprint is one
-            // value that reads as two, and the columns holding those are sized to what they hold
-            // rather than sharing what is left, so they have no reason to fold. The profiles are a
-            // list and the only cell here whose height is somebody else's decision.
+            // **Nothing wraps.** A wrapped name, date or fingerprint is one value that reads as
+            // two. A name wider than its column ends in an ellipsis, read whole in the row's
+            // tooltip.
             grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
-            // The two that hold text of no known length share whatever the rest leave: a name or a
-            // list of profiles is as long as somebody made it. The two timestamps and the mark are
-            // as wide as their content, because what they hold has one shape and room beyond it is
-            // room nothing can use.
-            grid.Columns.Add(Filling("Client", 60));
-            grid.Columns.Add(Filling("Profiles", 40));
+            // The name, which is as long as somebody made it, takes whatever the rest leave. The
+            // count, the two timestamps and the mark are as wide as their content, because what
+            // they hold has one shape and room beyond it is room nothing can use.
+            grid.Columns.Add(Filling("Client"));
+
+            var profiles = Fitted(ProfilesHeader);
+            profiles.ToolTipText = ProfilesTip;
+            grid.Columns.Add(profiles);
             grid.Columns.Add(Fitted(AdmittedHeader));
             grid.Columns.Add(Fitted(UntilHeader));
 
@@ -1225,10 +1250,10 @@ namespace KeePassGate.Ui
             revoke.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
             grid.Columns.Add(revoke);
 
-            grid.Columns[ProfilesColumn].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the clients list could not be carried out",
                     () => OnCellClick(sender, e));
+
             grid.CellPainting += (sender, e) =>
                 WindowHandlers.Run("the clients list could not be drawn", () => OnCellPainting(sender, e));
             grid.FontChanged += (sender, e) =>
@@ -1238,8 +1263,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Draws a bin over the heading of the column that revokes a client, and dims the removed
-        /// profiles a client holds.
+        /// Draws a bin over the heading of the column that revokes a client.
         /// </summary>
         /// <remarks>
         /// The heading only. The buttons under it keep their mark: what a button does is named by
@@ -1249,12 +1273,6 @@ namespace KeePassGate.Ui
         /// </remarks>
         private void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.ColumnIndex == ProfilesColumn && e.RowIndex >= 0)
-            {
-                PaintProfiles(e);
-                return;
-            }
-
             if (e.ColumnIndex != RevokeColumn || e.RowIndex >= 0)
             {
                 return;
@@ -1277,16 +1295,15 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **No column sorts at a press on its heading**, which a text column does unless told
         /// otherwise. A row is acted on by its place in the list as it was filled, so a grid that
-        /// put its rows in another order left every X, every menu and every cell of profiles on
+        /// put its rows in another order left every X, every menu and every count of profiles on
         /// another client's row: the X beside a client revoked another client.
         /// </remarks>
-        private static DataGridViewTextBoxColumn Filling(string header, int weight)
+        private static DataGridViewTextBoxColumn Filling(string header)
         {
             return new DataGridViewTextBoxColumn
             {
                 HeaderText = header,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                FillWeight = weight,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
                 ReadOnly = true
             };
@@ -1398,8 +1415,8 @@ namespace KeePassGate.Ui
         /// <summary>
         /// What a row shows when the pointer rests on it: the client's whole name, why it admits
         /// nobody where it does not, the standing answer, when one stands, each profile it holds,
-        /// as its cell shows it, then the client key and the certificate's own key, each whole on a
-        /// line.
+        /// marked where the database no longer names it, then the client key and the certificate's
+        /// own key, each whole on a line.
         /// </summary>
         /// <remarks>
         /// Broken into lines here, which `Tooltips.Laid` leaves as they are, because a key is
@@ -1790,99 +1807,6 @@ namespace KeePassGate.Ui
         private bool Removed(string profile)
         {
             return _named != null && !_named.Contains(profile);
-        }
-
-        /// <summary>
-        /// Draws a profiles cell one profile at a time, the removed ones in gray, a name wider than
-        /// the column ending in an ellipsis and its mark whole.
-        /// </summary>
-        /// <remarks>
-        /// A cell has one color, and the point is that a row holding `reader` and a removed `ops`
-        /// says which of the two still grants anything; the words say it and the gray says it at a
-        /// glance.
-        ///
-        /// **Every cell holding a profile is drawn here.** A profile name has no space to fold at,
-        /// so the grid sizes the row a line per profile, and its own painting folds the whole list
-        /// into the column: a name wider than the column took two lines where it was given a single
-        /// line, and every profile after it was drawn below the row. A line at a time, each profile
-        /// gets the lines the grid sized the row for it, so nothing after a long name moves.
-        ///
-        /// **The name is what is cut, never the mark.** A name wider than its line ends in an
-        /// ellipsis and the row's tooltip holds it whole; a removed name that does not fit beside
-        /// its mark has the mark on the next line, which is where the grid's measurement put it.
-        /// </remarks>
-        private void PaintProfiles(DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.RowIndex >= _rows.Count || _rows[e.RowIndex].Record == null || _rows[e.RowIndex].Record.Profiles.Count == 0)
-            {
-                return;
-            }
-
-            var record = _rows[e.RowIndex].Record;
-
-            e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
-
-            var selected = (e.State & DataGridViewElementStates.Selected) != 0;
-            var ink = selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
-
-            // Gray on the selection's blue is barely there, so a selected row dims to a light shade
-            // of its own background instead, which reads as dimmer than the lines beside it.
-            var dim = selected
-                ? ControlPaint.Light(e.CellStyle.SelectionBackColor)
-                : SystemColors.GrayText;
-
-            // How the grid measured the row, which decides how many lines each profile has.
-            var measured = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak
-                           | TextFormatFlags.NoPrefix | TextFormatFlags.PreserveGraphicsClipping;
-
-            // How each line is drawn: never folded, and cut with an ellipsis where it has to be.
-            var drawn = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine
-                        | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
-                        | TextFormatFlags.PreserveGraphicsClipping;
-
-            // Where a wrapping text box cell draws its text: inside the border it owns on the right
-            // and at the bottom, inside the padding, and one pixel down. A line that fits is then
-            // drawn exactly where the grid's own painting drew it, and its measurement agrees with
-            // the grid's about which lines fit.
-            var bounds = new Rectangle(
-                e.CellBounds.Left + e.CellStyle.Padding.Left,
-                e.CellBounds.Top + e.CellStyle.Padding.Top + 1,
-                Math.Max(1, e.CellBounds.Width - 1 - e.CellStyle.Padding.Horizontal),
-                Math.Max(1, e.CellBounds.Height - 1 - e.CellStyle.Padding.Vertical - 2));
-
-            var top = bounds.Top;
-            foreach (var profile in record.Profiles)
-            {
-                var removed = Removed(profile);
-                var color = removed ? dim : ink;
-                var shown = removed ? profile + RemovedSuffix : profile;
-                var height = TextRenderer.MeasureText(
-                    e.Graphics, shown, e.CellStyle.Font, new Size(bounds.Width, 0), measured).Height;
-                var line = TextRenderer.MeasureText(
-                    e.Graphics, shown, e.CellStyle.Font, new Size(bounds.Width, 0), drawn).Height;
-
-                if (removed && height > line)
-                {
-                    // Folded at the only space there is, the space before the mark.
-                    Draw(e, profile, new Rectangle(bounds.Left, top, bounds.Width, line), color, drawn);
-                    Draw(e, RemovedSuffix.Trim(), new Rectangle(bounds.Left, top + line, bounds.Width, height - line),
-                        color, drawn);
-                }
-                else
-                {
-                    Draw(e, shown, new Rectangle(bounds.Left, top, bounds.Width, height), color, drawn);
-                }
-
-                top += height;
-            }
-
-            e.Handled = true;
-        }
-
-        private static void Draw(
-            DataGridViewCellPaintingEventArgs e, string text, Rectangle where, Color color, TextFormatFlags flags)
-        {
-            TextRenderer.DrawText(e.Graphics, text, e.CellStyle.Font, where, color, flags);
         }
 
         /// <summary>

@@ -672,10 +672,9 @@ namespace KeePassGate.Host.Tests
             // them.
             //
             // **And a fifth whose name and first profile are as long as a name may be**, which no
-            // column on the page holds. What has to stay true of its row is that it has a line for
-            // every profile, the profile after the long name included, and that its tooltip holds
-            // whole whatever the columns cut: the profiles after such a name were drawn below the
-            // row, and the tooltip named neither the profiles nor, once, the client.
+            // column on the page holds. What has to stay true of its row is that its count is
+            // whole, and that its tooltip holds whole whatever the columns cut, every profile
+            // included: the tooltip once named neither the profiles nor the client.
             var longestClient = "a-client-named-at-the-greatest-length-" + new string('x', 26);
             var longestProfile = "a-profile-named-at-the-greatest-length-" + new string('x', 25);
             Assert.That(AuthorityIssuer.IsUsableSubjectName(longestClient), Is.True);
@@ -761,7 +760,6 @@ namespace KeePassGate.Host.Tests
 
                             var cut = new List<string>();
                             var dated = false;
-                            var line = TextRenderer.MeasureText("ops", grid.DefaultCellStyle.Font ?? grid.Font).Height;
                             foreach (DataGridViewRow row in grid.Rows)
                             {
                                 var record = row.Index < list.Clients.Count ? list.Clients[row.Index] : null;
@@ -782,10 +780,9 @@ namespace KeePassGate.Host.Tests
                                     }
                                 }
 
-                                if (record != null && row.Height < record.Profiles.Count * line)
+                                if (record != null && record.Profiles.Any(profile => !tip.Contains("Profile " + profile)))
                                 {
-                                    cut.Add(ClientList.Describe(record) + " holds " + record.Profiles.Count
-                                            + " profiles in a row " + row.Height + " tall");
+                                    cut.Add(ClientList.Describe(record) + "'s tooltip does not name every profile it holds");
                                 }
 
                                 // The row's menu, on every row that holds an admission and so on

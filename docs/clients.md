@@ -19,21 +19,21 @@ no **X**.
 | | |
 | --- | --- |
 | **Client** | the name the program asked to be called when it paired, or `earlier certificate` on a row under it. A name too long for the column is cut, and the row's tooltip holds it whole; the column is always wide enough for the text of a row under a client, at every display scaling |
-| **Profiles** | the profiles approved for that certificate, which is what its rules are worked out from. A profile this database no longer names is dimmed and marked "(removed)": the certificate still holds it, and it grants nothing unless the name is added back. A name too long for the column ends in "...", and the row's tooltip holds it whole |
+| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile |
 | **Admitted (UTC)** | when that certificate was approved, to the second |
 | **Until (UTC)** | when that certificate stops working, or why it does not work at all |
 | **X** | on a client's first row: revokes the client, with every certificate it holds |
 
-**Resting the pointer on a row names its profiles and its keys in full**: each profile as the row
-marks it, the **client key**, which is the fingerprint of the certificate the client paired with
-and stays the same through every renewal, and the **admission key**, the fingerprint of the
-certificate this row admits. The [audit file](audit.md) names both on every line, as `clientKey` and
-`admissionKey`. A name is the program's own choice and need not be unique, so two clients under
-one name are two programs that chose the same name, such as one program on two machines, each
-with a client key of its own. Every count of clients on these pages counts client keys, and a
-sentence naming two clients that share a name adds the start of each client key, "agent
-(3f2a9c1e)". The key is in the tooltip rather than in a column because the page has no room for one
-beside the names, and it does not scroll.
+**Resting the pointer on a row names its profiles and its keys in full**: each profile it holds,
+marked `(removed)` where this database no longer names it, the **client key**, which is the
+fingerprint of the certificate the client paired with and stays the same through every renewal, and
+the **admission key**, the fingerprint of the certificate this row admits. The
+[audit file](audit.md) names both on every line, as `clientKey` and `admissionKey`. A name is the
+program's own choice and need not be unique, so two clients under one name are two programs that
+chose the same name, such as one program on two machines, each with a client key of its own. Every
+count of clients on these pages counts client keys, and a sentence naming two clients that share a
+name adds the start of each client key, "agent (3f2a9c1e)". The key is in the tooltip rather than in
+a column because the page has no room for one beside the names, and it does not scroll.
 
 **A client whose first cell is red** has its renewals refused, by one of the
 [standing answers](#taking-a-standing-answer-back) the renewal dialog can give. An answer is about

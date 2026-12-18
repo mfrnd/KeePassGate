@@ -13,6 +13,11 @@ none, since it releases both.
 
 ### Changed
 
+- **The Clients page counts each certificate's profiles** where it listed them a line at a time:
+  the profiles that grant, then in parentheses how many more the certificate holds that the
+  database no longer names, as `2 (+1)`, the parentheses left out where there are none. The column
+  is as wide as its count and the name takes the room it leaves. The row's tooltip names each
+  profile as before.
 - **The plugin's group is named `KeePassGate (internal state)`**, and its notes ask that nothing
   in it be added, edited or deleted by hand, name the KPG tab as where it is managed, and give
   what deleting the entries that hold the store key costs. The entries that hold the key keep the
