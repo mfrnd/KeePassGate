@@ -121,6 +121,8 @@ for each pair of client and profile. Nothing on it changes anything: what a clie
 approved when it pairs or renews, and a client or a certificate is taken away on the **Clients**
 page.
 
+![The Assignments page, grouped by client](images/assignments.png)
+
 | | |
 | --- | --- |
 | **Client** | the client, by the name the Clients page gives it |
