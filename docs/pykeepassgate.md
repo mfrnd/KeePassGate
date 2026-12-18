@@ -901,7 +901,9 @@ pykeepassgate access --entry <uuid>
 for each profile it holds, in the notation the **KPG** tab shows a rule in: `CRUSDLAP`, with a dot
 for each verb or switch that profile is not granted there, and eight dots for a profile granted
 nothing there. A mask is what the rules grant at the node rather than which operations would
-succeed there, as the paragraph after the example has it. A node where no profile
+succeed there, as the paragraph after the example has it. The last line is `sealed` where the
+node refuses every profile its own rules do not name, and `not sealed` otherwise; `-o json` gives
+the same as `"sealed": true` or `false` beside `grants`. A node where no profile
 may do anything is refused with the `404` an absent one gets, so this tells a program about what it
 can reach and nothing about what it cannot, and the audit records the question like any other.
 
@@ -924,6 +926,26 @@ or `D` it is not asked: `"SA"`, whether this client may strip an attachment here
 from one profile both here and in the group the node would leave, which is that group's answer.
 `client.group_access()` asks about a group, the root unless told another, and `access.grants` holds
 the masks by profile. [`access-control.md`](access-control.md) states what each letter is worth.
+
+**Check that a group keeps everybody else out.** A client is told only its own masks, so a group
+that lets through whatever a rule above comes to grant some other profile and a group that refuses
+it look the same in them. `access.sealed` is true where the node's own rules refuse every profile
+they do not name, which is **Refuse any profile not named here** ticked on that group or entry on
+the **KPG** tab, and the box in its third mark or standing for a setting whose record is missing
+or unreadable counts as ticked, since the gate refuses then too. A program given a group to keep
+its secrets in can refuse to use a group that is not sealed:
+
+```python
+if not client.group_access(group).sealed:
+    raise RuntimeError("the group lets in profiles it does not name")
+```
+
+It is about that node's own rules alone. A group above that refuses is not reported at what is
+under it, and a node below a sealed group that names a profile itself still grants what its own
+rule grants. The answer names no profile the client does not hold, and nothing about what the
+rules grant such a profile. Where `sealed` is true, a profile the client holds that is granted
+anything there is named by the node's own rules, since nothing from above reaches any other
+profile. An `Access` a program makes for itself is not sealed unless it is given `sealed=True`.
 
 ## Read what a command prints from a program
 
@@ -1325,6 +1347,9 @@ pairing or a renewal whose approval it holds until a moment, `503 busy` with `he
 handler to return while a test watches `pair` or `renew` ask again. `identified(...)` is its
 answer to `whoami`, from the subject, the admission key, the expiry and the profiles, with
 `removed_profiles` for the names its record holds that the database does not name.
+`granted(grants, sealed=...)` is its answer to what the client may do at a group or an entry,
+from the masks by profile, and not sealed unless `sealed=True`, so a test can play a group that
+lets other profiles in under a program that refuses such a group.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under

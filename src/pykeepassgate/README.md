@@ -87,8 +87,10 @@ pykeepassgate whoami     # what the gate admits this client as now
 notation the operator's tab shows a rule in, and `.allows("RP")` asks whether one of those masks
 reads the protected values there; `pykeepassgate access --entry <uuid>` prints them. A mask is
 what the rules grant at the node rather than which operations would succeed there: removing the
-node asks the group above it for `D` as well. A node where it may do nothing is refused as a node
-that is not there.
+node asks the group above it for `D` as well. `.sealed` is whether the node's own rules refuse
+every profile they do not name, which a program given a group checks to know that a rule added
+above the group reaches no profile the group does not name. A node where it may do nothing is
+refused as a node that is not there.
 
 An entry KeePass shows as expired is listed and read like any other, because an expiry is advice
 rather than a control. `client.entries(include_expired=False)` leaves the expired ones out, a read

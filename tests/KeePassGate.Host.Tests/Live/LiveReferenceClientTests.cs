@@ -342,13 +342,22 @@ namespace KeePassGate.Host.Tests.Live
         public void The_gate_says_what_the_client_may_do_at_the_entry_and_at_the_root()
         {
             // The rule is on the root and nothing below it says otherwise, so the entry inherits it
-            // whole: one line for the one profile the client holds.
+            // whole: one line for the one profile the client holds, and the line after it for the
+            // node's own box, which neither node ticks.
             Assert.That(_entryAccess, Is.Not.Null, "the client never paired, so nothing was asked");
             Assert.That(_entryAccess.ExitCode, Is.Zero, _entryAccess.ToString());
-            Assert.That(_entryAccess.Output.Trim(), Is.EqualTo(Mask + "  " + Profile));
+            Assert.That(Lines(_entryAccess), Is.EqualTo(new[] { Mask + "  " + Profile, "not sealed" }));
 
             Assert.That(_rootAccess.ExitCode, Is.Zero, _rootAccess.ToString());
-            Assert.That(_rootAccess.Output.Trim(), Is.EqualTo(Mask + "  " + Profile));
+            Assert.That(Lines(_rootAccess), Is.EqualTo(new[] { Mask + "  " + Profile, "not sealed" }));
+        }
+
+        /// <summary>
+        /// Every line a command printed, whichever line ending it was written with.
+        /// </summary>
+        private static string[] Lines(Run run)
+        {
+            return run.Output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
         [Test]

@@ -437,7 +437,9 @@ def _parser() -> argparse.ArgumentParser:
             "the KPG tab shows a rule in: CRUSDLAP, with a dot for each verb or switch the "
             "profile is not granted there. A switch reaches only the verbs on its own line, and "
             "a switch beside S or D alone is left out, since removing asks none. D is the node's "
-            "own rule: removing the node asks the group above it for D as well. A node this "
+            "own rule: removing the node asks the group above it for D as well. The last line is "
+            "sealed where the node's own rules refuse every profile they do not name, the KPG "
+            "tab's Refuse any profile not named here, and not sealed otherwise. A node this "
             "client may do nothing at is refused as a node that is not there."
         ),
     )
@@ -1997,10 +1999,15 @@ def _access(arguments: argparse.Namespace) -> int:
     )
 
     # The mask first, since every one is eight characters, so the profiles line up after them.
+    # The seal is the node's and no profile's, so it is a line of its own after them, in words
+    # no mask can be read as.
     _emit(
         arguments,
-        {"grants": dict(found.grants)},
-        [f"{mask}  {profile}" for profile, mask in found.grants.items()],
+        {"grants": dict(found.grants), "sealed": found.sealed},
+        [
+            *(f"{mask}  {profile}" for profile, mask in found.grants.items()),
+            "sealed" if found.sealed else "not sealed",
+        ],
     )
     return 0
 

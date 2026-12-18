@@ -1236,8 +1236,10 @@ BOUNDED: dict[str, tuple[Callable[[GateClient], object], dict[str, Any]]] = {
             "removedProfiles": [],
         },
     ),
-    "group_access": (lambda client: client.group_access(), {"grants": {}}),
-    "entry_access": (lambda client: client.entry_access("7b1c" * 8), {"grants": {}}),
+    "group_access": (lambda client: client.group_access(), {"grants": {}, "sealed": False}),
+    "entry_access": (
+        lambda client: client.entry_access("7b1c" * 8), {"grants": {}, "sealed": False}
+    ),
     "create_group": (lambda client: client.create_group("Invented"), {"uuid": "7b1c" * 8}),
     "update_group": (lambda client: client.update_group("7b1c" * 8, name="Renamed"), {}),
     "delete_group": (lambda client: client.delete_group("7b1c" * 8), {}),

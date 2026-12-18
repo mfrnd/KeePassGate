@@ -819,7 +819,7 @@ def _mask(value: object) -> bool:
 
 
 @dataclass(frozen=True)
-# codeql[py/equals-hash-mismatch] `@dataclass` makes its `__eq__`, over the grants `__hash__` reads
+# codeql[py/equals-hash-mismatch] `@dataclass` makes its `__eq__`, over what `__hash__` reads
 class Access:
     """What the rules grant this client at one group or entry, one mask for each profile it holds.
 
@@ -836,10 +836,23 @@ class Access:
     question about one mask at a time, which is what `allows` asks. An entry's title and URL are
     the exception: where either is protected, the gate serves it to a client holding `R` in one
     mask and `L` with `P` in another, since a listing shows that client both.
+
+    **Beside the masks, whether the node refuses every profile it does not name**, which is
+    `sealed`. A client is told only its own masks, so they cannot show it: a group that lets
+    through whatever a rule above comes to grant another profile and a group that refuses it give
+    this client the same masks.
     """
 
     #: Each profile's mask, by the profile's name.
     grants: Mapping[str, str]
+    #: Whether the node's own rules refuse every profile they do not name, which is the KPG tab's
+    #: **Refuse any profile not named here** on that node, its third mark and a setting whose
+    #: record is missing or unreadable counted as ticked. Then a grant made above the node reaches
+    #: no profile the node does not name, there or below, though a node below that names such a
+    #: profile grants what its own rule grants.
+    #: About this node alone: `False` under a group that refuses, unless this node refuses too.
+    #: Every answer from the gate carries it; made by hand, an `Access` is not sealed unless told.
+    sealed: bool = False
 
     def allows(self, letters: str) -> bool:
         """Whether some one profile's mask here holds every one of these letters.
@@ -884,17 +897,23 @@ class Access:
 
     @classmethod
     def of(cls, body: dict[str, Any]) -> Access:
-        """Read one out of an answer, every mask as the gate writes one or none of them."""
+        """An `Access` read out of an answer, or a `ProtocolError`.
+
+        `grants` has to be an object holding every mask as the gate writes it, and `sealed` has
+        to be true or false, as the document declares them. An answer without `sealed` is an
+        answer this client cannot read rather than an answer it reads as not sealed: a gate this
+        client works with always sends it.
+        """
         grants = body.get("grants")
         if not isinstance(grants, dict) or not all(_mask(mask) for mask in grants.values()):
             raise ProtocolError("the gate's answer has no grants this client can read")
 
-        return cls(grants=MappingProxyType(dict(grants)))
+        return cls(grants=MappingProxyType(dict(grants)), sealed=_flag(body, "sealed"))
 
     def __hash__(self) -> int:
         """What it holds, as equality compares it."""
-        return hash(frozenset(self.grants.items()))
+        return hash((frozenset(self.grants.items()), self.sealed))
 
     def __repr__(self) -> str:
-        """The masks by profile, which say what a client may do and hold no value."""
-        return f"Access(grants={dict(self.grants)!r})"
+        """The masks by profile and the seal: what a client may do there, and no value."""
+        return f"Access(grants={dict(self.grants)!r}, sealed={self.sealed!r})"

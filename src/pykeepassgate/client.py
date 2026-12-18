@@ -817,7 +817,8 @@ class GateClient:
         `S` or `D` is left out, since removing takes what a switch qualifies without asking it,
         removing the group itself asks the group above it for `D` as well, and `S` is reported on
         a group though no operation strips a group. `Access.allows` asks the questions a caller
-        has.
+        has, and `Access.sealed` whether the group's own rules refuse every profile they do not
+        name, which no mask can show.
         """
         return Access.of(self._request("GET", f"/groups/{_segment(uuid)}/access", None, _refuse))
 
@@ -982,6 +983,7 @@ class GateClient:
 
         The same question as `group_access`, asked of an entry, and the answer covers its fields
         and attachments too: neither is a node of its own, so a rule about them is the entry's.
+        `Access.sealed` is about the entry's own rules, whatever the groups above it refuse.
         """
         return Access.of(self._request("GET", f"/entries/{_segment(uuid)}/access", None, _refuse))
 
