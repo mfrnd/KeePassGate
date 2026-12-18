@@ -10,15 +10,20 @@ from __future__ import annotations
 import _thread
 import contextlib
 import datetime as dt
+import functools
+import gc
 import inspect
 import math
+import re
 import socket
 import ssl
 import threading
 import time
-from collections.abc import Callable, Iterator, Sequence
+import warnings
+from collections.abc import AsyncIterator, Callable, Coroutine, Generator, Iterator, Sequence
 from pathlib import Path
 from typing import Any, cast
+from unittest import mock
 
 import pytest
 from cryptography import x509
@@ -1462,6 +1467,328 @@ class TestTheThreeBudgets:
         assert waited == []
 
 
+# Python's names for what an `on_wait` must not hand back, the `inspect` calls and states that
+# tell them apart, and the names a test of them uses: cspell:ignore agen awaitable closable
+# cspell:ignore coro coroutine getasyncgenstate getcoroutinestate getgeneratorstate isasyncgen
+# cspell:ignore iscoroutine isgenerator qualname unawaited unittest
+
+
+class GaveUp(Exception):
+    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+
+
+async def waiting_later(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` written for an event loop, which a client calling it would never await."""
+    raise GaveUp
+
+
+def waiting_lazily(error: GateUnavailable, delay: float) -> Iterator[None]:
+    """An `on_wait` written as a generator, whose body would run only once it was iterated."""
+    yield
+    raise GaveUp
+
+
+async def waiting_in_turn(error: GateUnavailable, delay: float) -> AsyncIterator[None]:
+    """An `on_wait` written as an async generator, which only an event loop would iterate."""
+    yield
+    raise GaveUp
+
+
+class AwaitedWhenCalled:
+    """An object whose `__call__` is a coroutine function, so calling it runs nothing."""
+
+    async def __call__(self, error: GateUnavailable, delay: float) -> None:
+        raise GaveUp
+
+
+class IteratedWhenCalled:
+    """An object whose `__call__` is a generator function, so calling it runs nothing."""
+
+    def __call__(self, error: GateUnavailable, delay: float) -> Iterator[None]:
+        yield
+        raise GaveUp
+
+
+class AwaitedWhenCalledStatically:
+    """An object whose `__call__` is a coroutine function declared as a `staticmethod`."""
+
+    @staticmethod
+    async def __call__(error: GateUnavailable, delay: float) -> None:
+        raise GaveUp(error, delay)
+
+
+class AwaitedWhenCalledOnItsClass:
+    """An object whose `__call__` is a coroutine function declared as a `classmethod`."""
+
+    @classmethod
+    async def __call__(cls, error: GateUnavailable, delay: float) -> None:
+        raise GaveUp(error, delay)
+
+
+class Pending:
+    """An awaitable that is neither a coroutine nor a generator, as a future is."""
+
+    def __await__(self) -> Generator[None]:
+        """Wait once, for an event loop to come back to it."""
+        yield
+
+
+class Closable:
+    """A value with a `close` of its own, which nothing that only looks at it should call."""
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        """Note that it was called."""
+        self.closed = True
+
+
+def finishing_late(ran: list[str]) -> Generator[None]:
+    """A generator with a `finally`, which closing it after it has started runs."""
+    try:
+        yield
+    finally:
+        ran.append("finally")
+
+
+async def awaiting_late(ran: list[str]) -> None:
+    """A coroutine with a `finally`, which closing it after it has started runs."""
+    try:
+        await Pending()
+    finally:
+        ran.append("finally")
+
+
+#: What a callback hands back that has run already, up to its first pause.
+Started = Generator[None] | Coroutine[Any, Any, None]
+
+
+def a_started_generator(ran: list[str]) -> Started:
+    """A generator iterated once, so that it waits inside its `try`."""
+    made = finishing_late(ran)
+    next(made)
+    return made
+
+
+def a_started_coroutine(ran: list[str]) -> Started:
+    """A coroutine sent to once, so that it waits inside its `try` on what it awaits."""
+    made = awaiting_late(ran)
+    made.send(None)
+    return made
+
+
+class Told:
+    """A plain object to call, whose `__call__` runs when it is called."""
+
+    def __call__(self, error: GateUnavailable, delay: float) -> None:
+        return None
+
+
+def state(made: object) -> str | None:
+    """Where a coroutine, a generator or an async generator is in its life, or nothing."""
+    if inspect.iscoroutine(made):
+        return inspect.getcoroutinestate(made)
+    if inspect.isgenerator(made):
+        return inspect.getgeneratorstate(made)
+    if inspect.isasyncgen(made):
+        return inspect.getasyncgenstate(made)
+    return None
+
+
+class TestTheCallbackBeforeAWait:
+    """`on_wait`, called before each wait a budget makes, and before nothing else."""
+
+    @pytest.fixture
+    def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+        recorded: list[float] = []
+        monkeypatch.setattr(transport, "pause", recorded.append)
+        return recorded
+
+    def test_each_wait_is_announced_with_its_refusal_and_its_delay_before_it_is_slept(
+        self, waited: list[float]
+    ) -> None:
+        # The count of waits already slept is taken inside the call, so a call made after the
+        # pause would count a wait more than this.
+        told: list[tuple[GateUnavailable, float, int]] = []
+        retry = transport.Retry(
+            busy=10.0,
+            locked=10.0,
+            undecided=10.0,
+            on_wait=lambda error, delay: told.append((error, delay, len(waited))),
+        )
+        busy = GateBusy("busy", 3.0)
+        locked = DatabaseLocked("locked")
+        undecided = AuthorityUndecided("undecided", 0.0)
+
+        assert retry.waited(busy) is True
+        assert retry.waited(locked) is True
+        assert retry.waited(undecided) is True
+
+        fallback = transport.FALLBACK_RETRY_AFTER
+        assert told == [(busy, 3.0, 0), (locked, fallback, 1), (undecided, fallback, 2)]
+        assert waited == [3.0, fallback, fallback]
+
+    def test_a_refusal_no_budget_waits_out_is_never_announced(self, waited: list[float]) -> None:
+        # A call is a wait about to happen, so a program counting calls counts waits.
+        told: list[float] = []
+        retry = transport.Retry(busy=3.0, on_wait=lambda error, delay: told.append(delay))
+
+        assert retry.waited(GateBusy("busy", 2.0)) is True
+        assert retry.waited(GateBusy("busy", 2.0)) is False, "one second is left, and two is more"
+        assert retry.waited(DatabaseLocked("locked", 2.0)) is False
+        assert retry.waited(GateUnavailable("teapot", "teapot", 2.0)) is False
+        assert told == [2.0]
+        assert waited == [2.0]
+
+    def test_what_the_callback_raises_ends_the_wait_and_spends_nothing(
+        self, waited: list[float]
+    ) -> None:
+        calls: list[float] = []
+
+        def giving_up(error: GateUnavailable, delay: float) -> None:
+            calls.append(delay)
+            if len(calls) == 1:
+                raise GaveUp
+
+        retry = transport.Retry(busy=2.0, on_wait=giving_up)
+
+        with pytest.raises(GaveUp):
+            retry.waited(GateBusy("busy", 2.0))
+        assert waited == []
+
+        # The two seconds are still there to spend, so nothing was taken from the budget.
+        assert retry.waited(GateBusy("busy", 2.0)) is True
+        assert calls == [2.0, 2.0]
+        assert waited == [2.0]
+
+    @pytest.mark.parametrize(
+        ("made", "untouched"),
+        [
+            (False, lambda made: made is False),
+            ([], lambda made: made == []),
+            ("text", lambda made: made == "text"),
+            (Closable(), lambda made: not made.closed),
+            (mock.MagicMock(), lambda made: made.mock_calls == []),
+            (iter([1]), lambda made: next(made) == 1),
+        ],
+        ids=["a false value", "a list", "text", "a value with a close", "a mock", "an iterator"],
+    )
+    def test_what_the_callback_returns_otherwise_changes_nothing(
+        self, waited: list[float], made: object, untouched: Callable[[Any], bool]
+    ) -> None:
+        # Only a coroutine, a generator, an async generator or another awaitable is refused, so
+        # anything else waits as usual, and nothing of it is called, closed or read on the way.
+        retry = transport.Retry(busy=10.0, on_wait=lambda error, delay: made)
+
+        assert retry.waited(GateBusy("busy", 2.0)) is True
+        assert waited == [2.0]
+        assert untouched(made)
+
+    def test_an_approval_held_is_announced_once_for_each_wait_whichever_budget_spends_it(
+        self, waited: list[float]
+    ) -> None:
+        held = GateBusy("busy", 2.0, transport.now() + dt.timedelta(minutes=5))
+        told: list[tuple[GateUnavailable, float]] = []
+
+        def telling(error: GateUnavailable, delay: float) -> None:
+            told.append((error, delay))
+
+        assert transport.Retry(held=10.0, on_wait=telling).waited(held) is True
+        # A held budget spent already leaves the busy budget, which makes a single wait and call.
+        assert transport.Retry(busy=10.0, held=0.0, on_wait=telling).waited(held) is True
+        assert told == [(held, 2.0), (held, 2.0)]
+        assert waited == [2.0, 2.0]
+
+    @pytest.mark.parametrize(
+        ("make", "left"),
+        [
+            (waiting_later, inspect.CORO_CLOSED),
+            (AwaitedWhenCalled(), inspect.CORO_CLOSED),
+            (waiting_lazily, inspect.GEN_CLOSED),
+            (waiting_in_turn, inspect.AGEN_CREATED),
+            (lambda error, delay: Pending(), None),
+        ],
+        ids=["a coroutine", "a coroutine from an object's __call__", "a generator",
+             "an async generator", "another awaitable"],
+    )
+    def test_a_coroutine_a_generator_an_async_generator_or_an_awaitable_handed_back_is_refused(
+        self, waited: list[float], make: Callable[[GateUnavailable, float], object],
+        left: str | None,
+    ) -> None:
+        # A lambda looks like any other function until it is called, so what it hands back is
+        # what tells. A coroutine and a generator are closed, so no coroutine is left to warn
+        # that it was never awaited; nothing is slept and the budget is as it was.
+        returned: list[object] = []
+
+        def keep(made: object) -> object:
+            returned.append(made)
+            return made
+
+        retry = transport.Retry(busy=10.0, on_wait=lambda error, delay: keep(make(error, delay)))
+        # Whatever other tests left behind is finalized first, and only a warning naming this
+        # test's own coroutine counts below.
+        gc.collect()
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with pytest.raises(TypeError, match="nothing to await or iterate") as refused:
+                retry.waited(GateBusy("busy", 2.0))
+
+            assert [state(made) for made in returned] == [left]
+            names = [f"'{made.__qualname__}'" for made in returned if inspect.iscoroutine(made)]
+            del refused
+            returned.clear()
+            gc.collect()
+
+        unawaited = [
+            str(each.message)
+            for each in caught
+            if each.category is RuntimeWarning
+            and any(name in str(each.message) for name in names)
+        ]
+        assert unawaited == []
+        assert waited == []
+        # The ten seconds are all there, five waits of two.
+        assert [retry.busy.wait(2.0) for _ in range(6)] == [True] * 5 + [False]
+
+    @pytest.mark.parametrize(
+        ("start", "left"),
+        [
+            (a_started_generator, inspect.GEN_SUSPENDED),
+            (a_started_coroutine, inspect.CORO_SUSPENDED),
+        ],
+        ids=["a generator", "a coroutine"],
+    )
+    def test_what_has_started_already_is_refused_and_left_as_it_is(
+        self, waited: list[float], start: Callable[[list[str]], Started], left: str
+    ) -> None:
+        # Closing it would run its `finally` in the middle of the wait, and what that raised
+        # would take the place of the refusal, so it is not the client's to close.
+        ran: list[str] = []
+        made = start(ran)
+        retry = transport.Retry(busy=10.0, on_wait=lambda error, delay: made)
+
+        with pytest.raises(TypeError, match="nothing to await or iterate"):
+            retry.waited(GateBusy("busy", 2.0))
+
+        assert state(made) == left
+        assert ran == []
+        assert waited == []
+
+        # Its `finally` is there to run, so the client really did leave it alone.
+        made.close()
+        assert ran == ["finally"]
+
+    def test_no_callback_waits_as_a_budget_always_has(self, waited: list[float]) -> None:
+        retry = transport.Retry(busy=5.0, on_wait=None)
+
+        assert retry.waited(GateBusy("busy", 2.0)) is True
+        assert retry.waited(GateBusy("busy", 2.0)) is True
+        assert retry.waited(GateBusy("busy", 2.0)) is False
+        assert waited == [2.0, 2.0]
+
+
 class TestASettingThatCannotWork:
     """What the command line refuses as an argument, the library refuses as a `ValueError`.
 
@@ -1492,6 +1819,104 @@ class TestASettingThatCannotWork:
             transport.Retry(locked=seconds)
         with pytest.raises(ValueError, match="retry_undecided_timeout"):
             transport.Retry(undecided=seconds)
+
+    @pytest.mark.parametrize(
+        "on_wait",
+        [
+            "print",
+            5,
+            True,
+            waiting_later,
+            functools.partial(waiting_later),
+            waiting_lazily,
+            waiting_in_turn,
+            AwaitedWhenCalled(),
+            IteratedWhenCalled(),
+            functools.partial(AwaitedWhenCalled()),
+            AwaitedWhenCalled().__call__,
+            AwaitedWhenCalledStatically(),
+            AwaitedWhenCalledOnItsClass(),
+        ],
+        ids=[
+            "text",
+            "a number",
+            "a flag",
+            "a coroutine function",
+            "a partial of a coroutine function",
+            "a generator function",
+            "an async generator function",
+            "an object awaited when called",
+            "an object iterated when called",
+            "a partial of an object awaited when called",
+            "a bound coroutine method",
+            "an object awaited when called, declared static",
+            "an object awaited when called, declared on its class",
+        ],
+    )
+    def test_an_on_wait_that_could_not_work(self, on_wait: Any) -> None:
+        # Found where it is given rather than at the first wait, which may be minutes later and
+        # would end in a `TypeError` that names nothing. The rest can be called, and what each
+        # hands back is never awaited or iterated, so its body would never run and nothing
+        # would stop.
+        with pytest.raises(ValueError, match="on_wait"):
+            transport.on_wait_limit(on_wait)
+        with pytest.raises(ValueError, match="on_wait"):
+            transport.Retry(busy=10.0, on_wait=on_wait)
+
+    @pytest.mark.parametrize(
+        "on_wait",
+        [
+            None,
+            print,
+            Told(),
+            # codeql[py/unnecessary-lambda] the wrapper is the case: `waiting_later` is refused
+            lambda error, delay: waiting_later(error, delay),
+            GaveUp,
+        ],
+        ids=["none", "a builtin", "a plain object", "a lambda", "a class"],
+    )
+    def test_an_on_wait_that_could_work_is_handed_back(self, on_wait: Any) -> None:
+        # A lambda handing back a coroutine looks like any other function here, and is found
+        # out at the call instead.
+        assert transport.on_wait_limit(on_wait) is on_wait
+
+    @pytest.mark.parametrize(
+        ("on_wait", "named"),
+        [
+            (waiting_later, "on_wait waiting_later is a coroutine function"),
+            (waiting_in_turn, "on_wait waiting_in_turn is an async generator function"),
+            (
+                AwaitedWhenCalled(),
+                "on_wait of type AwaitedWhenCalled is an object with a coroutine function as its "
+                "__call__",
+            ),
+            (
+                functools.partial(waiting_lazily),
+                "on_wait partial of waiting_lazily is a functools.partial of a generator function",
+            ),
+            (
+                functools.partial(functools.partial(AwaitedWhenCalled())),
+                "on_wait partial of an object of type AwaitedWhenCalled is a functools.partial of "
+                "an object with a coroutine function as its __call__",
+            ),
+        ],
+        ids=[
+            "a coroutine function",
+            "an async generator function",
+            "an object",
+            "a partial",
+            "a partial of a partial of an object",
+        ],
+    )
+    def test_an_on_wait_that_could_not_work_is_named_with_what_it_is(
+        self, on_wait: Any, named: str
+    ) -> None:
+        # What was given and the kind found, and what is wanted instead.
+        with pytest.raises(ValueError, match=re.escape(named)) as refused:
+            transport.on_wait_limit(on_wait)
+
+        wanted = "on_wait must be a callable that does its work when called"
+        assert str(refused.value).endswith(wanted)
 
     @pytest.mark.parametrize(
         "host",

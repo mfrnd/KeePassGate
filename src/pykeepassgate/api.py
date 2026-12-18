@@ -72,6 +72,7 @@ from .transport import (
     PAIRING_CONNECTION_TIMEOUT,
     Dial,
     KeyPassword,
+    OnWait,
     Retry,
     connection_limit,
     create_connection,
@@ -118,6 +119,7 @@ __all__ = [
     "NewField",
     "NotAdmitted",
     "NotPaired",
+    "OnWait",
     "Pairing",
     "PairingError",
     "PairingRefused",
@@ -157,6 +159,7 @@ __all__ = [
 DEFAULT_PORT = 51776
 
 
+# Python's names for what an `on_wait` must not hand back: cspell:ignore awaitable coroutine
 def pair(
     invitation: str,
     name: str,
@@ -180,6 +183,7 @@ def pair(
     allow_shared_directory: bool = False,
     lifetime: timedelta | None = None,
     key_password: KeyPassword | None = None,
+    on_wait: OnWait | None = None,
 ) -> Credentials:
     """Pair with a KeePass and keep what it hands over.
 
@@ -196,6 +200,23 @@ def pair(
     `held_until`, and this starts the exchange again, every `Retry-After`, until the approval is
     written or that moment passes, without spending the busy budget and within the six minutes the
     gate gives a pairing. The same name, profiles and lifetime are what make it the same request.
+
+    **`on_wait` is called before each wait the pairing makes**, as `on_wait(error, delay)`, with
+    `error`, the refusal, and `delay`, the seconds about to be waited: every exchange started
+    again on a budget, and every wait on an approval the gate holds. A callback that returns
+    changes nothing about the wait, unless it hands back a coroutine, a generator, an async
+    generator or another awaitable. A callback that raises ends the pairing, and what it raised
+    reaches the caller in place of the wait, with nothing kept, as after any pairing that does
+    not complete: a `503` is answered before the invitation is spent, so the invitation is still
+    good. A callback that raises while the gate holds an approval stops this call from asking for
+    it, and the approval is not lost by that: the gate keeps it until `held_until`, and the same
+    request asked again before then is written without the dialog. `None`, the default, calls
+    nothing. An `on_wait` that cannot be called is a `ValueError`, before anything is asked or
+    prepared, and so is a coroutine function, a generator function, an async generator function,
+    or an object with any of those as its `__call__`, which the pairing would call and never
+    await or iterate. A callable handing back a coroutine, a generator, an async generator or
+    another awaitable all the same is a `TypeError` at the wait it was called for, in place of
+    that wait, with the refusal as its `__context__`.
 
     **The exchange is the unit that is retried, not either half of it.** A `503` from the gate on
     this path means the invitation was not spent: `PAIRING.md` §303 refuses before the operator is
@@ -221,8 +242,8 @@ def pair(
     `dial` makes each connection, as on `GateClient`, both halves of every exchange alike.
     """
     # Refused before `prepare`, which opens files, and before anything is asked of the gate: a
-    # setting that could not work, a profile that is not one directory's name, each budget,
-    # which `Retry` holds to the same rule, and a key password that is none.
+    # setting that could not work, a profile that is not one directory's name, each budget and
+    # `on_wait`, which `Retry` holds to the same rule, and a key password that is none.
     port_number(port)
     connection_limit(connection_timeout)
     dial_limit(dial)
@@ -237,6 +258,7 @@ def pair(
         locked=retry_locked_timeout,
         undecided=retry_undecided_timeout,
         held=PAIRING_CONNECTION_TIMEOUT,
+        on_wait=on_wait,
     )
     refuse_unusable(invitation, name, profiles or [])
     key_password_limit(key_password)
@@ -249,7 +271,9 @@ def pair(
         while True:
             # Built without the budgets, deliberately. `hello` would otherwise wait one out on its
             # own and this loop would wait the same one out again, so a caller's thirty seconds
-            # would buy some multiple of thirty seconds that nothing here could name.
+            # would buy some multiple of thirty seconds that nothing here could name. Without
+            # `on_wait` as well, since a `hello` given no budget makes no wait to call it before:
+            # `retry` calls it before each wait this loop makes.
             exchange = Pairing(
                 port,
                 invitation,

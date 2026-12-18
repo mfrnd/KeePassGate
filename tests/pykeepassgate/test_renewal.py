@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import _thread
 import base64
+import gc
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import socket
 import stat
 import threading
 import time
+import weakref
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -831,6 +833,293 @@ def test_an_approval_the_gate_holds_is_asked_for_again_until_it_is_written(
     assert waited == [2.0, 2.0]
 
 
+class GaveUp(Exception):
+    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+
+
+def giving_up(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` that stops at the first wait."""
+    raise GaveUp
+
+
+def test_each_wait_on_an_approval_the_gate_holds_is_announced(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Made with no budget given, so a program that gave none still hears of the wait.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    until = (datetime.now(UTC) + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    held = (503, json.dumps({"error": "busy", "heldUntil": until}))
+    answers = [held, held, renewing.renewal]
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        if path == "/gate/renew":
+            return answers.pop(0)
+        return renewing(path, body, client)
+
+    gate.handler = answer
+    gate.retry_after = "2"
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    told: list[tuple[bool, float, int]] = []
+
+    def telling(error: GateUnavailable, delay: float) -> None:
+        assert isinstance(error, GateBusy)
+        told.append((error.held_until is not None, delay, len(waited)))
+
+    renewal = GateClient(stored, connection_timeout=PEER_TIMEOUT, on_wait=telling).renew()
+
+    assert renewal.credentials.expires == "2127-01-02T03:04:05Z"
+    assert told == [(True, 2.0, 0), (True, 2.0, 1)]
+    assert waited == [2.0, 2.0]
+
+
+def test_a_callback_that_raises_while_an_approval_is_held_leaves_the_identity_as_it_was(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    until = (datetime.now(UTC) + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    renewing.renewal = (503, json.dumps({"error": "busy", "heldUntil": until}))
+    where = tmp_path / "kept"
+    stored = credentials_module.save(where, gate.port, bundle)
+    client = GateClient(stored, connection_timeout=PEER_TIMEOUT, on_wait=giving_up)
+
+    with pytest.raises(GaveUp):
+        client.renew()
+
+    assert [path for path, _, _ in renewing.seen] == ["/gate/renew"]
+    assert waited == []
+    assert api.load(where).expires == "2126-08-15T09:00:00Z"
+    assert client.credentials.expires == "2126-08-15T09:00:00Z"
+    assert not where.with_name("kept.renewing").exists()
+    assert not where.with_name("kept.retired").exists()
+
+
+def test_giving_the_old_certificate_up_after_a_renewal_announces_its_waits(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The revocation is made by a client of the old identity, which carries the callback over.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    revocations = [(503, json.dumps({"error": "busy"})), renewing.revocation]
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        if path == "/gate/certificate":
+            return revocations.pop(0)
+        return renewing(path, body, client)
+
+    gate.handler = answer
+    gate.retry_after = "2"
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    told: list[tuple[type[GateUnavailable], float]] = []
+
+    renewal = GateClient(
+        stored,
+        connection_timeout=PEER_TIMEOUT,
+        retry_busy_timeout=30.0,
+        on_wait=lambda error, delay: told.append((type(error), delay)),
+    ).renew()
+
+    assert (renewal.unrevoked, renewal.retired) == (None, None)
+    assert told == [(GateBusy, 2.0)]
+    assert waited == [2.0]
+    assert revocations == []
+
+
+def raising_the_refusal(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` that stops at the first wait with the refusal it was handed, a `GateError`."""
+    raise error
+
+
+def raising_not_admitted(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` that stops with the refusal a certificate already given up meets."""
+    raise NotAdmitted("this program's own, at the first wait")
+
+
+# Python's name for what an `on_wait` must not hand back: cspell:ignore coroutine
+
+
+async def waiting_later(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` written for an event loop, which a client calling it would never await."""
+    raise GaveUp
+
+
+def handing_back_a_coroutine(error: GateUnavailable, delay: float) -> object:
+    """A plain function handing back a coroutine, which the client refuses with a `TypeError`."""
+    return waiting_later(error, delay)
+
+
+@pytest.mark.parametrize(
+    ("stopping", "raised"),
+    [
+        (giving_up, GaveUp),
+        (raising_the_refusal, GateBusy),
+        (raising_not_admitted, NotAdmitted),
+        (handing_back_a_coroutine, TypeError),
+    ],
+    ids=["its own", "the refusal", "not admitted", "a coroutine handed back"],
+)
+def test_a_callback_that_raises_while_the_old_certificate_is_given_up_is_noted_on_the_renewal(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch, stopping: transport.OnWait, raised: type[Exception],
+) -> None:
+    # The renewal is done by then, so it comes back as after any revocation that did not happen:
+    # the client the new identity, and the old identity kept beside it for the next renewal to give
+    # up first. What stopped it is noted apart from the refusal, so a `GateError` the callback
+    # raised reads as neither a revocation the gate turned down nor, for `NotAdmitted`, a
+    # certificate given up already.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    renewing.revocation = (503, json.dumps({"error": "busy"}))
+    gate.retry_after = "2"
+    where = tmp_path / "kept"
+    stored = credentials_module.save(where, gate.port, bundle)
+    client = GateClient(
+        stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=stopping
+    )
+
+    renewal = client.renew()
+
+    assert isinstance(renewal.stopped_by, raised)
+    assert isinstance(renewal.unrevoked, GateBusy)
+    # The refusal the callback was handed: what it raised, or the context of what was raised.
+    told = renewal.stopped_by if raised is GateBusy else renewal.stopped_by.__context__
+    assert told is renewal.unrevoked
+    assert renewal.retired == where.with_name("kept.retired")
+    assert renewal.credentials.expires == "2127-01-02T03:04:05Z"
+    assert waited == []
+    assert [path for path, _, _ in renewing.seen] == ["/gate/renew", "/gate/certificate"]
+    assert client.credentials.expires == "2127-01-02T03:04:05Z"
+    assert api.load(where).expires == "2127-01-02T03:04:05Z"
+    assert api.load(where.with_name("kept.retired")).expires == "2126-08-15T09:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("revocation", "on_wait", "noted"),
+    [
+        ((503, {"error": "busy"}), giving_up, 2),
+        ((500, {"error": "not saved"}), None, 1),
+    ],
+    ids=["stopped by the callback", "refused by the gate"],
+)
+def test_what_a_renewal_notes_about_the_old_certificate_is_let_go_with_it(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch, revocation: tuple[int, dict[str, str]],
+    on_wait: transport.OnWait | None, noted: int,
+) -> None:
+    # Each traceback holds the frames that gave the old certificate up, and through their callers
+    # the renewal's own, so nothing any of them keeps may hold either exception in turn: with the
+    # cyclic collector off, dropping the renewal is all it takes. The refusal alone, with no
+    # callback, is the same.
+    monkeypatch.setattr(transport, "pause", lambda delay: None)
+    status, body = revocation
+    renewing.revocation = (status, json.dumps(body))
+    gate.retry_after = "2"
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    client = GateClient(
+        stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=on_wait
+    )
+    gc.collect()
+    gc.disable()
+    try:
+        renewal = client.renew()
+        assert renewal.unrevoked is not None
+        held: list[weakref.ref[Exception]] = [weakref.ref(renewal.unrevoked)]
+        if renewal.stopped_by is not None:
+            held.append(weakref.ref(renewal.stopped_by))
+        assert len(held) == noted
+        del renewal
+        assert [each() for each in held] == [None] * noted
+    finally:
+        gc.enable()
+
+
+def interrupting(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` that stops the way a press of Ctrl+C does."""
+    raise KeyboardInterrupt
+
+
+def exiting(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` that stops by ending the program."""
+    raise SystemExit(75)
+
+
+@pytest.mark.parametrize(
+    ("stopping", "raised"),
+    [(interrupting, KeyboardInterrupt), (exiting, SystemExit)],
+    ids=["an interrupt", "an exit"],
+)
+def test_what_is_no_exception_still_leaves_the_renewal_while_the_old_certificate_is_given_up(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch, stopping: transport.OnWait, raised: type[BaseException],
+) -> None:
+    # Only an `Exception` is noted on the renewal: an interrupt or an exit is the program
+    # stopping, not a refusal to report. The renewal is made all the same.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    renewing.revocation = (503, json.dumps({"error": "busy"}))
+    gate.retry_after = "2"
+    where = tmp_path / "kept"
+    stored = credentials_module.save(where, gate.port, bundle)
+    client = GateClient(
+        stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=stopping
+    )
+
+    with pytest.raises(raised) as stopped:
+        client.renew()
+
+    assert isinstance(stopped.value.__context__, GateBusy)
+    assert waited == []
+    assert [path for path, _, _ in renewing.seen] == ["/gate/renew", "/gate/certificate"]
+    assert client.credentials.expires == "2127-01-02T03:04:05Z"
+    assert api.load(where).expires == "2127-01-02T03:04:05Z"
+    assert api.load(where.with_name("kept.retired")).expires == "2126-08-15T09:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("stopping", "raised"),
+    [
+        (giving_up, GaveUp),
+        (raising_the_refusal, GateBusy),
+        (raising_not_admitted, NotAdmitted),
+        (handing_back_a_coroutine, TypeError),
+    ],
+    ids=["its own", "the refusal", "not admitted", "a coroutine handed back"],
+)
+def test_a_callback_that_raises_while_a_later_renewal_presents_what_was_kept_ends_it_there(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    client_certificate: Issued, monkeypatch: pytest.MonkeyPatch,
+    stopping: transport.OnWait, raised: type[Exception],
+) -> None:
+    # What it raised, in place of whatever giving it up would have ended in, and before the
+    # renewal is asked for: the program asked to stop, and what was kept stays for the next
+    # renewal to give up first. So does the `TypeError` for a coroutine handed back.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    renewing.revocation = (500, json.dumps({"error": "not saved"}))
+    where = tmp_path / "kept"
+    stored = credentials_module.save(where, gate.port, bundle)
+    client = GateClient(
+        stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=stopping
+    )
+    client.renew()
+    asked = len(renewing.seen)
+    renewing.revocation = (503, json.dumps({"error": "busy"}))
+    gate.retry_after = "2"
+
+    with pytest.raises(raised):
+        client.renew()
+
+    assert waited == []
+    assert [path for path, _, _ in renewing.seen[asked:]] == ["/gate/certificate"]
+    assert renewing.seen[-1][2] == der(client_certificate), "the kept identity, presented"
+    assert client.credentials.expires == "2127-01-02T03:04:05Z"
+    assert api.load(where.with_name("kept.retired")).expires == "2126-08-15T09:00:00Z"
+
+
 def test_a_shared_directory_beside_the_identity_is_refused_with_what_mends_it(
     paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1204,8 +1493,13 @@ def test_the_command_line_does_not_call_a_certificate_it_could_not_present_admit
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # A refusal building the client that would give it up asked the gate nothing.
-    def unpresentable(self: GateClient, old: Any) -> StorageError:
-        return StorageError("identity.pem will not load as this client's certificate and key")
+    def unpresentable(
+        self: GateClient, old: Any, *, carry: bool
+    ) -> tuple[StorageError, None]:
+        return (
+            StorageError("identity.pem will not load as this client's certificate and key"),
+            None,
+        )
 
     monkeypatch.setattr(GateClient, "_give_up", unpresentable)
     where = tmp_path / "kept"

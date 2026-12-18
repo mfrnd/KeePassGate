@@ -133,13 +133,21 @@ class Renewal:
     already refuses, whose file the operator settles, and any other refusal leaves it admitted.
     Beside a `retired`, `unrevoked` is `None` when the gate took the certificate back and only
     removing what was stored for it failed.
+
+    `stopped_by` is what ended giving it up before a wait on a refusal, and `None` when nothing did:
+    what this client's `on_wait` raised before that wait, or the `TypeError` for what it handed
+    back. `unrevoked` beside it is the refusal that wait was for, a `GateBusy`, a `DatabaseLocked`
+    or an `AuthorityUndecided`, which leaves the old certificate admitted, and `retired` is where
+    the old identity is kept, as after any other refusal.
     """
 
     credentials: credentials_module.Credentials
     unrevoked: GateError | None
     retired: Path | None
+    stopped_by: Exception | None = None
 
 
+# Python's names for what an `on_wait` must not hand back: cspell:ignore awaitable coroutine
 class GateClient:
     """One paired identity, talking to one gate."""
 
@@ -155,6 +163,7 @@ class GateClient:
         retry_undecided_timeout: float | None = transport.DEFAULT_RETRY_UNDECIDED_TIMEOUT,
         max_response_kilobytes: int = transport.MAX_RESPONSE_KILOBYTES,
         key_password: transport.KeyPassword | None = None,
+        on_wait: transport.OnWait | None = None,
     ) -> None:
         """Take a paired identity, how long to wait on its socket, and where to dial it.
 
@@ -168,6 +177,25 @@ class GateClient:
         is never waited out. Any of them can be overridden on one call, and `connection_timeout`
         with them, which `send` takes, and so does every method that reads or writes a group or
         an entry with its tag.
+
+        **`on_wait` is called before each wait this client makes**, as `on_wait(error, delay)`, with
+        `error`, the refusal, raised by a `503` or read off the certificate of a locked database,
+        and `delay`, the seconds about to be waited, for every request made through it: the status
+        route asked before the first, every method, a renewal's own waits, the held approval's among
+        them, and the revocation of the certificate a renewal replaced. A callback that returns
+        changes nothing about the wait, unless it hands back a coroutine, a generator, an async
+        generator or another awaitable. A callback that raises ends the waiting, and what it raised
+        reaches the caller in place of the wait, with nothing slept and nothing more asked, except
+        while a renewal gives up the certificate it replaced: `renew` has renewed by then, and hands
+        an `Exception` raised there back on the `Renewal`, while a `KeyboardInterrupt` or a
+        `SystemExit` leaves `renew` as it came. `None`, the default, calls nothing, and each wait is
+        made as it was before there was anything to call. An `on_wait` that cannot be called is a
+        `ValueError`, and so is a coroutine function, a generator function, an async generator
+        function, or an object with any of those as its `__call__`, which this client would call and
+        never await or iterate. A callable handing back a coroutine, a generator, an async generator
+        or another awaitable all the same, a lambda calling a coroutine function for example, is a
+        `TypeError` at the wait it was called for, in place of that wait, with the refusal as its
+        `__context__`.
 
         `max_response_kilobytes` is how much of its answer a read takes, in kilobytes of 1024
         bytes, unless the read is given its own, and an answer over it fails whole with
@@ -235,6 +263,7 @@ class GateClient:
         )
         self._max_response_kilobytes = transport.response_limit(max_response_kilobytes)
         self._key_password = transport.key_password_limit(key_password)
+        self._on_wait = transport.on_wait_limit(on_wait)
         self._opened: bytes | None = None
 
         # Whether the gate's version has been compared with this client's yet, which `_exchange`
@@ -265,6 +294,7 @@ class GateClient:
         retry_undecided_timeout: float | None = transport.DEFAULT_RETRY_UNDECIDED_TIMEOUT,
         max_response_kilobytes: int = transport.MAX_RESPONSE_KILOBYTES,
         key_password: transport.KeyPassword | None = None,
+        on_wait: transport.OnWait | None = None,
     ) -> GateClient:
         """Load a paired identity from where `pair` put it.
 
@@ -272,7 +302,9 @@ class GateClient:
         the same reason: where to dial, how long to wait on the socket and how long to wait out a
         refusal are the caller's, not the pairing's. This is the way a caller is meant to build
         one, so a setting it cannot reach is a setting nobody has. The key's password is given
-        here as well, for a key stored under one, since it is not stored beside the key.
+        here as well, for a key stored under a password, since it is not stored beside the key,
+        and so is `on_wait`, called before each wait the client opened makes, as the constructor
+        takes it.
         """
         where = directory or credentials_module.default_directory(profile)
         return cls(
@@ -285,6 +317,7 @@ class GateClient:
             retry_undecided_timeout=retry_undecided_timeout,
             max_response_kilobytes=max_response_kilobytes,
             key_password=key_password,
+            on_wait=on_wait,
         )
 
     @property
@@ -415,14 +448,27 @@ class GateClient:
         for again. **A revocation that did not happen is reported on what comes back rather than
         raised**, because the renewal itself succeeded and this client is already the new
         identity: raising would read as the opposite. The old identity is then kept beside the new
-        one, at `retired`, since giving it up later takes presenting it.
+        identity, at `retired`, since giving it up later takes presenting it. **An `on_wait` that
+        raises while it is given up is reported the same way**, and stops it there: what it raised
+        is `stopped_by` on what comes back, and `unrevoked` the refusal it was called to wait out,
+        so a program can tell from the `Renewal` alone that the old certificate is still admitted,
+        and why. The `TypeError` for an `on_wait` handing back a coroutine, a generator, an async
+        generator or another awaitable there is reported the same way. **Only an `Exception` is
+        carried**: a `KeyboardInterrupt`, a `SystemExit` or anything else that is no `Exception`
+        leaves `renew` as it came, with the renewal made all the same and the old identity kept at
+        `<dir>.retired`.
 
         **A later renewal gives it up first.** It presents the kept certificate again before it
         asks for anything, and a certificate the gate then refuses, or one that has expired and is
         not dialed at all, counts as given up as well: nothing can use it, so what was kept for it
         is forgotten and the renewal goes on. While the gate still admits it and will not take it
         back, the renewal refuses to start, with a `StorageError` naming the directory, since a
-        second one kept beside the first would have nowhere to go.
+        second identity kept beside the first would have nowhere to go. **An `on_wait` that raises
+        while the kept certificate is presented ends the renewal there**, before anything is asked
+        for it, with what it raised in place of whatever giving it up would have ended in, and
+        leaves what was kept where it was, for the next renewal to give up first. The `TypeError`
+        for an `on_wait` handing back a coroutine, a generator, an async generator or another
+        awaitable there ends it the same way.
 
         **This client carries on as the new identity**, for every call after this one: it is the
         same client asking for the same things, and the old certificate is about to be refused.
@@ -452,7 +498,12 @@ class GateClient:
         **Except an approval the gate holds**: when the operator approved and KeePass was too busy
         to write it, `GateBusy` carries `held_until`, and this asks again by itself, every
         `Retry-After`, until the renewal is written without the dialog or that moment passes,
-        within the six minutes the gate gives a renewal and whatever the busy budget.
+        within the six minutes the gate gives a renewal and whatever the busy budget. This
+        client's `on_wait` is called before each of those waits as before every other, and a
+        callback that raises there stops this call from asking again, with nothing stored
+        changed. The approval is not lost by that: the gate keeps it until `held_until`, and the
+        same renewal asked again before then, from the same certificate with the same lifetime,
+        is written without the dialog.
         """
         written = None if lifetime is None else lifetime_text(lifetime)
         directory = self._credentials.directory
@@ -508,9 +559,17 @@ class GateClient:
         renewed = credentials_module.load(directory)
         self._become(renewed)
 
-        unrevoked = self._give_up(old)
-        if unrevoked is not None:
-            return Renewal(credentials=renewed, unrevoked=unrevoked, retired=retired)
+        unrevoked, stopped_by = self._give_up(old, carry=True)
+        try:
+            if unrevoked is not None:
+                return Renewal(
+                    credentials=renewed, unrevoked=unrevoked, retired=retired, stopped_by=stopped_by
+                )
+        finally:
+            # Each carries a traceback whose frames lead back to this frame through their callers,
+            # so held here as well they would stay alive past the `Renewal` until the cyclic
+            # collector ran, and the client that gave the old certificate up with them.
+            del unrevoked, stopped_by
 
         try:
             credentials_module.forget(retired)
@@ -575,7 +634,7 @@ class GateClient:
             credentials_module.forget(retired)
             return
 
-        unrevoked = self._give_up(old)
+        unrevoked, _ = self._give_up(old, carry=False)
         if isinstance(unrevoked, StorageError):
             # Refused before anything was dialed, building the client that would present it, so
             # the gate was asked nothing and nothing here knows what it would answer.
@@ -611,15 +670,33 @@ class GateClient:
             "elsewhere and renew again"
         )
 
-    def _give_up(self, old: credentials_module.Credentials) -> GateError | None:
+    def _give_up(
+        self, old: credentials_module.Credentials, *, carry: bool
+    ) -> tuple[GateError | None, Exception | None]:
         """Revoke the certificate a renewal replaced, presenting it, and say why not if not.
 
         Opened with the password that opened this client's own key, which is the password the
         renewal stored the old key under, and with the password this client was given where its
         own key needed none: a kept identity encrypted beside an identity that is not was opened
         with no password at all, and refused for having none. A `StorageError` back from here is a
-        refusal to build that client, before anything was dialed.
+        refusal to build that client, before anything was dialed. What comes back second is what
+        ended giving it up before a wait on a refusal, and `None` when nothing did.
+
+        **What this client's `on_wait` raises before a wait stops it there**, and so does the
+        `TypeError` for what it hands back: with `carry`, handed back second, beside the refusal
+        that wait was for, and raised as it came otherwise. Never handed back as the refusal
+        giving it up met, whatever its class: a callback raising a `GateError`, the refusal it was
+        handed among them, would read as a revocation the gate turned down, and a callback raising
+        `NotAdmitted` as a certificate given up already. What is no `Exception`, a
+        `KeyboardInterrupt` or a `SystemExit`, is raised as it came either way.
+
+        `stopped` is emptied on the way out, whichever way that is, and nothing handed back stays
+        bound here, since the refusal is read off the list and `raised` is unbound as its handler
+        ends. What the list holds carries a traceback, and the traceback this frame, so the list,
+        the client presenting the old identity and that client's key password would otherwise stay
+        alive until the cyclic collector ran.
         """
+        stopped: list[tuple[GateUnavailable, Exception]] = []
         try:
             giving_up = GateClient(
                 old,
@@ -630,18 +707,33 @@ class GateClient:
                 retry_locked_timeout=self._retry_locked_timeout,
                 retry_undecided_timeout=self._retry_undecided_timeout,
                 key_password=self._key_password if self._opened is None else self._opened,
+                on_wait=_keeping(self._on_wait, stopped),
             )
             # The gate this client compared already, which the renewal has just been answered by.
             giving_up._compatible = self._compatible
             giving_up.revoke_certificate()
-        except NotAdmitted:
-            # Already refused, by a `401` or because it has expired, which is what giving it up
-            # was for.
-            return None
-        except GateError as error:
-            return error
+        except Exception as raised:
+            # What the callback raised ends the call it was raised in, so only the last exception
+            # kept can have reached here.
+            if stopped and stopped[-1][1] is raised:
+                if not carry:
+                    raise
 
-        return None
+                return stopped[-1][0], raised
+
+            if isinstance(raised, NotAdmitted):
+                # Already refused, by a `401` or because it has expired, which is what giving it
+                # up was for.
+                return None, None
+
+            if isinstance(raised, GateError):
+                return raised, None
+
+            raise
+        finally:
+            stopped.clear()
+
+        return None, None
 
     def _become(self, renewed: credentials_module.Credentials) -> None:
         """Carry on as a renewed identity: its certificate, its anchor and its gate key."""
@@ -1596,6 +1688,7 @@ class GateClient:
             locked=transport.given(retry_locked_timeout, self._retry_locked_timeout),
             undecided=transport.given(retry_undecided_timeout, self._retry_undecided_timeout),
             held=held,
+            on_wait=self._on_wait,
         )
 
         payload = "" if body is None else json.dumps(body, separators=(",", ":"))
@@ -1698,6 +1791,30 @@ class GateClient:
             dial=self._dial,
         ) as connection:
             return connection.send(method, path, payload, if_match)
+
+
+def _keeping(
+    on_wait: transport.OnWait | None, stopped: list[tuple[GateUnavailable, Exception]]
+) -> transport.OnWait | None:
+    """`on_wait`, keeping in `stopped` what ends a wait it is called for, or `None` for none.
+
+    Kept beside the refusal it was called for: what it raises, and the `TypeError` for what it
+    hands back, which is refused here rather than by `Retry` so that it is kept as well. What
+    is no `Exception` is not kept, since nothing carries it.
+    """
+    if on_wait is None:
+        return None
+
+    called: transport.OnWait = on_wait
+
+    def kept(error: GateUnavailable, delay: float) -> None:
+        try:
+            transport.refuse_deferred(called(error, delay))
+        except Exception as raised:
+            stopped.append((error, raised))
+            raise
+
+    return kept
 
 
 def _object(reply: transport.Response) -> dict[str, Any]:

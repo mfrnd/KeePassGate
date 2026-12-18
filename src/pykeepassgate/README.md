@@ -2,6 +2,8 @@
 
 <!-- One of Python's built-in functions, named the way Python names it. -->
 <!-- cspell:ignore repr -->
+<!-- What Python calls what an `on_wait` must not hand back, named the way Python names it. -->
+<!-- cspell:ignore awaitable coroutine -->
 
 The reference client for [KeePassGate](https://github.com/mfrnd/KeePassGate), a KeePass 2.x plugin
 that serves a small specification-defined API over mutual TLS so that automation and AI agents can
@@ -187,16 +189,23 @@ catches whatever this client raises of its own and nothing the standard library 
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message says why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it. |
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, as below, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. |
-| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password or a `dial`. The message names it. |
+| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a `dial` or an `on_wait`. The message names it. |
 | `AttributeError` | Something this client never read: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, a listed group's or entry's `etag`. Read it first. Also the `etag` of an answer the gate gave no tag for, because this client holds no `read` on the node, which the message names. Never raised for a withheld value. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. |
-| `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed. |
+| `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
-**The `503`s are the only refusals this client will wait out**, and only when a budget says so.
-Each carries a `Retry-After` saying when to come back, and each of the three budgets, one per word,
-says for how long to go on doing that. All three are off by default, so a refusal is raised exactly
-where it happened, and a word none of them names is raised at once whatever they say. Nothing else
-is retried, because waiting fixes none of it. `docs/` has the whole of it.
+**The `503`s are the only refusals this client will wait out**, with the lock read off the
+certificate only a locked database answers the handshake with, which is waited out as `503 locked`
+is, and only when a budget is given for its word. Each `503` carries a `Retry-After` giving when to
+come back, the lock two seconds, and each of the three budgets, a budget for each word, is how long
+to go on doing that. All three are off by default, so a refusal is raised exactly where it happened,
+and a word none of them names is raised at once whatever they are set to. Nothing else is retried,
+because waiting fixes none of it. `on_wait=`, on `GateClient.open` and on `pair`, is called before
+each wait with the refusal and the seconds about to be waited, and what it raises ends the waiting
+and reaches the caller in place of the wait, so a program can log that it is waiting or stop at a
+deadline of its own. While a renewal gives the old certificate up, an `Exception` it raises is
+`stopped_by` on the `Renewal` instead, since the renewal is made by then, and a `KeyboardInterrupt`
+or a `SystemExit` leaves `renew` as it came. `docs/` has the whole of it.
 
 **`pair`, `renew` and `revoke_certificate` can meet `StoreLost`, `StoreSplit`, `StoreOutdated`,
 `StoreStopped` or `StoreFrozen` after the gate accepted the request**, where the store came to
