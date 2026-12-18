@@ -16,7 +16,7 @@ Open **File**, **Database Settings**, pick the **KPG** tab, then the **Profiles*
 | --- | --- |
 | **Profile** | the name, which is what a rule and a certificate both carry |
 | **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed does not count, and nothing in the recycle bin counts, since no rule there decides anything |
-| **Clients** | how many admitted clients hold it, counting only those the gate lets in: the clients page marks the rest |
+| **Clients** | how many admitted clients hold it, counting only those the gate lets in: the clients page marks the rest. Double-clicking the count opens the [Assignments](clients.md#assignments) page at the profile, with each of those clients |
 | **X** | removes it |
 
 **The database needs its certificate authority before a profile is named.** On a database with no

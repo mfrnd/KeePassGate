@@ -111,6 +111,18 @@ namespace KeePassGate.Ui
         /// dialog's OK that the rest of the tab answers to.
         /// </summary>
         public event EventHandler Edited;
+
+        /// <summary>
+        /// Raised when a double-click on a profile's count of clients asks for those clients on the
+        /// Assignments page, with the profile's name.
+        /// </summary>
+        public event EventHandler<AssignmentsAskedEventArgs> AssignmentsAsked;
+
+        /// <summary>What the heading of the column counting clients shows under the pointer.</summary>
+        public static readonly string ClientsTip = Tooltips.Wrapped(
+            "How many admitted clients hold this profile, counting those the gate lets in. Double-click a "
+            + "count to see them on the Assignments page.");
+
         private readonly List<string> _shown = new List<string>();
 
         /// <summary>
@@ -562,7 +574,8 @@ namespace KeePassGate.Ui
             {
                 HeaderText = "Clients",
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader,
-                ReadOnly = true
+                ReadOnly = true,
+                ToolTipText = ClientsTip
             });
 
             var remove = new DataGridViewButtonColumn
@@ -586,6 +599,8 @@ namespace KeePassGate.Ui
 
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the profiles could not be carried out", () => OnCellClick(sender, e));
+            grid.CellDoubleClick += (sender, e) =>
+                WindowHandlers.Run("a double-click on the profiles could not be carried out", () => OnCellDoubleClick(e));
             grid.CellPainting += (sender, e) =>
                 WindowHandlers.Run("the profiles could not be drawn", () => OnCellPainting(sender, e));
             return grid;
@@ -697,6 +712,66 @@ namespace KeePassGate.Ui
             }
 
             Remove(e.RowIndex);
+        }
+
+        /// <summary>
+        /// A double-click on a profile's count of clients asks for those clients, a message after
+        /// the double-click, for the reason `ClientList` asks its own a message later: what answers
+        /// it brings another page forward, which reads the database again and fills this grid
+        /// afresh inside its own mouse event otherwise. The profile is taken now, by its name.
+        /// </summary>
+        private void OnCellDoubleClick(DataGridViewCellEventArgs e)
+        {
+            if (_filling || e.RowIndex < 0 || e.RowIndex >= _shown.Count || e.ColumnIndex != HeldColumn)
+            {
+                return;
+            }
+
+            var profile = _shown[e.RowIndex];
+            Action ask = () => WindowHandlers.Run(
+                "the Assignments page could not be opened at a profile", () => AskAssignments(profile));
+
+            if (!IsHandleCreated || IsDisposed)
+            {
+                ask();
+                return;
+            }
+
+            try
+            {
+                BeginInvoke(ask);
+            }
+            catch (Exception error) when (Expected.OfUserInterface(error))
+            {
+                Said("The Assignments page could not be opened: " + error.Message);
+            }
+        }
+
+        /// <summary>
+        /// Asks for the clients holding the profile in one row on the Assignments page, as a
+        /// double-click on its count of clients does.
+        /// </summary>
+        /// <remarks>
+        /// Public for the reason <see cref="Remove"/> is. Asks at once, where the double-click asks
+        /// a message later.
+        /// </remarks>
+        public void ShowAssignments(int index)
+        {
+            if (index < 0 || index >= _shown.Count)
+            {
+                return;
+            }
+
+            AskAssignments(_shown[index]);
+        }
+
+        private void AskAssignments(string profile)
+        {
+            var asked = AssignmentsAsked;
+            if (asked != null)
+            {
+                asked(this, new AssignmentsAskedEventArgs(AssignmentGrouping.Profile, profile));
+            }
         }
 
         private string Said(string what)

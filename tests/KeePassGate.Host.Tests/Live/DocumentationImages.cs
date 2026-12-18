@@ -74,6 +74,11 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         public const string ClientsStandingAnswers = "clients-standing-answers";
 
+        /// <summary>
+        /// The Assignments page over the clients of the picture before it, grouped by client.
+        /// </summary>
+        public const string Assignments = "assignments";
+
         /// <summary>The dialog raised when an admitted client asks for a new certificate.</summary>
         public const string RenewalApproval = "renewal-approval";
 
@@ -140,6 +145,7 @@ namespace KeePassGate.Host.Tests.Live
             StorePage,
             CompactStore,
             ClientsStandingAnswers,
+            Assignments,
             RenewalApproval,
             StoreChooser,
             StoreSplit,

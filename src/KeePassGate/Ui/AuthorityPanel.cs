@@ -19,13 +19,14 @@ namespace KeePassGate.Ui
     /// in through it, and what an operator can do to any of them.
     /// </summary>
     /// <remarks>
-    /// **Four pages, because there are four subjects.** The authority is what this database can
-    /// issue; the profiles are the names it can issue for; the clients are who it is issued to;
-    /// and the store is where the records of all three are kept, with its room and Compact store.
-    /// They are changed on different occasions and read on different occasions, and one page
-    /// carrying all of them meant every line competing for the same 449 by 314.
+    /// **A page for each of four subjects.** The authority is what this database can issue; the
+    /// profiles are the names it can issue for; the clients are who it is issued to; and the store
+    /// is where the records of all three are kept, with its room and Compact store. They are
+    /// changed on different occasions and read on different occasions, and one page carrying all
+    /// of them meant every line competing for the same 449 by 314. A fifth page, Assignments,
+    /// after Clients, reads the clients and the profiles together and changes nothing.
     ///
-    /// Two things are put on screen rather than assumed. Under all four pages, that nothing here
+    /// Two things are put on screen rather than assumed. Under every page, that nothing here
     /// reaches the database until this dialog is accepted, because a tab inside a dialog with OK
     /// and Cancel on it has to mean the same thing they do. And in the question asked before
     /// Recreate or Delete, what either costs, in the number of clients that lose their admission,
@@ -157,6 +158,7 @@ namespace KeePassGate.Ui
         private readonly ClientList _clients;
         private readonly Label _notice;
         private readonly ProfileList _profiles;
+        private readonly AssignmentList _assignments;
         private readonly StorePanel _store;
 
         /// <summary>
@@ -276,6 +278,7 @@ namespace KeePassGate.Ui
             _tabs.TabPages.Add(NewPage(GateTab.AuthorityPageName, GateTab.AuthorityPageText));
             _tabs.TabPages.Add(NewPage(GateTab.ProfilesPageName, GateTab.ProfilesPageText));
             _tabs.TabPages.Add(NewPage(GateTab.ClientsPageName, GateTab.ClientsPageText));
+            _tabs.TabPages.Add(NewPage(GateTab.AssignmentsPageName, GateTab.AssignmentsPageText));
             _tabs.TabPages.Add(NewPage(GateTab.StorePageName, GateTab.StorePageText));
 
             // Read and fitted again whenever a page comes forward, which are two different repairs
@@ -358,7 +361,7 @@ namespace KeePassGate.Ui
             buttons.Controls.Add(_delete);
             authority.Controls.Add(buttons);
 
-            _tabs.TabPages[0].Controls.Add(authority);
+            _tabs.TabPages[GateTab.AuthorityPageName].Controls.Add(authority);
 
             // The button, the token it produces and the copy button sit on one line, and the box
             // takes whatever width is left over, so nothing here has a size that a wider or
@@ -450,18 +453,27 @@ namespace KeePassGate.Ui
             // turns into. The list fills what the invitation band leaves, so it goes in first:
             // docking is applied from the end of the collection backwards.
             _clients = new ClientList(RevokeAndDescribe, AllowRenewalAndDescribe, TakeAwayAndDescribe);
-            _tabs.TabPages[2].Controls.Add(_clients);
-            _tabs.TabPages[2].Controls.Add(invitation);
+            _tabs.TabPages[GateTab.ClientsPageName].Controls.Add(_clients);
+            _tabs.TabPages[GateTab.ClientsPageName].Controls.Add(invitation);
 
             // The names a rule can grant to, which is neither of the other two subjects: what this
             // database can issue, and who holds what it issued.
             _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt);
-            _tabs.TabPages[1].Controls.Add(_profiles);
+            _tabs.TabPages[GateTab.ProfilesPageName].Controls.Add(_profiles);
 
-            // The store the other three pages are records of, `STORE.md` §636: its room, what it
-            // holds, and Compact store.
+            // The clients and the profiles read together, pair by pair, and a double-click on a
+            // count on either page brings it forward at the group counted.
+            _assignments = new AssignmentList();
+            _tabs.TabPages[GateTab.AssignmentsPageName].Controls.Add(_assignments);
+            _clients.AssignmentsAsked += (sender, e) =>
+                WindowHandlers.Run("the Assignments page could not be brought forward", () => ShowAssignments(e.Grouping, e.Key));
+            _profiles.AssignmentsAsked += (sender, e) =>
+                WindowHandlers.Run("the Assignments page could not be brought forward", () => ShowAssignments(e.Grouping, e.Key));
+
+            // The store the other pages are records of, `STORE.md` §636: its room, what it holds,
+            // and Compact store.
             _store = new StorePanel(CompactStore, ChooseStore, ReleaseBins);
-            _tabs.TabPages[3].Controls.Add(_store);
+            _tabs.TabPages[GateTab.StorePageName].Controls.Add(_store);
             _wrapping.AddRange(_store.Wrapping);
 
             // A name put on the list or taken off it waits for OK, and the code made on this
@@ -1358,6 +1370,27 @@ namespace KeePassGate.Ui
             }
         }
 
+        /// <summary>
+        /// Brings the Assignments page forward, grouped by <paramref name="grouping"/>, with the
+        /// group of <paramref name="key"/> selected and in view: what a double-click on a count on
+        /// the Clients page or the Profiles page asks for.
+        /// </summary>
+        /// <remarks>
+        /// Bringing the page forward reads the database again, as bringing any page forward does,
+        /// so the group selected is the group as the dialog's OK would apply it. Public, like the
+        /// buttons' work, so a test reaches it without a double-click on a form nobody showed.
+        /// </remarks>
+        public void ShowAssignments(AssignmentGrouping grouping, string key)
+        {
+            var page = _tabs.TabPages[GateTab.AssignmentsPageName];
+            if (_tabs.SelectedTab != page)
+            {
+                _tabs.SelectedTab = page;
+            }
+
+            _assignments.SelectGroup(grouping, key);
+        }
+
         /// <summary>Whether the page of this name is the page showing.</summary>
         private bool InFront(string name)
         {
@@ -1477,7 +1510,10 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>The clients page, the profiles page and the notice, from the same reading.</summary>
+        /// <summary>
+        /// The clients page, the profiles page, the Assignments page and the notice, from the same
+        /// reading.
+        /// </summary>
         /// <param name="named">
         /// The profiles the database names, from that reading: see <see cref="NamedProfiles"/>.
         /// </param>
@@ -1506,7 +1542,16 @@ namespace KeePassGate.Ui
                 var writable = _database == null || !_database.IsOpen || _database.Store.Unwritable == null;
                 _clients.Writable = writable;
                 _profiles.Writable = writable && admitted.Complete;
-                _clients.Fill(admitted, reaches, named, StandingAnswers(admitted, stored, DateTimeOffset.UtcNow));
+                var now = DateTimeOffset.UtcNow;
+                _clients.Fill(admitted, reaches, named, StandingAnswers(admitted, stored, now));
+
+                // The Assignments page from the same listing, so that it shows what the Clients
+                // page shows, while it is in front or before the pages have a window: it reads
+                // every certificate's end again, and it is drawn whenever it is brought forward.
+                if (!_tabs.IsHandleCreated || InFront(GateTab.AssignmentsPageName))
+                {
+                    _assignments.Fill(admitted, reaches, named, now);
+                }
 
                 // The profiles page only while it is the page in front. It counts every rule in the
                 // tree and every record, which on a large database is the slowest thing on the tab,

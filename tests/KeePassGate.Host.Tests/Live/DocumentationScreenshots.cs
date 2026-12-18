@@ -685,7 +685,8 @@ namespace KeePassGate.Host.Tests.Live
 
         /// <summary>
         /// The clients page with two more clients whose renewals the operator refused, one forever
-        /// and one until a day, screenshotted with the second one's menu open.
+        /// and one until a day, screenshotted with the second one's menu open, and then the
+        /// Assignments page over the same clients.
         /// </summary>
         /// <remarks>
         /// **Admitted and refused in the file, at moments that do not move**, before this KeePass
@@ -727,6 +728,13 @@ namespace KeePassGate.Host.Tests.Live
             Shoot(settings, DocumentationImages.ClientsStandingAnswers, null, new ClientMenuOpen(driver, settings, RefusedUntilName));
 
             Keyboard.SendEscape();
+
+            // The clients of the picture before and the profiles they hold, grouped by client,
+            // which is how the page opens.
+            driver.SelectPage(settings, GateTab.AssignmentsPageText);
+            Thread.Sleep(900);
+            Shoot(settings, DocumentationImages.Assignments);
+
             driver.CloseDialog(settings);
             Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the standing answers picture");
         }

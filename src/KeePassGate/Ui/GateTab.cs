@@ -157,7 +157,8 @@ namespace KeePassGate.Ui
         /// issue, which names it can issue for, who holds what it already issued, and how much
         /// room the records of all of it have. One page showing all of them means every line
         /// competing for the same 449 by 314, which is a tab that has to be shortened rather than
-        /// read.
+        /// read. A fifth page, Assignments, is no subject of its own: it reads the clients and the
+        /// profiles together, pair by pair.
         /// </summary>
         public const string SubTabsName = "KpgSubTabs";
 
@@ -169,6 +170,15 @@ namespace KeePassGate.Ui
         public const string ClientsPageName = "KpgClientsPage";
 
         public const string ClientsPageText = "Clients";
+
+        /// <summary>
+        /// The page after Clients, listing each profile each admitted client holds, grouped by
+        /// client or by profile. Read only: what a client holds is decided when it is admitted, and
+        /// what a profile grants on the groups and entries.
+        /// </summary>
+        public const string AssignmentsPageName = "KpgAssignmentsPage";
+
+        public const string AssignmentsPageText = "Assignments";
 
         public const string ProfilesPageName = "KpgProfilesPage";
 
@@ -621,7 +631,7 @@ namespace KeePassGate.Ui
             "Makes a new store under a new key and sets every earlier store of this database aside.";
 
         /// <summary>
-        /// The fourth page: the store of the database, how much room it has, and Compact store,
+        /// The last page: the store of the database, how much room it has, and Compact store,
         /// `STORE.md` §636 and §643. Neither what the database can issue nor who holds what it
         /// issued, and the Certificate Authority page's button row has no room for a fourth press.
         /// </summary>

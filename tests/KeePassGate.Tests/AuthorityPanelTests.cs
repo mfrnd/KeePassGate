@@ -587,22 +587,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_tab_has_a_page_for_each_of_its_four_subjects()
+        public void The_tab_has_a_page_for_each_of_its_four_subjects_and_the_assignments_after_the_clients()
         {
             // What this database can issue, the names a rule can grant to, who holds what was
             // issued, and the store that keeps the records of all three. Four questions asked on
-            // different occasions, so four pages.
+            // different occasions, so four pages, and the pairs of the clients and the profiles
+            // read together on a fifth, after the clients.
             using (var panel = NewPanel(true))
             {
                 var tabs = ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName);
 
                 Assert.That(tabs, Is.Not.Null);
-                Assert.That(tabs.TabPages.Count, Is.EqualTo(4));
+                Assert.That(tabs.TabPages.Count, Is.EqualTo(5));
                 Assert.That(tabs.TabPages[0].Text, Is.EqualTo(GateTab.AuthorityPageText));
                 Assert.That(tabs.TabPages[1].Text, Is.EqualTo(GateTab.ProfilesPageText));
                 Assert.That(tabs.TabPages[2].Text, Is.EqualTo(GateTab.ClientsPageText));
-                Assert.That(tabs.TabPages[3].Text, Is.EqualTo("Store"));
-                Assert.That(tabs.TabPages[3].Name, Is.EqualTo(GateTab.StorePageName));
+                Assert.That(tabs.TabPages[3].Text, Is.EqualTo("Assignments"));
+                Assert.That(tabs.TabPages[3].Name, Is.EqualTo(GateTab.AssignmentsPageName));
+                Assert.That(tabs.TabPages[4].Text, Is.EqualTo("Store"));
+                Assert.That(tabs.TabPages[4].Name, Is.EqualTo(GateTab.StorePageName));
             }
         }
 
