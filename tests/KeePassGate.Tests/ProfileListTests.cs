@@ -40,6 +40,47 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_name_box_fills_its_row_and_the_Add_button_ends_it()
+        {
+            // A flow leaves every control at its own size, so the box kept the width a text box is
+            // born with, less than half of what the row had for it, and the room after the button
+            // went unused.
+            using (var page = new ProfileList(new FakeProfiles(), null))
+            using (var born = new TextBox())
+            {
+                page.Size = new System.Drawing.Size(PageWidth, PageHeight);
+                page.CreateControl();
+                page.PerformLayout();
+
+                var row = ControlTree.FindByName<Control>(page, ProfileList.AddingRowName);
+                var box = ControlTree.FindByName<TextBox>(page, ProfileList.NameBoxName);
+                var add = ControlTree.FindByName<Button>(page, ProfileList.AddButtonName);
+                var label = ControlTree.FindByName<Label>(page, ProfileList.NameLabelName);
+
+                Assert.That(label.Height, Is.LessThan(2 * label.Font.Height),
+                    "the label stays on a single line, which a table layout once took from it");
+                Assert.That(box.Right + box.Margin.Right, Is.EqualTo(add.Left - add.Margin.Left),
+                    "the box reaches the button");
+                Assert.That(add.Right + add.Margin.Right, Is.EqualTo(row.ClientSize.Width - row.Padding.Right),
+                    "and the button ends the row");
+                Assert.That(box.Width, Is.GreaterThan(born.Width), "so the box is wider than it was born");
+
+                page.Size = new System.Drawing.Size(PageWidth * 2, PageHeight);
+                page.PerformLayout();
+
+                Assert.That(add.Right + add.Margin.Right, Is.EqualTo(row.ClientSize.Width - row.Padding.Right),
+                    "a wider page moves the button to its new end");
+                Assert.That(box.Right + box.Margin.Right, Is.EqualTo(add.Left - add.Margin.Left),
+                    "and the box follows it");
+            }
+        }
+
+        /// <summary>The room KeePass's own first page on the settings dialog has at 100 percent.</summary>
+        private const int PageWidth = 449;
+
+        private const int PageHeight = 314;
+
+        [Test]
         public void A_page_over_a_store_that_takes_no_write_offers_no_Add_and_no_X()
         {
             // `STORE.md` §636: no command on the store where nothing is written into it in the

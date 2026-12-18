@@ -24,6 +24,9 @@ none, since it releases both.
   where it read `Certificate`, the name the audit file and `GET /gate/whoami` give it as
   `admissionKey`. Until a client renews, the line carries the same fingerprint as `Client key`
   above it, since the client key is the admission key of the certificate the client paired with.
+- **The box for a new profile's name on the Profiles page fills its row**, between the label and
+  the **Add** button, which now ends where the list under it ends. The box kept the width a text
+  box is born with, less than half of what the row had for it.
 
 ## 0.4.0, 2026-12-13
 

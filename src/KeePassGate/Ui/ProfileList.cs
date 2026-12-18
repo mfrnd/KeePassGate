@@ -97,6 +97,8 @@ namespace KeePassGate.Ui
         private readonly IOperatorPrompt _prompt;
         private readonly DataGridView _grid;
         private readonly FlowLayoutPanel _adding;
+        private readonly Label _explains;
+        private readonly Button _add;
         private readonly TextBox _name;
         private readonly Label _empty;
         private readonly Label _result;
@@ -156,7 +158,7 @@ namespace KeePassGate.Ui
 
             _grid = BuildGrid();
 
-            var explains = new TextLabel
+            var explains = _explains = new TextLabel
             {
                 Name = NameLabelName,
                 Text = NameLabelText,
@@ -171,10 +173,11 @@ namespace KeePassGate.Ui
             {
                 Name = NameBoxName,
                 AccessibleName = NameBoxLabel,
+
                 Margin = new Padding(0, BoxNudge, Spacing.Gap, 0)
             };
 
-            var add = new Button
+            var add = _add = new Button
             {
                 Name = AddButtonName,
                 Text = AddButtonText,
@@ -618,7 +621,43 @@ namespace KeePassGate.Ui
                 }
 
                 base.OnLayout(e);
+                Fill();
             });
+        }
+
+        /// <summary>
+        /// Gives the name box what its row leaves between the label and the Add button.
+        /// </summary>
+        /// <remarks>
+        /// **A flow lays every control out at its own size and never stretches one**, so the box
+        /// kept the width a text box is born with, less than half of what the row had for it, and
+        /// the room after the button went unused. Sized here, the box fills the row and the button
+        /// ends where the list under it ends, as the code box and its copy button do on the
+        /// Clients page, where `AuthorityPanel` sizes its box the same way.
+        ///
+        /// **Not a table layout**, which was tried and measured: a column sized to its content asks
+        /// the label how wide it is with a width of its own proposed, and a `TextLabel` wraps to
+        /// the width it is offered, so in KeePass's own dialog the label stood one letter to a line
+        /// and the row pushed the list off the page, while every test laying the page out by
+        /// itself saw one line.
+        /// </remarks>
+        private void Fill()
+        {
+            if (_adding == null || _explains == null || _add == null)
+            {
+                return;
+            }
+
+            var room = _adding.ClientSize.Width - _adding.Padding.Horizontal
+                       - _explains.Width - _explains.Margin.Horizontal
+                       - _add.Width - _add.Margin.Horizontal
+                       - _name.Margin.Horizontal;
+
+            // Only when it changes: assigning this asks the row for another layout pass.
+            if (room > 0 && _name.Width != room)
+            {
+                _name.Width = room;
+            }
         }
 
         /// <summary>
