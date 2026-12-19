@@ -97,6 +97,10 @@ def bundle(authority: Authority, client_certificate: Issued, host: Issued) -> di
     `cryptography` cannot write under an empty password. So reading this proves nothing about
     reading the plugin's, and `LiveReferenceClientTests` is where that is held, as `TESTING.md`
     explains.
+
+    Its `clientKey` is no digest of the certificate, by either rule a client key was ever made by,
+    so a client that made its own key from the certificate rather than storing the gate's would
+    store some other value, and a test reading the stored key would see it.
     """
     loaded = serialization.load_pem_private_key(client_certificate.pem.read_bytes(), password=None)
     # The authority issues P-256 and nothing else, which is what makes this cast safe.
@@ -117,6 +121,7 @@ def bundle(authority: Authority, client_certificate: Issued, host: Issued) -> di
         ).decode(),
         "gateKey": base64.b64encode(bytes(range(32))).decode(),
         "subject": "CN=agent-invented",
+        "clientKey": "c1" * 32,
         "database": "abcdef01",
         "expires": "2126-08-15T09:00:00Z",
         "profiles": ["reader"],

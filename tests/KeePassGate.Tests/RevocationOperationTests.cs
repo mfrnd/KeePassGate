@@ -144,7 +144,7 @@ namespace KeePassGate.Tests
             using (var certificate = _authority.IssueAdmittedClient("reader"))
             {
                 _router.Handle(Revoking(
-                    ClientIdentity.Paired(_authority.DatabaseId, certificate, new[] { "reader" }, null, pairedWith)));
+                    ClientIdentity.Paired(_authority.DatabaseId, certificate, pairedWith, new[] { "reader" })));
 
                 var line = _audit.Entries.Single();
                 Assert.That(line.AdmissionKey, Is.EqualTo(CertificateDigest.Of(certificate)));
@@ -306,7 +306,7 @@ namespace KeePassGate.Tests
 
         private ClientIdentity Paired(System.Security.Cryptography.X509Certificates.X509Certificate2 certificate)
         {
-            return ClientIdentity.Paired(_authority.DatabaseId, certificate, new[] { "reader" });
+            return ClientIdentity.Paired(_authority.DatabaseId, certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "reader" });
         }
 
         private static HttpRequestHead Head(string method, long length)

@@ -169,7 +169,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("d1e2f3", certificate, profiles);
+                return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }
         }
 
@@ -184,7 +184,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("d1e2f3", certificate, profiles, null, paired.ClientKey);
+                return ClientIdentity.Paired("d1e2f3", certificate, paired.ClientKey, profiles);
             }
         }
     }

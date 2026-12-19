@@ -143,7 +143,7 @@ namespace KeePassGate.Tests
         private static AuditEntry Entry(string operationId)
         {
             return new AuditEntry(
-                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "9f86d081", operationId, "7b1c", "3a9f", true, "why");
+                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", operationId, "7b1c", "3a9f", true, "why");
         }
 
         /// <summary>A log whose first error is not answered until the test lets it go.</summary>

@@ -560,22 +560,24 @@ namespace KeePassGate.Host.Tests
             // nothing is deleted to take something away and nothing is removed for a client that
             // is gone. The revocation refuses every certificate of the client, so the answer
             // refuses nothing more, and the next write of the plugin's own leaves it as it is.
-            var admissionKey = CertificateDigest.Of(_first);
-            Records(_here).Write(AdmissionRecord.For(_first, DateTimeOffset.UtcNow, new[] { "ops" }, StoredAdmissions.AnyIssuer));
+            var admission = AdmissionRecord.For(_first, DateTimeOffset.UtcNow, new[] { "ops" }, StoredAdmissions.AnyIssuer);
+            var admissionKey = admission.AdmissionKey;
+            var clientKey = admission.ClientKey;
+            Records(_here).Write(admission);
             Share();
-            Records(_elsewhere).Refuse(admissionKey, RenewalRefusal.Forever());
+            Records(_elsewhere).Refuse(clientKey, RenewalRefusal.Forever());
 
             Assume.That(Records(_here).Remove(admissionKey), Is.True);
 
             Synchronize();
-            Assume.That(Records(_here).Answer(admissionKey), Is.Not.Null, "the merge brought it");
+            Assume.That(Records(_here).Answer(clientKey), Is.Not.Null, "the merge brought it");
 
             var writer = new DatabaseWriter(CurrentThread.Instance, database => database.Save(null), null, null, null);
             var paired = writer.WriteAdmission(
                 _here.Database, AdmissionRecord.For(_second, DateTimeOffset.UtcNow, new[] { "reader" }, StoreSeeds.Served(Records(_here).Store)));
             Assume.That(paired.Ok, Is.True, paired.Reason);
 
-            Assert.That(Records(_here).Answer(admissionKey).IsForever, Is.True, "the answer stays");
+            Assert.That(Records(_here).Answer(clientKey).IsForever, Is.True, "the answer stays");
             Assert.That(Records(_here).Find(admissionKey), Is.Null, "and the client is still refused");
         }
 

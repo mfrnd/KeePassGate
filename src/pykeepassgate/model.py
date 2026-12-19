@@ -765,9 +765,10 @@ class Identity:
     """
 
     subject: str
-    #: The key the operator knows this client by: SHA-256 over the certificate it paired with, in
-    #: lower case hex, which every renewal keeps. The KPG tab counts and tells clients apart by it,
-    #: since a name is the client's own choice and need not be unique.
+    #: The key the operator knows this client by, in lower case hex: the gate assigns it when the
+    #: client pairs, keeps it through every renewal and hands it over in the answers to both, and
+    #: answers it here. A program compares it and never computes it. The KPG tab counts and tells
+    #: clients apart by it, since a name is the client's own choice and need not be unique.
     client_key: str
     #: SHA-256 over the certificate this connection presented, in lower case hex, which a renewal
     #: changes and the audit names it by.

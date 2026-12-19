@@ -93,8 +93,8 @@ covers what editing or deleting an entry there by hand does.
 
 **Adding a profile back is a full undo.** Every rule still naming it applies again, and every client
 still holding it regains it, so the page asks first: it states how many rules come back into force
-and names every client that regains the profile, each once by its client key, the fingerprint of the
-certificate it paired with: a program that renewed and has not given the older certificate up is one
+and names every client that regains the profile, each once by its client key, the key the gate
+assigned when it paired: a program that renewed and has not given the older certificate up is one
 client, and two programs that chose the same name are two, each named with the start of its key,
 "agent (3f2a9c1e)". This replaces naming such a name once with how many certificates it held, which
 could not tell the two apart. A client whose certificate has expired is not named, since it regains

@@ -52,12 +52,14 @@ namespace KeePassGate.Host.Tests.Live
     ///
     /// **Steadied as the stills are, and where that cannot reach, replaced.** The port is the
     /// documented one; the entries and groups carry written down identifiers; the authority, and
-    /// so the database the client is told it paired with, is the seeded one. What is left is made
-    /// by the client itself: its certificate's key and the moment it expires, which the terminal
-    /// shows as invented values, and the directory it stored them in, a `LOCALAPPDATA` this session
-    /// made, which the terminal shows by the variable's name. On the KeePass side the moments on
-    /// the client's row are covered, see `Redacted.Moments`, and so is the main window's entry
-    /// view, whose times are written in the account's own zone and format.
+    /// so the database the client is told it paired with, is the seeded authority. What is left is
+    /// new every run, since the client makes a private key of its own each time: the client key
+    /// and the admission key the gate names the client by, which follow from the certificate it
+    /// is issued for that private key, and the moment that certificate expires, which the terminal
+    /// shows as invented values, and the directory it stored them in, a `LOCALAPPDATA` this
+    /// session made, which the terminal shows by the variable's name. On the KeePass side the
+    /// moments on the client's row are covered, see `Redacted.Moments`, and so is the main
+    /// window's entry view, whose times are written in the account's own zone and format.
     /// </remarks>
     public sealed partial class DocumentationScreenshots
     {
@@ -92,9 +94,15 @@ namespace KeePassGate.Host.Tests.Live
 
         /// <summary>
         /// What the terminal shows for the client's admission key, which is new every run because
-        /// the client makes its own key.
+        /// every pairing is issued a certificate of its own.
         /// </summary>
         private const string InventedKey = "5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed";
+
+        /// <summary>
+        /// What it shows for the client key, which the gate makes from that certificate and so is
+        /// new every run as well, patterned as the admission key is and apart from it.
+        /// </summary>
+        private const string InventedClientKey = "c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7";
 
         /// <summary>
         /// What it shows for when the certificate expires, patterned as the key is, so that nobody
@@ -264,6 +272,7 @@ namespace KeePassGate.Host.Tests.Live
             var paired = Pair(driver, story, pairing, token, environment, out approval, out approve);
             Assert.That(paired.ExitCode, Is.Zero, paired.ToString());
 
+            story.Invent(Printed(paired, "client key:"), InventedClientKey);
             story.Invent(Printed(paired, "admission key:"), InventedKey);
             story.Invent(Printed(paired, "expires:"), InventedExpiry);
 

@@ -188,7 +188,7 @@ namespace KeePassGate.Tests
                     "{}",
                     _connection,
                     Approving(),
-                    ClientIdentity.Paired(_target.DatabaseId, certificate, Array.Empty<string>()));
+                    ClientIdentity.Paired(_target.DatabaseId, certificate, CertificateDigest.ClientKeyOf(certificate), Array.Empty<string>()));
 
                 Assert.That(context.Status, Is.EqualTo(404));
             }
@@ -272,6 +272,28 @@ namespace KeePassGate.Tests
             Assert.That(body.Text("subject"), Is.EqualTo("CN=agent-fictitious"));
             Assert.That(body.Array("profiles"), Is.EqualTo(new[] { "ops" }));
             Assert.That(body.Text("expires"), Does.Match(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"));
+            Assert.That(body.Names, Is.EquivalentTo(DeclaredAnswer(GateOperations.PairRequest)),
+                "every member the document declares, and no other");
+        }
+
+        [Test]
+        public void What_comes_back_names_the_client_by_the_key_its_record_carries()
+        {
+            // Read from the record written rather than made again, so the client stores the key the
+            // database names it by, which is never the key of the certificate handed over.
+            Hello(ClientProof());
+
+            var context = Request("agent-fictitious", new[] { "ops" }, Approving("ops"));
+            var body = JsonBody.Read(context.Json);
+
+            Assert.That(body, Is.Not.Null, context.Json);
+            Assert.That(body.Text("clientKey"), Is.EqualTo(_target.Admitted.ClientKey));
+            Assert.That(body.Text("clientKey"), Does.Match("^[0-9a-f]{64}$"));
+
+            using (var issued = IdentityIn(context))
+            {
+                Assert.That(body.Text("clientKey"), Is.Not.EqualTo(CertificateDigest.Of(issued)));
+            }
         }
 
         [Test]
@@ -625,7 +647,7 @@ namespace KeePassGate.Tests
             Assert.That(line.Issued, Is.EqualTo(_target.Admitted.AdmissionKey), "the key the record admits");
             Assert.That(line.AdmissionKey, Is.Null, "the asker held no certificate");
             Assert.That(line.ClientKey, Is.EqualTo(_target.Admitted.ClientKey), "the client the record admits");
-            Assert.That(line.ClientKey, Is.EqualTo(line.Issued), "whose first certificate this is");
+            Assert.That(line.ClientKey, Is.Not.EqualTo(line.Issued), "made from it, and never its key");
             Assert.That(line.DatabaseId, Is.EqualTo(_target.DatabaseId));
             Assert.That(line.Line(), Does.Not.Contain("reader"), "never a profile");
         }
@@ -2018,7 +2040,7 @@ namespace KeePassGate.Tests
                 _target.BeforeWrite = () =>
                 {
                     _target.BeforeWrite = null;
-                    StoreSeeds.Revoke(_target.Store, CertificateDigest.Of(first));
+                    StoreSeeds.Revoke(_target.Store, CertificateDigest.ClientKeyOf(first));
                     _target.Store.Synchronize(copy);
                 };
                 var approval = Answering(request => PairingApproval.Approved(new[] { "ops" }));
@@ -3120,7 +3142,7 @@ namespace KeePassGate.Tests
                     HelloPath,
                     Bodies.Of(("proof", Convert.ToBase64String(ClientProof()))),
                     Approving(),
-                    ClientIdentity.Paired(_target.DatabaseId, certificate, new[] { "reader" }));
+                    ClientIdentity.Paired(_target.DatabaseId, certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "reader" }));
 
                 Assert.That(context.Status, Is.EqualTo(404), context.Json);
             }
@@ -3477,6 +3499,30 @@ namespace KeePassGate.Tests
             var identity = CertificateBlob.Load(body.Text("identity"));
             Assert.That(identity, Is.Not.Null, "a certificate with no key of its own pairs nobody");
             return identity.Read();
+        }
+
+        /// <summary>
+        /// The members an operation's `200` declares, read off the document the plugin embeds, each
+        /// of them required: the bundle pairing and renewal answer with leaves none out.
+        /// </summary>
+        internal static IReadOnlyCollection<string> DeclaredAnswer(string operationId)
+        {
+            Microsoft.OpenApi.Models.OpenApiDocument document;
+            using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream(
+                "KeePassGate.Spec.openapi.yaml"))
+            {
+                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
+                document = new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
+            }
+
+            var schema = document.Paths.Values
+                .SelectMany(path => path.Operations.Values)
+                .Single(operation => operation.OperationId == operationId)
+                .Responses["200"].Content["application/json"].Schema;
+
+            Assert.That(schema.Required, Is.EquivalentTo(schema.Properties.Keys),
+                operationId + " declares a member of its answer that it may leave out");
+            return schema.Properties.Keys.ToList();
         }
     }
 }

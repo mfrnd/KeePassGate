@@ -2082,11 +2082,14 @@ namespace KeePassGate.Tests
             return "renew:" + client;
         }
 
-        /// <summary>A record of kind `client` of this client key, admitting a certificate of the same key.</summary>
+        /// <summary>
+        /// A record of kind `client` of this client key, admitting a certificate whose admission
+        /// key is apart from it.
+        /// </summary>
         private static StoreComposer.Composed AdmissionOf(string client)
         {
             return StoreComposer.Record(
-                One, "client", "client:" + client, StoreComposer.Content(("certificate", client), ("client", client)));
+                One, "client", "client:" + client, StoreComposer.Content(("certificate", Hex('3')), ("client", client)));
         }
 
         /// <summary>What was hashed under the reading's key for the answers to renewals and kept with it.</summary>

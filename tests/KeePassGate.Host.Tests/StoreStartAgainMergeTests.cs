@@ -314,11 +314,15 @@ namespace KeePassGate.Host.Tests
             Assert.That(pending.Apply(), Is.True, "OK wrote the start");
         }
 
-        /// <summary>A record of kind `client` for a client key of this digit, written under the key that stands; its identifier.</summary>
+        /// <summary>
+        /// A record of kind `client` for a client key of this digit, admitting a certificate whose
+        /// admission key is apart from it, written under the key that stands; its identifier.
+        /// </summary>
         private static string Paired(TemporaryDatabase database, char digit)
         {
             var client = new string(digit, 64);
-            StoreSeeds.Client(Store(database), new Dictionary<string, string> { { "client", client }, { "certificate", client } });
+            var certificate = new string('f', 32) + new string(digit, 32);
+            StoreSeeds.Client(Store(database), new Dictionary<string, string> { { "client", client }, { "certificate", certificate } });
             using (var reading = Store(database).Read())
             {
                 return reading.InForce.Records.Single(record => record.Is(StoreKinds.Client) && record.Form.Member(StoreKinds.ClientMember) == client).Hex;

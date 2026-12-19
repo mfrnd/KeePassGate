@@ -1375,7 +1375,7 @@ namespace KeePassGate.Tests
                 var record = Admit("agent-fictitious", DateTimeOffset.UtcNow);
                 var before = _database.MarkedModifiedCount;
 
-                var refused = panel.Revoke(record.AdmissionKey);
+                var refused = panel.Revoke(record.ClientKey);
 
                 Assert.That(refused, Is.Null);
                 Assert.That(panel.AdmittedClients().Records, Is.Empty);
@@ -1392,7 +1392,7 @@ namespace KeePassGate.Tests
                 var going = Admit("agent-fictitious", DateTimeOffset.UtcNow);
                 Admit("agent-invented", DateTimeOffset.UtcNow);
 
-                Assume.That(panel.Revoke(going.AdmissionKey), Is.Null);
+                Assume.That(panel.Revoke(going.ClientKey), Is.Null);
 
                 var left = panel.AdmittedClients().Records;
                 Assert.That(left.Count, Is.EqualTo(1));
@@ -1412,7 +1412,7 @@ namespace KeePassGate.Tests
                 var going = Admit("agent-fictitious", DateTimeOffset.UtcNow);
                 var before = _log.Entries.Count;
 
-                Assume.That(panel.Revoke(going.AdmissionKey), Is.Null);
+                Assume.That(panel.Revoke(going.ClientKey), Is.Null);
 
                 Assert.That(_log.Entries.Skip(before).Select(entry => entry.Message), Is.Empty);
 
@@ -1818,9 +1818,9 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel(true))
             {
                 var record = Admit("agent-fictitious", DateTimeOffset.UtcNow);
-                Assume.That(panel.Revoke(record.AdmissionKey), Is.Null);
+                Assume.That(panel.Revoke(record.ClientKey), Is.Null);
 
-                Assert.That(panel.Revoke(record.AdmissionKey), Is.Null);
+                Assert.That(panel.Revoke(record.ClientKey), Is.Null);
             }
         }
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using KeePassGate.Audit;
+using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
@@ -556,7 +557,7 @@ namespace KeePassGate.Host.Tests
                         headers,
                         Bodies.LengthOf(text)),
                     text,
-                    ClientIdentity.Paired("d1e2f3", certificate, new[] { "agent" }));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "agent" }));
                 new ServedDatabase(vault).PutOn(context);
 
                 _router.Handle(context);

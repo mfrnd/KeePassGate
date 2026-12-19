@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import io
 import json
 import os
@@ -21,10 +22,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives import serialization
 
 from pykeepassgate import __version__, cli
 from pykeepassgate import credentials as credentials_module
-from pykeepassgate.testing import FakeGate
+from pykeepassgate.testing import FakeGate, Issued
 
 UUID = "7b1c" * 8
 GROUP = "40ac" * 8
@@ -243,13 +245,27 @@ def test_status_prints_what_the_gate_said_and_keeps_its_exit_code(
     assert error == "the gate answered that it is not serving this database: ok is false\n"
 
 
+def admission_key(issued: Issued) -> str:
+    """What the plugin keys a certificate's record on, worked out here from the certificate."""
+    der = issued.certificate.public_bytes(serialization.Encoding.DER)
+    return hashlib.sha256(der).hexdigest()
+
+
 def test_identity_says_what_is_stored_and_nothing_it_holds(
-    kept: Path, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
+    kept: Path,
+    bundle: dict[str, Any],
+    client_certificate: Issued,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert cli.main(["identity", "--directory", str(kept), "-o", "json"]) == 0
 
     shown = printed(capsys)
     assert shown["subject"] == "CN=agent-invented"
+    # Each key under its own name, which a program reads by name: the fixture's two differ, so
+    # a document that swapped them would fail here.
+    assert shown["clientKey"] == bundle["clientKey"]
+    assert shown["admissionKey"] == admission_key(client_certificate)
+    assert shown["clientKey"] != shown["admissionKey"]
     assert shown["profiles"] == ["reader"]
     assert shown["expires"] == bundle["expires"]
     assert shown["keyEncrypted"] is False
@@ -281,7 +297,11 @@ def test_identity_leaves_an_expiry_it_cannot_read_to_the_gate(
 
 
 def test_pairing_says_what_was_approved_and_where_it_was_stored(
-    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    client_certificate: Issued,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     from test_pairing import INVITATION, Gate
 
@@ -312,6 +332,9 @@ def test_pairing_says_what_was_approved_and_where_it_was_stored(
     assert shown["profiles"] == ["reader"]
     assert shown["expires"] == bundle["expires"]
     assert shown["directory"] == str(where)
+    assert shown["clientKey"] == bundle["clientKey"]
+    assert shown["admissionKey"] == admission_key(client_certificate)
+    assert shown["clientKey"] != shown["admissionKey"]
     assert INVITATION not in json.dumps(shown)
 
 

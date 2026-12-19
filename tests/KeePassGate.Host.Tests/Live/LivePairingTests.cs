@@ -236,7 +236,7 @@ namespace KeePassGate.Host.Tests.Live
 
             Assert.That(
                 pairings.Count(line => line.Contains("\"decision\":\"" + AuditEntry.Approved + "\"")
-                    && line.Contains("\"admissionKey\":null,\"clientKey\":\"" + _recordsInTheFile[0].AdmissionKey + "\"")
+                    && line.Contains("\"admissionKey\":null,\"clientKey\":\"" + _recordsInTheFile[0].ClientKey + "\"")
                     && line.Contains("\"issued\":\"" + _recordsInTheFile[0].AdmissionKey + "\"")),
                 Is.EqualTo(1), string.Join(Environment.NewLine, pairings));
             Assert.That(

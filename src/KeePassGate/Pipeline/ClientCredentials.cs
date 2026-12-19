@@ -143,9 +143,9 @@ namespace KeePassGate.Pipeline
                 return ClientIdentity.Paired(
                     databaseId,
                     presented,
+                    record.ClientKey,
                     Effective(record.Profiles, admitted.Named),
-                    Removed(record.Profiles, admitted.Named),
-                    record.ClientKey);
+                    Removed(record.Profiles, admitted.Named));
             }
             catch (DatabaseShut error)
             {

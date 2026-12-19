@@ -1728,8 +1728,14 @@ def _pair(arguments: argparse.Namespace) -> int:
         _stored(credentials),
         [
             f"paired as {credentials.subject} with database {credentials.database}",
-            # What the audit file names this client by on every line from now on, and what the
-            # operator finds beside the approval there, so the two ends can name the same client.
+            # The key the record names this client by, as the gate handed it over and as it is
+            # stored: what the KPG tab knows it by, what every line of the audit file about it
+            # names as `clientKey` from the approval onwards, and what every renewal keeps. Padded
+            # so that the two values line up, as `identity` prints them.
+            f"client key:    {credentials.client_key}",
+            # The certificate this identity holds, which the approval's line in the audit file
+            # names as `issued` and every request after it as `admissionKey`, until a renewal
+            # changes it. Together the two keys let both ends name the same client.
             f"admission key: {credentials.admission_key}",
             f"profiles approved: {', '.join(credentials.profiles) or 'none'}",
             # What the operator picked, which is not always the lifetime that was asked for.
@@ -1778,6 +1784,7 @@ def _renew(arguments: argparse.Namespace) -> int:
         key_password=_key_password(arguments),
         **_dialing(arguments),
     )
+    held = client.credentials.client_key
     renewal = client.renew(
         lifetime=arguments.lifetime, allow_shared_directory=arguments.allow_shared_directory
     )
@@ -1788,11 +1795,17 @@ def _renew(arguments: argparse.Namespace) -> int:
     document = _stored(renewed) | {
         "retired": None if renewal.retired is None else str(renewal.retired)
     }
+    lines = [f"renewed {renewed.subject} with database {renewed.database}"]
+    if renewed.client_key != held:
+        # The answer named a key other than the key stored for this client, and the renewal
+        # stored the answer's, which is the key the record carries: printed, since it is no
+        # longer the key `pair` or an earlier renewal printed. A key that stayed is not.
+        lines.append(f"client key:    {renewed.client_key}")
     _emit(
         arguments,
         document,
         [
-            f"renewed {renewed.subject} with database {renewed.database}",
+            *lines,
             # A new certificate is a new key, which the audit's line for this renewal names as
             # issued.
             f"admission key: {renewed.admission_key}",

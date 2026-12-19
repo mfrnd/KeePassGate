@@ -86,7 +86,7 @@ namespace KeePassGate.Host.Tests
             // and an addition no summary entry restates is gone, which is narrower.
             var seeds = Seeds();
             StoreSeeds.Revoke(seeds, Client);
-            StoreSeeds.Client(seeds, new Dictionary<string, string> { { "client", new string('e', 64) }, { "certificate", new string('e', 64) } });
+            StoreSeeds.Client(seeds, new Dictionary<string, string> { { "client", new string('e', 64) }, { "certificate", new string('f', 64) } });
             StoreSeeds.Name(seeds, "ops");
             var node = _database.RootGroup.Uuid.ToHexString().ToLowerInvariant();
             StoreSeeds.Rule(seeds, node, ("ops", "R"));
@@ -231,7 +231,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_lost_answer_to_a_renewal_is_sealed_as_refused_forever()
         {
-            StoreSeeds.Client(Seeds(), new Dictionary<string, string> { { "client", Client }, { "certificate", Client } });
+            StoreSeeds.Client(Seeds(), new Dictionary<string, string> { { "client", Client }, { "certificate", new string('c', 64) } });
             StoreSeeds.Refuse(Seeds(), Client, RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(30)));
             DeleteForGood(Entries("version").Single());
             DeleteForGood(Entries("head").Single());

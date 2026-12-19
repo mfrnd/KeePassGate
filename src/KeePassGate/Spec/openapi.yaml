@@ -464,7 +464,7 @@ paths:
               schema:
                 type: object
                 required:
-                  [identity, authority, gateKey, subject, database, expires, profiles]
+                  [identity, authority, gateKey, subject, clientKey, database, expires, profiles]
                 additionalProperties: false
                 properties:
                   identity:
@@ -475,6 +475,14 @@ paths:
                     type: string
                   subject:
                     type: string
+                  clientKey:
+                    type: string
+                    description: |
+                      The client key the new record carries, in lower case hex, as
+                      `GET /gate/whoami` answers it: the key copied from the record that asked,
+                      which the client stores in place of the key it held, so that once the
+                      renewal has landed it is the key the client holds. A program compares it and
+                      never computes it.
                   database:
                     type: string
                   expires:
@@ -675,13 +683,14 @@ paths:
       responses:
         "200":
           description: |
-            Admitted. The bundle is the client's identity, the authority to pin, and the gate key.
+            Admitted. The bundle is the client's identity, the authority to pin, the gate key, and
+            the client key the admission record names the client by.
           content:
             application/json:
               schema:
                 type: object
                 required:
-                  [identity, authority, gateKey, subject, database, expires, profiles]
+                  [identity, authority, gateKey, subject, clientKey, database, expires, profiles]
                 additionalProperties: false
                 properties:
                   identity:
@@ -692,6 +701,14 @@ paths:
                     type: string
                   subject:
                     type: string
+                  clientKey:
+                    type: string
+                    description: |
+                      The client key the admission record carries, in lower case hex, as
+                      `GET /gate/whoami` answers it: the gate assigns it at this pairing and hands
+                      it over here, and the client stores it as it came rather than making a key of
+                      its own. Every renewal keeps it, and a program compares it and never computes
+                      it.
                   database:
                     type: string
                   expires:
@@ -1955,9 +1972,10 @@ components:
         while admitted names both, and so does a renewal's line and a revocation's. A line about a
         certificate this database issued and the gate refused, because it was revoked, has expired
         or is not a client certificate, names its `admissionKey` alone, since no record stands
-        behind it to carry a `clientKey`. A pairing's line names only the certificate it issued,
-        as its `clientKey`, and neither key when it issued none, and the operator's revocation
-        leaves the `clientKey` out when the record was already gone.
+        behind it to carry a `clientKey`. A pairing's line names the client it admitted, as its
+        `clientKey`, and the certificate it issued by its admission key, under `issued` rather than
+        `admissionKey`, since no certificate asked; neither key when it issued none. The operator's
+        revocation leaves the `clientKey` out when the record was already gone.
       properties:
         subject:
           type: string
@@ -1965,11 +1983,12 @@ components:
         clientKey:
           type: string
           description: |
-            The key the operator knows this client by: SHA-256 over the certificate it paired
-            with, in lower case hex, which every renewal keeps. A name is the client's own choice
-            and need not be unique, so the KPG tab counts and tells clients apart by this, and each
-            row of its Clients page names it. Revoking the client on that page refuses every
-            certificate under this key.
+            The key the operator knows this client by, in lower case hex: the key its admission
+            record carries, which the gate assigns when the client pairs, keeps through every
+            renewal and hands over in the answers to both. A program compares it and never
+            computes it. A name is the client's own choice and need not be unique, so the KPG tab
+            counts and tells clients apart by this, and each row of its Clients page names it.
+            Revoking the client on that page refuses every certificate under this key.
         admissionKey:
           type: string
           description: |

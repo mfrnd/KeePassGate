@@ -418,9 +418,20 @@ class TestRenewingUnderAPassword:
 
     @pytest.fixture
     def renewing(
-        self, gate: FakeGate, authority: Authority, renewed_certificate: Issued
+        self,
+        gate: FakeGate,
+        authority: Authority,
+        renewed_certificate: Issued,
+        bundle: dict[str, Any],
     ) -> RenewalGate:
-        answering = RenewalGate(bundle_for(authority, renewed_certificate, "2127-01-02T03:04:05Z"))
+        answering = RenewalGate(
+            bundle_for(
+                authority,
+                renewed_certificate,
+                "2127-01-02T03:04:05Z",
+                client_key=bundle["clientKey"],
+            )
+        )
         gate.handler = answering
         return answering
 

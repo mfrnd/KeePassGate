@@ -342,7 +342,7 @@ namespace KeePassGate.Host.Tests
                 var revoked = new PwGroup(true, true, "Revoked", PwIcon.Folder);
                 database.RootGroup.AddGroup(revoked, true);
                 served.Restated(Revocations(revoked, key));
-                var admitted = Enumerable.Range(0, clients).Select(client => Admit(database.Database, key, authority, null, null)).Last();
+                var admitted = Enumerable.Range(0, clients).Select(client => Admit(database.Database, key, authority, null, null, out _)).Last();
 
                 Measured(
                     database.Database,
@@ -401,7 +401,7 @@ namespace KeePassGate.Host.Tests
                 var revoked = new PwGroup(true, true, "Revoked", PwIcon.Folder);
                 database.RootGroup.AddGroup(revoked, true);
                 served.Restated(Revocations(revoked, key));
-                var admitted = Admit(database.Database, key, authority, null, null);
+                var admitted = Admit(database.Database, key, authority, null, null, out _);
                 var removals = removedOften ? Renamed(database.Database, served, key) : Named(database.Database, key, 32);
 
                 using (var reading = served.Store.Read())
@@ -963,10 +963,11 @@ namespace KeePassGate.Host.Tests
                 var revoked = new PwGroup(true, true, "Revoked", PwIcon.Folder);
                 database.RootGroup.AddGroup(revoked, true);
                 served.Restated(Revocations(revoked, key));
-                var admitted = Admit(database.Database, key, authority, null, null);
+                string clientKey;
+                var admitted = Admit(database.Database, key, authority, null, null, out clientKey);
 
                 var answered = Enumerable.Range(0, clients)
-                    .Select(index => index == 0 ? admitted : "e" + index.ToString("x63", CultureInfo.InvariantCulture))
+                    .Select(index => index == 0 ? clientKey : "e" + index.ToString("x63", CultureInfo.InvariantCulture))
                     .ToList();
                 var named = answered.Select(client => AnsweredBefore(key, client, answers - 1)).ToList();
                 for (var round = 0; round < answers - 1; round++)
@@ -1001,7 +1002,7 @@ namespace KeePassGate.Host.Tests
                 {
                     var found = target.Admission(admitted);
                     Assert.That(found, Is.Not.Null, "the admission counts");
-                    Assert.That(found.Record.ClientKey, Is.EqualTo(admitted), "the client is the connection's");
+                    Assert.That(found.Record.ClientKey, Is.EqualTo(clientKey), "the client is the connection's");
                     Assert.That(found.Renewal.Refuses(DateTimeOffset.UtcNow), Is.EqualTo(clients > 0), "the answer read from that hold");
                     Report(
                         "the hold a connection is judged in, beside "
@@ -1308,7 +1309,7 @@ namespace KeePassGate.Host.Tests
                 var context = new GateContext(
                     new HttpRequestHead("GET", path, new Dictionary<string, string>(), new Dictionary<string, string>(), 0),
                     null,
-                    ClientIdentity.Paired("d1e2f3", certificate, new[] { Profile }));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { Profile }));
                 new ServedDatabase(vault).PutOn(context);
                 router.Handle(context);
                 Assert.That(context.Status, Is.EqualTo(200), context.Document());
@@ -1422,7 +1423,9 @@ namespace KeePassGate.Host.Tests
             var key = served.KeyInForce();
 
             var taken = Enumerable.Range(0, count).Select(index => index.ToString("x64", CultureInfo.InvariantCulture)).ToList();
-            var admitted = chained ? Admit(database, key, authority, taken[0], taken[count - 1]) : Admit(database, key, authority, null, null);
+            var admitted = chained
+                ? Admit(database, key, authority, taken[0], taken[count - 1], out _)
+                : Admit(database, key, authority, null, null, out _);
             var items = new List<string>();
             for (var index = 0; index < count; index++)
             {
@@ -1442,15 +1445,19 @@ namespace KeePassGate.Host.Tests
         /// <summary>
         /// An admission composed under the store key and naming this issuer, as a pairing writes
         /// it, or as a renewal writes it where a client key and a certificate of origin are given;
-        /// answers its certificate. It counts wherever it sits, so it sits in the root group.
+        /// answers its certificate's admission key, and its client key in `clientKey`, which at a
+        /// pairing is made from that certificate and is never its admission key. It counts
+        /// wherever it sits, so it sits in the root group.
         /// </summary>
-        private static string Admit(PwDatabase database, byte[] key, string issuer, string client, string from)
+        private static string Admit(
+            PwDatabase database, byte[] key, string issuer, string client, string from, out string clientKey)
         {
             using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
             {
                 var admission = AdmissionRecord.For(
-                    certificate, DateTimeOffset.UtcNow, new[] { Profile }, issuer, client ?? CertificateDigest.Of(certificate), from);
+                    certificate, DateTimeOffset.UtcNow, new[] { Profile }, issuer, client ?? CertificateDigest.ClientKeyOf(certificate), from);
                 database.RootGroup.AddEntry(KeePassGate.Bridge.StoreEntries.Of(StoreRecord.Compose(key, StoreKinds.Client, admission.Members())), true);
+                clientKey = admission.ClientKey;
                 return admission.AdmissionKey;
             }
         }

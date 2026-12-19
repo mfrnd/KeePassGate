@@ -99,12 +99,13 @@ namespace KeePassGate.Host.Tests
             using (var client = Client("agent-invented", "ops"))
             {
                 var key = CertificateDigest.Of(client);
+                var clientKey = CertificateDigest.ClientKeyOf(client);
                 Assume.That(_target.Admit(AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "ops" }, Served()), null, null).Ok, Is.True);
 
                 var pending = Pending();
                 using (var panel = new AuthorityPanel(pending, new NeverAsked(), NullGateLog.Instance))
                 {
-                    Assert.That(panel.Revoke(key), Is.Null, "the X was not taken");
+                    Assert.That(panel.Revoke(clientKey), Is.Null, "the X was not taken");
                 }
 
                 Assert.That(_target.GiveUp(key, null).Ok, Is.True, "the client's own certificate given up did not land");
@@ -113,7 +114,7 @@ namespace KeePassGate.Host.Tests
 
                 var admissions = new StoredAdmissions(_database.Database);
                 Assert.That(admissions.Holds("withdrawn", key), Is.True, "the record the client's write left");
-                Assert.That(admissions.Holds("revoked", key), Is.True, "and the operator's revocation beside it");
+                Assert.That(admissions.Holds("revoked", clientKey), Is.True, "and the operator's revocation beside it");
                 Assert.That(_target.Admission(key), Is.Null, "the client is refused");
             }
         }
@@ -126,25 +127,25 @@ namespace KeePassGate.Host.Tests
             // and the refusal stands, `STORE.md` §627.
             using (var client = Client("agent-invented", "ops"))
             {
-                var key = CertificateDigest.Of(client);
+                var clientKey = CertificateDigest.ClientKeyOf(client);
                 Assume.That(_target.Admit(AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "ops" }, Served()), null, null).Ok, Is.True);
-                Assume.That(_target.AnswerRenewal(key, RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(1)), Shown(key)).Ok, Is.True);
+                Assume.That(_target.AnswerRenewal(clientKey, RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(1)), Shown(clientKey)).Ok, Is.True);
 
                 var pending = Pending();
                 using (var panel = new AuthorityPanel(pending, new NeverAsked(), NullGateLog.Instance))
                 {
-                    Assert.That(panel.AllowRenewal(key), Is.Null, "Allow renewal was not taken");
+                    Assert.That(panel.AllowRenewal(clientKey), Is.Null, "Allow renewal was not taken");
                 }
 
                 var later = RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(2));
-                Assert.That(_target.AnswerRenewal(key, later, Shown(key)).Ok, Is.True, "the renewal's answer did not land");
+                Assert.That(_target.AnswerRenewal(clientKey, later, Shown(clientKey)).Ok, Is.True, "the renewal's answer did not land");
                 var landed = new StoredAdmissions(_database.Database).Snapshot();
 
                 pending.Apply();
 
                 Assert.That(new StoredAdmissions(_database.Database).Snapshot(), Is.EqualTo(landed),
                     "OK wrote a lift over an answer given after Allow renewal was pressed");
-                Assert.That(new StoredAdmissions(_database.Database).Answer(key).NotBefore, Is.EqualTo(later.NotBefore),
+                Assert.That(new StoredAdmissions(_database.Database).Answer(clientKey).NotBefore, Is.EqualTo(later.NotBefore),
                     "the gate answers with the later answer");
             }
         }
@@ -154,22 +155,22 @@ namespace KeePassGate.Host.Tests
         {
             using (var client = Client("agent-invented", "ops"))
             {
-                var key = CertificateDigest.Of(client);
+                var clientKey = CertificateDigest.ClientKeyOf(client);
                 Assume.That(_target.Admit(AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "ops" }, Served()), null, null).Ok, Is.True);
-                Assume.That(_target.AnswerRenewal(key, RenewalRefusal.Forever(), Shown(key)).Ok, Is.True);
+                Assume.That(_target.AnswerRenewal(clientKey, RenewalRefusal.Forever(), Shown(clientKey)).Ok, Is.True);
                 Assume.That(_database.Database.Modified, Is.False);
                 var file = System.IO.File.ReadAllBytes(_database.Path);
 
                 var pending = Pending();
                 using (var panel = new AuthorityPanel(pending, new NeverAsked(), NullGateLog.Instance))
                 {
-                    Assert.That(panel.AllowRenewal(key), Is.Null, "Allow renewal was not taken");
+                    Assert.That(panel.AllowRenewal(clientKey), Is.Null, "Allow renewal was not taken");
                     Assert.That(new DatabaseProfiles(pending, NullGateLog.Instance).Add("audit"), Is.Null);
                 }
 
                 Assert.That(pending.Apply(), Is.True);
 
-                Assert.That(new StoredAdmissions(_database.Database).Answer(key), Is.Null, "the lift is in the open database");
+                Assert.That(new StoredAdmissions(_database.Database).Answer(clientKey), Is.Null, "the lift is in the open database");
                 Assert.That(Names(), Does.Contain("audit"), "beside the other records of the buffer");
                 Assert.That(_database.Database.Modified, Is.True, "marked");
                 Assert.That(System.IO.File.ReadAllBytes(_database.Path), Is.EqualTo(file), "and nothing saved");

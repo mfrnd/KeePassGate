@@ -141,9 +141,10 @@ namespace KeePassGate.Host.Tests.Live
         /// Shows `invented` wherever the terminal would show `actual`, in every frame.
         /// </summary>
         /// <remarks>
-        /// For what the run makes new every time and nothing outside the client can fix: the key of
-        /// a certificate the client generated itself, the moment it expires, and the directory the
-        /// identity was stored in, which is this session's and not a place anybody would look.
+        /// For what the run makes new every time and nothing outside the client can fix: the client
+        /// key and the admission key the run is given with its certificate, the moment that
+        /// certificate expires, and the directory the identity was stored in, which is this
+        /// session's and not a place anybody would look.
         /// </remarks>
         public void Invent(string actual, string invented)
         {

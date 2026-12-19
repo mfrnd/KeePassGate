@@ -302,7 +302,7 @@ namespace KeePassGate.Tests
                 var name = index == 0 ? "agent-fictitious" : "agent-" + index.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
                 using (var client = new AuthorityIssuer().IssueClient(authority, name, new[] { "pf" }).Read())
                 {
-                    var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.Of(client), null);
+                    var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.ClientKeyOf(client), null);
                     StoreSeeds.Client(store, record.Members());
                 }
             }

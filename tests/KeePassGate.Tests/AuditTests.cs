@@ -149,11 +149,11 @@ namespace KeePassGate.Tests
         [Test]
         public void An_approved_pairing_names_its_invitation_and_the_key_it_admitted_and_no_certificate_that_asked()
         {
-            // Its asker held no certificate yet, so the line names what it asked with instead, and
-            // what the operator's approval admitted, which is the new client's client key as well.
+            // Its asker held no certificate yet, so the line names what it asked with instead, the
+            // client the operator's approval admitted, and the certificate that approval issued.
             var line = AuditEntry.Admission(
                 At, "d1e2f3", null, "9f86d081", "pairRequest", AuditEntry.Approved, "the operator approved it",
-                "invented-invitation", "9f86d081").Line();
+                "invented-invitation", "5e884898").Line();
 
             Assert.That(line, Is.EqualTo(
                 "{\"at\":\"2026-03-04T05:06:07Z\"," +
@@ -166,7 +166,7 @@ namespace KeePassGate.Tests
                 "\"decision\":\"approved\"," +
                 "\"reason\":\"the operator approved it\"," +
                 "\"invitation\":\"invented-invitation\"," +
-                "\"issued\":\"9f86d081\"}"));
+                "\"issued\":\"5e884898\"}"));
         }
 
         [Test]
@@ -208,7 +208,7 @@ namespace KeePassGate.Tests
             // The operator's words are their own, so that a line reading `permitted` still means
             // only that the rules allowed something.
             var approved = AuditEntry.Admission(
-                At, "d1e2f3", null, "k", "pairRequest", AuditEntry.Approved, "the operator approved it", "i", "k");
+                At, "d1e2f3", null, "c", "pairRequest", AuditEntry.Approved, "the operator approved it", "i", "k");
 
             Assert.That(approved.Permitted, Is.False);
             Assert.That(approved.Decision, Is.EqualTo("approved"));
@@ -707,12 +707,12 @@ namespace KeePassGate.Tests
             var older = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);
             var newer = new DateTimeOffset(2026, 9, 20, 10, 30, 0, TimeSpan.Zero);
 
-            File.WriteAllText(path + ".1", Line(older, "aaaa") + "\n" + Line(newer, "bbbb") + "\n");
+            File.WriteAllText(path + ".1", Line(older, "aaaa", "eeee") + "\n" + Line(newer, "bbbb", "ffff") + "\n");
 
             var audit = new JsonLinesAudit(path, null);
-            audit.Record(new AuditEntry(newer, "d1e2f3", "aaaa", "aaaa", "getEntry", null, null, true, "why"));
-            audit.Record(new AuditEntry(older, "d1e2f3", "bbbb", "bbbb", "getEntry", null, null, false, "why"));
-            audit.Record(new AuditEntry(newer, "d1e2f3", "cccc", "cccc", "getEntry", null, null, true, "why"));
+            audit.Record(new AuditEntry(newer, "d1e2f3", "aaaa", "eeee", "getEntry", null, null, true, "why"));
+            audit.Record(new AuditEntry(older, "d1e2f3", "bbbb", "ffff", "getEntry", null, null, false, "why"));
+            audit.Record(new AuditEntry(newer, "d1e2f3", "cccc", "9999", "getEntry", null, null, true, "why"));
 
             var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "dddd" });
 
@@ -725,12 +725,12 @@ namespace KeePassGate.Tests
         [Test]
         public void A_pairing_line_does_not_stand_for_a_request_and_a_renewal_or_a_revocation_line_does()
         {
-            // The admission lines: a pairing names its certificate under `issued` and `clientKey`
-            // with `admissionKey` null, so a certificate is last seen by its first request; a
-            // renewal is a request; the operator's revocation names its certificate under
-            // `admissionKey`, which nothing asks about afterwards. The renewal here is of a
-            // certificate that came of renewing `aaaa`, so its client key is `aaaa`, and that is no
-            // request by `aaaa`.
+            // The admission lines: a pairing names the certificate it issued under `issued` and the
+            // client key its record carries under `clientKey`, with `admissionKey` null, so a
+            // certificate is last seen by its first request; a renewal is a request; the
+            // operator's revocation names its certificate under `admissionKey`, which nothing asks
+            // about afterwards. Here `aaaa` is paired as the client `eeee` and `bbbb` renews under
+            // that client key, which names no certificate, so no line is a request by `eeee`.
             var path = Paths.Join(_directory, "audit.jsonl");
             Directory.CreateDirectory(_directory);
             var older = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);
@@ -738,20 +738,20 @@ namespace KeePassGate.Tests
 
             var audit = new JsonLinesAudit(path, null);
             audit.Record(AuditEntry.Admission(
-                newer, "d1e2f3", null, "aaaa", "pairRequest", AuditEntry.Approved, "why", "abcdef01", "aaaa"));
+                newer, "d1e2f3", null, "eeee", "pairRequest", AuditEntry.Approved, "why", "abcdef01", "aaaa"));
             audit.Record(AuditEntry.Admission(
-                newer, "d1e2f3", "bbbb", "aaaa", "renewCertificate", AuditEntry.Approved, "why", null, "cccc"));
-            audit.Record(new AuditEntry(older, "d1e2f3", "dddd", "dddd", "getEntry", null, null, true, "why"));
+                newer, "d1e2f3", "bbbb", "eeee", "renewCertificate", AuditEntry.Approved, "why", null, "cccc"));
+            audit.Record(new AuditEntry(older, "d1e2f3", "dddd", "ffff", "getEntry", null, null, true, "why"));
             audit.Record(AuditEntry.Admission(
-                newer, "d1e2f3", "dddd", "dddd", null, AuditEntry.Revoked, "why", null, null));
+                newer, "d1e2f3", "dddd", "ffff", null, AuditEntry.Revoked, "why", null, null));
 
-            var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "cccc", "dddd" });
+            var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "cccc", "dddd", "eeee" });
 
-            Assert.That(seen.ContainsKey("aaaa"), Is.False,
-                "issued on a pairing is not a request, and nor is a client key on a line about another certificate");
+            Assert.That(seen.ContainsKey("aaaa"), Is.False, "issued on a pairing is not a request");
             Assert.That(seen["bbbb"], Is.EqualTo(newer), "the certificate that asked to renew");
             Assert.That(seen.ContainsKey("cccc"), Is.False, "and not the one issued in its place");
             Assert.That(seen["dddd"], Is.EqualTo(newer), "the revocation names the certificate it took away");
+            Assert.That(seen.ContainsKey("eeee"), Is.False, "and a client key is read as no certificate, on any line");
         }
 
         [Test]
@@ -766,10 +766,10 @@ namespace KeePassGate.Tests
 
             using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
             {
-                Write(file, Line(older, "aaaa") + "\n");
+                Write(file, Line(older, "aaaa", "eeee") + "\n");
                 file.SetLength(JsonLinesAudit.RollAt + 4096);
                 file.Seek(0, SeekOrigin.End);
-                Write(file, "\n" + Line(newer, "bbbb") + "\n");
+                Write(file, "\n" + Line(newer, "bbbb", "ffff") + "\n");
             }
 
             var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb" });
@@ -786,7 +786,7 @@ namespace KeePassGate.Tests
             var path = Paths.Join(_directory, "audit.jsonl");
             Directory.CreateDirectory(_directory);
             var at = new DateTimeOffset(2026, 9, 20, 10, 30, 0, TimeSpan.Zero);
-            var line = Line(at, "cccc") + "\n";
+            var line = Line(at, "cccc", "9999") + "\n";
 
             using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
             {
@@ -836,7 +836,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(log);
             var audit = new JsonLinesAudit(path, log, incidents, null);
             var broken = new AuditEntry(
-                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "9f86d081", "readEntry", "7b1c", "3a9f", false,
+                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "readEntry", "7b1c", "3a9f", false,
                 AccessCheckReason, new UnreadableList());
 
             Assert.DoesNotThrow(() => audit.Record(broken));
@@ -1020,9 +1020,12 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static string Line(DateTimeOffset at, string client)
+        /// <summary>
+        /// A request's line, by the certificate on its connection and the client it belongs to.
+        /// </summary>
+        private static string Line(DateTimeOffset at, string admissionKey, string clientKey)
         {
-            return new AuditEntry(at, "d1e2f3", client, client, "getEntry", null, null, true, "why").Line();
+            return new AuditEntry(at, "d1e2f3", admissionKey, clientKey, "getEntry", null, null, true, "why").Line();
         }
 
         /// <summary>
@@ -1044,7 +1047,7 @@ namespace KeePassGate.Tests
         private static AuditEntry Entry(string operationId, bool permitted)
         {
             return new AuditEntry(
-                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "9f86d081", operationId, "7b1c", "3a9f", permitted,
+                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", operationId, "7b1c", "3a9f", permitted,
                 "why");
         }
     }

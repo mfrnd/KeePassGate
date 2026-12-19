@@ -121,26 +121,54 @@ def test_the_admission_key_is_the_digest_the_plugin_keys_the_record_on(
     assert len(stored.admission_key) == 64
 
 
-def test_a_pairing_stores_its_own_admission_key_as_its_client_key(
+def test_the_client_key_stored_is_the_key_the_gate_sent(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
-    # The certificate a pairing is issued is the client's first, which is what a client key is.
+    # The gate assigns the key and writes it into the admission record, so what is stored is what
+    # it sent. The fixture's key is a written down value that no digest of the certificate is, so
+    # a client making a key of its own would store some other value.
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
 
-    assert stored.client_key == stored.admission_key
-    assert credentials.load(stored.directory).client_key == stored.admission_key
+    assert stored.client_key == bundle["clientKey"]
+    assert credentials.load(stored.directory).client_key == bundle["clientKey"]
+    written = json.loads((stored.directory / credentials.DETAILS_FILE).read_text("utf-8"))
+    assert written["clientKey"] == bundle["clientKey"]
 
 
-def test_a_renewal_stores_the_client_key_it_was_given_rather_than_its_own(
-    tmp_path: Path, bundle: dict[str, Any]
+_MISSING = object()
+
+
+@pytest.mark.parametrize(
+    "client_key",
+    [_MISSING, None, 42, "C1" * 32, "c1" * 31, "g1" * 32],
+    ids=["missing", "null", "a number", "upper case", "too short", "not hex"],
+)
+def test_a_bundle_without_a_client_key_the_gate_writes_is_refused_and_nothing_is_written(
+    tmp_path: Path, bundle: dict[str, Any], client_key: object
 ) -> None:
-    # The same client under a new certificate: the key it paired with is no longer here to read,
-    # so it is carried over and stored.
-    paired = "c" * 64
-    stored = credentials.save(tmp_path / "kept", 45678, bundle, client_key=paired)
+    # Refused as a bundle missing a secret is, since nothing else names this client as the
+    # operator knows it, and before anything is written: into a directory of its own, which is
+    # left empty, and over an identity already there, which is left exactly as it was.
+    broken = dict(bundle)
+    if client_key is _MISSING:
+        del broken["clientKey"]
+    else:
+        broken["clientKey"] = client_key
 
-    assert stored.client_key == paired
-    assert stored.admission_key != paired
+    fresh = tmp_path / "fresh"
+    with pytest.raises(ProtocolError, match="clientKey"):
+        credentials.save(fresh, 45678, broken)
+
+    assert not fresh.exists() or list(fresh.iterdir()) == []
+
+    where = tmp_path / "kept"
+    credentials.save(where, 45678, bundle)
+    held = {name: (where / name).read_bytes() for name in credentials.FILES}
+
+    with pytest.raises(ProtocolError, match="clientKey"):
+        credentials.save(where, 45679, broken)
+
+    assert {name: (where / name).read_bytes() for name in credentials.FILES} == held
 
 
 def test_the_admission_key_of_a_key_kept_under_a_password_needs_no_password(

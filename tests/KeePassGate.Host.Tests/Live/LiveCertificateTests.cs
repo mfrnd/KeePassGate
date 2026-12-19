@@ -29,6 +29,7 @@ namespace KeePassGate.Host.Tests.Live
         private LiveReply _revoked;
         private LiveReply _after;
         private string _revokedKey;
+        private string _leavingClient;
         private bool _exited;
         private string _pluginLog;
 
@@ -44,6 +45,7 @@ namespace KeePassGate.Host.Tests.Live
             {
                 keePass.Admit(leaving, "reader");
                 _revokedKey = CertificateDigest.Of(leaving);
+                _leavingClient = CertificateDigest.ClientKeyOf(leaving);
 
                 var process = keePass.Start();
                 LiveApiTests.WaitUntilServing(keePass, process);
@@ -108,8 +110,8 @@ namespace KeePassGate.Host.Tests.Live
 
             Assert.That(revocations, Has.Length.EqualTo(1));
             Assert.That(revocations[0], Does.Contain(
-                "\"admissionKey\":\"" + _revokedKey + "\",\"clientKey\":\"" + _revokedKey + "\""),
-                "a client that never renewed, so its client key is the certificate's own");
+                "\"admissionKey\":\"" + _revokedKey + "\",\"clientKey\":\"" + _leavingClient + "\""),
+                "a client that never renewed, so its client key is made from the certificate it gave up");
         }
 
         [Test]

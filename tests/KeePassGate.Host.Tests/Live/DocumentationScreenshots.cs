@@ -982,7 +982,7 @@ namespace KeePassGate.Host.Tests.Live
             keePass.SeedAdmittedClient(keePass.DatabasePath, SeededCopies.Backup());
             keePass.SeedAdmittedClient(other, SeededCopies.OtherAgent());
 
-            keePass.SeedLastRequest(SeededCopies.Agent().AdmissionKey, ours, SeededCopies.AgentLastRequest);
+            keePass.SeedLastRequest(SeededCopies.Agent(), ours, SeededCopies.AgentLastRequest);
 
             // Counted before this KeePass starts rather than written down, because how often an
             // earlier session said so is that session's business.

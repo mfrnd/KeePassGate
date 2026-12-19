@@ -117,16 +117,34 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The members of a record of kind `client` that does not read as an admission, holding a
-        /// client key and a certificate and nothing a decision refuses.
+        /// The members of a record of kind `client` that does not read as an admission, holding the
+        /// certificate of this digit, a client key apart from it and nothing a decision refuses.
         /// </summary>
         internal static System.Collections.Generic.Dictionary<string, string> Unread(char digit)
         {
             return new System.Collections.Generic.Dictionary<string, string>
             {
-                { "client", Hex(digit) },
+                { "client", Hex(Apart(digit)) },
                 { "certificate", Hex(digit) },
             };
+        }
+
+        /// <summary>
+        /// The hex digit eight places on from this digit, so a different digit for every digit, and
+        /// for two different digits two different digits. Anything but a lowercase hex digit is
+        /// refused, since no record holds it.
+        /// </summary>
+        private static char Apart(char digit)
+        {
+            const string Digits = "0123456789abcdef";
+            var place = Digits.IndexOf(digit);
+
+            if (place < 0)
+            {
+                throw new System.ArgumentOutOfRangeException(nameof(digit), digit, "not a lowercase hex digit");
+            }
+
+            return Digits[(place + 8) % 16];
         }
     }
 }

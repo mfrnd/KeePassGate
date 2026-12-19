@@ -318,11 +318,15 @@ namespace KeePassGate.Tests
             return store;
         }
 
-        /// <summary>A record of kind `client` of the measured client, which makes its key known to the file.</summary>
+        /// <summary>
+        /// A record of kind `client` of the measured client, which makes its key known to the file,
+        /// admitting a certificate whose admission key is apart from that client key.
+        /// </summary>
         private static StoreComposer.Composed Admission()
         {
             var key = StoreComposer.BytesOf((string)RuleVectors.Records["key"]);
-            return StoreComposer.Record(key, "client", "client:" + Client, StoreComposer.Content(("certificate", Client), ("client", Client)));
+            return StoreComposer.Record(
+                key, "client", "client:" + Client, StoreComposer.Content(("certificate", new string('c', 64)), ("client", Client)));
         }
 
         private static byte[] MeasuredId(string vector)

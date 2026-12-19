@@ -71,16 +71,19 @@ print(credentials.profiles)
 and `credentials.profiles` is what they approved. A client that assumes it got what it asked for
 discovers otherwise as a refusal on some later request, a long way from the cause.
 
-**`pair` prints the admission key as well**: SHA-256 over the certificate it was issued, in hex,
-which is what the operator's [audit file](audit.md) names this certificate by, as `admissionKey`,
-from the line recording the approval onwards. It is how the person running the client and the
-person at KeePass name the same program. `identity` prints it again later, `renew` prints the new
-certificate's and `revoke` the one it gave up, and from a program it is
-`credentials.admission_key`, read off the stored certificate. The one `pair` prints is also the
-**client key**, which the KPG tab knows this client by, which every line of the audit names as
-`clientKey`, and which a renewal keeps while the admission key changes. It is stored with the
-identity, `credentials.client_key`, and `identity` prints it above the admission key; `whoami`
-asks the gate for both.
+**`pair` prints both keys.** The **client key** is the key the KPG tab knows this client by, which
+every line of the operator's [audit file](audit.md) about it names as `clientKey` and which a
+renewal keeps: the gate assigns it when the client pairs and hands it over with the identity, and
+the client stores it as it came, as `credentials.client_key`. A program compares it and never
+computes it. The **admission key** is SHA-256 over the certificate the client was issued, in hex,
+which the audit names that certificate by, as `issued` on the line recording the approval and as
+`admissionKey` from its first request onwards, and which a renewal changes. Between them they are
+how the person running the client and the person at KeePass name the same program. `identity`
+prints both again later without connecting. `renew` prints the new certificate's admission key,
+and the client key above it when the gate's answer named a key other than the key stored, which
+the renewal then stores. `revoke` prints the admission key of the certificate it gave up. From a
+program the admission key is `credentials.admission_key`, read off the stored certificate, and
+`whoami` asks the gate for both.
 
 **Ask for a shorter certificate when a year is too long.** `--lifetime 30` on the command line, or
 `lifetime=timedelta(days=30)` from a program, asks for one that lasts thirty days. Anything from a
@@ -187,16 +190,16 @@ can read, which leaves the gate to decide, whether the key is encrypted, the por
 identity is stored. The expiry and the key are what stop every other command before it dials, and
 `identity` reads both off the stored files without asking for a password.
 
-`whoami` asks the gate who this client is, as the database admitted it: the subject, the client
-key, the admission key, when the certificate stops being admitted, and two lists of profiles. The
-**client key** is the key the operator knows this client by: the admission key of the certificate
-it paired with, which every renewal keeps, and which the KPG tab counts and tells clients apart by,
-since a name need not be unique. The **admission key** is the certificate this identity holds now,
-which a renewal changes. A renewed identity no longer holds the certificate it paired with, so the
-client key is stored beside it when it is paired and copied at every renewal, and `identity`
-prints the stored one. `profiles` are the ones the rules are asked about now, and `removed
-profiles` are the ones its record holds that the database no longer names, which grant nothing
-until the operator names them again, which
+`whoami` asks the gate who this client is, as the database admitted it: the subject, the client key,
+the admission key, when the certificate stops being admitted, and two lists of profiles. The
+**client key** is the key the operator knows this client by, which the gate assigns when the client
+pairs, which every renewal keeps and which the KPG tab counts and tells clients apart by, since a
+name need not be unique. A program compares it and never computes it. The **admission key** is the
+certificate this identity holds now, which a renewal changes. The gate hands the client key over at
+pairing and again at every renewal, which copies it, and the client stores it beside the identity as
+it came; `identity` prints the stored key. `profiles` are the profiles the rules are asked about
+now, and `removed profiles` are the profiles its record holds that the database no longer names,
+which grant nothing until the operator names them again, which
 [Naming profiles](access-control.md#naming-profiles) is about. What `identity` prints is what the
 operator approved when this identity was issued, at pairing or at its last renewal, so the two
 differ once a profile has been removed since then.
@@ -293,19 +296,35 @@ after they approve, nothing is issued yet and the gate holds the approval, stati
 once that moment has passed, or KeePass locked in between, is `GateBusy` raised, with
 `held_until` stating when it ran out, and asking again then shows them the dialog again.
 
-The new identity is written into a directory ending `.renewing` first, and a copy of the old one
-into a directory ending `.retired`, both made before the operator is asked, so that one that cannot
-be made costs nothing. Only then are the four files of the identity written over with the new ones:
-**anything else kept in the directory stays where it is**. A renewal that stops after the operator
-approved, before the new identity is in place, leaves it whole in `.renewing`, and the gate already
-admits it: `renew` states so, and a later renewal refuses to start rather than write over the only
-key for it, and states how to finish, by copying its four files over the identity's, or giving it up
-with `revoke --directory`.
+The new identity is written into a directory ending `.renewing` and a copy of the old identity
+into a directory ending `.retired`, both directories made before the operator is asked, so that a
+directory that cannot be made costs nothing. Only then are the four files of the identity written
+over with the new files: **anything else kept in the directory stays where it is**. A renewal that
+stops once the new identity is stored, before it is in place, leaves it whole in `.renewing`, and
+the gate already admits it: `renew` states so, but for a renewal ended with Ctrl+C there, which
+prints `interrupted` and leaves the telling to the next renewal. That renewal, while the identity's
+own files still read, refuses to start rather than write over the only key for it, and states how to
+finish: by copying its four files over the identity's, or, where that leaves a whole identity in
+place, by giving it up with `revoke --directory`. Where nothing keeps a copy of the old identity, it
+states as well that the old certificate is given up first, since copying over it would leave that
+certificate admitted with nobody holding its key. **Until the new identity is stored, it is held in
+memory alone**: a crash or a power loss loses it, and so does a failure of the write that stores it,
+which `renew` reports as a certificate the gate admits and nothing here holds, naming its admission
+key, or an answer that does not read, raised as `ProtocolError` after the operator approved. The
+gate admits that certificate all the same, and the operator takes it away alone, as after a renewal
+[ended with Ctrl+C](#read-what-a-command-prints-from-a-program).
 
-**What either directory holds is taken for this client's only when it carries this client's key**,
-as everything a renewal leaves there does. Another client's identity kept there, by a
-`--directory` naming that path, stops the renewal with nothing asked and nothing there touched,
-since presenting it would revoke it on the gate and forgetting it would remove its files.
+**What either directory holds is taken for this client's only when it trusts the authority this
+client trusts and holds this client's certificate or carries this client's key**, as everything a
+renewal leaves there does. A renewal stores the client key the gate's answer names in all three
+directories, which corrects a key stored wrong: the answer names the key the record carries. Where
+it corrects the key, the copy of the old identity is written before the new identity, and otherwise
+the new identity goes first. So a renewed identity in `.renewing` under a key the identity in place
+does not carry is still this client's when the copy in `.retired` carries that key, which is what a
+renewal stopped before putting it in place leaves. Another client's identity kept in either
+directory, by a `--directory` naming that path, stops the renewal with nothing asked and nothing
+there touched, since presenting it would revoke it on the gate and forgetting it would remove its
+files.
 
 **Renew before the certificate runs out.** The gate renews only a certificate it still admits, and
 one that has expired by the gate's clock is refused as it refuses a stranger. So this client asks
@@ -1427,12 +1446,13 @@ def entry(path: str, body: str, client: bytes | None) -> tuple[int, str]:
 `gate.requests` and `gate.names` record what arrived, and `retry_after`, `declare`, `truncate` and
 `linger` make the answers a gate in trouble gives. `held(until)` is the answer the plugin gives a
 pairing or a renewal whose approval it holds until a moment, `503 busy` with `heldUntil`, for a
-handler to return while a test watches `pair` or `renew` ask again. `identified(...)` is its
-answer to `whoami`, from the subject, the admission key, the expiry and the profiles, with
-`removed_profiles` for the names its record holds that the database does not name.
-`granted(grants, sealed=...)` is its answer to what the client may do at a group or an entry,
-from the masks by profile, and not sealed unless `sealed=True`, so a test can play a group that
-lets other profiles in under a program that refuses such a group.
+handler to return while a test watches `pair` or `renew` ask again. Its answer to `whoami` is
+`identified(subject, admission_key, expires, profiles=(), removed_profiles=(), *, client_key)`:
+`client_key` is a required keyword, since no admission key stands for it, and `removed_profiles` are
+the names its record holds that the database does not name. `granted(grants, sealed=...)` is its
+answer to what the client may do at a group or an entry, from the masks by profile, and not sealed
+unless `sealed=True`, so a test can play a group that lets other profiles in under a program that
+refuses such a group.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under

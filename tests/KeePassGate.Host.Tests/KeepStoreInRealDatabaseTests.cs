@@ -670,7 +670,7 @@ namespace KeePassGate.Host.Tests
             var authority = StoreSeeds.KeyOf(store, served);
             var client = new AuthorityIssuer().IssueClient(authority, name, new[] { "pf" }).Read();
             _clients.Add(client);
-            var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.Of(client), null);
+            var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.ClientKeyOf(client), null);
             StoreSeeds.Client(store, record.Members());
             return client;
         }
