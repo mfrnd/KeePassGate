@@ -20,17 +20,29 @@ namespace KeePassGate.Spec
     /// body that goes unchecked because the checker did not recognize its schema.
     /// That is the difference between a subset and a gap.
     ///
-    /// What it understands is exactly what `JsonBody` can read and what this wire carries: one flat
-    /// object whose values are strings or arrays of strings, `required`, `additionalProperties:
-    /// false`, lengths, a pattern a string is held to, and a cap on how many items an array may
-    /// hold, which every array declares. **No more than `JsonBody` reads, either**: an array may
-    /// hold no more than `JsonBody.MaxItems` and a body no more than `JsonBody.MaxMembers`
-    /// members, because the reader refuses a larger body before this is asked, and a document
-    /// allowing more would offer bodies nothing accepts. No schema library does this
-    /// job. The cheapest brings two assemblies and a license an MIT plugin cannot take; the cheapest
-    /// one it can take brings fourteen into the process that holds somebody's password database,
-    /// against three for reading the document, and would validate constructs this document is not
-    /// allowed to contain anyway. The counts are on the `spikes/json-reading` branch.
+    /// What it understands is exactly what `JsonBody` can read and what this wire carries: one
+    /// object whose values are strings or arrays of strings, `required`,
+    /// `additionalProperties: false`, lengths, a pattern a string is held to, and a cap on how many
+    /// items an array may hold, which every array declares. **And a map**, a member of
+    /// `type: object` whose `additionalProperties` is the schema of each of its members and whose
+    /// `maxProperties` caps how many it holds, each member an object of strings whose names the
+    /// schema fixes with `properties`, `required` and `additionalProperties: false`, and whose
+    /// strings are held to what a string at the top is held to. That is one level of nesting,
+    /// declared and checked, and nothing inside a map's member may be a list or a map. **This
+    /// reverses the rule that a body is one flat object**, for the reason `JsonBody` gives:
+    /// `createEntry` takes an entry's custom fields with it, under `fields`, so that the entry and
+    /// its fields are one write. The router reads a body with a map allowed under the names the
+    /// schema declares a map under, `SpecOperation.Maps`, and under no other, and refuses to load a
+    /// document in which an operation declares a map its handler does not name. **No more than
+    /// `JsonBody` reads, either**: an array may hold no more than `JsonBody.MaxItems` items, a map
+    /// no more than `JsonBody.MaxMapMembers` members, and a body or a map's member no more than
+    /// `JsonBody.MaxMembers` members, because the reader refuses a larger body before this is
+    /// asked, and a document allowing more would offer bodies nothing accepts. No schema library
+    /// does this job. The cheapest brings two assemblies and a license an MIT plugin cannot take;
+    /// the cheapest it can take brings fourteen into the process that holds somebody's password
+    /// database, against three for reading the document, and would validate constructs this
+    /// document is not allowed to contain anyway. The counts are on the `spikes/json-reading`
+    /// branch.
     ///
     /// The refusals here are one word, because a message that named the member would echo a
     /// caller's own bytes back at it. Not every refusal this API makes is one word: the ones a
@@ -74,7 +86,7 @@ namespace KeePassGate.Spec
                 return "a request body is an object, and this declares " + Describe(schema.Type);
             }
 
-            if (schema.AdditionalPropertiesAllowed)
+            if (!Closed(schema))
             {
                 // Without this a member nobody declared is a member nobody checked, and the
                 // handler would be reading whatever arrived.
@@ -177,7 +189,7 @@ namespace KeePassGate.Spec
 
             foreach (var required in schema.Required)
             {
-                if (!Present(body, required))
+                if (!body.Has(required))
                 {
                     return Refusal;
                 }
@@ -206,7 +218,8 @@ namespace KeePassGate.Spec
         /// </summary>
         /// <remarks>
         /// **An allow list, per type, on keywords.** A string may say how long it is and what shape
-        /// it has, an array how many strings it holds, and the body itself which members it has,
+        /// it has, an array how many strings it holds, a map how many members it holds and what
+        /// each of them is, and the body itself and a map's member which members it has,
         /// which of them it requires and that it has no others. Every other keyword the reader models that says
         /// anything about a value is refused wherever it is written, so a constraint nothing
         /// enforces is a plugin that does not load: `pattern` on a uuid, `minItems` on a list of
@@ -291,7 +304,12 @@ namespace KeePassGate.Spec
 
             if (string.Equals(member.Type, "string", StringComparison.Ordinal))
             {
-                return Unimplemented(member, "minLength", "maxLength", "pattern") ?? Compiles(member.Pattern);
+                return SupportsText(member);
+            }
+
+            if (string.Equals(member.Type, "object", StringComparison.Ordinal))
+            {
+                return SupportsMap(member);
             }
 
             if (string.Equals(member.Type, "array", StringComparison.Ordinal))
@@ -320,7 +338,104 @@ namespace KeePassGate.Spec
                 return null;
             }
 
-            return "this wire carries strings and arrays of strings, and this declares " + Describe(member.Type);
+            return "this wire carries strings, arrays of strings and maps, and this declares " + Describe(member.Type);
+        }
+
+        /// <summary>Why a string cannot be checked, or null when it can be.</summary>
+        private static string SupportsText(OpenApiSchema text)
+        {
+            return Unimplemented(text, "minLength", "maxLength", "pattern") ?? Compiles(text.Pattern);
+        }
+
+        /// <summary>
+        /// Why a map cannot be checked, or null when it can be: a member of `type: object` whose
+        /// members the caller names, each an object of strings whose names the schema fixes.
+        /// </summary>
+        /// <remarks>
+        /// **The names are the caller's and nothing here holds them to a schema**, because OpenAPI
+        /// 3.0 has no keyword for it: `propertyNames` is a later JSON Schema's, and the reader
+        /// models none. `JsonBody` holds each to what it holds every string to, and the handler
+        /// that reads the map holds them to the rest, which its operation's description states.
+        ///
+        /// **A cap of its own, and no higher than the reader's**, for the reason an array has a
+        /// cap: the reader refuses a map of more than `JsonBody.MaxMapMembers` members before this
+        /// is asked.
+        /// </remarks>
+        private static string SupportsMap(OpenApiSchema map)
+        {
+            var unimplemented = Unimplemented(map, "additionalProperties", "maxProperties");
+            if (unimplemented != null)
+            {
+                return unimplemented;
+            }
+
+            if (!map.AdditionalPropertiesAllowed || map.AdditionalProperties == null)
+            {
+                return "a map declares the schema of its members as additionalProperties";
+            }
+
+            if (!map.MaxProperties.HasValue || map.MaxProperties.Value > JsonBody.MaxMapMembers)
+            {
+                return "a map declares maxProperties of at most " + JsonBody.MaxMapMembers +
+                       ", which is as many members as the reader takes in a map";
+            }
+
+            var member = map.AdditionalProperties;
+            if (!string.Equals(member.Type, "object", StringComparison.Ordinal))
+            {
+                return "a member of a map is an object of strings, and this declares " + Describe(member.Type);
+            }
+
+            if (!Closed(member))
+            {
+                return "a member of a map declares additionalProperties: false";
+            }
+
+            if (member.Properties == null || member.Properties.Count == 0)
+            {
+                return "a member of a map declares its properties";
+            }
+
+            if (member.Properties.Count > JsonBody.MaxMembers)
+            {
+                return "a member of a map declares at most " + JsonBody.MaxMembers +
+                       " properties, which is as many as the reader takes";
+            }
+
+            foreach (var property in member.Properties)
+            {
+                if (property.Value == null || !string.Equals(property.Value.Type, "string", StringComparison.Ordinal))
+                {
+                    return "property " + property.Key + " of a map's member: a member of a map" +
+                           " holds strings, and this declares " +
+                           Describe(property.Value == null ? null : property.Value.Type);
+                }
+
+                var reason = SupportsText(property.Value);
+                if (reason != null)
+                {
+                    return "property " + property.Key + " of a map's member: " + reason;
+                }
+            }
+
+            foreach (var required in member.Required)
+            {
+                if (!member.Properties.ContainsKey(required))
+                {
+                    return "a map's member requires " + required + ", which is not declared";
+                }
+            }
+
+            return Unimplemented(member, "properties", "required", "additionalProperties");
+        }
+
+        /// <summary>
+        /// Whether an object declares `additionalProperties: false`, and no schema for members it
+        /// does not declare, which nothing would hold them to.
+        /// </summary>
+        private static bool Closed(OpenApiSchema schema)
+        {
+            return !schema.AdditionalPropertiesAllowed && schema.AdditionalProperties == null;
         }
 
         /// <summary>One keyword, by the name the document writes it under.</summary>
@@ -337,13 +452,34 @@ namespace KeePassGate.Spec
             public Func<OpenApiSchema, bool> Written { get; private set; }
         }
 
-        private static bool Present(JsonBody body, string name)
-        {
-            return body.Text(name) != null || body.Array(name) != null;
-        }
-
         private static bool Matches(OpenApiSchema declared, JsonBody body, string name)
         {
+            if (string.Equals(declared.Type, "object", StringComparison.Ordinal))
+            {
+                // A map, each member held to the schema of a member as a body is held to its
+                // own, which `Supports` has kept to strings.
+                var members = body.Map(name);
+                if (members == null)
+                {
+                    return false;
+                }
+
+                if (declared.MaxProperties.HasValue && members.Count > declared.MaxProperties.Value)
+                {
+                    return false;
+                }
+
+                foreach (var member in members)
+                {
+                    if (Validate(declared.AdditionalProperties, member.Value) != null)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
             if (string.Equals(declared.Type, "array", StringComparison.Ordinal))
             {
                 var items = body.Array(name);
@@ -407,9 +543,9 @@ namespace KeePassGate.Spec
         /// <remarks>
         /// **Every keyword this implements, and nothing else**, which is enough because a schema
         /// writing anything beyond them was refused before this is asked: the type, the lengths,
-        /// the pattern, the cap on items, what the items are, which members there are, which are
-        /// required and that there are no others. An annotation is not compared, since nothing
-        /// holds a request to an annotation.
+        /// the pattern, the cap on items, what the items are, the cap on a map's members, what a
+        /// map's members are, which members there are, which are required and that there are no
+        /// others. An annotation is not compared, since nothing holds a request to an annotation.
         /// </remarks>
         public static bool Agree(OpenApiSchema first, OpenApiSchema second)
         {
@@ -423,7 +559,9 @@ namespace KeePassGate.Spec
                 || first.MaxLength != second.MaxLength
                 || !string.Equals(first.Pattern, second.Pattern, StringComparison.Ordinal)
                 || first.MaxItems != second.MaxItems
+                || first.MaxProperties != second.MaxProperties
                 || first.AdditionalPropertiesAllowed != second.AdditionalPropertiesAllowed
+                || !Agree(first.AdditionalProperties, second.AdditionalProperties)
                 || !Agree(first.Items, second.Items)
                 || !new HashSet<string>(first.Required, StringComparer.Ordinal).SetEquals(second.Required)
                 || first.Properties.Count != second.Properties.Count)

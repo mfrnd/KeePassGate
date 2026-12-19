@@ -157,9 +157,11 @@ info:
     not carry `protected` is told everything else about the entry and gets `null` where a protected
     value would be, and `protected` says which those were. A value is protected when the
     database protects its name, which is KeePass's own `MemoryProtection` setting, or when the
-    string itself is marked so. Writing one needs `protected` too, through either operation:
-    `updateEntry` naming a protected field and `updateField` on one are the same act and are
-    refused the same way, as the `404` of `Unreachable`.
+    string itself is marked so. Writing a protected value needs `protected` too, through whichever
+    operation writes it: `updateEntry` naming a protected field and `updateField` on a protected
+    field are the same act and are refused the same way, as the `404` of `Unreachable`, and so
+    are `createEntry` making a protected value, its password or a field under `fields` marked
+    protected, and `createField` making a protected field.
 
     **A write is answered once KeePass has saved it**, and two things follow from that a client
     can see. A read sees a change before its save lands: reads take no lock against the writer, so
@@ -1058,8 +1060,16 @@ paths:
         the expiry KeePass's options give every new entry, as KeePass's own Add Entry applies it;
         without `expires` it does not expire. KeePass's other defaults for a new entry are not
         applied: the database's default user name, a generated password and the group's icon.
-        Custom fields are added afterwards, one route at a time, because adding one is a
-        different verb from changing an entry.
+
+        **Custom fields come with the entry, under `fields`**, so that an entry and its fields
+        are one write: the entry is made with every field it names or is not made, and a failure
+        cannot leave half an entry. This reverses what this description argued before, that
+        custom fields are added afterwards, one route at a time, because adding a field is a
+        different verb from changing an entry. That still holds for a field added to an entry
+        that exists, which is `createField`'s, and a field made with its entry asks what
+        `createField` asks: `create`, and for a protected value `protected` beside it in one rule,
+        each asked of this group, whose rules the new entry has since it holds none of its own.
+        `NewEntry` describes what each field is held to.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1068,7 +1078,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EntryFields"
+              $ref: "#/components/schemas/NewEntry"
       responses:
         "201":
           $ref: "#/components/responses/Made"
@@ -1078,6 +1088,8 @@ paths:
           $ref: "#/components/responses/Unpaired"
         "404":
           $ref: "#/components/responses/Unreachable"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
         "500":
@@ -1436,12 +1448,12 @@ paths:
                   maxLength: 5
                   description: |
                     `true` or `false`, spelled out, because a request body on this wire carries
-                    strings and nothing else. `true` protects the value whatever it is called.
-                    `false` and absent mean the same: whatever the database protects under that
-                    name, so `Password` is stored protected either way, since `false` cannot take
-                    away a protection the database gives. Anything else is refused rather than
-                    read as `false`, so a marker this gate cannot read never stores a secret in
-                    clear.
+                    strings, in lists and maps at most, and never a boolean. `true` protects the
+                    value whatever it is called. `false` and absent mean the same: whatever the
+                    database protects under that name, so `Password` is stored protected either way,
+                    since `false` cannot take away a protection the database gives. Anything else is
+                    refused rather than read as `false`, so a marker this gate cannot read never
+                    stores a secret in clear.
       responses:
         "201":
           $ref: "#/components/responses/Made"
@@ -2080,6 +2092,78 @@ components:
             update included.
             This says no more than a length because `BodyCheck` implements neither `format` nor
             `enum`, and the handler holds the member to the rest.
+
+    # `EntryFields` and `fields`, written out rather than composed, because `BodyCheck` implements
+    # no `allOf`. `EmbeddedDocumentTests` holds every member the two share to agreeing.
+    NewEntry:
+      type: object
+      additionalProperties: false
+      description: |
+        What `createEntry` makes an entry with: the members of `EntryFields`, which mean what that
+        schema describes, and `fields`, the custom fields the entry is made with.
+      properties:
+        Title:
+          type: string
+          maxLength: 512
+        UserName:
+          type: string
+          maxLength: 512
+        Password:
+          type: string
+          maxLength: 65536
+        URL:
+          type: string
+          maxLength: 8192
+          description: Stored as written, as `EntryFields` describes.
+        Notes:
+          type: string
+          maxLength: 65536
+        expires:
+          type: string
+          maxLength: 20
+          description: As `EntryFields` describes, `auto` included.
+        # The one map this wire carries, so that an entry and its fields are one write and a
+        # failure between two requests cannot leave an entry missing a field. A map's keys are
+        # held to nothing a schema can state, OpenAPI 3.0 having no `propertyNames`, so the handler
+        # holds each name to the `name` of `createField`. §514
+        fields:
+          type: object
+          maxProperties: 32
+          additionalProperties:
+            $ref: "#/components/schemas/NewField"
+          description: |
+            The custom fields the entry is made with, keyed by name, at most 32. Each is made as
+            `createField` makes a field, in the same write as the entry, so the entry is made with
+            every field or with none. A name is held to what `createField` holds its `name` to,
+            and is `400 malformed` where that is: empty, longer than 512 characters, or a name
+            the routes could not name again. A name that is one of the five, or that the database
+            cannot tell from one of the five or from another name here, is `409`. A name beginning
+            `KPG.` is `400 malformed` too, where `createField` answers `404`: that answer is
+            about the node a route names, which here is the group, and the name is refused for
+            what it is, whatever the database holds, since no route could name it again. A
+            protected value, marked or a name the database protects, needs `protected` beside
+            `create` in one rule, asked of this group.
+
+    # What `createField` takes beside the name, member for member, which `EmbeddedDocumentTests`
+    # holds to agreeing with that operation's own body.
+    NewField:
+      type: object
+      required: [value]
+      additionalProperties: false
+      description: |
+        A custom field `createEntry` makes with its entry, under its name in `fields`.
+      properties:
+        value:
+          type: string
+          maxLength: 65536
+          description: As the `value` of `createField` describes.
+        protected:
+          type: string
+          minLength: 4
+          maxLength: 5
+          description: |
+            `true` or `false`, as the `protected` of `createField` describes: anything else is
+            `400 malformed`, and `false` cannot take away a protection the database gives.
 
     Group:
       type: object
@@ -2971,8 +3055,8 @@ components:
         A name is matched against the entry's own names byte for byte, and a name not among them is
         a name the entry does not carry, which is `404`, even where the database could not keep it
         apart from a name the entry does carry. That is `409` only for a name a body brings, as
-        `createField`, `createAttachment` and `EntryFields` state. A name beginning `KPG.` is a
-        name no entry carries, as `Unreachable` describes.
+        `createField`, `createAttachment`, `EntryFields` and `NewEntry` state. A name beginning
+        `KPG.` is a name no entry carries, as `Unreachable` describes.
       schema:
         type: string
         minLength: 1

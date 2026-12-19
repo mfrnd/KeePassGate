@@ -10,10 +10,10 @@ namespace KeePassGate.Transport
     /// </summary>
     /// <remarks>
     /// **Wider than what `JsonBody` reads, and deliberately so.** A request body is bytes from a
-    /// caller that has proved nothing yet, so the reader is one flat object of strings and refuses
-    /// everything else. A response is this plugin's own output, and a list of entries is an array of
-    /// objects however strictly the other direction is bounded. The status route already answered
-    /// with a boolean before any of this existed.
+    /// caller that has proved nothing yet, so the reader is one object of strings, with a map only
+    /// where a schema declares a map, and refuses everything else. A response is this plugin's own
+    /// output, and a list of entries is an array of objects however strictly the other direction is
+    /// bounded. The status route already answered with a boolean before any of this existed.
     ///
     /// Json.NET does the writing, including every escape, so nothing here can produce something
     /// that is not JSON. The base64 of an attachment is the exception to who writes, and none to

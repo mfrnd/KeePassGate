@@ -30,12 +30,27 @@ cannot be read. A client is told the result and never which of those made it.
 about them is a rule on the entry that holds them. A create's node is the container it goes into,
 because that is what somebody has to be allowed to add to.
 
-## Bodies are flat §409
+## Bodies are flat, but for the fields of a new entry §409
 
-Flat objects of strings and arrays of strings, because `JsonBody` reads nothing else and a request
-body is bytes from a caller that has proved nothing yet. That is why fields are addressed rather
-than patched: a map of name to value is nesting, and one field per request is the better REST
-anyway, since a partial failure cannot leave half an entry written.
+Flat objects of strings and arrays of strings, because a request body is bytes from a caller that
+has proved nothing yet and `JsonBody` reads no more where no schema asks it to. **The one
+exception is a map**, which `createEntry` declares under `fields`: the custom fields an entry is
+made with, keyed by name, each an object of strings with the names `NewField` fixes. It is one
+level deep and read only under a name the operation's schema declares a map under, and every
+other body, and every rule the store keeps, is read flat as before.
+
+**This reverses the argument this section made**, that fields are addressed rather than patched
+because a map of name to value is nesting, and that one field per request is the better REST
+anyway, since a partial failure cannot leave half an entry written. That holds for a field added
+to an entry that exists, so `createField` and `updateField` are unchanged. It did not hold for an
+entry made with custom fields, which took a request for the entry and a request for each field
+after it, and a failure between them left exactly the half entry the argument was meant to rule
+out: an entry without the protected field a program made it for. So `createEntry` takes them with
+the entry, the operator's ruling of 2026-12-18, and the entry is made with every field or not at
+all. Each field asks what `createField` would ask, `create` and for a protected value `protected`
+beside it in one rule, of the group whose rules the new entry has, and is held to what
+`createField` holds its body to, `openapi.yaml` §514. `DESIGN.md` §118 has what the reader takes
+and refuses.
 
 Responses are not bound by the reader: a list of entries is an array of objects, and a read carries a
 `fields` object. `JsonWriter` writes them, as widely as the reader is narrow.

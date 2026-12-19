@@ -86,9 +86,11 @@ namespace KeePassGate.Host.Tests
             { "createGroup", Names.Group },
             { "listGroupEntries", Names.Group },
             { "headGroupEntries", Names.Group },
-            { "createEntry", Names.Group },
             { "getGroupAccess", Names.Group },
             { "headGroupAccess", Names.Group },
+
+            // A group, and the strings of the entry made in it, by name in a map of the body.
+            { "createEntry", Names.Group | Names.FieldInMap },
 
             // An entry, by the identifier in the path.
             { "readEntry", Names.Entry },
@@ -166,6 +168,9 @@ namespace KeePassGate.Host.Tests
             Field = 16,
             FieldInBody = 32,
             Attachment = 64,
+
+            // The names of a map the body carries, each a string of the entry the operation makes.
+            FieldInMap = 128,
         }
 
         [SetUp]
@@ -378,7 +383,19 @@ namespace KeePassGate.Host.Tests
             var members = operation.Body == null ? Enumerable.Empty<string>() : operation.Body.Properties.Keys;
             foreach (var member in members)
             {
-                if (member != "name")
+                if (operation.Body != null && operation.Maps.Contains(member, StringComparer.Ordinal))
+                {
+                    // A map, read where the router reads one: its names are strings of the entry
+                    // the operation makes, and what each of its members carries names no node.
+                    var carried = operation.Body.Properties[member].AdditionalProperties;
+                    if (carried == null || carried.Properties.Keys.Any(inner => !NamingNoNode.Contains(inner)))
+                    {
+                        return Names.Unknown;
+                    }
+
+                    names |= Names.FieldInMap;
+                }
+                else if (member != "name")
                 {
                     if (!NamingNoNode.Contains(member))
                     {
@@ -479,6 +496,20 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
+            if ((names & Names.FieldInMap) != 0)
+            {
+                // A string of the store named in the map, for an entry made in a group that is not
+                // the store's: answered as a name no route could name again, which it is, and
+                // nothing is made.
+                var group = Target(path, Id(_fictitious), null);
+                foreach (var field in new[] { "KPG.Note", StoreFormat.DataField, "KPG.New" })
+                {
+                    yield return new Pair(
+                        new Request(operation.Method, group, Making(field)),
+                        new Request(operation.Method, group, Making("..")));
+                }
+            }
+
             if ((names & (Names.Field | Names.FieldInBody)) == 0)
             {
                 yield break;
@@ -538,6 +569,7 @@ namespace KeePassGate.Host.Tests
                 case "updateGroup":
                     return Bodies.Of(("Name", "an invented group"));
                 case "createEntry":
+                    return Making("Invented");
                 case "updateEntry":
                     return Bodies.Of(("Title", "an invented title"));
                 case "createField":
@@ -551,6 +583,12 @@ namespace KeePassGate.Host.Tests
                 default:
                     return null;
             }
+        }
+
+        /// <summary>A new entry's body, making it with a custom field under this name.</summary>
+        private static string Making(string field)
+        {
+            return Bodies.Of(("Title", "an invented title"), ("fields", Bodies.Map((field, new[] { ("value", Stored) }))));
         }
 
         /// <summary>

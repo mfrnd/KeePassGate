@@ -584,6 +584,10 @@ uuid = client.create_entry(
     password="...",
     url="https://invented.invalid",
     expires="auto",
+    fields={
+        "Environment": api.NewField("staging"),
+        "Deploy key": api.NewField("...", protected=True),
+    },
 )
 
 client.update_entry(uuid, notes="Made by the build agent.")
@@ -593,6 +597,7 @@ client.delete_entry(uuid)
 
 ```shell
 pykeepassgate add --title "Invented Service" --username agent-invented --password --expires auto
+pykeepassgate add --title "Invented Service" --field Environment=staging --protected-field "Deploy key"
 pykeepassgate update <uuid> --password --expires never
 pykeepassgate remove <uuid>
 ```
@@ -618,6 +623,26 @@ expiry off, as rotating an expired password wants. Left out, a new entry does no
 update leaves the expiry as it is. A moment is sent in UTC to the second, and one with no time zone
 is refused with `ValueError` before anything is sent, because which instant it names would be a
 guess.
+
+**Custom fields come with the entry**, as `fields`, each a `NewField` holding the value and whether
+it is protected, as `create_field` takes them, and at most 32 of them. The entry is made with every
+field or with none, in one write, so a program making an entry for a secret is never left with the
+entry and not the secret, as making the entry and then adding each field could leave it. A field is
+held to what `create_field` holds a field to, and a protected field needs `P` beside `C`. A name
+that is one of the five standard fields, or that the database cannot tell from one of them or from
+another name in `fields`, is `RouteRefused` with `409`, and a name beginning `KPG.` is
+`RouteRefused` with `400`.
+
+`add` takes them as `--field NAME=VALUE` and `--protected-field`, each given again for each field,
+the name ending at the first `=`; a name given twice is exit 2, with nothing sent.
+`--protected-field` takes either form, and the two mix in one command. `NAME=VALUE` takes the value
+from the command line, which puts it in the process list, and is how several protected values go in
+one command. `NAME` alone reads the value as `--password` reads the password, asked for at a
+terminal and read from standard input otherwise. Text with no `=` is a name, so a value given
+without `=` by mistake becomes the field's name, which nothing protects: check the command before
+running it. Standard input holds one value, so without a terminal only one of `--password` and a
+`--protected-field NAME` may read it, and a second is exit 2 before anything is sent; at a terminal
+each is asked for in turn, the password first.
 
 Groups are written the same way:
 

@@ -102,6 +102,34 @@ def test_a_gate_nobody_scripted_answers_that_it_has_no_such_route(
     assert (refused.value.status, refused.value.error) == (404, "no such route")
 
 
+def test_an_entry_made_with_its_fields_reaches_the_script_as_the_gate_would_take_it(
+    gate: FakeGate, tmp_path: Path, bundle: dict[str, object]
+) -> None:
+    # The stand-in reads no body, so a create carrying `fields` reaches the handler as sent, and
+    # `written` answers it as the plugin answers a create, with what addresses the new entry.
+    stored = api.save(tmp_path / "kept", gate.port, dict(bundle))
+    sent: list[object] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return written(uuid="7b1c" * 8)
+
+    gate.handler = answer
+
+    made = api.GateClient(stored, connection_timeout=PEER_TIMEOUT).create_entry(
+        title="an invented entry",
+        fields={"api key": api.NewField("not-a-real-key", protected=True)},
+    )
+
+    assert made == "7b1c" * 8
+    assert sent == [
+        {
+            "Title": "an invented entry",
+            "fields": {"api key": {"value": "not-a-real-key", "protected": "true"}},
+        }
+    ]
+
+
 def test_a_gate_used_as_a_block_stops_listening_when_the_block_ends(
     tmp_path: Path,
 ) -> None:

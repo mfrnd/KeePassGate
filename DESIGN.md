@@ -1216,25 +1216,25 @@ The OpenAPI document is the routing table, and it ships as an embedded resource.
   declared operation. A mismatch is a **startup failure**, not a 404 discovered later.
 - Path templates capture parameters. Bodies are validated against the declared schema **before a
   handler runs**.
-- **No schema library validates the body**, because every candidate costs more than the subset
-  this wire carries is worth: fourteen assemblies, twenty, or a license an MIT plugin cannot take.
-  What checks a body instead is a checker over that subset, one flat object of strings and arrays
-  of strings, plus a **startup refusal of any schema it does not implement**: a body's, a path
-  parameter's or a query parameter's, held keyword by keyword to a list of what each type there may
-  say, so that anything the checker would not act on refuses to load. That is what keeps a
-  subset from becoming a gap: a construct nobody implemented stops the plugin loading, and can
-  never be a body that went unchecked because the checker did not recognize its schema. **A
-  parameter's own fields are held the same way**: `required`, `style`, `explode`, `allowReserved`
-  and `allowEmptyValue` stay as OpenAPI has them where the parameter sits, because the router reads
-  a segment, one `name=value` pair or a header line as it arrives and keeps none of them. Only the
-  schema used to be read, so a query parameter declared required loaded, and the router served a
-  request without it. **A string
-  may carry a `pattern`**, compiled as the document is read and held to what JSON Schema means by
-  one, which is ECMA-262's: there `$` is the end of the value, where .NET's also matches before a
-  final line feed, so the checker writes it as `\z`. A pattern is held to the subset the two
-  readers agree on, and one stepping outside it stops the plugin loading: `.`, `\s`, `\a` and `\e`
-  mean different things to each, and `\A`, atomic groups, inline options, class subtraction and
-  the rest are .NET's alone. `BodyCheck.Portable` names them.
+- **No schema library validates the body**, because every candidate costs more than the subset this
+  wire carries is worth: fourteen assemblies, twenty, or a license an MIT plugin cannot take. What
+  checks a body instead is a checker over that subset, one object of strings and arrays of strings
+  with a map where the schema declares a map, plus a **startup refusal of any schema it does not
+  implement**: a body's, a path parameter's or a query parameter's, held keyword by keyword to a
+  list of what each type there may state, so that anything the checker would not act on refuses to
+  load. That is what keeps a subset from becoming a gap: a construct nobody implemented stops the
+  plugin loading, and can never be a body that went unchecked because the checker did not recognize
+  its schema. **A parameter's own fields are held the same way**: `required`, `style`, `explode`,
+  `allowReserved` and `allowEmptyValue` stay as OpenAPI has them where the parameter sits, because
+  the router reads a segment, one `name=value` pair or a header line as it arrives and keeps none of
+  them. Only the schema used to be read, so a query parameter declared required loaded, and the
+  router served a request without it. **A string may carry a `pattern`**, compiled as the document
+  is read and held to what JSON Schema means by a pattern, which is ECMA-262's: there `$` is the end
+  of the value, where .NET's also matches before a final line feed, so the checker writes it as
+  `\z`. A pattern is held to the subset the two readers agree on, and a pattern stepping outside it
+  stops the plugin loading: `.`, `\s`, `\a` and `\e` mean different things to each, and `\A`, atomic
+  groups, inline options, class subtraction and the rest are .NET's alone. `BodyCheck.Portable`
+  names them.
 - **The grammar is `Newtonsoft.Json`'s and the policy is ours**, which is the split worth keeping.
   Parsing JSON correctly is solved better elsewhere than it would ever be solved here, and one
   assembly against nine decides which. Deciding what this wire may carry is a decision, and stays
@@ -1242,6 +1242,23 @@ The OpenAPI document is the routing table, and it ships as an embedded resource.
   library is a decision about validation, and letting it become a decision to own a grammar is a
   much worse trade on the wire an unauthenticated caller reaches first. The counts are on
   `spikes/json-reading`.
+- **A body is flat except where its schema declares a map**, which is one construct: a member of
+  `type: object` whose `additionalProperties` is the schema of each of its members, an object of
+  strings with fixed names, and whose `maxProperties` bounds it. `createEntry` declares the one map
+  there is, under `fields`, and that reverses the rule this section held from the start, one flat
+  object of strings and arrays of strings, from which `API.md` §409 argued that an entry's fields
+  are added one request at a time. A program making an entry with several protected fields then
+  needed a request for each, and a failure between them left an entry missing a field, so
+  `createEntry` takes the custom fields with the entry, the operator's ruling of 2026-12-18, and the
+  entry with every field is one write. A map is read under the names the operation's schema declares
+  a map under, `SpecOperation.Maps`, and an object under any other name is refused before a schema
+  is asked, as it always was. The router refuses to load a document in which an operation declares a
+  map its handler does not name, `VaultHandlers.Maps`, so a map reaches no handler that reads its
+  body flat. `BodyCheck` implements those keywords in that place and refuses them in every other, a
+  list or a map inside a map's member included. **Nothing else loosens**: the store's strings, the
+  rules among them, are read by the flat reader, which refuses an object anywhere inside them. The
+  subset grew by that one construct and is still small enough for a checker of its own, so the
+  counts on `spikes/json-reading` still decide against a library.
 - An undeclared path has no handler to reach, so **spec-first routing is default deny** by
   construction, which is the same posture as the ACL.
 

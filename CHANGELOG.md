@@ -9,6 +9,30 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
+## 0.5.0, unreleased
+
+### New
+
+- **`createEntry` takes custom fields with the entry**, under `fields`, keyed by name, each a
+  `value` and an optional `protected` marker, as `createField` takes them, and at most 32 of them:
+  `{"Title": "db", "fields": {"api key": {"value": "secret", "protected": "true"}}}`. The entry is
+  made with every field or not at all, so a failure no longer leaves an entry missing a field it was
+  made for. Each field is held to what `createField` holds its body to and asks what it asks,
+  `protected` beside `create` in one rule for a protected value. A name that is one of the five
+  standard fields, or that the database cannot tell from one of them or from another name in
+  `fields`, is `409`; a name beginning `KPG.` is `400 malformed`. This reverses the rule that a
+  request body is flat, for this one member: `API.md` §409.
+- **`create_entry` takes custom fields** as `fields`, a mapping of each name to a `NewField`, at
+  most 32, which holds the value and whether it is protected as `create_field` takes them, and sends
+  them in the request that makes the entry.
+- **`pykeepassgate add` takes custom fields** as `--field NAME=VALUE` and `--protected-field`, given
+  again for each field, the name ending at the first `=`. `--protected-field` takes either form:
+  `NAME=VALUE` takes the value from the command line, which puts it in the process list, and gives
+  several protected values in one command; `NAME` alone reads the value as `--password` reads the
+  password, asked for at a terminal and read from standard input otherwise. Standard input holds one
+  value, so without a terminal only one of `--password` and a `--protected-field NAME` may read it,
+  and a second is exit 2 with nothing sent. The two forms mix in one command.
+
 ## 0.4.1, the plugin, 2026-12-18
 
 ### New

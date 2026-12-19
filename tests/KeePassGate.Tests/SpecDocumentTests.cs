@@ -328,6 +328,65 @@ namespace KeePassGate.Tests
             // really asserting that the refusal has nothing to say about our own document.
             Assert.DoesNotThrow(() => SpecDocument.Embedded());
         }
+
+        [Test]
+        public void Only_the_create_of_an_entry_takes_a_map_and_only_under_its_fields()
+        {
+            // The reader takes a map under the names an operation's schema declares a map under,
+            // so this is the whole of where a request body may nest.
+            var mapped = SpecDocument.Embedded().Operations.Where(o => o.Maps.Count > 0).ToList();
+
+            Assert.That(mapped.Select(o => o.OperationId), Is.EqualTo(new[] { "createEntry" }));
+            Assert.That(mapped.Single().Maps, Is.EqualTo(new[] { VaultHandlers.FieldsMember }));
+        }
+
+        [Test]
+        public void A_new_entry_s_members_beside_its_fields_are_held_as_an_update_s_are()
+        {
+            // `NewEntry` repeats `EntryFields` because the checker implements no `allOf`, so the
+            // repetition is what has to be held to agreeing.
+            var operations = SpecDocument.Embedded().Operations.ToDictionary(o => o.OperationId, StringComparer.Ordinal);
+            var created = operations["createEntry"].Body;
+            var updated = operations["updateEntry"].Body;
+
+            Assert.That(
+                created.Properties.Keys.Where(name => name != VaultHandlers.FieldsMember),
+                Is.EquivalentTo(updated.Properties.Keys));
+
+            foreach (var name in updated.Properties.Keys)
+            {
+                Assert.That(BodyCheck.Agree(created.Properties[name], updated.Properties[name]), Is.True, name);
+            }
+
+            Assert.That(created.Required, Is.EquivalentTo(updated.Required));
+            Assert.That(created.AdditionalPropertiesAllowed, Is.EqualTo(updated.AdditionalPropertiesAllowed));
+        }
+
+        [Test]
+        public void A_field_made_with_its_entry_is_held_to_what_createField_holds_a_field_to()
+        {
+            // The members of a map's member are what `createField` takes beside the name, and the
+            // name, which no schema here can hold, is held by the handler to the `name` it takes.
+            var operations = SpecDocument.Embedded().Operations.ToDictionary(o => o.OperationId, StringComparer.Ordinal);
+            var map = operations["createEntry"].Body.Properties[VaultHandlers.FieldsMember];
+            var field = operations["createField"].Body;
+            var beside = field.Properties.Keys.Where(name => name != "name").ToList();
+
+            Assert.That(map.AdditionalProperties.Properties.Keys, Is.EquivalentTo(beside));
+
+            foreach (var name in beside)
+            {
+                Assert.That(
+                    BodyCheck.Agree(map.AdditionalProperties.Properties[name], field.Properties[name]),
+                    Is.True,
+                    name);
+            }
+
+            Assert.That(map.AdditionalProperties.Required, Is.EquivalentTo(field.Required.Where(name => name != "name")));
+            Assert.That(BodyCheck.Agree(VaultHandlers.FieldName, field.Properties["name"]), Is.True,
+                "the handler holds a name to what createField's body holds its name to");
+            Assert.That(map.MaxProperties, Is.EqualTo(JsonBody.MaxMapMembers));
+        }
     }
 
     /// <summary>Reading a document, and refusing the ones that would route badly.</summary>

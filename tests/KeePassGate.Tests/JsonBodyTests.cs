@@ -344,6 +344,110 @@ namespace KeePassGate.Tests
             Assert.That(JsonBody.Read("{\"a\":[[\"b\"]]}"), Is.Null);
         }
 
+        /// <summary>The name the map tests below allow a map under, and the only name.</summary>
+        private static readonly string[] Fields = { "fields" };
+
+        [Test]
+        public void A_map_reads_under_a_name_it_is_allowed_and_keeps_its_members_in_order()
+        {
+            var body = JsonBody.Read(
+                "{\"Title\":\"db\",\"fields\":{\"api key\":{\"value\":\"secret\",\"protected\":\"true\"},\"region\":{\"value\":\"eu\"}}}",
+                Fields);
+
+            Assert.That(body, Is.Not.Null);
+            Assert.That(body.Names, Is.EqualTo(new[] { "Title", "fields" }));
+            Assert.That(body.Text("Title"), Is.EqualTo("db"));
+            Assert.That(body.Has("fields"), Is.True);
+            Assert.That(body.Text("fields"), Is.Null, "a map is neither a string");
+            Assert.That(body.Array("fields"), Is.Null, "nor a list");
+
+            var map = body.Map("fields");
+            Assert.That(map.Select(member => member.Key), Is.EqualTo(new[] { "api key", "region" }));
+            Assert.That(map[0].Value.Names, Is.EqualTo(new[] { "value", "protected" }));
+            Assert.That(map[0].Value.Text("value"), Is.EqualTo("secret"));
+            Assert.That(map[0].Value.Text("protected"), Is.EqualTo("true"));
+            Assert.That(map[1].Value.Text("value"), Is.EqualTo("eu"));
+            Assert.That(map[1].Value.Has("protected"), Is.False);
+            Assert.That(body.Map("Title"), Is.Null, "a string is not a map");
+            Assert.That(body.Map(null), Is.Null);
+        }
+
+        [Test]
+        public void An_empty_map_reads_and_holds_nothing()
+        {
+            Assert.That(JsonBody.Read("{\"fields\":{}}", Fields).Map("fields"), Is.Empty);
+        }
+
+        [TestCase("{\"fields\":{\"a\":{\"value\":\"x\"}}}", TestName = "A map is refused by the reader that allows none")]
+        [TestCase("{\"other\":{\"a\":{\"value\":\"x\"}}}", TestName = "A map is refused under a name it is not allowed")]
+        public void A_map_is_refused_wherever_it_is_not_allowed(string text)
+        {
+            // The flat readers are what every string of the store and every rule kept there is read
+            // with, so an object anywhere in those texts is refused as it always was.
+            Assert.That(JsonBody.Read(text), Is.Null);
+            Assert.That(JsonBody.Read(text, JsonBody.MaxMembers), Is.Null);
+            Assert.That(JsonBody.Read(text, System.Array.Empty<string>()), Is.Null, "no name allowed is the flat reader");
+            Assert.That(JsonBody.Read(text, (IReadOnlyCollection<string>)null), Is.Null);
+
+            if (text.StartsWith("{\"other\"", System.StringComparison.Ordinal))
+            {
+                Assert.That(JsonBody.Read(text, Fields), Is.Null);
+            }
+        }
+
+        [TestCase("{\"fields\":{\"a\":\"x\"}}", TestName = "A map whose member is a string is refused")]
+        [TestCase("{\"fields\":{\"a\":[\"x\"]}}", TestName = "A map whose member is a list is refused")]
+        [TestCase("{\"fields\":{\"a\":null}}", TestName = "A map whose member is null is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":1}}}", TestName = "A number inside a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":true}}}", TestName = "A boolean inside a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":null}}}", TestName = "A null inside a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":[\"x\"]}}}", TestName = "A list inside a map's member is refused before it is built")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":{\"b\":\"c\"}}}}", TestName = "An object inside a map's member is refused before it is built")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":\"x\",\"value\":\"y\"}}}", TestName = "A name twice in a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":\"x\"},\"a\":{\"value\":\"y\"}}}", TestName = "A name twice in a map is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":\" \"}}}", TestName = "Whitespace alone inside a map's member is refused")]
+        [TestCase("{\"fields\":{\" \":{\"value\":\"x\"}}}", TestName = "A map's member named with whitespace alone is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"val\\u0007ue\":\"x\"}}}", TestName = "A control character in a name inside a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\\u0007\":{\"value\":\"x\"}}}", TestName = "A control character in a map's member's name is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":\"one\\btwo\"}}}", TestName = "A character the database could not hold inside a map's member is refused")]
+        [TestCase("{\"fields\":[{\"a\":{\"value\":\"x\"}}]}", TestName = "A list of maps is refused")]
+        public void Inside_a_map_only_objects_of_strings_are_read(string text)
+        {
+            // Each refused under the name a map is allowed, so what refuses it is the shape and
+            // not the name. One object of strings a member, held to everything a string at the
+            // top is held to, and nothing deeper.
+            Assert.That(JsonBody.Read(text, Fields), Is.Null);
+        }
+
+        [Test]
+        public void There_is_a_ceiling_on_how_many_members_a_map_may_hold_and_a_member_may_have()
+        {
+            string Map(int members, int strings)
+            {
+                var inner = string.Join(",", Enumerable.Range(0, strings).Select(at => "\"s" + at + "\":\"v\""));
+                return "{\"fields\":{" +
+                       string.Join(",", Enumerable.Range(0, members).Select(at => "\"m" + at + "\":{" + inner + "}")) +
+                       "}}";
+            }
+
+            Assert.That(JsonBody.Read(Map(JsonBody.MaxMapMembers, 1), Fields), Is.Not.Null);
+            Assert.That(JsonBody.Read(Map(JsonBody.MaxMapMembers + 1, 1), Fields), Is.Null, "a map's own bound");
+            Assert.That(JsonBody.Read(Map(1, JsonBody.MaxMembers), Fields), Is.Not.Null);
+            Assert.That(JsonBody.Read(Map(1, JsonBody.MaxMembers + 1), Fields), Is.Null, "a member no more than a body");
+        }
+
+        [Test]
+        public void A_text_read_with_a_map_allowed_is_held_to_everything_else_a_body_is()
+        {
+            // The map allowed changes what one name may hold and nothing else about the text.
+            Assert.That(JsonBody.Read("{\"fields\":{}}{\"a\":\"b\"}", Fields), Is.Null, "a second document");
+            Assert.That(JsonBody.Read("{\"fields\":{},\"fields\":{}}", Fields), Is.Null, "a name twice");
+            Assert.That(JsonBody.Read("{\"a\":{\"b\":\"c\"},\"fields\":{}}", Fields), Is.Null, "an object elsewhere");
+            Assert.That(JsonBody.Read("{\"a\":[[\"b\"]],\"fields\":{}}", Fields), Is.Null, "a list of lists");
+            Assert.That(JsonBody.Read("{\"a\":[\"b\"],\"fields\":{}}", Fields).Array("a"), Is.EqualTo(new[] { "b" }));
+            Assert.That(JsonBody.Read("{\"fields\":{}}\0", Fields), Is.Null, "a NUL after the object");
+        }
+
         [Test]
         public void A_line_break_in_a_value_is_a_value_however_it_was_written()
         {

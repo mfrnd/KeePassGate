@@ -233,6 +233,18 @@ namespace KeePassGate.Tests.Fakes
             return Comparer<string>.Default.Compare(field, "Password") == 0;
         }
 
+        /// <summary>The real vault's rule, byte for byte and as the store compares names.</summary>
+        /// <remarks>
+        /// Counted nowhere, as the real rule asks the database nothing: <see cref="LooseLookups"/>
+        /// counts what reads the database.
+        /// </remarks>
+        public bool Reserves(string field)
+        {
+            return field != null
+                   && (field.StartsWith("KPG.", StringComparison.Ordinal)
+                       || System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IsPrefix(field, "KPG."));
+        }
+
         /// <summary>
         /// Whether one of an entry's strings is protected, which is the name or the flag.
         /// </summary>
@@ -936,8 +948,15 @@ namespace KeePassGate.Tests.Fakes
             string groupUuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null)
+            VaultExpiry expiry = null,
+            IReadOnlyList<VaultNewField> custom = null)
         {
+            // The real vault's rule: refused by the handler first, so a failure on this side.
+            if (custom != null && custom.Any(field => field == null || string.IsNullOrEmpty(field.Name) || Reserves(field.Name)))
+            {
+                return VaultWrite.Failed("a custom field of a new entry needs a name the store does not keep");
+            }
+
             return Change(() =>
             {
                 var group = Find(groupUuid);
@@ -946,10 +965,30 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Missing();
                 }
 
-                var refusal = Refusal(asking, VaultFound.Holding(group.Describe(), fields != null && fields.Keys.Any(Protects)));
+                var guarded = (fields != null && fields.Keys.Any(Protects))
+                              || (custom != null && custom.Any(field => field.IsProtected || Protecting(field.Name)));
+                var refusal = Refusal(asking, VaultFound.Holding(group.Describe(), guarded));
                 if (refusal != null)
                 {
                     return refusal;
+                }
+
+                // The real vault's rule and its order: the names before whether the group is
+                // being filled, a name among the five first, as the store finds such a name, then
+                // the names against each other.
+                var made = new SortedDictionary<string, string>();
+                foreach (var name in Standard)
+                {
+                    made[name] = name;
+                }
+
+                var named = fields != null && Clashes(made.Keys, fields.Keys);
+                var given = custom != null
+                            && (custom.Any(field => made.ContainsKey(field.Name))
+                                || Clashes(made.Keys, custom.Select(field => field.Name)));
+                if (named || given)
+                {
+                    return VaultWrite.Conflict("that field is already there");
                 }
 
                 if (Busy != null)
@@ -969,15 +1008,21 @@ namespace KeePassGate.Tests.Fakes
 
                 if (fields != null)
                 {
-                    if (Clashes(entry.Fields.Keys, fields.Keys))
-                    {
-                        _entries.Remove(uuid);
-                        return VaultWrite.Conflict("that field is already there");
-                    }
-
                     foreach (var field in fields)
                     {
                         entry.Fields[field.Key] = field.Value;
+                    }
+                }
+
+                if (custom != null)
+                {
+                    foreach (var field in custom)
+                    {
+                        entry.Fields[field.Name] = field.Value ?? string.Empty;
+                        if (field.IsProtected || Protecting(field.Name))
+                        {
+                            entry.Protected.Add(field.Name);
+                        }
                     }
                 }
 

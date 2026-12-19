@@ -3213,6 +3213,12 @@ namespace KeePassGate.Tests
             Assert.That(attachment.Json, Does.Contain("malformed"));
             Assert.That(_vault.Field(_entry, name), Is.Null);
             Assert.That(_vault.Attachment(_entry, name), Is.Null);
+
+            // Made with a new entry instead, the name is held to the same.
+            var made = MadeWith(spelled);
+            Assert.That(made.Status, Is.EqualTo(400), made.Json);
+            Assert.That(made.Json, Does.Contain("malformed"));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nor was an entry made with it");
         }
 
         [TestCase("report\\u202Efdp.exe", "report\u202Efdp.exe", TestName = "the right to left override")]
@@ -3237,6 +3243,12 @@ namespace KeePassGate.Tests
             Assert.That(attachment.Json, Does.Contain("malformed"));
             Assert.That(_vault.Field(_entry, name), Is.Null);
             Assert.That(_vault.Attachment(_entry, name), Is.Null);
+
+            // Made with a new entry instead, the name is held to the same.
+            var made = MadeWith(spelled);
+            Assert.That(made.Status, Is.EqualTo(400), made.Json);
+            Assert.That(made.Json, Does.Contain("malformed"));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nor was an entry made with it");
         }
 
         [TestCase("Pass\\u200Bword", "Pass\u200Bword", TestName = "a zero-width space")]
@@ -3280,6 +3292,12 @@ namespace KeePassGate.Tests
             Assert.That(_vault.Whole(_entry).Fields.Count, Is.EqualTo(fields), "nothing was made");
             Assert.That(_vault.Attachment(_entry, name), Is.Null);
             Assert.That(_vault.Field(_entry, "Password"), Is.EqualTo("not-a-real-password"));
+
+            // Made with a new entry instead, the name is held to the same.
+            var made = MadeWith(spelled);
+            Assert.That(made.Status, Is.EqualTo(400), made.Json);
+            Assert.That(made.Json, Does.Contain("malformed"));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nor was an entry made with it");
         }
 
         [TestCase("fields", "\u4E2D", TestName = "A field name of Chinese characters is made only while its routes can name it")]
@@ -3319,6 +3337,28 @@ namespace KeePassGate.Tests
                     Assert.That(made.Status, Is.EqualTo(400), made.Json);
                     Assert.That(made.Json, Does.Contain("malformed"));
                 }
+
+                if (kind != "fields")
+                {
+                    continue;
+                }
+
+                // Made with its entry, a name is held to the same ceiling, measured against the
+                // route of the entry it is made with, whose identifier is as long as any.
+                var withEntry = Send("POST", "/groups/" + _group + "/entries",
+                                     Bodies.Of(("fields", Bodies.Map((name, new[] { ("value", "invented") })))));
+
+                if (count == fits)
+                {
+                    var uuid = Made(withEntry);
+                    Assert.That(Get("/entries/" + uuid + "/fields/" + Uri.EscapeDataString(name)).Status, Is.EqualTo(200),
+                        "and its own route names it");
+                }
+                else
+                {
+                    Assert.That(withEntry.Status, Is.EqualTo(400), withEntry.Json);
+                    Assert.That(withEntry.Json, Does.Contain("malformed"));
+                }
             }
         }
 
@@ -3336,6 +3376,271 @@ namespace KeePassGate.Tests
             Assert.That(named, Is.EquivalentTo(new[] { "/entries/{uuid}/fields/{name}", "/entries/{uuid}/attachments/{name}" }));
             Assert.That(VaultHandlers.FieldRouteCharacters, Is.EqualTo("/entries/{uuid}/fields/".Replace("{uuid}", new string('0', 32)).Length));
             Assert.That(VaultHandlers.AttachmentRouteCharacters, Is.EqualTo("/entries/{uuid}/attachments/".Replace("{uuid}", new string('0', 32)).Length));
+        }
+
+        [Test]
+        public void An_entry_is_made_with_its_custom_fields_in_the_one_write()
+        {
+            // An entry and its fields were a request each, and a failure between the two left an
+            // entry missing a field. Made together, each is stored as `createField` stores it: a
+            // marked value protected, and a value unmarked or marked `false` not.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRP")));
+
+            var uuid = Made(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("Title", "an invented entry"),
+                ("fields", Bodies.Map(
+                    ("api key", new[] { ("value", "not-a-real-key"), ("protected", "true") }),
+                    ("region", new[] { ("value", "invented-region") }),
+                    ("left open", new[] { ("value", ""), ("protected", "false") }))))));
+
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(2));
+            Assert.That(_vault.Field(uuid, "Title"), Is.EqualTo("an invented entry"));
+            Assert.That(_vault.Field(uuid, "api key"), Is.EqualTo("not-a-real-key"));
+            Assert.That(_vault.Flagged(uuid, "api key"), Is.True);
+            Assert.That(_vault.Field(uuid, "region"), Is.EqualTo("invented-region"));
+            Assert.That(_vault.Flagged(uuid, "region"), Is.False);
+            Assert.That(_vault.Field(uuid, "left open"), Is.Empty);
+            Assert.That(_vault.Flagged(uuid, "left open"), Is.False);
+
+            var bare = Made(Send("POST", "/groups/" + _group + "/entries", "{\"Title\":\"x\",\"fields\":{}}"));
+
+            Assert.That(_vault.Whole(bare).Fields.Select(field => field.Name),
+                Is.EquivalentTo(new[] { "Title", "UserName", "Password", "URL", "Notes" }),
+                "an empty map makes the entry with the five and nothing else");
+        }
+
+        /// <summary>
+        /// Members of `fields` that `createField` would refuse in its own body, each with the
+        /// reason, as JSON.
+        /// </summary>
+        private static IEnumerable<TestCaseData> RefusedFields()
+        {
+            yield return Refusing("{\"\":{\"value\":\"x\"}}", "an empty name");
+            yield return Refusing("{\"" + new string('x', 513) + "\":{\"value\":\"x\"}}", "a name longer than createField takes");
+            yield return Refusing("{\"KPG.invented\":{\"value\":\"x\"}}", "a name of the plugin's store");
+            yield return Refusing("{\"a\":{\"value\":\"x\",\"protected\":\"TRUE\"}}", "a marker in capitals");
+            yield return Refusing("{\"a\":{\"value\":\"x\",\"protected\":\"yes\"}}", "a marker that is neither word");
+            yield return Refusing("{\"a\":{\"protected\":\"true\"}}", "a field with no value");
+            yield return Refusing("{\"a\":{\"value\":\"" + new string('x', 65537) + "\"}}", "a value longer than createField takes");
+            yield return Refusing("{\"a\":{\"value\":\" \"}}", "a value of whitespace alone");
+            yield return Refusing("{\"a\":{\"value\":\"x\",\"name\":\"b\"}}", "a name inside the field as well as over it");
+            yield return Refusing("{\"a\":{\"value\":true}}", "a boolean for a value");
+            yield return Refusing("{\"a\":{\"value\":[\"x\"]}}", "a list for a value");
+            yield return Refusing("{\"a\":{\"value\":{\"b\":\"x\"}}}", "a map inside a field");
+            yield return Refusing("{\"a\":\"x\"}", "a field that is a string");
+            yield return Refusing("[\"a\"]", "a list where the map goes");
+            yield return Refusing("\"a\"", "a string where the map goes");
+            yield return Refusing(
+                "{" + string.Join(",", Enumerable.Range(0, 33).Select(n => "\"f" + n + "\":{\"value\":\"x\"}")) + "}",
+                "more fields than the map holds");
+        }
+
+        private static TestCaseData Refusing(string fields, string why)
+        {
+            return new TestCaseData(fields).SetName("A body making an entry with " + why + " is malformed and makes nothing");
+        }
+
+        [TestCaseSource(nameof(RefusedFields))]
+        public void A_custom_field_made_with_an_entry_is_held_to_what_createField_holds_a_field_to(string fields)
+        {
+            // The name and the value are checked as `createField` checks its own body, with its
+            // answer, `400 malformed`. A name of the plugin's store is malformed here too, where
+            // `createField` answers `404`, since that would tell the client the group is out of
+            // reach. Nothing of the body is made, the entry included.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSDLAP")));
+
+            var answer = Send("POST", "/groups/" + _group + "/entries", "{\"Title\":\"x\",\"fields\":" + fields + "}");
+
+            Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
+            Assert.That(answer.Json, Does.Contain("malformed"));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+        }
+
+        [Test]
+        public void A_custom_field_made_with_an_entry_takes_the_longest_name_createField_takes()
+        {
+            _vault.Granting(_group, AllButProtected);
+            var name = new string('x', 512);
+
+            var uuid = Made(Send("POST", "/groups/" + _group + "/entries",
+                                 Bodies.Of(("fields", Bodies.Map((name, new[] { ("value", "invented") }))))));
+
+            Assert.That(_vault.Field(uuid, name), Is.EqualTo("invented"));
+        }
+
+        [TestCase("Title", TestName = "A custom field named as one of the five is a conflict and makes nothing")]
+        [TestCase("Password", TestName = "A custom field named as the password is a conflict and makes nothing")]
+        [TestCase("Pa\u00DFword", TestName = "A custom field the database cannot tell from the password is a conflict and makes nothing")]
+        public void A_custom_field_named_as_a_field_every_entry_has_is_a_conflict(string name)
+        {
+            // The entry has the five from the start, so a name the database finds among them is
+            // taken, as `createField` finds a name taken. The field before it in the body is not
+            // made either: the entry is made with every field or not at all. Granted the switch,
+            // because the password is a name the database protects, which is asked about first.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSDLAP")));
+
+            var answer = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("Title", "an invented entry"),
+                ("fields", Bodies.Map(
+                    ("region", new[] { ("value", "invented-region") }),
+                    (name, new[] { ("value", "chosen-by-the-caller") })))));
+
+            Assert.That(answer.Status, Is.EqualTo(409), answer.Json);
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+        }
+
+        [Test]
+        public void A_custom_field_under_a_name_the_database_protects_asks_for_the_switch_before_the_conflict()
+        {
+            // Asked in `createField`'s order: whether the value would be protected, by its marker
+            // or by its name, before whether the name is taken. A caller without the switch is
+            // told what `createField` would tell it about the password of an entry that exists.
+            _vault.Granting(_group, AllButProtected);
+
+            var answer = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("Password", new[] { ("value", "chosen-by-the-caller") })))));
+
+            Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
+            Assert.That(answer.Json, Does.Contain(SpecRouter.UnreachableError));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+
+            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(
+                ("name", "Password"), ("value", "chosen-by-the-caller")));
+
+            Assert.That(field.Status, Is.EqualTo(answer.Status), field.Json);
+            Assert.That(field.Json, Is.EqualTo(answer.Json));
+        }
+
+        [Test]
+        public void Two_custom_names_the_database_cannot_keep_apart_are_a_conflict_and_make_nothing()
+        {
+            // Neither is stored yet, so neither is taken: they are taken by each other, and the
+            // store would keep whichever arrived first under the other's value.
+            _vault.Granting(_group, AllButProtected);
+
+            var answer = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(
+                    ("Caf\u00E9", new[] { ("value", "one") }),
+                    ("Cafe" + Combining, new[] { ("value", "another") })))));
+
+            Assert.That(answer.Status, Is.EqualTo(409), answer.Json);
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+        }
+
+        [Test]
+        public void A_name_taken_is_a_conflict_before_a_dialog_filling_the_group_is_busy()
+        {
+            // `createField`'s order: whether a name is taken, which the body alone decides, before
+            // whether a dialog holds the node. A body that can never be made is told so at once,
+            // rather than told to wait for the dialog and told the conflict after it.
+            _vault.Granting(_group, AllButProtected);
+            _vault.Busy = "an add entry dialog will fill this group";
+
+            var taken = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("Title", new[] { ("value", "chosen-by-the-caller") })))));
+            var together = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(
+                    ("Caf\u00E9", new[] { ("value", "one") }),
+                    ("Cafe" + Combining, new[] { ("value", "another") })))));
+            var free = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("region", new[] { ("value", "invented-region") })))));
+
+            Assert.That(taken.Status, Is.EqualTo(409), taken.Json);
+            Assert.That(together.Status, Is.EqualTo(409), together.Json);
+            Assert.That(free.Status, Is.EqualTo(503), "a body that can be made waits for the dialog");
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+
+            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(
+                ("name", "Title"), ("value", "chosen-by-the-caller")));
+            Assert.That(field.Status, Is.EqualTo(taken.Status), "as `createField` answers a name taken");
+        }
+
+        [TestCase("C", TestName = "A protected field made with an entry is refused to create alone")]
+        [TestCase("CRUSDLA", TestName = "A protected field made with an entry is refused to every verb without the switch")]
+        public void A_protected_field_made_with_an_entry_needs_the_switch_beside_create(string granted)
+        {
+            // What `createField` asks of the entry, asked of the group whose rules the new entry
+            // has. The same field unmarked asks nothing of the switch, as it asks nothing there.
+            _vault.Granting(_group, Rules.Granting(("agent", granted)));
+
+            var refused = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("api key", new[] { ("value", "not-a-real-key"), ("protected", "true") })))));
+
+            Assert.That(refused.Status, Is.EqualTo(404), refused.Json);
+            Assert.That(refused.Json, Does.Contain(SpecRouter.UnreachableError));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+
+            var uuid = Made(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("api key", new[] { ("value", "not-a-real-key") }))))));
+
+            Assert.That(_vault.Flagged(uuid, "api key"), Is.False);
+        }
+
+        [Test]
+        public void The_switch_and_create_for_a_field_made_with_an_entry_are_asked_of_one_rule()
+        {
+            // A switch belongs to its rule: `create` from one profile and `protected` from
+            // another is no rule that makes a protected value, here as anywhere.
+            _profiles = new[] { "maker", "reader" };
+            var body = Bodies.Of(
+                ("fields", Bodies.Map(("api key", new[] { ("value", "not-a-real-key"), ("protected", "true") }))));
+
+            _vault.Granting(_group, Rules.Granting(("maker", "C"), ("reader", "RLP")));
+            var apart = Send("POST", "/groups/" + _group + "/entries", body);
+
+            Assert.That(apart.Status, Is.EqualTo(404), apart.Json);
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+
+            _vault.Granting(_group, Rules.Granting(("maker", "CP"), ("reader", "RL")));
+            var uuid = Made(Send("POST", "/groups/" + _group + "/entries", body));
+
+            Assert.That(_vault.Flagged(uuid, "api key"), Is.True);
+        }
+
+        [Test]
+        public void A_protected_field_made_with_an_entry_and_refused_is_written_down()
+        {
+            // The router granted `create` and wrote so, and the write refused the value, so the
+            // second line is what keeps the file from showing a refused write as an allowed write.
+            var audit = new RecordingAudit();
+            var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSL")));
+
+            var context = Context("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("fields", Bodies.Map(("api key", new[] { ("value", "not-a-real-key"), ("protected", "true") })))));
+            router.Handle(context);
+
+            Assert.That(context.Status, Is.EqualTo(404), context.Document());
+            Assert.That(audit.Entries.Count, Is.EqualTo(2), "the route was granted and the value was not");
+            Assert.That(audit.Entries[0].Permitted, Is.True);
+            Assert.That(audit.Entries[1].Permitted, Is.False);
+            Assert.That(audit.Entries[1].OperationId, Is.EqualTo("createEntry"));
+            Assert.That(audit.Entries[1].Reason, Is.EqualTo(NoProtectedReach));
+        }
+
+        [TestCase("PUT", "/entries/{1}", "{\"Title\":\"x\",\"fields\":{\"a\":{\"value\":\"b\"}}}",
+                  TestName = "A map of fields on an update of an entry is refused")]
+        [TestCase("POST", "/entries/{1}/fields", "{\"name\":\"a\",\"value\":\"b\",\"fields\":{\"c\":{\"value\":\"d\"}}}",
+                  TestName = "A map beside the body of a new field is refused")]
+        [TestCase("POST", "/groups/{0}/groups", "{\"Name\":\"x\",\"fields\":{\"a\":{\"value\":\"b\"}}}",
+                  TestName = "A map in the body of a new group is refused")]
+        [TestCase("POST", "/groups/{0}/entries", "{\"Title\":{\"a\":{\"value\":\"b\"}}}",
+                  TestName = "A map under a member of a new entry other than its fields is refused")]
+        public void A_map_is_refused_wherever_the_document_declares_none(string method, string template, string body)
+        {
+            // An object where the document declares no map is refused as malformed and nothing is
+            // written. The reader and the schema would each refuse it, so this pins the answer and
+            // not which of the two gives it.
+            _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "CRUSDLAP")));
+            var before = Written();
+            var groups = _vault.Groups().Count;
+
+            var answer = Send(method, string.Format(CultureInfo.InvariantCulture, template, _group, _entry), body);
+
+            Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
+            Assert.That(answer.Json, Does.Contain("malformed"));
+            Assert.That(Written(), Is.EqualTo(before), "nothing was written");
+            Assert.That(_vault.Groups().Count, Is.EqualTo(groups), "nor was a group made");
         }
 
         [Test]
@@ -3814,6 +4119,16 @@ namespace KeePassGate.Tests
             var found = System.Text.RegularExpressions.Regex.Match(answer.Json, "\"uuid\":\"([0-9a-fA-F]{32})\"");
             Assert.That(found.Success, Is.True, answer.Json);
             return found.Groups[1].Value;
+        }
+
+        /// <summary>
+        /// A create of an entry in the fixture's group, made with one custom field under a name
+        /// spelled as JSON spells it.
+        /// </summary>
+        private Answer MadeWith(string spelled)
+        {
+            return Send("POST", "/groups/" + _group + "/entries",
+                        "{\"Title\":\"an invented entry\",\"fields\":{\"" + spelled + "\":{\"value\":\"invented\"}}}");
         }
 
         /// <summary>A request carrying the listing flag, the way the transport hands a parsed query on.</summary>

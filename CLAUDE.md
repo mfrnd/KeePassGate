@@ -530,14 +530,27 @@ designing around them.
   a gap. Re-proposing one means arguing with the counts on
   `spikes/json-reading`.
 - **The JSON grammar is `Newtonsoft.Json`'s and the policy is ours**, which is the split worth
-  keeping. `JsonBody` decides what this wire may carry, which is one flat object of strings and
-  arrays of strings, with no NUL anywhere in it and no string a `.kdbx` would not give back: nothing
-  XML 1.0 cannot represent, and nothing that is whitespace alone. A carriage return is the one
-  change it lets through: it is stored as sent, and reads back as a line feed once KeePass has
-  opened the file again, which is KeePass's own behavior. `JsonWriter` shapes what a handler writes,
-  and neither owns a parser. Three alternatives were measured and refused, on assembly count and on
-  license. The counts are on `spikes/json-reading`, and re-proposing an alternative means arguing
-  with them.
+  keeping. `JsonBody` decides what this wire may carry, which is one object of strings and arrays of
+  strings, with a map where an operation's schema declares a map and nowhere else, no NUL anywhere
+  in it and no string a `.kdbx` would not give back: nothing XML 1.0 cannot represent, and nothing
+  that is whitespace alone. A carriage return is the one change it lets through: it is stored as
+  sent, and reads back as a line feed once KeePass has opened the file again, which is KeePass's own
+  behavior. `JsonWriter` shapes what a handler writes, and neither owns a parser. Three alternatives
+  were measured and refused, on assembly count and on license. The counts are on
+  `spikes/json-reading`, and re-proposing an alternative means arguing with them.
+
+  **A map is the one nesting, and `createEntry` is where the document declares it**, so that an
+  entry and its custom fields are one write and a failure between two requests cannot leave an entry
+  missing a field. That reverses the rule that a body is one flat object of strings and arrays of
+  strings, from which `API.md` §409 argued that a field is added one request at a time. The map is a
+  member of `type: object` whose `additionalProperties` is an object of strings with fixed names and
+  whose `maxProperties` bounds it, read under the names the operation's schema declares a map under,
+  `SpecOperation.Maps`, and refused under any other. The router refuses to load a document in which
+  an operation declares a map its handler does not name, `VaultHandlers.Maps`. `BodyCheck`
+  implements those keywords there and refuses them everywhere else. **Nothing else loosens**: every
+  string of the store, the rules among them, is read by the flat reader, which refuses an object
+  inside it as it always did, and the subset is still small enough that the counts on
+  `spikes/json-reading` decide against a library. `DESIGN.md` §118.
 
   **And nothing here escapes a JSON string.** A response, an audit line, an ACL document, a
   profile list, a pairing bundle: every value this plugin writes as one goes out through that
@@ -1930,8 +1943,9 @@ it, and because a count would also depend on what this plugin's own dialogs regi
 seeing nothing open and is the fail-closed direction on the one guard this design rests on.
 `LockWatch` drives both lock transitions against seams rather than KeePass, and
 `OpenDatabaseTargets` is where a database becomes a `LockedTarget` and back. `JsonBody` reads
-request bodies strictly, as one flat object of strings and arrays of strings, and what a route
-allows within that is `BodyCheck`'s to decide, against the schema the routing document declares.
+request bodies strictly, as one object of strings and arrays of strings with a map only where the
+schema declares a map, and what a route allows within that is `BodyCheck`'s to decide, against
+the schema the routing document declares.
 
 ### Connection budgets
 

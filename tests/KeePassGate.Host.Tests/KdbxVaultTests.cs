@@ -601,6 +601,171 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_entry_is_made_with_its_custom_fields_in_one_save()
+        {
+            // An entry and its fields are one change, so one save carries all of them, and each
+            // field is stored as `CreateField` stores a field: marked, protected, and unmarked,
+            // as the database protects its name, which for a custom name is not at all.
+            var saves = _saves;
+
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("api key", "not-a-real-key", true),
+                new VaultNewField("region", "invented-region", false),
+            }));
+
+            var entry = Entry(uuid);
+            Assert.That(entry.Strings.ReadSafe("api key"), Is.EqualTo("not-a-real-key"));
+            Assert.That(entry.Strings.Get("api key").IsProtected, Is.True);
+            Assert.That(entry.Strings.ReadSafe("region"), Is.EqualTo("invented-region"));
+            Assert.That(entry.Strings.Get("region").IsProtected, Is.False);
+            Assert.That(entry.Strings.ReadSafe(PwDefs.TitleField), Is.EqualTo("an invented service"));
+            Assert.That(_saves, Is.EqualTo(saves + 1), "one change, saved once");
+        }
+
+        [TestCase(PwDefs.TitleField, TestName = "A custom field named as one of the five makes no entry")]
+        [TestCase(PasswordAlias, TestName = "A custom field the database cannot tell from the password makes no entry")]
+        public void A_custom_field_named_as_a_field_every_entry_has_is_a_conflict(string name)
+        {
+            // The entry holds the five before its custom fields are asked about, so a name the
+            // store finds among them is taken, however it is spelled, and the field before it in
+            // the list is not made either.
+            var before = Describe();
+
+            var made = _vault.CreateEntry(_vault.RootAlias, Named("an invented service"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("region", "invented-region", false),
+                new VaultNewField(name, "planted", false),
+            });
+
+            Assert.That(made.IsConflict, Is.True, made.Reason);
+            Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
+        public void Two_spellings_of_one_custom_name_make_no_entry()
+        {
+            var before = Describe();
+
+            var made = _vault.CreateEntry(_vault.RootAlias, Named("an invented service"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("Caf\u00E9", "one", false),
+                new VaultNewField("Cafe\u0301", "another", false),
+            });
+
+            Assert.That(made.IsConflict, Is.True, made.Reason);
+            Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
+        public void A_name_of_the_store_is_reserved_and_never_written_onto_a_new_entry()
+        {
+            // The handler refuses such a name before asking, so such a name arriving here is a
+            // defect on this side, and is answered as a defect rather than written.
+            Assert.That(_vault.Reserves("KPG.invented"), Is.True);
+            Assert.That(_vault.Reserves("Invented"), Is.False);
+
+            var before = Describe();
+
+            var made = _vault.CreateEntry(_vault.RootAlias, Named("an invented service"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("KPG.invented", "planted", false),
+            });
+
+            Assert.That(made.IsFailed, Is.True, made.Reason);
+            Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
+        public void Two_custom_names_that_differ_only_in_case_make_two_fields()
+        {
+            // The store tells `Key` from `key`, and `CreateField` makes either beside the other,
+            // so a body naming both makes both.
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("Key", "upper", false),
+                new VaultNewField("key", "lower", false),
+            }));
+
+            var entry = Entry(uuid);
+            Assert.That(entry.Strings.ReadSafe("Key"), Is.EqualTo("upper"));
+            Assert.That(entry.Strings.ReadSafe("key"), Is.EqualTo("lower"));
+        }
+
+        [Test]
+        public void A_name_taken_is_a_conflict_while_a_dialog_will_take_the_group_away()
+        {
+            // Whether a name is taken is the body's alone to decide, so it is answered before
+            // whether a dialog is filling the group, as `CreateField` answers it. An entry that
+            // could be made still waits for the dialog.
+            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
+            _database.RootGroup.AddGroup(adding, true);
+            var group = adding.Uuid.ToHexString();
+
+            using (var windows = new GlobalWindowManagerWindows())
+            using (var dialogs = new GroupDialogs(windows, NullGateLog.Instance))
+            using (var add = new KeePass.Forms.GroupForm())
+            {
+                Assert.That(dialogs.Start(), Is.True);
+                var writer = new DatabaseWriter(CurrentThread.Instance, Save, null, dialogs, null);
+                var vault = new KdbxVault(_database.Database, writer, TestTags.Fixed, null);
+
+                add.InitEx(adding, true, null, _database.Database);
+                KeePass.UI.GlobalWindowManager.AddWindow(add);
+                try
+                {
+                    var taken = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
+                    {
+                        new VaultNewField(PwDefs.TitleField, "planted", false),
+                    });
+                    var together = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
+                    {
+                        new VaultNewField("Caf\u00E9", "one", false),
+                        new VaultNewField("Cafe\u0301", "another", false),
+                    });
+                    var free = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
+                    {
+                        new VaultNewField("region", "invented-region", false),
+                    });
+
+                    Assert.That(taken.IsConflict, Is.True, taken.Reason);
+                    Assert.That(together.IsConflict, Is.True, together.Reason);
+                    Assert.That(free.IsBusy, Is.True, free.Reason);
+                }
+                finally
+                {
+                    KeePass.UI.GlobalWindowManager.RemoveWindow(add);
+                }
+            }
+
+            Assert.That(adding.Entries.UCount, Is.EqualTo(0u), "nothing was made");
+        }
+
+        [Test]
+        public void A_field_marked_protected_guards_the_entry_it_is_made_with()
+        {
+            // The rules are asked about what is stored, as `CreateField` asks them, and a change
+            // they refuse makes nothing.
+            var asked = new List<bool>();
+            var refusing = new VaultAsking(found => { asked.Add(found.Guarded); return false; }, null, null, false);
+            var before = Describe();
+
+            var marked = _vault.CreateEntry(_vault.RootAlias, Named("an invented service"), refusing, null, new[]
+            {
+                new VaultNewField("api key", "not-a-real-key", true),
+            });
+            var unmarked = _vault.CreateEntry(_vault.RootAlias, Named("an invented service"), refusing, null, new[]
+            {
+                new VaultNewField("api key", "not-a-real-key", false),
+            });
+
+            Assert.That(asked, Is.EqualTo(new[] { true, false }));
+            Assert.That(marked.Ok, Is.False);
+            Assert.That(unmarked.Ok, Is.False);
+            Assert.That(Describe(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
         public void A_name_that_could_not_travel_in_a_path_is_still_a_name_here()
         {
             // The vault stores whatever a database can hold. What can be addressed is the routing
@@ -1530,6 +1695,11 @@ namespace KeePassGate.Host.Tests
                 null);
 
             Assert.That(stuck.CreateEntry(group, Named("never written")).IsUnsaved, Is.True);
+            Assert.That(stuck.CreateEntry(group, Named("never written"), VaultAskings.Free, null, new[]
+            {
+                new VaultNewField("api key", "not-a-real-key", true),
+                new VaultNewField("region", "invented-region", false),
+            }).IsUnsaved, Is.True);
             Assert.That(stuck.CreateGroup(group, "never written", null).IsUnsaved, Is.True);
             Assert.That(stuck.UpdateEntry(entry, Named("renamed"), VaultAskings.Free).IsUnsaved, Is.True);
             Assert.That(stuck.UpdateEntry(entry, Named("renamed"), VaultAskings.Free, VaultExpiry.At(Moment.AddYears(1))).IsUnsaved, Is.True);

@@ -493,6 +493,188 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_map_the_document_declares_is_read_and_each_member_held_to_the_schema_of_a_member()
+        {
+            // Through the router, which reads the body with a map allowed under the names the
+            // schema declares a map, and holds each member to the schema the map gives its members.
+            var schema = Mapped();
+
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"one\":{\"value\":\"x\",\"protected\":\"true\"},\"two\":{\"value\":\"\"}}}"), Is.Null);
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{}}"), Is.Null, "an empty map");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\"}"), Is.Null, "a map that is not required");
+
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"one\":{\"protected\":\"true\"}}}"), Is.EqualTo(BodyCheck.Refusal), "a member missing what a member requires");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"one\":{\"value\":\"x\",\"other\":\"y\"}}}"), Is.EqualTo(BodyCheck.Refusal), "a member holding a name the schema does not declare");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"one\":{\"value\":\"" + new string('x', 9) + "\"}}}"), Is.EqualTo(BodyCheck.Refusal), "a string longer than declared");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"one\":{\"value\":\"x\",\"protected\":\"yes\"}}}"), Is.EqualTo(BodyCheck.Refusal), "a string shorter than declared");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":{\"1\":{\"value\":\"x\"},\"2\":{\"value\":\"x\"},\"3\":{\"value\":\"x\"}}}"), Is.EqualTo(BodyCheck.Refusal), "more members than maxProperties");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":\"x\"}"), Is.EqualTo(BodyCheck.Refusal), "a string where a map is declared");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"fields\":[\"x\"]}"), Is.EqualTo(BodyCheck.Refusal), "a list where a map is declared");
+            Assert.That(ValidateText(schema, "{\"name\":{\"one\":{\"value\":\"x\"}},\"fields\":{}}"), Is.EqualTo(BodyCheck.Refusal), "a map where a string is declared");
+            Assert.That(ValidateText(schema, "{\"name\":\"a\",\"other\":{\"one\":{\"value\":\"x\"}}}"), Is.EqualTo(BodyCheck.Refusal), "a map under a name nothing declares");
+        }
+
+        [Test]
+        public void An_object_in_a_body_whose_schema_declares_no_map_is_refused()
+        {
+            // An object where the schema declares no map is refused, under a name the schema
+            // declares and under none. The reader and the schema would each refuse it, so this pins
+            // the refusal and not which of the two makes it.
+            Assert.That(ValidateText(Schema(), "{\"name\":{\"one\":{\"value\":\"x\"}},\"profiles\":[]}"), Is.EqualTo(BodyCheck.Refusal));
+            Assert.That(ValidateText(Schema(), "{\"name\":\"a\",\"profiles\":[],\"fields\":{}}"), Is.EqualTo(BodyCheck.Refusal));
+        }
+
+        [Test]
+        public void A_map_declares_the_schema_of_its_members_and_how_many_it_holds()
+        {
+            OpenApiSchema Map(int? most, OpenApiSchema member) =>
+                new OpenApiSchema { Type = "object", MaxProperties = most, AdditionalProperties = member };
+
+            Assert.That(BodyCheck.Supports(Body(Map(2, Member()))), Is.Null);
+            Assert.That(BodyCheck.Supports(Body(Map(JsonBody.MaxMapMembers, Member()))), Is.Null);
+            Assert.That(BodyCheck.Supports(Body(Map(JsonBody.MaxMapMembers + 1, Member()))), Does.Contain("maxProperties"), "no more than the reader takes");
+            Assert.That(BodyCheck.Supports(Body(Map(null, Member()))), Does.Contain("maxProperties"), "a bound of its own");
+            Assert.That(BodyCheck.Supports(Body(Map(2, null))), Does.Contain("additionalProperties"), "what each member is");
+
+            var closed = Map(2, Member());
+            closed.AdditionalPropertiesAllowed = false;
+            Assert.That(BodyCheck.Supports(Body(closed)), Is.Not.Null, "a map is open to the caller's names");
+
+            var fixedNames = Map(2, Member());
+            fixedNames.Properties["a"] = new OpenApiSchema { Type = "string" };
+            Assert.That(BodyCheck.Supports(Body(fixedNames)), Does.EndWith(": properties"), "and fixes none of them");
+
+            Assert.That(BodyCheck.Supports(Body(Map(2, new OpenApiSchema { Type = "string" }))), Does.Contain("an object of strings"));
+            Assert.That(BodyCheck.Supports(Body(Map(2, new OpenApiSchema { Type = "array", Items = new OpenApiSchema { Type = "string" }, MaxItems = 1 }))), Does.Contain("an object of strings"));
+
+            var open = Member();
+            open.AdditionalPropertiesAllowed = true;
+            Assert.That(BodyCheck.Supports(Body(Map(2, open))), Does.Contain("additionalProperties: false"), "a member's names are fixed");
+
+            var schemaForTheRest = Member();
+            schemaForTheRest.AdditionalProperties = new OpenApiSchema { Type = "string" };
+            Assert.That(BodyCheck.Supports(Body(Map(2, schemaForTheRest))), Does.Contain("additionalProperties: false"), "and nothing beyond them is described for nothing to check");
+
+            Assert.That(BodyCheck.Supports(Body(Map(2, new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = false }))), Does.Contain("properties"));
+
+            var list = Member();
+            list.Properties["list"] = new OpenApiSchema { Type = "array", Items = new OpenApiSchema { Type = "string" }, MaxItems = 1 };
+            Assert.That(BodyCheck.Supports(Body(Map(2, list))), Does.Contain("holds strings"), "a member holds no list");
+
+            var inner = Member();
+            inner.Properties["map"] = Map(2, Member());
+            Assert.That(BodyCheck.Supports(Body(Map(2, inner))), Does.Contain("holds strings"), "and no map");
+
+            var unknown = Member();
+            unknown.Required.Add("absent");
+            Assert.That(BodyCheck.Supports(Body(Map(2, unknown))), Does.Contain("absent"));
+
+            var wide = Member();
+            for (var at = wide.Properties.Count; at <= JsonBody.MaxMembers; at++)
+            {
+                wide.Properties["m" + at] = new OpenApiSchema { Type = "string" };
+            }
+
+            Assert.That(BodyCheck.Supports(Body(Map(2, wide))), Does.Contain("properties"), "no more members than the reader takes");
+
+            var pattern = Member();
+            pattern.Properties["value"].Pattern = "^a.b$";
+            Assert.That(BodyCheck.Supports(Body(Map(2, pattern))), Does.Contain("`.`"), "a member's pattern is held to the subset a pattern is");
+        }
+
+        [TestCaseSource(nameof(Keywords))]
+        public void A_keyword_is_allowed_in_a_map_only_where_the_map_implements_it(string keyword)
+        {
+            // The allow lists of the map, of its member and of the member's strings, each asked as
+            // the test above asks the string's and the array's: a keyword written where nothing
+            // holds a body to it stops the document.
+            var map = new OpenApiSchema { Type = "object", MaxProperties = 2, AdditionalProperties = Member() };
+            Writes[keyword](map);
+            var onMap = BodyCheck.Supports(Body(map));
+
+            if (keyword == "MaxProperties")
+            {
+                Assert.That(onMap, Is.Null, "a map bounds how many members it holds");
+            }
+            else
+            {
+                // `AdditionalProperties` is written as a string, which no member of a map is.
+                Assert.That(onMap, Is.Not.Null, "nothing enforces " + keyword + " on a map");
+            }
+
+            var member = Member();
+            Writes[keyword](member);
+            var onMember = BodyCheck.Supports(Body(new OpenApiSchema { Type = "object", MaxProperties = 2, AdditionalProperties = member }));
+
+            if (keyword == "Properties" || keyword == "Required" || keyword == "AdditionalPropertiesAllowed")
+            {
+                Assert.That(onMember, Is.Null, "a member names its members, which of them it requires and that it has no others");
+            }
+            else
+            {
+                Assert.That(onMember, Is.Not.Null, "nothing enforces " + keyword + " on a map's member");
+            }
+
+            var text = new OpenApiSchema { Type = "string" };
+            Writes[keyword](text);
+            var holding = Member();
+            holding.Properties["a"] = text;
+            var onText = BodyCheck.Supports(Body(new OpenApiSchema { Type = "object", MaxProperties = 2, AdditionalProperties = holding }));
+
+            if (keyword == "MinLength" || keyword == "MaxLength" || keyword == "Pattern")
+            {
+                Assert.That(onText, Is.Null, "a string in a map's member is held to its lengths and its pattern");
+            }
+            else
+            {
+                Assert.That(onText, Is.Not.Null, "nothing enforces " + keyword + " on a string in a map's member");
+            }
+        }
+
+        [Test]
+        public void Two_schemas_agree_on_a_map_only_where_they_hold_a_body_to_the_same()
+        {
+            OpenApiSchema Map(int most, int longest)
+            {
+                var member = Member();
+                member.Properties["value"].MaxLength = longest;
+                return Body(new OpenApiSchema { Type = "object", MaxProperties = most, AdditionalProperties = member });
+            }
+
+            Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 8)), Is.True);
+            Assert.That(BodyCheck.Agree(Map(2, 8), Map(3, 8)), Is.False, "how many members a map holds");
+            Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 9)), Is.False, "what each member holds");
+        }
+
+        /// <summary>A map's member: a value it requires, and a string beside it.</summary>
+        private static OpenApiSchema Member()
+        {
+            var member = new OpenApiSchema
+            {
+                Type = "object",
+                AdditionalPropertiesAllowed = false,
+                Properties =
+                {
+                    { "a", new OpenApiSchema { Type = "string" } },
+                    { "value", new OpenApiSchema { Type = "string", MaxLength = 8 } },
+                },
+            };
+            member.Required.Add("value");
+            return member;
+        }
+
+        /// <summary>A body holding a string and a map.</summary>
+        private static string Mapped()
+        {
+            return "{\"type\":\"object\",\"required\":[\"name\"],\"additionalProperties\":false," +
+                   "\"properties\":{\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}," +
+                   "\"fields\":{\"type\":\"object\",\"maxProperties\":2,\"additionalProperties\":" +
+                   "{\"type\":\"object\",\"required\":[\"value\"],\"additionalProperties\":false," +
+                   "\"properties\":{\"value\":{\"type\":\"string\",\"maxLength\":8}," +
+                   "\"protected\":{\"type\":\"string\",\"minLength\":4,\"maxLength\":5}}}}}}";
+        }
+
+        [Test]
         public void Every_refusal_is_the_same_word()
         {
             // A client matches on it, and a message that named the member would echo a caller's
@@ -508,6 +690,12 @@ namespace KeePassGate.Tests
         /// </summary>
         private static string Validate(string schema, JsonBody body)
         {
+            return ValidateText(schema, body == null ? "not an object" : Rewrite(body));
+        }
+
+        /// <summary>The same, for a body written out as the bytes a connection delivers.</summary>
+        private static string ValidateText(string schema, string text)
+        {
             var document = SpecDocument.Parse(
                 "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{" +
                 "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\"," +
@@ -515,12 +703,16 @@ namespace KeePassGate.Tests
                 "\"content\":{\"application/json\":{\"schema\":" + schema + "}}}," +
                 "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}}}");
 
-            var router = new SpecRouter(document, new Dictionary<string, OperationHandler>
-            {
-                { "writeA", answering => answering.Respond(200, "{}") },
-            });
+            // A schema here that declares a map declares it where `Mapped` puts it.
+            var router = new SpecRouter(
+                document,
+                new Dictionary<string, OperationHandler> { { "writeA", answering => answering.Respond(200, "{}") } },
+                null,
+                null,
+                null,
+                new Dictionary<string, IReadOnlyCollection<string>> { { "writeA", new[] { "fields" } } });
 
-            var context = Context(body);
+            var context = Context(text);
             router.Handle(context);
 
             return context.Status == 200 ? null : JsonBody.Read(context.Json).Text("error");
@@ -533,9 +725,8 @@ namespace KeePassGate.Tests
                    "\"profiles\":{\"type\":\"array\",\"maxItems\":3,\"items\":{\"type\":\"string\"}}}}";
         }
 
-        private static GateContext Context(JsonBody body)
+        private static GateContext Context(string text)
         {
-            var text = body == null ? "not an object" : Rewrite(body);
             var head = new HttpRequestHead(
                 "POST",
                 "/a",

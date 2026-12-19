@@ -612,8 +612,22 @@ namespace KeePassGate.Bridge
             string groupUuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null)
+            VaultExpiry expiry = null,
+            IReadOnlyList<VaultNewField> custom = null)
         {
+            // The handler refuses both before asking, so either arriving here is a defect on this
+            // side, answered as `CreateField` answers an empty name rather than written: a string
+            // of the store on an ordinary entry is a string no route could name again.
+            if (custom != null && custom.Any(field => field == null || string.IsNullOrEmpty(field.Name)))
+            {
+                return Logged(VaultWrite.Failed("a custom field of a new entry needs a name"));
+            }
+
+            if (custom != null && custom.Any(field => Reserves(field.Name)))
+            {
+                return Logged(VaultWrite.Failed("a new entry was asked to carry a string of the plugin's store"));
+            }
+
             return Change(() =>
             {
                 var group = FindGroup(groupUuid);
@@ -624,18 +638,14 @@ namespace KeePassGate.Bridge
 
                 // Whether the database protects a name the body carries, asked here and of the
                 // database as it is, since the operator can change what it protects while this
-                // waited for its turn.
-                var guarded = fields != null && fields.Keys.Any(Protects);
+                // waited for its turn. A custom field is protected as `CreateField` protects a
+                // field, by the caller's marker or by what the database protects under its name.
+                var guarded = (fields != null && fields.Keys.Any(Protects))
+                              || (custom != null && custom.Any(field => field.IsProtected || Protects(field.Name)));
                 var refusal = Refusal(asking, VaultFound.Holding(Describe(group), guarded));
                 if (refusal != null)
                 {
                     return refusal;
-                }
-
-                var blocked = BlockingAdditions(group);
-                if (blocked != null)
-                {
-                    return VaultWrite.Busy(blocked);
                 }
 
                 var entry = new PwEntry(true, true);
@@ -669,6 +679,40 @@ namespace KeePassGate.Bridge
                     }
                 }
 
+                if (custom != null)
+                {
+                    // The entry holds the five already, so a name the store finds among them is
+                    // one of them, spelled as it is or in a way the database cannot tell from it,
+                    // and is taken as `CreateField` finds a name taken. The names against each
+                    // other after that, because two spellings the store cannot separate can
+                    // arrive in one body.
+                    if (custom.Any(field => entry.Strings.Exists(field.Name)))
+                    {
+                        return VaultWrite.Conflict("a custom field of a new entry is named as a field every entry has");
+                    }
+
+                    if (Clashes(entry, custom.Select(field => field.Name)))
+                    {
+                        return Indistinguishable();
+                    }
+
+                    foreach (var field in custom)
+                    {
+                        entry.Strings.Set(field.Name, StoredStrings.Of(field.IsProtected || Protects(field.Name), field.Value));
+                    }
+                }
+
+                // After every answer the body alone decides, as `CreateField` asks it after whether
+                // its name is taken, so a body that can never be made is a conflict whatever is
+                // open, and a dialog closing turns no `503 busy` into a `409`.
+                var blocked = BlockingAdditions(group);
+                if (blocked != null)
+                {
+                    return VaultWrite.Busy(blocked);
+                }
+
+                // Nothing is in the tree until here, so every refusal above leaves it as it was,
+                // and the change's undo takes the entry out with every field it was made with.
                 ExpireAsAsked(entry, group, expiry);
                 group.AddEntry(entry, true);
 
@@ -1883,6 +1927,12 @@ namespace KeePassGate.Bridge
         public bool Protects(string field)
         {
             return new Protection(_database.MemoryProtection).Protects(field);
+        }
+
+        /// <summary>Whether a string of this name is the store's, `StoreNodes.IsField`.</summary>
+        public bool Reserves(string field)
+        {
+            return StoreNodes.IsField(field);
         }
 
         /// <summary>

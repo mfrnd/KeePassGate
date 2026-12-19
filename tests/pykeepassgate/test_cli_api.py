@@ -409,6 +409,199 @@ def test_add_prints_what_addresses_the_new_entry(
     assert gate.requests[-1] == ("POST", "/groups/root/entries")
 
 
+def test_add_makes_the_entry_with_the_custom_fields_it_is_given(
+    gate: FakeGate, kept: Path
+) -> None:
+    # One request, the fields in it: the name ends at the first `=`, so a value may hold an `=`,
+    # and nothing after it is an empty value rather than none.
+    sent = _created(gate)
+
+    assert (
+        cli.main(
+            [
+                "add",
+                "--title",
+                "x",
+                "--field",
+                "region=invented-region",
+                "--field",
+                "query=a=b",
+                "--field",
+                "left open=",
+                "--protected-field",
+                "api key=not-a-real-key",
+                "--directory",
+                str(kept),
+            ]
+        )
+        == 0
+    )
+
+    assert gate.requests == [("POST", "/groups/root/entries")]
+    assert sent == [
+        {
+            "Title": "x",
+            "fields": {
+                "region": {"value": "invented-region"},
+                "query": {"value": "a=b"},
+                "left open": {"value": ""},
+                "api key": {"value": "not-a-real-key", "protected": "true"},
+            },
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("option", "given"),
+    [
+        ("--field", "not-a-real-secret"),
+        ("--field", "=not-a-real-secret"),
+        ("--protected-field", "=not-a-real-secret"),
+    ],
+    ids=["no equals sign", "no name", "a protected field with no name"],
+)
+def test_a_custom_field_add_cannot_read_is_refused_as_an_argument(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], option: str, given: str
+) -> None:
+    # Named by its option and never by its text: text with no `=` may be a value given by
+    # mistake, and stderr is what a log keeps.
+    with pytest.raises(SystemExit) as raised:
+        cli.main(["add", "--title", "x", option, given, "--directory", str(kept)])
+
+    assert raised.value.code == 2
+    assert gate.requests == []
+    refused = capsys.readouterr().err
+    assert f"argument {option}" in refused
+    assert "not-a-real-secret" not in refused
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        ["--field", "region=a", "--protected-field", "region=b"],
+        ["--field", "region=a", "--field", "region=b"],
+    ],
+    ids=["protected and not", "twice"],
+)
+def test_add_refuses_a_custom_field_named_twice_before_anything_is_sent(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], given: list[str]
+) -> None:
+    # Either value kept would make an entry other than the entry asked for.
+    assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
+
+    assert gate.requests == []
+    assert "'region' twice" in capsys.readouterr().err
+
+
+def test_a_protected_field_given_as_its_name_alone_is_read_rather_than_argued(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Piped in, as `--password` is, and beside a protected value given on the command line, which
+    # is how several go in one command: the two forms mix.
+    sent = _created(gate)
+    monkeypatch.setattr("sys.stdin", _Line("  not-a-real-key \n"))
+
+    given = ["--protected-field", "api key", "--protected-field", "token=not-a-real-token"]
+    assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 0
+
+    assert sent == [
+        {
+            "Title": "x",
+            "fields": {
+                "token": {"value": "not-a-real-token", "protected": "true"},
+                "api key": {"value": "  not-a-real-key ", "protected": "true"},
+            },
+        }
+    ]
+
+
+def test_at_a_terminal_each_value_to_read_is_asked_for_in_turn(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A terminal holds as many values as a person types, so the password and every protected
+    # field given as its name alone are each asked for, the password first.
+    sent = _created(gate)
+    prompts: list[str] = []
+
+    def typed(
+        prompt: str = "Password: ", stream: object = None, *, echo_char: str | None = None
+    ) -> str:
+        assert echo_char == "*"
+        prompts.append(prompt)
+        return f"not-a-real-value-{len(prompts)}"
+
+    monkeypatch.setattr("sys.stdin", _Terminal())
+    monkeypatch.setattr("getpass.getpass", typed)
+
+    given = ["--password", "--protected-field", "api key", "--protected-field", "token"]
+    assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 0
+
+    assert prompts == [
+        "Password for the new entry: ",
+        "Value of the protected field api key: ",
+        "Value of the protected field token: ",
+    ]
+    assert sent[-1]["Password"] == "not-a-real-value-1"
+    assert sent[-1]["fields"] == {
+        "api key": {"value": "not-a-real-value-2", "protected": "true"},
+        "token": {"value": "not-a-real-value-3", "protected": "true"},
+    }
+
+
+class _Unread:
+    """Standard input that is no terminal and that nothing may read."""
+
+    def isatty(self) -> bool:
+        return False
+
+    def readline(self) -> str:
+        raise AssertionError("standard input was read for a command refused before anything ran")
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        ["--password", "--protected-field", "api key"],
+        ["--protected-field", "api key", "--protected-field", "token"],
+    ],
+    ids=["the password and a field", "two fields"],
+)
+def test_without_a_terminal_a_second_value_to_read_is_refused_before_anything_is_sent(
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    given: list[str],
+) -> None:
+    # Standard input holds one value, so a second could be refused only after the first had been
+    # read. Refused by option, with nothing read and nothing dialed.
+    monkeypatch.setattr("sys.stdin", _Unread())
+
+    assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
+
+    assert gate.requests == []
+    refused = capsys.readouterr().err
+    assert "--password" in refused
+    assert "--protected-field" in refused
+
+
+def test_a_name_given_twice_across_the_two_forms_is_refused_before_anything_is_read(
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The name is refused before the value a name alone asks for is read, so nothing is taken
+    # from standard input for an entry that is never made.
+    monkeypatch.setattr("sys.stdin", _Unread())
+
+    given = ["--field", "a=not-a-real-value", "--protected-field", "a"]
+    assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
+
+    assert gate.requests == []
+    assert "'a' twice" in capsys.readouterr().err
+
+
 def test_a_password_is_read_rather_than_argued(
     gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

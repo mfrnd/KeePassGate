@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace KeePassGate.Transport
 {
     /// <summary>
-    /// A request body, read strictly: one flat JSON object whose values are strings or arrays of
-    /// strings, and nothing else at all.
+    /// A request body, read strictly: one JSON object whose values are strings or arrays of
+    /// strings, and, under a name its caller allows a map under, a map of objects of strings.
     /// </summary>
     /// <remarks>
     /// **The grammar is Json.NET's and the policy is ours**, and the split is the point. Parsing
@@ -18,11 +19,26 @@ namespace KeePassGate.Transport
     /// on the wire an unauthenticated caller reaches first. `DESIGN.md` §118 records why
     /// Json.NET rather than one of the alternatives, which is one assembly against nine.
     ///
-    /// What the policy refuses: nesting, numbers, booleans, null, duplicate names, anything after
-    /// the closing brace, more members, items or characters than the limits below, and any
-    /// character or string a `.kdbx` could not hold, which <see cref="IsUsable"/> says more
-    /// about. A body that is not exactly one of these objects is not read, it is refused, which is
-    /// the same answer an admission record gives to anything that is not exactly a record.
+    /// What the policy refuses: nesting beyond a map its caller allows, numbers, booleans, null,
+    /// duplicate names, anything after the closing brace, more members, items or characters than
+    /// the limits below, and any character or string a `.kdbx` could not hold, which
+    /// <see cref="IsUsable"/> describes. A body that is not exactly one of these objects is not
+    /// read, it is refused, which is the same answer an admission record gives to anything that is
+    /// not exactly a record.
+    ///
+    /// **A map is one level of nesting, allowed by name and nowhere else.** An object member whose
+    /// values are objects, each holding strings and nothing else, is read under a name the caller
+    /// hands <see cref="Read(string, IReadOnlyCollection{string})"/> and refused under any other,
+    /// and the router hands it the names the operation's schema declares a map under. So an object
+    /// arriving where no schema declares a map is refused here exactly as it always was, and every
+    /// text read without a name, which is every string of the plugin's store and every rule kept
+    /// there, is still one flat object or nothing. **This reverses the rule that a body is one flat
+    /// object of strings and arrays of strings**, and for one reason: `createEntry` takes an
+    /// entry's custom fields with the entry, so that an entry and its fields are one write, and a
+    /// failure between two requests cannot leave an entry missing a field. A map holds at most
+    /// <see cref="MaxMapMembers"/> members and each of them at most <see cref="MaxMembers"/>
+    /// strings; a list, a number or an object inside a map's member is refused, and so is anything
+    /// deeper.
     ///
     /// **What it does not refuse is a trailing comma, a comment inside the object, a string or a
     /// name in single quotes, a name in no quotes at all, `\'` inside a string, a tab, line feed
@@ -39,11 +55,13 @@ namespace KeePassGate.Transport
     /// measured, the reader hands it back as a token like any other, and telling it from a second
     /// document means reading past the object, which is what that refusal exists to prevent.
     ///
-    /// **Depth is bounded while parsing**, at two, which is one level deeper than this wire
+    /// **Depth is bounded while parsing**, at two, which is one level deeper than a flat body
     /// carries. So one level of nesting is built and then refused by the value check, because a
-    /// member's value here is a string or an array of strings and nothing else; only the second
-    /// level is refused before anything is built. The bound worth having is the transport's, which
-    /// caps a body at a megabyte before a byte of it is read.
+    /// member's value there is a string or an array of strings and nothing else; only the second
+    /// level is refused before anything is built. A text read with a map allowed is bounded at
+    /// three, the object, the map and the map's members, so anything deeper than a map carries is
+    /// refused before it is built. The bound worth having is the transport's, which caps a body at
+    /// a megabyte before a byte of it is read.
     ///
     /// Dates are the trap worth naming: Json.NET turns anything that looks like one into a
     /// `DateTime` by default, so a value would come back reformatted rather than as it was sent.
@@ -59,6 +77,12 @@ namespace KeePassGate.Transport
 
         /// <summary>As long as the longest list this protocol has: the profiles asked for at pairing.</summary>
         public const int MaxItems = 32;
+
+        /// <summary>
+        /// As many members as a map may hold, a bound of its own, so that the longest list's bound
+        /// can move without moving this.
+        /// </summary>
+        public const int MaxMapMembers = 32;
 
         /// <summary>
         /// A backstop rather than a policy, which is what it went back to being when attachments
@@ -82,6 +106,11 @@ namespace KeePassGate.Transport
         private const int MaxDepth = 2;
 
         /// <summary>
+        /// The object, a map in it and the map's members, for a text read with a map allowed.
+        /// </summary>
+        private const int MapDepth = 3;
+
+        /// <summary>
         /// The two code points Unicode guarantees are never characters, written as escapes.
         /// </summary>
         /// <remarks>
@@ -93,14 +122,22 @@ namespace KeePassGate.Transport
 
         private const char NotACharacterEither = '\uFFFF';
 
+        private static readonly string[] NoMaps = System.Array.Empty<string>();
+
         private readonly Dictionary<string, string> _text;
         private readonly Dictionary<string, IReadOnlyList<string>> _arrays;
+        private readonly Dictionary<string, IReadOnlyList<KeyValuePair<string, JsonBody>>> _maps;
         private readonly List<string> _names;
 
-        private JsonBody(Dictionary<string, string> text, Dictionary<string, IReadOnlyList<string>> arrays, List<string> names)
+        private JsonBody(
+            Dictionary<string, string> text,
+            Dictionary<string, IReadOnlyList<string>> arrays,
+            Dictionary<string, IReadOnlyList<KeyValuePair<string, JsonBody>>> maps,
+            List<string> names)
         {
             _text = text;
             _arrays = arrays;
+            _maps = maps;
             _names = names;
         }
 
@@ -121,8 +158,28 @@ namespace KeePassGate.Transport
         /// </summary>
         public static JsonBody Read(string body, int maxMembers)
         {
-            var parsed = Parse(body);
-            return parsed == null ? null : Check(parsed, maxMembers);
+            var parsed = Parse(body, MaxDepth);
+            return parsed == null ? null : Check(parsed, maxMembers, NoMaps);
+        }
+
+        /// <summary>
+        /// The same, with a map read under each of these names and under no other, or null for
+        /// anything else: an object whose members are each an object of strings.
+        /// </summary>
+        /// <remarks>
+        /// For a request body whose schema declares a map under these names, which the router
+        /// reads it with and the operation's handler reads it with again. Handed no name, this is
+        /// the flat reader, depth included.
+        /// </remarks>
+        public static JsonBody Read(string body, IReadOnlyCollection<string> maps)
+        {
+            if (maps == null || maps.Count == 0)
+            {
+                return Read(body);
+            }
+
+            var parsed = Parse(body, MapDepth);
+            return parsed == null ? null : Check(parsed, MaxMembers, maps);
         }
 
         /// <summary>The value of a string member, or null when it is absent or is an array.</summary>
@@ -139,9 +196,19 @@ namespace KeePassGate.Transport
             return name != null && _arrays.TryGetValue(name, out value) ? value : null;
         }
 
+        /// <summary>
+        /// The members of a map, each an object of strings, in the order the text holds them, or
+        /// null when it is absent or is not a map.
+        /// </summary>
+        public IReadOnlyList<KeyValuePair<string, JsonBody>> Map(string name)
+        {
+            IReadOnlyList<KeyValuePair<string, JsonBody>> value;
+            return name != null && _maps.TryGetValue(name, out value) ? value : null;
+        }
+
         public bool Has(string name)
         {
-            return name != null && (_text.ContainsKey(name) || _arrays.ContainsKey(name));
+            return name != null && (_text.ContainsKey(name) || _arrays.ContainsKey(name) || _maps.ContainsKey(name));
         }
 
         /// <summary>
@@ -166,7 +233,7 @@ namespace KeePassGate.Transport
         /// object is ignored. None of those is acceptable on a wire where a member nobody declared
         /// is a member nobody looked at.
         /// </remarks>
-        private static JObject Parse(string body)
+        private static JObject Parse(string body, int depth)
         {
             if (body == null)
             {
@@ -187,7 +254,7 @@ namespace KeePassGate.Transport
                 using (var text = new StringReader(body))
                 using (var reader = new JsonTextReader(text))
                 {
-                    reader.MaxDepth = MaxDepth;
+                    reader.MaxDepth = depth;
                     reader.DateParseHandling = DateParseHandling.None;
 
                     if (!reader.Read() || reader.TokenType != JsonToken.StartObject)
@@ -222,10 +289,12 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>What this wire is allowed to carry, which is the part worth writing here.</summary>
-        private static JsonBody Check(JObject parsed, int maxMembers)
+        /// <param name="allowed">The only names a map is read under.</param>
+        private static JsonBody Check(JObject parsed, int maxMembers, IReadOnlyCollection<string> allowed)
         {
             var strings = new Dictionary<string, string>(StringComparer.Ordinal);
             var arrays = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            var maps = new Dictionary<string, IReadOnlyList<KeyValuePair<string, JsonBody>>>(StringComparer.Ordinal);
             var names = new List<string>(parsed.Count);
 
             if (parsed.Count > maxMembers)
@@ -255,10 +324,22 @@ namespace KeePassGate.Transport
                     continue;
                 }
 
+                if (value.Type == JTokenType.Object && allowed.Contains(member.Name, StringComparer.Ordinal))
+                {
+                    var map = Map((JObject)value);
+                    if (map == null)
+                    {
+                        return null;
+                    }
+
+                    maps[member.Name] = map;
+                    continue;
+                }
+
                 if (value.Type != JTokenType.Array)
                 {
-                    // A number, a boolean, null or an object. None of them is ever expected, so
-                    // none of them is ever guessed at.
+                    // A number, a boolean, null, or an object under a name no map is read under.
+                    // None of them is ever expected, so none of them is ever guessed at.
                     return null;
                 }
 
@@ -282,7 +363,76 @@ namespace KeePassGate.Transport
                 arrays[member.Name] = items;
             }
 
-            return new JsonBody(strings, arrays, names);
+            return new JsonBody(strings, arrays, maps, names);
+        }
+
+        /// <summary>
+        /// The members of a map, each an object of strings, or null when the map holds anything
+        /// else or more than <see cref="MaxMapMembers"/> of them.
+        /// </summary>
+        private static IReadOnlyList<KeyValuePair<string, JsonBody>> Map(JObject map)
+        {
+            if (map.Count > MaxMapMembers)
+            {
+                return null;
+            }
+
+            var members = new List<KeyValuePair<string, JsonBody>>(map.Count);
+            foreach (var member in map.Properties())
+            {
+                if (!IsUsable(member.Name) || member.Value.Type != JTokenType.Object)
+                {
+                    return null;
+                }
+
+                var strings = Strings((JObject)member.Value);
+                if (strings == null)
+                {
+                    return null;
+                }
+
+                members.Add(new KeyValuePair<string, JsonBody>(member.Name, strings));
+            }
+
+            return members;
+        }
+
+        /// <summary>
+        /// An object of strings and nothing else, as a member of a map is, or null when it holds
+        /// anything else or more than <see cref="MaxMembers"/> of them.
+        /// </summary>
+        private static JsonBody Strings(JObject parsed)
+        {
+            if (parsed.Count > MaxMembers)
+            {
+                return null;
+            }
+
+            var strings = new Dictionary<string, string>(StringComparer.Ordinal);
+            var names = new List<string>(parsed.Count);
+
+            foreach (var member in parsed.Properties())
+            {
+                if (!IsUsable(member.Name) || member.Value.Type != JTokenType.String)
+                {
+                    return null;
+                }
+
+                var text = member.Value.Value<string>();
+                if (!IsUsable(text))
+                {
+                    return null;
+                }
+
+                names.Add(member.Name);
+                strings[member.Name] = text;
+            }
+
+            return new JsonBody(
+                strings,
+                new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal),
+                new Dictionary<string, IReadOnlyList<KeyValuePair<string, JsonBody>>>(StringComparer.Ordinal),
+                names);
         }
 
         /// <summary>

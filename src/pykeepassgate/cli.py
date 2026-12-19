@@ -587,6 +587,32 @@ def _parser() -> argparse.ArgumentParser:
             f"terminal it is asked for, showing a * for each character; {_PIPED}"
         ),
     )
+    add.add_argument(
+        "--field",
+        action="append",
+        type=_named_value,
+        default=[],
+        metavar="NAME=VALUE",
+        help=(
+            "a custom field to make the entry with, in the same write, its name ending at the "
+            "first =; given again for each"
+        ),
+    )
+    add.add_argument(
+        "--protected-field",
+        action="append",
+        type=_protected_value,
+        default=[],
+        metavar="NAME[=VALUE]",
+        help=(
+            "the same, stored protected whatever it is called. NAME=VALUE takes the value from "
+            "the command line, which puts it in the process list, and gives several in one "
+            "command; NAME alone reads it as --password reads the password. Text with no = is a "
+            "name, so a value given without = becomes the field's name, which nothing protects: "
+            "check it before running. Without a terminal standard input holds one value, so only "
+            "one of --password and a NAME alone may read it"
+        ),
+    )
 
     _shared(add)
     _dialed(add)
@@ -1121,6 +1147,36 @@ def _addressed(text: str) -> str:
         ) from None
 
     return text
+
+
+def _named_value(text: str) -> tuple[str, str]:
+    """A custom field as `add` takes it, `NAME=VALUE`, the name ending at the first `=`.
+
+    The name is held to what `_addressed` holds a name to, so an empty name is exit 2 before
+    anything is dialed. A name holding `=` is made with `add-field`, which takes the name alone.
+    **A refusal names the form and never the text**, which argparse prefixes with the option:
+    text given to `--field` with no `=` may be a value given by mistake, and stderr is where a log
+    keeps it. `--protected-field` takes such text as a name, `_protected_value`, and never asks
+    this about it.
+    """
+    name, separator, value = text.partition("=")
+    if not separator:
+        raise argparse.ArgumentTypeError("a custom field is NAME=VALUE, and this holds no =")
+
+    return _addressed(name), value
+
+
+def _protected_value(text: str) -> tuple[str, str | None]:
+    """A protected field as `add` takes it: `NAME=VALUE`, or `NAME` alone, its value then read.
+
+    `None` is the value to read, as `--password` reads the password, which `_add` does once the
+    credentials are loaded and before anything is sent. A name is held as `_named_value` holds
+    it, and text with no `=` is a name whatever it holds, a value given by mistake among them.
+    """
+    if "=" in text:
+        return _named_value(text)
+
+    return _addressed(text), None
 
 
 def _host(text: str) -> str:
@@ -2150,6 +2206,23 @@ def _show(arguments: argparse.Namespace) -> int:
 
 
 def _add(arguments: argparse.Namespace) -> int:
+    given = _custom(arguments)
+    if given is None:
+        # Exit 2, which a shell reads as the arguments having been wrong, before anything is
+        # dialed: a name an entry holds once cannot be made twice.
+        return 2
+
+    read = [name for name, value, _ in given if value is None]
+    if not _console() and int(arguments.password) + len(read) > 1:
+        # Standard input holds one value, as `_secret` reads it, so a second would be refused only
+        # once the first had been read. Named by option, since what was given is the problem.
+        print(
+            "without a terminal, standard input holds one value, so only one of --password and a "
+            "--protected-field given as a name alone may read it",
+            file=sys.stderr,
+        )
+        return 2
+
     client = api.GateClient.open(
         arguments.directory,
         arguments.profile,
@@ -2164,6 +2237,14 @@ def _add(arguments: argparse.Namespace) -> int:
         # process list, where anything running as this user can read it.
         password = _secret("Password for the new entry: ")
 
+    fields: dict[str, api.NewField] = {}
+    for name, value, protected in given:
+        if value is None:
+            # The same, for a protected field given as its name alone, each asked for in turn.
+            value = _secret(f"Value of the protected field {name}: ")
+
+        fields[name] = api.NewField(value, protected=protected)
+
     uuid = client.create_entry(
         group=arguments.group,
         title=arguments.title,
@@ -2172,11 +2253,38 @@ def _add(arguments: argparse.Namespace) -> int:
         url=arguments.url,
         notes=arguments.notes,
         expires=arguments.expires,
+        fields=fields,
     )
 
     # The identifier alone, so `$(pykeepassgate add ...)` is what addresses the new entry.
     _emit(arguments, {"uuid": uuid}, [uuid])
     return 0
+
+
+def _custom(arguments: argparse.Namespace) -> list[tuple[str, str | None, bool]] | None:
+    """The custom fields `add` makes its entry with, or `None` once a name given twice is refused.
+
+    Each is its name, its value or `None` for a value still to read, and whether it is protected.
+    Refused rather than the later value kept, because either choice would make an entry other
+    than the entry asked for, and a body holds a name once.
+    """
+    given: list[tuple[str, str | None, bool]] = [
+        (name, value, False) for name, value in arguments.field
+    ]
+    given += [(name, value, True) for name, value in arguments.protected_field]
+
+    names: set[str] = set()
+    for name, _, _ in given:
+        if name in names:
+            print(
+                f"add names the field {name!r} twice, and an entry holds a name once",
+                file=sys.stderr,
+            )
+            return None
+
+        names.add(name)
+
+    return given
 
 
 def _update(arguments: argparse.Namespace) -> int:

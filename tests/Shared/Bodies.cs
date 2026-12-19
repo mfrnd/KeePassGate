@@ -21,8 +21,8 @@ namespace KeePassGate.Testing
     public static class Bodies
     {
         /// <summary>
-        /// An object of members in the order given, each value a string or a list of strings,
-        /// which is everything a request body here may hold.
+        /// An object of members in the order given, each value a string, a list of strings or a
+        /// <see cref="Map"/>, which is everything a request body here may hold.
         /// </summary>
         /// <remarks>
         /// A pair per member rather than names and values in turn, so a name cannot lose its value
@@ -68,14 +68,74 @@ namespace KeePassGate.Testing
                             writer.End();
                             break;
 
+                        case Mapped map:
+                            Write(writer, member.Name, map);
+                            break;
+
                         default:
                             throw new ArgumentException(
-                                member.Name + " is neither a string nor a list of strings.", nameof(members));
+                                member.Name + " is neither a string, a list of strings nor a map.", nameof(members));
                     }
                 }
 
                 return writer.Done();
             }
+        }
+
+        /// <summary>
+        /// A map for <see cref="Of"/> to write: members in the order given, each an object of
+        /// strings in the order given.
+        /// </summary>
+        /// <remarks>
+        /// A name given twice, in the map or in a member, throws, for the reason <see cref="Of"/>
+        /// gives.
+        /// </remarks>
+        public static Mapped Map(params (string Name, (string Name, string Value)[] Strings)[] members)
+        {
+            return new Mapped(members);
+        }
+
+        /// <summary>A map, as <see cref="Map"/> makes it.</summary>
+        public sealed class Mapped
+        {
+            internal Mapped((string Name, (string Name, string Value)[] Strings)[] members)
+            {
+                Members = members;
+            }
+
+            internal (string Name, (string Name, string Value)[] Strings)[] Members { get; private set; }
+        }
+
+        private static void Write(JsonWriter writer, string name, Mapped map)
+        {
+            var named = new HashSet<string>(StringComparer.Ordinal);
+
+            writer.Object(name);
+            foreach (var member in map.Members)
+            {
+                if (member.Name == null || !named.Add(member.Name))
+                {
+                    throw new ArgumentException(
+                        (member.Name ?? "A member") + " is named twice or not at all.", nameof(map));
+                }
+
+                var strings = new HashSet<string>(StringComparer.Ordinal);
+                writer.Object(member.Name);
+                foreach (var text in member.Strings)
+                {
+                    if (text.Name == null || text.Value == null || !strings.Add(text.Name))
+                    {
+                        throw new ArgumentException(
+                            member.Name + " holds a string named twice, or not there.", nameof(map));
+                    }
+
+                    writer.Text(text.Name, text.Value);
+                }
+
+                writer.End();
+            }
+
+            writer.End();
         }
 
         /// <summary>

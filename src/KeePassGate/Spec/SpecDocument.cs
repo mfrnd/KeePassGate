@@ -35,6 +35,13 @@ namespace KeePassGate.Spec
             Verb = verb;
             Reach = reach;
             Body = body;
+            Maps = new ReadOnlyCollection<string>(
+                body == null
+                    ? new List<string>()
+                    : body.Properties
+                        .Where(member => member.Value != null && string.Equals(member.Value.Type, "object", StringComparison.Ordinal))
+                        .Select(member => member.Key)
+                        .ToList());
             _query = query;
             Query = new ReadOnlyCollection<string>(new List<string>(query));
             TakesIfMatch = takesIfMatch;
@@ -110,6 +117,21 @@ namespace KeePassGate.Spec
         /// it, and nothing inside it writes to it.
         /// </remarks>
         internal OpenApiSchema Body { get; private set; }
+
+        /// <summary>
+        /// The members of the body that the schema declares a map under, and the only names a
+        /// body of this operation is read with a map under.
+        /// </summary>
+        /// <remarks>
+        /// **Read off the schema, so that a map is allowed exactly where the document declares a
+        /// map.** `BodyCheck.Supports` has kept every member of `type: object` to a map before this
+        /// is made, and the router hands these names to `JsonBody`, which refuses an object under
+        /// any other name before a schema is asked about it. The router also refuses to load a
+        /// document in which an operation declares a map its handler does not name,
+        /// `VaultHandlers.Maps`. Empty for every operation whose body is flat, which reads its body
+        /// as the flat reader always did.
+        /// </remarks>
+        internal IReadOnlyCollection<string> Maps { get; private set; }
 
         /// <summary>
         /// The query parameters this operation declares, which today is `includeExpired` on the
