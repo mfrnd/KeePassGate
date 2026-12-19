@@ -72,6 +72,7 @@ namespace KeePassGate.Host.Tests.Live
         private LiveReply _withTheOld;
         private string _oldKey;
         private string _newKey;
+        private string _oldClient;
         private bool _exited;
         private string _pluginLog;
         private string[] _savedBeforeTheAnswer;
@@ -79,6 +80,10 @@ namespace KeePassGate.Host.Tests.Live
         private string _fromTheMenu;
         private string _takenAway;
         private string _allowedToRenew;
+        private string _byTheMarkClient;
+        private string _fromTheMenuClient;
+        private string _takenAwayClient;
+        private string _allowedToRenewClient;
         private string _takeAwayMenu;
         private bool _oldTakenAwayInTheFile;
         private bool _renewalNamedInTheFile;
@@ -91,17 +96,18 @@ namespace KeePassGate.Host.Tests.Live
             _session = LiveSession.Begin(true);
             var keePass = _session.KeePass;
 
-            _byTheMark = Admitted(keePass, RevokedByTheMark);
-            _fromTheMenu = Admitted(keePass, RevokedFromTheMenu);
-            _takenAway = Admitted(keePass, TakenAway);
-            _allowedToRenew = Admitted(keePass, AllowedToRenew);
-            keePass.RefuseRenewal(_allowedToRenew, RenewalRefusal.Forever());
-            _seededRefusal = keePass.ReadAnswerVersions(_allowedToRenew).Single().Item1;
+            _byTheMark = Admitted(keePass, RevokedByTheMark, out _byTheMarkClient);
+            _fromTheMenu = Admitted(keePass, RevokedFromTheMenu, out _fromTheMenuClient);
+            _takenAway = Admitted(keePass, TakenAway, out _takenAwayClient);
+            _allowedToRenew = Admitted(keePass, AllowedToRenew, out _allowedToRenewClient);
+            keePass.RefuseRenewal(_allowedToRenewClient, RenewalRefusal.Forever());
+            _seededRefusal = keePass.ReadAnswerVersions(_allowedToRenewClient).Single().Item1;
 
             using (var old = keePass.IssueClientCertificate("agent-fictitious"))
             {
                 keePass.Admit(old, "reader");
                 _oldKey = CertificateDigest.Of(old);
+                _oldClient = CertificateDigest.ClientKeyOf(old);
 
                 var driver = KeePassDriver.Start(keePass);
                 LivePairingTests.WaitUntilServing(keePass, driver);
@@ -126,8 +132,8 @@ namespace KeePassGate.Host.Tests.Live
                     // Read while the answer stands: Allow renewal below lifts every standing
                     // answer about this client, so a file read after it holds none whatever the
                     // refusal had written, and a write of one would have been saved by then. The
-                    // client paired with the old certificate, so the old key is its client key.
-                    _standingInTheFile = keePass.ReadStandingRefusal(_oldKey);
+                    // client paired with the old certificate, which its client key is made from.
+                    _standingInTheFile = keePass.ReadStandingRefusal(_oldClient);
 
                     _menuSaid = AllowRenewalOnTheClientsPage(driver);
                     _afterLifting = RefuseOnce(driver, keePass, renewed);
@@ -229,27 +235,33 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(admitted, Has.No.Member(_takenAway), "the certificate taken away admits nobody");
             Assert.That(admitted, Has.Member(_allowedToRenew), "allowing a renewal takes nothing away");
 
-            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _byTheMark), Is.True);
-            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _fromTheMenu), Is.True);
+            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _byTheMarkClient), Is.True);
+            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _fromTheMenuClient), Is.True);
             Assert.That(keePass.FileHolds(StoreKinds.Withdrawn, StoreKinds.Certificate, _takenAway), Is.True,
                 "the certificate is taken away by a record of its own");
-            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _takenAway), Is.False,
+            Assert.That(keePass.FileHolds(StoreKinds.Revoked, StoreKinds.ClientMember, _takenAwayClient), Is.False,
                 "and its client is not revoked");
-            Assert.That(keePass.ReadStandingRefusal(_allowedToRenew), Is.Null,
+            Assert.That(keePass.ReadStandingRefusal(_allowedToRenewClient), Is.Null,
                 "the answer the file kept is lifted");
-            var versions = keePass.ReadAnswerVersions(_allowedToRenew);
+            var versions = keePass.ReadAnswerVersions(_allowedToRenewClient);
             Assert.That(versions, Has.Count.EqualTo(1), "a single version of the client's answer stands");
             Assert.That(versions[0].Item2, Is.EqualTo(RenewalText.Ask), "the lift");
             Assert.That(versions[0].Item3.Split(' '), Has.Member(_seededRefusal), "which names the refusal it lifts");
             Assert.That(keePass.ReadPluginKeysInCustomData(), Is.Empty, "and nothing of the plugin's is in the custom data");
 
             var lines = File.ReadAllLines(keePass.AuditPath);
-            foreach (var key in new[] { _byTheMark, _fromTheMenu, _takenAway })
+            var revoked = new[]
+            {
+                Tuple.Create(_byTheMark, _byTheMarkClient),
+                Tuple.Create(_fromTheMenu, _fromTheMenuClient),
+                Tuple.Create(_takenAway, _takenAwayClient),
+            };
+            foreach (var keys in revoked)
             {
                 Assert.That(
-                    lines.Count(line => line.Contains(Keys(key, key))
+                    lines.Count(line => line.Contains(Keys(keys.Item1, keys.Item2))
                         && line.Contains("\"reason\":\"" + AdmissionAudit.RevokedByOperatorReason + "\"")),
-                    Is.EqualTo(1), "the line of " + key);
+                    Is.EqualTo(1), "the line of " + keys.Item1);
             }
         }
 
@@ -260,32 +272,32 @@ namespace KeePassGate.Host.Tests.Live
             // access check's own record of admissions, which only a running plugin reaches.
             var lines = File.ReadAllLines(_session.KeePass.AuditPath);
 
-            // The client paired with the old certificate, so the old key is its client key on
-            // every line, the new certificate's own requests included.
+            // The client paired with the old certificate, so its client key, made from that
+            // certificate, is on every line, the new certificate's own requests included.
             Assert.That(
                 lines.Count(line => line.Contains("\"operation\":\"" + GateOperations.RenewCertificate + "\"")
                     && line.Contains("\"decision\":\"" + AuditEntry.Approved + "\"")
-                    && line.Contains(Keys(_oldKey, _oldKey))
+                    && line.Contains(Keys(_oldKey, _oldClient))
                     && line.Contains("\"issued\":\"" + _newKey + "\"")),
                 Is.EqualTo(1), string.Join(Environment.NewLine, lines));
             Assert.That(
                 lines.Count(line => line.Contains("\"operation\":\"" + GateOperations.RenewCertificate + "\"")
-                    && line.Contains(Keys(_newKey, _oldKey))
+                    && line.Contains(Keys(_newKey, _oldClient))
                     && line.Contains("\"reason\":\"" + AdmissionAudit.RefusedThisSessionReason + "\"")),
                 Is.EqualTo(1), "the new certificate's renewal, refused in this session");
             Assert.That(
                 lines.Count(line => line.Contains("\"operation\":\"" + GateOperations.RenewCertificate + "\"")
-                    && line.Contains(Keys(_newKey, _oldKey))
+                    && line.Contains(Keys(_newKey, _oldClient))
                     && line.Contains("\"reason\":\"" + AdmissionAudit.StandingThisSessionReason + "\"")),
                 Is.EqualTo(1), "and the one answered without asking");
             Assert.That(
                 lines.Count(line => line.Contains("\"operation\":\"" + GateOperations.RenewCertificate + "\"")
-                    && line.Contains(Keys(_newKey, _oldKey))
+                    && line.Contains(Keys(_newKey, _oldClient))
                     && line.Contains("\"reason\":\"" + AdmissionAudit.RefusedOnceReason + "\"")),
                 Is.EqualTo(1), "and the one the dialog raised again, once the answer was lifted on the page");
             Assert.That(
                 lines.Count(line => line.Contains("\"operation\":\"" + GateOperations.RevokeCertificate + "\"")
-                    && line.Contains(Keys(_oldKey, _oldKey))),
+                    && line.Contains(Keys(_oldKey, _oldClient))),
                 Is.EqualTo(1), "the old certificate given up, by its own key");
             Assert.That(lines, Has.None.Contains("reader"), "never a profile");
         }
@@ -323,9 +335,11 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(refusals, Has.Length.EqualTo(1), _pluginLog);
             Assert.That(inThisSession, Has.Length.EqualTo(1), _pluginLog);
             Assert.That(once, Has.Length.EqualTo(1), _pluginLog);
-            // An answer is about the client, whose key is the old certificate's, which the renewed
-            // record carries on.
-            Assert.That(_pluginLog, Does.Contain("renewals of the client " + old + " are asked about again"),
+            // An answer is about the client, whose key is made from the old certificate, which the
+            // renewed record carries on.
+            Assert.That(
+                _pluginLog,
+                Does.Contain("renewals of the client " + CertificateDigest.Shorten(_oldClient) + " are asked about again"),
                 "the settings dialog's OK lifted the answer and said so");
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));
         }
@@ -534,12 +548,16 @@ namespace KeePassGate.Host.Tests.Live
             return command.Replace("&", string.Empty);
         }
 
-        /// <summary>Admits a client of the database's authority, before KeePass starts.</summary>
-        private static string Admitted(ThrowawayKeePass keePass, string subject)
+        /// <summary>
+        /// Admits a client of the database's authority, before KeePass starts, answering the
+        /// certificate's admission key and handing back the client key its record names it by.
+        /// </summary>
+        private static string Admitted(ThrowawayKeePass keePass, string subject, out string clientKey)
         {
             using (var certificate = keePass.IssueClientCertificate(subject))
             {
                 keePass.Admit(certificate, "reader");
+                clientKey = CertificateDigest.ClientKeyOf(certificate);
                 return CertificateDigest.Of(certificate);
             }
         }

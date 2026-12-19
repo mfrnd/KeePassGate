@@ -2,11 +2,12 @@
 
 **The vectors are the point of this file.** Everything here could pass while the client and the
 plugin agreed on something neither document describes, because both halves would be this code. So
-the expected values were produced by the plugin itself, from `PairingToken`, `SniName` and
-`PairingProof`, over inputs written down beside them, and the responder marker was read off a
-responder certificate `AuthorityIssuer` issued. These hold the client to them, and so fail here if
-the client's construction changes; `ProtocolVectorsTests` holds the plugin to the same values, so a
-change to the plugin's fails in its own tier. Neither waits for the first real pairing.
+the expected values were produced by the plugin itself, from `PairingToken`, `SniName`,
+`PairingProof` and `CertificateDigest.ClientKeyOf`, over inputs written down beside them, and the
+responder marker was read off a responder certificate `AuthorityIssuer` issued. These hold the
+client to them, and so fail here if the client's construction changes; `ProtocolVectorsTests` holds
+the plugin to the same values, so a change to the plugin's fails in its own tier. Neither waits for
+the first real pairing.
 
 The inputs are deliberately boring: 0 to 31 for a token, 100 to 115 for a nonce, 200 to 231 for a
 challenge, 1 to 32 for a binding. Nothing about them is secret and nothing about them is realistic,
@@ -19,7 +20,7 @@ import base64
 
 import pytest
 
-from pykeepassgate import proofs, sni, transport
+from pykeepassgate import credentials, proofs, sni, transport
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import MalformedToken
 
@@ -38,6 +39,7 @@ PROOF_ASKED = "YWdlbnQtaW52ZW50ZWQKcmVhZGVyLHdyaXRlcgpQMzBE"
 PROOF_ASKED_NO_LIFETIME = "YWdlbnQtaW52ZW50ZWQKcmVhZGVyLHdyaXRlcgo="
 PROOF_REQUEST = "BdArJ130P+Sjp+VtBYmmfWXD1+lMQV5xsAiNUz6JabY="
 BINDING_OF_TEN = "yEjhAT+fBKnWP6Q85/1K8DUVLHxmmkpAS2cQfO5fLk4="
+CLIENT_KEY_OF_TEN = "f05f7ad80592d13febe4fdf52e793d413de4a6a038a0a5a8db2622cfa7841de9"
 RESPONDER_CLAIM = "kpg://host/responder"
 
 
@@ -118,6 +120,16 @@ class TestSni:
     def test_a_nonce_of_the_wrong_length_is_refused_rather_than_padded(self) -> None:
         with pytest.raises(ValueError, match="nonce"):
             sni.name_for(TOKEN, b"short")
+
+
+class TestClientKey:
+    def test_a_client_key_is_the_one_the_plugin_writes_at_pairing(self) -> None:
+        assert credentials.client_key_of(bytes(range(1, 11))) == CLIENT_KEY_OF_TEN
+
+    def test_a_client_key_is_never_the_certificates_admission_key(self) -> None:
+        # The admission key of the same bytes is the binding over them, in hex.
+        certificate = bytes(range(1, 11))
+        assert credentials.client_key_of(certificate) != proofs.binding(certificate).hex()
 
 
 class TestProofs:

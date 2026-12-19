@@ -168,10 +168,11 @@ class Credentials:
     database: str
     profiles: tuple[str, ...]
     expires: str
-    #: The key the operator knows this client by: SHA-256 over the certificate it paired with, in
-    #: lower case hex, which every renewal keeps while `admission_key` changes. Stored rather than
-    #: read off a certificate, since after a renewal the one it paired with is no longer here; the
-    #: gate answers the same key at `GET /gate/whoami`, and every line of its audit names it.
+    #: The key the operator knows this client by, `client_key_of` the certificate it paired with,
+    #: which every renewal keeps while `admission_key` changes, and which is never any
+    #: certificate's admission key. Stored rather than read off a certificate, since after a
+    #: renewal the certificate it paired with is no longer here; the gate answers the same key at
+    #: `GET /gate/whoami`, and every line of its audit names it.
     client_key: str
 
     @property
@@ -295,6 +296,23 @@ def _digest(certificate: x509.Certificate) -> str:
     return hashlib.sha256(certificate.public_bytes(serialization.Encoding.DER)).hexdigest()
 
 
+#: What a client key's digest begins with, ahead of the certificate's DER, as ASCII with no
+#: terminator, since it never varies. The plugin's `CertificateDigest.ClientKeyLabel`.
+CLIENT_KEY_LABEL = b"kpg-client-key"
+
+
+def client_key_of(certificate_der: bytes) -> str:
+    """The client key of a client whose first certificate this is, in lower case hex.
+
+    SHA-256 over `CLIENT_KEY_LABEL` and the certificate's DER: what the plugin writes into the
+    admission record at pairing, and what every renewal copies, so it never changes. **Never the
+    certificate's admission key**: the label keeps the two apart from the first pairing on, so code
+    reading one key where it meant the other fails at once rather than at the first renewal.
+    `test_protocol.py` holds it to the plugin's own output.
+    """
+    return hashlib.sha256(CLIENT_KEY_LABEL + certificate_der).hexdigest()
+
+
 def _is_key(value: object) -> TypeGuard[str]:
     """Whether a stored value is a key as `_digest` writes one: 64 characters of lower case hex."""
     return (
@@ -349,7 +367,8 @@ def save(
     `allow_shared_directory` is `prepare`'s, and means the same here. `key_password` stores the
     key encrypted under it, and a client then opens it with the same one. `client_key` is the
     client this identity belongs to: a renewal passes the one it renews from, and a pairing
-    passes nothing, since the certificate it was issued is its first and so its client key.
+    passes nothing, since the certificate it was issued is its first and so what its client key
+    is made from.
     """
     # Everything is read before anything is written. See the note in the docstring above: a
     # bundle refused halfway is a working identity destroyed, and the invitation that produced
@@ -475,14 +494,14 @@ def _contents(
         else transport.key_secret(transport.key_password_limit(key_password))
     )
 
-    identity, issued = _identity(_text(bundle, "identity"), password)
+    identity, paired = _identity(_text(bundle, "identity"), password)
 
     return {
         IDENTITY_FILE: identity,
         AUTHORITY_FILE: _anchor(_text(bundle, "authority")),
         GATE_KEY_FILE: _gate_key(_text(bundle, "gateKey")),
         # A pairing's own certificate is its first, which is what makes a client key.
-        DETAILS_FILE: _details(port, bundle, issued if client_key is None else client_key),
+        DETAILS_FILE: _details(port, bundle, paired if client_key is None else client_key),
     }
 
 
@@ -556,7 +575,8 @@ def load(directory: Path) -> Credentials:
 def _identity(value: str, password: bytes | None = None) -> tuple[bytes, str]:
     """The PKCS#12 the gate sent, as the PEM `ssl` will read, the key under `password` if given.
 
-    With the admission key of the certificate in it, which a pairing stores as its client key.
+    With the client key the certificate in it makes, which a pairing stores, since a pairing's
+    certificate is the client's first.
     """
     try:
         key, certificate, _ = pkcs12.load_key_and_certificates(
@@ -588,7 +608,7 @@ def _identity(value: str, password: bytes | None = None) -> tuple[bytes, str]:
         encryption_algorithm=encryption,
     )
 
-    return pem, _digest(certificate)
+    return pem, client_key_of(certificate.public_bytes(serialization.Encoding.DER))
 
 
 def _anchor(value: str) -> bytes:

@@ -1850,7 +1850,7 @@ namespace KeePassGate.Ui
         /// sentence or a column calling them clients counts and names.
         /// </summary>
         /// <remarks>
-        /// **A client is its client key**, the digest of the certificate it paired with. A client
+        /// **A client is its client key**, a digest of the certificate it paired with. A client
         /// that renewed holds two admissions until it gives the older certificate up, both carrying
         /// its client key, so it is one client here and named once.
         ///

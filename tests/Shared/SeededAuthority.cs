@@ -118,7 +118,7 @@ namespace KeePassGate.Testing
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
             return new AdmissionRecord(
-                key, subject, key, moment, profiles.Split(' '), der,
+                key, subject, CertificateDigest.ClientKeyOf(der), moment, profiles.Split(' '), der,
                 CertificateDigest.Of(CertificateBlob.Load(authority).CertificateDer));
         }
     }

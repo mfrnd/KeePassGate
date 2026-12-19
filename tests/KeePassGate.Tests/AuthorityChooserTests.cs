@@ -29,7 +29,7 @@ namespace KeePassGate.Tests
         private MemoryStore _records;
         private AuthorityService _service;
         private string[] _candidates;
-        private string _clientKey;
+        private AdmissionRecord _admission;
 
         [SetUp]
         public void SetUp()
@@ -37,7 +37,7 @@ namespace KeePassGate.Tests
             _records = new MemoryStore();
             _service = new AuthorityService(_records, null);
             _candidates = Undecided();
-            _clientKey = AdmitUnder(_candidates[0], "agent-fictitious", "ops", "reader");
+            _admission = AdmitUnder(_candidates[0], "agent-fictitious", "ops", "reader");
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace KeePassGate.Tests
         {
             // Renewed from a certificate nothing admits, it admits nobody whichever authority is
             // kept, `STORE.md` §648, so it is no evidence of which copy is in use.
-            Admit(_candidates[1], "agent-renewed", new string('e', 64), "ops");
+            Admit(_candidates[1], "agent-renewed", new string('e', 64), new string('e', 64), "ops");
 
             Assert.That(Choice(null).Options.Single(o => o.Fingerprint == _candidates[1]).Clients, Is.Empty);
         }
@@ -111,8 +111,8 @@ namespace KeePassGate.Tests
         {
             // Renewed from a certificate the same candidate admits, it counts once that candidate
             // is kept, as the first certificate does.
-            var first = Admit(_candidates[1], "agent-first", null, "ops");
-            Admit(_candidates[1], "agent-renewed", first, "ops");
+            var first = Admit(_candidates[1], "agent-first", null, null, "ops");
+            Admit(_candidates[1], "agent-renewed", first.ClientKey, first.AdmissionKey, "ops");
 
             Assert.That(
                 Choice(null).Options.Single(o => o.Fingerprint == _candidates[1]).Clients.Select(c => c.Name),
@@ -153,7 +153,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_last_request_comes_from_the_audit_and_says_so_when_there_is_none()
         {
-            var choice = Choice(keys => new Dictionary<string, DateTimeOffset> { { _clientKey, Requested } });
+            var choice = Choice(keys => new Dictionary<string, DateTimeOffset> { { _admission.AdmissionKey, Requested } });
             var client = choice.Options.Single(o => o.Fingerprint == _candidates[0]).Clients.Single();
 
             Assert.That(client.LastSeen, Is.EqualTo(Requested));
@@ -212,7 +212,7 @@ namespace KeePassGate.Tests
 
             Assert.That(choice.Options.SelectMany(o => o.Clients).Select(c => c.ClientKey), Does.Not.Contain(crafted));
             Assert.That(choice.Options.Single(o => o.Fingerprint == _candidates[0]).Clients.Single().ClientKey,
-                Is.EqualTo(_clientKey), "and the client the first candidate did issue is still its own");
+                Is.EqualTo(_admission.ClientKey), "and the client the first candidate did issue is still its own");
         }
 
         [Test]
@@ -290,7 +290,7 @@ namespace KeePassGate.Tests
         {
             // Listed once per certificate under the selected authority, since each can be taken
             // away on its own, and counted once in the row, since both carry one client key.
-            Admit(_candidates[0], "agent-fictitious", _clientKey, "ops", "reader");
+            Admit(_candidates[0], "agent-fictitious", _admission.ClientKey, _admission.AdmissionKey, "ops", "reader");
 
             using (var dialog = new AuthorityChooserForm(Choice(null), null))
             {
@@ -517,26 +517,29 @@ namespace KeePassGate.Tests
             return StoreSeeds.Undecided(_records);
         }
 
-        /// <summary>Admits a client whose certificate the named candidate issued, answering with its key.</summary>
-        private string AdmitUnder(string fingerprint, string name, params string[] profiles)
+        /// <summary>
+        /// Admits a client whose certificate the named candidate issued, answering with its record.
+        /// </summary>
+        private AdmissionRecord AdmitUnder(string fingerprint, string name, params string[] profiles)
         {
-            return Admit(fingerprint, name, null, profiles);
+            return Admit(fingerprint, name, null, null, profiles);
         }
 
         /// <summary>
-        /// The same, for the client this client key names, as a renewal writes it, or for a new
-        /// client when the key is null.
+        /// The same, for the client this client key names, renewed from the certificate whose
+        /// admission key is given, as a renewal writes it, or for a new client as a pairing writes
+        /// it when the client key is null.
         /// </summary>
-        private string Admit(string fingerprint, string name, string clientKey, params string[] profiles)
+        private AdmissionRecord Admit(string fingerprint, string name, string clientKey, string from, params string[] profiles)
         {
             var authority = StoreSeeds.KeyOf(_records, fingerprint);
 
             using (var client = new AuthorityIssuer().IssueClient(authority, name, profiles).Read())
             {
-                var key = CertificateDigest.Of(client);
-                var record = AdmissionRecord.For(client, Admitted, profiles, fingerprint, clientKey ?? key, clientKey);
+                var record = AdmissionRecord.For(
+                    client, Admitted, profiles, fingerprint, clientKey ?? CertificateDigest.ClientKeyOf(client), from);
                 StoreSeeds.Client(_records, record.Members());
-                return record.AdmissionKey;
+                return record;
             }
         }
 

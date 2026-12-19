@@ -9,6 +9,22 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
+## 0.5.0, unreleased
+
+### Breaking for programs and client authors
+
+- **A client key is never an admission key.** It is SHA-256 over the ASCII label `kpg-client-key`
+  followed by the DER of the certificate the client paired with, where it was that certificate's
+  admission key, so the two were equal until the client's first renewal and code that took one key
+  for the other worked until then. `GET /gate/whoami` answers it as `clientKey`, the audit file
+  names it under `clientKey` from the pairing's own line on, and PyKeePassGate makes the same key
+  from the certificate it is handed and stores it. A record a 0.4 gate wrote keeps the key it was
+  written with, and so does the identity a 0.4 client stored, so a client paired before this release
+  is still named by its first certificate's admission key and needs nothing done. A 0.4 client
+  paired by this gate, or this client paired by a 0.4 gate, stores a key its record does not carry,
+  so the two halves are moved together. In `pykeepassgate.testing`, `identified` takes `client_key`
+  as a required keyword, since no admission key stands for it any more.
+
 ## 0.4.1, the plugin, 2026-12-18
 
 ### New

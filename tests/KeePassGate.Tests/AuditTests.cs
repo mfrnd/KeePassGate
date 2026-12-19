@@ -149,11 +149,11 @@ namespace KeePassGate.Tests
         [Test]
         public void An_approved_pairing_names_its_invitation_and_the_key_it_admitted_and_no_certificate_that_asked()
         {
-            // Its asker held no certificate yet, so the line names what it asked with instead, and
-            // what the operator's approval admitted, which is the new client's client key as well.
+            // Its asker held no certificate yet, so the line names what it asked with instead, the
+            // client the operator's approval admitted, and the certificate that approval issued.
             var line = AuditEntry.Admission(
                 At, "d1e2f3", null, "9f86d081", "pairRequest", AuditEntry.Approved, "the operator approved it",
-                "invented-invitation", "9f86d081").Line();
+                "invented-invitation", "5e884898").Line();
 
             Assert.That(line, Is.EqualTo(
                 "{\"at\":\"2026-03-04T05:06:07Z\"," +
@@ -166,7 +166,7 @@ namespace KeePassGate.Tests
                 "\"decision\":\"approved\"," +
                 "\"reason\":\"the operator approved it\"," +
                 "\"invitation\":\"invented-invitation\"," +
-                "\"issued\":\"9f86d081\"}"));
+                "\"issued\":\"5e884898\"}"));
         }
 
         [Test]

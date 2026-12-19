@@ -844,20 +844,20 @@ namespace KeePassGate.Host.Tests.Live
 
         /// <summary>
         /// Writes one decision into this installation's audit, at a moment that does not move, as
-        /// a request from the client with this admission key would have left it.
+        /// a request from this admission would have left it.
         /// </summary>
         /// <remarks>
         /// The authority chooser shows, beside each client, when the audit last wrote it down, and
         /// a real request writes the moment it happened: a picture of that is a picture that changes
         /// on every regeneration. So the line is written instead, through `JsonLinesAudit` and
         /// `AuditEntry`, which is how the gate writes one: a listing of the root group, permitted by
-        /// the rule on it. Its client key is the admission key, as it is for a client that paired
-        /// and never renewed, which every seeded record is.
+        /// the rule on it, naming the admission's certificate and its client as a request's line
+        /// names them.
         ///
         /// **Only before KeePass starts**, so that the plugin finds it there when it first reads the
         /// file.
         /// </remarks>
-        public void SeedLastRequest(string admissionKey, string databaseId, DateTimeOffset at)
+        public void SeedLastRequest(AdmissionRecord admission, string databaseId, DateTimeOffset at)
         {
             string root;
             var database = new PwDatabase();
@@ -873,7 +873,7 @@ namespace KeePassGate.Host.Tests.Live
 
             new KeePassGate.Audit.JsonLinesAudit(AuditPath, NullGateLog.Instance).Record(
                 new KeePassGate.Audit.AuditEntry(
-                    at, databaseId, admissionKey, admissionKey, "listEntries", root, root, true,
+                    at, databaseId, admission.AdmissionKey, admission.ClientKey, "listEntries", root, root, true,
                     "a rule here grants it"));
         }
 
@@ -1535,9 +1535,9 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Admits a client whose row reads the same on every run, answering with its admission
-        /// key: issued by the database's own authority at that moment, for the year a client that
-        /// asks for nothing is given, and admitted at the same moment.
+        /// Admits a client whose row reads the same on every run, answering with its client key,
+        /// which its answers are kept under: issued by the database's own authority at that moment,
+        /// for the year a client that asks for nothing is given, and admitted at the same moment.
         /// </summary>
         /// <remarks>
         /// For the pictures, which show the name, the profiles and both dates and nothing else of a
@@ -1567,7 +1567,7 @@ namespace KeePassGate.Host.Tests.Live
                     database.Close();
                 }
 
-                return CertificateDigest.Of(issued);
+                return CertificateDigest.ClientKeyOf(issued);
             }
         }
 

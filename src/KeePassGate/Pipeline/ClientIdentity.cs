@@ -100,9 +100,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Which client this is: the client key its admission record carries, the admission key
-        /// of the certificate it paired with, which a renewal keeps. Null for anybody who is not
-        /// paired.
+        /// Which client this is: the client key its admission record carries, a digest of the
+        /// certificate it paired with under a label of its own, which a renewal keeps. Null for
+        /// anybody who is not paired.
         /// </summary>
         /// <remarks>
         /// The key the operator knows a client by, `CA.md` §223, since every count and naming of
@@ -236,8 +236,8 @@ namespace KeePassGate.Pipeline
         /// </summary>
         /// <param name="clientKey">
         /// The client key the record carries. Every record carries one, and a client that has not
-        /// renewed carries its own certificate's admission key there; null stands in for a record
-        /// only where there is none, as in a test, and is read as that admission key.
+        /// renewed carries its own certificate's client key there; null stands in for a record only
+        /// where there is none, as in a test, and is read as that client key.
         /// </param>
         public static ClientIdentity Paired(
             string databaseId,
@@ -263,7 +263,7 @@ namespace KeePassGate.Pipeline
                 null,
                 removed,
                 new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero),
-                clientKey ?? admissionKey);
+                clientKey ?? CertificateDigest.ClientKeyOf(certificate));
         }
 
         /// <summary>
@@ -291,7 +291,7 @@ namespace KeePassGate.Pipeline
                 null,
                 removed,
                 _expires,
-                clientKey ?? _admissionKey);
+                clientKey ?? _clientKey);
         }
 
         /// <summary>

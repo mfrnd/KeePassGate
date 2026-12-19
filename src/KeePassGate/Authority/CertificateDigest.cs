@@ -37,6 +37,56 @@ namespace KeePassGate.Authority
             }
         }
 
+        /// <summary>
+        /// What a client key's digest begins with, ahead of the certificate's DER: ASCII, with no
+        /// terminator, since it never varies.
+        /// </summary>
+        public const string ClientKeyLabel = "kpg-client-key";
+
+        /// <summary>
+        /// The client key of a client whose first certificate this is: SHA-256 over
+        /// <see cref="ClientKeyLabel"/> and the certificate's DER, lowercase hex, `CA.md` §217.
+        /// </summary>
+        /// <remarks>
+        /// **Never the certificate's own admission key, and that reverses a client key that was
+        /// it.** The two were equal until the client's first renewal, so code reading one key where
+        /// it meant the other worked on every client that had not renewed and failed on the first
+        /// that had. Taken apart by the label from the start, a mix-up fails on the first pairing.
+        /// The client computes the same digest from the certificate the pairing hands it,
+        /// `ProtocolVectorsTests` and `test_protocol.py` hold both halves to it, and a renewal
+        /// copies the key from the record that asked, so it never changes.
+        /// </remarks>
+        public static string ClientKeyOf(X509Certificate2 first)
+        {
+            if (first == null)
+            {
+                throw new ArgumentNullException(nameof(first));
+            }
+
+            return ClientKeyOf(first.RawData);
+        }
+
+        /// <summary>
+        /// The same, over the DER of the client's first certificate, as the store keeps it.
+        /// </summary>
+        public static string ClientKeyOf(byte[] firstDer)
+        {
+            if (firstDer == null)
+            {
+                throw new ArgumentNullException(nameof(firstDer));
+            }
+
+            var label = System.Text.Encoding.ASCII.GetBytes(ClientKeyLabel);
+            var input = new byte[label.Length + firstDer.Length];
+            Buffer.BlockCopy(label, 0, input, 0, label.Length);
+            Buffer.BlockCopy(firstDer, 0, input, label.Length, firstDer.Length);
+
+            using (var sha256 = SHA256.Create())
+            {
+                return KeePassGate.Hex.Of(sha256.ComputeHash(input));
+            }
+        }
+
         /// <summary>The first bytes of a digest, for a display that has to fit on one line.</summary>
         public static string Shorten(string digest)
         {

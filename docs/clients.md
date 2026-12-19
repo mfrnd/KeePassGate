@@ -25,15 +25,16 @@ no **X**.
 | **X** | on a client's first row: revokes the client, with every certificate it holds |
 
 **Resting the pointer on a row names its profiles and its keys in full**: each profile it holds,
-marked `(removed)` where this database no longer names it, the **client key**, which is the
-fingerprint of the certificate the client paired with and stays the same through every renewal, and
-the **admission key**, the fingerprint of the certificate this row admits. The
-[audit file](audit.md) names both on every line, as `clientKey` and `admissionKey`. A name is the
-program's own choice and need not be unique, so two clients under one name are two programs that
-chose the same name, such as one program on two machines, each with a client key of its own. Every
-count of clients on these pages counts client keys, and a sentence naming two clients that share a
-name adds the start of each client key, "agent (3f2a9c1e)". The key is in the tooltip rather than in
-a column because the page has no room for one beside the names, and it does not scroll.
+marked `(removed)` where this database no longer names it, the **client key**, which is made from
+the certificate the client paired with, stays the same through every renewal and is never any
+certificate's admission key, and the **admission key**, the fingerprint of the certificate this row
+admits. The [audit file](audit.md) names both on every line, as `clientKey` and `admissionKey`. A
+name is the program's own choice and need not be unique, so two clients under one name are two
+programs that chose the same name, such as one program on two machines, each with a client key of
+its own. Every count of clients on these pages counts client keys, and a sentence naming two clients
+that share a name adds the start of each client key, "agent (3f2a9c1e)". The key is in the tooltip
+rather than in a column because the page has no room for one beside the names, and it does not
+scroll.
 
 **A client whose first cell is red** has its renewals refused, by one of the
 [standing answers](#taking-a-standing-answer-back) the renewal dialog can give. An answer is about

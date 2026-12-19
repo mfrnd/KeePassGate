@@ -1081,8 +1081,8 @@ has no admission left: nothing is removed for a client that is gone (§618). *He
 **An admission** is a record of kind `client`, a record for each certificate admitted, holding
 today's record text (`CA.md` §223). As measured its members are `certificate`, `client`, the
 client key, `issuer`, the `id` of the authority that issued it, and `profiles`. The client key is
-today's: the admission key of the certificate the client paired with, copied into every record a
-renewal writes, `CA.md` §217.
+today's: SHA-256 over the label `kpg-client-key` and the certificate the client paired with, never
+that certificate's admission key, copied into every record a renewal writes, `CA.md` §217.
 
 **The admission's content** (S4) holds a member for each field of today's record, beside
 `nonce`:
@@ -1091,7 +1091,7 @@ renewal writes, `CA.md` §217.
 | --- | --- |
 | `certificate` | the admission key: the SHA-256 over the certificate, as 64 lowercase hexadecimal characters, `CA.md` §217 |
 | `der` | the certificate itself, base64 of its DER |
-| `client` | the client key, in the form of an admission key |
+| `client` | the client key, 64 lowercase hexadecimal characters as an admission key is |
 | `issuer` | the `id` of the authority that issued the certificate (§614) |
 | `profiles` | the approved names, separated by single spaces, and empty for none: written each once and in ordinal order, as measured, and read as a set |
 | `subject` | the subject as issued |
@@ -1203,7 +1203,7 @@ is that a key has no date at which it expires, so a revocation and its item in e
 entry stay for good (§643).
 
 **A revoked client pairs again**, and is then a new client under a new client key, since a
-pairing writes the new certificate's own key as the client key (reasoning, from `CA.md` §217).
+pairing writes a client key made from the new certificate (reasoning, from `CA.md` §217).
 
 **What replaces what.** Nothing replaces an admission. An admission whose client key is revoked,
 whose certificate was taken away, or whose issuer is retired, is deleted with a deletion record

@@ -309,9 +309,9 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_saves, Is.EqualTo(1), "saved with the answer");
                 Assert.That(_database.Database.Modified, Is.False, "and nothing is left to save");
                 Assert.That(renewal.Told, Is.Empty, "and nothing is told");
-                Assert.That(renewal.Session.Refuses(renewal.Key), Is.False, "nothing is held in memory");
+                Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.False, "nothing is held in memory");
 
-                var key = renewal.Key;
+                var key = renewal.ClientKey;
                 _database.Reopen();
 
                 var standing = new StoredAdmissions(_database.Database).Answer(key);
@@ -362,7 +362,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(_saves, Is.EqualTo(1), "saved with the answer");
                     Assert.That(renewal.Standing.IsForever, Is.True);
                     Assert.That(renewal.Told, Is.Empty, "and nothing is told");
-                    Assert.That(renewal.Session.Refuses(renewal.Key), Is.False, "nothing is held in memory");
+                    Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.False, "nothing is held in memory");
                 }
                 finally
                 {
@@ -389,10 +389,10 @@ namespace KeePassGate.Host.Tests
             using (var entryDialog = new PwEntryForm())
             {
                 var earlier = RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(-1));
-                Assume.That(renewal.Writer.AnswerRenewal(_database.Database, renewal.Key, earlier, Array.Empty<string>()).Ok, Is.True);
+                Assume.That(renewal.Writer.AnswerRenewal(_database.Database, renewal.ClientKey, earlier, Array.Empty<string>()).Ok, Is.True);
                 Assume.That(_database.Database.Modified, Is.False);
                 _saves = 0;
-                var before = new StoredAdmissions(_database.Database).Standing(renewal.Key).Standing;
+                var before = new StoredAdmissions(_database.Database).Standing(renewal.ClientKey).Standing;
 
                 var raised = false;
                 System.Windows.Forms.Form opened = null;
@@ -455,12 +455,12 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_saves, Is.EqualTo(cause == "unsaved" ? 1 : 0));
                 if (before != null)
                 {
-                    Assert.That(new StoredAdmissions(_database.Database).Standing(renewal.Key).Standing, Is.EqualTo(before),
+                    Assert.That(new StoredAdmissions(_database.Database).Standing(renewal.ClientKey).Standing, Is.EqualTo(before),
                         "the answer the database held before is what it holds");
                 }
 
                 Assert.That(_database.Database.Modified, Is.False, "and nothing is marked");
-                Assert.That(renewal.Session.Refuses(renewal.Key), Is.True, "the answer holds until KeePass exits");
+                Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.True, "the answer holds until KeePass exits");
                 Assert.That(renewal.Told, Has.Count.EqualTo(1), "told once");
                 Assert.That(renewal.Told[0], Does.StartWith("The answer to the renewal was not written: "));
                 Assert.That(renewal.Told[0], Does.EndWith("." + Environment.NewLine + "Renewal stays refused until KeePass exits."));
@@ -492,10 +492,10 @@ namespace KeePassGate.Host.Tests
             {
                 var context = renewal.Ask(
                     RenewalApproval.Refused(RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(3))),
-                    () => new StoredAdmissions(_database.Database).Refuse(renewal.Key, RenewalRefusal.Forever()));
+                    () => new StoredAdmissions(_database.Database).Refuse(renewal.ClientKey, RenewalRefusal.Forever()));
 
                 Assert.That(context.Status, Is.EqualTo(403), context.Json);
-                var standing = new StoredAdmissions(_database.Database).Standing(renewal.Key);
+                var standing = new StoredAdmissions(_database.Database).Standing(renewal.ClientKey);
                 Assert.That(standing.Standing, Has.Count.EqualTo(2), "both stand");
                 Assert.That(standing.Answer.IsForever, Is.True, "and the stricter is the answer");
                 Assert.That(renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null).Json,
@@ -510,7 +510,7 @@ namespace KeePassGate.Host.Tests
             // the write's condition under the writer's lock, as a revocation is, and answered at once.
             using (var renewal = new RealRenewal(this))
             {
-                renewal.BeforeTheWrite = () => new StoredAdmissions(_database.Database).Refuse(renewal.Key, RenewalRefusal.Forever());
+                renewal.BeforeTheWrite = () => new StoredAdmissions(_database.Database).Refuse(renewal.ClientKey, RenewalRefusal.Forever());
 
                 var context = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
 
@@ -553,7 +553,7 @@ namespace KeePassGate.Host.Tests
 
                 Assert.That(context.Status, Is.EqualTo(403), context.Json);
                 Assert.That(_saves, Is.Zero);
-                Assert.That(renewal.Session.Refuses(renewal.Key), Is.True);
+                Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.True);
                 Assert.That(renewal.Told, Has.Count.EqualTo(1));
                 Assert.That(renewal.Told[0], Does.StartWith("The answer to the renewal was not written: "));
             }
@@ -577,7 +577,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(renewal.Standing, Is.Not.Null, "the answer stays in the open database");
                 Assert.That(renewal.Standing.IsForever, Is.True);
                 Assert.That(_database.Database.Modified, Is.True, "marked, so KeePass asks before it is thrown away");
-                Assert.That(renewal.Session.Refuses(renewal.Key), Is.False, "nothing is held beside it");
+                Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.False, "nothing is held beside it");
                 Assert.That(renewal.Told, Is.EqualTo(new[]
                 {
                     "The save of the answer to the renewal could not be confirmed: the file on disk does not hold " +
@@ -999,6 +999,7 @@ namespace KeePassGate.Host.Tests
             private readonly IGateTarget _target;
             private readonly System.Security.Cryptography.X509Certificates.X509Certificate2 _client;
             private readonly string _key;
+            private readonly string _clientKey;
 
             public RealRenewal(RenewalInRealDatabaseTests test)
                 : this(test, CurrentThread.Instance)
@@ -1031,6 +1032,7 @@ namespace KeePassGate.Host.Tests
                 var record = AdmissionRecord.For(_client, DateTimeOffset.UtcNow, new[] { "ops" }, _target.DatabaseId);
                 Assume.That(writer.WriteAdmission(database, record).Ok, Is.True);
                 _key = record.AdmissionKey;
+                _clientKey = record.ClientKey;
                 test._saves = 0;
             }
 
@@ -1062,9 +1064,18 @@ namespace KeePassGate.Host.Tests
             /// </summary>
             public ApprovalBook Book { get; set; }
 
+            /// <summary>The certificate's admission key.</summary>
             public string Key
             {
                 get { return _key; }
+            }
+
+            /// <summary>
+            /// The client key its record names it by, which every answer is kept under.
+            /// </summary>
+            public string ClientKey
+            {
+                get { return _clientKey; }
             }
 
             public string DatabaseId
@@ -1079,7 +1090,7 @@ namespace KeePassGate.Host.Tests
 
             public RenewalRefusal Standing
             {
-                get { return new StoredAdmissions(_test._database.Database).Answer(_key); }
+                get { return new StoredAdmissions(_test._database.Database).Answer(_clientKey); }
             }
 
             public GateContext Ask(RenewalApproval answer, Action meanwhile)

@@ -214,10 +214,11 @@ namespace KeePassGate.Tests
             using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
             {
                 var key = CertificateDigest.Of(certificate);
+                var client = CertificateDigest.ClientKeyOf(certificate);
                 var ways = new Dictionary<string, Action<MemoryStore, string>>
                 {
                     { "in force", (store, served) => { } },
-                    { "revoked", (store, served) => StoreSeeds.Revoke(store, key) },
+                    { "revoked", (store, served) => StoreSeeds.Revoke(store, client) },
                     { "taken away", (store, served) => StoreSeeds.TakeAway(store, key) },
                     {
                         "named by a second admission",
@@ -262,10 +263,11 @@ namespace KeePassGate.Tests
             using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
             {
                 var key = CertificateDigest.Of(certificate);
+                var client = CertificateDigest.ClientKeyOf(certificate);
                 var store = new ComposedStore(StoreRecords.One);
                 var members = AdmissionRecord.For(certificate, _now, new[] { "ops" }, StoreRecords.Hex('a')).Members();
                 store.Add(StoreComposer.Record(
-                    StoreRecords.One, "client", "client:" + key, StoreComposer.Content(members.Select(member => (member.Key, member.Value)).ToArray())));
+                    StoreRecords.One, "client", "client:" + client, StoreComposer.Content(members.Select(member => (member.Key, member.Value)).ToArray())));
                 string entry;
                 using (var reading = store.Read())
                 {
@@ -274,12 +276,12 @@ namespace KeePassGate.Tests
 
                 var held = Renewal(StoreRecords.Hex('a'), entry);
                 var decision = kind == "revoked"
-                    ? StoreComposer.Record(StoreRecords.One, "revoked", "client:" + key, StoreComposer.Content(("client", key)))
+                    ? StoreComposer.Record(StoreRecords.One, "revoked", "client:" + client, StoreComposer.Content(("client", client)))
                     : StoreComposer.Record(
                         StoreRecords.One, "withdrawn", "certificate:" + key, StoreComposer.Content(("certificate", key), ("renewed", string.Empty)));
                 store.Add(decision);
                 store.Restate(kind == "revoked"
-                    ? StoreComposer.Item(("client", key), ("kind", "revoked"))
+                    ? StoreComposer.Item(("client", client), ("kind", "revoked"))
                     : StoreComposer.Item(
                         ("certificate", key), ("id", KeePassGate.Hex.Of(decision.Identifier)), ("kind", "withdrawn"), ("renewed", string.Empty)));
 

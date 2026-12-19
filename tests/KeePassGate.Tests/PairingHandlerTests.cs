@@ -625,7 +625,7 @@ namespace KeePassGate.Tests
             Assert.That(line.Issued, Is.EqualTo(_target.Admitted.AdmissionKey), "the key the record admits");
             Assert.That(line.AdmissionKey, Is.Null, "the asker held no certificate");
             Assert.That(line.ClientKey, Is.EqualTo(_target.Admitted.ClientKey), "the client the record admits");
-            Assert.That(line.ClientKey, Is.EqualTo(line.Issued), "whose first certificate this is");
+            Assert.That(line.ClientKey, Is.Not.EqualTo(line.Issued), "made from it, and never its key");
             Assert.That(line.DatabaseId, Is.EqualTo(_target.DatabaseId));
             Assert.That(line.Line(), Does.Not.Contain("reader"), "never a profile");
         }
@@ -2018,7 +2018,7 @@ namespace KeePassGate.Tests
                 _target.BeforeWrite = () =>
                 {
                     _target.BeforeWrite = null;
-                    StoreSeeds.Revoke(_target.Store, CertificateDigest.Of(first));
+                    StoreSeeds.Revoke(_target.Store, CertificateDigest.ClientKeyOf(first));
                     _target.Store.Synchronize(copy);
                 };
                 var approval = Answering(request => PairingApproval.Approved(new[] { "ops" }));

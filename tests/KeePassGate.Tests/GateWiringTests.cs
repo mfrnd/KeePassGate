@@ -198,7 +198,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var client = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(client);
+                var admission = Admit(client);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
                     new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), new ApprovalBook());
@@ -206,14 +206,14 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    Assert.That(panel.Revoke(key), Is.Null);
+                    Assert.That(panel.Revoke(admission.ClientKey), Is.Null);
 
                     _database.Records.NextReadThrows = new NullReferenceException("a defect naming the clients");
                     form.DialogResult = DialogResult.OK;
                     form.RaiseClosed();
                 }
 
-                Assert.That(Admitted(key), Is.Null, "the revocation never landed");
+                Assert.That(Admitted(admission.AdmissionKey), Is.Null, "the revocation never landed");
                 Assert.That(incidents.Recent, Has.Exactly(1).Contains(nameof(NullReferenceException)));
             }
         }
@@ -559,24 +559,27 @@ namespace KeePassGate.Tests
             using (var paired = issuer.IssueClient("agent-fictitious", "reader"))
             using (var client = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                // A client that renewed, so the renewal's client key is not its certificate's own:
-                // each line names a certificate and the client the revocation ended.
+                // A client that renewed: each line names a certificate and the client the
+                // revocation ended, whose key is neither certificate's own.
                 var pairedWith = Admit(paired);
-                var key = Admit(client, pairedWith);
+                var key = Admit(client, pairedWith).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
-                RevokeAndClose(factory, pairedWith, DialogResult.Cancel);
+                RevokeAndClose(factory, pairedWith.ClientKey, DialogResult.Cancel);
 
                 Assert.That(audit.Entries, Is.Empty, "a Cancel took it away again");
                 Assert.That(Admitted(key), Is.Not.Null);
 
-                RevokeAndClose(factory, pairedWith, DialogResult.OK);
+                RevokeAndClose(factory, pairedWith.ClientKey, DialogResult.OK);
 
-                Assert.That(audit.Entries.Select(entry => entry.AdmissionKey), Is.EquivalentTo(new[] { pairedWith, key }));
+                Assert.That(
+                    audit.Entries.Select(entry => entry.AdmissionKey),
+                    Is.EquivalentTo(new[] { pairedWith.AdmissionKey, key }));
                 var line = audit.Entries.Single(entry => entry.AdmissionKey == key);
                 Assert.That(line.AdmissionKey, Is.EqualTo(key), "read before OK's write deleted the admission");
-                Assert.That(line.ClientKey, Is.EqualTo(pairedWith));
+                Assert.That(line.ClientKey, Is.EqualTo(pairedWith.ClientKey));
+                Assert.That(audit.Entries.Select(entry => entry.ClientKey), Has.No.Member(pairedWith.AdmissionKey));
                 Assert.That(Admitted(key), Is.Null, "and the client is revoked all the same");
                 Assert.That(line.OperationId, Is.Null, "no route asked for it");
                 Assert.That(line.Decision, Is.EqualTo(AuditEntry.Revoked));
@@ -596,8 +599,9 @@ namespace KeePassGate.Tests
             using (var first = issuer.IssueClient("agent-fictitious", "reader"))
             using (var renewed = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var client = Admit(first);
-                var second = Admit(renewed, client);
+                var pairing = Admit(first);
+                var client = pairing.ClientKey;
+                var second = Admit(renewed, pairing).AdmissionKey;
                 var elsewhere = new string('e', 64);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
@@ -614,7 +618,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(
                     audit.Entries.Select(line => (line.AdmissionKey, line.ClientKey)),
-                    Is.EquivalentTo(new[] { (client, client), (second, client), (null, elsewhere) }));
+                    Is.EquivalentTo(new[] { (pairing.AdmissionKey, client), (second, client), (null, elsewhere) }));
             }
         }
 
@@ -632,12 +636,13 @@ namespace KeePassGate.Tests
             using (var elsewhere = issuer.IssueClient("agent-fictitious", "reader"))
             using (var twice = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var client = Admit(admitted);
+                var admission = Admit(admitted);
+                var client = admission.ClientKey;
                 StoreSeeds.Client(_database.Store, AdmissionRecord.For(
-                    elsewhere, DateTimeOffset.UtcNow, new[] { "reader" }, new string('b', 64), client, client).Members());
+                    elsewhere, DateTimeOffset.UtcNow, new[] { "reader" }, new string('b', 64), client, admission.AdmissionKey).Members());
                 var served = StoreSeeds.Served(_database.Store);
                 StoreSeeds.Client(_database.Store, AdmissionRecord.For(
-                    twice, DateTimeOffset.UtcNow, new[] { "reader" }, served, client, client).Members());
+                    twice, DateTimeOffset.UtcNow, new[] { "reader" }, served, client, admission.AdmissionKey).Members());
                 StoreSeeds.Client(_database.Store, AdmissionRecord.For(
                     twice, DateTimeOffset.UtcNow, new[] { "reader" }, served, new string('d', 64), null).Members());
                 var factory = new AuthorityPanelFactory(
@@ -647,7 +652,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(
                     audit.Entries.Select(line => (line.AdmissionKey, line.ClientKey)),
-                    Is.EqualTo(new[] { (client, client) }));
+                    Is.EqualTo(new[] { (admission.AdmissionKey, client) }));
             }
         }
 
@@ -663,7 +668,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(certificate);
+                var admission = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
                     new AdmissionAudit(new ThrowingAudit()), new SessionRefusals(), new ApprovalBook());
@@ -674,20 +679,20 @@ namespace KeePassGate.Tests
                     var profiles = ControlTree.FindByName<ProfileList>(panel, ProfileList.ControlName);
                     profiles.Add("deploy");
                     Assume.That(profiles.Shown, Has.Member("deploy"), "the profile waits for OK");
-                    Assert.That(panel.Revoke(key), Is.Null);
+                    Assert.That(panel.Revoke(admission.ClientKey), Is.Null);
 
                     form.DialogResult = DialogResult.OK;
                     form.RaiseClosed();
                 }
 
-                Assert.That(Admitted(key), Is.Null, "the revocation is in the store");
+                Assert.That(Admitted(admission.AdmissionKey), Is.Null, "the revocation is in the store");
                 Assert.That(Named("deploy"), Is.True, "and the profile added on the same OK is on the list");
                 Assert.That(incidents.Recent, Has.Exactly(1).Contains(nameof(NullReferenceException)), "the defect reached the catch-all");
                 Assert.That(incidents.Recent.Single(), Does.StartWith("the OK of the " + GateName.Product + " tab did not run to its end"),
                     "true of an OK whose store's part was written");
                 Assert.That(
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
-                    Has.Some.Contains("the plugin's store holds what the " + GateName.Product + " tab held").And.Contains(CertificateDigest.Shorten(key)),
+                    Has.Some.Contains("the plugin's store holds what the " + GateName.Product + " tab held").And.Contains(CertificateDigest.Shorten(admission.ClientKey)),
                     "and a line telling what landed is written before the lines that threw");
             }
         }
@@ -706,8 +711,8 @@ namespace KeePassGate.Tests
             using (var revoked = issuer.IssueClient("agent-fictitious", "reader"))
             using (var refused = issuer.IssueClient("agent-invented", "reader"))
             {
-                var key = Admit(revoked);
-                var other = Admit(refused);
+                var admission = Admit(revoked);
+                var other = Admit(refused).ClientKey;
                 session.Refuse(other);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
@@ -717,13 +722,13 @@ namespace KeePassGate.Tests
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
                     Assert.That(panel.AllowRenewal(other), Is.Null);
-                    Assert.That(panel.Revoke(key), Is.Null);
+                    Assert.That(panel.Revoke(admission.ClientKey), Is.Null);
 
                     form.DialogResult = DialogResult.OK;
                     form.RaiseClosed();
                 }
 
-                Assert.That(Admitted(key), Is.Null, "the revocation is in the store");
+                Assert.That(Admitted(admission.AdmissionKey), Is.Null, "the revocation is in the store");
                 Assert.That(session.Refuses(other), Is.False, "the answer for this session is lifted");
                 Assert.That(
                     _log.Entries.Select(entry => entry.Message),
@@ -755,21 +760,21 @@ namespace KeePassGate.Tests
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
-                TakeAwayAndClose(factory, first, DialogResult.Cancel);
+                TakeAwayAndClose(factory, first.AdmissionKey, DialogResult.Cancel);
 
                 Assert.That(audit.Entries, Is.Empty, "a Cancel took it away again");
-                Assert.That(Admitted(first), Is.Not.Null);
+                Assert.That(Admitted(first.AdmissionKey), Is.Not.Null);
 
-                TakeAwayAndClose(factory, first, DialogResult.OK);
+                TakeAwayAndClose(factory, first.AdmissionKey, DialogResult.OK);
 
                 var line = audit.Entries.Single();
-                Assert.That(line.AdmissionKey, Is.EqualTo(first));
-                Assert.That(line.ClientKey, Is.EqualTo(first));
+                Assert.That(line.AdmissionKey, Is.EqualTo(first.AdmissionKey));
+                Assert.That(line.ClientKey, Is.EqualTo(first.ClientKey));
                 Assert.That(line.Decision, Is.EqualTo(AuditEntry.Revoked));
                 Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.RevokedByOperatorReason));
                 Assert.That(line.DatabaseId, Is.EqualTo(databaseId));
-                Assert.That(Admitted(first), Is.Null, "the certificate is taken away");
-                Assert.That(Admitted(second), Is.Not.Null, "and the client is not revoked");
+                Assert.That(Admitted(first.AdmissionKey), Is.Null, "the certificate is taken away");
+                Assert.That(Admitted(second.AdmissionKey), Is.Not.Null, "and the client is not revoked");
             }
         }
 
@@ -782,7 +787,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(certificate);
+                var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
                     new AdmissionAudit(new ThrowingAudit()), new SessionRefusals(), new ApprovalBook());
@@ -823,15 +828,17 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    Assert.That(panel.TakeAway(first), Is.Null);
-                    Assert.That(panel.Revoke(first), Is.Null);
+                    Assert.That(panel.TakeAway(first.AdmissionKey), Is.Null);
+                    Assert.That(panel.Revoke(first.ClientKey), Is.Null);
 
                     form.DialogResult = DialogResult.OK;
                     form.RaiseClosed();
                 }
 
-                Assert.That(audit.Entries.Select(line => line.AdmissionKey), Is.EquivalentTo(new[] { first, second }));
-                Assert.That(audit.Entries.Select(line => line.ClientKey), Is.All.EqualTo(first));
+                Assert.That(
+                    audit.Entries.Select(line => line.AdmissionKey),
+                    Is.EquivalentTo(new[] { first.AdmissionKey, second.AdmissionKey }));
+                Assert.That(audit.Entries.Select(line => line.ClientKey), Is.All.EqualTo(first.ClientKey));
             }
         }
 
@@ -848,7 +855,8 @@ namespace KeePassGate.Tests
             using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
             {
                 var key = CertificateDigest.Of(certificate);
-                var members = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, new[] { "reader" }, Served(), key, null)
+                var members = AdmissionRecord.For(
+                        certificate, DateTimeOffset.UtcNow, new[] { "reader" }, Served(), CertificateDigest.ClientKeyOf(certificate), null)
                     .Members().ToDictionary(member => member.Key, member => member.Value);
                 if (how == "listed twice")
                 {
@@ -881,7 +889,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(certificate);
+                var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
@@ -917,7 +925,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(certificate);
+                var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
@@ -959,16 +967,16 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var client = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(client);
+                var admission = Admit(client);
                 StoreSeeds.Beside(_database.Store);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
-                RevokeAndClose(factory, key, DialogResult.OK);
+                RevokeAndClose(factory, admission.ClientKey, DialogResult.OK);
 
                 var line = audit.Entries.Single();
                 Assert.That(line.AdmissionKey, Is.Null);
-                Assert.That(line.ClientKey, Is.EqualTo(key), "a client that never renewed is its own client key");
+                Assert.That(line.ClientKey, Is.EqualTo(admission.ClientKey), "the client the revocation ended");
                 Assert.That(line.DatabaseId, Is.Null);
             }
         }
@@ -1005,9 +1013,11 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// Admits a certificate under the authority the database serves, as a pairing does, or as
-        /// a renewal of the client given; answers its admission key.
+        /// a renewal of the admission given does; answers the record written, which carries the
+        /// certificate's admission key and the client key that names its client.
         /// </summary>
-        private string Admit(System.Security.Cryptography.X509Certificates.X509Certificate2 certificate, string client = null)
+        private AdmissionRecord Admit(
+            System.Security.Cryptography.X509Certificates.X509Certificate2 certificate, AdmissionRecord renewing = null)
         {
             string served;
             using (var reading = _database.Store.Read())
@@ -1015,10 +1025,12 @@ namespace KeePassGate.Tests
                 served = StoreAuthorities.Served(reading);
             }
 
-            var key = CertificateDigest.Of(certificate);
-            StoreSeeds.Admit(_database.Store, AdmissionRecord.For(
-                certificate, DateTimeOffset.UtcNow, new[] { "reader" }, served, client ?? key, client));
-            return key;
+            var record = AdmissionRecord.For(
+                certificate, DateTimeOffset.UtcNow, new[] { "reader" }, served,
+                renewing == null ? CertificateDigest.ClientKeyOf(certificate) : renewing.ClientKey,
+                renewing?.AdmissionKey);
+            StoreSeeds.Admit(_database.Store, record);
+            return record;
         }
 
         /// <summary>Whether a profile name is on the list of the database's store now.</summary>
@@ -1054,7 +1066,8 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var client = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(client);
+                var admission = Admit(client);
+                var key = admission.ClientKey;
 
                 switch (kind)
                 {
@@ -1078,7 +1091,7 @@ namespace KeePassGate.Tests
 
                 AllowAndClose(factory, key, DialogResult.OK);
                 Assert.That(Stands(session, key), Is.False, "OK lifted it");
-                Assert.That(Admitted(key), Is.Not.Null, "and the client is still admitted");
+                Assert.That(Admitted(admission.AdmissionKey), Is.Not.Null, "and the client is still admitted");
                 Assert.That(
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
                     Has.Some.StartsWith("renewals of the client " + CertificateDigest.Shorten(key) + " are asked about again"),
@@ -1096,7 +1109,7 @@ namespace KeePassGate.Tests
             using (var issuer = TestAuthority.New())
             using (var client = issuer.IssueClient("agent-fictitious", "reader"))
             {
-                var key = Admit(client);
+                var key = Admit(client).ClientKey;
                 StoreSeeds.Refuse(_database.Store, key, RenewalRefusal.Forever());
                 _database.Records.Unwritable = "the dialogs were not watched";
 

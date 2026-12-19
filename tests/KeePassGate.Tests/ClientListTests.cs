@@ -1088,7 +1088,8 @@ namespace KeePassGate.Tests
                     .ToList();
 
                 Assert.That(tips, Is.EqualTo(new[] { Keys(null, renewed), Keys(null, older), Keys(null, other) }));
-                Assert.That(tips[0], Does.Contain("Client key " + older.AdmissionKey), "a renewal is the client that paired");
+                Assert.That(tips[0], Does.Contain("Client key " + older.ClientKey), "a renewal is the client that paired");
+                Assert.That(tips[1], Does.Not.Contain("Client key " + older.AdmissionKey), "known by a key of its own");
                 Assert.That(tips[2], Does.Not.Contain(older.ClientKey), "another program under the name is another client");
             }
         }

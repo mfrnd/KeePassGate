@@ -87,14 +87,14 @@ namespace KeePassGate.Tests
         [Test]
         public void A_renewed_certificate_is_the_same_client_however_often_it_renews()
         {
-            // The client key is the certificate the client paired with, copied from the record that
-            // asked, so a renewal of a renewal is still the client that paired.
+            // The client key is made from the certificate the client paired with and copied from
+            // the record that asked, so a renewal of a renewal is still the client that paired.
             var operatorAt = FakeRenewalApproval.Approving();
             string paired;
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                paired = CertificateDigest.Of(old);
+                paired = CertificateDigest.ClientKeyOf(old);
                 var first = Renew(operatorAt, old, "{}");
                 Assert.That(first.Status, Is.EqualTo(200), first.Json);
 
@@ -323,7 +323,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(403));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("refused")));
-                Assert.That(_authority.StandingRefusal(CertificateDigest.Of(old)), Is.Null);
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null);
 
                 Renew(operatorAt, old, "{}");
                 Assert.That(operatorAt.Asked, Is.EqualTo(2));
@@ -380,7 +380,7 @@ namespace KeePassGate.Tests
             using (var other = _authority.IssueAdmittedClient("reader"))
             {
                 Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
-                Assert.That(_authority.StandingRefusal(CertificateDigest.Of(old)), Is.Null,
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null,
                     "held in the plugin's memory, never in the database");
 
                 _now = _now.AddDays(300);
@@ -467,7 +467,7 @@ namespace KeePassGate.Tests
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
-                StoreSeeds.Refuse(_authority.Store, CertificateDigest.Of(old), RenewalRefusal.Forever());
+                StoreSeeds.Refuse(_authority.Store, CertificateDigest.ClientKeyOf(old), RenewalRefusal.Forever());
 
                 var again = Renew(operatorAt, old, "{}");
 
@@ -539,7 +539,7 @@ namespace KeePassGate.Tests
                 Assert.That(first.Status, Is.EqualTo(403));
                 Assert.That(second.Status, Is.EqualTo(503));
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
-                Assert.That(_authority.StandingRefusal(CertificateDigest.Of(old)).IsForever, Is.True);
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)).IsForever, Is.True);
             }
         }
 
@@ -601,7 +601,7 @@ namespace KeePassGate.Tests
                     Assert.That(byTheOther.Status, Is.EqualTo(409), byTheOther.Json);
                     Assert.That(byTheOther.Json, Is.EqualTo(HttpResponse.ErrorBody("forever")));
                     Assert.That(refusing.Asked, Is.EqualTo(1), "nobody was asked about the second certificate");
-                    Assert.That(_authority.StandingRefusal(CertificateDigest.Of(old)).IsForever, Is.True, "by the client key");
+                    Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)).IsForever, Is.True, "by the client key");
                 }
             }
         }
@@ -614,7 +614,7 @@ namespace KeePassGate.Tests
             // nothing, stands beside the new version, and the stricter is the answer.
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 var day = _now.AddDays(3);
                 StoreSeeds.Refuse(_authority.Store, key, RenewalRefusal.Until(_now.AddDays(1)));
                 _now = _now.AddDays(2);
@@ -650,7 +650,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 if (how == "lost")
                 {
                     Lose(key);
@@ -686,7 +686,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 _authority.BeforeWrite = () =>
                 {
                     _authority.BeforeWrite = null;
@@ -808,7 +808,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(403), "the refusal stands");
@@ -845,7 +845,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(403), context.Json);
@@ -890,7 +890,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
                 Assert.That(operatorAt.Told, Is.Empty);
-                Assert.That(_session.Refuses(CertificateDigest.Of(old)), Is.EqualTo(given == "this session"),
+                Assert.That(_session.Refuses(CertificateDigest.ClientKeyOf(old)), Is.EqualTo(given == "this session"),
                     "the plugin's memory holds an answer for this session alone");
             }
         }
@@ -1207,7 +1207,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var key = CertificateDigest.Of(old);
+                var key = CertificateDigest.ClientKeyOf(old);
                 _authority.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(503));
                 _authority.AdmitAnswers = null;
@@ -1359,7 +1359,7 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                var client = CertificateDigest.Of(old);
+                var client = CertificateDigest.ClientKeyOf(old);
                 var first = Renew(operatorAt, old, "{}");
                 Assume.That(first.Status, Is.EqualTo(200), first.Json);
 
@@ -1461,7 +1461,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private void SameClientTwice(X509Certificate2 paired, GateContext earlier, GateContext later)
         {
-            var client = CertificateDigest.Of(paired);
+            var client = CertificateDigest.ClientKeyOf(paired);
             using (var first = Identity(earlier.Json))
             using (var second = Identity(later.Json))
             {
@@ -1646,7 +1646,7 @@ namespace KeePassGate.Tests
                     Assert.That(line.OperationId, Is.EqualTo(GateOperations.RenewCertificate));
                     Assert.That(line.Decision, Is.EqualTo(AuditEntry.Approved));
                     Assert.That(line.AdmissionKey, Is.EqualTo(CertificateDigest.Of(old)), "the certificate that asked");
-                    Assert.That(line.ClientKey, Is.EqualTo(CertificateDigest.Of(old)), "the client, which paired with it");
+                    Assert.That(line.ClientKey, Is.EqualTo(CertificateDigest.ClientKeyOf(old)), "the client, which paired with it");
                     Assert.That(line.Issued, Is.EqualTo(CertificateDigest.Of(renewed)), "and the one admitted in its place");
                     Assert.That(line.Line(), Does.Not.Contain("reader"), "never a profile");
                 }
@@ -1737,7 +1737,7 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(503));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
                 Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was written");
-                Assert.That(_authority.StandingRefusal(CertificateDigest.Of(old)), Is.Null);
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null);
                 Assert.That(_audit.Entries, Is.Empty,
                     "the screen that took the question away wrote it down as it did, so the handler writes nothing");
             }

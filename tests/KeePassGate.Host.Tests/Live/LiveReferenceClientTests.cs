@@ -258,10 +258,13 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(KeyIn(_storedIdentity), Is.EqualTo(paired), _storedIdentity.ToString());
             Assert.That(KeyIn(_gateWhoami), Is.EqualTo(paired), _gateWhoami.ToString());
 
-            // And a pairing's certificate is the client's first, so its client key is the same key,
-            // stored on the client's side and kept in the record on the gate's.
-            Assert.That(ClientKeyIn(_storedIdentity), Is.EqualTo(paired), _storedIdentity.ToString());
-            Assert.That(ClientKeyIn(_gateWhoami), Is.EqualTo(paired), _gateWhoami.ToString());
+            // And a pairing's certificate is the client's first, which its client key is made from:
+            // the same key stored on the client's side and kept in the record on the gate's, and
+            // never the certificate's own.
+            var client = ClientKeyIn(_storedIdentity);
+            Assert.That(client, Does.Match("^[0-9a-f]{64}$"), _storedIdentity.ToString());
+            Assert.That(client, Is.Not.EqualTo(paired), _storedIdentity.ToString());
+            Assert.That(ClientKeyIn(_gateWhoami), Is.EqualTo(client), _gateWhoami.ToString());
         }
 
         [Test]
@@ -279,11 +282,12 @@ namespace KeePassGate.Host.Tests.Live
                 "a new certificate is a new key");
             Assert.That(KeyIn(_renewed), Is.EqualTo(KeyIn(_renewedIdentity)), "and it is the one stored");
 
-            // The same client under a new certificate: the client key the client copied is the one
-            // the gate copied into the new record, and both are the key it paired with.
+            // The same client under a new certificate: the client key the client copied is the key
+            // the gate copied into the new record, and both are the key it was paired under.
             Assert.That(_renewedWhoami.ExitCode, Is.Zero, _renewedWhoami.ToString());
-            Assert.That(ClientKeyIn(_renewedIdentity), Is.EqualTo(KeyIn(_paired)), _renewedIdentity.ToString());
-            Assert.That(ClientKeyIn(_renewedWhoami), Is.EqualTo(KeyIn(_paired)), _renewedWhoami.ToString());
+            var client = ClientKeyIn(_storedIdentity);
+            Assert.That(ClientKeyIn(_renewedIdentity), Is.EqualTo(client), _renewedIdentity.ToString());
+            Assert.That(ClientKeyIn(_renewedWhoami), Is.EqualTo(client), _renewedWhoami.ToString());
             Assert.That(KeyIn(_renewedWhoami), Is.EqualTo(KeyIn(_renewed)), _renewedWhoami.ToString());
             Assert.That(_renewedStatus.ExitCode, Is.Zero, "the new identity is admitted: " + _renewedStatus);
             Assert.That(_renewed.Errors, Does.Not.Contain("still admitted"), "the old one was given up");

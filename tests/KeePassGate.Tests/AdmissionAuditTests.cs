@@ -65,15 +65,16 @@ namespace KeePassGate.Tests
         [Test]
         public void A_pairing_is_written_as_the_operator_answered_it_and_names_its_invitation()
         {
-            _check.Admissions.Paired(Database, "invitation-one", Issued);
+            _check.Admissions.Paired(Database, "invitation-one", Issued, ClientKey);
             _check.Admissions.PairingRefused(Database, "invitation-two");
             _check.Admissions.PairingUnanswered(Database, "invitation-three");
 
-            // An approved pairing's client key is the certificate it issued, the client's first;
-            // one refused or unanswered admitted nobody, so it names no client.
+            // An approved pairing names the client its record admits and the certificate it
+            // issued, which are two keys; a pairing refused or unanswered admitted nobody, so it
+            // names no client.
             Assert.That(Described(), Is.EqualTo(new[]
             {
-                "pairRequest | - | " + Issued + " | approved | the operator approved it | invitation-one | " + Issued,
+                "pairRequest | - | " + ClientKey + " | approved | the operator approved it | invitation-one | " + Issued,
                 "pairRequest | - | - | refused | the operator refused it | invitation-two | -",
                 "pairRequest | - | - | unanswered | nobody answered | invitation-three | -",
             }));
@@ -148,7 +149,7 @@ namespace KeePassGate.Tests
         [Test]
         public void No_line_about_an_admission_names_a_node_or_a_rule()
         {
-            _check.Admissions.Paired(Database, "invitation-one", Issued);
+            _check.Admissions.Paired(Database, "invitation-one", Issued, ClientKey);
             _check.Admissions.Renewed(Database, Key, ClientKey, Issued);
             _check.Admissions.RevokedByOperator(Database, Key, ClientKey);
 
@@ -385,7 +386,7 @@ namespace KeePassGate.Tests
             _waits.Clear();
 
             _check.Admissions.RevokedByOperator(Database, client.AdmissionKey, client.ClientKey);
-            _check.Admissions.Paired(Database, "invitation-one", client.AdmissionKey);
+            _check.Admissions.Paired(Database, "invitation-one", client.AdmissionKey, client.ClientKey);
             _check.Admissions.PairingRefused(Database, "invitation-two");
 
             Assert.That(_waits, Is.Empty);
@@ -398,7 +399,7 @@ namespace KeePassGate.Tests
 
             Assert.DoesNotThrow(() =>
             {
-                nowhere.Paired(Database, "invitation-one", Issued);
+                nowhere.Paired(Database, "invitation-one", Issued, ClientKey);
                 nowhere.RevokedByOperator(Database, Key, ClientKey);
             });
         }

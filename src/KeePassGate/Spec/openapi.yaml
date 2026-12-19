@@ -1938,9 +1938,9 @@ components:
         while admitted names both, and so does a renewal's line and a revocation's. A line about a
         certificate this database issued and the gate refused, because it was revoked, has expired
         or is not a client certificate, names its `admissionKey` alone, since no record stands
-        behind it to carry a `clientKey`. A pairing's line names only the certificate it issued,
-        as its `clientKey`, and neither key when it issued none, and the operator's revocation
-        leaves the `clientKey` out when the record was already gone.
+        behind it to carry a `clientKey`. A pairing's line names only the client it admitted, as its
+        `clientKey`, made from the certificate it issued, and neither key when it issued none, and
+        the operator's revocation leaves the `clientKey` out when the record was already gone.
       properties:
         subject:
           type: string
@@ -1948,11 +1948,11 @@ components:
         clientKey:
           type: string
           description: |
-            The key the operator knows this client by: SHA-256 over the certificate it paired
-            with, in lower case hex, which every renewal keeps. A name is the client's own choice
-            and need not be unique, so the KPG tab counts and tells clients apart by this, and each
-            row of its Clients page names it. Revoking the client on that page refuses every
-            certificate under this key.
+            The key the operator knows this client by: SHA-256 over the ASCII label `kpg-client-key`
+            and the DER of the certificate it paired with, in lower case hex, which every renewal
+            keeps. A name is the client's own choice and need not be unique, so the KPG tab counts
+            and tells clients apart by this, and each row of its Clients page names it. Revoking the
+            client on that page refuses every certificate under this key.
         admissionKey:
           type: string
           description: |

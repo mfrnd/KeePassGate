@@ -17,17 +17,18 @@ namespace KeePassGate.Pipeline
     /// and nowhere else. Same file and form as the rules' decisions, with the operator's or the
     /// act's own word as the decision and a phrase from the fixed set below as the reason.
     ///
-    /// **What a line names.** A pairing names the invitation it arrived on, and an approved one
-    /// the admission key it issued, which is the new client's client key as well; its asker holds
-    /// no certificate yet, so it names no certificate that asked, and one nobody approved names no
-    /// client either. A renewal names the certificate that asked and, approved, the one issued in
-    /// its place. A revocation names the certificate it takes away. Every line but a pairing's
-    /// names the client by the client key on the record of the certificate it is about, which a
-    /// renewal copies, so it is the same before and after. **Never a profile**: none of these
-    /// lines names what a client asked for, was approved for or kept, because which profiles a
-    /// client holds is in its record, and a second copy of that is the thing worth stealing. The
-    /// one place the file names profiles is a refusal of the rules that a removed profile would
-    /// have permitted, `AccessCheck.Decide`, and a removed name grants nothing.
+    /// **What a line names.** A pairing names the invitation it arrived on, and an approved pairing
+    /// names the admission key of the certificate it issued and the client key made from that
+    /// certificate; its asker holds no certificate yet, so it names no certificate that asked, and
+    /// a pairing nobody approved names no client either. A renewal names the certificate that asked
+    /// and, approved, the certificate issued in its place. A revocation names the certificate it
+    /// takes away. A line naming a client names it by the client key its record carries, which a
+    /// renewal copies, so it is the same before and after, and which is never any certificate's
+    /// admission key. **Never a profile**: none of these lines names what a client asked for, was
+    /// approved for or kept, because which profiles a client holds is in its record, and a second
+    /// copy of that is the thing worth stealing. The one place the file names profiles is a refusal
+    /// of the rules that a removed profile would have permitted, `AccessCheck.Decide`, and a
+    /// removed name grants nothing.
     ///
     /// **An approval is written once its record is in the database**, so `approved` always names
     /// a key that was admitted. One that admitted nobody, because the record did not land, the
@@ -132,21 +133,23 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>A pairing the operator approved, once the record it issued is in the database.</summary>
-        public void Paired(string databaseId, string invitationId, string issued)
+        /// <param name="issued">The admission key of the certificate the pairing issued.</param>
+        /// <param name="clientKey">The client key the record names the new client by.</param>
+        public void Paired(string databaseId, string invitationId, string issued, string clientKey)
         {
-            Pairing(databaseId, invitationId, AuditEntry.Approved, ApprovedReason, issued);
+            Pairing(databaseId, invitationId, AuditEntry.Approved, ApprovedReason, issued, clientKey);
         }
 
         /// <summary>A pairing the operator refused, which spent its invitation.</summary>
         public void PairingRefused(string databaseId, string invitationId)
         {
-            Pairing(databaseId, invitationId, AuditEntry.Refused, RefusedReason, null);
+            Pairing(databaseId, invitationId, AuditEntry.Refused, RefusedReason, null, null);
         }
 
         /// <summary>A pairing nobody answered, which left its invitation as it was.</summary>
         public void PairingUnanswered(string databaseId, string invitationId)
         {
-            Pairing(databaseId, invitationId, AuditEntry.Unanswered, UnansweredReason, null);
+            Pairing(databaseId, invitationId, AuditEntry.Unanswered, UnansweredReason, null, null);
         }
 
         /// <summary>A renewal the operator approved, once the new record is in the database.</summary>
@@ -357,12 +360,13 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>A pairing as the operator answered it, or left it to close itself.</summary>
-        /// <remarks>
-        /// An approved pairing's client key is the key it issued, which is the client's first
-        /// certificate and so what makes a client key. One refused or unanswered admitted nobody,
-        /// and names no client.
+        /// <remarks> An approved pairing's client key is the key its record names the new client
+        /// by, made from the certificate it issued, which is the client's first; the certificate
+        /// itself is
+        /// `issued`. A pairing refused or unanswered admitted nobody, and names no client.
         /// </remarks>
-        private void Pairing(string databaseId, string invitationId, string decision, string reason, string issued)
+        private void Pairing(
+            string databaseId, string invitationId, string decision, string reason, string issued, string clientKey)
         {
             // Not paced, even where it names the client it admitted: the dialog it answers is the
             // pace, one at a time and none faster than somebody can answer or a timeout runs.
@@ -370,7 +374,7 @@ namespace KeePassGate.Pipeline
                 _clock(),
                 databaseId,
                 null,
-                issued,
+                clientKey,
                 GateOperations.PairRequest,
                 decision,
                 reason,

@@ -39,7 +39,7 @@ namespace KeePassGate.Host.Tests.Live
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(60);
 
         private LiveSession _session;
-        private string _key;
+        private string _clientKey;
         private LiveReply _refused;
         private bool _dialogGoneBeforeTheMessage;
         private bool _boxSeen;
@@ -61,7 +61,7 @@ namespace KeePassGate.Host.Tests.Live
             using (var renewing = keePass.IssueClientCertificate("agent-fictitious"))
             {
                 keePass.Admit(renewing, "reader");
-                _key = CertificateDigest.Of(renewing);
+                _clientKey = CertificateDigest.ClientKeyOf(renewing);
 
                 var driver = KeePassDriver.Start(keePass);
                 LivePairingTests.WaitUntilServing(keePass, driver);
@@ -109,7 +109,7 @@ namespace KeePassGate.Host.Tests.Live
                 WatchTheExit(keePass, main);
             }
 
-            _fileHoldsNoAnswer = _session.KeePass.ReadStandingRefusal(_key) == null;
+            _fileHoldsNoAnswer = _session.KeePass.ReadStandingRefusal(_clientKey) == null;
             _pluginLog = _session.KeePass.ReadPluginLog();
             TestContext.Out.WriteLine("Plugin log:");
             TestContext.Out.WriteLine(_pluginLog);

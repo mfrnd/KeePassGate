@@ -1449,7 +1449,7 @@ namespace KeePassGate.Host.Tests
             using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
             {
                 var admission = AdmissionRecord.For(
-                    certificate, DateTimeOffset.UtcNow, new[] { Profile }, issuer, client ?? CertificateDigest.Of(certificate), from);
+                    certificate, DateTimeOffset.UtcNow, new[] { Profile }, issuer, client ?? CertificateDigest.ClientKeyOf(certificate), from);
                 database.RootGroup.AddEntry(KeePassGate.Bridge.StoreEntries.Of(StoreRecord.Compose(key, StoreKinds.Client, admission.Members())), true);
                 return admission.AdmissionKey;
             }
