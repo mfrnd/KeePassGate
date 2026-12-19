@@ -156,6 +156,11 @@ none, since it releases both.
   async generator or another awaitable all the same is a `TypeError` in place of the wait, with the
   refusal as its `__context__`. `api.OnWait` is its type. The command line takes none and prints
   nothing while it waits. `docs/pykeepassgate.md`.
+- **The client raises `NoField` and `NoAttachment` for `404 no field` and `404 no attachment`**,
+  from the calls naming a field or an attachment. Both are a `RouteRefused` with `status` `404`, so
+  a program catching that still catches them, and the command line names the class and exits as it
+  does for any refusal. `pykeepassgate.testing` has `no_field()` and `no_attachment()`, the
+  plugin's answers, for a handler to return.
 
 ### Fixed
 
