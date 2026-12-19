@@ -121,21 +121,24 @@ def test_the_admission_key_is_the_digest_the_plugin_keys_the_record_on(
     assert len(stored.admission_key) == 64
 
 
-def test_a_pairing_stores_its_own_admission_key_as_its_client_key(
-    tmp_path: Path, bundle: dict[str, Any]
+def test_a_pairing_stores_the_client_key_its_own_certificate_makes(
+    tmp_path: Path, bundle: dict[str, Any], client_certificate: Issued
 ) -> None:
-    # The certificate a pairing is issued is the client's first, which is what a client key is.
+    # The certificate a pairing is issued is the client's first, which is what a client key is
+    # made from, and the label keeps it from ever being that certificate's admission key.
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    der = client_certificate.certificate.public_bytes(Encoding.DER)
 
-    assert stored.client_key == stored.admission_key
-    assert credentials.load(stored.directory).client_key == stored.admission_key
+    assert stored.client_key == hashlib.sha256(b"kpg-client-key" + der).hexdigest()
+    assert stored.client_key != stored.admission_key
+    assert credentials.load(stored.directory).client_key == stored.client_key
 
 
 def test_a_renewal_stores_the_client_key_it_was_given_rather_than_its_own(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
-    # The same client under a new certificate: the key it paired with is no longer here to read,
-    # so it is carried over and stored.
+    # The same client under a new certificate: the certificate it paired with is no longer here
+    # to make the key from, so the key is carried over and stored.
     paired = "c" * 64
     stored = credentials.save(tmp_path / "kept", 45678, bundle, client_key=paired)
 

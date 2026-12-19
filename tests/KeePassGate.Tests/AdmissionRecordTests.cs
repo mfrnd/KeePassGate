@@ -72,7 +72,7 @@ namespace KeePassGate.Tests
 
             Assert.That(pfx, Is.Not.EqualTo(_certificate.RawData));
             Assert.Throws<ArgumentException>(() => new AdmissionRecord(
-                CertificateDigest.Of(pfx), "CN=agent-fictitious", CertificateDigest.Of(pfx), Admitted, new[] { "ops" }, pfx, Issuer));
+                CertificateDigest.Of(pfx), "CN=agent-fictitious", CertificateDigest.ClientKeyOf(pfx), Admitted, new[] { "ops" }, pfx, Issuer));
         }
 
         [Test]
@@ -85,7 +85,9 @@ namespace KeePassGate.Tests
             Assert.That(members.Keys, Is.EquivalentTo(new[] { "certificate", "der", "client", "issuer", "profiles", "subject", "admitted" }));
             Assert.That(members["certificate"], Is.EqualTo(record.AdmissionKey));
             Assert.That(members["der"], Is.EqualTo(Convert.ToBase64String(_certificate.RawData)));
-            Assert.That(members["client"], Is.EqualTo(record.AdmissionKey), "a paired client is known by its own certificate");
+            Assert.That(members["client"], Is.EqualTo(CertificateDigest.ClientKeyOf(_certificate)),
+                "a paired client is known by its own certificate");
+            Assert.That(members["client"], Is.Not.EqualTo(record.AdmissionKey), "and never by that certificate's key");
             Assert.That(members["issuer"], Is.EqualTo(Issuer));
             Assert.That(members["profiles"], Is.EqualTo("ops readonly"), "each once, in ordinal order");
             Assert.That(members["subject"], Is.EqualTo("CN=agent-fictitious"));

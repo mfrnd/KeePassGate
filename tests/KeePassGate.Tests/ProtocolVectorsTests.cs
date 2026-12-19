@@ -9,20 +9,20 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The ten values `tests/pykeepassgate/test_protocol.py` holds the client to, held to the
-    /// plugin here over the same inputs.
+    /// The values `tests/pykeepassgate/test_protocol.py` holds the client to, held to the plugin
+    /// here over the same inputs.
     /// </summary>
     /// <remarks>
     /// The client's copy pins its own code against output this plugin produced once, which catches
     /// the client drifting and nothing else. A change to how the plugin writes a token, builds a
-    /// name, computes a proof or marks a responder passes every property test beside this one and
-    /// would first fail at a real pairing or a real lock, where it would look like a fault in the
-    /// client. These are the other half.
+    /// name, computes a proof, makes a client key or marks a responder passes every property test
+    /// beside this fixture and would first fail at a real pairing or a real lock, where it would
+    /// look like a fault in the client. These are the other half.
     /// A value that has to change changes in both files, and is taken from the plugin.
     ///
     /// The inputs are the Python file's and deliberately boring: 0 to 31 for a token, 100 to 115
     /// for a nonce, 200 to 231 for a challenge, 1 to 32 for a binding, and 1 to 10 for a
-    /// certificate to bind to.
+    /// certificate to bind to and to make a client key of.
     /// </remarks>
     [TestFixture]
     public sealed class ProtocolVectorsTests
@@ -61,6 +61,14 @@ namespace KeePassGate.Tests
             Assert.That(
                 PairingProof.Binding(Run(1, 10)),
                 Is.EqualTo(Convert.FromBase64String("yEjhAT+fBKnWP6Q85/1K8DUVLHxmmkpAS2cQfO5fLk4=")));
+        }
+
+        [Test]
+        public void The_client_key_is_the_key_the_client_computes()
+        {
+            Assert.That(
+                CertificateDigest.ClientKeyOf(Run(1, 10)),
+                Is.EqualTo("f05f7ad80592d13febe4fdf52e793d413de4a6a038a0a5a8db2622cfa7841de9"));
         }
 
         [Test]

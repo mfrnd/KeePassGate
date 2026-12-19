@@ -198,16 +198,17 @@ def test_identity_names_the_keys_the_audit_names_this_client_by(
 ) -> None:
     # Without connecting: what lets a person match the audit file's lines to the program they are
     # about. The admission key is read off the stored certificate, and the client key is stored,
-    # which on a pairing is the same key, since this certificate is the client's first.
-    credentials_module.save(tmp_path / "kept", 45678, bundle)
+    # made on a pairing from this certificate, the client's first, and never the same key.
+    stored = credentials_module.save(tmp_path / "kept", 45678, bundle)
 
     assert cli.main(["identity", "--directory", str(tmp_path / "kept")]) == 0
 
     lines = capsys.readouterr().out.splitlines()
     key = admission_key(client_certificate)
-    assert lines.index(f"client key:    {key}") + 1 == lines.index(f"admission key: {key}"), (
-        "the client key is printed above the admission key"
-    )
+    assert stored.client_key != key
+    assert lines.index(f"client key:    {stored.client_key}") + 1 == lines.index(
+        f"admission key: {key}"
+    ), "the client key is printed above the admission key"
 
 
 def test_identity_prints_the_client_key_a_renewal_kept_beside_its_own_admission_key(

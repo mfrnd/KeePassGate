@@ -125,15 +125,15 @@ namespace KeePassGate.Tests
             using (var other = authority.IssueClient("agent-invented", "ops"))
             {
                 new Admissions(live).Write(AdmissionRecord.For(other, DateTimeOffset.UtcNow, new[] { "ops" }, InventedIssuer.Id));
-                var client = CertificateDigest.Of(other);
+                var certificate = CertificateDigest.Of(other);
 
                 var dropped = new PendingDatabase(live, null);
-                Assume.That(new Admissions(dropped).Remove(client), Is.True);
+                Assume.That(new Admissions(dropped).Remove(certificate), Is.True);
                 dropped.Discard();
                 Assert.That(dropped.Landed, Is.Empty);
 
                 var pending = new PendingDatabase(live, null);
-                Assume.That(new Admissions(pending).Remove(client), Is.True);
+                Assume.That(new Admissions(pending).Remove(certificate), Is.True);
                 Assert.That(pending.ActWaiting(AdmissionActs.RevokeName), Is.True);
                 Assert.That(pending.Landed, Is.Empty, "nothing has landed before OK");
 
@@ -141,7 +141,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(
                     pending.Landed.SelectMany(act => act.Records).Where(record => record.Kind == "revoked").Select(record => record.Member("client")),
-                    Is.EqualTo(new[] { client }));
+                    Is.EqualTo(new[] { CertificateDigest.ClientKeyOf(other) }));
             }
         }
 

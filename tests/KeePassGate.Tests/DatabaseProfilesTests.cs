@@ -445,9 +445,9 @@ namespace KeePassGate.Tests
             using (var other = IssueClient("agent", "ops"))
             {
                 var der = other.RawData;
-                second = CertificateDigest.Of(der);
+                second = CertificateDigest.ClientKeyOf(der);
                 store.Write(new AdmissionRecord(
-                    second, "CN=agent", second, new DateTimeOffset(2026, 8, 16, 9, 0, 0, TimeSpan.Zero),
+                    CertificateDigest.Of(der), "CN=agent", second, new DateTimeOffset(2026, 8, 16, 9, 0, 0, TimeSpan.Zero),
                     new[] { "ops" }, der, InventedIssuer.Id));
             }
 
@@ -712,7 +712,7 @@ namespace KeePassGate.Tests
             var now = DateTimeOffset.UtcNow;
             var der = Minted.Named("CN=" + subject).Lasting(now.AddDays(-30), now.AddDays(-1)).SelfSigned().CertificateDer;
             return new AdmissionRecord(
-                CertificateDigest.Of(der), "CN=" + subject, CertificateDigest.Of(der), now.AddDays(-30), profiles, der, InventedIssuer.Id);
+                CertificateDigest.Of(der), "CN=" + subject, CertificateDigest.ClientKeyOf(der), now.AddDays(-30), profiles, der, InventedIssuer.Id);
         }
 
         private static AdmissionRecord Admitting(string subject, params string[] profiles)
@@ -730,7 +730,7 @@ namespace KeePassGate.Tests
             return new AdmissionRecord(
                 CertificateDigest.Of(der),
                 "CN=" + subject,
-                CertificateDigest.Of(der),
+                CertificateDigest.ClientKeyOf(der),
                 new DateTimeOffset(2026, 8, 15, 9, 0, 0, TimeSpan.Zero),
                 profiles,
                 der,

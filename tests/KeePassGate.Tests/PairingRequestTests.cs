@@ -74,7 +74,7 @@ namespace KeePassGate.Tests
 
             StoreSeeds.Unname(_store, "on");
             StoreSeeds.Name(_store, "back");
-            StoreSeeds.Revoke(_store, CertificateDigest.Of(second));
+            StoreSeeds.Revoke(_store, CertificateDigest.ClientKeyOf(second));
             _store.Synchronize(copy);
             var refreshed = shown.Refreshed(Read(asked));
 
@@ -107,7 +107,7 @@ namespace KeePassGate.Tests
             Admitted(copy, "agent-third", "ops");
             Taken("ops", "audit");
             var before = Read(asked);
-            StoreSeeds.Revoke(_store, CertificateDigest.Of(second));
+            StoreSeeds.Revoke(_store, CertificateDigest.ClientKeyOf(second));
             _store.Synchronize(copy);
 
             var shown = Request(asked, PairingApproval.Approved(asked, TimeSpan.FromDays(30)), before).Showing(Read(asked));

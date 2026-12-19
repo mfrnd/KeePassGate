@@ -262,7 +262,7 @@ namespace KeePassGate.Host.Tests
                     StoreSeeds.Name(made, "pf");
                     using (var client = new AuthorityIssuer().IssueClient(StoreSeeds.KeyOf(made, served), "agent-" + copy.ToString("00", CultureInfo.InvariantCulture), new[] { "pf" }).Read())
                     {
-                        StoreSeeds.Client(made, AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "pf" }, served, CertificateDigest.Of(client), null).Members());
+                        StoreSeeds.Client(made, AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "pf" }, served, CertificateDigest.ClientKeyOf(client), null).Members());
                     }
 
                     database.MergeIn(apart.Database, PwMergeMethod.Synchronize, null);

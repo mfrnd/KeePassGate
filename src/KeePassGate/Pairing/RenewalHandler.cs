@@ -176,7 +176,9 @@ namespace KeePassGate.Pairing
             }
 
             var key = client.AdmissionKey;
-            var clientKey = client.ClientKey ?? key;
+            // Every paired identity carries the client key its record names it by, which is never
+            // the certificate's own key, so there is nothing to fall back on.
+            var clientKey = client.ClientKey;
             if (!Enter(clientKey))
             {
                 _log.Warn("a renewal by " + CertificateDigest.Shorten(key) + " was refused for now: " +

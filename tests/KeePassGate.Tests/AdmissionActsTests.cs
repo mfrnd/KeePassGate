@@ -55,7 +55,7 @@ namespace KeePassGate.Tests
             var store = new ComposedStore(One);
             store.Add(Addition("reader", string.Empty));
             store.Add(Addition("ops", string.Empty));
-            var record = AdmissionRecord.For(_second, Then, new[] { "reader", "ops" }, Hex('a'), Key(_first), Key(_first));
+            var record = AdmissionRecord.For(_second, Then, new[] { "reader", "ops" }, Hex('a'), Client(_first), Key(_first));
 
             var act = AdmissionActs.Admit(store.Read(), record);
 
@@ -186,12 +186,12 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_is_a_single_record_holding_the_client_key_alone_with_no_ground()
         {
-            var act = AdmissionActs.Revoke(new ComposedStore(One).Read(), Key(_first));
+            var act = AdmissionActs.Revoke(new ComposedStore(One).Read(), Client(_first));
 
             Assert.That(act.Name, Is.EqualTo(AdmissionActs.RevokeName));
             Assert.That(act.Records.Select(written => written.Kind), Is.EqualTo(new[] { "revoked" }));
             Assert.That(act.Records[0].Members.Keys, Is.EquivalentTo(new[] { "client", "nonce" }));
-            Assert.That(act.Records[0].Member("client"), Is.EqualTo(Key(_first)));
+            Assert.That(act.Records[0].Member("client"), Is.EqualTo(Client(_first)));
             Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Null);
         }
 
@@ -201,10 +201,10 @@ namespace KeePassGate.Tests
             // The client paired with the first, renewed it to the second, and the second to the
             // third and the fourth; the fourth's admission does not read, and is named by none.
             var store = new ComposedStore(One);
-            store.Add(Admission(_first, Key(_first), null));
-            store.Add(Admission(_second, Key(_first), Key(_first)));
-            store.Add(Admission(_third, Key(_first), Key(_second)));
-            store.Add(Admission(_fourth, Key(_first), Key(_second), ("der", "not base64")));
+            store.Add(Admission(_first, Client(_first), null));
+            store.Add(Admission(_second, Client(_first), Key(_first)));
+            store.Add(Admission(_third, Client(_first), Key(_second)));
+            store.Add(Admission(_fourth, Client(_first), Key(_second), ("der", "not base64")));
 
             var act = AdmissionActs.TakeAway(store.Read(), Key(_second));
 
@@ -220,11 +220,11 @@ namespace KeePassGate.Tests
         public void A_certificate_taken_away_names_its_renewals_in_ordinal_order_whatever_refuses_them()
         {
             var store = new ComposedStore(One);
-            store.Add(Admission(_first, Key(_first), null));
-            store.Add(Admission(_second, Key(_first), Key(_first)));
-            store.Add(Admission(_third, Key(_first), Key(_first), ("issuer", Hex('b'))));
-            store.Add(Admission(_third, Key(_third), Key(_first)));
-            var revoked = Key(_fourth);
+            store.Add(Admission(_first, Client(_first), null));
+            store.Add(Admission(_second, Client(_first), Key(_first)));
+            store.Add(Admission(_third, Client(_first), Key(_first), ("issuer", Hex('b'))));
+            store.Add(Admission(_third, Client(_third), Key(_first)));
+            var revoked = Client(_fourth);
             store.Add(Admission(_fourth, revoked, Key(_first)));
             store.Add(StoreComposer.Record(One, "revoked", "client:" + revoked, StoreComposer.Content(("client", revoked))));
             store.Restate(StoreComposer.Item(("client", revoked), ("kind", "revoked")));
@@ -242,10 +242,10 @@ namespace KeePassGate.Tests
         public void A_certificate_whose_admissions_hold_other_origins_is_taken_away_by_a_record_for_each()
         {
             var store = new ComposedStore(One);
-            store.Add(Admission(_third, Key(_first), Key(_first)));
-            store.Add(Admission(_third, Key(_second), Key(_second)));
-            store.Add(Admission(_third, Key(_third), null));
-            store.Add(Admission(_fourth, Key(_first), Key(_third)));
+            store.Add(Admission(_third, Client(_first), Key(_first)));
+            store.Add(Admission(_third, Client(_second), Key(_second)));
+            store.Add(Admission(_third, Client(_third), null));
+            store.Add(Admission(_fourth, Client(_first), Key(_third)));
 
             var act = AdmissionActs.TakeAway(store.Read(), Key(_third));
 
@@ -266,9 +266,9 @@ namespace KeePassGate.Tests
             // taken away names the second beside the admissions renewed from it, by the record
             // with its item and by the item alone.
             var store = new ComposedStore(One);
-            store.Add(Admission(_first, Key(_first), null));
-            store.Add(Admission(_fourth, Key(_first), Key(_first)));
-            store.Add(Admission(_third, Key(_first), Key(_second)));
+            store.Add(Admission(_first, Client(_first), null));
+            store.Add(Admission(_fourth, Client(_first), Key(_first)));
+            store.Add(Admission(_third, Client(_first), Key(_second)));
             var record = Withdrawn(_second, Key(_third), Key(_first));
             if (by == "a record")
             {
@@ -290,8 +290,8 @@ namespace KeePassGate.Tests
             // A deletion record holds no origin, so nothing it tells of is named as renewed from
             // the certificate taken away.
             var store = new ComposedStore(One);
-            store.Add(Admission(_first, Key(_first), null));
-            store.Add(Admission(_third, Key(_first), Key(_second)));
+            store.Add(Admission(_first, Client(_first), null));
+            store.Add(Admission(_third, Client(_first), Key(_second)));
             store.Deleted.Add(Withdrawn(_second, Key(_third), Key(_first)).Identifier);
 
             var reading = store.Read();
@@ -318,10 +318,10 @@ namespace KeePassGate.Tests
             // nothing renewed from the second, which stays refused. A `from` that is no admission
             // key is no origin.
             var store = new ComposedStore(One);
-            store.Add(Admission(_first, Key(_first), null));
-            store.Add(Admission(_second, Key(_first), Key(_first), ("der", "not base64")));
-            store.Add(Admission(_second, Key(_second), null, ("der", "not base64"), ("from", "not an admission key")));
-            store.Add(Admission(_third, Key(_first), Key(_second)));
+            store.Add(Admission(_first, Client(_first), null));
+            store.Add(Admission(_second, Client(_first), Key(_first), ("der", "not base64")));
+            store.Add(Admission(_second, Client(_second), null, ("der", "not base64"), ("from", "not an admission key")));
+            store.Add(Admission(_third, Client(_first), Key(_second)));
 
             var act = AdmissionActs.TakeAway(store.Read(), Key(_second));
 
@@ -336,7 +336,7 @@ namespace KeePassGate.Tests
             var record = AdmissionRecord.For(_first, Then, new[] { "ops" }, Hex('a'));
 
             Assert.That(AdmissionActs.Admit(none, record), Is.Null);
-            Assert.That(AdmissionActs.Revoke(none, Key(_first)), Is.Null);
+            Assert.That(AdmissionActs.Revoke(none, Client(_first)), Is.Null);
             Assert.That(AdmissionActs.TakeAway(none, Key(_first)), Is.Null);
         }
 
@@ -395,6 +395,12 @@ namespace KeePassGate.Tests
         private static string Key(X509Certificate2 certificate)
         {
             return CertificateDigest.Of(certificate);
+        }
+
+        /// <summary>The client key a pairing with this certificate names its client by.</summary>
+        private static string Client(X509Certificate2 certificate)
+        {
+            return CertificateDigest.ClientKeyOf(certificate);
         }
     }
 }

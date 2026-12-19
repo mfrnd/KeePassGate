@@ -680,7 +680,7 @@ namespace KeePassGate.Host.Tests.Live
         private sealed class Renewing : Prepared
         {
             private readonly X509Certificate2 _certificate;
-            private readonly string _key;
+            private readonly string _clientKey;
             private readonly string _subject;
             private readonly bool _refuseForever;
 
@@ -688,7 +688,7 @@ namespace KeePassGate.Host.Tests.Live
                 : base(fixture)
             {
                 _certificate = certificate;
-                _key = CertificateDigest.Of(certificate);
+                _clientKey = CertificateDigest.ClientKeyOf(certificate);
                 _subject = certificate.Subject;
                 _refuseForever = refuseForever;
             }
@@ -725,7 +725,7 @@ namespace KeePassGate.Host.Tests.Live
                 var admissions = new StoredAdmissions(database);
                 if (_refuseForever)
                 {
-                    var standing = admissions.Answer(_key);
+                    var standing = admissions.Answer(_clientKey);
                     return standing != null && standing.IsForever;
                 }
 

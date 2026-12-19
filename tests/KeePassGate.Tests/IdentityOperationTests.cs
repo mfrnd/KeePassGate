@@ -52,8 +52,10 @@ namespace KeePassGate.Tests
                 var answer = Answered("GET", Identified(certificate));
 
                 Assert.That((string)answer["subject"], Is.EqualTo("CN=agent-fictitious"));
-                Assert.That((string)answer["clientKey"], Is.EqualTo(CertificateDigest.Of(certificate)),
+                Assert.That((string)answer["clientKey"], Is.EqualTo(CertificateDigest.ClientKeyOf(certificate)),
                     "a client that has not renewed is known by the certificate it paired with");
+                Assert.That((string)answer["clientKey"], Is.Not.EqualTo((string)answer["admissionKey"]),
+                    "and never by that certificate's admission key");
                 Assert.That((string)answer["admissionKey"], Is.EqualTo(CertificateDigest.Of(certificate)));
                 Assert.That(answer["profiles"].Values<string>(), Is.EqualTo(new[] { "ops", "reader" }),
                     "the admission's profiles, in ordinal order, whatever the certificate claims");
@@ -77,21 +79,23 @@ namespace KeePassGate.Tests
         [Test]
         public void A_renewed_client_is_told_the_key_the_operator_knows_it_by_and_its_certificate_apart()
         {
-            // The client key is the certificate it paired with, which the renewal copied into the
-            // record; the admission key is the certificate on this connection, which the audit
-            // names and a renewal changes. The certificate it paired with is still admitted, as a
-            // renewal's origin has to be.
+            // The client key is made from the certificate it paired with, and the renewal copied
+            // it into the record; the admission key is the certificate on this connection, which
+            // the audit names and a renewal changes. The certificate it paired with is still
+            // admitted, as a renewal's origin has to be, and its admission key is neither.
             using (var paired = _authority.IssueClient("agent-fictitious", "reader"))
             using (var renewed = _authority.IssueClient("agent-fictitious", "reader"))
             {
                 var first = CertificateDigest.Of(paired);
+                var client = CertificateDigest.ClientKeyOf(paired);
                 _authority.Admit(paired, "reader");
                 _authority.Admit(
-                    AdmissionRecord.For(renewed, DateTimeOffset.UtcNow, new[] { "reader" }, _authority.DatabaseId, first, first), null, null);
+                    AdmissionRecord.For(renewed, DateTimeOffset.UtcNow, new[] { "reader" }, _authority.DatabaseId, client, first), null, null);
 
                 var answer = Answered("GET", Identified(renewed));
 
-                Assert.That((string)answer["clientKey"], Is.EqualTo(first));
+                Assert.That((string)answer["clientKey"], Is.EqualTo(client));
+                Assert.That((string)answer["clientKey"], Is.Not.EqualTo(first), "never the origin's admission key");
                 Assert.That((string)answer["admissionKey"], Is.EqualTo(CertificateDigest.Of(renewed)));
             }
         }

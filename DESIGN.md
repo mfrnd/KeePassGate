@@ -2236,17 +2236,17 @@ have permitted, below.
 answers with, so one word means one thing wherever it is read. `admissionKey` is the certificate on
 the connection, or the one a revocation took away, and a renewal changes it. `clientKey` is the
 client it belongs to, `CA.md` §223, which every one of its records carries and a renewal copies, so
-one value finds every line a client caused however often it renewed; the audit used to name only
-the certificate, under `client`, and the client was found by following each renewal's `issued`
-back to the pairing. The client key comes from the admission record the request already read, so
-it costs no read of its own: an approved pairing's is the key it issued, and the operator's
+one value finds every line a client caused however often it renewed; the audit used to name only the
+certificate, under `client`, and the client was found by following each renewal's `issued` back to
+the pairing. The client key comes from the admission record the request already read, so it costs no
+read of its own: an approved pairing's is made from the certificate it issued, and the operator's
 revocation is of the client key itself, with the certificates it ended read from the store just
-before OK is applied, since the write that revokes deletes their records. **Where no record
-stands behind a line it is null**: a pairing nobody approved, which admitted nobody, and a
-certificate the gate refuses, whose record a decision refuses, or is deleted or absent, or is
-never read because the certificate was refused before it. Reading the database again to name a
-client there would cost a read per request for a certificate that reaches nothing, and the
-revocation's line already names both keys.
+before OK is applied, since the write that revokes deletes their records. **Where no record stands
+behind a line it is null**: a pairing nobody approved, which admitted nobody, and a certificate the
+gate refuses, whose record a decision refuses, or is deleted or absent, or is never read because the
+certificate was refused before it. Reading the database again to name a client there would cost a
+read per request for a certificate that reaches nothing, and the revocation's line already names
+both keys.
 
 **A line about a change that landed is written by the write that landed it.** An approved
 pairing's, an approved renewal's and a client's own revocation's are written by `DatabaseWriter`,

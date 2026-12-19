@@ -58,7 +58,8 @@ namespace KeePassGate.Tests
 
             Assert.That(admitted, Is.Not.Null);
             Assert.That(admitted.Profiles, Is.EqualTo(new[] { "ops", "reader" }));
-            Assert.That(admitted.ClientKey, Is.EqualTo(Key(_first)), "a pairing's client key is its own certificate's");
+            Assert.That(admitted.ClientKey, Is.EqualTo(Client(_first)), "a pairing's client key is made from its certificate");
+            Assert.That(admitted.ClientKey, Is.Not.EqualTo(Key(_first)), "and is never the certificate's own key");
             Assert.That(admitted.Issuer, Is.EqualTo(Hex('a')));
             Assert.That(admitted.Admitted, Is.EqualTo(Then));
             Assert.That(admitted.Entry, Is.EqualTo(entry.Hex), "what an approval held for a renewal is compared with");
@@ -200,9 +201,9 @@ namespace KeePassGate.Tests
             // that had not read the revocation renews it.
             var store = new ComposedStore(One);
             store.Add(Admission(_first));
-            store.Add(Admission(_second, client: Key(_first), from: Key(_first)));
+            store.Add(Admission(_second, client: Client(_first), from: Key(_first)));
             store.Add(Admission(_third));
-            Revoke(store, Key(_first), by);
+            Revoke(store, Client(_first), by);
 
             var reading = store.Read();
 
@@ -282,17 +283,17 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §615: an admission a decision refuses is not counted among several, so the
             // answer is the same before the write that deletes it and after.
-            var kept = Admission(_first, client: Key(_third), profiles: "ops");
+            var kept = Admission(_first, client: Client(_third), profiles: "ops");
             var refused = Admission(_first, profiles: "ops reader");
 
             foreach (var store in Orders(new[] { kept, refused }).Select(order => Composed(order)))
             {
-                Revoke(store, Key(_first), "a record");
+                Revoke(store, Client(_first), "a record");
 
                 var before = store.Read();
                 var admitted = StoreAdmissions.Admitted(before, Key(_first));
                 Assert.That(admitted, Is.Not.Null, "before the write");
-                Assert.That(admitted.ClientKey, Is.EqualTo(Key(_third)));
+                Assert.That(admitted.ClientKey, Is.EqualTo(Client(_third)));
 
                 var write = StoreWrite.Plan(before, new[] { Neutral() }, "0.3.0");
                 Assume.That(write.Delete, Does.Contain(refused.Hex));
@@ -300,7 +301,7 @@ namespace KeePassGate.Tests
                 var after = StoreReading.Afresh(applied.Key, applied.Value);
                 Assume.That(after.State, Is.EqualTo(StoreState.Whole), after.Reason);
 
-                Assert.That(StoreAdmissions.Admitted(after, Key(_first)).ClientKey, Is.EqualTo(Key(_third)), "after the write");
+                Assert.That(StoreAdmissions.Admitted(after, Key(_first)).ClientKey, Is.EqualTo(Client(_third)), "after the write");
 
                 var listing = StoreAdmissions.Listing(before);
                 Assert.That(listing.Records.Select(record => record.Entry), Is.EqualTo(new[] { kept.Hex }));
@@ -336,7 +337,7 @@ namespace KeePassGate.Tests
             var older = store.Add(Admission(_first, admitted: Then));
             var newer = store.Add(Admission(_third, admitted: Then.AddDays(1)));
             store.Add(Admission(_second, issuer: Hex('b'), admitted: Then.AddDays(2)));
-            var latest = store.Add(Admission(_second, client: Key(_third), admitted: Then.AddDays(3)));
+            var latest = store.Add(Admission(_second, client: Client(_third), admitted: Then.AddDays(3)));
             Retire(store, Hex('b'), "a record");
 
             var listing = StoreAdmissions.Listing(store.Read());
@@ -380,7 +381,7 @@ namespace KeePassGate.Tests
                 admitted ?? Then,
                 profiles.Split(' '),
                 issuer ?? Hex('a'),
-                client ?? Key(certificate),
+                client ?? Client(certificate),
                 from);
             var members = record.Members().ToDictionary(member => member.Key, member => member.Value, StringComparer.Ordinal);
 
@@ -405,6 +406,12 @@ namespace KeePassGate.Tests
         private static string Key(X509Certificate2 certificate)
         {
             return CertificateDigest.Of(certificate);
+        }
+
+        /// <summary>The client key a pairing with this certificate names its client by.</summary>
+        private static string Client(X509Certificate2 certificate)
+        {
+            return CertificateDigest.ClientKeyOf(certificate);
         }
 
         /// <summary>

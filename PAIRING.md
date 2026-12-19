@@ -484,8 +484,8 @@ and the database closed among them,
 `PairingInRealDatabaseTests.A_store_that_stops_serving_under_the_open_dialog_ends_the_dialog_with_the_store_s_word_and_no_unanswered_line`.
 
 **Every answer is written to the audit**, `DESIGN.md` §120, naming the invitation the request
-arrived on: approved, with the admission key of the certificate it admitted, which is the new
-client's client key as well, once the record is saved and before the bundle is handed over;
+arrived on: approved, with the admission key of the certificate it admitted and the client key
+made from that certificate, once the record is saved and before the bundle is handed over;
 refused; or unanswered, those two naming no client. An approval that admitted nobody, because the
 record did not land, the invitation was gone by the time the operator answered, or the approval
 was stale at its write, §311, gets no line, and no line carries a profile. A stale approval is
@@ -1495,7 +1495,7 @@ save, of a large database or a database on slow storage, waits longer still. Wha
 means is in the route's own responses, [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) §510.
 
 **The new record is the same client.** It carries the client key of the record that asked,
-`CA.md` §223, the digest of the certificate the client paired with, so the two records name one
+`CA.md` §223, a digest of the certificate the client paired with, so the two records name one
 client while both stand and every count of clients counts it once. It also names the certificate
 it was renewed from, which is the certificate on the connection, `STORE.md` §648. Nothing is
 issued in two steps and nothing is revoked by name: the operator's ruling of 2026-10-16 first

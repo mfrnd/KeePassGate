@@ -74,11 +74,12 @@ which is what the operator's [audit file](audit.md) names this certificate by, a
 from the line recording the approval onwards. It is how the person running the client and the
 person at KeePass name the same program. `identity` prints it again later, `renew` prints the new
 certificate's and `revoke` the one it gave up, and from a program it is
-`credentials.admission_key`, read off the stored certificate. The one `pair` prints is also the
-**client key**, which the KPG tab knows this client by, which every line of the audit names as
-`clientKey`, and which a renewal keeps while the admission key changes. It is stored with the
-identity, `credentials.client_key`, and `identity` prints it above the admission key; `whoami`
-asks the gate for both.
+`credentials.admission_key`, read off the stored certificate. Beside it the client stores a
+**client key**, made from that first certificate and never equal to its admission key, which the
+KPG tab knows this client by, which every line of the audit names as `clientKey`, and which a
+renewal keeps while the admission key changes. It is stored with the identity,
+`credentials.client_key`, and `identity` prints it above the admission key; `whoami` asks the
+gate for both.
 
 **Ask for a shorter certificate when a year is too long.** `--lifetime 30` on the command line, or
 `lifetime=timedelta(days=30)` from a program, asks for one that lasts thirty days. Anything from a
@@ -185,19 +186,19 @@ can read, which leaves the gate to decide, whether the key is encrypted, the por
 identity is stored. The expiry and the key are what stop every other command before it dials, and
 `identity` reads both off the stored files without asking for a password.
 
-`whoami` asks the gate who this client is, as the database admitted it: the subject, the client
-key, the admission key, when the certificate stops being admitted, and two lists of profiles. The
-**client key** is the key the operator knows this client by: the admission key of the certificate
-it paired with, which every renewal keeps, and which the KPG tab counts and tells clients apart by,
-since a name need not be unique. The **admission key** is the certificate this identity holds now,
-which a renewal changes. A renewed identity no longer holds the certificate it paired with, so the
-client key is stored beside it when it is paired and copied at every renewal, and `identity`
-prints the stored one. `profiles` are the ones the rules are asked about now, and `removed
-profiles` are the ones its record holds that the database no longer names, which grant nothing
-until the operator names them again, which
-[Naming profiles](access-control.md#naming-profiles) is about. What `identity` prints is what the
-operator approved when this identity was issued, at pairing or at its last renewal, so the two
-differ once a profile has been removed since then.
+`whoami` asks the gate who this client is, as the database admitted it: the subject, the client key,
+the admission key, when the certificate stops being admitted, and two lists of profiles. The
+**client key** is the key the operator knows this client by: SHA-256 over `kpg-client-key` and the
+certificate it paired with, so never that certificate's admission key, which every renewal keeps,
+and which the KPG tab counts and tells clients apart by, since a name need not be unique. The
+**admission key** is the certificate this identity holds now, which a renewal changes. A renewed
+identity no longer holds the certificate it paired with, so the client key is stored beside it when
+it is paired and copied at every renewal, and `identity` prints the stored one. `profiles` are the
+ones the rules are asked about now, and `removed profiles` are the ones its record holds that the
+database no longer names, which grant nothing until the operator names them again, which [Naming
+profiles](access-control.md#naming-profiles) is about. What `identity` prints is what the operator
+approved when this identity was issued, at pairing or at its last renewal, so the two differ once a
+profile has been removed since then.
 
 ```python
 from pykeepassgate import GateClient
@@ -1298,8 +1299,8 @@ def entry(path: str, body: str, client: bytes | None) -> tuple[int, str]:
 `linger` make the answers a gate in trouble gives. `held(until)` is the answer the plugin gives a
 pairing or a renewal whose approval it holds until a moment, `503 busy` with `heldUntil`, for a
 handler to return while a test watches `pair` or `renew` ask again. `identified(...)` is its
-answer to `whoami`, from the subject, the admission key, the expiry and the profiles, with
-`removed_profiles` for the names its record holds that the database does not name.
+answer to `whoami`, from the subject, the admission key, the client key, the expiry and the
+profiles, with `removed_profiles` for the names its record holds that the database does not name.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under

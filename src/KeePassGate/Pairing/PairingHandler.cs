@@ -1028,6 +1028,7 @@ namespace KeePassGate.Pairing
                 var databaseId = target.DatabaseId;
                 var invitationId = invitation.Id;
                 var issued = record.AdmissionKey;
+                var clientKey = record.ClientKey;
 
                 // **Asked under the writer's lock, once the database is known to be writable**,
                 // which is the one moment none of it can move before the record relies on it: the
@@ -1074,7 +1075,7 @@ namespace KeePassGate.Pairing
                 AdmissionWrite written;
                 try
                 {
-                    written = target.Admit(record, condition, () => _audit.Paired(databaseId, invitationId, issued))
+                    written = target.Admit(record, condition, () => _audit.Paired(databaseId, invitationId, issued, clientKey))
                               ?? AdmissionWrite.Failed("nothing was reported");
                 }
                 catch (Exception error) when (Expected.OfCustomData(error) || Expected.OfUserInterface(error))

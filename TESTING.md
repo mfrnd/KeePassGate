@@ -721,8 +721,8 @@ KeePass has gone the file holds a revocation of each of the first two, a record 
 `withdrawn` and no revocation for the third, no standing answer but the lift, a version `ask`
 that names the refusal the file held, nothing of the plugin's in the custom data, and the audit
 a line for each of the three. The refusal is about the client, so the renewed certificate's
-refusal in this session is read from the file by the client key of the certificate it paired
-with.
+refusal in this session is read from the file by the client key, made from the certificate the
+client paired with.
 
 **A standing answer whose write is refused**, in `LiveRefusalNotWrittenTests`. The database's file
 is saved again from outside while the renewal dialog stands, so that its bytes are not those

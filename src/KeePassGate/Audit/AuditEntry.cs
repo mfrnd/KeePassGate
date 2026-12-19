@@ -21,12 +21,13 @@ namespace KeePassGate.Audit
     /// **Both keys, under the names `/gate/whoami` answers them by**, so that one word means one
     /// thing wherever it is read. `admissionKey` is the certificate on the connection, or a
     /// certificate the operator's revocation ended, and a renewal changes it. `clientKey` is the
-    /// client it belongs to, the admission key of the certificate it paired with, which every one
-    /// of its admissions carries and a renewal keeps, so every line a client ever caused is found
-    /// under one value however often it renewed. Taken from the admission the request already
-    /// read, never read again for the line; the operator's revocation, which no request asked for,
-    /// names the client key it revokes, beside each certificate of that client the copy admitted,
-    /// read from the store once before the dialog's OK is applied. Null wherever no admission
+    /// client it belongs to, a digest of the certificate it paired with under a label of its own,
+    /// and so never any certificate's admission key, which every one of its admissions carries and
+    /// a renewal keeps, so every line a client ever caused is found under one value however often
+    /// it renewed. Taken from the admission the request already read, never read again for the
+    /// line; the operator's revocation, which no request asked for, names the client key it
+    /// revokes, beside each certificate of that client the copy admitted, read from the store
+    /// once before the dialog's OK is applied. Null wherever no admission
     /// stands behind the line: a pairing nobody approved, and a certificate refused before or
     /// without an admission.
     ///
@@ -172,7 +173,8 @@ namespace KeePassGate.Audit
         /// </param>
         /// <param name="clientKey">
         /// The client that certificate belongs to, from its admission record; on an approved
-        /// pairing the key it issued, and null on a pairing nobody approved, which admitted nobody.
+        /// pairing the key made from the certificate it issued, and null on a pairing nobody
+        /// approved, which admitted nobody.
         /// </param>
         /// <param name="operationId">
         /// What was asked for, or null for the operator's revocation, which no route asked for.
@@ -223,11 +225,13 @@ namespace KeePassGate.Audit
         public string AdmissionKey { get; private set; }
 
         /// <summary>
-        /// Which client the line is about, by client key: the admission key of the certificate it
-        /// paired with, which its admission carries and a renewal keeps. Written as `clientKey`.
+        /// Which client the line is about, by client key: a digest of the certificate it paired
+        /// with under a label of its own, which its admission carries and a renewal keeps. Written
+        /// as `clientKey`.
         /// </summary>
         /// <remarks>
-        /// The issued key on an approved pairing, which is that client's first certificate. Null
+        /// On an approved pairing, the client key of the certificate issued, which is that
+        /// client's first. Null
         /// where no admission stands behind the line: a pairing refused or unanswered, which
         /// admitted nobody, a certificate the operator took away that admitted nobody before the
         /// OK, or whose store could not be read then, and a certificate refused for having no
@@ -305,9 +309,9 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// Written only once the record it names is in the database, so a key here is always one
         /// that was admitted: an approval whose record never landed admitted nobody and gets no
-        /// line at all. On a pairing it is the client key as well, which every later line from that
-        /// client names under `clientKey`, and its lines name it under `admissionKey` until it
-        /// renews.
+        /// line at all. On a pairing it is the certificate the client's lines name under
+        /// `admissionKey` until it renews, and the line names the client key made from it under
+        /// `clientKey`, as every later line from that client does.
         /// </remarks>
         public string Issued { get; private set; }
 
