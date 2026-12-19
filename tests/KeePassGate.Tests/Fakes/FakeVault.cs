@@ -281,6 +281,20 @@ namespace KeePassGate.Tests.Fakes
             return false;
         }
 
+        /// <summary>
+        /// Whether the entry carries a string a route can name, which is what the real vault's
+        /// field routes ask.
+        /// </summary>
+        /// <remarks>
+        /// No name of the plugin's store names such a string, whatever stands under it,
+        /// `STORE.md` §633, so a string of the store planted on an entry is changed and stripped
+        /// nowhere here either.
+        /// </remarks>
+        private bool HoldsField(Kept entry, string name)
+        {
+            return !Reserves(name) && Holds(entry.Fields.Keys, name);
+        }
+
         /// <summary>Whether any of these names would be put onto a key spelled differently.</summary>
         private static bool Clashes(IEnumerable<string> keys, IEnumerable<string> names)
         {
@@ -1195,7 +1209,11 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 VaultTagging tagging;
-                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && !Reserves(name) && Guards(entry, name)), out tagging);
+                var found = VaultFound.Naming(
+                    entry.Describe(),
+                    name != null && !Reserves(name) && Guards(entry, name),
+                    !HoldsField(entry, name));
+                var refusal = Refusal(asking, found, out tagging);
                 Saw = tagging != null && Viewed(entry, tagging).Reads(new[] { name });
                 if (refusal != null)
                 {
@@ -1203,7 +1221,7 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 // After the rules, as the real vault asks it, so a refused caller learns no name.
-                if (!Holds(entry.Fields.Keys, name))
+                if (!HoldsField(entry, name))
                 {
                     return VaultWrite.Lacks(VaultPart.Field);
                 }
@@ -1235,13 +1253,17 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 VaultTagging tagging;
-                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && !Reserves(name) && Guards(entry, name)), out tagging);
+                var found = VaultFound.Naming(
+                    entry.Describe(),
+                    name != null && !Reserves(name) && Guards(entry, name),
+                    !HoldsField(entry, name));
+                var refusal = Refusal(asking, found, out tagging);
                 if (refusal != null)
                 {
                     return refusal;
                 }
 
-                if (!Holds(entry.Fields.Keys, name))
+                if (!HoldsField(entry, name))
                 {
                     return VaultWrite.Lacks(VaultPart.Field);
                 }

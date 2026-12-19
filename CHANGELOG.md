@@ -177,6 +177,17 @@ none, since it releases both.
   whenever the live directory presented the same certificate, which a renewal stopped after
   `identity.pem` leaves beside the `client.json` it renewed from, and removed it, so the only whole
   copy of the renewed identity was gone.
+- **A change of a string an entry does not hold is paced as a change of a protected value
+  refused.** The two are answered with the same `404` so that a program cannot tell which of an
+  entry's custom names hold secrets, and only the refusal is written down as a second line. Once a
+  program had spent its allowance of lines, each line waited for its turn, so a refused protected
+  value was answered a tenth of a second later, and a program that may change an entry could find
+  its protected names by timing `updateField` or `stripField`. The absent name now waits the same
+  turn wherever the rules would refuse a protected value on that entry, and nothing is written for
+  it. The turn is spent from the allowance inside the burst as well, so such a change counts as two
+  of the thousand, as the refusal does. The refusal's own line is appended to the file before its
+  answer, a fraction of a millisecond the absent name does not take. 0.4.1 and every earlier
+  release have the fault.
 
 ## 0.4.1, the plugin, 2026-12-18
 

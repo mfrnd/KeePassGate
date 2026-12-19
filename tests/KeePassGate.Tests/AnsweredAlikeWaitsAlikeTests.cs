@@ -1,0 +1,367 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KeePassGate.Audit;
+using KeePassGate.Authority;
+using KeePassGate.Pipeline;
+using KeePassGate.Spec;
+using KeePassGate.Testing;
+using KeePassGate.Tests.Fakes;
+using KeePassGate.Transport;
+using NUnit.Framework;
+
+namespace KeePassGate.Tests
+{
+    /// <summary>
+    /// Two cases the gate answers alike are paced alike, where only the refusal writes a line
+    /// beyond the request's decision.
+    /// </summary>
+    /// <remarks>
+    /// A change of a string the entry does not hold and a change of a protected string its caller
+    /// may not set or take away are both answered `404 no field`, so that a caller cannot
+    /// tell which of an entry's custom names are secrets. Only the refusal writes a second line,
+    /// and every line waits for its turn once a client has spent its burst, `DecisionPace`, so
+    /// the protected name was answered a turn later than the absent name and the difference the
+    /// answer denies was there in the time it took. The operator's ruling of 2026-12-19 charges
+    /// the absent name the refusal's turn, with nothing written for it.
+    ///
+    /// Driven by a clock and a wait of the test's own, as `DecisionPaceTests` is, with each
+    /// client's burst spent before its request, so every turn a request takes is a wait counted
+    /// here. Everything is invented: the group, the entry, the field names, the profiles.
+    /// </remarks>
+    [TestFixture]
+    public sealed class AnsweredAlikeWaitsAlikeTests
+    {
+        /// <summary>The reason the resolver gives when a rule holds the verb and not `P`.</summary>
+        private const string NoProtectedReach = "a rule here does not reach protected values";
+
+        /// <summary>A protected string the entry holds.</summary>
+        private const string Secret = "PIN";
+
+        /// <summary>A string the entry holds in the open.</summary>
+        private const string Open = "Account";
+
+        /// <summary>A name the entry holds nothing under.</summary>
+        private const string Missing = "RecoveryCode";
+
+        /// <summary>A name of the plugin's store, which no route reaches on any entry.</summary>
+        private const string Store = "KPG.Invented";
+
+        /// <summary>
+        /// Another name of the store's, planted on the entry as a protected string.
+        /// </summary>
+        private const string StoreHeld = "KPG.Planted";
+
+        /// <summary>A third name of the store's, planted on the entry in the open.</summary>
+        private const string StoreOpen = "KPG.Unmarked";
+
+        private TimeSpan _now;
+        private List<TimeSpan> _waits;
+        private DecisionPace _pace;
+        private RecordingAudit _audit;
+        private SpecRouter _router;
+        private FakeVault _vault;
+        private string _group;
+        private string _entry;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _now = TimeSpan.FromMinutes(1);
+            _waits = new List<TimeSpan>();
+            _pace = new DecisionPace(() => _now, owed =>
+            {
+                _waits.Add(owed);
+                _now += owed;
+            });
+            _audit = new RecordingAudit();
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(_audit, null, _pace));
+
+            _vault = new FakeVault();
+            _group = _vault.Add(_vault.RootAlias, "Fictitious");
+            _entry = _vault.AddEntry(_group, "an invented service");
+            _vault.CreateField(_entry, Secret, "not-a-real-secret", true, VaultAskings.Free);
+            _vault.CreateField(_entry, Open, "an invented account", false, VaultAskings.Free);
+        }
+
+        [TestCase("PUT", "updateField", "CRUL", TestName = "An update of a name the entry lacks waits as long as a protected value refused")]
+        [TestCase("DELETE", "stripField", "CRUSL", TestName = "A strip of a name the entry lacks waits as long as a protected value refused")]
+        public void A_name_the_entry_lacks_waits_as_long_as_a_protected_value_refused(
+            string method, string operation, string mask)
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var refused = Send(method, Secret, "agent");
+            var missing = Send(method, Missing, "agent");
+
+            Assert.That(refused.Status, Is.EqualTo(404), refused.Document);
+            Assert.That(missing.Status, Is.EqualTo(404), missing.Document);
+            Assert.That(missing.Document, Is.EqualTo(refused.Document), "the two are answered alike");
+            Assert.That(refused.Turns, Is.EqualTo(2), "the decision's turn and the refusal's");
+            Assert.That(missing.Turns, Is.EqualTo(refused.Turns), "and the absent name pays as many");
+            Assert.That(missing.Waited, Is.EqualTo(refused.Waited), "so neither waits less");
+
+            Assert.That(refused.Lines, Has.Count.EqualTo(2), "the route was granted and the value was not");
+            Assert.That(refused.Lines[0].Permitted, Is.True);
+            Assert.That(refused.Lines[1].Permitted, Is.False);
+            Assert.That(refused.Lines[1].OperationId, Is.EqualTo(operation));
+            Assert.That(refused.Lines[1].Reason, Is.EqualTo(NoProtectedReach));
+
+            Assert.That(missing.Lines, Has.Count.EqualTo(1), "nothing was refused, so nothing more is written");
+            Assert.That(missing.Lines[0].Permitted, Is.True);
+            Assert.That(missing.Lines[0].OperationId, Is.EqualTo(operation));
+        }
+
+        [TestCase("RSL", "CRL", TestName = "A strip of a name the entry lacks waits as long as a strip kept from the profile that could put a value back")]
+        [TestCase("CRSL", "CRLP", TestName = "A strip of a name the entry lacks waits as long as a strip kept from a profile beside a profile reaching protected values")]
+        [TestCase("CRSL", "CRL", TestName = "A strip of a name the entry lacks waits as long as a strip kept from two profiles that could both put a value back")]
+        public void A_name_the_entry_lacks_waits_as_long_as_a_strip_the_guard_keeps_from_a_profile(
+            string tidier, string maker)
+        {
+            // The guard asks each profile on its own and writes a single refusal, for the first
+            // profile that could put a value back, so the absent name is charged for that
+            // profile and for no other, however many others could put a value back too.
+            _vault.Granting(_group, Rules.Granting(("tidier", tidier), ("maker", maker)));
+
+            var refused = Send("DELETE", Secret, "tidier", "maker");
+            var missing = Send("DELETE", Missing, "tidier", "maker");
+
+            Assert.That(refused.Status, Is.EqualTo(404), refused.Document);
+            Assert.That(missing.Document, Is.EqualTo(refused.Document), "the two are answered alike");
+            Assert.That(refused.Lines, Has.Count.EqualTo(2), "the strip was granted and the guard refused it");
+            Assert.That(refused.Lines[1].Reason, Is.EqualTo(NoProtectedReach));
+            Assert.That(missing.Lines, Has.Count.EqualTo(1), "nothing was refused");
+            Assert.That(refused.Turns, Is.EqualTo(2), "the decision's turn and the single refusal's");
+            Assert.That(missing.Turns, Is.EqualTo(refused.Turns), "and the absent name pays as many turns");
+            Assert.That(missing.Waited, Is.EqualTo(refused.Waited));
+        }
+
+        [TestCase("PUT", "CRULP", TestName = "An update a rule reaching protected values may make charges an absent name nothing more")]
+        [TestCase("DELETE", "CRUSLP", TestName = "A strip a rule reaching protected values may make charges an absent name nothing more")]
+        [TestCase("DELETE", "RUSL", TestName = "A strip with nowhere to put a value back charges an absent name nothing more")]
+        [TestCase("PUT", "RULP", TestName = "An update a rule reaching protected values without create may make charges an absent name nothing more")]
+        public void A_name_the_entry_lacks_is_charged_only_where_a_protected_value_would_be_refused(
+            string method, string mask)
+        {
+            // Where the protected value goes through, its answer is not the absent name's, and
+            // nothing is hidden by waiting: the absent name takes the decision's turn alone.
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var allowed = Send(method, Secret, "agent");
+            var missing = Send(method, Missing, "agent");
+
+            Assert.That(allowed.Status, Is.EqualTo(200), allowed.Document);
+            Assert.That(allowed.Turns, Is.EqualTo(1), "the decision's turn");
+            Assert.That(missing.Status, Is.EqualTo(404), missing.Document);
+            Assert.That(missing.Turns, Is.EqualTo(1), "the decision's turn and nothing more");
+            Assert.That(missing.Lines, Has.Count.EqualTo(1));
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of a string the entry holds in the open is charged nothing more")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a string the entry holds in the open is charged nothing more")]
+        public void A_name_the_entry_holds_in_the_open_is_charged_nothing_more(string method, string mask)
+        {
+            // Only the string the entry lacks is answered as the refusal is.
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var open = Send(method, Open, "agent");
+
+            Assert.That(open.Status, Is.EqualTo(200), open.Document);
+            Assert.That(open.Turns, Is.EqualTo(1), "the decision's turn");
+            Assert.That(open.Lines, Has.Count.EqualTo(1));
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of a protected string of the store's waits as long as a name of the store's the entry lacks")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a protected string of the store's waits as long as a name of the store's the entry lacks")]
+        public void A_name_of_the_store_s_waits_as_long_whatever_stands_under_it(string method, string mask)
+        {
+            // No entry holds a string of the store's for a route, so a protected string planted
+            // under such a name and a name with nothing under it are both answered as a string
+            // the entry lacks, and the two are paced as a name the entry lacks is.
+            _vault.Plant(_entry, StoreHeld, "not-a-real-secret");
+            _vault.Protect(_entry, StoreHeld);
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var held = Send(method, StoreHeld, "agent");
+            var missing = Send(method, Store, "agent");
+
+            Assert.That(held.Status, Is.EqualTo(404), held.Document);
+            Assert.That(missing.Document, Is.EqualTo(held.Document), "the two are answered alike");
+            Assert.That(held.Turns, Is.EqualTo(2), "the decision's turn and the charge's");
+            Assert.That(missing.Turns, Is.EqualTo(held.Turns), "and the name of the store's pays as many");
+            Assert.That(missing.Waited, Is.EqualTo(held.Waited));
+            Assert.That(_vault.Field(_entry, StoreHeld), Is.EqualTo("not-a-real-secret"));
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of an open string of the store's is paced as a name the entry lacks")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of an open string of the store's is paced as a name the entry lacks")]
+        public void An_open_string_of_the_store_s_is_paced_as_a_name_the_entry_lacks(
+            string method, string mask)
+        {
+            // Nothing protected stands under the name, and what the change meets is the store's
+            // name, held by no entry for a route, so it is charged as a name the entry lacks is,
+            // and the string under it is left as it was.
+            _vault.Plant(_entry, StoreOpen, "an invented value");
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var open = Send(method, StoreOpen, "agent");
+
+            Assert.That(open.Status, Is.EqualTo(404), open.Document);
+            Assert.That(open.Turns, Is.EqualTo(2), "the decision's turn and the charge's");
+            Assert.That(open.Lines, Has.Count.EqualTo(1), "nothing was refused, so nothing more is written");
+            Assert.That(_vault.Field(_entry, StoreOpen), Is.EqualTo("an invented value"));
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of a password the entry lacks where the database protects it is paced as one refusal")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a password the entry lacks where the database protects it is paced as one refusal")]
+        public void A_protected_name_the_entry_lacks_is_paced_as_one_refusal(
+            string method, string mask)
+        {
+            // Protected by its name and absent at once: the refusal is written and pays its turn,
+            // and the absence beside it pays nothing more.
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            var refused = Send(method, "Password", "agent");
+
+            Assert.That(refused.Status, Is.EqualTo(404), refused.Document);
+            Assert.That(refused.Lines, Has.Count.EqualTo(2), "the route was granted and the value was not");
+            Assert.That(refused.Turns, Is.EqualTo(2), "a turn for each line written and none besides");
+            Assert.That(_vault.Field(_entry, "Password"), Is.Null);
+        }
+
+        [TestCase("createEntry", true, TestName = "A new entry refused its protected value is charged nothing more")]
+        [TestCase("createEntry", false, TestName = "A new entry with nothing protected in it is charged nothing more")]
+        [TestCase("createField", true, TestName = "A new field refused as a protected value is charged nothing more")]
+        [TestCase("createField", false, TestName = "A new field the entry lacks is charged nothing more")]
+        [TestCase("updateEntry", true, TestName = "An entry update refused its protected value is charged nothing more")]
+        [TestCase("updateEntry", false, TestName = "An entry update with nothing protected in it is charged nothing more")]
+        public void A_write_naming_no_string_in_its_path_is_charged_nothing(string operation, bool secret)
+        {
+            // Only the two routes naming a string in their path answer a string the entry lacks
+            // as a refused protected value. Every other write asking the switch is paced by the
+            // lines it writes and by nothing besides.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUL")));
+
+            var served = Writing(operation, secret);
+
+            var done = operation == "updateEntry" ? 200 : 201;
+            Assert.That(served.Status, Is.EqualTo(secret ? 404 : done), served.Document);
+            Assert.That(served.Lines, Has.Count.EqualTo(secret ? 2 : 1));
+            Assert.That(served.Turns, Is.EqualTo(served.Lines.Count), "a turn for each line written and none besides");
+        }
+
+        [Test]
+        public void Nothing_is_charged_for_an_audit_that_keeps_nothing()
+        {
+            // The turn is the turn a line would take, and with no file a line takes none.
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(new JsonLinesAudit(null, null), null, _pace));
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUL")));
+
+            var refused = Send("PUT", Secret, "agent");
+            var missing = Send("PUT", Missing, "agent");
+
+            Assert.That(refused.Status, Is.EqualTo(404));
+            Assert.That(missing.Status, Is.EqualTo(404));
+            Assert.That(_waits, Is.Empty);
+        }
+
+        /// <summary>
+        /// A request to change a string on the entry, from a client of its own whose burst is
+        /// spent before it is sent.
+        /// </summary>
+        private Served Send(string method, string name, params string[] profiles)
+        {
+            var body = method == "PUT" ? Bodies.Of(("value", "chosen-by-the-caller")) : string.Empty;
+            return Request(method, "/entries/" + _entry + "/fields/" + name, body, profiles);
+        }
+
+        /// <summary>
+        /// A write that names no string in its path, with or without a protected value in it,
+        /// from a client holding `agent`.
+        /// </summary>
+        private Served Writing(string operation, bool secret)
+        {
+            const string Chosen = "chosen-by-the-caller";
+            var field = secret ? "Password" : "Hint";
+
+            switch (operation)
+            {
+                case "createEntry":
+                    var fields = secret ? Bodies.Of(("Title", "x"), ("Password", Chosen)) : Bodies.Of(("Title", "x"));
+                    return Request("POST", "/groups/" + _group + "/entries", fields, new[] { "agent" });
+                case "createField":
+                    return Request("POST", "/entries/" + _entry + "/fields", Bodies.Of(("name", field), ("value", Chosen)), new[] { "agent" });
+                case "updateEntry":
+                    var changed = secret ? Bodies.Of(("Password", Chosen)) : Bodies.Of(("Notes", Chosen));
+                    return Request("PUT", "/entries/" + _entry, changed, new[] { "agent" });
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(operation), operation, "no request is written for it");
+            }
+        }
+
+        /// <summary>A request from a client of its own, with its burst spent first.</summary>
+        private Served Request(string method, string path, string body, string[] profiles)
+        {
+            var context = new GateContext(
+                new HttpRequestHead(
+                    method,
+                    path,
+                    new Dictionary<string, string>(),
+                    new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                    Bodies.LengthOf(body)),
+                body,
+                Paired(profiles));
+            new ServedDatabase(_vault).PutOn(context);
+
+            for (var i = 0; i < DecisionPace.Burst; i++)
+            {
+                _pace.Take(context.Client.ClientKey);
+            }
+
+            var waits = _waits.Count;
+            var started = _now;
+            var written = _audit.Entries.Count;
+
+            _router.Handle(context);
+
+            return new Served(
+                context.Status,
+                context.Document(),
+                _waits.Count - waits,
+                _now - started,
+                _audit.Entries.Skip(written).ToList());
+        }
+
+        private static ClientIdentity Paired(string[] profiles)
+        {
+            using (var authority = TestAuthority.New())
+            using (var certificate = authority.IssueClient("agent-fictitious"))
+            {
+                return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
+            }
+        }
+
+        /// <summary>What a request was answered, how long its turns took, what it wrote.</summary>
+        private sealed class Served
+        {
+            public Served(int status, string document, int turns, TimeSpan waited, IReadOnlyList<AuditEntry> lines)
+            {
+                Status = status;
+                Document = document;
+                Turns = turns;
+                Waited = waited;
+                Lines = lines;
+            }
+
+            public int Status { get; private set; }
+
+            public string Document { get; private set; }
+
+            public int Turns { get; private set; }
+
+            public TimeSpan Waited { get; private set; }
+
+            public IReadOnlyList<AuditEntry> Lines { get; private set; }
+        }
+    }
+}

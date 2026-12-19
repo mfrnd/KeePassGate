@@ -219,6 +219,17 @@ namespace KeePassGate.Vault
             return new VaultFound(group) { Guarded = guarded };
         }
 
+        /// <summary>
+        /// An entry found for a change of the string its path names, an update of that string or
+        /// its removal, with whether the change is answered as naming a string the entry lacks.
+        /// </summary>
+        /// <param name="guarded">Whether the string is protected.</param>
+        /// <param name="absent"><see cref="Absent"/>.</param>
+        public static VaultFound Naming(VaultEntry entry, bool guarded, bool absent)
+        {
+            return new VaultFound(entry, guarded) { Absent = absent };
+        }
+
         /// <summary>The group, or null when an entry was found.</summary>
         public VaultGroup Group { get; private set; }
 
@@ -231,6 +242,19 @@ namespace KeePassGate.Vault
         /// touches no string, and for a view.
         /// </summary>
         public bool Guarded { get; private set; }
+
+        /// <summary>
+        /// Whether the change names in its path a string the entry does not hold, which it answers
+        /// as nothing there once its questions let it through. True for every name of the
+        /// plugin's store, which no entry holds for a route. False for every other change, and
+        /// for a view.
+        /// </summary>
+        /// <remarks>
+        /// Told to the questions so that the answer pays the refusal's turn wherever the rules
+        /// would refuse a protected string there: such a string is answered alike, and the two
+        /// are paced alike, `DESIGN.md` §120. Nothing about the answer depends on it.
+        /// </remarks>
+        public bool Absent { get; private set; }
 
         /// <summary>The node the rules are asked about.</summary>
         public IAclNode Node

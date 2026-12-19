@@ -31,6 +31,9 @@ namespace KeePassGate.Pipeline
     /// nobody recorded is a decision nobody can review. Recording never fails the request: see
     /// <see cref="IGateAudit"/> for why that direction is the safe one. It can make the request
     /// wait, and <see cref="DecisionPace"/> says why a client that writes too fast has to.
+    /// **A refusal can be paced without being written down**, for a case answered as that
+    /// refusal is with nothing in it to refuse: `Reaches`, asked not to write, keeps the turn the
+    /// refusal's line takes, paid where the kept lines are written, `DESIGN.md` §120.
     /// </remarks>
     public sealed class AccessCheck
     {
@@ -187,12 +190,23 @@ namespace KeePassGate.Pipeline
             IAclNode node,
             IReadOnlyList<string> profiles)
         {
-            return Reaches(client, operationId, verb, reach, node, profiles, null);
+            return Reaches(client, operationId, verb, reach, node, profiles, null, true);
         }
 
         /// <summary>
-        /// The same, with a refusal's line kept after the request's decision rather than written.
+        /// The same, with a refusal's line kept after the request's decision rather than written,
+        /// or with only the turn that line would take kept.
         /// </summary>
+        /// <remarks>
+        /// **Not written for a case answered as the refusal is with nothing in it to refuse**, a
+        /// string the entry does not hold, so that the two are paced alike, `DESIGN.md` §120: a
+        /// line recording a refusal of a protected value where there was none would be untrue.
+        /// </remarks>
+        /// <param name="lines">
+        /// Where a refusal's line is kept, or null to write it now. Never null where nothing is
+        /// written, since a turn kept with no line is paid only where kept lines are written.
+        /// </param>
+        /// <param name="written">Whether a refusal is written down, or only paced.</param>
         public bool Reaches(
             ClientIdentity client,
             string operationId,
@@ -200,21 +214,42 @@ namespace KeePassGate.Pipeline
             AclReach reach,
             IAclNode node,
             IReadOnlyList<string> profiles,
-            DecisionLines lines)
+            DecisionLines lines,
+            bool written)
         {
-            var held = client == null ? null : client.Profiles;
-            var asked = profiles == null || held == null
-                ? held
-                : held.Where(profile => profiles.Contains(profile, StringComparer.Ordinal)).ToList();
+            if (!written && lines == null)
+            {
+                throw new ArgumentNullException(nameof(lines));
+            }
 
-            var decision = Answer(client, asked, verb, reach, node);
+            var decision = Answer(client, Asked(client, profiles), verb, reach, node);
             if (decision.Permitted)
             {
                 return true;
             }
 
-            Written(client, operationId, verb, reach, node, decision, null, profiles == null, lines, false);
+            if (written)
+            {
+                Written(client, operationId, verb, reach, node, decision, null, profiles == null, lines, false);
+            }
+            else
+            {
+                lines.Charged(Allowance(client));
+            }
+
             return false;
+        }
+
+        /// <summary>
+        /// The client's profiles a question is asked with: those of the profiles named that the
+        /// client holds, or every profile it holds where none are named.
+        /// </summary>
+        private static IReadOnlyList<string> Asked(ClientIdentity client, IReadOnlyList<string> profiles)
+        {
+            var held = client == null ? null : client.Profiles;
+            return profiles == null || held == null
+                ? held
+                : held.Where(profile => profiles.Contains(profile, StringComparer.Ordinal)).ToList();
         }
 
         /// <summary>
@@ -417,7 +452,8 @@ namespace KeePassGate.Pipeline
         /// <remarks>
         /// Called once the hold or the turn the decisions were made in is over, on the connection's
         /// own thread, which is the thread that pays the wait <see cref="DecisionPace"/> imposes.
-        /// Each line keeps the moment it was decided at.
+        /// Each line keeps the moment it was decided at. A refusal kept to be paced and not
+        /// written, by `Reaches`, pays the wait in its place and writes nothing.
         /// </remarks>
         public void Write(DecisionLines lines)
         {
@@ -428,6 +464,12 @@ namespace KeePassGate.Pipeline
 
             foreach (var line in lines.Taken())
             {
+                if (line.Entry == null)
+                {
+                    Pay(line.Allowance);
+                    continue;
+                }
+
                 Write(line.Entry, line.Allowance);
             }
         }
@@ -477,17 +519,22 @@ namespace KeePassGate.Pipeline
 
         private void Write(AuditEntry entry, string allowance)
         {
-            // Before the line, so the wait is paid by the request that would have written it. By
-            // the client key, so a renewal keeps the allowance spent; a refused certificate has no
-            // client and shares one allowance with every refused certificate of its database, for
-            // the reason `DecisionPace` gives. Not at all where the audit keeps nothing, since the
-            // pace exists to protect a file and there is none.
+            // Before the line, so the wait is paid by the request that would have written it.
+            Pay(allowance);
+            _audit.Record(entry);
+        }
+
+        /// <summary>Waits for the turn a line about this allowance takes.</summary>
+        private void Pay(string allowance)
+        {
+            // By the client key, so a renewal keeps the allowance spent; a refused certificate has
+            // no client and shares one allowance with every refused certificate of its database,
+            // for the reason `DecisionPace` gives. Not at all where the audit keeps nothing, since
+            // the pace exists to protect a file and there is none.
             if (_audit.Keeps)
             {
                 _pace.Take(allowance);
             }
-
-            _audit.Record(entry);
         }
 
         /// <summary>

@@ -406,7 +406,7 @@ namespace KeePassGate.Tests
             // Asked in the order a request asks them, and a later decision still goes first.
             _check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, entry, null, lines);
             Assert.That(
-                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, lines),
+                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, lines, true),
                 Is.False);
             _check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, entry, null, lines);
 
