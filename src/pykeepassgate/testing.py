@@ -70,7 +70,7 @@ import ssl
 import string
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from http import HTTPStatus
 from pathlib import Path
@@ -275,6 +275,21 @@ def identified(
         "profiles": list(profiles),
         "removedProfiles": list(removed_profiles),
     }
+    return 200, json.dumps(document, separators=(",", ":"))
+
+
+def granted(grants: Mapping[str, str], *, sealed: bool = False) -> tuple[int, str]:
+    """What the plugin answers `GET` of a group's or an entry's `access` for a client so granted.
+
+    `grants` is a mask for each profile the client holds, in the notation the KPG tab shows a rule
+    in, `CRUSDLAP` with a dot for each verb or switch not granted, and `sealed` whether the node's
+    own rules refuse every profile they do not name, which is false unless a test asks for it. The
+    masks are sent as given, so a test of what a program does with an answer the client cannot
+    read can send a mask the gate never writes. A handler returns it, as it would any answer; a
+    node the client may do nothing at is the `404` an absent node gets, which a handler scripts
+    as it would any refusal.
+    """
+    document: dict[str, object] = {"grants": dict(grants), "sealed": sealed}
     return 200, json.dumps(document, separators=(",", ":"))
 
 

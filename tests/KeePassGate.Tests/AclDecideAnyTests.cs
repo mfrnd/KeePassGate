@@ -4,6 +4,7 @@ using System.Linq;
 using KeePassGate.Acl;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
+using KeePassGate.Ui;
 using NUnit.Framework;
 
 namespace KeePassGate.Tests
@@ -260,6 +261,85 @@ namespace KeePassGate.Tests
             Assert.That(decision.Permitted, Is.False);
             Assert.That(decision.Reason, Is.EqualTo("there is nothing to decide about"));
             Assert.That(decision.Grants, Is.Null, "no node, so nothing anybody holds there");
+            Assert.That(decision.Sealed, Is.False, "and no node to be sealed");
+        }
+
+        /// <summary>
+        /// Every shape the store can leave a node's switch in, each beside a rule for the profile
+        /// asked about, so that the question is answered and the seal is what is compared.
+        /// </summary>
+        private static IEnumerable<TestCaseData> Switches()
+        {
+            yield return new TestCaseData(Rules.Node(false, ("reader", "R")), false).SetName("{m}(no version of the box)");
+            yield return new TestCaseData(Rules.Node(true, ("reader", "R")), true).SetName("{m}(the box ticked)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), (null, "sw:inherit editor=RL")), false)
+                .SetName("{m}(the box cleared by a press)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), (null, "sw:inherit")), false)
+                .SetName("{m}(the box cleared with nothing arriving)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), (null, "sw:deny"), (null, "sw:inherit")), true)
+                .SetName("{m}(the third mark)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), (null, null)), true)
+                .SetName("{m}(a setting lost)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), (null, "sw:refuse")), true)
+                .SetName("{m}(a setting out of form)");
+            yield return new TestCaseData(Rules.Stored(("reader", "row:R"), ("editor", null)), false)
+                .SetName("{m}(a row lost beside no version of the box)");
+        }
+
+        [TestCaseSource(nameof(Switches))]
+        public void The_node_is_answered_sealed_where_the_tab_shows_its_box_refusing(NodeRule rule, bool refuses)
+        {
+            // Against what the KPG tab shows on the node, read off the editor's own sheet, and
+            // against the case as written down, so that the gate and the editor coming to disagree
+            // fails here rather than passing on whichever of them moved: ticked, the third mark
+            // and a lost setting all refuse, and only a box cleared does not.
+            var shown = GrantSheet.Of(rule, null, null, null).Box;
+
+            var decision = AclResolver.DecideAny(TestNode.Root("root").Child("a group").Holding(rule), Reader);
+
+            Assert.That(decision.Permitted, Is.True, "the question is answered, so the seal goes out with it");
+            Assert.That(decision.Sealed, Is.EqualTo(shown != GrantBox.Cleared), "the tab shows " + shown);
+            Assert.That(decision.Sealed, Is.EqualTo(refuses));
+        }
+
+        [Test]
+        public void Sealed_is_the_node_s_own_box_and_not_a_box_above_it()
+        {
+            // A group refusing what it does not name keeps everything below it from a grant above,
+            // and its box shows only on the group. What is under it answers for its own rules.
+            var root = TestNode.Root("root").Granting("reader", AclVerb.Read);
+            var group = root.Child("sealed").Sealing("reader", AclVerb.Read, AclVerb.List);
+            var entry = group.Child("an entry");
+            var sealedEntry = group.Child("a sealed entry").Sealing("reader", AclVerb.Read);
+
+            Assert.That(AclResolver.DecideAny(root, Reader).Sealed, Is.False, "the root is answered for its own box");
+            Assert.That(AclResolver.DecideAny(group, Reader).Sealed, Is.True);
+            Assert.That(AclResolver.DecideAny(entry, Reader).Sealed, Is.False, "the group's box is not the entry's");
+            Assert.That(AclResolver.DecideAny(sealedEntry, Reader).Sealed, Is.True, "and an entry's own box is");
+            Assert.That(Masks(AclResolver.DecideAny(entry, Reader)), Is.EqualTo(new[] { "reader .R...L.." }),
+                "the masks are unchanged by it");
+        }
+
+        [Test]
+        public void Sealed_means_a_profile_the_node_does_not_name_gets_nothing_there()
+        {
+            // What a program relies on the answer for: under a node answered sealed, a grant made
+            // above to a profile the node does not name reaches nothing, and under a node answered
+            // not sealed, with no rule between, it does.
+            foreach (var refuses in new[] { true, false })
+            {
+                var root = TestNode.Root("root").Holding(Rules.Node(false, ("reader", "R"), ("stranger", "CRUDL")));
+                var group = root.Child("a group").Holding(Rules.Node(refuses, ("reader", "RL")));
+
+                var decision = AclResolver.DecideAny(group.Child("an entry"), new[] { "reader", "stranger" });
+                var atGroup = AclResolver.DecideAny(group, new[] { "reader", "stranger" });
+
+                Assert.That(atGroup.Sealed, Is.EqualTo(refuses));
+                Assert.That(Masks(decision), Is.EqualTo(new[]
+                {
+                    "reader .R...L..", refuses ? "stranger ........" : "stranger CRU.DL..",
+                }));
+            }
         }
 
         [Test]

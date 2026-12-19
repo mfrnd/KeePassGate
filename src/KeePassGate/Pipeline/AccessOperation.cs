@@ -20,6 +20,10 @@ namespace KeePassGate.Pipeline
     /// another's `P` do not add up to reading a protected value, and a single mask made of both
     /// would claim that they do. A profile granted nothing at the node is eight dots rather than
     /// left out, so the members are exactly the profiles `getIdentity` reports as held.
+    ///
+    /// **And whether the node's own rules seal it**, beside the masks rather than in any of them,
+    /// since it is about the node and no profile: the box **Refuse any profile not named here** as
+    /// the KPG tab shows it on the node, from the decision the masks came from.
     /// </remarks>
     public static class AccessOperation
     {
@@ -29,8 +33,11 @@ namespace KeePassGate.Pipeline
             var grants = context.Items.TryGetValue(SpecRouter.GrantsItem, out found)
                 ? found as IReadOnlyList<KeyValuePair<string, AclGrant>>
                 : null;
+            var sealedHere = context.Items.TryGetValue(SpecRouter.SealedItem, out found)
+                ? (found as bool?)
+                : null;
 
-            if (grants == null)
+            if (grants == null || sealedHere == null)
             {
                 // Only an operation the router decided as `any` arrives with them, so arriving
                 // without is a defect, and it is answered as every absence is.
@@ -47,6 +54,7 @@ namespace KeePassGate.Pipeline
             }
 
             json.End();
+            json.Flag("sealed", sealedHere.Value);
             context.Respond(200, json.Done());
         }
     }

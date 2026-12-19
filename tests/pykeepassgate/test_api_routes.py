@@ -127,19 +127,23 @@ def test_a_segment_that_names_nothing_is_refused_before_anything_is_dialed(
 def test_the_gate_says_what_each_profile_may_do_at_a_node(
     gate: FakeGate, paired: GateClient, document: dict[str, Any]
 ) -> None:
-    # The example in `openapi.yaml` §511: one mask per profile, as the KPG tab shows a rule.
-    answering(gate, {"grants": {"reader": ".R...L.P", "uploader": "C.....A."}})
+    # The example in `openapi.yaml` §511: one mask per profile, as the KPG tab shows a rule, at a
+    # node whose own rules refuse every profile they do not name.
+    answering(gate, {"grants": {"reader": ".R...L.P", "uploader": "C.....A."}, "sealed": True})
 
     found = paired.group_access()
 
     assert gate.requests == [("GET", f"/groups/{ROOT}/access")]
     assert dict(found.grants) == {"reader": ".R...L.P", "uploader": "C.....A."}
+    assert found.sealed is True
 
-    paired.entry_access(UUID)
+    answering(gate, {"grants": {"reader": ".R...L.P"}, "sealed": False})
+    assert paired.entry_access(UUID).sealed is False
     assert gate.requests[-1] == ("GET", f"/entries/{UUID}/access")
 
     declared = document["components"]["schemas"]["Access"]
-    assert set(declared["required"]) == set(declared["properties"]) == {"grants"}
+    assert set(declared["required"]) == set(declared["properties"]) == {"grants", "sealed"}
+    assert declared["properties"]["sealed"]["type"] == "boolean"
 
 
 @pytest.mark.parametrize(
@@ -177,7 +181,7 @@ def test_a_question_about_a_verb_and_a_switch_is_asked_of_one_mask_at_a_time(
     # One profile's `R` and another's `P` do not read a protected value, which is why the gate
     # answers a mask per profile rather than one made of all of them. Read as an answer is, so a
     # mask in the table that the gate would never write fails here rather than answering no.
-    assert Access.of({"grants": grants}).allows(letters) is allowed
+    assert Access.of({"grants": grants, "sealed": False}).allows(letters) is allowed
 
 
 @pytest.mark.parametrize("letters", ["", "P", "AP", "X", "rp", "R P"])
@@ -185,14 +189,21 @@ def test_a_question_naming_no_verb_or_a_letter_no_mask_has_is_refused(letters: s
     # A switch on its own grants nothing, so a question about one alone is answered by nothing the
     # gate does; and a letter the notation does not have is a mistake in the calling program.
     with pytest.raises(ValueError, match=repr(letters)):
-        Access.of({"grants": {"reader": "CRUSDLAP"}}).allows(letters)
+        Access.of({"grants": {"reader": "CRUSDLAP"}, "sealed": False}).allows(letters)
 
 
 def test_what_a_client_may_do_prints_as_the_masks_it_is() -> None:
-    found = Access(grants={"reader": ".R...L.P"})
+    found = Access(grants={"reader": ".R...L.P"}, sealed=True)
 
-    assert repr(found) == "Access(grants={'reader': '.R...L.P'})"
-    assert hash(found) == hash(Access(grants={"reader": ".R...L.P"}))
+    assert repr(found) == "Access(grants={'reader': '.R...L.P'}, sealed=True)"
+    assert hash(found) == hash(Access(grants={"reader": ".R...L.P"}, sealed=True))
+    assert found != Access(grants={"reader": ".R...L.P"}, sealed=False), "the seal is part of it"
+
+
+def test_an_access_made_by_hand_is_not_sealed_unless_told() -> None:
+    # The side a program checking for the seal is safe on: an answer it built itself, as a test
+    # of its own might, does not pass for a node that refuses what it does not name.
+    assert Access(grants={"reader": ".R......"}).sealed is False
 
 
 def test_groups_are_listed_read_and_walked(gate: FakeGate, paired: GateClient) -> None:
@@ -984,6 +995,7 @@ ANY_ANSWER: dict[str, Any] = {
     "attachments": [],
     "count": 0,
     "grants": {},
+    "sealed": False,
 }
 
 
@@ -1367,10 +1379,22 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
     ("an identity with no removed profiles",
      {name: value for name, value in IDENTITY.items() if name != "removedProfiles"},
      lambda c: c.identity()),
-    ("grants that are a list", {"grants": ["reader"]}, lambda c: c.group_access()),
-    ("a mask out of its order", {"grants": {"reader": "RC......"}}, lambda c: c.group_access()),
-    ("a mask cut short", {"grants": {"reader": ".R..."}}, lambda c: c.entry_access(UUID)),
-    ("a mask that is a number", {"grants": {"reader": 7}}, lambda c: c.entry_access(UUID)),
+    ("grants that are a list", {"grants": ["reader"], "sealed": False}, lambda c: c.group_access()),
+    ("a mask out of its order", {"grants": {"reader": "RC......"}, "sealed": False},
+     lambda c: c.group_access()),
+    ("a mask cut short", {"grants": {"reader": ".R..."}, "sealed": False},
+     lambda c: c.entry_access(UUID)),
+    ("a mask that is a number", {"grants": {"reader": 7}, "sealed": False},
+     lambda c: c.entry_access(UUID)),
+    # Not read as a node that is not sealed: a gate this client works with always sends it.
+    ("an access answer with no seal", {"grants": {"reader": ".R......"}},
+     lambda c: c.group_access()),
+    ("a seal that is a word", {"grants": {"reader": ".R......"}, "sealed": "true"},
+     lambda c: c.entry_access(UUID)),
+    ("a seal that is a number", {"grants": {"reader": ".R......"}, "sealed": 1},
+     lambda c: c.group_access()),
+    ("a seal that is null", {"grants": {"reader": ".R......"}, "sealed": None},
+     lambda c: c.group_access()),
 ]
 
 

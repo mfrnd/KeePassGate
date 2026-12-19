@@ -123,6 +123,12 @@ namespace KeePassGate.Spec
         public const string GrantsItem = "kpg.grants";
 
         /// <summary>
+        /// Where the router leaves whether the node's own rules seal it, a `bool`, beside
+        /// <see cref="GrantsItem"/> and from the same decision.
+        /// </summary>
+        public const string SealedItem = "kpg.sealed";
+
+        /// <summary>
         /// Where the router leaves a <see cref="DecidedInside"/> for an operation whose verb
         /// changes the database and whose request it did not refuse: the question the change
         /// asks again from inside its own turn, which is the answer acted on.
@@ -1009,8 +1015,10 @@ namespace KeePassGate.Spec
                 if (decision.Grants != null)
                 {
                     // An operation declaring `any` answers with what was found deciding it, so the
-                    // answer and the line written down are one walk and cannot disagree.
+                    // answer and the line written down are one walk and cannot disagree, and the
+                    // node's seal is the seal of the hold those grants were read in.
                     context.Items[GrantsItem] = decision.Grants;
+                    context.Items[SealedItem] = decision.Sealed;
                 }
 
                 return true;

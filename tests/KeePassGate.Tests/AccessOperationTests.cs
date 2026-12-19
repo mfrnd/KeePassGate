@@ -50,7 +50,47 @@ namespace KeePassGate.Tests
             var answer = Send("GET", "/groups/" + _group + "/access", "reader", "uploader");
 
             Assert.That(answer.Status, Is.EqualTo(200), answer.Json);
-            Assert.That(answer.Json, Is.EqualTo("{\"grants\":{\"reader\":\".R...L.P\",\"uploader\":\"C.....A.\"}}"));
+            Assert.That(answer.Json,
+                Is.EqualTo("{\"grants\":{\"reader\":\".R...L.P\",\"uploader\":\"C.....A.\"},\"sealed\":false}"));
+        }
+
+        [Test]
+        public void A_node_whose_own_rules_refuse_what_they_do_not_name_is_answered_sealed()
+        {
+            // The routing document's example, at a group whose box is ticked, and the entry in it
+            // answered for its own rules, which hold none.
+            _vault.Granting(_vault.RootAlias, Rules.Granting(("auditor", "R")));
+            _vault.Granting(_group, Rules.Sealing(("reader", "RLP"), ("uploader", "CA")));
+
+            var atGroup = Send("GET", "/groups/" + _group + "/access", "reader", "uploader");
+            var atEntry = Send("GET", "/entries/" + _entry + "/access", "reader", "uploader");
+
+            Assert.That(atGroup.Status, Is.EqualTo(200), atGroup.Json);
+            Assert.That(atGroup.Json,
+                Is.EqualTo("{\"grants\":{\"reader\":\".R...L.P\",\"uploader\":\"C.....A.\"},\"sealed\":true}"));
+            Assert.That(Sealed(atEntry), Is.False, "the group's box is not the entry's");
+            Assert.That(Sealed(Send("GET", "/groups/root/access", "auditor")), Is.False, "nor the root's");
+
+            _vault.Granting(_entry, Rules.Sealing(("reader", "R")));
+            Assert.That(Sealed(Send("GET", "/entries/" + _entry + "/access", "reader")), Is.True,
+                "and an entry is answered for its own box as a group is");
+        }
+
+        [Test]
+        public void A_sealed_node_where_no_profile_may_do_anything_is_still_answered_as_absent()
+        {
+            // The seal goes out only beside masks the caller may see: a caller granted nothing at
+            // the node learns nothing of the node's box, and is told what an absent node is told.
+            _vault.Granting(_vault.RootAlias, Rules.Granting(("stranger", "RL")));
+            _vault.Granting(_group, Rules.Sealing(("reader", "R")));
+
+            var refused = Send("GET", "/groups/" + _group + "/access", "stranger");
+            var absent = Send("GET", "/groups/" + new string('0', 32) + "/access", "stranger");
+
+            Assert.That(refused.Status, Is.EqualTo(404));
+            Assert.That(refused.Json, Is.EqualTo(absent.Json));
+            Assert.That(Send("HEAD", "/groups/" + _group + "/access", "stranger").Status, Is.EqualTo(404));
+            Assert.That(Send("HEAD", "/groups/" + _group + "/access", "reader").Status, Is.EqualTo(200));
         }
 
         [Test]
@@ -59,6 +99,20 @@ namespace KeePassGate.Tests
             // Only an operation the router decided as `any` carries the grants, so the handler
             // reached without them is a defect, answered as every absence is.
             var context = Context("GET", "/groups/" + _group + "/access", "reader");
+
+            AccessOperation.Handle(context);
+
+            Assert.That(context.Status, Is.EqualTo(404));
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+        }
+
+        [Test]
+        public void Reached_with_the_grants_and_without_the_seal_it_answers_as_an_absent_node()
+        {
+            // The two are left together from a single decision, so either arriving alone is the
+            // same defect, and an answer without the seal would read as a node that is not sealed.
+            var context = Context("GET", "/groups/" + _group + "/access", "reader");
+            context.Items[SpecRouter.GrantsItem] = new List<KeyValuePair<string, KeePassGate.Acl.AclGrant>>();
 
             AccessOperation.Handle(context);
 
@@ -221,12 +275,57 @@ namespace KeePassGate.Tests
 
         private static IDictionary<string, string> Grants(Answer answer)
         {
+            return Read(answer)["grants"].Children<JProperty>()
+                .ToDictionary(member => member.Name, member => (string)member.Value);
+        }
+
+        /// <summary>
+        /// The answer's `sealed`, which has to be a JSON boolean and not merely read as true or
+        /// false.
+        /// </summary>
+        private static bool Sealed(Answer answer)
+        {
+            var member = Read(answer)["sealed"];
+            Assert.That(member, Is.Not.Null, answer.Json);
+            Assert.That(member.Type, Is.EqualTo(JTokenType.Boolean), answer.Json);
+            return (bool)member;
+        }
+
+        private static JObject Read(Answer answer)
+        {
             Assert.That(answer.Status, Is.EqualTo(200), answer.Json);
 
             using (var reader = new JsonTextReader(new StringReader(answer.Json)) { DateParseHandling = DateParseHandling.None })
             {
-                return JObject.Load(reader)["grants"].Children<JProperty>()
-                    .ToDictionary(member => member.Name, member => (string)member.Value);
+                return JObject.Load(reader);
+            }
+        }
+
+        [Test]
+        public void The_answer_carries_every_member_the_document_requires_and_no_other()
+        {
+            // No response schema is enforced, so the members are held here to the schema the
+            // shipped document gives, which a client reads its answer by, and `sealed` to the
+            // type the document declares for it.
+            var access = Shipped().Components.Schemas["Access"];
+            _vault.Granting(_vault.RootAlias, Rules.Sealing(("reader", "R")));
+
+            var answered = Read(Send("GET", "/groups/root/access", "reader"));
+
+            Assert.That(access.Required, Is.EquivalentTo(new[] { "grants", "sealed" }));
+            Assert.That(access.Properties.Keys, Is.EquivalentTo(access.Required));
+            Assert.That(answered.Properties().Select(member => member.Name), Is.EquivalentTo(access.Required));
+            Assert.That(access.Properties["sealed"].Type, Is.EqualTo("boolean"));
+            Assert.That(answered["sealed"].Type, Is.EqualTo(JTokenType.Boolean));
+        }
+
+        private static Microsoft.OpenApi.Models.OpenApiDocument Shipped()
+        {
+            var shipped = typeof(SpecDocument).Assembly;
+            using (var stream = shipped.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
+            {
+                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
+                return new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
             }
         }
 
@@ -236,15 +335,7 @@ namespace KeePassGate.Tests
             // No response schema is enforced, so the pattern the document gives each mask is held
             // here: read from the shipped document rather than copied, against every combination
             // of the eight letters, and against a mask the real router answered with.
-            Microsoft.OpenApi.Models.OpenApiDocument document;
-            var shipped = typeof(SpecDocument).Assembly;
-            using (var stream = shipped.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
-            {
-                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
-                document = new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
-            }
-
-            var grants = document.Components.Schemas["Access"].Properties["grants"];
+            var grants = Shipped().Components.Schemas["Access"].Properties["grants"];
             var pattern = grants.AdditionalProperties.Pattern;
             var mask = new System.Text.RegularExpressions.Regex(BodyCheck.Ecma(pattern));
             var verbs = KeePassGate.Acl.AclVerbs.Grantable;

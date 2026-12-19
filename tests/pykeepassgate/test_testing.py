@@ -21,7 +21,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from pykeepassgate import api
 from pykeepassgate.errors import GateBusy, RouteRefused
-from pykeepassgate.testing import Authority, FakeGate, Issued, held, written
+from pykeepassgate.testing import Authority, FakeGate, Issued, granted, held, written
 from timeouts import PEER_TIMEOUT
 
 
@@ -82,6 +82,22 @@ def test_a_write_is_answered_with_its_tag_in_the_body_as_the_plugin_answers_it()
     assert written('"0a1b"') == (200, '{"ok":true,"etag":"\\"0a1b\\""}')
     assert written('"0a1b"', uuid="Account") == (201, '{"uuid":"Account","etag":"\\"0a1b\\""}')
     assert written(uuid="7b1c") == (201, '{"uuid":"7b1c"}')
+
+
+def test_what_a_client_may_do_is_answered_as_the_plugin_answers_it() -> None:
+    # `AccessOperation.Handle`, byte for byte as `AccessOperationTests` holds the plugin to it:
+    # the masks by profile, then whether the node refuses what its rules do not name, which is
+    # not sealed unless a test asks for it.
+    masks = {"reader": ".R...L.P", "uploader": "C.....A."}
+
+    assert granted(masks, sealed=True) == (
+        200,
+        '{"grants":{"reader":".R...L.P","uploader":"C.....A."},"sealed":true}',
+    )
+    assert granted(masks) == (
+        200,
+        '{"grants":{"reader":".R...L.P","uploader":"C.....A."},"sealed":false}',
+    )
 
 
 @pytest.mark.parametrize("tag", NO_TAGS)

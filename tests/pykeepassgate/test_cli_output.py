@@ -212,14 +212,20 @@ def test_whoami_answers_under_the_names_the_route_documents(
     assert printed(capsys) == body
 
 
-def test_access_prints_the_grants_by_profile(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("sealed", [True, False], ids=["sealed", "not sealed"])
+def test_access_prints_the_grants_by_profile_and_the_seal(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], sealed: bool
 ) -> None:
-    answering(gate, {"grants": {"reader": ".R...L.P"}})
+    # Under the names and the types the gate answers with, so a program reading this reads what
+    # the route documents.
+    body = {"grants": {"reader": ".R...L.P"}, "sealed": sealed}
+    answering(gate, body)
 
     assert cli.main(["access", "--group", "root", "--directory", str(kept), "-o", "json"]) == 0
 
-    assert printed(capsys) == {"grants": {"reader": ".R...L.P"}}
+    found = printed(capsys)
+    assert found == body
+    assert found["sealed"] is sealed, "a JSON boolean, and not a number or a word"
 
 
 def test_status_prints_what_the_gate_said_and_keeps_its_exit_code(

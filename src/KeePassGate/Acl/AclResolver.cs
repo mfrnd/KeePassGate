@@ -79,17 +79,22 @@ namespace KeePassGate.Acl
     public sealed class AclDecision
     {
         internal AclDecision(bool permitted, string reason, string decidedAt)
-            : this(permitted, reason, decidedAt, null)
+            : this(permitted, reason, decidedAt, null, false)
         {
         }
 
         internal AclDecision(
-            bool permitted, string reason, string decidedAt, IReadOnlyList<KeyValuePair<string, AclGrant>> grants)
+            bool permitted,
+            string reason,
+            string decidedAt,
+            IReadOnlyList<KeyValuePair<string, AclGrant>> grants,
+            bool sealedHere)
         {
             Permitted = permitted;
             Reason = reason;
             DecidedAt = decidedAt;
             Grants = grants;
+            Sealed = sealedHere;
         }
 
         public bool Permitted { get; private set; }
@@ -111,6 +116,20 @@ namespace KeePassGate.Acl
         /// answered with grants that name nothing, or one they refused be answered at all.
         /// </remarks>
         public IReadOnlyList<KeyValuePair<string, AclGrant>> Grants { get; private set; }
+
+        /// <summary>
+        /// For a question about every verb at once, whether the node's own rules refuse every
+        /// profile they do not name: the box **Refuse any profile not named here** as the KPG tab
+        /// shows it on the node, ticked, in its third mark where copies of the database set it
+        /// differently, or standing for a setting lost or out of form. False wherever
+        /// <see cref="Grants"/> is null.
+        /// </summary>
+        /// <remarks>
+        /// Read in the hold the grants are read in, and carried with them for the reason they are
+        /// carried. About the node alone: a group above that refuses what it does not name is not
+        /// reported here, as the tab shows no mark for it on the node either.
+        /// </remarks>
+        public bool Sealed { get; private set; }
 
         public override string ToString()
         {
@@ -305,6 +324,12 @@ namespace KeePassGate.Acl
         /// names holds a rule that does grant something. Refused otherwise, with the first
         /// refusal, for the reason a question about one verb reports the first one: an account of
         /// why rather than of the last thing tried.
+        ///
+        /// **Beside the grants, whether the node's own rules seal it**, `AclDecision.Sealed`, read
+        /// in the same hold. A client is told only its own masks, so this is the only way it can
+        /// tell a node that refuses every profile it does not name from a node that lets through
+        /// whatever a rule above comes to grant. It names no profile, and holds nothing about a
+        /// rule anywhere else.
         /// </remarks>
         public static AclDecision DecideAny(IAclNode node, IEnumerable<string> profiles)
         {
@@ -373,8 +398,16 @@ namespace KeePassGate.Acl
                 grants.Add(new KeyValuePair<string, AclGrant>(profile, new AclGrant(holds)));
             }
 
+            // The node's own switch, as the tab's box shows it there: refusing for a version that
+            // refuses, for versions made apart and for a version lost or out of form alike. A
+            // node with no rules to read refuses every profile where it is found, named or not,
+            // so it refuses those it does not name as well; no profile is granted anything there,
+            // so it is never answered.
+            var rule = node.Rule;
+            var sealedHere = rule == null || rule.Switch.Refuses;
+
             var answer = granted ?? refusal;
-            return new AclDecision(granted != null, answer.Reason, answer.DecidedAt, grants.AsReadOnly());
+            return new AclDecision(granted != null, answer.Reason, answer.DecidedAt, grants.AsReadOnly(), sealedHere);
         }
 
         /// <summary>

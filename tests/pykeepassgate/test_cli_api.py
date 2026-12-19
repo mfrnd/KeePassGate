@@ -18,7 +18,7 @@ import pytest
 from pykeepassgate import api, cli, transport
 from pykeepassgate import client as client_module
 from pykeepassgate import credentials as credentials_module
-from pykeepassgate.testing import FakeGate, identified
+from pykeepassgate.testing import FakeGate, granted, identified
 from test_cli_output import commands
 from test_credentials import linked
 from timeouts import PEER_TIMEOUT
@@ -113,12 +113,27 @@ def test_access_prints_a_rule_for_each_profile(
     node: list[str],
     path: str,
 ) -> None:
-    answering(gate, {"grants": {"reader": ".R...L.P", "nobody": "........"}})
+    answering(gate, {"grants": {"reader": ".R...L.P", "nobody": "........"}, "sealed": False})
 
     assert cli.main(["access", *node, "--directory", str(kept)]) == 0
 
     assert gate.requests == [("GET", path)]
-    assert capsys.readouterr().out.splitlines() == [".R...L.P  reader", "........  nobody"]
+    assert capsys.readouterr().out.splitlines() == [
+        ".R...L.P  reader",
+        "........  nobody",
+        "not sealed",
+    ]
+
+
+def test_access_prints_a_node_that_refuses_what_it_does_not_name_as_sealed(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # A line of its own after the masks, since it is the node's and no profile's.
+    gate.handler = lambda path, sent, client: granted({"reader": ".R...L.."}, sealed=True)
+
+    assert cli.main(["access", "--group", "root", "--directory", str(kept)]) == 0
+
+    assert capsys.readouterr().out.splitlines() == [".R...L..  reader", "sealed"]
 
 
 def test_access_asks_about_one_node_and_needs_to_be_told_which(kept: Path, gate: FakeGate) -> None:
@@ -953,7 +968,7 @@ def test_attachments_are_listed_with_their_sizes(
         ),
         (
             ["access", "--group", "root"],
-            {"grants": {"Real\nForged": ".R......"}},
+            {"grants": {"Real\nForged": ".R......"}, "sealed": False},
             ".R......  Real\\nForged",
         ),
         (
