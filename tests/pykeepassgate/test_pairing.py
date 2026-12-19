@@ -1260,3 +1260,273 @@ class TestWhatPairingMayRepeat:
 
         assert self._sent(gate, "/pair/request") == 1
         assert waited == []
+
+
+# Python's name for what an `on_wait` must not hand back: cspell:ignore coroutine
+
+
+class GaveUp(Exception):
+    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+
+
+async def waiting_later(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` written for an event loop, which a pairing calling it would never await."""
+    raise GaveUp
+
+
+class TestTheCallbackBeforeAWait:
+    """`on_wait`, handed to `pair` or to a `Pairing`, called before each wait a pairing makes."""
+
+    @pytest.fixture
+    def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+        """Every delay that would have been slept, without sleeping any of them."""
+        recorded: list[float] = []
+        monkeypatch.setattr(transport, "pause", recorded.append)
+        return recorded
+
+    @staticmethod
+    def _sent(gate: FakeGate, path: str) -> int:
+        return len([asked for asked in gate.requests if asked[1] == path])
+
+    def test_pair_announces_each_exchange_it_starts_again_before_it_waits(
+        self,
+        gate: FakeGate,
+        host: Issued,
+        tmp_path: Path,
+        bundle: dict[str, Any],
+        waited: list[float],
+    ) -> None:
+        # A hello refused busy, then a request refused locked: each is an exchange started again,
+        # announced after its refusal arrived and before the wait in front of the next hello.
+        answering = Gate(gate, host, bundle=bundle)
+        answering.hello_refusals = [(503, "busy")]
+        answering.request_refusals = [(503, "locked")]
+        gate.handler = answering
+        gate.retry_after = "3"
+        told: list[tuple[type[GateUnavailable], float, int, int]] = []
+
+        def telling(error: GateUnavailable, delay: float) -> None:
+            told.append((type(error), delay, len(gate.requests), len(waited)))
+
+        stored = api.pair(
+            port=gate.port,
+            invitation=INVITATION,
+            name="agent-invented",
+            directory=tmp_path / "kept",
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            retry_locked_timeout=30.0,
+            on_wait=telling,
+        )
+
+        assert stored.subject
+        assert told == [(GateBusy, 3.0, 1, 0), (DatabaseLocked, 3.0, 3, 1)]
+        assert waited == [3.0, 3.0]
+
+    def test_pair_announces_each_wait_on_an_approval_the_gate_holds(
+        self,
+        gate: FakeGate,
+        host: Issued,
+        tmp_path: Path,
+        bundle: dict[str, Any],
+        waited: list[float],
+    ) -> None:
+        # Made with no budget given, so a program that gave none still hears of the wait.
+        until = (dt.datetime.now(dt.UTC) + dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        answering = Gate(gate, host, bundle=bundle)
+        answering.request_refusals = [(503, {"error": "busy", "heldUntil": until})] * 2
+        gate.handler = answering
+        gate.retry_after = "2"
+        told: list[tuple[dt.datetime | None, float]] = []
+
+        def telling(error: GateUnavailable, delay: float) -> None:
+            assert isinstance(error, GateBusy)
+            told.append((error.held_until, delay))
+
+        api.pair(
+            port=gate.port,
+            invitation=INVITATION,
+            name="agent-invented",
+            directory=tmp_path / "kept",
+            connection_timeout=PEER_TIMEOUT,
+            on_wait=telling,
+        )
+
+        held = dt.datetime.strptime(until, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.UTC)
+        assert told == [(held, 2.0), (held, 2.0)]
+        assert waited == [2.0, 2.0]
+
+    def test_what_the_callback_raises_ends_the_pairing_with_nothing_kept(
+        self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
+    ) -> None:
+        pairing_gate.hello_refusals = [(503, "busy")] * 5
+        stopped = GaveUp("waited long enough")
+        where = tmp_path / "kept"
+
+        def giving_up(error: GateUnavailable, delay: float) -> None:
+            raise stopped
+
+        with pytest.raises(GaveUp) as raised:
+            api.pair(
+                port=gate.port,
+                invitation=INVITATION,
+                name="agent-invented",
+                directory=where,
+                connection_timeout=PEER_TIMEOUT,
+                retry_busy_timeout=300.0,
+                on_wait=giving_up,
+            )
+
+        assert raised.value is stopped, "raised as it was, not wrapped"
+        assert isinstance(raised.value.__context__, GateBusy), "the refusal it was told of"
+        assert self._sent(gate, "/pair/hello") == 1
+        assert waited == []
+        assert list(where.iterdir()) == [], "the files opening created are taken away again"
+
+    def test_what_the_callback_raises_stops_asking_for_a_held_approval(
+        self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
+    ) -> None:
+        # The client would otherwise go on asking for as long as the gate holds the approval. A
+        # program that stops instead stops this call asking, and the gate keeps the approval for
+        # the same request asked again before `heldUntil`.
+        until = (dt.datetime.now(dt.UTC) + dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        pairing_gate.request_refusals = [(503, {"error": "busy", "heldUntil": until})]
+
+        def giving_up(error: GateUnavailable, delay: float) -> None:
+            raise GaveUp
+
+        with pytest.raises(GaveUp):
+            api.pair(
+                port=gate.port,
+                invitation=INVITATION,
+                name="agent-invented",
+                directory=tmp_path / "kept",
+                connection_timeout=PEER_TIMEOUT,
+                on_wait=giving_up,
+            )
+
+        assert self._sent(gate, "/pair/request") == 1
+        assert waited == []
+
+    def test_a_callback_that_returns_changes_nothing_about_the_pairing(
+        self,
+        gate: FakeGate,
+        host: Issued,
+        tmp_path: Path,
+        bundle: dict[str, Any],
+        waited: list[float],
+    ) -> None:
+        runs: list[tuple[list[float], int]] = []
+        callbacks: list[transport.OnWait | None] = [None, lambda error, delay: False]
+
+        for at, on_wait in enumerate(callbacks):
+            answering = Gate(gate, host, bundle=bundle)
+            answering.hello_refusals = [(503, "busy"), (503, "locked")]
+            gate.handler = answering
+            gate.retry_after = "2"
+            before = len(gate.requests)
+
+            api.pair(
+                port=gate.port,
+                invitation=INVITATION,
+                name="agent-invented",
+                directory=tmp_path / f"kept-{at}",
+                connection_timeout=PEER_TIMEOUT,
+                retry_busy_timeout=30.0,
+                retry_locked_timeout=30.0,
+                on_wait=on_wait,
+            )
+
+            runs.append((list(waited), len(gate.requests) - before))
+            waited.clear()
+
+        assert runs == [([2.0, 2.0], 4), ([2.0, 2.0], 4)]
+
+    def test_a_hello_announces_each_wait_it_makes(
+        self, gate: FakeGate, pairing_gate: Gate, waited: list[float]
+    ) -> None:
+        # The loop a `Pairing` driven by hand runs, which `api.pair` builds without budgets.
+        pairing_gate.hello_refusals = [(503, "locked"), (503, "busy")]
+        gate.retry_after = "2"
+        told: list[tuple[type[GateUnavailable], float]] = []
+
+        exchange = Pairing(
+            gate.port,
+            INVITATION,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            retry_locked_timeout=30.0,
+            on_wait=lambda error, delay: told.append((type(error), delay)),
+        ).hello()
+
+        assert exchange.challenge == pairing_gate.challenge
+        assert told == [(DatabaseLocked, 2.0), (GateBusy, 2.0)]
+        assert waited == [2.0, 2.0]
+
+    def test_what_the_callback_raises_ends_a_hello_with_nothing_more_asked(
+        self, gate: FakeGate, pairing_gate: Gate, waited: list[float]
+    ) -> None:
+        pairing_gate.hello_refusals = [(503, "locked")] * 5
+
+        def giving_up(error: GateUnavailable, delay: float) -> None:
+            raise GaveUp
+
+        with pytest.raises(GaveUp):
+            Pairing(
+                gate.port,
+                INVITATION,
+                connection_timeout=PEER_TIMEOUT,
+                retry_locked_timeout=300.0,
+                on_wait=giving_up,
+            ).hello()
+
+        assert self._sent(gate, "/pair/hello") == 1
+        assert waited == []
+
+    def test_a_callback_handing_back_a_coroutine_ends_the_pairing_in_place_of_the_wait(
+        self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
+    ) -> None:
+        # A lambda calling a coroutine function looks like any other callable until it is
+        # called, so what it hands back is what tells, and nothing more is asked.
+        pairing_gate.hello_refusals = [(503, "busy")] * 5
+        where = tmp_path / "kept"
+
+        with pytest.raises(TypeError, match="nothing to await or iterate") as refused:
+            api.pair(
+                port=gate.port,
+                invitation=INVITATION,
+                name="agent-invented",
+                directory=where,
+                connection_timeout=PEER_TIMEOUT,
+                retry_busy_timeout=300.0,
+                # codeql[py/unnecessary-lambda] the wrapper is the case: `waiting_later` is refused
+                on_wait=lambda error, delay: waiting_later(error, delay),
+            )
+
+        assert isinstance(refused.value.__context__, GateBusy), "the refusal it was told of"
+        assert self._sent(gate, "/pair/hello") == 1
+        assert waited == []
+        assert list(where.iterdir()) == [], "the files opening created are taken away again"
+
+    @pytest.mark.parametrize(
+        "on_wait",
+        ["print", waiting_later],
+        ids=["text", "a coroutine function"],
+    )
+    def test_an_on_wait_that_could_not_work_is_refused_before_anything(
+        self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, on_wait: Any
+    ) -> None:
+        with pytest.raises(ValueError, match="on_wait"):
+            Pairing(gate.port, INVITATION, on_wait=on_wait)
+
+        with pytest.raises(ValueError, match="on_wait"):
+            api.pair(
+                port=gate.port,
+                invitation=INVITATION,
+                name="agent-invented",
+                directory=tmp_path / "kept",
+                on_wait=on_wait,
+            )
+
+        assert gate.names == []
+        assert not (tmp_path / "kept").exists(), "refused before the directory was prepared"

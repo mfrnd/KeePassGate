@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import contextlib
 import enum
+import functools
+import inspect
 import json
 import math
 import socket
@@ -360,6 +362,149 @@ def dial_limit(dial: Dial) -> Dial:
     return dial
 
 
+# Python's names for what an `on_wait` must not hand back, and the `inspect` calls and states
+# that tell them apart: cspell:ignore aclose awaitable coroutine CORO getcoroutinestate
+# cspell:ignore getgeneratorstate isasyncgen isasyncgenfunction isawaitable iscoroutine
+# cspell:ignore iscoroutinefunction isgenerator isgeneratorfunction qualname
+
+#: What a client calls before each wait it makes on a refusal, as `on_wait(error, delay)`. `error`
+#: is the refusal, a `GateBusy`, a `DatabaseLocked` or an `AuthorityUndecided`: raised by a `503`,
+#: or, for a `DatabaseLocked`, read before anything is sent off the certificate only a locked
+#: database answers the handshake with. `delay` is the seconds it is about to wait. **Every wait,
+#: and only a wait**: a refusal no budget allows is raised without a call, so a program that logs
+#: here logs what the client does rather than what the gate answered. **It should return
+#: promptly**: the time it takes counts toward no budget, and an approval the gate holds can run
+#: out while it runs. What it returns is not used, so a callable returning something else is taken
+#: as well, **unless it hands back a coroutine, a generator, an async generator or another
+#: awaitable**: that is a `TypeError` in place of the wait, with the refusal as its `__context__`,
+#: since the client neither awaits nor iterates it. **What it raises ends the waiting**: the
+#: exception reaches the caller in place of the wait, nothing is slept and nothing more is asked,
+#: which is how a program turns "about to wait" into a timeout or an exit code of its own. An
+#: exception it raises directly has the refusal as its `__context__`, unless it is the refusal
+#: itself; an exception raised inside an `except` of the callback's own has the exception that
+#: `except` caught instead, with the refusal further down the chain.
+OnWait = Callable[[GateUnavailable, float], object]
+
+
+def _kind(function: object) -> str | None:
+    """The kind of function this is, where calling it runs none of its body, or `None`."""
+    if inspect.iscoroutinefunction(function):
+        return "a coroutine function"
+    if inspect.isasyncgenfunction(function):
+        return "an async generator function"
+    if inspect.isgeneratorfunction(function):
+        return "a generator function"
+    return None
+
+
+def _deferred(on_wait: object) -> str | None:
+    """What this is, where calling it runs nothing until what it hands back is awaited or iterated.
+
+    Looked through a `functools.partial` to what it calls, and at that and at its class's
+    `__call__`, which is what calling an object runs: read off the class as it is written, so a
+    `staticmethod` or a `classmethod` is looked through to the function inside, as `inspect`
+    looks through a bound method. `None` for anything else, whatever calling it does.
+    """
+    called = _inside(on_wait)
+    declared = inspect.getattr_static(type(called), "__call__", None)
+    if isinstance(declared, staticmethod | classmethod):
+        declared = declared.__func__
+
+    kind = _kind(called)
+    if kind is None:
+        inside = _kind(declared)
+        kind = None if inside is None else f"an object with {inside} as its __call__"
+    if kind is not None and called is not on_wait:
+        kind = f"a functools.partial of {kind}"
+    return kind
+
+
+def _inside(on_wait: object) -> object:
+    """What a `functools.partial` calls, through every partial around it, or `on_wait` itself."""
+    called = on_wait
+    while isinstance(called, functools.partial):
+        called = called.func
+    return called
+
+
+def _named(on_wait: object) -> str:
+    """How a refusal names what it was given: by its qualified name, or by its type's.
+
+    A `functools.partial` has no name of its own, so it is named by what it calls.
+    """
+    called = _inside(on_wait)
+    name = getattr(called, "__qualname__", None)
+    if called is on_wait:
+        return name if isinstance(name, str) else f"of type {type(on_wait).__qualname__}"
+
+    inside = name if isinstance(name, str) else f"an object of type {type(called).__qualname__}"
+    return f"partial of {inside}"
+
+
+def on_wait_limit(on_wait: OnWait | None) -> OnWait | None:
+    """Refuse an `on_wait` that could not be called, where it is given, or hand it back.
+
+    `None` is no callback at all, which is what every client and every pairing has unless given a
+    callback: the waits are made exactly as they were before there was anything to call.
+
+    **A callable whose body runs only once what it hands back is awaited or iterated is refused
+    as well**, though `OnWait` admits it, since what it returns is not used: a coroutine function,
+    a generator function or an async generator function, a `functools.partial` or a bound method
+    of any of them, and an object whose class defines `__call__` as any of them, a `staticmethod`
+    or a `classmethod` among them. Called and never awaited or iterated, its body would never
+    run, so it would log nothing and could stop nothing, and the waits would go on as though no
+    callback had been given. **What cannot be seen here is found at the call**: a lambda or a
+    plain function handing back a coroutine looks like any other function until it is called, so
+    `Retry` refuses what it hands back, a coroutine, a generator, an async generator or another
+    awaitable, with a `TypeError` in place of the wait.
+    """
+    if on_wait is None:
+        return None
+
+    if not callable(on_wait):
+        raise ValueError(
+            "on_wait is None or a callable taking the refusal and the seconds about to be "
+            f"waited, not an object of type {type(on_wait).__name__}"
+        )
+
+    kind = _deferred(on_wait)
+    if kind is not None:
+        raise ValueError(
+            f"on_wait {_named(on_wait)} is {kind}, which this client would call and never await "
+            "or iterate, so its body would never run: on_wait must be a callable that does its "
+            "work when called"
+        )
+
+    return on_wait
+
+
+def refuse_deferred(result: object) -> None:
+    """Refuse a coroutine, a generator, an async generator or another awaitable an `on_wait` gave.
+
+    **Closed first only where nothing of it has run**: a coroutine or a generator that has not
+    started, so that no coroutine is left to warn that it was never awaited and neither can be
+    started later by whoever holds it, and closing it runs nothing. A coroutine or a generator
+    that has started is left as it is, since closing it would run its `finally` in the middle of
+    a wait, and what that raised would take the place of the refusal. So is an async generator,
+    whose own `aclose` hands back another awaitable, and any other awaitable, a task or a future,
+    whose `close`, if it has a `close` at all, could mean anything.
+    """
+    if inspect.iscoroutine(result):
+        if inspect.getcoroutinestate(result) == inspect.CORO_CREATED:
+            result.close()
+    elif inspect.isgenerator(result):
+        if inspect.getgeneratorstate(result) == inspect.GEN_CREATED:
+            result.close()
+    elif not (inspect.isawaitable(result) or inspect.isasyncgen(result)):
+        return
+
+    raise TypeError(
+        f"on_wait handed back an object of type {type(result).__name__}, which this client "
+        "neither awaits nor iterates: on_wait does its work when called and hands back nothing "
+        "to await or iterate"
+    )
+
+
 def host_limit(host: str, dial: Dial = create_connection) -> str:
     """Refuse a host nothing could dial, where it is given, and hand back a host that could be.
 
@@ -410,12 +555,17 @@ class Budget:
         """
         self._remaining = retry_limit(name, seconds)
 
-    def wait(self, retry_after: float | None) -> bool:
+    def wait(
+        self, retry_after: float | None, before: Callable[[float], object] | None = None
+    ) -> bool:
         """Wait out one refusal, and say whether the budget allowed it.
 
         A delay longer than what is left is not waited out at all: sleeping for less than the gate
         asked for and asking again is a request it has already called too early, so the refusal is
         raised now rather than a shorter wait later.
+
+        `before` is called with the delay once the budget allows it, and before anything is spent
+        or slept, so a `before` that raises leaves the budget as it was and waits nothing.
         """
         if self._remaining is None:
             return False
@@ -426,6 +576,9 @@ class Budget:
         delay = retry_after if retry_after is not None and retry_after > 0 else FALLBACK_RETRY_AFTER
         if delay > self._remaining:
             return False
+
+        if before is not None:
+            before(delay)
 
         self._remaining -= delay
         pause(delay)
@@ -442,6 +595,11 @@ class Retry:
     its own budget, the six minutes the gate gave the request, and only while the moment has not
     passed, rather than on the busy budget, which a caller sets for KeePass being busy and which is
     `None` unless they set it.
+
+    **`on_wait` is called before every wait any of the four makes**, the held approval's among
+    them, with the refusal and the delay, and before anything is spent or slept. What it hands
+    back is a `TypeError` in place of the wait where it is a coroutine, a generator, an async
+    generator or another awaitable.
     """
 
     def __init__(
@@ -450,12 +608,31 @@ class Retry:
         locked: float | None = None,
         undecided: float | None = None,
         held: float | None = None,
+        on_wait: OnWait | None = None,
     ) -> None:
-        """Take what each kind of refusal is worth waiting out."""
+        """Take what each kind of refusal is worth waiting out, and what to call before a wait."""
         self.busy = Budget(busy, "retry_busy_timeout")
         self.locked = Budget(locked, "retry_locked_timeout")
         self.undecided = Budget(undecided, "retry_undecided_timeout")
         self.held = Budget(held, "held")
+        self._on_wait = on_wait_limit(on_wait)
+
+    def _before(self, refusal: GateUnavailable) -> Callable[[float], object] | None:
+        """What a budget calls with its delay before it waits this refusal out, if anything.
+
+        **What `on_wait` hands back is looked at**, though otherwise ignored: a coroutine, a
+        generator, an async generator or another awaitable is a `TypeError` here, before the
+        budget is spent and before anything is slept. Every loop asks while it handles the
+        refusal, so the refusal is the `TypeError`'s `__context__`.
+        """
+        on_wait = self._on_wait
+        if on_wait is None:
+            return None
+
+        def before(delay: float) -> None:
+            refuse_deferred(on_wait(refusal, delay))
+
+        return before
 
     def waited(self, refusal: GateUnavailable) -> bool:
         """Wait this refusal out, if the budget for its word still allows it.
@@ -469,6 +646,8 @@ class Retry:
         The refusal carries what the gate said about coming back, so nothing here has to invent a
         delay or reach for a response that is no longer in hand.
         """
+        before = self._before(refusal)
+
         if isinstance(refusal, GateBusy) and refusal.held_until is not None:
             delay = (
                 refusal.retry_after
@@ -476,7 +655,7 @@ class Retry:
                 else FALLBACK_RETRY_AFTER
             )
             if (refusal.held_until - now()).total_seconds() >= delay and self.held.wait(
-                refusal.retry_after
+                refusal.retry_after, before
             ):
                 return True
 
@@ -490,7 +669,7 @@ class Retry:
         else:
             return False
 
-        return budget.wait(refusal.retry_after)
+        return budget.wait(refusal.retry_after, before)
 
 
 class Keep(enum.Enum):

@@ -10,6 +10,8 @@
 <!-- cspell:ignore PBES -->
 <!-- The error a reset connection carries outside Windows, named the way POSIX names it. -->
 <!-- cspell:ignore ECONNRESET -->
+<!-- What Python calls what an `on_wait` must not hand back, named the way Python names it. -->
+<!-- cspell:ignore awaitable coroutine -->
 
 PyKeePassGate is the reference client: a Python library and a command line over it. This page is
 worked examples. [`../src/pykeepassgate/README.md`](../src/pykeepassgate/README.md) is the package's
@@ -333,14 +335,19 @@ if renewal.retired is not None:
     ...     # the old identity is still kept there, for a reason below
 ```
 
-The client carries on as the new identity, so every call after `renew` presents the new
-certificate. **`renewal.retired` is where the old identity is still kept**, or `None` when it is
-gone, and `renewal.unrevoked` is the refusal that giving the old certificate up met. A
-`RouteRefused` whose `.error` is `not verified` is a certificate the gate already refuses, whose
-file the operator settles; any other refusal leaves the old certificate admitted. `unrevoked` is
-`None` when the gate took the certificate back and only removing its files failed. In each case
-`revoke --directory` on `renewal.retired` tries again, and so does the next renewal before it asks
-for anything.
+The client carries on as the new identity, so every call after `renew` presents the new certificate.
+**`renewal.retired` is where the old identity is still kept**, or `None` when it is gone, and
+`renewal.unrevoked` is the refusal that giving the old certificate up met. A `RouteRefused` whose
+`.error` is `not verified` is a certificate the gate already refuses, whose file the operator
+settles; any other refusal leaves the old certificate admitted. `unrevoked` is `None` when the gate
+took the certificate back and only removing its files failed. In each case `revoke --directory` on
+`renewal.retired` tries again, and so does the next renewal before it asks for anything. An
+[`on_wait`](#wait-out-a-refusal-instead-of-reporting-it) that raises while the old certificate is
+given up stops giving it up there, and `renew` returns all the same: `renewal.stopped_by` is what
+the callback raised, or the `TypeError` for what it handed back, `unrevoked` the refusal it was
+called to wait out, and `retired` where the old identity is kept. `stopped_by` is `None` otherwise.
+Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the callback raises
+leaves `renew` as it came, with the renewal made all the same.
 
 ## Reach a KeePass on another machine
 
@@ -1074,10 +1081,10 @@ except api.RouteRefused:
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message states why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it, and the message names `identity.pem`. |
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. |
-| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password or a `dial`. The message names it, and never repeats a password. Correct it in the calling program. |
+| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a `dial` or an `on_wait`. The message names it, and never repeats a password. Correct it in the calling program. |
 | `AttributeError` | Something this client never read, which is absence and not emptiness: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, or the `etag` of a group or an entry only listed. Read the node first. The `etag` of an answer the gate gave no tag for is this as well, and asking again does not change it: the gate hands a tag to every client holding `read` on the node and to no other, which the message states. A withheld value is never this, so `getattr` with a default and `hasattr` cannot turn one into a default. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
-| `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. |
+| `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
 **The ones that are worth waiting out state so on the wire.** `GateUnavailable` and the three
 beneath it are the gate answering `503`, and every `503` it sends carries `Retry-After: 2`. The same
@@ -1147,7 +1154,8 @@ client = GateClient.open(retry_busy_timeout=30)
 # Or for one call, which overrides what the client was built with: `send`, `get` and `head`
 # take the three budgets and `connection_timeout`, and so does every method that reads or
 # writes one group or entry with its tag, its fields and attachments included. Every other
-# method waits with the client's own, `renew` and `refs.resolve` included.
+# method waits with the client's own, `renew` and `refs.resolve` included. `on_wait` is set
+# for the client and has no per-call override.
 client.send("POST", "/groups/root/entries", {"Title": "Nightly"}, retry_busy_timeout=120)
 client.update_entry(uuid, password=rotated, if_match=tag, retry_locked_timeout=300)
 client.attachment(uuid, "backup.tar", connection_timeout=60)
@@ -1197,14 +1205,89 @@ put the dialog up, and a write's after up to twenty seconds for its turn, so a b
 seconds can hold a pairing for six attempts of up to four and a quarter minutes each, the first and
 five more; the budget counts only the pauses between them, two seconds each.
 
+**A program can be told of each wait, and end it there.** `on_wait`, given to `GateClient.open` or
+to `api.pair`, is called before every wait the client makes on a refusal, as
+`on_wait(error, delay)`. `error` is the refusal, a `GateBusy`, a `DatabaseLocked` or an
+`AuthorityUndecided`: raised by a `503`, or, for a `DatabaseLocked`, read before anything is sent
+off the certificate only a locked database answers the handshake with. `delay` is the seconds about
+to be waited. Given to `open`, it covers every request made through the client it opens: every
+method, the status route asked before the first request, a renewal's waits on an approval the gate
+holds, and the revocation of the certificate a renewal replaced. Given to `pair`, it covers every
+exchange started again and every wait on an approval the gate holds, which is made with no budget
+given, so a program that gave none still hears of it. A refusal no budget waits out is raised
+without a call, so each call is a wait about to happen. **The callback should return promptly**: the
+time it takes counts toward no budget, and an approval the gate holds can run out while it runs.
+What the callback returns is not used and changes nothing, unless it is a coroutine, a generator, an
+async generator or another awaitable, which is refused below. **What it raises ends the waiting**:
+nothing is slept, nothing more is asked, and the exception reaches the caller as it was raised, but
+for the one case below where a renewal has renewed already. An exception the callback raises
+directly has the refusal as its `__context__`, unless it is the refusal itself; an exception raised
+inside an `except` of the callback's own has the exception that `except` caught instead, with the
+refusal further down the chain. A pairing ended that way keeps nothing and leaves the invitation
+good, and a renewal ended while an approval is held leaves the identity as it was. Neither loses the
+approval: the gate keeps it until `held_until`, and the same request asked again before then is
+written without the dialog. **A renewal is not ended by an `Exception` raised while the certificate
+it replaced is given up**, since it has renewed already: what the callback raised there, or the
+`TypeError` below, stops only giving it up, and `renew` returns the `Renewal` with it as
+`stopped_by`, the refusal it was called for as `unrevoked`, the client the new identity and the old
+identity kept at `<dir>.retired` for the next renewal to give up first. Only an `Exception` is
+carried that way, and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. That next
+renewal, ended while it presents the identity kept there, stops before anything is asked for it,
+with what the callback raised or with that `TypeError`, and leaves that identity where it was.
+`None`, the default, calls nothing, and every wait is made as it was without it.
+
+```python
+import sys
+import time
+
+from pykeepassgate.api import GateClient, GateUnavailable
+
+
+class GaveUp(Exception):
+    """This program's own, which it turns into an exit code of its own."""
+
+
+deadline = time.monotonic() + 600
+told: set[str] = set()
+
+
+def waiting(error: GateUnavailable, delay: float) -> None:
+    if time.monotonic() + delay > deadline:
+        raise GaveUp(f"the gate is still {error.error}, and waiting again would pass ten minutes")
+    if error.error not in told:
+        print(f"the gate answered {error.error}, waiting", file=sys.stderr)
+        told.add(error.error)
+
+
+client = GateClient.open(retry_busy_timeout=3600, retry_locked_timeout=3600, on_wait=waiting)
+try:
+    entry = client.entry(uuid)
+except GaveUp as stopped:
+    print(stopped, file=sys.stderr)
+    sys.exit(75)
+```
+
+The deadline here is read off the clock, so the attempts' own time counts toward it, which no
+budget does. It is looked at only before a wait, so an attempt already under way runs to its end.
+The command line takes no such callback and prints nothing while it waits, so what it writes on
+standard error stays the one sentence of a refusal.
+
 **A setting that cannot work is refused where it is given**, with a `ValueError` naming it, before
 anything is dialed or stored: a budget that is neither `None` nor a finite number of seconds from
 zero, a `connection_timeout` that is not a finite number of seconds above zero, and a port outside
-1 to 65535. The command line refuses the same ones as wrong arguments, exit 2. A budget of NaN, for
-one, would never run out, and the client would ask again for as long as the gate refused. A
-`key_password` that is empty or is neither text, bytes nor a callable is refused the same way, by
-a message that does not repeat it, and so is one longer than 1023 bytes, text counted as UTF-8,
-which is the most a key can be stored and opened under, or text UTF-8 cannot encode.
+1 to 65535. The command line refuses the same settings as wrong arguments, exit 2. A budget of
+NaN, for example, would never run out, and the client would ask again for as long as the gate
+refused. A `key_password` that is empty or is neither text, bytes nor a callable is refused the
+same way, by a message that does not repeat it, and so is a password longer than 1023 bytes, text
+counted as UTF-8, which is the most a key can be stored and opened under, or text UTF-8 cannot
+encode. An `on_wait` that cannot be called is refused the same way, where it is given rather
+than at the first wait, which can come minutes later, and so is a coroutine function, a
+generator function, an async generator function, or an object with any of those as its
+`__call__`: the client calls it and never awaits or iterates what it hands back, so its body
+would never run. A callable that hands back a coroutine, a generator, an async generator or
+another awaitable all the same, such as a lambda calling a coroutine function, is found out only
+when it is called, and is a `TypeError` in place of that wait, with the refusal as its
+`__context__` and nothing slept.
 
 ## Read a larger answer
 

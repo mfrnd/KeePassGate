@@ -1,5 +1,8 @@
 # Changelog
 
+<!-- What Python calls what an `on_wait` must not hand back, named the way Python names it. -->
+<!-- cspell:ignore awaitable coroutine -->
+
 What each version of KeePassGate changes. The plugin, PyKeePassGate and the routing document carry
 one version and move together. Which number a change moves is the API's contract, [`API.md`](API.md)
 §411, and what each kind of release publishes is [`CONVENTIONS.md`](CONVENTIONS.md#versions).
@@ -24,6 +27,9 @@ none, since it releases both.
   `sealed=True` or `sealed=False`.
 - **`pykeepassgate access` prints a last line**, `sealed` or `not sealed`, after the masks, so a
   script that reads every plain line as a mask and a profile meets a line that is neither.
+- **`Renewal` gains `stopped_by`**, last and `None` by default, so a `Renewal` a program builds
+  with three arguments still works, but its printed form now ends with `stopped_by=None`, and two
+  renewals that differ only there are not equal.
 
 ### New
 
@@ -57,6 +63,30 @@ none, since it releases both.
   line, `sealed` or `not sealed`, and as `sealed` beside `grants` under `-o json`.
   `testing.granted(grants, sealed=...)` is the stand-in gate's answer to the same question. An
   `Access` a program makes for itself is not sealed unless it is given `sealed=True`.
+- **PyKeePassGate tells a program of each wait it makes on a refusal, and stops waiting when the
+  program raises.** `GateClient.open`, `GateClient` and `api.pair` take `on_wait`, and so does
+  `Pairing` for each hello it waits out: a callable called before each wait as
+  `on_wait(error, delay)`. `error` is the `GateBusy`, `DatabaseLocked` or `AuthorityUndecided` a
+  `503` raised, or the `DatabaseLocked` read before anything is sent off the certificate only a
+  locked database answers with, and `delay` is the seconds about to be waited. That includes the
+  waits on an approval the gate holds, which `pair` and `renew` make with no budget given. Given to
+  `open`, it covers every request the client makes, the status route asked before the first, a
+  renewal and the revocation of the certificate a renewal replaced among them. It should return
+  promptly, since the time it takes counts toward no budget. What it returns changes nothing, but
+  for the `TypeError` below. What it raises ends the waiting and reaches the caller in place of the
+  wait, with nothing slept and nothing more asked, so a program can log once that it is waiting, or
+  turn a deadline of its own into an exit code of its own, without turning the budgets off and
+  running the loops itself. What it raises, or the `TypeError` below, while a renewal gives the old
+  certificate up stops only that, since the renewal is made by then: `renew` returns the `Renewal`,
+  with what was raised as its new `stopped_by`, the refusal it was called for as `unrevoked` and the
+  old identity kept at `retired`, and only a `KeyboardInterrupt`, a `SystemExit` or another
+  exception that is no `Exception` leaves `renew` as it came. `None`, the default, waits as before.
+  An `on_wait` that cannot be called is a `ValueError` where it is given, and so is a coroutine
+  function, a generator function, an async generator function or an object with any of those as its
+  `__call__`, whose body would never run, and a callable handing back a coroutine, a generator, an
+  async generator or another awaitable all the same is a `TypeError` in place of the wait, with the
+  refusal as its `__context__`. `api.OnWait` is its type. The command line takes none and prints
+  nothing while it waits. `docs/pykeepassgate.md`.
 
 ## 0.4.1, the plugin, 2026-12-18
 

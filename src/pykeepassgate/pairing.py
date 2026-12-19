@@ -113,6 +113,7 @@ class Pairing:
         retry_busy_timeout: float | None = transport.DEFAULT_RETRY_BUSY_TIMEOUT,
         retry_locked_timeout: float | None = transport.DEFAULT_RETRY_LOCKED_TIMEOUT,
         retry_undecided_timeout: float | None = transport.DEFAULT_RETRY_UNDECIDED_TIMEOUT,
+        on_wait: transport.OnWait | None = None,
     ) -> None:
         """Take the port the operator gave, the token from the tab, and where to dial.
 
@@ -124,12 +125,14 @@ class Pairing:
         The three retry budgets are spent by `hello` and nowhere else, for the reason on the
         class. There is no per-call override here as there is on `GateClient`: one `Pairing` is
         one invitation used once, so there is no second call for a different number to apply to.
+        `on_wait` is called before each wait `hello` makes, as `GateClient` calls it, and what it
+        raises ends the hello in place of the wait.
 
-        The port, the socket timeout and the three budgets are refused as `GateClient` refuses
-        them, here and before any hello. How much of an answer is read is no setting here: each
-        answer has a bounded shape, a challenge and a proof and then the bundle, so each is
-        read under `transport.BOUNDED_RESPONSE_KILOBYTES`, and nothing a caller lowers for its
-        reads can lose a bundle the gate has already spent the invitation on.
+        The port, the socket timeout, the three budgets and `on_wait` are refused as `GateClient`
+        refuses them, here and before any hello. How much of an answer is read is no setting
+        here: each answer has a bounded shape, a challenge and a proof and then the bundle, so
+        each is read under `transport.BOUNDED_RESPONSE_KILOBYTES`, and nothing a caller lowers for
+        its reads can lose a bundle the gate has already spent the invitation on.
         """
         self._port = transport.port_number(port)
         # Stripped here rather than in `token.decode`, which refuses anything that is not
@@ -147,6 +150,7 @@ class Pairing:
         self._retry_undecided_timeout = transport.retry_limit(
             "retry_undecided_timeout", retry_undecided_timeout
         )
+        self._on_wait = transport.on_wait_limit(on_wait)
 
     def hello(self) -> Exchange:
         """Phase 3: prove the token, then check that the answer proves it too.
@@ -167,6 +171,7 @@ class Pairing:
             busy=self._retry_busy_timeout,
             locked=self._retry_locked_timeout,
             undecided=self._retry_undecided_timeout,
+            on_wait=self._on_wait,
         )
 
         while True:

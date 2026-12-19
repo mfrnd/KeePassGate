@@ -1066,6 +1066,283 @@ class TestWaitingOutARefusal:
         assert waited == [2.0, 2.0]
 
 
+#: The status route's answer, for the tests that script it.
+STATUS = json.dumps(
+    {"ok": True, "database": "abcdef01", "version": __version__, "revision": "0123abcd"}
+)
+
+
+# Python's names for what an `on_wait` must not hand back: cspell:ignore awaitable coroutine
+
+
+class GaveUp(Exception):
+    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+
+
+async def waiting_later(error: GateUnavailable, delay: float) -> None:
+    """An `on_wait` written for an event loop, which this client calling it would never await."""
+    raise GaveUp
+
+
+class TestTheCallbackBeforeAWait:
+    """`on_wait`, handed to the client and called before each wait it makes on a refusal."""
+
+    @pytest.fixture
+    def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+        """Every delay that would have been slept, without sleeping any of them."""
+        recorded: list[float] = []
+        monkeypatch.setattr(transport, "pause", recorded.append)
+        return recorded
+
+    @staticmethod
+    def _refusing(gate: FakeGate, words: list[str], answers: dict[str, str]) -> None:
+        """Refuse a request with each word in turn, then answer each path with its own body.
+
+        The status route among them, which the handler answers here rather than the gate.
+        """
+        gate.version = None
+        left = list(words)
+
+        def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            if left:
+                return 503, json.dumps({"error": left.pop(0)})
+
+            return 200, answers[path]
+
+        gate.handler = answer
+        gate.retry_after = "3"
+
+    def test_each_wait_is_announced_with_the_refusal_and_its_delay_before_it_is_made(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # Each call takes how many requests had arrived and how many waits were slept by then:
+        # after the refusal it announces, and before the wait and the request that follow it.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy", "locked", "busy"], {"/gate/status": STATUS})
+        told: list[tuple[type[GateUnavailable], str, float | None, float, int, int]] = []
+
+        def telling(error: GateUnavailable, delay: float) -> None:
+            arrived, slept = len(gate.requests), len(waited)
+            told.append((type(error), error.error, error.retry_after, delay, arrived, slept))
+
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            retry_locked_timeout=30.0,
+            on_wait=telling,
+        )
+
+        assert client.status().ok
+        assert told == [
+            (GateBusy, "busy", 3.0, 3.0, 1, 0),
+            (DatabaseLocked, "locked", 3.0, 3.0, 2, 1),
+            (GateBusy, "busy", 3.0, 3.0, 3, 2),
+        ]
+        assert waited == [3.0, 3.0, 3.0]
+        assert len(gate.requests) == 4
+
+    def test_the_status_asked_before_the_first_request_is_announced_as_well(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # The comparison spends the request's budgets, so its waits are the request's too.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        entry = f"/entries/{'7b1c' * 8}"
+        self._refusing(gate, ["locked"], {"/gate/status": STATUS, entry: TAGGED_ENTRY})
+        told: list[str] = []
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            on_wait=lambda error, delay: told.append(gate.requests[-1][1]),
+        )
+
+        client.entry("7b1c" * 8, retry_locked_timeout=30.0)
+
+        assert told == ["/gate/status"]
+        assert [path for _, path in gate.requests] == ["/gate/status", "/gate/status", entry]
+
+    def test_a_lock_read_off_the_certificate_is_announced_with_the_fallback_delay(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, responder: Issued,
+        waited: list[float],
+    ) -> None:
+        # Nothing was sent and nothing named a delay, so the delay announced is the delay slept.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        gate.serve_with(responder)
+        told: list[tuple[type[GateUnavailable], float]] = []
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_locked_timeout=5.0,
+            on_wait=lambda error, delay: told.append((type(error), delay)),
+        )
+
+        with pytest.raises(DatabaseLocked):
+            client.status()
+
+        fallback = transport.FALLBACK_RETRY_AFTER
+        assert told == [(DatabaseLocked, fallback), (DatabaseLocked, fallback)]
+        assert waited == [fallback, fallback]
+
+    def test_a_callback_handing_back_a_coroutine_is_refused_in_place_of_the_wait(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # A lambda calling a coroutine function looks like any other callable until it is
+        # called, so what it hands back is what tells, and the request is not asked again.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy"], {"/gate/status": STATUS})
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            # codeql[py/unnecessary-lambda] the wrapper is the case: `waiting_later` is refused
+            on_wait=lambda error, delay: waiting_later(error, delay),
+        )
+
+        with pytest.raises(TypeError, match="nothing to await or iterate") as refused:
+            client.status()
+
+        assert isinstance(refused.value.__context__, GateBusy), "the refusal it was told of"
+        assert waited == []
+        assert len(gate.requests) == 1
+
+    def test_what_the_callback_raises_inside_its_own_except_has_what_that_caught_as_context(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # The chain as the docs give it: what the callback's own `except` caught comes first,
+        # and the refusal is the context of that in turn.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy"], {"/gate/status": STATUS})
+
+        def reading_a_deadline(error: GateUnavailable, delay: float) -> None:
+            try:
+                float("not a number of seconds")
+            except ValueError as unreadable:
+                # `from` because bugbear asks for it inside an `except`: `__context__` is the same
+                # without it.
+                raise GaveUp from unreadable
+
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            on_wait=reading_a_deadline,
+        )
+
+        with pytest.raises(GaveUp) as raised:
+            client.status()
+
+        caught = raised.value.__context__
+        assert isinstance(caught, ValueError)
+        assert isinstance(caught.__context__, GateBusy)
+        assert waited == []
+
+    def test_a_refusal_no_budget_waits_out_is_raised_without_a_call(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        told: list[float] = []
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=3.0,
+            on_wait=lambda error, delay: told.append(delay),
+        )
+
+        self._refusing(gate, ["locked"], {"/gate/status": STATUS})
+        with pytest.raises(DatabaseLocked):
+            client.status()
+        assert told == []
+
+        # Three seconds buy one wait of three, and the second refusal is raised as it came.
+        self._refusing(gate, ["busy", "busy"], {"/gate/status": STATUS})
+        with pytest.raises(GateBusy):
+            client.status()
+        assert told == [3.0]
+        assert waited == [3.0]
+
+    def test_what_the_callback_raises_is_what_the_caller_gets_and_nothing_more_is_asked(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy"] * 5, {"/gate/status": STATUS})
+        stopped = GaveUp("waited long enough")
+
+        def giving_up(error: GateUnavailable, delay: float) -> None:
+            raise stopped
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=300.0, on_wait=giving_up
+        )
+
+        with pytest.raises(GaveUp) as raised:
+            client.status()
+
+        assert raised.value is stopped, "raised as it was, not wrapped"
+        assert isinstance(raised.value.__context__, GateBusy), "the refusal it was told of"
+        assert len(gate.requests) == 1
+        assert waited == []
+
+    def test_a_refusal_the_callback_raises_is_not_waited_out_in_its_turn(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # A program may raise the refusal it was handed, which is a `503` the loop would
+        # otherwise wait out: raised from the callback, it ends the call all the same.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy"] * 5, {"/gate/status": STATUS})
+
+        def raising(error: GateUnavailable, delay: float) -> None:
+            raise error
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=300.0, on_wait=raising
+        )
+
+        with pytest.raises(GateBusy):
+            client.status()
+
+        assert len(gate.requests) == 1
+        assert waited == []
+
+    def test_a_callback_that_returns_changes_nothing_about_the_waiting(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        # What it returns changes nothing unless it is a coroutine, a generator, an async
+        # generator or another awaitable, so a false value does not stop the waiting either.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        runs: list[tuple[list[float], int]] = []
+        callbacks: list[transport.OnWait | None] = [None, lambda error, delay: False]
+
+        for on_wait in callbacks:
+            self._refusing(gate, ["busy", "busy"], {"/gate/status": STATUS})
+            before = len(gate.requests)
+            client = GateClient(
+                stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=on_wait
+            )
+            assert client.status().ok
+            runs.append((list(waited), len(gate.requests) - before))
+            waited.clear()
+
+        assert runs == [([3.0, 3.0], 3), ([3.0, 3.0], 3)]
+
+    def test_open_hands_the_callback_to_the_client_it_opens(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
+    ) -> None:
+        credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["locked"], {"/gate/status": STATUS})
+        told: list[type[GateUnavailable]] = []
+
+        client = GateClient.open(
+            tmp_path / "kept",
+            connection_timeout=PEER_TIMEOUT,
+            retry_locked_timeout=30.0,
+            on_wait=lambda error, delay: told.append(type(error)),
+        )
+
+        assert client.status().ok
+        assert told == [DatabaseLocked]
+        assert waited == [3.0]
+
+
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
@@ -1078,6 +1355,8 @@ class TestWaitingOutARefusal:
         ("retry_undecided_timeout", math.nan),
         ("max_response_kilobytes", 1.5),
         ("max_response_kilobytes", 0),
+        ("on_wait", 5),
+        ("on_wait", waiting_later),
     ],
 )
 def test_a_client_given_a_setting_that_cannot_work_is_refused_before_anything_is_dialed(
