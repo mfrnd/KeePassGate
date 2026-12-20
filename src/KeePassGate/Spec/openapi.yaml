@@ -394,9 +394,11 @@ paths:
             asking again is safe. `not verified` is a write saved to a file KeePass then read back
             as something else: it is kept in the database in memory, which stays marked as
             changed, so the certificate is already refused and asking again is answered `401`, and
-            whether the file keeps it is the operator's to settle. `internal error` is a write that
-            could not be attempted at all, the database having closed under the request, or that
-            went wrong before anything was saved: KeePass answered the attempt with an error.
+            whether the file keeps it is the operator's to settle. `internal error` is usually a
+            write that could not be attempted at all, the database having closed under the request,
+            or that went wrong before anything was saved: KeePass answered the attempt with an
+            error. A defect once the write is saved is answered `internal error` too, with the
+            certificate refused already, and asking again is then answered `401`.
           content:
             application/json:
               schema:
@@ -2758,13 +2760,15 @@ components:
       description: |
         The gate failed, rather than the request being wrong or the node being out of reach. Three
         things reach this. `not saved` means the change was made and the save never got to the
-        disk, and it has been taken back out again. `internal error` means it could not be
-        attempted at all, in a database that is still open: KeePass answered the attempt with an
-        error. A database that locked or closed under the request is `503 locked` instead. Neither
-        leaves anything behind that a retry would duplicate, which is why this is not the `404` a
-        refusal gives: that answer means the request had nowhere to go, and it is the one an absent
-        node and a forbidden one share. Neither is worth retrying either, for the same reason.
-        `not verified` is the third and the one that does leave something
+        disk, and it has been taken back out again, so it leaves nothing behind that a retry would
+        duplicate. `internal error` is usually a change that could not be attempted at all, in a
+        database that is still open: KeePass answered the attempt with an error. A database that
+        locked or closed under the request is `503 locked` instead. **But a defect once the change
+        is saved is answered `internal error` too**, in this plugin or in what KeePass runs after
+        its save, another plugin's handler of the save, and the change is left in place, so a
+        client reads what it changed before sending a change again. This is not the `404` a
+        refusal gives: that answer means the request had nowhere to go, and an absent node and a
+        forbidden node share it. `not verified` is the third and always leaves something
         behind: the change was made and saved, and the file KeePass hashed back afterwards is not
         the one it wrote, so nothing knows whether the file holds the change and it is not taken
         back out. A retry may make a second copy, and what to do about it is the operator's, whom

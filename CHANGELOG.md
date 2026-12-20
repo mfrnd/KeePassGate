@@ -188,6 +188,14 @@ none, since it releases both.
   of the thousand, as the refusal does. The refusal's own line is appended to the file before its
   answer, a fraction of a millisecond the absent name does not take. 0.4.1 and every earlier
   release have the fault.
+- **`500 internal error` is no longer documented as a write that left nothing behind.** The routing
+  document's `Internal` answer, the `500` of `DELETE /gate/certificate` and the client's table of
+  refusals told a program that nothing was left written that sending a change again would
+  duplicate, and the client's account of what it does not retry named only `not verified` among
+  the `500`s after which a write may have landed. A defect once the change is saved, in the plugin
+  or in what KeePass runs after its save, is answered `internal error` as well, with the change
+  left in place, so a program reads what a write changed before sending it again. Every earlier
+  release has the wording.
 
 ## 0.4.1, the plugin, 2026-12-18
 
