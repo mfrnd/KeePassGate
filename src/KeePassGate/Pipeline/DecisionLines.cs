@@ -7,13 +7,14 @@ namespace KeePassGate.Pipeline
     /// The lines one request's decisions come to, kept until they can be written.
     /// </summary>
     /// <remarks>
-    /// **A decision is made where the database stands still, and its line is written where a wait
-    /// costs nobody else anything.** A request is decided inside the hold of its read, or
-    /// inside the turn its write is made in, and both stop KeePass's own thread: writing a line
-    /// there would put the audit file's disk, and the wait <see cref="DecisionPace"/> imposes on a
-    /// client that writes too fast, on the thread the operator is typing into. So
-    /// <see cref="AccessCheck"/> composes the line where it decides, moment and node name
-    /// included, and the router writes what gathered here once the hold or the turn is over.
+    /// **A decision is made where the database stands still, and its line takes its turn where a
+    /// wait costs nobody else anything.** A request is decided inside the hold of its read, or
+    /// inside the turn its write is made in, and both stop KeePass's own thread: a line's turn
+    /// taken there would put the wait <see cref="DecisionPace"/> imposes on a client that writes
+    /// too fast on the thread the operator is typing into. So <see cref="AccessCheck"/> composes
+    /// the line where it decides, moment and node name included, and the router writes what
+    /// gathered here once the hold or the turn is over, each line handed to the audit's own
+    /// writer after its turn.
     ///
     /// **One request has one decision, and the later answer is the line.** A write is asked about
     /// twice: by the router before anything is queued, which can only refuse, and again inside its

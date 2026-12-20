@@ -25,27 +25,28 @@ namespace KeePassGate.Audit
     /// of service anybody could arrange. A failure is logged when it begins and the decisions it
     /// costs are counted, so one broken path does not turn into a line of noise per request.
     ///
-    /// **And the end of one is logged too, because not every failure lasts.** A program reading
-    /// the file without letting anybody write to it stops every append for exactly as long as it
-    /// holds the file, and then the next one works. So the first line written after a failure
-    /// says how many decisions went unrecorded in between, and the next failure is reported in its
-    /// turn rather than lost behind the first: reporting only ever once said that nothing would be
-    /// recorded from then on, which was false as soon as the reader let go, and it left a later
-    /// failure that did last, a full disk or a directory taken away, with nothing said at all. The
-    /// same holds for setting the file aside.
+    /// **And the end of a failure is logged too, because not every failure lasts.** A program
+    /// reading the file without letting anybody write to it stops every append for exactly as long
+    /// as it holds the file, and then the next append works. So the first line written after a
+    /// failure states how many decisions went unrecorded in between, and the next failure is
+    /// reported in its turn rather than lost behind the first: reporting only ever once claimed
+    /// that nothing would be recorded from then on, which was false as soon as the reader let go,
+    /// and it left a later failure that did last, a full disk or a directory taken away, with
+    /// nothing reported at all. The same holds for setting the file aside.
     ///
     /// **It rolls at a size rather than growing without end.** One previous file is kept, which is
     /// the smallest thing that stops an unbounded file on somebody's disk while leaving the recent
     /// past readable. Anybody who needs more than that is shipping the lines somewhere else, and
-    /// this is a line-per-decision format precisely so that they can. A bound by size is one the
-    /// caller can spend, so how fast one client's lines arrive is held down before they get here:
-    /// see `DecisionPace`.
+    /// this is a line-per-decision format precisely so that they can. A bound by size is a bound
+    /// the caller can spend, so how fast one client's lines arrive is held down before they get
+    /// here: see `DecisionPace`.
     ///
     /// **Where it is writing is said as it opens**, and so is having nowhere to write. See the
     /// constructor. `docs/audit.md` is the same answer for whoever runs this rather than reads it.
     ///
-    /// **KeePass's own thread hands its lines to a writer of the audit's own** rather than waiting
-    /// on the file, and every line keeps its place: see <see cref="Record"/>.
+    /// **Every line is handed to a writer of the audit's own** rather than written by the thread
+    /// that records it, so neither an answer nor KeePass's own thread waits on the file, and every
+    /// line keeps its place: see <see cref="Record"/>.
     ///
     /// **It asks for the right to append and no other**, so it goes on working on a file an
     /// administrator has made append only, where it can no longer set the file aside. See
@@ -54,7 +55,7 @@ namespace KeePassGate.Audit
     /// only where the ACLs let it, whatever privileges the account holds**, which
     /// `PluginFiles.SetAside` is about.
     /// </remarks>
-    public sealed class JsonLinesAudit : IGateAudit
+    public sealed class JsonLinesAudit : IGateAudit, IDisposable
     {
         /// <summary>
         /// Names the file to append to. Read from the environment, like the plugin log, so that a
@@ -62,43 +63,58 @@ namespace KeePassGate.Audit
         /// </summary>
         public const string AuditFileVariable = "KEEPASSGATE_AUDIT_FILE";
 
-        /// <summary>What the file is called when nothing names one.</summary>
+        /// <summary>What the file is called when nothing names a file.</summary>
         public const string DefaultFileName = "audit.jsonl";
 
         /// <summary>
-        /// How large the file grows before the last one is set aside. Eight megabytes is tens of
-        /// thousands of decisions, and small enough that a text editor still opens it.
+        /// How large the file grows before it is set aside. Eight megabytes is tens of thousands
+        /// of decisions, and small enough that a text editor still opens it.
         /// </summary>
         public const long RollAt = 8 * 1024 * 1024;
 
-        private readonly object _fileLock = new object();
         private readonly string _path;
         private readonly IGateLog _log;
         private readonly GateIncidents _incidents;
-        private readonly Func<bool> _mayNotWait;
 
-        // The lines a thread that may not wait has recorded, and whether a writer is running to
-        // take them, both under a lock of their own.
+        // The lines handed over and not yet taken by the writer, and where the writer has got to,
+        // all under the queue's lock: whether it holds a line it took and has not yet written,
+        // whether it has been told to end, whether it has ended, and whether a line handed over
+        // after it ended has been reported. Whether it has been told to end is written under the
+        // lock and read by the writer outside it as well, `Lower`, which takes no lock.
         private readonly object _queueLock = new object();
         private readonly Queue<AuditEntry> _queued = new Queue<AuditEntry>();
         private bool _writing;
+        private bool _closing;
+        private bool _ended;
+        private bool _closedReported;
 
+        // Set under the queue's lock once a line is queued or the audit is told to end, so that the
+        // writer waits for work holding no lock of the plugin's, `WriteInTurn`, and released by the
+        // writer as it ends, once nothing can set it again.
+        private readonly AutoResetEvent _work = new AutoResetEvent(false);
+
+        // The writer's own thread, which the close raises to normal priority, `WriteInTurn`, and
+        // null where nothing is kept.
+        private readonly Thread _writer;
+
+        // The writer's alone, since nothing else writes the file.
         private bool _reported;
         private bool _rollReported;
-        private int _lost;
         private int _unrecorded;
 
+        // Counted by the writer and by a line handed over after it ended.
+        private int _lost;
+
         /// <summary>
-        /// The audit at this path, with a line that could not be shaped counted in the log alone,
-        /// and every line written on the thread that records it.
+        /// The audit at this path, with a line that could not be shaped counted in the log alone.
         /// </summary>
         public JsonLinesAudit(string path, IGateLog log)
-            : this(path, log, null, null)
+            : this(path, log, null)
         {
         }
 
         /// <summary>
-        /// Opens the audit, and says in the plugin's log where it is writing.
+        /// Opens the audit, states in the plugin's log where it is writing, and starts its writer.
         /// </summary>
         /// <remarks>
         /// **Said once, as the plugin loads, rather than left to be worked out.** Nothing on a
@@ -111,25 +127,22 @@ namespace KeePassGate.Audit
         /// because that is the case worth hearing about: `Record` returns at once, `Lost` stays
         /// zero, the gate answers every request as usual, and not one decision is written down.
         /// An audit that is not being written and an audit with nothing in it look the same in
-        /// the place somebody would look, which is the file that is not there.
+        /// the place somebody would look, which is the file that is not there. Such an audit
+        /// starts no writer, and has nothing to end.
         /// </remarks>
         /// <param name="incidents">
         /// Where a line that could not be shaped is counted, or null for a count of this audit's
         /// own, which reaches the log and no window.
         /// </param>
-        /// <param name="mayNotWait">
-        /// Whether the thread recording a line may not wait for the file, which is true of
-        /// KeePass's own thread and of a thread holding it still, or null when every thread may.
-        /// </param>
-        public JsonLinesAudit(string path, IGateLog log, GateIncidents incidents, Func<bool> mayNotWait)
+        public JsonLinesAudit(string path, IGateLog log, GateIncidents incidents)
         {
             _path = string.IsNullOrEmpty(path) ? null : path;
             _log = log ?? NullGateLog.Instance;
             _incidents = incidents ?? new GateIncidents(_log);
-            _mayNotWait = mayNotWait ?? (() => false);
 
             if (_path == null)
             {
+                _ended = true;
                 _log.Error(
                     "no audit file could be named, so no decision this session makes is being " +
                     "recorded. Set " + AuditFileVariable + " to the full path of a file and " +
@@ -138,6 +151,17 @@ namespace KeePassGate.Audit
             }
 
             _log.Info("decisions are being recorded to " + _path);
+
+            // Last, once everything the writer reads is set. A background thread, so that storage
+            // that does not answer never keeps KeePass's process alive: an exit waits for it no
+            // longer than `PluginFiles.ExitWait`. At normal priority, which it leaves only while it
+            // holds no lock of the plugin's, for the reason `WriteInTurn` gives.
+            _writer = new Thread(WriteInTurn)
+            {
+                IsBackground = true,
+                Name = "KeePassGate audit",
+            };
+            _writer.Start();
         }
 
         /// <summary>Where this is writing, or null when nowhere is. The log says it too.</summary>
@@ -159,25 +183,19 @@ namespace KeePassGate.Audit
         /// <summary>How many decisions could not be written down. Zero, on a working machine.</summary>
         public int Lost
         {
-            get
-            {
-                lock (_fileLock)
-                {
-                    return _lost;
-                }
-            }
+            get { return Volatile.Read(ref _lost); }
         }
 
         /// <summary>
-        /// The file named by the environment, made absolute, or one under this user's own
+        /// The file named by the environment, made absolute, or a file under this user's own
         /// application data.
         /// </summary>
         /// <remarks>
         /// Not beside the `.kdbx`. A database is often on a share or in somebody's cloud folder,
         /// and a record of which agent read which entry does not belong in either.
         ///
-        /// `PluginFiles` decides where, for the plugin's log as well, and says why a name that is
-        /// not a full path is made into one.
+        /// `PluginFiles` decides where, for the plugin's log as well, and gives the reason a name
+        /// that is not a full path is made into a full path.
         /// </remarks>
         public static string DefaultPath()
         {
@@ -185,23 +203,40 @@ namespace KeePassGate.Audit
         }
 
         /// <summary>
-        /// Writes one line down, after every line queued before it, or queues it for the audit's
-        /// own writer when the calling thread may not wait for the file.
+        /// Hands one line to the audit's own writer, which writes it after every line handed over
+        /// before it.
         /// </summary>
         /// <remarks>
-        /// **KeePass's own thread never waits on the file.** It records a line when a pairing, a
-        /// renewal or a client's revocation of itself lands, inside the writer's turn, and when the
-        /// settings dialog's OK puts the operator's revocation into the database. Written there, a
-        /// slow or unreachable audit path held KeePass's window for that file's I/O and for every
-        /// connection's line queued on the lock ahead of it. So such a line is queued before
-        /// anything else is done with it, which nothing after it can undo, and a thread of the
-        /// audit's own writes it. An ordinary exit waits for that writer, <see cref="Drain"/>, for
-        /// `PluginFiles.ExitWait` at most, and a process that ends with a line still queued loses
-        /// it, which `docs/audit.md` states.
+        /// **Nothing that records a line waits on the file**, the operator's ruling of 2026-12-19.
+        /// What recording runs on its caller's thread is the queue's lock, the line added and the
+        /// writer's event set, so what a request that writes a line and a request charged the turn
+        /// of a line it does not write, `AccessCheck.Write`, run on their own threads differs by
+        /// that step alone. The step's own cost depends on the queue and the writer and never on
+        /// the request: adding a line now and then grows the queue, and setting the event costs a
+        /// little more where the writer waits on it than where it is busy. What the scheduler does
+        /// around the step is in <see cref="WriteInTurn"/>, and it is not the plugin's to decide.
+        /// Written on the connection that recorded it, as every line not recorded on KeePass's
+        /// thread used to be, a refused protected value's line was appended before its answer where
+        /// a name the entry does not hold appended nothing, and every answer waited for the disk
+        /// and for every line ahead of it on the file's lock. KeePass's own thread, which records a
+        /// line when a pairing, a renewal or a client's revocation of itself lands, inside the
+        /// writer's turn, and when the settings dialog's OK puts the operator's revocation into the
+        /// database, handed its lines over already, since a slow or unreachable audit path held
+        /// KeePass's window for every line written there.
         ///
-        /// **Every line keeps its place.** A line written here first writes every line queued
-        /// before it, under the same lock the audit's own writer takes, so a pairing's line is
-        /// never written after the first request of the client it admitted.
+        /// **The cost is accepted**: an answer can reach its client a few milliseconds before its
+        /// line is in the file, and a process that ends in between loses the line. An ordinary
+        /// exit waits for the writer, <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and
+        /// a line still queued when the process ends is lost, which `docs/audit.md` states.
+        ///
+        /// **Every line keeps its place.** There is one queue and one writer, which takes the lines
+        /// in the order they were handed over, so a pairing's line, handed over inside the write
+        /// that admits the client and before the client holds its certificate, is never written
+        /// after the first request of the client it admitted.
+        ///
+        /// **A line handed over once the writer has ended is lost**, counted in <see cref="Lost"/>
+        /// and stated once in the log. The writer ends only once the audit is closed,
+        /// <see cref="Close"/>, and only once it has written every line handed over until then.
         /// </remarks>
         public void Record(AuditEntry entry)
         {
@@ -210,53 +245,82 @@ namespace KeePassGate.Audit
                 return;
             }
 
-            if (_mayNotWait())
-            {
-                Queue(entry);
-                return;
-            }
-
-            lock (_fileLock)
-            {
-                WriteQueued();
-                Write(entry);
-            }
-        }
-
-        /// <summary>
-        /// Puts a line in the queue, and starts the audit's own writer unless it is already
-        /// running.
-        /// </summary>
-        /// <remarks>
-        /// Under a lock of its own and never the file's, so a thread that may not wait waits for
-        /// nothing but a queue. **The writer is a root**, in the sense `GateIncidents` means: its
-        /// thread has nothing above it, and an exception escaping it ends the process. It is safe
-        /// the way the accept thread is, `DESIGN.md` §141: what it calls is total or filtered, the
-        /// shaping catching everything for the reason it gives, every file call filtered by
-        /// `Expected.OfStorage`, and the log and the incidents total. Anything added to
-        /// <see cref="Write"/> has to keep that true.
-        /// </remarks>
-        private void Queue(AuditEntry entry)
-        {
             lock (_queueLock)
             {
-                _queued.Enqueue(entry);
-                if (_writing)
+                if (!_ended)
+                {
+                    _queued.Enqueue(entry);
+
+                    // Under the lock, so that no line sets the event once the writer has ended and
+                    // released it. A writer it wakes takes this lock at normal priority, so a lock
+                    // still held here is waited for there and never held below normal. A line
+                    // queued after the writer last looked is found when it next looks, which is at
+                    // once where it is waiting, since this leaves the event set until it wakes.
+                    _work.Set();
+                    return;
+                }
+
+                Interlocked.Increment(ref _lost);
+                if (_closedReported)
                 {
                     return;
                 }
 
-                _writing = true;
+                _closedReported = true;
             }
 
-            // A background thread, so that storage that does not answer never keeps KeePass's
-            // process alive: an exit waits for it no longer than `PluginFiles.ExitWait`.
-            new Thread(WriteInTurn) { IsBackground = true, Name = "KeePassGate audit" }.Start();
+            _log.Error(
+                "the audit at " + _path + " was closed as the plugin stopped, so no decision made " +
+                "after that is recorded", null);
         }
 
         /// <summary>
-        /// Waits until every line queued so far is written, or <paramref name="within"/> has passed,
-        /// and answers whether they were.
+        /// Tells the audit's writer to end once it has written every line handed over, without
+        /// waiting for it: <see cref="Drain"/> is the wait.
+        /// </summary>
+        /// <remarks>
+        /// For the plugin stopping, which is KeePass exiting and also a load the plugin refused,
+        /// after which KeePass carries on: a writer left waiting there would wait for the rest of
+        /// the session for lines that never come. **It raises the writer to normal priority**,
+        /// where the writer stays until it ends, because the exit waits for it: see
+        /// <see cref="WriteInTurn"/>.
+        /// </remarks>
+        internal void Close()
+        {
+            lock (_queueLock)
+            {
+                _closing = true;
+                if (!_ended)
+                {
+                    // Alive, since it ends only under this lock. The barrier keeps the write above
+                    // ahead of the raise, for the writer's own reading after it lowers itself.
+                    Thread.MemoryBarrier();
+                    _writer.Priority = ThreadPriority.Normal;
+                    _work.Set();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Closes the audit, as <see cref="Close"/> does, without waiting for its writer.
+        /// </summary>
+        /// <remarks>
+        /// The only disposable the audit holds is the writer's event, and the writer releases it
+        /// itself as it ends. It is the only thread that waits on the event, and on storage that
+        /// does not answer it can outlive this call, so releasing the event here could end a
+        /// thread with nothing above it. Nothing sets the event once the writer has ended, since a
+        /// line and a close set it under the queue's lock and only while the writer has not
+        /// ended.
+        /// </remarks>
+        public void Dispose()
+        {
+            Close();
+        }
+
+        /// <summary>
+        /// Waits until every line handed over so far is written, and, once the audit is closed,
+        /// until its writer has ended, or until <paramref name="within"/> has passed, and answers
+        /// whether that came.
         /// </summary>
         /// <remarks>
         /// For KeePass exiting, the one moment its thread waits for this file, and only briefly:
@@ -267,7 +331,7 @@ namespace KeePassGate.Audit
             var waited = System.Diagnostics.Stopwatch.StartNew();
             lock (_queueLock)
             {
-                while (_writing || _queued.Count > 0)
+                while (_writing || _queued.Count > 0 || (_closing && !_ended))
                 {
                     var left = within - waited.Elapsed;
                     if (left <= TimeSpan.Zero)
@@ -282,113 +346,238 @@ namespace KeePassGate.Audit
             }
         }
 
-        /// <summary>The audit's own writer: every queued line, until the queue stays empty.</summary>
+        /// <summary>
+        /// The audit's own writer: each line in the order it was handed over, waiting for the next
+        /// between them, until the audit is closed and nothing is left to write.
+        /// </summary>
+        /// <remarks>
+        /// **It lives as long as the audit**, started as the audit opens, rather than started
+        /// whenever a line found it idle, as it was while KeePass's thread alone handed lines over.
+        /// With every line handed over, that started a thread on nearly every request, and a
+        /// thread started for a refused value's line against nothing for a name the entry does not
+        /// hold was a smaller copy of the very difference that handing lines over takes away.
+        ///
+        /// **It waits for work below normal priority**, so that waking it seldom takes the
+        /// processor from the thread that woke it, and it touches the file below normal priority
+        /// too, so that the disk's answer seldom does either. Windows raises a thread a wait
+        /// released, and at normal priority that put the writer above the connection that handed
+        /// it a line: on a host with no idle core the writer could run at once and append before
+        /// the connection sent its answer, so a request handing over two lines could wait for two
+        /// appends where a request handing over a single line waited for a single append. Below
+        /// normal, the raise usually brings the writer no higher than that connection, and
+        /// Windows hands the processor to a thread made ready only when it outranks the thread
+        /// running. **That is not a guarantee.** Windows can add a raise of its own for a thread
+        /// of the foreground process whose wait ends, which can lift the writer above a connection
+        /// running at its base priority, and any connection's time slice can end between its
+        /// hand-off and its answer. So on a host with no idle core the scheduler can still run the
+        /// writer between a hand-off and its answer, and the plugin does not control that; what it
+        /// controls is the connection's own thread, whose work differs by the hand-off alone. The
+        /// writer cannot be starved for long: Windows' balance set manager raises a thread that
+        /// has been ready for about four seconds without running to the top of the dynamic range
+        /// for a time slice.
+        ///
+        /// **It never holds a lock of the plugin's while below normal.** A monitor lends no
+        /// priority to the thread holding it, so a writer below normal that was preempted inside
+        /// the queue's lock held KeePass's thread in <see cref="Record"/>, and every connection
+        /// behind it, until Windows ran the writer again, which on a host with no idle core could
+        /// be the four seconds the balance set manager waits. So the writer runs at normal priority
+        /// except in two places that hold no lock of the plugin's: waiting for work, on an event,
+        /// and the roll and the append, <see cref="Unhurried"/>. It raises itself back to normal as
+        /// it wakes and as the file call returns, so the queue's lock, and the locks of the log and
+        /// the incidents, which KeePass's thread and the connections take as well, are only ever
+        /// taken at normal priority. <see cref="Record"/> and <see cref="Close"/> set the event
+        /// under the queue's lock, so a writer woken while that lock is still held waits for it at
+        /// normal priority, and nothing can set the event once the writer has ended and released
+        /// it. `The_writer_logs_at_normal_priority_and_waits_for_work_below_it` and
+        /// `The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it` pin what a
+        /// test can see. No wake is lost: a line queued after the writer found the queue empty
+        /// sets the event, which stays set until the writer waits on it, and the close sets it as
+        /// well, so a writer told to end finds that out at once.
+        ///
+        /// **The runtime's and the process's own locks are not the plugin's to control**, as the
+        /// scheduler is not. Below normal, the roll and the append allocate and call into Windows,
+        /// which takes the runtime's allocator lock and the process heap's lock and, the first time
+        /// a call runs, the runtime's locks for loading and initializing code, and none of those
+        /// lends priority either.
+        ///
+        /// **Once the audit is closed, it runs at normal priority to its end**, because the exit
+        /// waits for it, for `PluginFiles.ExitWait` at most. Ready below normal on a host with no
+        /// idle core and other programs busy at normal priority, a writer woken for the close or
+        /// coming back from the disk could wait about four seconds to run: a line KeePass's thread
+        /// recorded as it closed was lost on storage that answers, and with nothing queued the exit
+        /// waited out its two seconds. So <see cref="Close"/> raises it under the queue's lock
+        /// while it has not ended, and <see cref="Lower"/> lowers it no more once the audit is
+        /// closing. `Closing_raises_the_writer_to_normal_priority` pins the raise.
+        ///
+        /// **It is a root**, in the sense `GateIncidents` means: its thread has nothing above it,
+        /// and an exception escaping it ends the process. It is safe the way the accept thread is,
+        /// `DESIGN.md` §141: what it calls is total or filtered, the shaping catching everything
+        /// for the reason it gives, every file call filtered by `Expected.OfStorage`, the queue's
+        /// lock, the event and the running thread's own priority set to a defined level throwing
+        /// nothing, and the log and the incidents total. Anything added to <see cref="Write"/> has
+        /// to keep that true.
+        ///
+        /// **What waits for storage that does not answer is the queue**, in memory. A write takes
+        /// as long as the storage makes it take, and every line handed over meanwhile waits behind
+        /// it, with nothing to bound them but the pace each client's lines are held to, `DESIGN.md`
+        /// §120.
+        /// </remarks>
         private void WriteInTurn()
         {
             while (true)
             {
-                lock (_fileLock)
-                {
-                    WriteQueued();
-                }
-
+                // At normal priority, as every pass begins: the queue's lock is taken by KeePass's
+                // thread and by every connection.
+                AuditEntry next = null;
                 lock (_queueLock)
                 {
-                    // Asked under the queue's lock, where a line queued after the last one written
-                    // either finds this still running or starts another writer.
-                    if (_queued.Count == 0)
+                    _writing = false;
+                    if (_queued.Count > 0)
                     {
-                        _writing = false;
+                        next = _queued.Dequeue();
+                        _writing = true;
+                    }
+                    else
+                    {
+                        // Under the queue's lock, where a line handed over after this either sets
+                        // the event waited on below or, once the writer has ended, is counted
+                        // lost. Every drain is woken, since nothing is left for it to wait for.
                         Monitor.PulseAll(_queueLock);
-                        return;
+                        if (_closing)
+                        {
+                            // Nothing sets the event after this, so its only waiter lets it go.
+                            _ended = true;
+                            _work.Dispose();
+                            return;
+                        }
                     }
                 }
-            }
-        }
 
-        /// <summary>
-        /// Writes every line queued so far, in the order queued. Called under the file's lock, so
-        /// that taking a line from the queue and writing it are one step to every other writer.
-        /// </summary>
-        private void WriteQueued()
-        {
-            while (true)
-            {
-                AuditEntry next;
-                lock (_queueLock)
+                if (next != null)
                 {
-                    if (_queued.Count == 0)
-                    {
-                        return;
-                    }
-
-                    next = _queued.Dequeue();
+                    Write(next);
+                    continue;
                 }
 
-                Write(next);
+                // Holding no lock of the plugin's, below normal while it waits unless the audit is
+                // closing, and back to normal as it wakes.
+                Lower();
+                _work.WaitOne();
+                _writer.Priority = ThreadPriority.Normal;
             }
         }
 
         /// <summary>
-        /// Shapes one line and appends it, under the file's lock, which the caller may already hold.
+        /// Runs a call that touches the file below normal priority, unless the audit is closing,
+        /// and comes back to normal whatever it threw.
+        /// </summary>
+        /// <remarks>
+        /// Only around the roll and the append, which take no lock of the plugin's: an exception
+        /// they throw is judged by its filter before this comes back to normal, and
+        /// `Expected.OfStorage` takes no lock either. What they take of the runtime's and of
+        /// Windows' own is not the plugin's to control: see <see cref="WriteInTurn"/>.
+        /// </remarks>
+        private void Unhurried(Action touch)
+        {
+            Lower();
+            try
+            {
+                touch();
+            }
+            finally
+            {
+                _writer.Priority = ThreadPriority.Normal;
+            }
+        }
+
+        /// <summary>
+        /// Lowers the writer below normal priority, unless the audit is closing.
+        /// </summary>
+        /// <remarks>
+        /// The writer's own call, before it waits for work and before a file call. Read again after
+        /// the lowering, behind a barrier, so that a close whose raise came just before the
+        /// lowering is still found and the lowering taken back: <see cref="Close"/> writes that the
+        /// audit is closing before it raises the writer, and the two changes to the writer's
+        /// priority are made in turn, so where the lowering comes after the raise, the reading
+        /// after the lowering comes after that write and finds it.
+        /// </remarks>
+        private void Lower()
+        {
+            if (Volatile.Read(ref _closing))
+            {
+                return;
+            }
+
+            _writer.Priority = ThreadPriority.BelowNormal;
+            Thread.MemoryBarrier();
+            if (Volatile.Read(ref _closing))
+            {
+                _writer.Priority = ThreadPriority.Normal;
+            }
+        }
+
+        /// <summary>
+        /// Shapes one line and appends it, on the writer's thread, which is the only thread that
+        /// writes the file.
         /// </summary>
         private void Write(AuditEntry entry)
         {
-            lock (_fileLock)
+            string line;
+
+            try
             {
-                string line;
+                line = entry.Line();
+            }
+            // codeql[cs/catch-of-all-exceptions] the audit line its writer shapes, which may not end the writer
+            catch (Exception error)
+            {
+                // Deliberately everything, and for the reason the log gives about its own
+                // formatting: the writer's thread is a root, so an exception the audit added of
+                // its own would end KeePass's process, and every line still queued with it, where
+                // the audit exists to watch passively. Shaping the line inside the storage filter
+                // below was worse than that. `ArgumentOutOfRangeException` derives from
+                // `ArgumentException`, so a bad moment was caught there and reported as a file
+                // that could not be written, naming a path that was never the trouble.
+                //
+                // **Counted as an incident, every time**, because nothing a line is made of can
+                // fail but a defect here, and the audit is no part of how an incident is reported,
+                // so recording an incident adds nothing that could come back. Logged once instead,
+                // a defect would hide every later decision behind one line, with nothing on the
+                // window under Tools.
+                Interlocked.Increment(ref _lost);
+                _incidents.Record("an audit line could not be written down, and is lost", error);
+                return;
+            }
 
-                try
-                {
-                    line = entry.Line();
-                }
-                // codeql[cs/catch-of-all-exceptions] the audit line, which may not fail the request it records
-                catch (Exception error)
-                {
-                    // Deliberately everything, and for the reason the log gives about its own
-                    // formatting: an audit that added an exception of its own would fail the very
-                    // request it exists to watch passively. Shaping the line inside the storage
-                    // filter below was worse than that. `ArgumentOutOfRangeException` derives
-                    // from `ArgumentException`, so a bad moment was caught there and reported as a
-                    // file that could not be written, naming a path that was never the trouble.
-                    //
-                    // **Counted as an incident, every time**, because nothing a line is made of can
-                    // fail but a defect here, and the audit is no part of how an incident is
-                    // reported, so recording one adds nothing that could come back. Logged once
-                    // instead, a defect would hide every later decision behind one line, with
-                    // nothing on the window under Tools.
-                    _lost++;
-                    _incidents.Record("an audit line could not be written down, and is lost", error);
-                    return;
-                }
+            try
+            {
+                Unhurried(Roll);
 
-                try
+                if (_rollReported)
                 {
-                    Roll();
-
-                    if (_rollReported)
-                    {
-                        _rollReported = false;
-                        _log.Info("the audit at " + _path + " is within its bound again");
-                    }
+                    _rollReported = false;
+                    _log.Info("the audit at " + _path + " is within its bound again");
                 }
-                catch (Exception error) when (Expected.OfStorage(error))
+            }
+            catch (Exception error) when (Expected.OfStorage(error))
+            {
+                // Its own attempt, because rotation bounds the file and is not a precondition
+                // for writing to it. Sharing the append's `try` meant that once the file passed
+                // `RollAt`, anything holding the previous file stopped every later decision
+                // being recorded, on a file the append itself would have succeeded on. A reader
+                // tailing it counts, and so does a backup. Of the two failures, an audit that
+                // grows past its bound is the failure worth having, so it is the failure taken.
+                if (!_rollReported)
                 {
-                    // Its own attempt, because rotation bounds the file and is not a precondition
-                    // for writing to it. Sharing the append's `try` meant that once the file passed
-                    // `RollAt`, anything holding the previous file stopped every later decision
-                    // being recorded, on a file the append itself would have succeeded on. A reader
-                    // tailing it counts, and so does a backup. Of the two failures, an audit that
-                    // grows past its bound is the one worth having, so it is the one taken.
-                    if (!_rollReported)
-                    {
-                        _rollReported = true;
-                        _log.Error("the audit at " + _path + " could not be set aside, so it grows" +
-                                   " past its bound until it can be", error);
-                    }
+                    _rollReported = true;
+                    _log.Error("the audit at " + _path + " could not be set aside, so it grows" +
+                               " past its bound until it can be", error);
                 }
+            }
 
-                try
+            try
+            {
+                Unhurried(() =>
                 {
                     var directory = IoPath.GetDirectoryName(_path);
                     if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
@@ -397,49 +586,50 @@ namespace KeePassGate.Audit
                     }
 
                     Append(line + Environment.NewLine);
-                }
-                catch (Exception error) when (Expected.OfStorage(error))
+                });
+            }
+            catch (Exception error) when (Expected.OfStorage(error))
+            {
+                Interlocked.Increment(ref _lost);
+                _unrecorded++;
+
+                if (!_reported)
                 {
-                    _lost++;
-                    _unrecorded++;
-
-                    if (!_reported)
-                    {
-                        _reported = true;
-                        _log.Error("the audit could not be written to " + _path +
-                                   ", so decisions are not being recorded until it can be", error);
-                    }
-
-                    return;
+                    _reported = true;
+                    _log.Error("the audit could not be written to " + _path +
+                               ", so decisions are not being recorded until it can be", error);
                 }
 
-                if (_reported)
-                {
-                    // Written again, which a sharing violation is the moment whoever held the file
-                    // lets go of it. Said with what it cost, and the next failure is reported in
-                    // its own turn rather than swallowed by this one.
-                    _reported = false;
-                    _log.Warn("the audit at " + _path + " is being written again, and " +
-                              Decisions(_unrecorded) + " made while it could not be are not in it");
-                    _unrecorded = 0;
-                }
+                return;
+            }
+
+            if (_reported)
+            {
+                // Written again, which a sharing violation is the moment whoever held the file
+                // lets go of it. Stated with what it cost, and the next failure is reported in
+                // its own turn rather than swallowed by this failure.
+                _reported = false;
+                _log.Warn("the audit at " + _path + " is being written again, and " +
+                          Decisions(_unrecorded) + " made while it could not be are not in it");
+                _unrecorded = 0;
             }
         }
 
         /// <summary>
-        /// When each of these clients was last written down, from the file and the one set aside
+        /// When each of these clients was last written down, from the file and the file set aside
         /// before it, or null when neither could be read.
         /// </summary>
         /// <remarks>
         /// **For a person choosing between authorities, and for nothing that decides anything.**
-        /// Which clients still use an authority is the best evidence of which one to keep, and the
-        /// audit is the only place that says. A client absent from the answer made no request the
-        /// two files still hold, which is not the same as never having connected, and whatever
-        /// shows this says so. Asked by admission key, the certificate a record admits, so every
-        /// line naming one under `admissionKey` is one it asked for but the operator's revocation,
-        /// which names the certificate it took away; nothing asks this about a certificate no
-        /// longer admitted, so that line never stands in for a request. A pairing names its
-        /// certificate under `issued`, so a certificate is last seen by its first request.
+        /// Which clients still use an authority is the best evidence of which authority to keep,
+        /// and the audit is the only place that records it. A client absent from the answer made no
+        /// request the two files still hold, which is not the same as never having connected, and
+        /// whatever shows this states as much. Asked by admission key, the certificate a record
+        /// admits, so every line naming a certificate under `admissionKey` is a request that
+        /// certificate made, but the operator's revocation, which names the certificate it took
+        /// away; nothing asks this about a certificate no longer admitted, so that line never
+        /// stands in for a request. A pairing names its certificate under `issued`, so a
+        /// certificate is last seen by its first request.
         ///
         /// **Cheap because what it reads is bounded**, which is what makes reading on the user
         /// interface thread acceptable: the last <see cref="RollAt"/> of each file at most, whole
@@ -451,8 +641,8 @@ namespace KeePassGate.Audit
         /// every member after it on such a line is a digest, a fixed word or an identifier this
         /// plugin wrote, none of which holds that text either.
         ///
-        /// **Bounded here, because the files are not always bounded.** A file that could not be
-        /// set aside grows past its bound until it can be, and one that grew for months was read
+        /// **Bounded here, because the files are not always bounded.** A file that could not be set
+        /// aside grows past its bound until it can be, and a file that grew for months was read
         /// whole while KeePass's window waited. What lies before the last stretch of such a file is
         /// not read, so a client seen only there is answered as not seen, which is the answer a
         /// file that did roll gives once those lines have gone.
@@ -503,8 +693,8 @@ namespace KeePassGate.Audit
                 }
                 catch (Exception error) when (Expected.OfStorage(error))
                 {
-                    // One file that will not open says nothing about the other, and an answer from
-                    // one of them is still an answer.
+                    // A file that will not open is no evidence about the other, and an answer from
+                    // either file is still an answer.
                 }
             }
 

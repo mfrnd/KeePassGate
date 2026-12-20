@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using KeePassGate.Audit;
 using KeePassGate.Authority;
+using KeePassGate.Diagnostics;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
 using KeePassGate.Testing;
@@ -23,7 +25,9 @@ namespace KeePassGate.Tests
     /// and every line waits for its turn once a client has spent its burst, `DecisionPace`, so
     /// the protected name was answered a turn later than the absent name and the difference the
     /// answer denies was there in the time it took. The operator's ruling of 2026-12-19 charges
-    /// the absent name the refusal's turn, with nothing written for it.
+    /// the absent name the refusal's turn, with nothing written for it, and a later ruling of the
+    /// same day hands every line to the audit's own writer, so the refusal's line is not appended
+    /// before its answer either.
     ///
     /// Driven by a clock and a wait of the test's own, as `DecisionPaceTests` is, with each
     /// client's burst spent before its request, so every turn a request takes is a wait counted
@@ -248,6 +252,68 @@ namespace KeePassGate.Tests
             Assert.That(served.Status, Is.EqualTo(secret ? 404 : done), served.Document);
             Assert.That(served.Lines, Has.Count.EqualTo(secret ? 2 : 1));
             Assert.That(served.Turns, Is.EqualTo(served.Lines.Count), "a turn for each line written and none besides");
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of a protected value refused and of a name the entry lacks are both answered while the audit's file is held")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a protected value refused and of a name the entry lacks are both answered while the audit's file is held")]
+        public void Both_are_answered_while_the_audit_s_file_is_held(string method, string mask)
+        {
+            // The refusal's own line was appended before its answer went out, a wait on the disk
+            // the absent name did not take. Every line now goes to the audit's own writer, so
+            // here the writer is held inside a write all the while both requests are answered,
+            // and their lines reach the file only once it is let go, in the order they were
+            // handed over.
+            var directory = Paths.Join(Path.GetTempPath(), "KeePassGateTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var path = Paths.Join(directory, "audit.jsonl");
+            var log = new HeldLog();
+            var audit = new JsonLinesAudit(path, log);
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(audit, null, _pace));
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            try
+            {
+                Served refused;
+                Served missing;
+
+                try
+                {
+                    // The file is let go before the writer is, so the writer finds it free.
+                    using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                    {
+                        audit.Record(new AuditEntry(
+                            DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "listEntries", "7b1c", "3a9f", true, "why"));
+                        Assume.That(log.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True, "the writer is held inside its first write");
+
+                        refused = Send(method, Secret, "agent");
+                        missing = Send(method, Missing, "agent");
+                    }
+                }
+                finally
+                {
+                    log.Release.Set();
+                }
+
+                Assert.That(refused.Status, Is.EqualTo(404), refused.Document);
+                Assert.That(missing.Document, Is.EqualTo(refused.Document), "both answered alike, with the writer held");
+                Assert.That(missing.Waited, Is.EqualTo(refused.Waited), "and paced alike");
+
+                audit.Close();
+                Assert.That(audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer wrote what it was handed");
+
+                var lines = File.ReadAllLines(path);
+                Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
+                Assert.That(lines[0], Does.Contain("\"decision\":\"permitted\""), "the protected value's route");
+                Assert.That(lines[1], Does.Contain("\"decision\":\"refused\""), "then the protected value refused");
+                Assert.That(lines[2], Does.Contain("\"decision\":\"permitted\""), "then the absent name's route");
+                Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused");
+            }
+            finally
+            {
+                audit.Close();
+                audit.Drain(TimeSpan.FromSeconds(10));
+                Directory.Delete(directory, true);
+            }
         }
 
         [Test]

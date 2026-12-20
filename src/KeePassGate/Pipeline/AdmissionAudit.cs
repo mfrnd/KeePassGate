@@ -45,11 +45,11 @@ namespace KeePassGate.Pipeline
     /// file, and an approved one must not hand the client a fresh allowance. A refused one is
     /// written on the client's own connection and waits there. An approved renewal and a
     /// self-revocation are recorded by the writer, from KeePass's own thread, which must not
-    /// wait, whether the line reaches the file there or a moment later from a thread the audit
-    /// writes on. So those two are recorded without waiting, and the client's turn for each is
-    /// taken by <see cref="TakeTurn"/> once the write returns, on its own connection. A
-    /// pairing's line is not counted, approved or not, because it waits on a person, who is its
-    /// pace. The operator's revocation is recorded from KeePass's own thread too.
+    /// wait for anything, a client's turn included. So those two are recorded without waiting,
+    /// and the client's turn for each is taken by <see cref="TakeTurn"/> once the write returns,
+    /// on its own connection. A pairing's line is not counted, approved or not, because it waits
+    /// on a person, who is its pace. The operator's revocation is recorded from KeePass's own
+    /// thread too.
     ///
     /// **So is the line of a dialog a lock or a close takes away**, by the screen as it takes the
     /// dialog away, and not by the handler once the answer reaches its connection. KeePass's exit

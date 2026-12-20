@@ -46,9 +46,10 @@ namespace KeePassGate.Tests
         [Test]
         public void Lines_still_queued_past_the_bound_do_not_hold_the_exit()
         {
-            // Each writer is held behind a connection that holds its file's lock and is not let go:
-            // the audit's by the log it reports a refused write to, the log's by the clock it reads
-            // the moment of its own refused write from. KeePass's thread then queues a line on each.
+            // Neither writer is let go. The audit's own writer is held inside a write, by the log
+            // it reports the refused write to, and the log's writer behind a connection holding
+            // the log file's lock, by the clock that connection reads the moment of its own refused
+            // write from. KeePass's thread then queues a line on each.
             var auditPath = Paths.Join(_directory, "audit.jsonl");
             var logPath = Paths.Join(_directory, "plugin.log");
             using (var release = new ManualResetEventSlim(false))
@@ -59,7 +60,7 @@ namespace KeePassGate.Tests
                 Func<bool> onKeePass = () => Thread.CurrentThread == keePass;
 
                 var reporting = new HoldingLog(release);
-                var audit = new JsonLinesAudit(auditPath, reporting, null, onKeePass);
+                var audit = new JsonLinesAudit(auditPath, reporting, null);
                 var asked = 0;
                 Func<DateTime> clock = () =>
                 {
@@ -73,71 +74,97 @@ namespace KeePassGate.Tests
                 };
                 var log = new TraceGateLog(logPath, null, clock, onKeePass);
 
-                var auditConnection = new Thread(() => audit.Record(Entry("readEntry")));
                 logConnection = new Thread(() => log.Info("from a connection"));
 
                 try
                 {
-                    // The files are let go before the connections are, so the writers find them free.
-                    using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                    using (new FileStream(logPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                    try
                     {
-                        auditConnection.Start();
-                        logConnection.Start();
-                        Assume.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's lock is held");
-                        Assume.That(logHeld.Wait(TimeSpan.FromSeconds(10)), Is.True, "and the log's");
-
-                        keePass = new Thread(() =>
+                        // The files are let go before the writers are, so the writers find them
+                        // free.
+                        using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                        using (new FileStream(logPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                         {
-                            audit.Record(Entry("revokeCertificate"));
-                            log.Info("stopped listening");
-                        });
-                        keePass.Start();
-                        Assume.That(keePass.Join(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread queued both");
+                            audit.Record(Entry("readEntry"));
+                            logConnection.Start();
+                            Assume.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's writer is held");
+                            Assume.That(logHeld.Wait(TimeSpan.FromSeconds(10)), Is.True, "and the log's lock");
 
-                        var waited = Stopwatch.StartNew();
-                        var written = PluginFiles.WaitForQueuedLines(TimeSpan.FromMilliseconds(300), audit.Drain, log.Drain);
-                        waited.Stop();
+                            keePass = new Thread(() =>
+                            {
+                                audit.Record(Entry("revokeCertificate"));
+                                log.Info("stopped listening");
+                            });
+                            keePass.Start();
+                            Assume.That(keePass.Join(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread queued both");
 
-                        Assert.That(written, Is.False, "the lines are still queued");
-                        Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(2)), "and the exit was let go at the bound");
+                            // As `Terminate` waits: the audit's writer told to end first.
+                            audit.Close();
+                            var waited = Stopwatch.StartNew();
+                            var written = PluginFiles.WaitForQueuedLines(TimeSpan.FromMilliseconds(300), audit.Drain, log.Drain);
+                            waited.Stop();
+
+                            Assert.That(written, Is.False, "the lines are still queued");
+                            Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(2)), "and the exit was let go at the bound");
+                        }
                     }
+                    finally
+                    {
+                        release.Set();
+                        if (logConnection.IsAlive)
+                        {
+                            logConnection.Join();
+                        }
+                    }
+
+                    Assert.That(PluginFiles.WaitForQueuedLines(TimeSpan.FromSeconds(10), audit.Drain, log.Drain), Is.True,
+                        "once the files answer, the same wait finds everything written and the audit's writer ended");
+                    Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
+                    Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
                 }
                 finally
                 {
-                    release.Set();
-                    auditConnection.Join();
-                    logConnection.Join();
+                    // Whatever the test came to, so that no writer makes the directory again once
+                    // the test's end has taken it away.
+                    audit.Close();
+                    audit.Drain(TimeSpan.FromSeconds(10));
                 }
-
-                Assert.That(PluginFiles.WaitForQueuedLines(TimeSpan.FromSeconds(10), audit.Drain, log.Drain), Is.True,
-                    "once the files answer, the same wait finds everything written");
-                Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
-                Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
             }
         }
 
         [Test]
         public void Lines_queued_on_a_disk_that_answers_are_all_written_before_the_exit_goes_on()
         {
+            // As `Terminate` waits: the audit's writer told to end once it has written what it
+            // holds, and both writers waited for together, within the bound.
             var auditPath = Paths.Join(_directory, "audit.jsonl");
             var logPath = Paths.Join(_directory, "plugin.log");
             Thread keePass = null;
             Func<bool> onKeePass = () => Thread.CurrentThread == keePass;
-            var audit = new JsonLinesAudit(auditPath, null, null, onKeePass);
+            var audit = new JsonLinesAudit(auditPath, null, null);
             var log = new TraceGateLog(logPath, null, null, onKeePass);
 
-            keePass = new Thread(() =>
+            try
             {
-                audit.Record(Entry("revokeCertificate"));
-                log.Info("stopped listening");
-            });
-            keePass.Start();
-            keePass.Join();
+                keePass = new Thread(() =>
+                {
+                    audit.Record(Entry("revokeCertificate"));
+                    log.Info("stopped listening");
+                });
+                keePass.Start();
+                keePass.Join();
 
-            Assert.That(PluginFiles.WaitForQueuedLines(PluginFiles.ExitWait, audit.Drain, log.Drain), Is.True);
-            Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
-            Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
+                audit.Close();
+                Assert.That(PluginFiles.WaitForQueuedLines(PluginFiles.ExitWait, audit.Drain, log.Drain), Is.True);
+                Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
+                Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
+            }
+            finally
+            {
+                // Whatever the test came to, as above.
+                audit.Close();
+                audit.Drain(TimeSpan.FromSeconds(10));
+            }
         }
 
         private static AuditEntry Entry(string operationId)

@@ -302,16 +302,17 @@ designing around them.
   audit line for a pairing, a renewal or a client's own revocation that landed is queued by
   `DatabaseWriter` on its own landed path, before any listener runs and before KeePass's window is
   redrawn, so no listener's defect can lose it and the operation writes none of its own. **Queued
-  for a writer of the audit's own**, as every line KeePass's thread records is, the operator's
-  revocation at the settings dialog's OK among them, so that KeePass's thread never waits on the
-  file, and the plugin's log does the same with the lines KeePass's thread logs. A thread holding
-  KeePass's thread still for a read may wait for a file no more than that thread may, so what is
-  logged inside a hold is queued the same way, `ControlUiThread.MayNotWait`; every line keeps
-  its place, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`,
-  and a line still queued when the process ends is lost. A defect
-  in the save itself, which runs every other plugin's handlers, is settled by a `finally` as the
-  database leaves it, and still reaches the connection thread: a change the file received is
-  written down, and a change it never received is taken back out.
+  for a writer of the audit's own**, as every line the audit is given is, a connection's decisions
+  as well as the operator's revocation at the settings dialog's OK, the operator's ruling of
+  2026-12-19, so that neither KeePass's thread nor an answer waits on the file, and the plugin's log
+  does the same with the lines KeePass's thread logs. A thread holding KeePass's thread still for a
+  read may wait for a file no more than that thread may, so what the log is given inside a hold is
+  queued the same way, `ControlUiThread.MayNotWait`; every line keeps its place, an answer can reach
+  its client a few milliseconds before its line is in the file, KeePass's exit waits for both
+  writers for two seconds at most, `PluginFiles.ExitWait`, and a line still queued when the process
+  ends is lost. A defect in the save itself, which runs every other plugin's handlers, is settled
+  by a `finally` as the database leaves it, and still reaches the connection thread: a change the
+  file received is written down, and a change it never received is taken back out.
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
   which was safe, because KeePass's database settings dialog holds no copy of anything this
@@ -665,7 +666,7 @@ designing around them.
   chunked`, the operator's ruling of 2026-11-14: each value is read where it is written,
   `VaultViewField.Read`, and kept nowhere, so what a read keeps alive is a piece of the value it is
   writing. Everything that can refuse, the lookup, the rules, the tag and `If-Match`, comes before
-  the first byte, and so does the audit line for a withheld value; what the content throws
+  the first byte, and so does handing the audit a withheld value's line; what the content throws
   afterwards cannot be answered: it is thrown on as `AnswerContentFailed`, counted as a defect, and
   ends the connection with the last chunk never sent, which is how a client tells an answer cut
   short, `DESIGN.md` §143. A HEAD runs no content, so no value is read for its answer; its tag is
@@ -1872,8 +1873,9 @@ withheld is known once they are made.
 **A request has one decision line, written once KeePass's thread is free.** `AccessCheck` composes
 a line where it decides and keeps it in a `DecisionLines`, the answer inside a change's turn in
 place of the router's, and the router writes what was kept on the caller's own connection, so the
-audit's pacing and its file are never paid for on KeePass's thread. A line carries the moment of
-its decision, so lines can stand in the file out of the order of their times.
+audit's pacing is never paid for on KeePass's thread, and each line goes to the audit's own writer
+once its turn has come, so its file is paid for by no answer. A line carries the moment of its
+decision, so lines can stand in the file out of the order of their times.
 **Each client's lines are paced**, by `DecisionPace`: a
 thousand at once and ten a second after that, per client key, so a renewal keeps the allowance the
 client has spent, and a decision past that waits on the caller's own connection rather than being

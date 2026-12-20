@@ -474,8 +474,9 @@ namespace KeePassGate
                 // write it.
                 //
                 // KeePass calls this on its own thread, which is the one that may not wait for a
-                // file, and neither may a thread holding it still for a read: a line the log or
-                // the audit is given on either goes to a writer of its own.
+                // file, and neither may a thread holding it still for a read: a line the log is
+                // given on either goes to a writer of the log's own. The audit asks nothing of the
+                // thread, since it hands every line to a writer of its own wherever it is given.
                 var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
 
                 _log = new TraceGateLog(mayNotWait);
@@ -526,7 +527,7 @@ namespace KeePassGate
                 // The audit is opened before anything can be decided, and it is the plugin's own
                 // file rather than the database's: a record of what an agent reached, kept inside
                 // the thing it reached, is a record whoever compromised the database can edit.
-                _audit = new JsonLinesAudit(JsonLinesAudit.DefaultPath(), _log, _incidents, mayNotWait);
+                _audit = new JsonLinesAudit(JsonLinesAudit.DefaultPath(), _log, _incidents);
 
                 // One check for the gate's decisions and the record of what happens to admissions,
                 // the operator's revocations on the tab among them, so that the file has one clock
@@ -781,12 +782,21 @@ namespace KeePassGate
             {
                 // Last, once every step above has logged what it did, and briefly: the writers are
                 // background threads, and `PluginFiles.ExitWait` is how long the process is held
-                // for them before it is let end anyway.
+                // for them before it is let end anyway. The audit's writer is told to end first,
+                // once it has written what it was handed, so that a KeePass carrying on after a
+                // refused load keeps no thread of this plugin waiting for lines that never come.
                 var log = _log as TraceGateLog;
+                var audit = _audit;
+                if (audit != null)
+                {
+                    audit.Close();
+                }
+
                 PluginFiles.WaitForQueuedLines(
                     PluginFiles.ExitWait,
-                    _audit == null ? null : (Func<TimeSpan, bool>)_audit.Drain,
+                    audit == null ? null : (Func<TimeSpan, bool>)audit.Drain,
                     log == null ? null : (Func<TimeSpan, bool>)log.Drain);
+                _audit = null;
             });
 
             _incidents = null;

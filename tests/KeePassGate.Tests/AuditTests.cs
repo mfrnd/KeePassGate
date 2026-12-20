@@ -4,6 +4,7 @@ using System.Security.AccessControl;
 using System.Text;
 using KeePassGate.Audit;
 using KeePassGate.Diagnostics;
+using KeePassGate.Pipeline;
 using KeePassGate.Transport;
 using NUnit.Framework;
 
@@ -249,10 +250,12 @@ namespace KeePassGate.Tests
         [TearDown]
         public void TearDown()
         {
-            // Every audit the test opened has written what it was handed before its directory
-            // goes, so that no writer of an audit makes the directory again after it has gone.
+            // Every audit the test opened has written what it was handed, and its writer has
+            // ended, before its directory goes: no writer makes the directory again after it has
+            // gone, and no test leaves a writer waiting for the rest of the run.
             foreach (var audit in _opened)
             {
+                audit.Close();
                 audit.Drain(WriterWait);
             }
 
@@ -271,7 +274,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>The audit at this path, which the test's end waits for.</summary>
+        /// <summary>The audit at this path, which the test's end closes and waits for.</summary>
         private JsonLinesAudit Opened(string path, IGateLog log)
         {
             return Opened(path, log, null);
@@ -282,7 +285,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private JsonLinesAudit Opened(string path, IGateLog log, GateIncidents incidents)
         {
-            var audit = new JsonLinesAudit(path, log, incidents, null);
+            var audit = new JsonLinesAudit(path, log, incidents);
             _opened.Add(audit);
             return audit;
         }
@@ -439,16 +442,25 @@ namespace KeePassGate.Tests
             FileAcls.Seal(_directory, also);
 
             var log = new Fakes.RecordingGateLog();
-            var audit = Opened(path, log);
+            JsonLinesAudit audit = null;
 
+            // Opened inside, because the audit's writer is a thread of its own and starts as the
+            // audit opens: a thread started inside the work wears what the work's thread wears,
+            // the enabled privileges among them, which the probe holds the run to, since a writer
+            // that did not would pass this test for the wrong reason.
+            bool? impersonating = null;
             if (!run(() =>
                 {
+                    audit = Opened(path, log);
+                    impersonating = Impersonating() == Started(Impersonating);
                     audit.Record(Entry("readEntry", true));
                     Written(audit);
                 }))
             {
                 Assert.Ignore(BackupPrivileges.NotHeld);
             }
+
+            Assert.That(impersonating, Is.True, "a thread started inside the work wears what the work's thread wears");
 
             Assert.That(audit.Lost, Is.Zero, "the decision was recorded");
             Assert.That(System.Linq.Enumerable.Single(log.Errors).Message, Does.Contain("could not be set aside"),
@@ -458,6 +470,25 @@ namespace KeePassGate.Tests
 
             Assert.That(new FileInfo(path).Length, Is.GreaterThan(JsonLinesAudit.RollAt + 1), "on the end of the file");
             Assert.That(File.ReadAllText(path + ".1"), Is.EqualTo("older\n"), "and the previous one as it was");
+        }
+
+        /// <summary>Whether the calling thread wears a token other than the process's.</summary>
+        private static bool Impersonating()
+        {
+            using (var identity = System.Security.Principal.WindowsIdentity.GetCurrent(true))
+            {
+                return identity != null;
+            }
+        }
+
+        /// <summary>What <paramref name="probe"/> answers on a thread started here.</summary>
+        private static bool Started(Func<bool> probe)
+        {
+            var answer = false;
+            var thread = new System.Threading.Thread(() => answer = probe());
+            thread.Start();
+            thread.Join();
+            return answer;
         }
 
         /// <summary>Appends the way the audit does, asking for the right to append and no other.</summary>
@@ -569,9 +600,10 @@ namespace KeePassGate.Tests
         public void Decisions_recorded_from_many_threads_at_once_are_all_written_whole()
         {
             // Every connection thread records through this, up to `GateOptions.MaxConnections` of
-            // them at once, and the lock around the append is what keeps them apart: without it a
-            // probe lost about a third of 6400 lines to sharing violations. Each loss is counted
-            // and only the first is reported, so nothing else would notice the lock going.
+            // them at once, and a single writer taking their lines from a single queue is what
+            // keeps them apart: appending from each thread without a lock, a probe lost about a
+            // third of 6400 lines to sharing violations. Each loss is counted and only the first
+            // is reported, so nothing else would notice a second writer.
             var path = Paths.Join(_directory, "audit.jsonl");
             var audit = Opened(path, null);
             const int threads = 16;
@@ -915,150 +947,292 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_line_KeePass_s_thread_records_does_not_wait_for_the_file()
+        public void Recording_returns_while_the_writer_is_held_in_a_write_and_the_line_is_written_once_it_is_let_go()
         {
-            // KeePass's own thread records a line when a pairing, a renewal or a client's
-            // revocation of itself lands, and at the settings dialog's OK. Written there, it waited
-            // for the file's lock behind every connection's line, and a slow path held KeePass's
-            // window for all of them. Here a connection holds that lock, reporting a write that
-            // failed to a log that does not come back, and KeePass's thread comes back anyway.
+            // Every line goes to the audit's own writer, a connection's as well as KeePass's, so
+            // nothing that records a line waits on the file. Here the writer is held inside its
+            // first write, which the held file refuses and a log that does not come back is told
+            // of, and a line recorded meanwhile is handed over at once and written afterwards.
             Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
-            var log = new HeldLog();
-            System.Threading.Thread keePass = null;
-            var audit = new JsonLinesAudit(path, log, null, () => System.Threading.Thread.CurrentThread == keePass);
-            var connection = new System.Threading.Thread(() => audit.Record(Entry("readEntry", false)));
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            var recording = new System.Threading.Thread(() => audit.Record(Entry("deleteEntry", true)));
             bool returned;
+            bool waiting;
 
             try
             {
-                // The file is let go before the connection is, so the audit's writer finds it free.
+                // The file is let go before the writer is, so the writer finds it free.
                 using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 {
-                    connection.Start();
-                    Assume.That(log.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True, "a connection holds the file's lock");
+                    audit.Record(Entry("readEntry", false));
+                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
 
-                    keePass = new System.Threading.Thread(() => audit.Record(Entry("deleteEntry", true)));
-                    keePass.Start();
-                    returned = keePass.Join(TimeSpan.FromSeconds(10));
+                    recording.Start();
+                    returned = recording.Join(WriterWait);
+                    waiting = !audit.Drain(TimeSpan.FromMilliseconds(100));
                 }
             }
             finally
             {
                 log.Release.Set();
-                connection.Join();
             }
 
-            Assert.That(returned, Is.True, "KeePass's thread came back while the file's lock was held");
+            Assert.That(returned, Is.True, "recording came back while the writer was held");
+            Assert.That(waiting, Is.True, "with the line still waiting for the writer");
 
-            // Written by the audit's own writer once the lock was free, and before a line recorded
-            // after it, which writes what was queued ahead of it first.
-            audit.Record(Entry("listEntries", true));
+            Written(audit);
             var lines = File.ReadAllLines(path);
 
-            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
-            Assert.That(lines[0], Does.Contain("deleteEntry"));
-            Assert.That(lines[1], Does.Contain("listEntries"));
-            Assert.That(audit.Lost, Is.EqualTo(1), "the connection's line, which the held file refused");
+            Assert.That(lines.Length, Is.EqualTo(1), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Does.Contain("deleteEntry"), "written once the writer was let go");
+            Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused");
         }
 
         [Test]
-        public void A_line_KeePass_s_thread_queued_is_written_before_a_line_recorded_after_it()
+        public void The_writer_logs_at_normal_priority_and_waits_for_work_below_it()
         {
-            // A pairing's line is queued as the record lands and the client's first request comes
-            // after it, so the file has to hold them in that order whichever writer gets there.
+            // A monitor lends no priority to the thread holding it, so the writer takes what
+            // KeePass's thread and the connections take, the queue's lock and the log's, at normal
+            // priority, and is below normal only where it holds no lock of the plugin's: waiting
+            // for work, and touching the file. A refused write is reported to the log, which is
+            // where a test sees the first, and a writer with nothing left to write is the second.
+            Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
-            System.Threading.Thread keePass = null;
-            var audit = new JsonLinesAudit(path, null, null, () => System.Threading.Thread.CurrentThread == keePass);
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
 
-            keePass = new System.Threading.Thread(() => audit.Record(Entry("pairRequest", true)));
-            keePass.Start();
-            keePass.Join();
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    audit.Record(Entry("readEntry", false));
+                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer reported the refused write");
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(log.ReportedAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the log was told at normal priority");
+
+            Written(audit);
+            var below = System.Threading.SpinWait.SpinUntil(
+                () => log.Reporter.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
+            Assert.That(below, Is.True, "and the writer, with nothing left to write, waits below normal");
+        }
+
+        [Test]
+        public void The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it()
+        {
+            // It waits below normal and raises itself as it wakes, before it shapes the line it was
+            // woken for, since a defect there reaches the incidents, whose lock KeePass's thread
+            // takes. What a line is made of is read as the line is shaped, so a list of profiles
+            // notes the priority it was read at, on a pass that began with a wait: the first line
+            // is written, and the writer seen waiting, before the second is handed over.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var audit = Opened(path, null);
+            var first = new WatchedList();
+            var second = new WatchedList();
+
+            audit.Record(WatchedEntry(first));
+            Written(audit);
+            var waiting = System.Threading.SpinWait.SpinUntil(
+                () => first.Reader.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
+            Assume.That(waiting, Is.True, "the writer, with nothing left to write, waits below normal");
+
+            audit.Record(WatchedEntry(second));
+            Written(audit);
+
+            Assert.That(second.Reader, Is.SameAs(first.Reader), "the same writer shaped both");
+            Assert.That(second.ReadAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "raised as it woke");
+        }
+
+        [Test]
+        public void Closing_raises_the_writer_to_normal_priority()
+        {
+            // The exit waits for the writer, so a writer ready below normal on a busy host is not
+            // left there once the audit is closed. The writer is held inside the log at its first
+            // refused write, and lowered there by the test, as it would be inside a file call.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            System.Threading.ThreadPriority raised;
+
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    audit.Record(Entry("readEntry", false));
+                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+                }
+
+                log.Reporter.Priority = System.Threading.ThreadPriority.BelowNormal;
+                audit.Close();
+                raised = log.Reporter.Priority;
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(raised, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the close raised the writer");
+            Assert.That(audit.Drain(WriterWait), Is.True, "and the writer, let go, ends");
+        }
+
+        [Test]
+        public void Lines_reach_the_file_in_the_order_they_were_handed_over_whichever_thread_handed_them_over()
+        {
+            // A pairing's line is handed over on KeePass's thread as the record lands, and the
+            // client's first request comes after it, with its decision and what was asked beside
+            // it handed over on the client's connection. One queue keeps them in that order
+            // whatever the writer is doing: here it is held in a write while all of them are
+            // handed over.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            var check = new AccessCheck(audit);
+
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    audit.Record(Entry("listEntries", false));
+                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+
+                    var keePass = new System.Threading.Thread(
+                        () => check.Admissions.Paired("d1e2f3", "abcdef01", "aaaa", "eeee"));
+                    keePass.Start();
+                    Assume.That(keePass.Join(WriterWait), Is.True, "KeePass's thread handed its line over");
+
+                    var request = new DecisionLines();
+                    request.Decided(Entry("updateField", true), null);
+                    request.Asked(Entry("updateField", false), null);
+                    check.Write(request);
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Does.Contain("\"operation\":\"pairRequest\""), "the pairing first");
+            Assert.That(lines[1], Does.Contain("\"decision\":\"permitted\""), "then the request's decision");
+            Assert.That(lines[2], Does.Contain("\"decision\":\"refused\""), "and what was asked beside it");
+        }
+
+        [Test]
+        public void A_closed_audit_writes_every_line_handed_over_before_its_writer_ends()
+        {
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var audit = Opened(path, null);
+
             audit.Record(Entry("readEntry", true));
+            audit.Record(Entry("deleteEntry", false));
+            audit.Close();
+
+            Assert.That(audit.Drain(WriterWait), Is.True, "the writer ended within the wait");
 
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(2));
-            Assert.That(lines[0], Does.Contain("pairRequest"));
-            Assert.That(lines[1], Does.Contain("readEntry"));
+            Assert.That(lines[0], Does.Contain("readEntry"));
+            Assert.That(lines[1], Does.Contain("deleteEntry"));
+            Assert.That(audit.Lost, Is.Zero);
         }
 
         [Test]
-        public void A_line_KeePass_s_thread_queued_is_written_with_nothing_recorded_after_it()
+        public void A_line_handed_over_once_the_writer_has_ended_is_counted_lost_and_reported_once()
         {
+            // The writer ends at the plugin's unload, which is also a load the plugin refused, with
+            // KeePass carrying on and a connection still able to record. What it records then has
+            // nowhere to go, so it is counted where every lost line is, and the log is told once.
             var path = Paths.Join(_directory, "audit.jsonl");
-            System.Threading.Thread keePass = null;
-            var audit = new JsonLinesAudit(path, null, null, () => System.Threading.Thread.CurrentThread == keePass);
+            var log = new Fakes.RecordingGateLog();
+            var audit = Opened(path, log);
 
-            keePass = new System.Threading.Thread(() => audit.Record(Entry("revokeCertificate", true)));
-            keePass.Start();
-            keePass.Join();
+            audit.Record(Entry("readEntry", true));
+            audit.Close();
+            Written(audit);
 
-            Assert.That(
-                System.Threading.SpinWait.SpinUntil(() => Shared(path).Contains("revokeCertificate"), TimeSpan.FromSeconds(10)),
-                Is.True,
-                "the audit's own writer wrote it");
-        }
+            audit.Record(Entry("deleteEntry", false));
+            audit.Record(Entry("listEntries", true));
 
-        /// <summary>
-        /// What the file holds, read the way a reader beside the audit has to read it: sharing
-        /// writing, so that the audit's own writer is not refused the file while this reads.
-        /// </summary>
-        private static string Shared(string path)
-        {
-            try
-            {
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                using (var reader = new StreamReader(stream, Encoding.UTF8))
-                {
-                    return reader.ReadToEnd();
-                }
-            }
-            catch (FileNotFoundException)
-            {
-                return string.Empty;
-            }
-            catch (DirectoryNotFoundException)
-            {
-                return string.Empty;
-            }
-        }
-
-        /// <summary>
-        /// A log whose first error is not answered until the test lets it go, so that whoever
-        /// reported it is held where it reported it.
-        /// </summary>
-        private sealed class HeldLog : IGateLog
-        {
-            private int _errors;
-
-            public System.Threading.ManualResetEventSlim Reporting { get; } = new System.Threading.ManualResetEventSlim(false);
-
-            public System.Threading.ManualResetEventSlim Release { get; } = new System.Threading.ManualResetEventSlim(false);
-
-            public void Info(string message)
-            {
-            }
-
-            public void Warn(string message)
-            {
-            }
-
-            public void Error(string message, Exception error)
-            {
-                if (System.Threading.Interlocked.Increment(ref _errors) == 1)
-                {
-                    Reporting.Set();
-                    Release.Wait(TimeSpan.FromSeconds(30));
-                }
-            }
-
-            public void Unexpected(string message, Exception error)
-            {
-            }
+            Assert.That(audit.Lost, Is.EqualTo(2), "neither line is written, and both are counted");
+            Assert.That(System.Linq.Enumerable.Single(log.Errors).Message, Does.Contain("was closed"),
+                "and the log is told once");
+            Assert.That(File.ReadAllLines(path), Has.Length.EqualTo(1), "the line handed over before the close is the only line");
         }
 
         /// <summary>A refusal a removed profile caused, which is the line a list is written on.</summary>
         private const string AccessCheckReason = "profile removed";
+
+        /// <summary>
+        /// A refused line whose removed profiles are read through <paramref name="profiles"/>.
+        /// </summary>
+        private static AuditEntry WatchedEntry(WatchedList profiles)
+        {
+            return new AuditEntry(
+                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "readEntry", "7b1c", "3a9f", false,
+                AccessCheckReason, profiles);
+        }
+
+        /// <summary>
+        /// A list of profile names that notes the thread first reading it, and that thread's
+        /// priority then, which is the writer's as it shapes the line the list belongs to.
+        /// </summary>
+        private sealed class WatchedList : System.Collections.Generic.IReadOnlyList<string>
+        {
+            private readonly string[] _names = { "staff" };
+
+            /// <summary>The thread that first read the list, once a thread has.</summary>
+            public System.Threading.Thread Reader { get; private set; }
+
+            /// <summary>The priority that thread ran at as it first read the list.</summary>
+            public System.Threading.ThreadPriority ReadAt { get; private set; }
+
+            public int Count
+            {
+                get { return _names.Length; }
+            }
+
+            public string this[int index]
+            {
+                get
+                {
+                    Note();
+                    return _names[index];
+                }
+            }
+
+            public System.Collections.Generic.IEnumerator<string> GetEnumerator()
+            {
+                Note();
+                return ((System.Collections.Generic.IEnumerable<string>)_names).GetEnumerator();
+            }
+
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+            {
+                return GetEnumerator();
+            }
+
+            private void Note()
+            {
+                if (Reader == null)
+                {
+                    Reader = System.Threading.Thread.CurrentThread;
+                    ReadAt = Reader.Priority;
+                }
+            }
+        }
 
         /// <summary>A list of profile names that a defect has left unreadable.</summary>
         private sealed class UnreadableList : System.Collections.Generic.IReadOnlyList<string>

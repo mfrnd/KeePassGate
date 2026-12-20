@@ -877,8 +877,9 @@ namespace KeePassGate.Host.Tests.Live
                     at, databaseId, admission.AdmissionKey, admission.ClientKey, "listEntries", root, root, true,
                     "a rule here grants it"));
 
-            // In the file before KeePass starts: `Drain` returns once every line the audit was
-            // handed is written, whichever thread writes it.
+            // In the file before KeePass starts, which is when the audit's writer has written it,
+            // and the writer ended, since nothing more is handed to this audit.
+            audit.Close();
             if (!audit.Drain(TimeSpan.FromSeconds(10)))
             {
                 throw new InvalidOperationException("the audit did not write the line seeded at " + AuditPath);

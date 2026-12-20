@@ -105,7 +105,9 @@ profile removed or a client revoked while a request waited for KeePass is what t
 change the rules allowed when it arrived and refused when its turn came leaves the `refused` line
 and no other, and a client revoked in that wait leaves the line of a certificate turned away. The
 time on a line is when the rules answered. The line reaches the file a moment later, once KeePass
-is free again, so two lines close together can stand in the file out of the order of their times.
+is free again and the plugin's writer for this file comes to it, often a few milliseconds after the
+program has its answer, so two lines close together can stand in the file out of the order of
+their times.
 
 **A `412` does not always mean the node changed.** It answers a program whose tag no longer matches
 what the program may read of the group or entry, which a rule widened or narrowed over it brings
@@ -226,17 +228,20 @@ of itself that reached the database is written down even when a defect in KeePas
 plugin ends the request afterwards. The program is then told `500`, and a pairing or a renewal
 ended that way hands over no certificate, so the program asks again.
 
-**KeePass never waits for this file.** These lines, and the operator's revocation at **OK**, are
-written while KeePass's own window is busy with the change, so each is handed to a writer of the
-plugin's own at once rather than written there, and a file on slow or unreachable storage costs
-KeePass nothing. So is the `unanswered` line of a pairing or renewal dialog that locking KeePass,
-closing its database or exiting KeePass takes away, which is written as the dialog goes, so that
-an exit under a dialog still leaves the line in the file. The lines still reach the file in the
-order they happened. Beyond what can stop any line being written, below, such a line is lost only
-if KeePass ends before the writer reaches it. Closing KeePass waits two seconds at most for that
-writer, which on storage that answers is far more than it needs, so the lines written as KeePass
-closes reach the file; on storage that does not answer, KeePass closes after those two seconds and
-the lines still waiting are lost.
+**Nothing waits for this file.** Every line is handed to a writer of the plugin's own at once rather
+than written by whatever recorded it, so a file on slow or unreachable storage costs neither KeePass
+nor a program its answer. That holds for these lines and the operator's revocation at **OK**,
+recorded while KeePass's own window is busy with the change, for the `unanswered` line of a pairing
+or renewal dialog that locking KeePass, closing its database or exiting KeePass takes away, recorded
+as the dialog goes so that an exit under a dialog still leaves the line in the file, and for every
+decision about a program's request. The lines reach the file in the order they were handed over, so
+a pairing's line always comes before anything the program it admitted asked for. Beyond what can
+stop any line being written, below, a line is lost only if KeePass ends before the writer reaches
+it, and a program can have its answer a few milliseconds before that. Closing KeePass waits two
+seconds at most for that writer, which on storage that answers is far more than it needs, so the
+lines written as KeePass closes reach the file; on storage that does not answer, the lines wait in
+memory meanwhile, however many there are, and KeePass closes after those two seconds with the lines
+still waiting lost.
 
 ## Sealing the store again
 
@@ -338,9 +343,9 @@ on that entry, as a change of a protected value refused, whose second line takes
 own: the two are answered alike, so that a program cannot tell which of an entry's custom names
 hold secrets, and pacing them alike keeps them alike. The turn counts against the allowance as a
 line does, inside the first thousand as well, so such a change spends two of them. Nothing is
-written for the turn, since nothing was refused, and the refusal's own line is appended to the
-file before its answer, a fraction of a millisecond the absent name does not take. A pairing
-waits on the operator, and the operator's revocation on nobody, so neither is held back.
+written for the turn, since nothing was refused, and the refusal's own line goes to the file's
+writer like every line, so neither answer waits for the file. A pairing waits on the operator,
+and the operator's revocation on nobody, so neither is held back.
 
 ## When it is not being written
 
@@ -359,3 +364,7 @@ The same is true of having nowhere to write at all. If the account has no local 
 directory the plugin can find, there is no default path, nothing is recorded, and everything else
 works exactly as before. Naming a file with `KEEPASSGATE_AUDIT_FILE` is what makes the audit
 independent of that, and the plugin's log states which of the two happened as it loads.
+
+A decision made once the plugin has stopped and written what it was given, by a request still
+being answered as KeePass closes, has no writer left to go to. It is never recorded, however long
+KeePass takes to close after that, and the plugin's log states it, once.

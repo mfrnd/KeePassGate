@@ -382,13 +382,17 @@ name that is not there, `404 no field`, before any condition is asked, so no suc
 a condition either, and only the refusal is written down as a second line beside the request's
 decision. Every line waits for its turn once a client has spent its burst, so a change naming a
 string the entry does not carry is charged the turn the refusal's line takes wherever a protected
-string would have been refused, with nothing written for it, `DESIGN.md` §120. What is conceded is
-the refusal's own line, appended to the file before the answer: a fraction of a millisecond, inside
-the burst as well, and the answer to a name that is not there makes no such append. **The five
-standard names are conceded as well**, being on every entry KeePass or the gate makes, so a
-condition that cannot hold is `412` for a standard string in the open and `404` for a protected
-standard string: `PUT /entries/{uuid}/fields/Notes` with a made-up tag tells a client that may
-change the entry and may not set protected values whether its notes are protected.
+string would have been refused, with nothing written for it, `DESIGN.md` §120. The refusal's own
+line is handed to the audit's writer like every line rather than appended to the file before the
+answer, which reverses a concession of the same day that the append was a fraction of a millisecond
+the answer to a name that is not there did not take: what the connection runs for the two now
+differs by that hand-off, and the writer waits below normal priority so that waking it seldom puts
+its append ahead of the answer, though on a host with no idle core the scheduler can, which
+`DESIGN.md` §120 states as the scheduler's part. **The five standard names are conceded as well**,
+being on every entry KeePass or the gate makes, so a condition that cannot hold is `412` for a
+standard string in the open and `404` for a protected standard string:
+`PUT /entries/{uuid}/fields/Notes` with a made-up tag tells a client that may change the entry and
+may not set protected values whether its notes are protected.
 
 ## A read is written as it is sent §412
 
