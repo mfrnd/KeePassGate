@@ -165,6 +165,7 @@ def test_an_entry_made_with_its_fields_reaches_the_script_as_the_gate_would_take
     made = api.GateClient(stored, connection_timeout=PEER_TIMEOUT).create_entry(
         title="an invented entry",
         fields={"api key": api.NewField("not-a-real-key", protected=True)},
+        create_key="0f1e2d3c",
     )
 
     assert made == "7b1c" * 8
@@ -172,6 +173,7 @@ def test_an_entry_made_with_its_fields_reaches_the_script_as_the_gate_would_take
         {
             "Title": "an invented entry",
             "fields": {"api key": {"value": "not-a-real-key", "protected": "true"}},
+            "createKey": "0f1e2d3c",
         }
     ]
 

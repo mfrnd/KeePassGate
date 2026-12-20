@@ -17,7 +17,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from .client import ROOT, GateClient, NewField, Renewal, Status
-from .create_key import entry_uuid
+from .create_key import entry_uuid, new_create_key
 from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
 from .errors import (
     AmbiguousName,
@@ -53,6 +53,7 @@ from .errors import (
     StoreStopped,
     TransportError,
     Unresolved,
+    UuidTaken,
     Withheld,
 )
 from .model import Access, Attachment, Entry, Field, Fields, Group, Identity
@@ -150,11 +151,13 @@ __all__ = [
     "StoreStopped",
     "TransportError",
     "Unresolved",
+    "UuidTaken",
     "Withheld",
     "default_directory",
     "entry_uuid",
     "forget",
     "load",
+    "new_create_key",
     "pair",
     "prepare",
     "save",

@@ -252,6 +252,16 @@ def no_attachment() -> tuple[int, str]:
     return 404, json.dumps({"error": "no attachment"}, separators=(",", ":"))
 
 
+def already_created() -> tuple[int, str]:
+    """What the plugin answers a create whose create key gives an identifier already taken.
+
+    `409 already created`, and nothing made, which `create_entry` raises as `UuidTaken`. A
+    handler returns it, as it would any answer, and decides for itself which creates get it:
+    this gate knows no entry and so keeps no identifier.
+    """
+    return 409, json.dumps({"error": "already created"}, separators=(",", ":"))
+
+
 def _entity_tag(etag: str) -> str:
     """An entity tag as given, or `ValueError` where RFC 9110 section 8.8.3 would call it none.
 

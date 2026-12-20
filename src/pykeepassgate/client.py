@@ -27,6 +27,7 @@ from urllib.parse import quote
 
 from . import compatibility, sni, transport
 from . import credentials as credentials_module
+from .create_key import entry_uuid, new_create_key
 from .errors import (
     GateError,
     GateUnavailable,
@@ -42,6 +43,7 @@ from .errors import (
     RenewalUnanswered,
     RouteRefused,
     StorageError,
+    UuidTaken,
 )
 from .model import EXPIRES, Access, Attachment, Entry, Field, Group, Identity, made
 from .pairing import lifetime_text
@@ -331,6 +333,16 @@ class GateClient:
     def credentials(self) -> credentials_module.Credentials:
         """What this client is, which is worth showing a person before it does anything."""
         return self._credentials
+
+    def entry_uuid(self, create_key: str) -> str:
+        """The identifier `create_entry` makes the entry under for this create key, asked of nobody.
+
+        Computed from this client's own client key, which a renewal keeps, so the identifier is
+        the same before and after a renewal. `create_key` is a random value made fresh for a
+        single create, as `new_create_key` makes it, and is refused with `ValueError` as
+        `entry_uuid` in `pykeepassgate.create_key` refuses it.
+        """
+        return entry_uuid(self._credentials.client_key, create_key)
 
     def status(self) -> Status:
         """The route that proves a connection and nothing else.
@@ -1091,16 +1103,25 @@ class GateClient:
         name `create_field` would refuse as malformed, a name beginning `KPG.` among them, is
         `400`, the answer `create_field` gives it.
 
-        **`create_key` lets a create be sent again until it is answered**: a random value made fresh
-        for this one create, such as `secrets.token_hex(16)` makes, sent with every try of it and
+        **Every create carries a create key**, `create_key` or a key made fresh for this call by
+        `new_create_key`: a random value made for this one create, sent with every try of it and
         never used for another create. It is not a name and not something to reuse. The gate makes
-        the entry under the identifier `pykeepassgate.create_key.entry_uuid` gives for this client's
-        client key and the key, so the identifier is known before the first try. A try the gate
-        finds that identifier taken for is `RouteRefused` with `409` and the word `already created`,
-        and nothing is made: on a try after the first, an earlier try landed, and on the first try,
-        the identifier is taken and nothing more is known, so make a new random key and create
-        again. The word is not `conflict`, which is a name in `fields` that is taken. Without a key,
-        a create sent again makes another entry.
+        the entry under the identifier `entry_uuid` gives for this client and the key, so the
+        identifier is known before the first try. A `201` returns the identifier the gate answered
+        with, which from a correct gate is that identifier.
+
+        **A create the gate finds that identifier taken for**, `409 already created`, made nothing,
+        and is `UuidTaken`: the identifier is taken and nothing more is known, so calling again
+        without a key makes a new key, and the entry under its identifier. That holds whether this
+        call made the key or was given it, since only the caller knows whether the key was used
+        before, so a caller sending a create again with the key it gave before, after a
+        `TransportError` left it not knowing, reads `UuidTaken` as its own earlier try having made
+        the entry. The word is not `conflict`, which is a name in `fields` that is taken and is
+        `RouteRefused` with `409` as before.
+
+        A `create_key` that is not text of 1 to 512 characters UTF-8 can encode and the gate's
+        reader takes, as `entry_uuid` in `pykeepassgate.create_key` sets out, is a `ValueError`
+        before anything is sent.
         """
         body = self._standard(title, username, password, url, notes)
         if expires is not None:
@@ -1109,10 +1130,16 @@ class GateClient:
         if fields:
             body["fields"] = {name: _new_field(new) for name, new in fields.items()}
 
-        if create_key is not None:
-            body["createKey"] = create_key
+        key = new_create_key() if create_key is None else create_key
+        uuid = self.entry_uuid(key)
+        body["createKey"] = key
 
-        return made(self._request("POST", f"/groups/{_segment(group)}/entries", body, _refuse))
+        reply = self._exchange("POST", f"/groups/{_segment(group)}/entries", body, _refuse_create)
+        if reply.status == 409:
+            # The one `409` `_refuse_create` lets through: the identifier the key gives is taken.
+            raise UuidTaken(uuid)
+
+        return made(_object(reply))
 
     def update_entry(
         self,
@@ -1937,6 +1964,23 @@ def _keeping(
             raise
 
     return kept
+
+
+#: The word of the `409` a create is answered with where the identifier its key gives is taken,
+#: the plugin's `VaultHandlers.AlreadyCreatedError`, which is not the `conflict` of a taken name.
+ALREADY_CREATED = "already created"
+
+
+def _refuse_create(reply: transport.Response) -> None:
+    """What `_refuse` makes of an answer to a create, but `409 already created`, which is let by.
+
+    Let by rather than raised, so that `create_entry` raises `UuidTaken` for it, with the
+    identifier the key gave.
+    """
+    if reply.status == 409 and reply.error() == ALREADY_CREATED:
+        return
+
+    _refuse(reply)
 
 
 def _object(reply: transport.Response) -> dict[str, Any]:

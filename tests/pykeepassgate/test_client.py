@@ -15,7 +15,7 @@ from typing import Any, cast
 
 import pytest
 
-from pykeepassgate import __version__, api, sni, transport
+from pykeepassgate import __version__, api, create_key, sni, transport
 from pykeepassgate import client as client_module
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import GateClient
@@ -37,9 +37,10 @@ from pykeepassgate.errors import (
     StoreSplit,
     StoreStopped,
     TransportError,
+    UuidTaken,
 )
 from pykeepassgate.pairing import Pairing
-from pykeepassgate.testing import FakeGate, Issued
+from pykeepassgate.testing import FakeGate, Issued, already_created, written
 from test_pairing import INVITATION
 from timeouts import PEER_TIMEOUT
 
@@ -1617,6 +1618,10 @@ BOUNDED: dict[str, tuple[Callable[[GateClient], object], dict[str, Any]]] = {
 #: in `test_renewal.py`, by a client built to read a kilobyte.
 ELSEWHERE = {"renew"}
 
+#: What sends no request at all, so that no limit has anything to bound: the identifier a create
+#: key gives, computed from the client key this client holds.
+UNASKED = {"entry_uuid"}
+
 
 def _padded(gate: FakeGate, answer: dict[str, Any]) -> None:
     """Answer every request with this made longer than a kilobyte, and the status route too.
@@ -1670,9 +1675,9 @@ def test_every_request_a_client_makes_is_held_to_a_limit_by_a_test() -> None:
         if not name.startswith("_")
     }
 
-    assert public == set(GROWING) | set(BOUNDED) | ELSEWHERE
+    assert public == set(GROWING) | set(BOUNDED) | ELSEWHERE | UNASKED
     assert not set(GROWING) & set(BOUNDED)
-    assert not ELSEWHERE & (set(GROWING) | set(BOUNDED))
+    assert not (ELSEWHERE | UNASKED) & (set(GROWING) | set(BOUNDED))
 
 
 @pytest.mark.parametrize("read", GROWING)
@@ -1866,3 +1871,50 @@ def test_a_status_this_client_cannot_read_is_a_protocol_error(
 
     with pytest.raises(ProtocolError, match="status"):
         paired.status()
+
+
+#: The client key the `bundle` fixture hands over, which every identifier below is derived from.
+CLIENT_KEY = "c1" * 32
+
+
+def test_the_identifier_a_key_gives_is_known_before_anything_is_sent(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    # From the client key the gate handed over, which a renewal keeps, and with nothing asked.
+    key = api.new_create_key()
+
+    assert paired.entry_uuid(key) == create_key.entry_uuid(CLIENT_KEY, key)
+    assert gate.requests == []
+
+    with pytest.raises(ValueError, match="at least one character"):
+        paired.entry_uuid("")
+
+
+@pytest.mark.parametrize("given", [None, "0f1e2d3c" * 4], ids=["made here", "given"])
+def test_an_identifier_taken_on_the_first_try_is_uuid_taken_and_a_new_key_makes_the_entry(
+    gate: FakeGate, paired: GateClient, given: str | None
+) -> None:
+    # Only the caller knows whether a key it gave was used before, so a key given and a key
+    # made here are answered alike. Called again with no key, the call makes another key.
+    keys: list[str] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        keys.append(json.loads(body)["createKey"])
+        if len(keys) == 1:
+            return already_created()
+
+        return written(uuid=create_key.entry_uuid(CLIENT_KEY, keys[-1]))
+
+    gate.handler = answer
+
+    with pytest.raises(UuidTaken) as raised:
+        paired.create_entry(title="an invented entry", create_key=given)
+
+    assert raised.value.uuid == paired.entry_uuid(keys[0])
+    assert given is None or keys[0] == given
+    assert len(gate.requests) == 1, "nothing sent again"
+
+    made = paired.create_entry(title="an invented entry")
+
+    assert keys[1] != keys[0]
+    assert made == paired.entry_uuid(keys[1]) != raised.value.uuid

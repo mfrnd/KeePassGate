@@ -91,6 +91,8 @@ none, since it releases both.
   there. It is now the answer `createEntry` gives such a name under `fields`, the same word from
   the same check. A program the rules do not let reach the entry is still answered
   `no such route`, whatever the body names.
+- **Every create of an entry carries `createKey`**, so a stand-in gate's script that compares a
+  create's body whole sees a member it did not expect.
 
 ### Breaking for operators
 
@@ -133,8 +135,15 @@ none, since it releases both.
   nodes, and a key that is used up does not stop a client holding `create` from making the entry
   again under another key. Without a key, a create sent again makes another entry, as before:
   `API.md` §413.
-- **`create_entry` takes `create_key`**, which it sends as `createKey`, and `api.entry_uuid` gives
-  the identifier the gate makes the entry under, from the client's own `client_key` and the key.
+- **`create_entry` sends every create under a create key**, `create_key` or a fresh random key
+  made for the call, and **`UuidTaken`** is `409 already created`: the identifier the key gives is
+  taken, which is all the gate knows, and a call without a key makes a new key. A `201` returns
+  the identifier the gate answered, which from a correct gate is the identifier the key gives.
+- **`api.new_create_key()` makes a create key and `client.entry_uuid(key)` gives the identifier**
+  the entry is made under, with nothing asked, so a program that has to survive its own crash
+  stores both before it creates; `api.entry_uuid` takes the client key as well.
+- **`already_created()` in `pykeepassgate.testing`** is the answer a stand-in gate's script gives a
+  create whose identifier is taken.
 - **What a client may do at a group or an entry is answered with `sealed`** beside the masks:
   `true` where the node's own rules refuse every profile they do not name, which is the KPG tab's
   **Refuse any profile not named here** on that node, the box's third mark and a setting whose

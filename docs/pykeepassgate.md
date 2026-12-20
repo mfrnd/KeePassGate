@@ -672,28 +672,31 @@ running it. Standard input holds one value, so without a terminal only one of `-
 `--protected-field NAME` may read it, and a second is exit 2 before anything is sent; at a terminal
 each is asked for in turn, the password first.
 
-**A create can be sent again until it is answered, under a `create_key`**: a random value made
-fresh for that one create, sent with every try of it and never used for another create. It is not
-a name and not something to reuse.
+**Every create of an entry carries a create key**, a random value made fresh for that one create and
+never used for another: it is not a name and not something to reuse. `create_entry` makes a key for
+each call unless given a key as `create_key`, and the gate makes the entry under an identifier
+derived from the key and this client's client key, which `client.entry_uuid(key)` gives with nothing
+asked. A renewal changes nothing about the identifier, since the client key is kept across renewals.
+
+**`UuidTaken` means the identifier the key gives is already taken**, which is all the gate knows,
+and nothing is made: call again without a key, which makes a new key, and the entry is made. That
+holds for a key the caller gave as well, since only the caller knows whether it used that key
+before. A program that sends a create again after a `TransportError`, which leaves it not knowing
+whether the entry was made, makes the key first with `api.new_create_key()` and passes it as
+`create_key` to every try, and there `UuidTaken` is its own earlier try having landed. The gate
+answers it `409 already created`, a word of its own beside `conflict`, which is a name in `fields`
+that is taken.
 
 ```python
-key = secrets.token_hex(16)
-uuid = api.entry_uuid(client.credentials.client_key, key)
+key = api.new_create_key()
+uuid = client.entry_uuid(key)  # kept beside what the program is about to create
 client.create_entry(group=api.ROOT, title="Invented Service", create_key=key)
 ```
 
-The gate makes the entry under the identifier `entry_uuid` gives for this client's client key and
-the key, so the program knows it before the first try, and a renewal changes nothing about it,
-since the client key is kept across renewals. A try the gate finds that identifier taken for is
-`RouteRefused` with `409` and the word `already created`, and nothing is made. **On a try after the
-first, an earlier try landed**, and the entry is under that identifier, where this client's rules
-let it read the entry. **On the first try, the identifier is taken and nothing more is known**: make
-a new random key and create again. The word tells this refusal from `conflict`, a name in `fields`
-that is taken. Two limits come with it. An entry deleted for good keeps its identifier taken only
-while the database keeps its record of deleted nodes, which KeePass's Database Maintenance can
-empty. And a key that is used up stops only its own create, so a client holding `C` can make the
-entry again under a new key. Without a key, a create sent again makes another entry.
-[`../API.md`](../API.md) §413 has the argument.
+Two limits come with it. An entry deleted for good keeps its identifier taken only while the
+database keeps its record of deleted nodes, which KeePass's Database Maintenance can empty. And a
+key that is used up stops only its own create, so a client holding `C` can make the entry again
+under a new key. [`../API.md`](../API.md) §413 has the argument.
 
 Groups are written the same way:
 
@@ -1119,7 +1122,7 @@ except api.RouteRefused:
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. Where the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
-| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `409 already created` is told only to `create_entry` under a `create_key`, for an identifier that key gives that is taken: on a try after the first an earlier try landed, and on the first try a new random key makes the entry, as [Write](#write) explains. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` alone: a value it will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.COMPILES` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |
@@ -1139,6 +1142,7 @@ except api.RouteRefused:
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message states why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it, and the message names `identity.pem`. |
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. |
+| `UuidTaken` | From `create_entry`: the identifier its create key gives is already taken, which is all the gate knows, `409 already created`, and nothing was made. `.uuid` is that identifier. Call again without a key, which makes a new key. Given a key the program sent the same create with before, it is that create having made the entry, under `.uuid`. `send` raises the same answer as `RouteRefused`. |
 | `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a `dial` or an `on_wait`. The message names it, and never repeats a password. Correct it in the calling program. |
 | `AttributeError` | Something this client never read, which is absence and not emptiness: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, or the `etag` of a group or an entry only listed. Read the node first. The `etag` of an answer the gate gave no tag for is this as well, and asking again does not change it: the gate hands a tag to every client holding `read` on the node and to no other, which the message states. A withheld value is never this, so `getattr` with a default and `hasattr` cannot turn one into a default. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
@@ -1497,7 +1501,8 @@ unless `sealed=True`, so a test can play a group that lets other profiles in und
 refuses such a group. `no_field()` and `no_attachment()` are its `404` to a route naming a field or
 an attachment that an entry reached does not hold, which this client raises as `NoField` and
 `NoAttachment`, where a gate nobody scripted answers every path `404 no such route`, as the plugin
-answers an entry that is not there.
+answers an entry that is not there. `already_created()` is its `409 already created` to a create
+whose key gives an identifier already taken, which this client raises as `UuidTaken`.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under

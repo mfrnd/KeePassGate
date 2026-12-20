@@ -59,6 +59,7 @@ from .api import (
     StoreStopped,
     TransportError,
     Unresolved,
+    UuidTaken,
     Withheld,
     pair,
 )
@@ -111,6 +112,7 @@ __all__ = [
     "StoreStopped",
     "TransportError",
     "Unresolved",
+    "UuidTaken",
     "Withheld",
     "__version__",
     "pair",

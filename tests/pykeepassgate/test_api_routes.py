@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
@@ -35,6 +36,20 @@ def paired(tmp_path: Path, bundle: dict[str, Any], gate: FakeGate) -> GateClient
     """A client that has been through pairing with this gate."""
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     return GateClient(stored, connection_timeout=PEER_TIMEOUT)
+
+
+def keyless(body: str) -> dict[str, Any]:
+    """A request body as sent, less the create key a create carries, which is held to its shape.
+
+    Every create of an entry carries a key, made fresh for it unless the caller gave a key, so a
+    test of what else the body holds takes the key out first.
+    """
+    sent: dict[str, Any] = json.loads(body)
+    if "createKey" in sent:
+        key = sent.pop("createKey")
+        assert re.fullmatch("[0-9a-f]{32}", key), "a key made fresh"
+
+    return sent
 
 
 def answering(gate: FakeGate, body: dict[str, Any], status: int = 200) -> None:
@@ -506,7 +521,7 @@ def test_an_entry_is_made_changed_and_removed(gate: FakeGate, paired: GateClient
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
         if body:
-            sent.append(json.loads(body))
+            sent.append(keyless(body))
         return answers[0], json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -535,7 +550,7 @@ def test_an_entry_and_its_custom_fields_are_one_request(
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        sent.append(keyless(body))
         return 201, json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -551,13 +566,13 @@ def test_an_entry_and_its_custom_fields_are_one_request(
     assert sent[-1] == {"fields": {"left open": {"value": ""}}}
 
 
-def test_a_create_key_is_sent_as_given_and_its_refusal_is_told_from_a_taken_name(
+def test_every_create_carries_a_create_key_and_a_key_given_is_sent_as_given(
     gate: FakeGate, paired: GateClient
 ) -> None:
-    """`createKey` goes only with a create given a key, and `already created` keeps its word.
+    """`createKey` goes with every create: the caller's when given, and a fresh key otherwise.
 
-    The word is what tells an identifier that is taken from a name that is taken, so the client
-    hands it over as the gate gave it.
+    A fresh key is a different key on every call, so two creates of the same values are two
+    creates rather than two tries of a single create.
     """
     sent: list[dict[str, Any]] = []
 
@@ -571,13 +586,12 @@ def test_a_create_key_is_sent_as_given_and_its_refusal_is_told_from_a_taken_name
     assert sent[-1] == {"Title": "an invented service", "createKey": "0f1e2d3c"}
 
     paired.create_entry(title="an invented service")
-    assert sent[-1] == {"Title": "an invented service"}, "no key, no member"
+    paired.create_entry(title="an invented service")
+    made = [body.pop("createKey") for body in sent[-2:]]
 
-    gate.handler = lambda path, body, client: (409, json.dumps({"error": "already created"}))
-    with pytest.raises(RouteRefused) as refused:
-        paired.create_entry(title="an invented service", create_key="0f1e2d3c")
-
-    assert (refused.value.status, refused.value.error) == (409, "already created")
+    assert all(re.fullmatch("[0-9a-f]{32}", key) for key in made)
+    assert made[0] != made[1], "a key made fresh for each create"
+    assert sent[-2:] == [{"Title": "an invented service"}] * 2
 
 
 def test_every_create_takes_the_201_the_document_declares(
@@ -1321,7 +1335,7 @@ def test_an_entry_is_made_to_expire_or_not(gate: FakeGate, paired: GateClient) -
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        sent.append(keyless(body))
         return 201, json.dumps({"uuid": UUID})
 
     gate.handler = answer

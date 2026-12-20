@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from typing import Any
 
 import pytest
@@ -271,3 +272,12 @@ class TestCreateKey:
             pytest.skip("no repository, so no shared keys")
 
         assert _create_keys("refused") and _create_keys("taken")
+
+    def test_a_new_create_key_is_random_and_a_key_the_gate_takes(self) -> None:
+        # Sixteen bytes from `secrets`, as lowercase hex, so two never meet by chance and every
+        # key made is a key the identifier can be derived from.
+        made = {create_key.new_create_key() for _ in range(100)}
+
+        assert len(made) == 100
+        assert all(re.fullmatch("[0-9a-f]{32}", key) for key in made)
+        assert all(len(create_key.entry_uuid(ONE_CLIENT, key)) == 32 for key in made)

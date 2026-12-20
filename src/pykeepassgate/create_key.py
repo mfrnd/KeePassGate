@@ -3,6 +3,8 @@
 **A create key is a random value made fresh for a single create**, and exists only so that the
 create can be sent again until it is answered: a key made once, sent with every try of that
 create, and never used for another. It is not a name, and not something to reuse.
+`new_create_key` makes a key, and `GateClient.create_entry` makes a key for every create it is
+not given a key for.
 
 The gate makes the entry under an identifier derived from the key and from this client's client
 key, so `entry_uuid` gives the identifier before the first try: SHA-256 over the label
@@ -20,6 +22,7 @@ entry. `API.md` §413 has the argument.
 
 from __future__ import annotations
 
+import secrets
 from hashlib import sha256
 
 from .credentials import _is_key
@@ -36,19 +39,35 @@ LONGEST = 512
 #: not alone, as the plugin's reader has it.
 WHITESPACE = frozenset(" \t\n\r")
 
+#: How many random bytes `new_create_key` takes: 128 bits, as many as a random identifier of
+#: KeePass's own carries and more than the 122 the derived identifier keeps of its digest.
+RANDOM_BYTES = 16
+
+
+def new_create_key() -> str:
+    """A create key made fresh: sixteen bytes from `secrets`, in lower case hexadecimal.
+
+    What `create_entry` makes for a create it is not given a key for. **A program that has to
+    survive its own crash** between a try and its answer makes the key here, stores it beside
+    what it is about to create, and passes it as `create_key`, so that after a restart it can
+    settle the create by sending it again with the stored key. Used for one create and no other.
+    """
+    return secrets.token_hex(RANDOM_BYTES)
+
 
 def entry_uuid(client_key: str, create_key: str) -> str:
     """The identifier the gate makes an entry under for this client key and this create key.
 
     `client_key` is a client's own, `Credentials.client_key`, which is kept across renewals, so a
-    try sent after a renewal is a try of the same create. `create_key` is a random value made fresh
-    for one create and used for no other, at most 512 characters. Anything else is refused with
-    `ValueError` rather than hashed: a client key that is not 64 characters of lower case hex, an
-    empty key, a key longer than the gate takes, a key the gate's reader refuses in any string, and
-    a key holding a lone surrogate, which UTF-8 cannot encode and the gate would never be sent. The
-    reader, `JsonBody.IsUsable` in the plugin, refuses a control character other than a tab and the
-    two line breaks, `U+FFFE` and `U+FFFF`, and whitespace alone, since a `.kdbx` would not give any
-    of them back; `tests/Shared/CreateKeyVectors.json` holds both halves to the same keys.
+    try sent after a renewal is a try of the same create; `GateClient.entry_uuid` gives it for
+    the client's own. `create_key` is a random value made fresh for one create and used for no
+    other, at most 512 characters. Anything else is refused with `ValueError` rather than
+    hashed: a client key that is not 64 characters of lower case hex, an empty key, a key longer
+    than the gate takes, a key the gate's reader refuses in any string, and a key holding a lone
+    surrogate, which UTF-8 cannot encode and the gate would never be sent. The reader,
+    `JsonBody.IsUsable` in the plugin, refuses a control character other than a tab and the two
+    line breaks, `U+FFFE` and `U+FFFF`, and whitespace alone, since a `.kdbx` would not give
+    any of them back; `tests/Shared/CreateKeyVectors.json` holds both halves to the same keys.
     """
     if not _is_key(client_key):
         raise ValueError("a client key is 64 characters of lower case hex")

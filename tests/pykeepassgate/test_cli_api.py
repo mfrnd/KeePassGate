@@ -7,6 +7,7 @@ import codecs
 import io
 import json
 import os
+import re
 import stat
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -832,11 +833,20 @@ def test_remove_says_what_it_removed(
 
 
 def _created(gate: FakeGate) -> list[dict[str, Any]]:
-    """Answer every request as an entry created, keeping each body sent."""
+    """Answer every request as an entry created, keeping each body sent less a create key.
+
+    Every create carries a key, which `create_entry` makes fresh for the create `add` sends, so
+    the key is held to its shape and taken out, and the rest of the body is what a test compares.
+    A request other than a create carries none.
+    """
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        made = json.loads(body)
+        if path.endswith("/entries"):
+            key = made.pop("createKey")
+            assert re.fullmatch("[0-9a-f]{32}", key), "a key made fresh"
+        sent.append(made)
         return 200, json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -1761,6 +1771,8 @@ def test_add_gives_the_entry_the_expiry_it_was_given(
     gate.handler = answer
 
     assert cli.main(["add", "--title", "x", "--expires", given, "--directory", str(kept)]) == 0
+    sent_key = bodies[-1].pop("createKey")
+    assert sent_key
     assert bodies[-1] == {"Title": "x", "expires": sent}
 
 

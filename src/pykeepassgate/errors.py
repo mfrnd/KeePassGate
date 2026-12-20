@@ -583,3 +583,31 @@ class NoAttachment(RouteRefused):
     def __reduce__(self) -> tuple[type[RouteRefused], tuple[object, ...]]:
         """Pickled as what it was, since this constructor takes nothing."""
         return type(self), ()
+
+
+class UuidTaken(GateError):
+    """A create found the identifier its create key gives already taken.
+
+    The gate's `409 already created`, and nothing was made. All the gate knows is that a node of the
+    database carries the identifier, or carried it and was deleted for good, and nothing of where
+    that node is or whether this client may reach it is in the answer. `uuid` is the identifier.
+    Calling `create_entry` again without a `create_key` makes a new key, and the entry under the
+    identifier that key gives. Raised whether `create_entry` made the key or was given it, since
+    only the caller knows whether the key was used before: a caller sending a create again with
+    the key it gave, after its answer was lost, reads this as its own earlier try having made the
+    entry, under `uuid`.
+    """
+
+    def __init__(self, uuid: str) -> None:
+        """Keep the identifier that is taken, and tell what to do next."""
+        super().__init__(
+            f"the identifier {uuid} that the create key gives is taken already, so nothing was "
+            "made. Where the key settles a create whose answer was lost, that create made the "
+            "entry; otherwise create again with a new create key, as create_entry does unless "
+            "given a key"
+        )
+        self.uuid = uuid
+
+    def __reduce__(self) -> tuple[type[UuidTaken], tuple[object, ...]]:
+        """Pickled by what it was made of, as `RouteRefused` is."""
+        return type(self), (self.uuid,)
