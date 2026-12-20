@@ -1830,8 +1830,9 @@ def test_an_answer_the_client_cannot_read_is_an_exit_code_rather_than_a_stack_tr
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # A create answered without the identifier of what it made used to leave `main` as a
-    # `KeyError`, which is no exit code a script can branch on.
+    # `KeyError`, which is no exit code a script can branch on. The entry may be made, so it is
+    # a create left uncertain, with what settles it.
     gate.handler = lambda path, body, client: (201, "{}")
 
     assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == 1
-    assert capsys.readouterr().err.startswith("ProtocolError: ")
+    assert capsys.readouterr().err.startswith("CreateUncertain: ")

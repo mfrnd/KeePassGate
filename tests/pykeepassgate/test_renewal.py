@@ -37,8 +37,10 @@ from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import GateClient
 from pykeepassgate.errors import (
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
+    GateError,
     GateUnavailable,
     NotAdmitted,
     ProtocolError,
@@ -1573,7 +1575,7 @@ class GaveUp(Exception):
     """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
 
 
-def giving_up(error: GateUnavailable, delay: float) -> None:
+def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` that stops at the first wait."""
     raise GaveUp
 
@@ -1599,7 +1601,7 @@ def test_each_wait_on_an_approval_the_gate_holds_is_announced(
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     told: list[tuple[bool, float, int]] = []
 
-    def telling(error: GateUnavailable, delay: float) -> None:
+    def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
         assert isinstance(error, GateBusy)
         told.append((error.held_until is not None, delay, len(waited)))
 
@@ -1650,7 +1652,7 @@ def test_giving_the_old_certificate_up_after_a_renewal_announces_its_waits(
     gate.handler = answer
     gate.retry_after = "2"
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-    told: list[tuple[type[GateUnavailable], float]] = []
+    told: list[tuple[type[GateError], float]] = []
 
     renewal = GateClient(
         stored,
@@ -1665,12 +1667,12 @@ def test_giving_the_old_certificate_up_after_a_renewal_announces_its_waits(
     assert revocations == []
 
 
-def raising_the_refusal(error: GateUnavailable, delay: float) -> None:
+def raising_the_refusal(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` that stops at the first wait with the refusal it was handed, a `GateError`."""
     raise error
 
 
-def raising_not_admitted(error: GateUnavailable, delay: float) -> None:
+def raising_not_admitted(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` that stops with the refusal a certificate already given up meets."""
     raise NotAdmitted("this program's own, at the first wait")
 
@@ -1678,12 +1680,12 @@ def raising_not_admitted(error: GateUnavailable, delay: float) -> None:
 # Python's name for what an `on_wait` must not hand back: cspell:ignore coroutine
 
 
-async def waiting_later(error: GateUnavailable, delay: float) -> None:
+async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` written for an event loop, which a client calling it would never await."""
     raise GaveUp
 
 
-def handing_back_a_coroutine(error: GateUnavailable, delay: float) -> object:
+def handing_back_a_coroutine(error: GateUnavailable | CreateUncertain, delay: float) -> object:
     """A plain function handing back a coroutine, which the client refuses with a `TypeError`."""
     return waiting_later(error, delay)
 
@@ -1773,12 +1775,12 @@ def test_what_a_renewal_notes_about_the_old_certificate_is_let_go_with_it(
         gc.enable()
 
 
-def interrupting(error: GateUnavailable, delay: float) -> None:
+def interrupting(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` that stops the way a press of Ctrl+C does."""
     raise KeyboardInterrupt
 
 
-def exiting(error: GateUnavailable, delay: float) -> None:
+def exiting(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` that stops by ending the program."""
     raise SystemExit(75)
 

@@ -31,6 +31,7 @@ from cryptography import x509
 from pykeepassgate import transport
 from pykeepassgate.errors import (
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
     GateUnavailable,
@@ -1477,18 +1478,20 @@ class GaveUp(Exception):
     """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
 
 
-async def waiting_later(error: GateUnavailable, delay: float) -> None:
+async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` written for an event loop, which a client calling it would never await."""
     raise GaveUp
 
 
-def waiting_lazily(error: GateUnavailable, delay: float) -> Iterator[None]:
+def waiting_lazily(error: GateUnavailable | CreateUncertain, delay: float) -> Iterator[None]:
     """An `on_wait` written as a generator, whose body would run only once it was iterated."""
     yield
     raise GaveUp
 
 
-async def waiting_in_turn(error: GateUnavailable, delay: float) -> AsyncIterator[None]:
+async def waiting_in_turn(
+    error: GateUnavailable | CreateUncertain, delay: float
+) -> AsyncIterator[None]:
     """An `on_wait` written as an async generator, which only an event loop would iterate."""
     yield
     raise GaveUp
@@ -1497,14 +1500,14 @@ async def waiting_in_turn(error: GateUnavailable, delay: float) -> AsyncIterator
 class AwaitedWhenCalled:
     """An object whose `__call__` is a coroutine function, so calling it runs nothing."""
 
-    async def __call__(self, error: GateUnavailable, delay: float) -> None:
+    async def __call__(self, error: GateUnavailable | CreateUncertain, delay: float) -> None:
         raise GaveUp
 
 
 class IteratedWhenCalled:
     """An object whose `__call__` is a generator function, so calling it runs nothing."""
 
-    def __call__(self, error: GateUnavailable, delay: float) -> Iterator[None]:
+    def __call__(self, error: GateUnavailable | CreateUncertain, delay: float) -> Iterator[None]:
         yield
         raise GaveUp
 
@@ -1513,7 +1516,7 @@ class AwaitedWhenCalledStatically:
     """An object whose `__call__` is a coroutine function declared as a `staticmethod`."""
 
     @staticmethod
-    async def __call__(error: GateUnavailable, delay: float) -> None:
+    async def __call__(error: GateUnavailable | CreateUncertain, delay: float) -> None:
         raise GaveUp(error, delay)
 
 
@@ -1521,7 +1524,7 @@ class AwaitedWhenCalledOnItsClass:
     """An object whose `__call__` is a coroutine function declared as a `classmethod`."""
 
     @classmethod
-    async def __call__(cls, error: GateUnavailable, delay: float) -> None:
+    async def __call__(cls, error: GateUnavailable | CreateUncertain, delay: float) -> None:
         raise GaveUp(error, delay)
 
 
@@ -1581,7 +1584,7 @@ def a_started_coroutine(ran: list[str]) -> Started:
 class Told:
     """A plain object to call, whose `__call__` runs when it is called."""
 
-    def __call__(self, error: GateUnavailable, delay: float) -> None:
+    def __call__(self, error: GateUnavailable | CreateUncertain, delay: float) -> None:
         return None
 
 
@@ -1610,7 +1613,7 @@ class TestTheCallbackBeforeAWait:
     ) -> None:
         # The count of waits already slept is taken inside the call, so a call made after the
         # pause would count a wait more than this.
-        told: list[tuple[GateUnavailable, float, int]] = []
+        told: list[tuple[GateUnavailable | CreateUncertain, float, int]] = []
         retry = transport.Retry(
             busy=10.0,
             locked=10.0,
@@ -1646,7 +1649,7 @@ class TestTheCallbackBeforeAWait:
     ) -> None:
         calls: list[float] = []
 
-        def giving_up(error: GateUnavailable, delay: float) -> None:
+        def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             calls.append(delay)
             if len(calls) == 1:
                 raise GaveUp
@@ -1689,9 +1692,9 @@ class TestTheCallbackBeforeAWait:
         self, waited: list[float]
     ) -> None:
         held = GateBusy("busy", 2.0, transport.now() + dt.timedelta(minutes=5))
-        told: list[tuple[GateUnavailable, float]] = []
+        told: list[tuple[GateUnavailable | CreateUncertain, float]] = []
 
-        def telling(error: GateUnavailable, delay: float) -> None:
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             told.append((error, delay))
 
         assert transport.Retry(held=10.0, on_wait=telling).waited(held) is True
@@ -1713,7 +1716,9 @@ class TestTheCallbackBeforeAWait:
              "an async generator", "another awaitable"],
     )
     def test_a_coroutine_a_generator_an_async_generator_or_an_awaitable_handed_back_is_refused(
-        self, waited: list[float], make: Callable[[GateUnavailable, float], object],
+        self,
+        waited: list[float],
+        make: Callable[[GateUnavailable | CreateUncertain, float], object],
         left: str | None,
     ) -> None:
         # A lambda looks like any other function until it is called, so what it hands back is

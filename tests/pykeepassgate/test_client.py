@@ -8,6 +8,7 @@ import json
 import math
 import re
 import socket
+import ssl
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -21,8 +22,10 @@ from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import GateClient
 from pykeepassgate.errors import (
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
+    GateError,
     GateUnavailable,
     NoAttachment,
     NoField,
@@ -1152,7 +1155,7 @@ class GaveUp(Exception):
     """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
 
 
-async def waiting_later(error: GateUnavailable, delay: float) -> None:
+async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` written for an event loop, which this client calling it would never await."""
     raise GaveUp
 
@@ -1192,9 +1195,10 @@ class TestTheCallbackBeforeAWait:
         # after the refusal it announces, and before the wait and the request that follow it.
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         self._refusing(gate, ["busy", "locked", "busy"], {"/gate/status": STATUS})
-        told: list[tuple[type[GateUnavailable], str, float | None, float, int, int]] = []
+        told: list[tuple[type[GateError], str, float | None, float, int, int]] = []
 
-        def telling(error: GateUnavailable, delay: float) -> None:
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            assert isinstance(error, GateUnavailable)
             arrived, slept = len(gate.requests), len(waited)
             told.append((type(error), error.error, error.retry_after, delay, arrived, slept))
 
@@ -1241,7 +1245,7 @@ class TestTheCallbackBeforeAWait:
         # Nothing was sent and nothing named a delay, so the delay announced is the delay slept.
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         gate.serve_with(responder)
-        told: list[tuple[type[GateUnavailable], float]] = []
+        told: list[tuple[type[GateError], float]] = []
         client = GateClient(
             stored,
             connection_timeout=PEER_TIMEOUT,
@@ -1286,7 +1290,7 @@ class TestTheCallbackBeforeAWait:
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         self._refusing(gate, ["busy"], {"/gate/status": STATUS})
 
-        def reading_a_deadline(error: GateUnavailable, delay: float) -> None:
+        def reading_a_deadline(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             try:
                 float("not a number of seconds")
             except ValueError as unreadable:
@@ -1340,7 +1344,7 @@ class TestTheCallbackBeforeAWait:
         self._refusing(gate, ["busy"] * 5, {"/gate/status": STATUS})
         stopped = GaveUp("waited long enough")
 
-        def giving_up(error: GateUnavailable, delay: float) -> None:
+        def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             raise stopped
 
         client = GateClient(
@@ -1363,7 +1367,7 @@ class TestTheCallbackBeforeAWait:
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         self._refusing(gate, ["busy"] * 5, {"/gate/status": STATUS})
 
-        def raising(error: GateUnavailable, delay: float) -> None:
+        def raising(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             raise error
 
         client = GateClient(
@@ -1402,7 +1406,7 @@ class TestTheCallbackBeforeAWait:
     ) -> None:
         credentials_module.save(tmp_path / "kept", gate.port, bundle)
         self._refusing(gate, ["locked"], {"/gate/status": STATUS})
-        told: list[type[GateUnavailable]] = []
+        told: list[type[GateError]] = []
 
         client = GateClient.open(
             tmp_path / "kept",
@@ -1918,3 +1922,685 @@ def test_an_identifier_taken_on_the_first_try_is_uuid_taken_and_a_new_key_makes_
 
     assert keys[1] != keys[0]
     assert made == paired.entry_uuid(keys[1]) != raised.value.uuid
+
+
+#: A value of the entry made below, which nothing raised for an uncertain create may carry.
+SECRET = "not-a-real-password"
+
+
+class TestSendingACreateAgain:
+    """`create_entry` sends a create again, under its key, for as long as its answer may be lost."""
+
+    @pytest.fixture
+    def moment(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+        """The clock a create's deadline is read off, which only `waited` and a test move."""
+        now = [0.0]
+        monkeypatch.setattr(transport, "clock", lambda: now[0])
+        return now
+
+    @pytest.fixture
+    def waited(self, monkeypatch: pytest.MonkeyPatch, moment: list[float]) -> list[float]:
+        """Every delay that would have been slept, without sleeping any, each moving the clock."""
+        recorded: list[float] = []
+
+        def pause(seconds: float) -> None:
+            recorded.append(seconds)
+            moment[0] += seconds
+
+        monkeypatch.setattr(transport, "pause", pause)
+        return recorded
+
+    @pytest.fixture
+    def stored(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+    ) -> credentials_module.Credentials:
+        """What pairing with this gate kept, for a client built with settings of its own."""
+        return credentials_module.save(tmp_path / "kept", gate.port, bundle)
+
+    @staticmethod
+    def _making(gate: FakeGate, *, landing: bool = True) -> tuple[dict[str, str], list[str]]:
+        """Answer a create as the plugin answers a create, keeping what was made and each key sent.
+
+        The first try of a key makes the entry under the identifier it gives and the tries after
+        are `409 already created`. Not `landing`, a try whose answer `lose_answers` throws away
+        made nothing, which is a create whose connection broke before it reached the write.
+        """
+        made: dict[str, str] = {}
+        keys: list[str] = []
+
+        def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            key = json.loads(body)["createKey"]
+            keys.append(key)
+            if key in made:
+                return already_created()
+
+            if landing or gate.lose_answers == 0:
+                made[key] = create_key.entry_uuid(CLIENT_KEY, key)
+
+            return written(uuid=create_key.entry_uuid(CLIENT_KEY, key))
+
+        gate.handler = answer
+        return made, keys
+
+    @staticmethod
+    def _dialing(*refused: int) -> Callable[[str, int, float], socket.socket]:
+        """A dial that refuses the dials it is told to, counted from one, and makes the rest.
+
+        The first dial is the status route a paired client asks before its first request.
+        """
+        dials = [0]
+
+        def dial(host: str, port: int, timeout: float) -> socket.socket:
+            dials[0] += 1
+            if dials[0] in refused:
+                raise ConnectionRefusedError("refused by an invented relay")
+
+            return socket.create_connection((host, port), timeout)
+
+        return dial
+
+    @pytest.mark.parametrize("landing", [True, False], ids=["landed", "never reached"])
+    def test_a_lost_answer_is_sent_again_and_the_identifier_of_the_one_entry_comes_back(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], landing: bool
+    ) -> None:
+        # Whether the first try made the entry or not, one entry is made under the identifier the
+        # key gives, and the call returns that identifier, as a `201` would.
+        made, keys = self._making(gate, landing=landing)
+        gate.lose_answers = 1
+
+        uuid = paired.create_entry(title="an invented entry")
+
+        assert list(made.values()) == [uuid]
+        assert len(keys) == 2 and keys[0] == keys[1], "the same key on every try"
+        assert uuid == paired.entry_uuid(keys[0])
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    def test_a_create_nothing_was_sent_for_is_a_transport_error_and_makes_nothing(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # Nothing reached the gate, so nothing was made, and the failure is what it was before
+        # creates were sent again: not a `CreateUncertain`, and not tried again.
+        made, _ = self._making(gate)
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, dial=self._dialing(2))
+
+        with pytest.raises(TransportError, match="invented relay") as raised:
+            client.create_entry(title="an invented entry")
+
+        assert not isinstance(raised.value, CreateUncertain)
+        assert (made, gate.requests, waited) == ({}, [], [])
+
+    def test_a_dial_that_fails_once_a_try_may_have_landed_is_tried_again(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # The status route, the create whose answer is lost, a refused dial and the try that
+        # finds the entry made: once a try may have reached the gate, nothing raised is the
+        # answer to the create any more, a dial that fails included.
+        made, keys = self._making(gate)
+        gate.lose_answers = 1
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, dial=self._dialing(3))
+
+        uuid = client.create_entry(title="an invented entry")
+
+        assert list(made.values()) == [uuid]
+        assert len(keys) == 2
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 2
+
+    def test_a_503_on_a_try_after_a_lost_answer_is_waited_out_under_the_create_budget(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # Unchanged inside a try, where no `503` budget is set, so the `GateBusy` ends that try;
+        # the create budget then sends it again after the delay the gate asked for.
+        made, keys = self._making(gate)
+        making = gate.handler
+        answered = [0]
+
+        def busy_once(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            answered[0] += 1
+            if answered[0] == 2:
+                return 503, json.dumps({"error": "busy"})
+
+            return making(path, body, client)
+
+        gate.handler = busy_once
+        gate.retry_after = "3"
+        gate.lose_answers = 1
+
+        uuid = paired.create_entry(title="an invented entry")
+
+        assert list(made.values()) == [uuid]
+        assert len(keys) == 2
+        assert waited == [transport.FALLBACK_RETRY_AFTER, 3.0]
+
+    def test_a_create_whose_answers_are_all_lost_is_uncertain_and_carries_no_value(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # Six seconds is the first try and three more. What is raised carries what settling the
+        # create takes and nothing the entry holds, since an exception is what gets logged.
+        made, keys = self._making(gate)
+        gate.lose_answers = 100
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=6)
+
+        with pytest.raises(CreateUncertain) as raised:
+            client.create_entry(
+                title="an invented entry",
+                password=SECRET,
+                fields={"api key": api.NewField("not-a-real-key", protected=True)},
+            )
+
+        uncertain = raised.value
+        assert isinstance(uncertain, TransportError), "caught where a failed connection is"
+        assert len(keys) == 4 and set(keys) == {uncertain.create_key}
+        assert uncertain.uuid == client.entry_uuid(uncertain.create_key)
+        assert list(made.values()) == [uncertain.uuid]
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 3
+        assert isinstance(uncertain.__cause__, TransportError)
+
+        told = [str(uncertain), repr(uncertain), repr(vars(uncertain)), repr(uncertain.args)]
+        told.append(str(uncertain.__cause__))
+        for value in (SECRET, "not-a-real-key", "an invented entry"):
+            assert not any(value in text for text in told), f"{value!r} is carried"
+
+    @pytest.mark.parametrize("landing", [True, False], ids=["landed", "never reached"])
+    def test_an_uncertain_create_is_settled_by_its_key(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], landing: bool
+    ) -> None:
+        # Sent again with the key it carries: `UuidTaken` where an earlier try made the entry,
+        # with the identifier it carried, and the entry made where none did.
+        made, _ = self._making(gate, landing=landing)
+        gate.lose_answers = 100
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry", retry_create_timeout=None)
+
+        uncertain = raised.value
+        gate.lose_answers = 0
+
+        if landing:
+            with pytest.raises(UuidTaken) as taken:
+                paired.create_entry(title="an invented entry", create_key=uncertain.create_key)
+
+            assert taken.value.uuid == uncertain.uuid
+        else:
+            settled = paired.create_entry(
+                title="an invented entry", create_key=uncertain.create_key
+            )
+            assert settled == uncertain.uuid
+
+        assert list(made.values()) == [uncertain.uuid]
+        assert waited == []
+
+    def test_on_wait_is_told_each_time_a_create_is_sent_again(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        self._making(gate)
+        gate.lose_answers = 2
+        told: list[tuple[type[GateError], str, str, float]] = []
+
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            assert isinstance(error, CreateUncertain)
+            told.append((type(error), error.create_key, error.uuid, delay))
+
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, on_wait=telling)
+
+        uuid = client.create_entry(title="an invented entry")
+
+        key = told[0][1]
+        assert told == [(CreateUncertain, key, uuid, transport.FALLBACK_RETRY_AFTER)] * 2
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 2
+
+    def test_a_budget_of_none_or_zero_raises_the_first_lost_answer_as_uncertain(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        self._making(gate)
+        gate.lose_answers = 100
+        unbudgeted = GateClient(stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=None)
+
+        for client, budget in ((unbudgeted, transport.KEEP), (unbudgeted, 0.0)):
+            with pytest.raises(CreateUncertain):
+                client.create_entry(title="an invented entry", retry_create_timeout=budget)
+
+        assert len(gate.requests) == 2
+        assert waited == []
+
+    def test_a_budget_given_to_the_call_is_spent_in_place_of_the_client_s(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        made, _ = self._making(gate)
+        gate.lose_answers = 1
+        unbudgeted = GateClient(stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=None)
+
+        uuid = unbudgeted.create_entry(title="an invented entry", retry_create_timeout=2)
+
+        assert list(made.values()) == [uuid]
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+        gate.lose_answers = 1
+        with pytest.raises(CreateUncertain):
+            GateClient(stored, connection_timeout=PEER_TIMEOUT).create_entry(
+                title="an invented entry", retry_create_timeout=None
+            )
+
+    @pytest.mark.parametrize("budget", [-1.0, math.nan, math.inf])
+    def test_a_budget_that_cannot_be_spent_is_refused_before_anything_is_sent(
+        self, gate: FakeGate, stored: credentials_module.Credentials, budget: float
+    ) -> None:
+        with pytest.raises(ValueError, match="retry_create_timeout"):
+            GateClient(stored, retry_create_timeout=budget)
+
+        with pytest.raises(ValueError, match="retry_create_timeout"):
+            GateClient(stored).create_entry(title="x", retry_create_timeout=budget)
+
+        assert gate.requests == []
+
+    def test_an_answer_of_the_gate_s_on_a_try_after_a_lost_answer_is_uncertain_at_once(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # Asking again asks the same question, so a `404` ends the call; but an earlier try may
+        # have made the entry, so it ends as `CreateUncertain` with the `404` as its cause.
+        self._making(gate)
+        making = gate.handler
+
+        def gone(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            making(path, body, client)
+            return (404, '{"error":"not found"}') if len(gate.requests) > 1 else written()
+
+        gate.handler = gone
+        gate.lose_answers = 1
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, RouteRefused)
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    def test_a_handshake_tls_refuses_on_a_try_after_a_lost_answer_is_uncertain_at_once(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # Bytes that are no TLS, where the third dial was meant to reach the gate: the next
+        # handshake meets the same peer, so the call ends rather than spending its budget.
+        self._making(gate)
+        gate.lose_answers = 1
+        peers: list[socket.socket] = []
+        dials = [0]
+
+        def dial(host: str, port: int, timeout: float) -> socket.socket:
+            dials[0] += 1
+            if dials[0] < 3:
+                return socket.create_connection((host, port), timeout)
+
+            # Python's own name for a connected pair: cspell:ignore socketpair
+            ours, theirs = socket.socketpair()
+            theirs.sendall(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n")
+            peers.append(theirs)
+            return ours
+
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, dial=dial)
+        try:
+            with pytest.raises(CreateUncertain) as raised:
+                client.create_entry(title="an invented entry")
+        finally:
+            for peer in peers:
+                peer.close()
+
+        assert isinstance(raised.value.__cause__, TransportError)
+        assert isinstance(raised.value.__cause__.__cause__, ssl.SSLError)
+        assert dials[0] == 3
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    @staticmethod
+    def _then(gate: FakeGate, *answers: tuple[int, str]) -> list[int]:
+        """Answer the creates after the first with `answers` in turn, and as the plugin does after.
+
+        The first create is answered as `_making` answers it, which `lose_answers` can lose, so
+        a test plays what the gate answers the tries after a lost answer. Hands back the count of
+        creates answered, the status route not among them.
+        """
+        making = gate.handler
+        answered = [0]
+
+        def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            answered[0] += 1
+            if 1 < answered[0] <= len(answers) + 1:
+                return answers[answered[0] - 2]
+
+            return making(path, body, client)
+
+        gate.handler = answer
+        return answered
+
+    @pytest.mark.parametrize("word", ["not verified", "internal error"])
+    def test_a_500_that_may_leave_the_write_in_place_is_uncertain_at_once(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], word: str
+    ) -> None:
+        # On the first try, since the write may have landed whatever the gate answered after it,
+        # and not sent again, since asking again asks the same question of the same database.
+        gate.handler = lambda path, body, client: (500, json.dumps({"error": word}))
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry")
+
+        cause = raised.value.__cause__
+        assert isinstance(cause, RouteRefused) and (cause.status, cause.error) == (500, word)
+        assert len(gate.requests) == 1
+        assert waited == []
+
+    def test_a_500_not_saved_was_taken_back_out_and_is_raised_as_it_came(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        gate.handler = lambda path, body, client: (500, json.dumps({"error": "not saved"}))
+
+        with pytest.raises(RouteRefused) as raised:
+            paired.create_entry(title="an invented entry")
+
+        assert type(raised.value) is RouteRefused
+        assert (raised.value.status, raised.value.error) == (500, "not saved")
+        assert (len(gate.requests), waited) == (1, [])
+
+    @pytest.mark.parametrize("answer", ["{}", "not an object"], ids=["no uuid", "no JSON"])
+    def test_a_201_that_will_not_read_is_uncertain_at_once(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], answer: str
+    ) -> None:
+        # The gate made the entry and the answer does not name it, so the key and the
+        # identifier it gives are what is left to settle it with.
+        gate.handler = lambda path, body, client: (201, answer)
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, ProtocolError)
+        assert raised.value.uuid == paired.entry_uuid(raised.value.create_key)
+        assert (len(gate.requests), waited) == (1, [])
+
+    def test_an_answer_cut_inside_its_head_on_the_first_try_is_uncertain_at_once(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # Cut from the create's own answer only, so that the status route before it reads whole:
+        # the request was written, so what will not read after it may follow a write that landed.
+        made = '{"uuid":"' + "7B1C" * 8 + '"}'
+
+        def cut(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            gate.truncate = len(made) + 6
+            return 201, made
+
+        gate.handler = cut
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, ProtocolError)
+        assert "header block" in str(raised.value.__cause__)
+        assert (len(gate.requests), waited) == (1, [])
+
+    def test_a_409_conflict_on_a_try_after_a_lost_answer_is_uncertain_rather_than_made(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # Only `already created` is an earlier try having landed; `conflict` is a name in the
+        # body, and no sign of whether the first try made the entry.
+        self._making(gate)
+        self._then(gate, (409, json.dumps({"error": "conflict"})))
+        gate.lose_answers = 1
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry")
+
+        cause = raised.value.__cause__
+        assert isinstance(cause, RouteRefused) and (cause.status, cause.error) == (409, "conflict")
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    # Python's own names for a stream that ended: cspell:ignore SSLEOF
+    @pytest.mark.parametrize(
+        "cause",
+        [ssl.SSLEOFError(8, "EOF"), ssl.SSLZeroReturnError(6, "closed"), ssl.SSLSyscallError(5)],
+        ids=["end of the stream", "a close", "a reset"],
+    )
+    def test_a_handshake_that_ended_at_the_transport_is_tried_again(
+        self, cause: ssl.SSLError
+    ) -> None:
+        failure = TransportError("the handshake failed")
+        failure.__cause__ = cause
+
+        assert not client_module._lasting(failure)
+
+    @pytest.mark.parametrize(
+        "cause",
+        [ssl.SSLCertVerificationError(1, "invented"), ssl.SSLError(1, "an alert")],
+        ids=["a certificate", "an alert"],
+    )
+    def test_a_handshake_tls_itself_refused_is_not_tried_again(self, cause: ssl.SSLError) -> None:
+        failure = TransportError("the handshake failed")
+        failure.__cause__ = cause
+
+        assert client_module._lasting(failure)
+
+    def test_the_503_budgets_are_spent_once_for_the_whole_create(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # A busy budget of a single wait: spent by the second try, so the third and the fourth
+        # meet their `503`s with nothing left of it, and wait under the create's deadline alone.
+        self._making(gate)
+        busy = (503, json.dumps({"error": "busy"}))
+        self._then(gate, busy, busy, busy)
+        gate.lose_answers = 1
+        told: list[str] = []
+
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            told.append(type(error).__name__)
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=2, on_wait=telling
+        )
+
+        client.create_entry(title="an invented entry")
+
+        uncertain, busy_wait = CreateUncertain.__name__, GateBusy.__name__
+        assert told == [uncertain, busy_wait, uncertain, uncertain]
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 4
+
+    def test_no_try_starts_once_the_create_budget_has_passed(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        moment: list[float],
+    ) -> None:
+        # Each try takes five seconds of the clock: the first loses its answer at five, the
+        # second starts at seven and loses its answer at twelve, past the eleven the budget of
+        # six gives, so no third starts, where counting the waits alone would start two more.
+        self._making(gate)
+        making = gate.handler
+
+        def slow(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            moment[0] += 5
+            return making(path, body, client)
+
+        gate.handler = slow
+        gate.lose_answers = 100
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=6)
+
+        with pytest.raises(CreateUncertain):
+            client.create_entry(title="an invented entry")
+
+        assert len(gate.requests) == 2
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    def test_a_try_s_own_503_waits_end_at_the_create_deadline(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # A busy budget of a hundred seconds, held to the six the create has left: the wait
+        # before the second try, two waits inside it, and then the deadline.
+        self._making(gate)
+        self._then(gate, *[(503, json.dumps({"error": "busy"}))] * 100)
+        gate.lose_answers = 1
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=100, retry_create_timeout=6
+        )
+
+        with pytest.raises(CreateUncertain) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, GateBusy)
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 3
+
+    def test_no_try_follows_a_503_wait_that_on_wait_carried_past_the_deadline(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        moment: list[float],
+    ) -> None:
+        # The deadline is six, from the first answer lost at none. The second try's `503` asks
+        # for two seconds at two, which the deadline allows, and the callback takes ten before
+        # them, so the wait is over at fourteen and no third try starts after it.
+        self._making(gate)
+        answered = self._then(gate, *[(503, json.dumps({"error": "busy"}))] * 100)
+        gate.lose_answers = 1
+
+        def slow(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if isinstance(error, GateBusy):
+                moment[0] += 10
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=100,
+            retry_create_timeout=6, on_wait=slow,
+        )
+
+        with pytest.raises(CreateUncertain) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, GateBusy)
+        assert answered == [2]
+        assert waited == [transport.FALLBACK_RETRY_AFTER] * 2
+        assert moment == [14]
+
+    def test_a_503_after_a_lost_answer_asking_past_the_deadline_is_uncertain(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # Four seconds: two are spent before the second try, whose `503` asks for three more.
+        self._making(gate)
+        self._then(gate, (503, json.dumps({"error": "busy"})))
+        gate.retry_after = "3"
+        gate.lose_answers = 1
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry", retry_create_timeout=4)
+
+        assert isinstance(raised.value.__cause__, GateBusy)
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    @pytest.mark.parametrize(
+        "stop", [RuntimeError("a deadline of the program's"), GateError("a stop of the program's")]
+    )
+    def test_what_on_wait_raises_between_tries_ends_the_call_above_the_uncertain_create(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        stop: Exception,
+    ) -> None:
+        self._making(gate)
+        gate.lose_answers = 100
+
+        def stopping(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            raise stop
+
+        client = GateClient(stored, connection_timeout=PEER_TIMEOUT, on_wait=stopping)
+
+        with pytest.raises(type(stop)) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert raised.value is stop
+        uncertain = stop.__context__
+        assert isinstance(uncertain, CreateUncertain)
+        assert isinstance(uncertain.__cause__, TransportError)
+        assert uncertain.uuid == client.entry_uuid(uncertain.create_key)
+        assert (len(gate.requests), waited) == (1, [])
+
+    @pytest.mark.parametrize(
+        "stop", [RuntimeError("a deadline of the program's"), GateError("a stop of the program's")]
+    )
+    def test_what_on_wait_raises_inside_a_try_after_a_lost_answer_ends_the_call_too(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        stop: Exception,
+    ) -> None:
+        # The second try's `503` is waited out under the busy budget, and what the callback
+        # raises there is never taken for the gate's refusal and sent again: it ends the call,
+        # with the create it leaves unsettled beneath it and the `503` beneath that.
+        self._making(gate)
+        self._then(gate, (503, json.dumps({"error": "busy"})))
+        gate.lose_answers = 1
+
+        def stopping(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if isinstance(error, GateBusy):
+                raise stop
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=10, on_wait=stopping
+        )
+
+        with pytest.raises(type(stop)) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert raised.value is stop
+        uncertain = stop.__context__
+        assert isinstance(uncertain, CreateUncertain)
+        assert isinstance(uncertain.__cause__, GateBusy)
+        assert len(gate.requests) == 2
+        assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    def test_an_on_wait_raising_the_refusal_inside_a_try_ends_the_call_as_uncertain(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # The refusal has nothing beneath it to carry the key, so the create ends as what it is.
+        self._making(gate)
+        self._then(gate, (503, json.dumps({"error": "busy"})))
+        gate.lose_answers = 1
+
+        def raising(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if isinstance(error, GateBusy):
+                raise error
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=10, on_wait=raising
+        )
+
+        with pytest.raises(CreateUncertain) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert isinstance(raised.value.__cause__, GateBusy)
+        assert len(gate.requests) == 2
+
+    def test_an_on_wait_raising_inside_a_try_before_anything_landed_is_raised_as_it_came(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # A `503` on the first try made nothing, so there is no create to carry.
+        gate.handler = lambda path, body, client: (503, json.dumps({"error": "busy"}))
+        stop = RuntimeError("a deadline of the program's")
+
+        def stopping(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            raise stop
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=10, on_wait=stopping
+        )
+
+        with pytest.raises(RuntimeError) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert raised.value is stop
+        assert isinstance(stop.__context__, GateBusy)
+        assert len(gate.requests) == 1
+
+    @pytest.mark.parametrize("inside", [False, True], ids=["between tries", "inside a try"])
+    def test_ctrl_c_in_on_wait_goes_through_as_it_is(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        inside: bool,
+    ) -> None:
+        self._making(gate)
+        self._then(gate, (503, json.dumps({"error": "busy"})))
+        gate.lose_answers = 1
+        interrupt = KeyboardInterrupt()
+
+        def interrupting(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if isinstance(error, GateBusy) == inside:
+                raise interrupt
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=10, on_wait=interrupting
+        )
+
+        with pytest.raises(KeyboardInterrupt) as raised:
+            client.create_entry(title="an invented entry")
+
+        assert raised.value is interrupt
+        assert len(gate.requests) == (2 if inside else 1)

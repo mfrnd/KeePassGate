@@ -34,6 +34,36 @@ class TransportError(GateError):
     """
 
 
+class CreateUncertain(TransportError):
+    """A create whose answer was lost, so whether it made the entry is not known.
+
+    `create_entry` sends a create again with the same create key when the connection fails after
+    the request may have reached the gate, and this is what is left once those repeats have spent
+    `retry_create_timeout`, or met an answer that asking again cannot change. `create_key` is the
+    key every try carried, and `uuid` the identifier the entry is under if a try made it.
+
+    **Settled in either of two ways**: read `uuid`, where this client's rules let it read the
+    entry, or call `create_entry` again with `create_key=` this key and the same values, which
+    makes the entry if no try did and raises `UuidTaken` if a try did. It carries the key and the
+    identifier and none of the entry's values, so nothing the entry holds travels in it or in its
+    message. A `TransportError`, so a caller that catches that already catches this.
+    """
+
+    def __init__(self, create_key: str, uuid: str) -> None:
+        """Keep the key every try carried and the identifier it gives, and tell how to settle it."""
+        super().__init__(
+            f"the answer to a create was lost, and whether it made the entry is not known. If it "
+            f"did, the entry is {uuid}: read it, or create again with create_key {create_key}, "
+            f"which makes the entry if nothing did and raises UuidTaken if a try did"
+        )
+        self.create_key = create_key
+        self.uuid = uuid
+
+    def __reduce__(self) -> tuple[type[CreateUncertain], tuple[object, ...]]:
+        """Pickled by what it was made of, as `RouteRefused` is."""
+        return type(self), (self.create_key, self.uuid)
+
+
 class ProtocolError(GateError):
     """Something on this wire is not what the protocol allows.
 
@@ -586,16 +616,17 @@ class NoAttachment(RouteRefused):
 
 
 class UuidTaken(GateError):
-    """A create found the identifier its create key gives already taken.
+    """The first try of a create found the identifier its create key gives already taken.
 
     The gate's `409 already created`, and nothing was made. All the gate knows is that a node of the
     database carries the identifier, or carried it and was deleted for good, and nothing of where
     that node is or whether this client may reach it is in the answer. `uuid` is the identifier.
     Calling `create_entry` again without a `create_key` makes a new key, and the entry under the
     identifier that key gives. Raised whether `create_entry` made the key or was given it, since
-    only the caller knows whether the key was used before: a caller sending a create again with
-    the key it gave, after its answer was lost, reads this as its own earlier try having made the
-    entry, under `uuid`.
+    only the caller knows whether the key was used before: a caller settling a `CreateUncertain`
+    with the key it carries reads this as its own earlier try having made the entry, under `uuid`.
+    A `409 already created` answered to a try after the first is an earlier try of the same create
+    having landed, and `create_entry` returns `uuid` for it instead.
     """
 
     def __init__(self, uuid: str) -> None:

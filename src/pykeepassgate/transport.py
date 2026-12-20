@@ -44,6 +44,7 @@ from cryptography import x509
 
 from .errors import (
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
     GateUnavailable,
@@ -147,6 +148,26 @@ DEFAULT_RETRY_LOCKED_TIMEOUT: float | None = None
 #: authority this client belongs to not kept, which no amount of waiting mends. A `503` whose word
 #: this client does not know is waited out by none of the three.
 DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
+
+#: How long `create_entry` goes on sending a create again whose answer was lost, in seconds from the
+#: first failure that may have reached the gate, and `None` for not sending it again at all. **Read
+#: off a clock, unlike the three above**, because what it bounds is how long a caller is left not
+#: knowing: no try starts once it has passed and no wait runs past it, a try's own `503` waits
+#: included. A try already under way when it runs out is bounded by its connection timeouts alone,
+#: so the most the call spends after that first failure is this budget and the connection timeouts
+#: of a single try. **The one budget that waits unless told otherwise**, and the reasons are the
+#: reverse of theirs. A `503` is the gate having done nothing, so raising it at once leaves a caller
+#: knowing where it stands; a create whose connection failed once its request may have reached the
+#: gate leaves the caller not knowing whether the entry was made, which is the worst of the answers
+#: to hand back. Sending the create again is safe, which no other write is: every try carries the
+#: same create key, so the entry is made once whichever try lands, and a try after a try that landed
+#: is told so. What breaks an answer and then mends by itself mends within seconds to tens of
+#: seconds: a tunnel that reconnects, a gate already serving as many connections as it takes, a save
+#: that outlasted the socket's timeout and still holds the database's turn. Thirty seconds at the
+#: two seconds between tries covers fifteen after the first where each fails at once, and a KeePass
+#: that exits or a database that stays locked costs that and no more before `CreateUncertain` tells
+#: how to settle.
+DEFAULT_RETRY_CREATE_TIMEOUT: float | None = 30.0
 
 #: What to wait when the gate refused without saying when to come back. The gate sends
 #: `Retry-After: 2` on every `503`, so what is left is an older gate, a refusal that reached no
@@ -320,6 +341,11 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
+def clock() -> float:
+    """Seconds on a clock that only goes forward, which a create's deadline is read off."""
+    return time.monotonic()
+
+
 #: What makes the connection a request goes over: given the host, the port and the timeout, a
 #: connected socket, over which TLS and everything else is layered unchanged. A program that
 #: reaches a gate through something of its own gives one: a relay bridging a socket pair to its
@@ -370,20 +396,29 @@ def dial_limit(dial: Dial) -> Dial:
 #: What a client calls before each wait it makes on a refusal, as `on_wait(error, delay)`. `error`
 #: is the refusal, a `GateBusy`, a `DatabaseLocked` or an `AuthorityUndecided`: raised by a `503`,
 #: or, for a `DatabaseLocked`, read before anything is sent off the certificate only a locked
-#: database answers the handshake with. `delay` is the seconds it is about to wait. **Every wait,
-#: and only a wait**: a refusal no budget allows is raised without a call, so a program that logs
-#: here logs what the client does rather than what the gate answered. **It should return
-#: promptly**: the time it takes counts toward no budget, and an approval the gate holds can run
-#: out while it runs. What it returns is not used, so a callable returning something else is taken
-#: as well, **unless it hands back a coroutine, a generator, an async generator or another
-#: awaitable**: that is a `TypeError` in place of the wait, with the refusal as its `__context__`,
-#: since the client neither awaits nor iterates it. **What it raises ends the waiting**: the
-#: exception reaches the caller in place of the wait, nothing is slept and nothing more is asked,
-#: which is how a program turns "about to wait" into a timeout or an exit code of its own. An
-#: exception it raises directly has the refusal as its `__context__`, unless it is the refusal
-#: itself; an exception raised inside an `except` of the callback's own has the exception that
-#: `except` caught instead, with the refusal further down the chain.
-OnWait = Callable[[GateUnavailable, float], object]
+#: database answers the handshake with. **Or, before `create_entry` sends a create again, the
+#: `CreateUncertain` it would raise if it stopped there**, carrying the create key and the
+#: identifier, with the failure that lost the answer as its cause. `delay` is the seconds it is
+#: about to wait. **Every wait, and only a wait**: a refusal no budget allows is raised without a
+#: call, so a program that logs here logs what the client does rather than what the gate answered.
+#: **It should return promptly**: the time it takes counts toward no budget but a create's deadline,
+#: which is read off a clock, and an approval the gate holds can run out while it runs. What it
+#: returns is not used, so a callable returning something else is taken as well, **unless it hands
+#: back a coroutine, a generator, an async generator or another awaitable**: that is a `TypeError`
+#: in place of the wait, with the refusal as its `__context__`, since the client neither awaits nor
+#: iterates it. **What it raises ends the waiting**: the exception reaches the caller in place of
+#: the wait, nothing is slept and nothing more is asked, which is how a program turns "about to
+#: wait" into a timeout or an exit code of its own. An exception it raises directly has the refusal
+#: as its `__context__`, unless it is the refusal itself; an exception raised inside an `except` of
+#: the callback's own has the exception that `except` caught instead, with the refusal further down
+#: the chain. **Inside a create that may have reached the gate**, what it raises ends the call too,
+#: and is never taken for a failure of the gate's and sent again, and a `CreateUncertain` carrying
+#: the create key and the identifier is in its chain all the same: the refusal it was handed, where
+#: that is the `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its
+#: `__cause__`. A callback that raises the refusal it was handed ends such a call with that
+#: `CreateUncertain`. Only an `Exception` is treated so: Ctrl+C and `sys.exit` go through as they
+#: are.
+OnWait = Callable[[GateUnavailable | CreateUncertain, float], object]
 
 
 def _kind(function: object) -> str | None:
@@ -544,8 +579,10 @@ class Budget:
     and five more, with the gate's two seconds between each. The budget bounds the pauses between
     attempts, and the call is the caller's to bound.
 
-    A budget of `None` is no retry at all, which is the default everywhere: the refusal is raised
-    exactly as it was before any of this existed.
+    A budget of `None` is no retry at all, which is the default for every `503`: the refusal is
+    raised exactly as it was before any of this existed. **A create's deadline is the one bound
+    read off a clock**, `DEFAULT_RETRY_CREATE_TIMEOUT`, and it bounds these as well, through
+    the `until` a wait is given.
     """
 
     def __init__(self, seconds: float | None = None, name: str = "a retry budget") -> None:
@@ -556,13 +593,19 @@ class Budget:
         self._remaining = retry_limit(name, seconds)
 
     def wait(
-        self, retry_after: float | None, before: Callable[[float], object] | None = None
+        self,
+        retry_after: float | None,
+        before: Callable[[float], object] | None = None,
+        until: float | None = None,
     ) -> bool:
         """Wait out one refusal, and say whether the budget allowed it.
 
         A delay longer than what is left is not waited out at all: sleeping for less than the gate
         asked for and asking again is a request it has already called too early, so the refusal is
-        raised now rather than a shorter wait later.
+        raised now rather than a shorter wait later. **Nor is a delay that would end past `until`**,
+        a moment on `clock`, which is how a create's deadline holds every wait inside its tries,
+        and a wait that ends past it all the same, `before` having taken the time, answers
+        `False` once it is over, so that nothing is sent after the moment.
 
         `before` is called with the delay once the budget allows it, and before anything is spent
         or slept, so a `before` that raises leaves the budget as it was and waits nothing.
@@ -574,7 +617,7 @@ class Budget:
         # be a loop at whatever rate the network allows, against something that has just said it is
         # busy. The same for a header that is absent, a date, or not a number.
         delay = retry_after if retry_after is not None and retry_after > 0 else FALLBACK_RETRY_AFTER
-        if delay > self._remaining:
+        if delay > self._remaining or (until is not None and clock() + delay > until):
             return False
 
         if before is not None:
@@ -582,7 +625,7 @@ class Budget:
 
         self._remaining -= delay
         pause(delay)
-        return True
+        return until is None or clock() <= until
 
 
 class Retry:
@@ -600,6 +643,11 @@ class Retry:
     them, with the refusal and the delay, and before anything is spent or slept. What it hands
     back is a `TypeError` in place of the wait where it is a coroutine, a generator, an async
     generator or another awaitable.
+
+    **`until` is a moment on `clock` that no wait of the four may run past**, `None` for none,
+    which `create_entry` sets once a try of a create may have reached the gate, so that its
+    deadline holds the waits inside every try after. A wait that `on_wait` carried past it
+    answers as a wait its budget refused, so that no request follows it.
     """
 
     def __init__(
@@ -616,14 +664,19 @@ class Retry:
         self.undecided = Budget(undecided, "retry_undecided_timeout")
         self.held = Budget(held, "held")
         self._on_wait = on_wait_limit(on_wait)
+        self.until: float | None = None
 
-    def _before(self, refusal: GateUnavailable) -> Callable[[float], object] | None:
+    def before(
+        self, refusal: GateUnavailable | CreateUncertain
+    ) -> Callable[[float], object] | None:
         """What a budget calls with its delay before it waits this refusal out, if anything.
 
         **What `on_wait` hands back is looked at**, though otherwise ignored: a coroutine, a
         generator, an async generator or another awaitable is a `TypeError` here, before the
         budget is spent and before anything is slept. Every loop asks while it handles the
-        refusal, so the refusal is the `TypeError`'s `__context__`.
+        refusal, so the refusal is the `TypeError`'s `__context__`. Asked by `create_entry` as
+        well, with the `CreateUncertain` a create would end with, before it sends the create
+        again under its deadline.
         """
         on_wait = self._on_wait
         if on_wait is None:
@@ -646,7 +699,7 @@ class Retry:
         The refusal carries what the gate said about coming back, so nothing here has to invent a
         delay or reach for a response that is no longer in hand.
         """
-        before = self._before(refusal)
+        before = self.before(refusal)
 
         if isinstance(refusal, GateBusy) and refusal.held_until is not None:
             delay = (
@@ -655,7 +708,7 @@ class Retry:
                 else FALLBACK_RETRY_AFTER
             )
             if (refusal.held_until - now()).total_seconds() >= delay and self.held.wait(
-                refusal.retry_after, before
+                refusal.retry_after, before, self.until
             ):
                 return True
 
@@ -669,7 +722,7 @@ class Retry:
         else:
             return False
 
-        return budget.wait(refusal.retry_after, before)
+        return budget.wait(refusal.retry_after, before, self.until)
 
 
 class Keep(enum.Enum):
@@ -925,6 +978,12 @@ class Connection:
         if not der:
             raise TransportError("the server sent no certificate")
 
+        #: Whether a request has begun to be written, after which the gate may have it whole
+        #: whatever fails next: a socket's `sendall` that fails part way leaves no account of
+        #: how much the peer received. `create_entry` reads it to tell a create that cannot have
+        #: been made from a create whose answer was lost.
+        self.written = False
+
         self.server_certificate = der
         self.responder = _responder(der)
 
@@ -965,6 +1024,7 @@ class Connection:
             "\r\n"
         )
 
+        self.written = True
         try:
             self._socket.sendall(head.encode("ascii") + payload)
             raw = self._read_all()

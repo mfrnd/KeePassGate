@@ -2,8 +2,8 @@
 
 <!-- WSL's configuration file, named the way Microsoft names it. -->
 <!-- cspell:ignore wslconfig -->
-<!-- Three of Python's built-in functions, named the way Python names them. -->
-<!-- cspell:ignore getattr hasattr repr -->
+<!-- Four of Python's built-in functions, named the way Python names them. -->
+<!-- cspell:ignore getattr hasattr isinstance repr -->
 <!-- One of KeePass's own placeholders, named the way KeePass names it. -->
 <!-- cspell:ignore NEWPASSWORD -->
 <!-- The encryption scheme PKCS#5 names for a key under a password. -->
@@ -672,26 +672,67 @@ running it. Standard input holds one value, so without a terminal only one of `-
 `--protected-field NAME` may read it, and a second is exit 2 before anything is sent; at a terminal
 each is asked for in turn, the password first.
 
-**Every create of an entry carries a create key**, a random value made fresh for that one create and
-never used for another: it is not a name and not something to reuse. `create_entry` makes a key for
-each call unless given a key as `create_key`, and the gate makes the entry under an identifier
-derived from the key and this client's client key, which `client.entry_uuid(key)` gives with nothing
-asked. A renewal changes nothing about the identifier, since the client key is kept across renewals.
+**A create is sent again when its answer is lost.** Every create of an entry carries a create
+key, a random value made fresh for that one create and never used for another: it is not a name and
+not something to reuse. `create_entry` makes a key for each call unless given a key as `create_key`,
+and the gate makes the entry under an identifier derived from the key and this client's client key.
+A `201` returns the identifier the gate answered, which from a correct gate is that identifier. So
+when the connection fails once the request may have reached the gate, `create_entry` sends the
+same create again under the same key, and a try that finds the identifier taken is an earlier try
+having landed: the call returns the identifier the key gives, and one entry is made.
 
-**`UuidTaken` means the identifier the key gives is already taken**, which is all the gate knows,
-and nothing is made: call again without a key, which makes a new key, and the entry is made. That
-holds for a key the caller gave as well, since only the caller knows whether it used that key
-before. A program that sends a create again after a `TransportError`, which leaves it not knowing
-whether the entry was made, makes the key first with `api.new_create_key()` and passes it as
-`create_key` to every try, and there `UuidTaken` is its own earlier try having landed. The gate
-answers it `409 already created`, a word of its own beside `conflict`, which is a name in `fields`
-that is taken.
+The repeats go on for `retry_create_timeout`, thirty seconds unless the client or the call gives
+another, from the first failure that may have reached the gate, with two seconds between tries
+after a connection that failed and what the gate asks for after a `503`. **It is read off a clock,
+unlike the `503` budgets**: no try starts once it has passed and no wait runs past it, a try's own
+`503` waits included, so the call ends at most that long after the failure, and the connection
+timeouts of a single try still under way. `None` or `0` sends the create once.
+[`on_wait`](#wait-out-a-refusal-instead-of-reporting-it) is told of each repeat, with the
+`CreateUncertain` the call would end with, and what it raises ends the call with that
+`CreateUncertain` in its chain. A create nothing could be sent for, because nothing is listening,
+the dial failed or the handshake did, is `TransportError` as from any call, since nothing was made,
+and the `503` budgets wait out a `503` inside each try as they do for every request. The gate
+refuses no certificate once this client has sent its own `Finished` and written the request, so a
+handshake that fails after the write is a defect on one side or the other, and leaves the create
+uncertain as any failure after the write does. Once a try may have reached the gate, whatever ends
+a later try leaves the create uncertain, a dial that fails included: a `503` and a connection that
+failed are tried again, and a handshake TLS refuses or any other answer of the gate's ends the
+call at once. **An answer that will not read, a `201`'s among them, and a `500` other than
+`not saved` leave the create uncertain on any try**, the first included, since the write may have
+landed, and end the call at once. `500 not saved` is a write the gate took back out, and is
+`RouteRefused` as from any write.
+
+**When the repeats run out, the call raises `CreateUncertain`**, a `TransportError`, carrying
+`create_key` and `uuid` and never a value of the entry. Whether the entry was made is not known, and
+settling it is the program's: read the entry by `uuid`, where its rules let it read, or call
+`create_entry` again with `create_key=` that key, which makes the entry if no try did and raises
+`UuidTaken` if a try did.
 
 ```python
-key = api.new_create_key()
-uuid = client.entry_uuid(key)  # kept beside what the program is about to create
-client.create_entry(group=api.ROOT, title="Invented Service", create_key=key)
+try:
+    uuid = client.create_entry(group=api.ROOT, title="Invented Service")
+except api.CreateUncertain as uncertain:
+    # Later, once the gate can be reached again: made by this call, or by a try before it.
+    try:
+        uuid = client.create_entry(
+            group=api.ROOT, title="Invented Service", create_key=uncertain.create_key
+        )
+    except api.UuidTaken as taken:
+        uuid = taken.uuid
 ```
+
+**`UuidTaken` on the first try means the identifier the key gives is already taken**, which is all
+the gate knows, and nothing is made: call again without a key, which makes a new key, and the entry
+is made. That holds for a key the caller gave as well, since only the caller knows whether it used
+that key before; a program settling an uncertain create is the caller that knows, and there it means
+its own earlier try landed. The gate answers it `409 already created`, a word of its own beside
+`conflict`, which is a name in `fields` that is taken.
+
+**A program that has to survive its own crash makes the key first**: `api.new_create_key()` makes
+a key, `client.entry_uuid(key)` gives the identifier the entry is made under with nothing asked, and
+the program stores both before it calls `create_entry` with `create_key=key`. After a crash it
+settles the create as above. A renewal changes nothing about the identifier, since the client key
+is kept across renewals.
 
 Two limits come with it. An entry deleted for good keeps its identifier taken only while the
 database keeps its record of deleted nodes, which KeePass's Database Maintenance can empty. And a
@@ -1141,8 +1182,9 @@ except api.RouteRefused:
 | `ProtocolError` | Something on the wire is not what the protocol allows: an answer this client cannot read, or a request it will not send, such as an `if_match` that could not be one header line or that the gate could not read, which is refused before anything is dialed. Do not retry an answer it cannot read: the two halves disagree about the wire, which `tests/pykeepassgate/test_protocol.py` exists to stop. An answer longer than the limit it was read under is refused this way too. For a read under `max_response_kilobytes` the message names the setting: raise it, for that read or for the client, rather than retry. An answer of a bounded shape, a pairing's or a write's among them, is read under a limit no setting raises, and its message names none: asking again reads the same answer. |
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message states why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it, and the message names `identity.pem`. |
-| `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. |
-| `UuidTaken` | From `create_entry`: the identifier its create key gives is already taken, which is all the gate knows, `409 already created`, and nothing was made. `.uuid` is that identifier. Call again without a key, which makes a new key. Given a key the program sent the same create with before, it is that create having made the entry, under `.uuid`. `send` raises the same answer as `RouteRefused`. |
+| `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. A create of an entry is sent again by `create_entry` itself, and is `CreateUncertain` once it may have landed. |
+| `CreateUncertain` | From `create_entry`: a try of the create may have reached the gate and its answer was lost, and the repeats `retry_create_timeout` allows ran out, or its answer would not read, or was a `500` other than `not saved`, so whether the entry was made is not known. A `TransportError`, carrying `.create_key` and `.uuid` and no value of the entry. Read the entry by `.uuid` where the rules allow, or call `create_entry` again with `create_key=` that key: the entry is made if no try made it, and `UuidTaken` is an earlier try having made it, as [Write](#write) explains. |
+| `UuidTaken` | From `create_entry`, on the first try of a create: the identifier its create key gives is already taken, which is all the gate knows, `409 already created`, and nothing was made. `.uuid` is that identifier. Call again without a key, which makes a new key. Given the key a `CreateUncertain` carried, it is that create's earlier try having made the entry, under `.uuid`. `send` raises the same answer as `RouteRefused`. |
 | `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a `dial` or an `on_wait`. The message names it, and never repeats a password. Correct it in the calling program. |
 | `AttributeError` | Something this client never read, which is absence and not emptiness: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, or the `etag` of a group or an entry only listed. Read the node first. The `etag` of an answer the gate gave no tag for is this as well, and asking again does not change it: the gate hands a tag to every client holding `read` on the node and to no other, which the message states. A withheld value is never this, so `getattr` with a default and `hasattr` cannot turn one into a default. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
@@ -1250,7 +1292,9 @@ moment it arrives: waiting cannot fix any of them, and after two of them a write
 a `500 not verified` or `internal error` and a `TransportError` once the request was on its way,
 so sending it again is a decision for the caller rather than for this client. Nor is a `503` whose
 word none of the three names, which is `GateUnavailable` itself: nothing on this side knows what
-ends it.
+ends it. **A create of an entry is the exception**, sent again under a budget of its own,
+`retry_create_timeout`, which waits unless told not to, since its create key makes every try of it
+the same create, and left `CreateUncertain` where it may have landed: [Write](#write) has it.
 
 **Pairing repeats the whole exchange, never half of it.** `api.pair` starts again from the hello,
 because a `503` on the pairing routes is answered before the invitation is spent, so the invitation
@@ -1268,34 +1312,44 @@ nothing. **A refusal is not always quick either**: a pairing's or a renewal's `5
 after the gate waited up to two minutes for the screen and two and a quarter more for KeePass to
 put the dialog up, and a write's after up to twenty seconds for its turn, so a busy budget of ten
 seconds can hold a pairing for six attempts of up to four and a quarter minutes each, the first and
-five more; the budget counts only the pauses between them, two seconds each.
+five more; the budget counts only the pauses between them, two seconds each. A create's
+`retry_create_timeout` alone is read off a clock, as [Write](#write) explains.
 
 **A program can be told of each wait, and end it there.** `on_wait`, given to `GateClient.open` or
 to `api.pair`, is called before every wait the client makes on a refusal, as
 `on_wait(error, delay)`. `error` is the refusal, a `GateBusy`, a `DatabaseLocked` or an
 `AuthorityUndecided`: raised by a `503`, or, for a `DatabaseLocked`, read before anything is sent
-off the certificate only a locked database answers the handshake with. `delay` is the seconds about
-to be waited. Given to `open`, it covers every request made through the client it opens: every
+off the certificate only a locked database answers the handshake with. Before `create_entry` sends
+a create again, it is the `CreateUncertain` the call would end with, which has no `retry_after` and
+no `error`, with whatever ended the try as its `__cause__`. `delay` is the seconds about to be
+waited. Given to `open`, it covers every request made through the client it opens: every
 method, the status route asked before the first request, a renewal's waits on an approval the gate
 holds, and the revocation of the certificate a renewal replaced. Given to `pair`, it covers every
 exchange started again and every wait on an approval the gate holds, which is made with no budget
 given, so a program that gave none still hears of it. A refusal no budget waits out is raised
 without a call, so each call is a wait about to happen. **The callback should return promptly**: the
-time it takes counts toward no budget, and an approval the gate holds can run out while it runs.
+time it takes counts toward no budget but a create's deadline, which is read off a clock, and an
+approval the gate holds can run out while it runs.
 What the callback returns is not used and changes nothing, unless it is a coroutine, a generator, an
 async generator or another awaitable, which is refused below. **What it raises ends the waiting**:
 nothing is slept, nothing more is asked, and the exception reaches the caller as it was raised, but
 for the one case below where a renewal has renewed already. An exception the callback raises
 directly has the refusal as its `__context__`, unless it is the refusal itself; an exception raised
 inside an `except` of the callback's own has the exception that `except` caught instead, with the
-refusal further down the chain. A pairing ended that way keeps nothing and leaves the invitation
-good, and a renewal ended while an approval is held leaves the identity as it was. Neither loses the
-approval: the gate keeps it until `held_until`, and the same request asked again before then is
-written without the dialog. **A renewal is not ended by an `Exception` raised while the certificate
-it replaced is given up**, since it has renewed already: what the callback raised there, or the
-`TypeError` below, stops only giving it up, and `renew` returns the `Renewal` with it as
-`stopped_by`, the refusal it was called for as `unrevoked`, the client the new identity and the old
-identity kept at `<dir>.retired` for the next renewal to give up first. Only an `Exception` is
+refusal further down the chain. **Inside a create that may have reached the gate**, what the
+callback raises ends the call as well, in a try's own waits too, and is never taken for a failure
+of the gate's and sent again, and the `CreateUncertain` the call would end with is in its chain all
+the same: the refusal the callback was handed, where that is the `CreateUncertain`, and otherwise
+in the refusal's place, with the refusal as its `__cause__`. A callback that raises the refusal it
+was handed ends such a call with that `CreateUncertain`. Only an `Exception` is treated so, and
+Ctrl+C and `sys.exit` go through as they are. A pairing ended that way keeps nothing and leaves the
+invitation good, and a renewal ended while an approval is held leaves the identity as it was.
+Neither loses the approval: the gate keeps it until `held_until`, and the same request asked again
+before then is written without the dialog. **A renewal is not ended by an `Exception` raised while
+the certificate it replaced is given up**, since it has renewed already: what the callback raised
+there, or the `TypeError` below, stops only giving it up, and `renew` returns the `Renewal` with it
+as `stopped_by`, the refusal it was called for as `unrevoked`, the client the new identity and the
+old identity kept at `<dir>.retired` for the next renewal to give up first. Only an `Exception` is
 carried that way, and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. That next
 renewal, ended while it presents the identity kept there, stops before anything is asked for it,
 with what the callback raised or with that `TypeError`, and leaves that identity where it was.
@@ -1305,7 +1359,7 @@ with what the callback raised or with that `TypeError`, and leaves that identity
 import sys
 import time
 
-from pykeepassgate.api import GateClient, GateUnavailable
+from pykeepassgate.api import CreateUncertain, GateClient, GateUnavailable
 
 
 class GaveUp(Exception):
@@ -1316,12 +1370,16 @@ deadline = time.monotonic() + 600
 told: set[str] = set()
 
 
-def waiting(error: GateUnavailable, delay: float) -> None:
+def waiting(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+    if isinstance(error, CreateUncertain):
+        what = "the answer to a create was lost"
+    else:
+        what = f"the gate answered {error.error}"
     if time.monotonic() + delay > deadline:
-        raise GaveUp(f"the gate is still {error.error}, and waiting again would pass ten minutes")
-    if error.error not in told:
-        print(f"the gate answered {error.error}, waiting", file=sys.stderr)
-        told.add(error.error)
+        raise GaveUp(f"{what}, and waiting again would pass ten minutes")
+    if what not in told:
+        print(f"{what}, waiting", file=sys.stderr)
+        told.add(what)
 
 
 client = GateClient.open(retry_busy_timeout=3600, retry_locked_timeout=3600, on_wait=waiting)
@@ -1333,7 +1391,8 @@ except GaveUp as stopped:
 ```
 
 The deadline here is read off the clock, so the attempts' own time counts toward it, which no
-budget does. It is looked at only before a wait, so an attempt already under way runs to its end.
+`503` budget does. It is looked at only before a wait, so an attempt already under way runs to its
+end.
 The command line takes no such callback and prints nothing while it waits, so what it writes on
 standard error stays the one sentence of a refusal.
 
@@ -1502,7 +1561,14 @@ refuses such a group. `no_field()` and `no_attachment()` are its `404` to a rout
 an attachment that an entry reached does not hold, which this client raises as `NoField` and
 `NoAttachment`, where a gate nobody scripted answers every path `404 no such route`, as the plugin
 answers an entry that is not there. `already_created()` is its `409 already created` to a create
-whose key gives an identifier already taken, which this client raises as `UuidTaken`.
+whose key gives an identifier already taken, which this client raises as `UuidTaken` on a create's
+first try.
+**And it loses answers when told to**: `gate.lose_answers` is how many answers to throw away once
+the handler has answered, closing the connection with nothing written, which a client meets as a
+connection that broke once its request was sent, and which a create is sent again for. A script
+answers the try after with `already_created()`, and the call returns the identifier, or loses
+every answer, which the repeats wait out as they would against the plugin until `CreateUncertain`,
+and `retry_create_timeout=0` makes `CreateUncertain` of the first lost answer.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under
@@ -1522,8 +1588,12 @@ So a name of `..`, or an attachment whose encoding is over the body's limit, is 
 the gate refuses it.
 A handler that raises, `tag` or `written` refusing what is no entity tag among the causes, is
 answered `500 internal error`, as the plugin
-answers a defect of its own, and what it raised is kept in `gate.failures`. It imports no test
-framework, and the client's own tests build it through fixtures of their own.
+answers a defect of its own, and what it raised is kept in `gate.failures`. To a create, that
+`500` is a write that may have landed, which `create_entry` raises as `CreateUncertain`, so a
+program under test that meets `CreateUncertain` where its script failed has the script's own
+failure in `gate.failures`, an assertion comparing a create's body whole that meets
+`createKey` among them. It imports no test framework, and the client's own tests build it
+through fixtures of their own.
 
 **It waits a minute on a peer that sends nothing**, `gate.quiet`, in seconds, before the thread
 answering it gives up and closes the connection. A peer stalled with the test's process is no peer

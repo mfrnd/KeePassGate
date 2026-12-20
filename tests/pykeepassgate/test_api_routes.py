@@ -1399,8 +1399,9 @@ def test_an_expiry_the_gate_would_refuse_is_never_sent(
 
 #: Answers the gate never gives, one member missing or of the wrong type each, and the call that
 #: reads it. Only a plugin defect or a plugin and a client of different versions sends one.
+#: A create's answer is not among them: the write may have landed, so a `201` that will not read
+#: is `CreateUncertain` rather than a `ProtocolError`, which `test_client.py` holds.
 UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
-    ("a create with no uuid", {}, lambda c: c.create_entry(title="x")),
     # Read as a listed group, with its tag dropped, whose notes then advised reading it.
     ("a group read with no notes", {"uuid": UUID, "name": "x", "parent": None},
      lambda c: c.group(UUID)),

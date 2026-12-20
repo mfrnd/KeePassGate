@@ -18,6 +18,7 @@ import base64
 import contextlib
 import json
 import os
+import ssl
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -29,6 +30,7 @@ from . import compatibility, sni, transport
 from . import credentials as credentials_module
 from .create_key import entry_uuid, new_create_key
 from .errors import (
+    CreateUncertain,
     GateError,
     GateUnavailable,
     NoAttachment,
@@ -43,6 +45,7 @@ from .errors import (
     RenewalUnanswered,
     RouteRefused,
     StorageError,
+    TransportError,
     UuidTaken,
 )
 from .model import EXPIRES, Access, Attachment, Entry, Field, Group, Identity, made
@@ -168,6 +171,7 @@ class GateClient:
         max_response_kilobytes: int = transport.MAX_RESPONSE_KILOBYTES,
         key_password: transport.KeyPassword | None = None,
         on_wait: transport.OnWait | None = None,
+        retry_create_timeout: float | None = transport.DEFAULT_RETRY_CREATE_TIMEOUT,
     ) -> None:
         """Take a paired identity, how long to wait on its socket, and where to dial it.
 
@@ -181,6 +185,15 @@ class GateClient:
         is never waited out. Any of them can be overridden on one call, and `connection_timeout`
         with them, which `send` takes, and so does every method that reads or writes a group or
         an entry with its tag.
+
+        **`retry_create_timeout` is how long `create_entry` goes on sending a create again whose
+        answer was lost**, `transport.DEFAULT_RETRY_CREATE_TIMEOUT` unless given, which gives why
+        this one budget waits by default, and `None` for not sending it again at all, and
+        `create_entry` takes a budget of its own for a single call. **Read off a clock, unlike
+        the others**, from the first failure that may have reached the gate: no try starts once
+        it has passed and no wait runs past it, so the call ends within it and the connection
+        timeouts of a single try. A try waits out its `503`s on the three budgets above, as any
+        request does, and those waits end at it as well.
 
         **`on_wait` is called before each wait this client makes**, as `on_wait(error, delay)`, with
         `error`, the refusal, raised by a `503` or read off the certificate of a locked database,
@@ -199,7 +212,9 @@ class GateClient:
         never await or iterate. A callable handing back a coroutine, a generator, an async generator
         or another awaitable all the same, a lambda calling a coroutine function for example, is a
         `TypeError` at the wait it was called for, in place of that wait, with the refusal as its
-        `__context__`.
+        `__context__`. **Before `create_entry` sends a create again, `error` is the
+        `CreateUncertain` it would raise if it stopped there**, carrying the create key and the
+        identifier, so a program that stops the repeats there knows how to settle the create.
 
         `max_response_kilobytes` is how much of its answer a read takes, in kilobytes of 1024
         bytes, unless the read is given its own, and an answer over it fails whole with
@@ -265,6 +280,9 @@ class GateClient:
         self._retry_undecided_timeout = transport.retry_limit(
             "retry_undecided_timeout", retry_undecided_timeout
         )
+        self._retry_create_timeout = transport.retry_limit(
+            "retry_create_timeout", retry_create_timeout
+        )
         self._max_response_kilobytes = transport.response_limit(max_response_kilobytes)
         self._key_password = transport.key_password_limit(key_password)
         self._on_wait = transport.on_wait_limit(on_wait)
@@ -299,6 +317,7 @@ class GateClient:
         max_response_kilobytes: int = transport.MAX_RESPONSE_KILOBYTES,
         key_password: transport.KeyPassword | None = None,
         on_wait: transport.OnWait | None = None,
+        retry_create_timeout: float | None = transport.DEFAULT_RETRY_CREATE_TIMEOUT,
     ) -> GateClient:
         """Load a paired identity from where `pair` put it.
 
@@ -322,6 +341,7 @@ class GateClient:
             max_response_kilobytes=max_response_kilobytes,
             key_password=key_password,
             on_wait=on_wait,
+            retry_create_timeout=retry_create_timeout,
         )
 
     @property
@@ -797,7 +817,7 @@ class GateClient:
         the client presenting the old identity and that client's key password would otherwise stay
         alive until the cyclic collector ran.
         """
-        stopped: list[tuple[GateUnavailable, Exception]] = []
+        stopped: list[tuple[GateError, Exception]] = []
         try:
             giving_up = GateClient(
                 old,
@@ -1081,8 +1101,10 @@ class GateClient:
         expires: datetime | Literal["auto", False] | None = None,
         fields: Mapping[str, NewField] | None = None,
         create_key: str | None = None,
+        *,
+        retry_create_timeout: transport.Given = transport.KEEP,
     ) -> str:
-        """Put a new entry in a group, and answer with what addresses it.
+        """Put a new entry in a group, and answer with what addresses it, once however often sent.
 
         `expires` is when the entry expires: a moment with a time zone; `"auto"`, for whatever
         KeePass's options give every new entry, which is none unless the operator switched that
@@ -1107,21 +1129,49 @@ class GateClient:
         `new_create_key`: a random value made for this one create, sent with every try of it and
         never used for another create. It is not a name and not something to reuse. The gate makes
         the entry under the identifier `entry_uuid` gives for this client and the key, so the
-        identifier is known before the first try. A `201` returns the identifier the gate answered
-        with, which from a correct gate is that identifier.
+        identifier is known before the first try. A `201` returns the identifier the gate
+        answered with, which from a correct gate is that identifier.
 
-        **A create the gate finds that identifier taken for**, `409 already created`, made nothing,
-        and is `UuidTaken`: the identifier is taken and nothing more is known, so calling again
-        without a key makes a new key, and the entry under its identifier. That holds whether this
-        call made the key or was given it, since only the caller knows whether the key was used
-        before, so a caller sending a create again with the key it gave before, after a
-        `TransportError` left it not knowing, reads `UuidTaken` as its own earlier try having made
-        the entry. The word is not `conflict`, which is a name in `fields` that is taken and is
-        `RouteRefused` with `409` as before.
+        **A create whose answer was lost is sent again**, with the same key, when the connection
+        fails once the request may have reached the gate: a connection that broke while the
+        request was written or its answer read, or an answer that never came. The tries go on
+        for `retry_create_timeout`, the client's unless given for this call, read off a clock
+        from that first failure: no try starts once it has passed and no wait runs past it, so
+        the call ends within it and the connection timeouts of a single try. `on_wait` is called
+        before each wait between tries with the `CreateUncertain` this call would raise there.
+        Each try waits out its `503`s on the client's three budgets, as any request does, and
+        those waits end at the same moment. A failure before anything was sent, a dial, a
+        handshake or nothing listening, is a `TransportError` as from any request, since nothing
+        was made. Under TLS 1.3 this client writes the request once it has sent its own
+        `Finished`, and the gate refuses no certificate after that, so a handshake that fails
+        after the write is a defect, a broken client's signature or a fault in the gate's own
+        handshake code, and leaves the create unsettled as any failure after the write does.
+        **Once a try may have reached the gate**, whatever ends a later try leaves the
+        create unsettled: a broken connection, a dial that fails or a `503` is tried again while
+        the budget allows it, and anything else ends the tries, a handshake that TLS refuses
+        among it. **An answer that will not read, a `201`'s among them, and a `500` other than
+        `not saved`**, the one `500` whose write the gate took back out, leave the create
+        unsettled on any try, the first included, since the write may have landed, and end the
+        tries at once. What is left then is `CreateUncertain`, carrying the key and the
+        identifier and nothing the entry holds. **What `on_wait` raises ends the call**, inside
+        a try's own waits as well, and is never taken for a failure of the gate's and sent
+        again: once a try may have reached the gate, the `CreateUncertain` is in its chain, as
+        `transport.OnWait` sets out.
+
+        **A try the gate finds that identifier taken for**, `409 already created`, made nothing.
+        After a try that may have reached the gate, that try made the entry, and the identifier
+        is returned as a `201` would return it. On the first try, the identifier is taken and
+        nothing more is known, which is `UuidTaken`: calling again without a key makes a new key,
+        and the entry under its identifier. That holds whether this call made the key or was
+        given it, since only the caller knows whether the key was used before, so a caller
+        settling a `CreateUncertain` with the key it carries reads `UuidTaken` as its own earlier
+        try having made the entry. The word is not `conflict`, which is a name in `fields` that
+        is taken and is `RouteRefused` with `409` as before.
 
         A `create_key` that is not text of 1 to 512 characters UTF-8 can encode and the gate's
         reader takes, as `entry_uuid` in `pykeepassgate.create_key` sets out, is a `ValueError`
-        before anything is sent.
+        before anything is sent, as is a `retry_create_timeout` that is neither `None` nor a
+        finite number of seconds from zero.
         """
         body = self._standard(title, username, password, url, notes)
         if expires is not None:
@@ -1133,13 +1183,12 @@ class GateClient:
         key = new_create_key() if create_key is None else create_key
         uuid = self.entry_uuid(key)
         body["createKey"] = key
+        budget = transport.retry_limit(
+            "retry_create_timeout",
+            transport.given(retry_create_timeout, self._retry_create_timeout),
+        )
 
-        reply = self._exchange("POST", f"/groups/{_segment(group)}/entries", body, _refuse_create)
-        if reply.status == 409:
-            # The one `409` `_refuse_create` lets through: the identifier the key gives is taken.
-            raise UuidTaken(uuid)
-
-        return made(_object(reply))
+        return self._create(f"/groups/{_segment(group)}/entries", body, key, uuid, budget)
 
     def update_entry(
         self,
@@ -1673,6 +1722,118 @@ class GateClient:
             )
         )
 
+    def _create(
+        self,
+        path: str,
+        body: dict[str, Any],
+        create_key: str,
+        uuid: str,
+        budget: float | None,
+    ) -> str:
+        """A create of an entry, sent again for `budget` seconds while its answer may be lost.
+
+        **`reached` is whether any try so far may have reached the gate**: a try that began
+        writing its request and then failed with anything but a refusal of the gate's, since the
+        gate may have had the whole request whatever failed next, a `201` that will not read
+        among it, or a try the gate answered `500` with any word but `not saved`, the one `500`
+        whose write was taken back out. Until then a failure is what it would be from any
+        request, because nothing was made. After it, nothing raised is the answer to the create
+        any more, so each failure is made the `CreateUncertain` it would end the call with, and
+        either tried again, with that `CreateUncertain` handed to `on_wait`, or raised.
+
+        **`budget` runs from the first failure that reached, off `transport.clock`**: no try
+        starts once it has passed and no wait runs past it, which `Retry.until` holds a try's own
+        `503` waits to. A try under way is bounded by its connection timeouts alone, so the call
+        ends within `budget` of that failure and the connection timeouts of a single try.
+
+        **What `on_wait` raises ends the call**, inside a try's own waits as well as between
+        tries: `_keeping` keeps it, so that it is never taken for a failure of the gate's and
+        sent again, and once a try may have reached the gate it leaves with a `CreateUncertain` in
+        its chain, by `_beneath`. One set of the three budgets for every try, since they are this
+        call's to spend, and the comparison with the gate's version asked before the first try
+        only, as `_exchange` asks it once for the client.
+        """
+        refused: list[Exception] = []
+        stopped: list[tuple[GateError, Exception]] = []
+
+        def refusing(reply: transport.Response) -> None:
+            try:
+                _refuse_create(reply)
+            except GateError as refusal:
+                refused.append(refusal)
+                raise
+
+        retry = transport.Retry(
+            busy=self._retry_busy_timeout,
+            locked=self._retry_locked_timeout,
+            undecided=self._retry_undecided_timeout,
+            on_wait=_keeping(self._on_wait, stopped),
+        )
+        reached = False
+        deadline: float | None = None
+        while True:
+            sent = _Sent()
+            try:
+                reply = self._exchange("POST", path, body, refusing, retry=retry, sent=sent)
+                if reply.status != 409:
+                    return made(_object(reply))
+            except Exception as failure:
+                if stopped and stopped[-1][1] is failure:
+                    # What `on_wait` raised inside a try's own wait, which ends the call whatever
+                    # it is: as it came where nothing may have been made, and otherwise carrying
+                    # the `CreateUncertain` the call would have raised, or as that, where the
+                    # callback raised the refusal it was handed and so has nothing to keep.
+                    refusal = stopped[-1][0]
+                    if reached and failure is refusal:
+                        raise CreateUncertain(create_key, uuid) from refusal
+
+                    if reached:
+                        _beneath(failure, refusal, CreateUncertain(create_key, uuid))
+
+                    raise
+
+                answered = bool(refused) and failure is refused[-1]
+                landed = (sent.written and not answered) or (answered and _may_have_landed(failure))
+                if landed and not reached:
+                    reached = True
+                    deadline = None if budget is None else transport.clock() + budget
+                    retry.until = deadline
+
+                if not reached:
+                    raise
+
+                try:
+                    raise CreateUncertain(create_key, uuid) from failure
+                except CreateUncertain as uncertain:
+                    asked = failure.retry_after if isinstance(failure, GateUnavailable) else None
+                    delay = (
+                        asked if asked is not None and asked > 0 else transport.FALLBACK_RETRY_AFTER
+                    )
+                    if (
+                        deadline is None
+                        or _lasting(failure)
+                        or transport.clock() + delay > deadline
+                    ):
+                        raise
+
+                    before = retry.before(uncertain)
+                    if before is not None:
+                        before(delay)
+
+                    transport.pause(delay)
+                    if transport.clock() > deadline:
+                        raise
+
+                continue
+
+            # The one `409` `_refuse_create` lets through. After a try that may have reached the
+            # gate, it is that try having made the entry, under the identifier the key gives;
+            # before, it is the identifier taken by something nobody here knows of.
+            if reached:
+                return uuid
+
+            raise UuidTaken(uuid)
+
     def _request(
         self,
         method: str,
@@ -1797,6 +1958,8 @@ class GateClient:
         held: float | None = None,
         comparing: bool = True,
         max_response_kilobytes: int | None = None,
+        retry: transport.Retry | None = None,
+        sent: _Sent | None = None,
     ) -> transport.Response:
         """What `_request` does, answering with the whole reply, its tag among it.
 
@@ -1825,6 +1988,10 @@ class GateClient:
         The comparison is read under the bounded limit whatever the request it precedes was
         given: the status is an answer of a bounded shape, and a limit lowered for a read would
         otherwise refuse the request before it was sent.
+
+        **`retry` is budgets already being spent**, which `_create` hands every try of one create
+        so that the call spends one set however many tries it makes, and `sent` is told whether
+        the request's own last attempt began writing it, the comparison's never.
         """
         transport.check_condition(if_match)
         timeout = (
@@ -1832,13 +1999,14 @@ class GateClient:
             if isinstance(connection_timeout, transport.Keep)
             else transport.connection_limit(connection_timeout)
         )
-        retry = transport.Retry(
-            busy=transport.given(retry_busy_timeout, self._retry_busy_timeout),
-            locked=transport.given(retry_locked_timeout, self._retry_locked_timeout),
-            undecided=transport.given(retry_undecided_timeout, self._retry_undecided_timeout),
-            held=held,
-            on_wait=self._on_wait,
-        )
+        if retry is None:
+            retry = transport.Retry(
+                busy=transport.given(retry_busy_timeout, self._retry_busy_timeout),
+                locked=transport.given(retry_locked_timeout, self._retry_locked_timeout),
+                undecided=transport.given(retry_undecided_timeout, self._retry_undecided_timeout),
+                held=held,
+                on_wait=self._on_wait,
+            )
 
         payload = "" if body is None else json.dumps(body, separators=(",", ":"))
 
@@ -1857,7 +2025,7 @@ class GateClient:
             )
 
         return self._attempts(
-            method, path, payload, refuse, retry, timeout, if_match, max_response_kilobytes
+            method, path, payload, refuse, retry, timeout, if_match, max_response_kilobytes, sent
         )
 
     def _attempts(
@@ -1870,6 +2038,7 @@ class GateClient:
         connection_timeout: float,
         if_match: str | None,
         max_response_kilobytes: int | None,
+        sent: _Sent | None = None,
     ) -> transport.Response:
         """One request, sent again for as long as `retry` allows, and the reply that ended it.
 
@@ -1881,7 +2050,13 @@ class GateClient:
         while True:
             try:
                 reply = self._once(
-                    method, path, payload, connection_timeout, if_match, max_response_kilobytes
+                    method,
+                    path,
+                    payload,
+                    connection_timeout,
+                    if_match,
+                    max_response_kilobytes,
+                    sent,
                 )
                 refuse(reply)
             except GateUnavailable as refusal:
@@ -1904,6 +2079,7 @@ class GateClient:
         connection_timeout: float,
         if_match: str | None,
         max_response_kilobytes: int | None,
+        sent: _Sent | None = None,
     ) -> transport.Response:
         """One attempt, on a connection of its own and under a name of its own.
 
@@ -1919,7 +2095,12 @@ class GateClient:
         as well**, since the gate judges by its own clock and this one may run ahead of it:
         until then the gate is asked, and still serves, and renews, a certificate it holds
         current.
+
+        `sent`, where given, is told whether this attempt began writing its request.
         """
+        if sent is not None:
+            sent.written = False
+
         if self._credentials.expired_by(CLOCK_LEEWAY):
             raise NotAdmitted(
                 f"this client's certificate expired at {self._credentials.expires}, so the gate "
@@ -1939,11 +2120,15 @@ class GateClient:
             max_response_kilobytes=max_response_kilobytes,
             dial=self._dial,
         ) as connection:
-            return connection.send(method, path, payload, if_match)
+            try:
+                return connection.send(method, path, payload, if_match)
+            finally:
+                if sent is not None:
+                    sent.written = connection.written
 
 
 def _keeping(
-    on_wait: transport.OnWait | None, stopped: list[tuple[GateUnavailable, Exception]]
+    on_wait: transport.OnWait | None, stopped: list[tuple[GateError, Exception]]
 ) -> transport.OnWait | None:
     """`on_wait`, keeping in `stopped` what ends a wait it is called for, or `None` for none.
 
@@ -1956,7 +2141,7 @@ def _keeping(
 
     called: transport.OnWait = on_wait
 
-    def kept(error: GateUnavailable, delay: float) -> None:
+    def kept(error: GateUnavailable | CreateUncertain, delay: float) -> None:
         try:
             transport.refuse_deferred(called(error, delay))
         except Exception as raised:
@@ -1964,6 +2149,13 @@ def _keeping(
             raise
 
     return kept
+
+
+@dataclass
+class _Sent:
+    """Whether the last attempt of one request began writing it, which `_once` keeps."""
+
+    written: bool = False
 
 
 #: The word of the `409` a create is answered with where the identifier its key gives is taken,
@@ -1974,13 +2166,78 @@ ALREADY_CREATED = "already created"
 def _refuse_create(reply: transport.Response) -> None:
     """What `_refuse` makes of an answer to a create, but `409 already created`, which is let by.
 
-    Let by rather than raised, so that `create_entry` raises `UuidTaken` for it, with the
-    identifier the key gave.
+    Let by rather than raised, because what it means depends on the tries before it, which only
+    `_create` knows.
     """
     if reply.status == 409 and reply.error() == ALREADY_CREATED:
         return
 
     _refuse(reply)
+
+
+#: The word of the one `500` whose write the gate took back out, `VaultWrite.NotSaved`, so that
+#: sending the create again cannot find it made. Every other `500` may leave the write in place.
+NOT_SAVED = "not saved"
+
+
+def _may_have_landed(refusal: Exception) -> bool:
+    """Whether a refusal of the gate's leaves the write of a create in place, or may: a `500`.
+
+    Every word but `not saved`, the one `500` whose write was taken back out: `not verified` is
+    a save that landed and was not read back, and `internal error` usually a write never
+    attempted, but also the answer to a defect once the change is saved, which leaves the
+    change in place, as `Internal` in `openapi.yaml` sets out.
+    """
+    return (
+        isinstance(refusal, RouteRefused) and refusal.status == 500 and refusal.error != NOT_SAVED
+    )
+
+
+def _beneath(raised: Exception, refusal: GateError, uncertain: CreateUncertain) -> None:
+    """`raised`, from `on_wait` in a try of a create that may have landed, carrying `uncertain`.
+
+    `uncertain` goes into the chain of `raised` where `refusal` was, with `refusal` as its
+    `__cause__`, so that what the callback raised reaches the caller as it raised it, and the key
+    and the identifier are still found beneath it. Where the chain does not hold `refusal`,
+    which a callback setting `__context__` itself can make, `uncertain` goes at its end.
+    """
+    uncertain.__cause__ = refusal
+    link: BaseException = raised
+    seen = {id(link)}
+    while (
+        link.__context__ is not None
+        and link.__context__ is not refusal
+        and id(link.__context__) not in seen
+    ):
+        link = link.__context__
+        seen.add(id(link))
+
+    link.__context__ = uncertain
+
+
+def _lasting(failure: Exception) -> bool:
+    """Whether trying a create again cannot change what ended this try of it.
+
+    **A `503` and a connection that failed are tried again**: the gate did nothing, or the
+    connection broke, and either may be over by the next try. That includes a handshake that
+    ended at the transport, a reset or an end of the stream, which is the gate already serving
+    as many connections as it takes or closing what no database it serves answers to. **What
+    TLS itself refuses is not**, a certificate that does not verify, an alert or a version
+    neither side speaks, since the next handshake meets the same certificates; nor is any other
+    answer of the gate's or failure of this client's, since asking again asks the same question,
+    an answer that will not read among them.
+    """
+    if isinstance(failure, GateUnavailable):
+        return False
+
+    if not isinstance(failure, TransportError):
+        return True
+
+    # Python's own names for a stream that ended: cspell:ignore SSLEOF
+    cause = failure.__cause__
+    return isinstance(cause, ssl.SSLError) and not isinstance(
+        cause, ssl.SSLEOFError | ssl.SSLZeroReturnError | ssl.SSLSyscallError
+    )
 
 
 def _object(reply: transport.Response) -> dict[str, Any]:

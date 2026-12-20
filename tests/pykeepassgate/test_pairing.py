@@ -34,8 +34,10 @@ from pykeepassgate import pairing as pairing_module
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import (
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
+    GateError,
     GateUnavailable,
     MalformedToken,
     PairingError,
@@ -1284,7 +1286,7 @@ class GaveUp(Exception):
     """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
 
 
-async def waiting_later(error: GateUnavailable, delay: float) -> None:
+async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     """An `on_wait` written for an event loop, which a pairing calling it would never await."""
     raise GaveUp
 
@@ -1318,9 +1320,9 @@ class TestTheCallbackBeforeAWait:
         answering.request_refusals = [(503, "locked")]
         gate.handler = answering
         gate.retry_after = "3"
-        told: list[tuple[type[GateUnavailable], float, int, int]] = []
+        told: list[tuple[type[GateError], float, int, int]] = []
 
-        def telling(error: GateUnavailable, delay: float) -> None:
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             told.append((type(error), delay, len(gate.requests), len(waited)))
 
         stored = api.pair(
@@ -1354,7 +1356,7 @@ class TestTheCallbackBeforeAWait:
         gate.retry_after = "2"
         told: list[tuple[dt.datetime | None, float]] = []
 
-        def telling(error: GateUnavailable, delay: float) -> None:
+        def telling(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             assert isinstance(error, GateBusy)
             told.append((error.held_until, delay))
 
@@ -1378,7 +1380,7 @@ class TestTheCallbackBeforeAWait:
         stopped = GaveUp("waited long enough")
         where = tmp_path / "kept"
 
-        def giving_up(error: GateUnavailable, delay: float) -> None:
+        def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             raise stopped
 
         with pytest.raises(GaveUp) as raised:
@@ -1407,7 +1409,7 @@ class TestTheCallbackBeforeAWait:
         until = (dt.datetime.now(dt.UTC) + dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
         pairing_gate.request_refusals = [(503, {"error": "busy", "heldUntil": until})]
 
-        def giving_up(error: GateUnavailable, delay: float) -> None:
+        def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             raise GaveUp
 
         with pytest.raises(GaveUp):
@@ -1463,7 +1465,7 @@ class TestTheCallbackBeforeAWait:
         # The loop a `Pairing` driven by hand runs, which `api.pair` builds without budgets.
         pairing_gate.hello_refusals = [(503, "locked"), (503, "busy")]
         gate.retry_after = "2"
-        told: list[tuple[type[GateUnavailable], float]] = []
+        told: list[tuple[type[GateError], float]] = []
 
         exchange = Pairing(
             gate.port,
@@ -1483,7 +1485,7 @@ class TestTheCallbackBeforeAWait:
     ) -> None:
         pairing_gate.hello_refusals = [(503, "locked")] * 5
 
-        def giving_up(error: GateUnavailable, delay: float) -> None:
+        def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
             raise GaveUp
 
         with pytest.raises(GaveUp):
