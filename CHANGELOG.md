@@ -121,6 +121,20 @@ none, since it releases both.
   password, asked for at a terminal and read from standard input otherwise. Standard input holds one
   value, so without a terminal only one of `--password` and a `--protected-field NAME` may read it,
   and a second is exit 2 with nothing sent. The two forms mix in one command.
+- **A create can be sent again until it is answered, under a `createKey`**: a random value the
+  client makes fresh for a single create, sends with every try of it and never uses for another
+  create. It is not a name and not something to reuse. The gate makes the entry under an
+  identifier derived from the key and the client's client key, which the client computes before
+  the first try, and a try that finds that identifier taken is `409 already created` and makes
+  nothing. On a try after the first, an earlier try landed; on the first try, the identifier is
+  taken and nothing more is known, so the program makes a new random key and creates again. The
+  word is not `conflict`, which stays the answer for a name in `fields` that is taken. An entry
+  deleted for good keeps its identifier taken only while the database keeps its record of deleted
+  nodes, and a key that is used up does not stop a client holding `create` from making the entry
+  again under another key. Without a key, a create sent again makes another entry, as before:
+  `API.md` §413.
+- **`create_entry` takes `create_key`**, which it sends as `createKey`, and `api.entry_uuid` gives
+  the identifier the gate makes the entry under, from the client's own `client_key` and the key.
 - **What a client may do at a group or an entry is answered with `sealed`** beside the masks:
   `true` where the node's own rules refuse every profile they do not name, which is the KPG tab's
   **Refuse any profile not named here** on that node, the box's third mark and a setting whose

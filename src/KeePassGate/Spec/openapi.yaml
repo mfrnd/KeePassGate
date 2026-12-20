@@ -1092,6 +1092,16 @@ paths:
         `createField` asks: `create`, and for a protected value `protected` beside it in one rule,
         each asked of this group, whose rules the new entry has since it holds none of its own.
         `NewEntry` describes what each field is held to.
+
+        **A create can be sent again until it is answered, under a `createKey`**: a random value
+        the client makes fresh for this one create and never uses again, from which and from
+        this client's client key the entry's identifier is derived. A try after an earlier try
+        landed is `409 already created` and makes nothing, and the client finds the entry under
+        the identifier it computed, where its rules let it read. The same answer to the first
+        try means the identifier the key gives is already taken, which is all the gate knows:
+        make a new random key and create again. `NewEntry` describes the derivation, and
+        `API.md` §413 why an identifier is derived rather than chosen. Without a key, a create
+        sent again makes another entry.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1111,7 +1121,7 @@ paths:
         "404":
           $ref: "#/components/responses/Unreachable"
         "409":
-          $ref: "#/components/responses/Conflict"
+          $ref: "#/components/responses/AlreadyCreated"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
         "500":
@@ -2169,7 +2179,8 @@ components:
       additionalProperties: false
       description: |
         What `createEntry` makes an entry with: the members of `EntryFields`, which mean what that
-        schema describes, and `fields`, the custom fields the entry is made with.
+        schema describes, `fields`, the custom fields the entry is made with, and `createKey`,
+        which lets the create be sent again and is nothing the entry holds.
       properties:
         Title:
           type: string
@@ -2191,6 +2202,33 @@ components:
           type: string
           maxLength: 20
           description: As `EntryFields` describes, `auto` included.
+        # Read by the handler and stored nowhere, as `expires` is read and stored as an expiry, so
+        # that neither becomes a custom field. `CreateKey` is the derivation, held to the client's
+        # by the protocol vectors on both sides.
+        createKey:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: |
+            A random value this client makes fresh for this one create, such as 16 random bytes
+            in hexadecimal, and never uses again: it is there so that this create can be sent
+            again until it is answered, without making a second entry, and it is not a name. The
+            entry is made under the identifier SHA-256 makes of the ASCII label `kpg-entry-uuid`,
+            then this client's client key as its 32 bytes, then this in UTF-8: the first 16 bytes
+            of the digest, with the high four bits of byte 7 set to `1000` and the high two bits
+            of byte 8 to `10`, counting from 0, written as 32 hexadecimal characters. Those are
+            the bits RFC 9562 gives a version 8 identifier, where KeePass's own identifiers, kept
+            in the same byte order, carry version 4. The client key is the `clientKey` pairing
+            handed over, which a renewal keeps, so a try sent with a renewed certificate is still
+            a try of the same create, and no other client's key reaches the identifier. The `201`
+            answers the identifier in upper case, as it answers any. Where a group or an entry of
+            this database already carries it, in the recycle bin, moved where this client cannot
+            reach it or anywhere else, or a node deleted for good carried it, the create is
+            `409 already created` and nothing is made: on a try after the first, an earlier try
+            landed, and on the first try, the identifier is taken and nothing more is known, so
+            make a new random key and create again. A node deleted for good counts only while the
+            database keeps its record of deleted nodes. Neither the entry nor the audit holds
+            this.
         # The one map this wire carries, so that an entry and its fields are one write and a
         # failure between two requests cannot leave an entry missing a field. A map's keys are
         # held to nothing a schema can state, OpenAPI 3.0 having no `propertyNames`, so the handler
@@ -2963,6 +3001,31 @@ components:
         the rules do not reach. A removal is asked of the group a node is leaving and the root is
         leaving nothing, so the question is refused before it reaches a handler that could call
         it a conflict, and a client that asked cannot tell the root from a group it may not have.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+    # Two words rather than a single word, because a create sent again is asking whether an earlier
+    # try landed, and `conflict` there would read as a body that can never be made, as API.md
+    # §413 sets out.
+    AlreadyCreated:
+      description: |
+        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a
+        name in the body that is taken, or that the database cannot tell from a name the entry
+        would already hold. `already created` is a `createKey` whose identifier a group or an
+        entry of this database carries, or a node deleted for good carried, and nothing is made.
+        Sent again after a try whose answer never arrived, it means an earlier try landed, and
+        the entry is under the identifier the key gives. Answered to the first try of a create,
+        it means the identifier the key gives is already taken, which is all the gate knows:
+        make a new random key and create again. It is answered wherever that node is, the
+        recycle bin and nodes this client cannot reach included, since the identifier is
+        derived from this client's own key, and it tells nothing of where the node is or whether
+        it is still there. Decided after every refusal about the body, so a body that can never
+        be made is still `400` or `conflict`, and before whether an Add Group dialog that may take
+        the group back out is open, so that dialog turns it into no `503`. A `503 busy` the
+        writer answers before the write begins, KeePass busy with something of its own or a
+        dialog that would put a copy back, still comes first.
       content:
         application/json:
           schema:

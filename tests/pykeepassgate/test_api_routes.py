@@ -551,6 +551,35 @@ def test_an_entry_and_its_custom_fields_are_one_request(
     assert sent[-1] == {"fields": {"left open": {"value": ""}}}
 
 
+def test_a_create_key_is_sent_as_given_and_its_refusal_is_told_from_a_taken_name(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    """`createKey` goes only with a create given a key, and `already created` keeps its word.
+
+    The word is what tells an identifier that is taken from a name that is taken, so the client
+    hands it over as the gate gave it.
+    """
+    sent: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return 201, json.dumps({"uuid": UUID})
+
+    gate.handler = answer
+
+    assert paired.create_entry(title="an invented service", create_key="0f1e2d3c") == UUID
+    assert sent[-1] == {"Title": "an invented service", "createKey": "0f1e2d3c"}
+
+    paired.create_entry(title="an invented service")
+    assert sent[-1] == {"Title": "an invented service"}, "no key, no member"
+
+    gate.handler = lambda path, body, client: (409, json.dumps({"error": "already created"}))
+    with pytest.raises(RouteRefused) as refused:
+        paired.create_entry(title="an invented service", create_key="0f1e2d3c")
+
+    assert (refused.value.status, refused.value.error) == (409, "already created")
+
+
 def test_every_create_takes_the_201_the_document_declares(
     gate: FakeGate, paired: GateClient
 ) -> None:
@@ -935,9 +964,11 @@ WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, 
     ("readEntry", lambda c: c.entry(AWKWARD), {"uuid": AWKWARD}, None),
     (
         "createEntry",
-        lambda c: c.create_entry(AWKWARD, **STANDARD, expires="auto", fields=FIELDS),
+        lambda c: c.create_entry(
+            AWKWARD, **STANDARD, expires="auto", fields=FIELDS, create_key="0f1e2d3c" * 4
+        ),
         {"uuid": AWKWARD},
-        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT},
+        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT, "createKey": "0f1e2d3c" * 4},
     ),
     (
         "updateEntry",

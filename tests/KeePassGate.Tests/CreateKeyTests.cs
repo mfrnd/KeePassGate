@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The identifier a create key gives, held to what `CreateKey` sets out beyond the values
-    /// `ProtocolVectorsTests` pins.
+    /// The identifier a create key gives, held to what `API.md` §413 and `NewEntry` set out
+    /// beyond the values `ProtocolVectorsTests` pins.
     /// </summary>
     [TestFixture]
     public sealed class CreateKeyTests

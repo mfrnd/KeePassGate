@@ -20,7 +20,7 @@ from typing import Any
 import pytest
 import yaml
 
-from pykeepassgate import __version__, api
+from pykeepassgate import __version__, api, create_key
 from pykeepassgate import client as client_module
 from pykeepassgate import model as model_module
 from pykeepassgate import pairing as pairing_module
@@ -390,6 +390,27 @@ def test_a_field_made_with_its_entry_is_the_member_the_document_declares(
         inspect.signature(api.NewField).parameters
     )
     assert "fields" in inspect.signature(GateClient.create_entry).parameters
+
+
+def test_a_create_key_is_the_member_the_document_declares_and_its_409_has_a_word_of_its_own(
+    document: dict[str, Any],
+) -> None:
+    """`createKey` is a string on `NewEntry`, and the `409` it can bring is told from `conflict`.
+
+    A caller tells an identifier that is taken from a name that is taken by the word alone, so the
+    response `createEntry` declares has to name both.
+    """
+    schemas = document["components"]["schemas"]
+    member = schemas["NewEntry"]["properties"]["createKey"]
+    declared = document["paths"]["/groups/{uuid}/entries"]["post"]["responses"]["409"]
+    described = document["components"]["responses"]["AlreadyCreated"]["description"]
+
+    assert member["type"] == "string"
+    assert member["maxLength"] == create_key.LONGEST
+    assert declared == {"$ref": "#/components/responses/AlreadyCreated"}
+    assert "`already created`" in described
+    assert "`conflict`" in described
+    assert "create_key" in inspect.signature(GateClient.create_entry).parameters
 
 
 def test_a_field_listing_declares_its_fields_and_no_other_member(

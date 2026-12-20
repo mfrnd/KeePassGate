@@ -27,6 +27,19 @@ namespace KeePassGate.Tests.Fakes
 
         private readonly Dictionary<string, Node> _groups = new Dictionary<string, Node>(StringComparer.Ordinal);
         private readonly Dictionary<string, Kept> _entries = new Dictionary<string, Kept>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The identifiers of the nodes removed, which the real vault finds among the database's
+        /// deleted objects, in either case, as KeePass reads an identifier in either.
+        /// </summary>
+        private readonly HashSet<string> _deleted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Held for the whole of a change, as KeePass's thread and the writer's lock hold the real
+        /// vault's, so that two changes from two threads take their turns in sequence.
+        /// </summary>
+        private readonly object _turn = new object();
+
         private readonly Node _root;
 
         private int _next;
@@ -360,10 +373,16 @@ namespace KeePassGate.Tests.Fakes
         /// </remarks>
         public string AddEntry(string groupUuid, string title)
         {
+            return AddEntry(groupUuid, title, null);
+        }
+
+        /// <summary>The same, under this identifier, or under a new identifier for null.</summary>
+        private string AddEntry(string groupUuid, string title, string uuid)
+        {
             var group = Find(groupUuid)
                 ?? throw new InvalidOperationException("there is no group called " + groupUuid);
 
-            var entry = new Kept(Identifier(), group.Uuid, group.Rules.Child(title));
+            var entry = new Kept(uuid ?? Identifier(), group.Uuid, group.Rules.Child(title));
             entry.Fields["Title"] = title;
             _entries[entry.Uuid] = entry;
             return entry.Uuid;
@@ -954,6 +973,7 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 _groups.Remove(group.Uuid);
+                _deleted.Add(group.Uuid);
                 return VaultWrite.Done();
             });
         }
@@ -963,12 +983,20 @@ namespace KeePassGate.Tests.Fakes
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
             VaultExpiry expiry = null,
-            IReadOnlyList<VaultNewField> custom = null)
+            IReadOnlyList<VaultNewField> custom = null,
+            string uuid = null)
         {
             // The real vault's rule: refused by the handler first, so a failure on this side.
             if (custom != null && custom.Any(field => field == null || string.IsNullOrEmpty(field.Name) || Reserves(field.Name)))
             {
                 return VaultWrite.Failed("a custom field of a new entry needs a name the store does not keep");
+            }
+
+            // The real vault's rule: only the handler names an identifier, and only an identifier
+            // it derived.
+            if (uuid != null && (uuid.Length != 32 || !uuid.All(Uri.IsHexDigit) || uuid.All(c => c == '0')))
+            {
+                return VaultWrite.Failed("a new entry was asked to carry text that is no identifier");
             }
 
             return Change(() =>
@@ -1005,13 +1033,25 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
+                // The real vault's rule and its order: after the body and before the dialog, of
+                // every node there is, reachable or not, and of every node removed.
+                if (uuid != null && Taken(uuid))
+                {
+                    return VaultWrite.AlreadyCreated("an entry or a group already carries the identifier the create key gives");
+                }
+
+                if (uuid != null && _deleted.Contains(uuid))
+                {
+                    return VaultWrite.AlreadyCreated("the identifier the create key gives belonged to a node deleted for good");
+                }
+
                 if (Busy != null)
                 {
                     return VaultWrite.Busy(Busy);
                 }
 
-                var uuid = AddEntry(group.Uuid, string.Empty);
-                var entry = _entries[uuid];
+                var created = AddEntry(group.Uuid, string.Empty, uuid);
+                var entry = _entries[created];
 
                 foreach (var name in Standard)
                 {
@@ -1052,7 +1092,7 @@ namespace KeePassGate.Tests.Fakes
                     entry.Expires = expiry.When;
                 }
 
-                return VaultWrite.Created(uuid);
+                return VaultWrite.Created(created);
             });
         }
 
@@ -1141,6 +1181,7 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 _entries.Remove(entry.Uuid);
+                _deleted.Add(entry.Uuid);
                 return VaultWrite.Done();
             });
         }
@@ -1518,20 +1559,34 @@ namespace KeePassGate.Tests.Fakes
         private VaultWrite Change(Func<VaultWrite> change)
         {
             // A change has KeePass's thread for the whole of its turn, so nothing it looks up is
-            // looked up with nothing held.
-            _changing++;
-            try
+            // looked up with nothing held, and no other change runs beside it.
+            lock (_turn)
             {
-                Looking();
+                _changing++;
+                try
+                {
+                    Looking();
 
-                // Not `Busy`, which each change answers itself once it has found the node, so that
-                // a node gone or a name taken is answered first, as the real vault answers them.
-                return Blocked != null ? VaultWrite.Failed(Blocked) : change();
+                    // Not `Busy`, which each change answers itself once it has found the node, so
+                    // that a node gone or a name taken is answered first, as the real vault
+                    // answers them.
+                    return Blocked != null ? VaultWrite.Failed(Blocked) : change();
+                }
+                finally
+                {
+                    _changing--;
+                }
             }
-            finally
-            {
-                _changing--;
-            }
+        }
+
+        /// <summary>
+        /// Whether a group or an entry carries the identifier, in either case, whether or not any
+        /// route reaches it, as the real vault asks it of the whole tree.
+        /// </summary>
+        private bool Taken(string uuid)
+        {
+            return _groups.Keys.Concat(_entries.Keys).Any(
+                held => string.Equals(held, uuid, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>Counts one lookup or change, and runs what <see cref="After"/> left once it is due.</summary>

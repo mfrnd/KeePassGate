@@ -341,16 +341,18 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_new_entry_s_members_beside_its_fields_are_held_as_an_update_s_are()
+        public void A_new_entry_s_members_beside_its_fields_and_its_create_key_are_held_as_an_update_s_are()
         {
             // `NewEntry` repeats `EntryFields` because the checker implements no `allOf`, so the
-            // repetition is what has to be held to agreeing.
+            // repetition is what has to be held to agreeing. The create key names the creation
+            // rather than anything the entry holds, so an update has nothing to match it with.
             var operations = SpecDocument.Embedded().Operations.ToDictionary(o => o.OperationId, StringComparer.Ordinal);
             var created = operations["createEntry"].Body;
             var updated = operations["updateEntry"].Body;
 
             Assert.That(
-                created.Properties.Keys.Where(name => name != VaultHandlers.FieldsMember),
+                created.Properties.Keys.Where(
+                    name => name != VaultHandlers.FieldsMember && name != VaultHandlers.CreateKeyMember),
                 Is.EquivalentTo(updated.Properties.Keys));
 
             foreach (var name in updated.Properties.Keys)

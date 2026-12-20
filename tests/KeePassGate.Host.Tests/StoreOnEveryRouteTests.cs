@@ -122,8 +122,10 @@ namespace KeePassGate.Host.Tests
 
         /// <summary>
         /// The members a body may carry that name no group, entry or string: a group's and an
-        /// entry's own values, a string's value, an attachment's bytes, and what pairing and
-        /// renewal send. `name` is held apart, by the route it arrives on.
+        /// entry's own values, a string's value, an attachment's bytes, what pairing and renewal
+        /// send, and a create key, which the identifier of the entry it makes is derived from
+        /// with the caller's client key, so that no caller chooses which node it is, `API.md`
+        /// §413. `name` is held apart, by the route it arrives on.
         /// </summary>
         /// <remarks>
         /// A member missing from this list fails the shape of its operation, so a body that comes
@@ -132,7 +134,7 @@ namespace KeePassGate.Host.Tests
         private static readonly ISet<string> NamingNoNode = new HashSet<string>(StringComparer.Ordinal)
         {
             "Name", "Notes", "Title", "UserName", "Password", "URL", "expires",
-            "value", "protected", "content", "lifetime", "proof", "profiles",
+            "value", "protected", "content", "lifetime", "proof", "profiles", "createKey",
         };
 
         private const string Profile = "agent";

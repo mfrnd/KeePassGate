@@ -8,7 +8,7 @@ namespace KeePassGate.Pipeline
 {
     /// <summary>
     /// The identifier an entry made under a create key is given, which the client that sent the
-    /// key computes as well.
+    /// key computes as well, `API.md` §413.
     /// </summary>
     /// <remarks>
     /// <c>SHA-256(label || client key || create key)</c>: the ASCII label, the client key as its 32
@@ -55,8 +55,9 @@ namespace KeePassGate.Pipeline
         /// hexadecimal characters, <see cref="CertificateDigest.IsDigest"/>.
         /// </param>
         /// <param name="createKey">
-        /// The create key, as text. Nothing about it is asked here beyond its being whole
-        /// characters.
+        /// The create key as the body carried it, after the reader decoded it. Nothing about it is
+        /// asked here beyond its being whole characters: the routing table holds it to its lengths
+        /// and the reader to what every string on the wire is held to.
         /// </param>
         public static string Uuid(string clientKey, string createKey)
         {

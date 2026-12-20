@@ -17,6 +17,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from .client import ROOT, GateClient, NewField, Renewal, Status
+from .create_key import entry_uuid
 from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
 from .errors import (
     AmbiguousName,
@@ -151,6 +152,7 @@ __all__ = [
     "Unresolved",
     "Withheld",
     "default_directory",
+    "entry_uuid",
     "forget",
     "load",
     "pair",

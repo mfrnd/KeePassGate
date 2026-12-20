@@ -18,12 +18,15 @@ which is what makes them reproducible on the other side.
 from __future__ import annotations
 
 import base64
+import json
+from typing import Any
 
 import pytest
 
 from pykeepassgate import create_key, proofs, sni, transport
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import MalformedToken
+from test_reference import REPOSITORY
 
 TOKEN = bytes(range(32))
 NONCE = bytes(range(100, 116))
@@ -47,6 +50,18 @@ RESPONDER_CLAIM = "kpg://host/responder"
 ENTRY_UUID = "A9C669ABDFBABA859215C4416AB40CAA"
 ENTRY_UUID_BEYOND_ASCII = "F0D7B1A09DB9E882B131BC6E060D0B4D"
 ENTRY_UUID_ANOTHER_CLIENT = "1193A5AB1E08D88390E00AF9A15A64A7"
+
+#: Create keys as the gate's reader judges them, which `ApiTests` holds the gate to as well.
+CREATE_KEY_VECTORS = REPOSITORY / "tests" / "Shared" / "CreateKeyVectors.json"
+
+
+def _create_keys(judged: str) -> list[dict[str, Any]]:
+    """The keys the reader refuses or takes, or none where these tests are not in the repository."""
+    if not CREATE_KEY_VECTORS.exists():  # pragma: no cover, only outside the repository
+        return []
+
+    cases: list[dict[str, Any]] = json.loads(CREATE_KEY_VECTORS.read_text("utf-8"))[judged]
+    return cases
 
 
 def unb64(text: str) -> bytes:
@@ -220,12 +235,17 @@ class TestCreateKey:
             assert made[7] >> 4 == 8
             assert made[8] >> 6 == 2
 
+    def test_the_longest_key_the_gate_takes_is_counted_in_code_points(self) -> None:
+        assert create_key.entry_uuid(ONE_CLIENT, "\U0001f511" * create_key.LONGEST)
+
     @pytest.mark.parametrize(
         ("client_key", "key"),
         [
             (ONE_CLIENT.upper(), FRESH),
             (ONE_CLIENT[2:], FRESH),
             ("", FRESH),
+            (ONE_CLIENT, ""),
+            (ONE_CLIENT, "x" * (create_key.LONGEST + 1)),
             (ONE_CLIENT, "a\ud800"),
         ],
     )
@@ -234,3 +254,20 @@ class TestCreateKey:
     ) -> None:
         with pytest.raises(ValueError):
             create_key.entry_uuid(client_key, key)
+
+    @pytest.mark.parametrize("case", _create_keys("refused"), ids=lambda case: case["why"])
+    def test_a_key_the_gate_s_reader_refuses_is_refused_here(self, case: dict[str, Any]) -> None:
+        with pytest.raises(ValueError, match="refuses in any string"):
+            create_key.entry_uuid(ONE_CLIENT, case["key"])
+
+    @pytest.mark.parametrize("case", _create_keys("taken"), ids=lambda case: case["why"])
+    def test_a_key_the_gate_s_reader_takes_is_derived_from(self, case: dict[str, Any]) -> None:
+        assert len(create_key.entry_uuid(ONE_CLIENT, case["key"])) == 32
+
+    def test_the_shared_keys_are_where_both_halves_read_them(self) -> None:
+        # Inside the repository a file that is not there fails rather than leaving the two tests
+        # above with nothing to run, as the reference vectors do.
+        if not (REPOSITORY / "pyproject.toml").exists():  # pragma: no cover, only outside it
+            pytest.skip("no repository, so no shared keys")
+
+        assert _create_keys("refused") and _create_keys("taken")

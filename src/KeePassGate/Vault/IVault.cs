@@ -250,12 +250,24 @@ namespace KeePassGate.Vault
         /// name taken. A name that is empty or that <see cref="Reserves"/> is a failure on this
         /// side, since the handler refuses both before asking.
         /// </param>
+        /// <param name="uuid">
+        /// The identifier the entry is made with, which the handler derives from the caller's
+        /// create key, `API.md` §413, or null for an identifier drawn at random, as KeePass draws
+        /// its own. An identifier held anywhere in the database, by a group or an entry, the
+        /// recycle bin and the plugin's store included, or by a node the database records as
+        /// deleted for good, is <see cref="VaultWrite.AlreadyCreated"/>. That is asked inside the
+        /// change, under the writer's lock, so that two requests carrying one create key make one
+        /// entry between them, after every answer the body alone decides and before whether a
+        /// dialog is filling the group. Text that is no identifier is a failure on this side, since
+        /// the handler hands over only what it derived.
+        /// </param>
         VaultWrite CreateEntry(
             string groupUuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
             VaultExpiry expiry = null,
-            IReadOnlyList<VaultNewField> custom = null);
+            IReadOnlyList<VaultNewField> custom = null,
+            string uuid = null);
 
         /// <summary>
         /// Sets the strings named on an entry, and one it already holds keeps the protection it had.

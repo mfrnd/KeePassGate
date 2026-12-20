@@ -1068,6 +1068,7 @@ class GateClient:
         notes: str | None = None,
         expires: datetime | Literal["auto", False] | None = None,
         fields: Mapping[str, NewField] | None = None,
+        create_key: str | None = None,
     ) -> str:
         """Put a new entry in a group, and answer with what addresses it.
 
@@ -1089,6 +1090,17 @@ class GateClient:
         database cannot tell from one of them or from another name in `fields`, is `409`, and a
         name `create_field` would refuse as malformed, a name beginning `KPG.` among them, is
         `400`, the answer `create_field` gives it.
+
+        **`create_key` lets a create be sent again until it is answered**: a random value made fresh
+        for this one create, such as `secrets.token_hex(16)` makes, sent with every try of it and
+        never used for another create. It is not a name and not something to reuse. The gate makes
+        the entry under the identifier `pykeepassgate.create_key.entry_uuid` gives for this client's
+        client key and the key, so the identifier is known before the first try. A try the gate
+        finds that identifier taken for is `RouteRefused` with `409` and the word `already created`,
+        and nothing is made: on a try after the first, an earlier try landed, and on the first try,
+        the identifier is taken and nothing more is known, so make a new random key and create
+        again. The word is not `conflict`, which is a name in `fields` that is taken. Without a key,
+        a create sent again makes another entry.
         """
         body = self._standard(title, username, password, url, notes)
         if expires is not None:
@@ -1096,6 +1108,9 @@ class GateClient:
 
         if fields:
             body["fields"] = {name: _new_field(new) for name, new in fields.items()}
+
+        if create_key is not None:
+            body["createKey"] = create_key
 
         return made(self._request("POST", f"/groups/{_segment(group)}/entries", body, _refuse))
 

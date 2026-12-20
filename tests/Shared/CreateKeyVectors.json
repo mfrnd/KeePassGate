@@ -1,0 +1,20 @@
+{
+  "about": "Create keys as the gate's reader judges them, JsonBody.IsUsable: ApiTests holds the gate to these and test_protocol.py holds the client's entry_uuid to them, so that the client refuses before anything is sent exactly what the gate would refuse.",
+  "refused": [
+    { "why": "a space alone", "key": " " },
+    { "why": "whitespace alone", "key": " \t\r\n" },
+    { "why": "a null", "key": "a\u0000b" },
+    { "why": "a control character", "key": "a\u0001b" },
+    { "why": "the last control character", "key": "a\u001fb" },
+    { "why": "U+FFFE", "key": "a\ufffeb" },
+    { "why": "U+FFFF", "key": "a\uffffb" }
+  ],
+  "taken": [
+    { "why": "a tab and line breaks among other characters", "key": "a\tb\r\nc" },
+    { "why": "spaces around other characters", "key": " a " },
+    { "why": "a delete character", "key": "a\u007fb" },
+    { "why": "a next line character", "key": "a\u0085b" },
+    { "why": "a no-break space alone", "key": "\u00a0" },
+    { "why": "the last character before U+FFFE", "key": "a\ufffdb" }
+  ]
+}

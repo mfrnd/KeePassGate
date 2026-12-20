@@ -2188,7 +2188,9 @@ A write failure is reported, not fatal, so a full disk cannot silently revoke ev
 access, and its end is reported too, with how many decisions went unrecorded while it lasted.
 A line records the authorization and not what the request then did, so a permitted line also stands
 for a request answered afterwards with a malformed body, `404 no field` or `404 no attachment`, a
-conflict, `412`, `503 busy` or a failure, none of which gets a line of its own. **A refused line can
+conflict, `409 already created` among them, `412`, `503 busy` or a failure, none of which gets a
+line of its own. A create's `createKey` is in no line, nor the identifier it gives, `API.md` §413:
+its line names the group, and a random value would tell the operator nothing. **A refused line can
 stand beside `503 busy` as well.** A request decided in a hold that does not last is answered `busy`
 whatever was decided there, and keeps the line of what was decided: a request the rules refuse, a
 read or a change asked about before its turn alike, leaves a `refused` line while its client is told
