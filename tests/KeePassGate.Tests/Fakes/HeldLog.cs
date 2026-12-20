@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using KeePassGate.Diagnostics;
 
@@ -11,6 +12,8 @@ namespace KeePassGate.Tests.Fakes
     /// </summary>
     internal sealed class HeldLog : IGateLog
     {
+        private readonly object _lock = new object();
+        private readonly List<string> _messages = new List<string>();
         private int _errors;
 
         /// <summary>Set once the first error has been reported, and is being held.</summary>
@@ -27,6 +30,18 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>The priority that thread ran at as it reported the first error.</summary>
         public ThreadPriority ReportedAt { get; private set; }
 
+        /// <summary>Every error reported so far, in the order each was reported.</summary>
+        public IReadOnlyList<string> Errors
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _messages.ToArray();
+                }
+            }
+        }
+
         public void Info(string message)
         {
         }
@@ -37,6 +52,11 @@ namespace KeePassGate.Tests.Fakes
 
         public void Error(string message, Exception error)
         {
+            lock (_lock)
+            {
+                _messages.Add(message);
+            }
+
             if (Interlocked.Increment(ref _errors) == 1)
             {
                 Reporter = Thread.CurrentThread;

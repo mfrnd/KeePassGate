@@ -2265,7 +2265,8 @@ namespace KeePassGate.Bridge
         /// **And never waiting**, because this is KeePass's own thread inside the writer's lock.
         /// The line is written without waiting for the client's turn, and the operation takes that
         /// turn once the write returns, on the client's own connection, as `AdmissionAudit` says.
-        /// Nor for the file: the audit hands every line to a writer of its own,
+        /// Nor for the file: the audit hands every line to a writer of its own, and queues a line
+        /// recorded on this thread past its bound rather than waiting for room,
         /// `JsonLinesAudit.Record`. An audit swallows what it cannot write, so a full disk fails
         /// nothing here either.
         /// </remarks>

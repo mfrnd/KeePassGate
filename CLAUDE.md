@@ -310,9 +310,14 @@ designing around them.
   queued the same way, `ControlUiThread.MayNotWait`; every line keeps its place, an answer can reach
   its client a few milliseconds before its line is in the file, KeePass's exit waits for both
   writers for two seconds at most, `PluginFiles.ExitWait`, and a line still queued when the process
-  ends is lost. A defect in the save itself, which runs every other plugin's handlers, is settled
-  by a `finally` as the database leaves it, and still reaches the connection thread: a change the
-  file received is written down, and a change it never received is taken back out.
+  ends is lost. **The audit's queue is bounded at a thousand lines**, the operator's ruling of
+  2026-12-20, because locking clients out is better than losing audit lines: past it a connection's
+  line waits for room with no limit, its answer and its connection held with it, so storage that
+  stays stalled ends with every connection held, while KeePass's thread, and a thread holding it
+  still, queues past the bound without waiting. A defect in the save itself, which runs every other
+  plugin's handlers, is settled by a `finally` as the database leaves it, and still reaches the
+  connection thread: a change the file received is written down, and a change it never received is
+  taken back out.
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
   which was safe, because KeePass's database settings dialog holds no copy of anything this
@@ -1874,8 +1879,10 @@ withheld is known once they are made.
 a line where it decides and keeps it in a `DecisionLines`, the answer inside a change's turn in
 place of the router's, and the router writes what was kept on the caller's own connection, so the
 audit's pacing is never paid for on KeePass's thread, and each line goes to the audit's own writer
-once its turn has come, so its file is paid for by no answer. A line carries the moment of its
-decision, so lines can stand in the file out of the order of their times.
+once its turn has come, so its file is paid for by no answer while the writer keeps up. Past the
+writer's bound of a thousand lines waiting, a line waits for room, its answer with it, and so does
+the turn an absent field name is charged, so the two stay answered alike. A line carries the moment
+of its decision, so lines can stand in the file out of the order of their times.
 **Each client's lines are paced**, by `DecisionPace`: a
 thousand at once and ten a second after that, per client key, so a renewal keeps the allowance the
 client has spent, and a decision past that waits on the caller's own connection rather than being

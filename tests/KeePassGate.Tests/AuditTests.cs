@@ -277,17 +277,41 @@ namespace KeePassGate.Tests
         /// <summary>The audit at this path, which the test's end closes and waits for.</summary>
         private JsonLinesAudit Opened(string path, IGateLog log)
         {
-            return Opened(path, log, null);
+            return Opened(path, log, null, null);
         }
 
         /// <summary>
-        /// The same, counting a line that could not be shaped in these incidents.
+        /// The same, counting a line that could not be shaped in these incidents, and asking this
+        /// whether the thread recording a line may not wait for room.
         /// </summary>
-        private JsonLinesAudit Opened(string path, IGateLog log, GateIncidents incidents)
+        private JsonLinesAudit Opened(string path, IGateLog log, GateIncidents incidents, Func<bool> mayNotWait)
         {
-            var audit = new JsonLinesAudit(path, log, incidents);
+            var audit = new JsonLinesAudit(path, log, incidents, mayNotWait);
             _opened.Add(audit);
             return audit;
+        }
+
+        /// <summary>
+        /// Holds the writer inside its first write, which the held file refuses, and fills the
+        /// queue behind it to the bound, so that the next line recorded on a thread that may wait
+        /// finds no room. Called with the file held.
+        /// </summary>
+        private static void Full(JsonLinesAudit audit, Fakes.HeldLog log)
+        {
+            audit.Record(Entry("listEntries", false));
+            Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+            for (var i = 0; i < JsonLinesAudit.QueueBound; i++)
+            {
+                audit.Record(Entry("getEntry", true));
+            }
+        }
+
+        /// <summary>
+        /// A thread, not yet started, that ends with the test run however the test ends.
+        /// </summary>
+        private static System.Threading.Thread Background(Action work)
+        {
+            return new System.Threading.Thread(() => work()) { IsBackground = true };
         }
 
         /// <summary>
@@ -928,7 +952,7 @@ namespace KeePassGate.Tests
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
             var incidents = new GateIncidents(log);
-            var audit = Opened(path, log, incidents);
+            var audit = Opened(path, log, incidents, null);
             var broken = new AuditEntry(
                 DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "readEntry", "7b1c", "3a9f", false,
                 AccessCheckReason, new UnreadableList());
@@ -1170,6 +1194,188 @@ namespace KeePassGate.Tests
             Assert.That(System.Linq.Enumerable.Single(log.Errors).Message, Does.Contain("was closed"),
                 "and the log is told once");
             Assert.That(File.ReadAllLines(path), Has.Length.EqualTo(1), "the line handed over before the close is the only line");
+        }
+
+        [Test]
+        public void A_connection_s_line_waits_for_room_at_the_bound_and_goes_on_once_room_comes()
+        {
+            // The operator's ruling of 2026-12-20: past the bound, a line recorded on a connection
+            // waits, and its answer with it, rather than being dropped. Here the writer is held
+            // inside its first write with the queue full behind it, so the connection's line finds
+            // no room until the writer is let go.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            var connection = Background(() => audit.Record(Entry("deleteEntry", true)));
+            bool waited;
+
+            try
+            {
+                // The file is let go before the writer is, so the writer finds it free.
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Full(audit, log);
+                    connection.Start();
+                    waited = !connection.Join(TimeSpan.FromMilliseconds(300));
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(waited, Is.True, "the connection waited for room");
+            Assert.That(connection.Join(WriterWait), Is.True, "and went on once the writer made some");
+
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound + 1), "every line queued, and the line that waited");
+            Assert.That(lines[lines.Length - 1], Does.Contain("deleteEntry"), "after every line ahead of it");
+            Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused, and no other");
+        }
+
+        [Test]
+        public void KeePass_s_own_thread_queues_its_line_past_the_bound_without_waiting()
+        {
+            // KeePass's window may not wait on the file however long the storage takes, so a line
+            // recorded on its thread goes past the bound at once, and is written in its turn.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            System.Threading.Thread keePass = null;
+            var audit = Opened(path, log, null, () => System.Threading.Thread.CurrentThread == keePass);
+            keePass = Background(() => audit.Record(Entry("revokeCertificate", false)));
+            bool returned;
+            bool queued;
+
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Full(audit, log);
+                    keePass.Start();
+                    returned = keePass.Join(WriterWait);
+                    queued = !audit.Drain(TimeSpan.FromMilliseconds(100));
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(returned, Is.True, "KeePass's thread came back with the queue full and the writer held");
+            Assert.That(queued, Is.True, "with its line still waiting for the writer");
+
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound + 1), "every line queued, and the line past the bound");
+            Assert.That(lines[lines.Length - 1], Does.Contain("revokeCertificate"), "written in its turn");
+            Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused, and no other");
+        }
+
+        [Test]
+        public void Lines_keep_their_order_across_a_wait_for_room()
+        {
+            // A request waits for room at its first line, and KeePass's thread queues a pairing's
+            // line meanwhile. The pairing goes ahead, since it was queued first, and the request's
+            // two lines follow it in the order they were decided in.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            System.Threading.Thread keePass = null;
+            var audit = Opened(path, log, null, () => System.Threading.Thread.CurrentThread == keePass);
+            var check = new AccessCheck(audit);
+            var request = new DecisionLines();
+            request.Decided(Entry("updateField", true), null);
+            request.Asked(Entry("updateField", false), null);
+            var connection = Background(() => check.Write(request));
+            keePass = Background(() => check.Admissions.Paired("d1e2f3", "abcdef01", "aaaa", "eeee"));
+            bool waited;
+            bool queued;
+
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Full(audit, log);
+                    connection.Start();
+                    waited = !connection.Join(TimeSpan.FromMilliseconds(300));
+                    keePass.Start();
+                    queued = keePass.Join(WriterWait);
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(waited, Is.True, "the request waited for room");
+            Assert.That(queued, Is.True, "and KeePass's thread did not");
+            Assert.That(connection.Join(WriterWait), Is.True, "the request went on once the writer made room");
+
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+            var bound = JsonLinesAudit.QueueBound;
+
+            Assert.That(lines.Length, Is.EqualTo(bound + 3), "every line queued, the pairing's and the request's two");
+            Assert.That(lines[bound], Does.Contain("\"operation\":\"pairRequest\""), "the pairing, queued while the request waited");
+            Assert.That(lines[bound + 1], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"permitted\""),
+                "then the request's decision");
+            Assert.That(lines[bound + 2], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"refused\""),
+                "and what was asked beside it");
+        }
+
+        [Test]
+        public void Closing_lets_a_line_waiting_for_room_go_and_counts_it_lost()
+        {
+            // The plugin's unload may not wait for a connection, nor a connection for a writer
+            // that is ending, so the close lets every line waiting for room go. Such a line has
+            // nowhere to go: it is counted where every lost line is, and the log is told once,
+            // for it and for every line recorded after it.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            var connection = Background(() => audit.Record(Entry("deleteEntry", true)));
+            bool waited;
+            bool released;
+            int lost;
+
+            try
+            {
+                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Full(audit, log);
+                    connection.Start();
+                    waited = !connection.Join(TimeSpan.FromMilliseconds(300));
+
+                    audit.Close();
+                    released = connection.Join(WriterWait);
+                    audit.Record(Entry("updateEntry", true));
+                    lost = audit.Lost;
+                }
+            }
+            finally
+            {
+                log.Release.Set();
+            }
+
+            Assert.That(waited, Is.True, "the connection waited for room");
+            Assert.That(released, Is.True, "and the close let it go with the writer still held");
+            Assert.That(lost, Is.EqualTo(3), "the first line, which the held file refused, the line let go and the line after it");
+
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+            var all = string.Join(Environment.NewLine, lines);
+
+            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound), "the lines queued before the close, and no other");
+            Assert.That(all, Does.Not.Contain("deleteEntry").And.Not.Contain("updateEntry"));
+            Assert.That(audit.Lost, Is.EqualTo(3), "and nothing more lost once the writer ended");
+            Assert.That(System.Linq.Enumerable.Count(log.Errors, error => error.Contains("was closed")), Is.EqualTo(1),
+                "the log is told once");
         }
 
         /// <summary>A refusal a removed profile caused, which is the line a list is written on.</summary>

@@ -215,19 +215,25 @@ none, since it releases both.
 
 ### Changed
 
-- **Every line of the audit is written by a writer of the plugin's own, and no answer waits for
-  the file.** 0.4 appended a request's lines to the file on its own connection before the answer
-  went out, and handed to a writer only the lines recorded on KeePass's own thread, so every
-  answer waited for the disk, and on slow or unreachable storage for every line ahead of it as
-  well. A refused protected value's line, appended where a name the entry does not hold appended
-  nothing, also left the two cases `updateField` and `stripField` answer alike a fraction of a
-  millisecond apart. Each line still takes its turn on the program's connection, and is then
-  handed over and written in the order it was handed over, so an answer can reach its program a
-  few milliseconds before its line is in the file, and a crash in between loses the line. Closing
-  KeePass still waits two seconds at most for the lines handed over, and a decision made once the
-  plugin has stopped and written what it was given, by a request still being answered as KeePass
-  closes, is never recorded, which the plugin's log states once, where 0.4 appended it if KeePass
-  lived long enough.
+- **Every line of the audit is written by a writer of the plugin's own, and no answer waits for the
+  file until a thousand lines are waiting for it.** 0.4 appended a request's lines to the file on
+  its own connection before the answer went out, and handed to a writer only the lines recorded on
+  KeePass's own thread, so every answer waited for the disk, and on slow or unreachable storage for
+  every line ahead of it as well. A refused protected value's line, appended where a name the entry
+  does not hold appended nothing, also left the two cases `updateField` and `stripField` answer
+  alike a fraction of a millisecond apart. Each line still takes its turn on the program's
+  connection, and is then handed over and written in the order it was handed over, so an answer can
+  reach its program a few milliseconds before its line is in the file, and a crash in between loses
+  the line. Closing KeePass still waits two seconds at most for the lines handed over, and a
+  decision made once the plugin has stopped and written what it was given, by a request still being
+  answered as KeePass closes, is never recorded, which the plugin's log states once, where 0.4
+  appended it if KeePass lived long enough. On storage that has stopped answering, a thousand lines
+  wait in memory, and past them a request's line, and its answer with it, waits for room rather than
+  being dropped, so storage that stays stalled ends with every connection held: programs are locked
+  out rather than their lines lost. Each further connection is refused, or waits unaccepted where
+  the plugin's log is on the same stalled storage. KeePass itself still waits for nothing. A crash
+  while the thousand wait loses them, each about a request already answered, and a line still
+  waiting for room as the plugin stops is not recorded either.
 
 ### Fixed
 

@@ -409,6 +409,10 @@ namespace KeePassGate.Host.Tests
                     _lines.Enqueue("renewed " + entry.AdmissionKey);
                 }
             }
+
+            public void WaitForRoom()
+            {
+            }
         }
     }
 }

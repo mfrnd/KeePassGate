@@ -2301,9 +2301,10 @@ answered alike: a refused protected value's line was appended before its answer 
 entry does not hold appended nothing, below. Now what recording a line runs on the thread that
 records it is the queue's lock, the line added and the writer's event set, so what a connection runs
 for a turn charged with nothing written and for a line written differs by that step alone. The
-step's own cost depends on the queue and the writer and never on the request: adding a line now and
-then grows the queue, and setting the event costs a little more where the writer waits on it than
-where it is busy.
+step's own cost depends on the writer and never on the request: the queue is made with room for its
+bound, below, so a line goes into room already made for it, and setting the event costs a little
+more where the writer waits on it than where it is busy. Past the bound the line waits for room
+first, and so does the turn charged with nothing written, so a full queue holds the two alike.
 
 **The writer is started with the audit and waits for work between lines**, rather than started
 whenever a line found it idle, as it was while KeePass's thread alone handed lines over. Started on
@@ -2321,7 +2322,11 @@ left waiting. A line still queued when the process ends is lost. **So is every l
 the writer has ended, always**, which it does once the unload has closed the audit and it has
 written every line handed over before: such a line, from a connection the stopping gate did not
 wait for, is counted with the lines that could not be written and stated once in the log, where a
-line recorded that late used to be appended if the process lived long enough.
+line recorded that late used to be appended if the process lived long enough. **And so is a line
+still waiting for room in a full queue as the unload closes the audit**: the close lets every
+connection waiting for room go, so that the unload waits for no connection and no connection
+waits on a writer that is ending, and its line is counted and stated in the log the same way, in
+the same single statement.
 
 **The writer waits for work and touches the file below normal priority**, so that waking it, or
 the disk answering it, seldom takes the processor from the connection that handed it a line.
@@ -2337,7 +2342,8 @@ its hand-off and its answer. So on a host with no idle core the scheduler can st
 between a hand-off and its answer, and the plugin does not control that; what the connection's own
 thread runs differs by the hand-off alone. The writer cannot be starved for long: Windows' balance
 set manager raises a thread that has been ready for about four seconds without running to the top
-of the dynamic range for a time slice.
+of the dynamic range for a time slice, and connections waiting for room at the bound, below, run
+nothing meanwhile, which leaves the processor to the writer.
 
 **And the writer never holds a lock of the plugin's while it runs below normal priority**, because a
 monitor lends no priority to the thread holding it. A writer below normal preempted inside the
@@ -2346,17 +2352,17 @@ every connection behind it, until Windows ran the writer again, which on a host 
 could be the four seconds the balance set manager waits. KeePass's own thread waits for nothing
 here, and that is not conceded. So the writer runs at normal priority except where it holds no lock
 of the plugin's: waiting for work, on an event, and the roll and the append. It raises itself back
-to normal as it wakes and as each file call returns, so the queue's lock, the log and the incidents,
-whose locks KeePass's thread and the connections take as well, are only ever taken at normal
-priority. Recording a line and closing the audit set the event under the queue's lock, so a writer
-woken while that lock is still held waits for it at normal priority, and nothing sets the event once
-the writer has ended, which is when the writer, its only waiter, releases it. No wake is lost: a
-line queued after the writer found the queue empty sets the event, which stays set until the writer
-waits on it, and the close sets it too. **The runtime's and the process's own locks are not the
-plugin's to control**, as the scheduler is not: below normal, the roll and the append allocate and
-call into Windows, which takes the runtime's allocator lock and the process heap's lock and, the
-first time a call runs, the runtime's locks for loading and initializing code, and none of those
-lends priority either.
+to normal as it wakes and as each file call returns, so the queue's lock, where it dequeues a line
+and wakes whoever waits for room, and the locks of the log and the incidents, which KeePass's thread
+and the connections take as well, are only ever taken at normal priority. Recording a line and
+closing the audit set the event under the queue's lock, so a writer woken while that lock is still
+held waits for it at normal priority, and nothing sets the event once the writer has ended, which is
+when the writer, its only waiter, releases it. No wake is lost: a line queued after the writer found
+the queue empty sets the event, which stays set until the writer waits on it, and the close sets it
+too. **The runtime's and the process's own locks are not the plugin's to control**, as the scheduler
+is not: below normal, the roll and the append allocate and call into Windows, which takes the
+runtime's allocator lock and the process heap's lock and, the first time a call runs, the runtime's
+locks for loading and initializing code, and none of those lends priority either.
 
 **Once the audit is closed, the writer runs at normal priority to its end**, because the exit waits
 for it. Ready below normal on a host with no idle core and other programs busy at normal priority,
@@ -2370,17 +2376,48 @@ it at normal.
 
 **The cost is accepted**: an answer can reach its client a few milliseconds before its line is in
 the file, and a process that ends in between, by a crash or past the exit's two seconds, loses the
-line. Keeping the connection's write in place was refused, and so was making the line's write a
-condition of the answer, since either puts the disk back on every answer.
+line. On storage that answers, that is the few lines the writer had not reached. **On storage that
+has stopped answering, it is the whole queue**: up to the bound's thousand lines, each of them
+already answered, and whatever KeePass's own thread queued past the bound, while a line still
+waiting for room is lost with an answer that never went out. Keeping the connection's write in place
+was refused, and so was making the line's write a condition of the answer, since either puts the
+disk back on every answer.
 
-**Storage that does not answer is waited for in memory.** A write takes as long as the storage
-makes it take, and every line handed over meanwhile waits in the queue behind it, with nothing to
-bound how many but the pace each client's lines are held to and the allowance every refused
-certificate shares, below. While a connection wrote its own lines, each connection waited on the
-file's lock instead, holding its thread and its place among the connections the gate allows at
-once, so those connections were the bound and a client met the wait as an answer that did not
-come. Now every client is answered while the queue grows, and the lines in it are lost only if
-the process ends first.
+**Storage that does not answer is waited for in memory, and past a bound by the connections**, the
+operator's ruling of 2026-12-20, because locking clients out is better than losing audit lines. A
+write takes as long as the storage makes it take, and every line handed over meanwhile waits in the
+queue behind it, up to a thousand, `JsonLinesAudit.QueueBound`. Past that, a line recorded on a
+connection waits for room, with no limit on the wait, and is then queued, so no line is ever dropped
+for the bound; the turn charged with nothing written, below, waits for room the same way and queues
+nothing. On storage that answers, the writer keeps the queue near empty, so the bound is met only
+once the storage has stopped answering, and every line held to it is a line already answered that a
+crash would lose: the bound is what that cost is counted in. A thousand is the burst a single client
+is allowed at once, so a client spending its whole burst against a writer that has stopped meets the
+bound and goes no further, and a thousand lines are well under a megabyte. **KeePass's own thread
+waits for nothing**, and nor does a thread holding it still for a read: what either records is
+queued past the bound at once, since a window waiting on the file is what handing lines over took
+away. That covers a pairing's, a renewal's and a client's own revocation's line as each lands, the
+operator's revocation at OK and a dialog taken away unanswered, and the audit asks
+`ControlUiThread.MayNotWait`, as the log does, below. A pairing's line is queued that way before its
+client holds its certificate, so it still comes before that client's first request.
+
+**What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
+for room keeps its thread and its place among the thirty-two connections the gate serves at once,
+`GateOptions.MaxConnections`, with nothing to cut the wait short: a connection's ordinary deadline
+ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
+behind it. Storage that stays stalled long enough therefore ends with every place held until the
+storage answers and the writer makes room. Each connection after that is refused as it is accepted,
+and the refusal is in the plugin's log, where the log's own storage answers. By default the log is
+in the audit's directory, and where its storage is stalled too, the accept thread waits on the log's
+file as it writes the refusal, so the connections after that wait unaccepted instead; the log's
+behavior is not changed for this. While a connection wrote its own lines, each waited on the file's
+lock in the same way, so the gate had this lockout then as well, with the difference that the
+queue's thousand lines are answered before it begins. Two other answers were refused. **Dropping a
+line at the bound**, the oldest queued or the newest recorded, keeps every client answered and loses
+audit lines, which is the loss the ruling refuses: the oldest takes a line already answered out of
+the record, and the newest leaves a request answered with no line at all. **A queue with no bound**
+answers every client while it grows, and loses every line in it to a crash, however many that has
+become.
 
 **A thread holding KeePass's thread still for a read may not wait on a file either**, for the
 plugin's log, since the window waits for the reader as it waits for its own thread. A line the log
@@ -2388,7 +2425,8 @@ was given inside a hold went to the file with KeePass's window waiting for it, w
 little while a hold was one step of a read. A request is now decided inside one hold, §119, and a
 caller can have a line logged there as often as it asks, since a precondition nothing meets on a
 group is logged where the read is refused. `ControlUiThread.MayNotWait` is the question the log
-asks, and the audit asks nothing, since every line goes to its writer wherever it is recorded.
+asks, and the audit asks it too, of every line it is given, so that such a thread queues its
+line past the bound rather than waiting for room, above.
 
 Three things are settled about it. It defaults to this user's own application data rather than
 beside the `.kdbx`, because a database is often on a share or in a cloud folder and a record of
@@ -2540,7 +2578,9 @@ to a name that is not there made no such append. Every line now goes to the audi
 above, so what the refusal's connection runs beyond the absent name's is the hand-off of its line,
 and the disk is paid by no answer: the writer waits below normal priority so that waking it
 seldom puts its append ahead of the answer, though on a host with no idle core the scheduler can,
-which is its part and not the plugin's, as above.
+which is its part and not the plugin's, as above. **A full queue holds the two alike as well**: the
+absent name's charge waits for room as the refusal's line does, `IGateAudit.WaitForRoom`, and
+queues nothing.
 
 **The other writes that ask the switch need nothing of the kind.** A protected value refused on
 `createEntry`, `createField` or `updateEntry` is answered as a node out of reach is, with a line

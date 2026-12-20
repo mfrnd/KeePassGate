@@ -175,6 +175,10 @@ namespace KeePassGate.Host.Tests
             {
                 Recorded.Add(_saving());
             }
+
+            public void WaitForRoom()
+            {
+            }
         }
 
         /// <summary>The warnings logged, every other line dropped.</summary>

@@ -475,8 +475,9 @@ namespace KeePassGate
                 //
                 // KeePass calls this on its own thread, which is the one that may not wait for a
                 // file, and neither may a thread holding it still for a read: a line the log is
-                // given on either goes to a writer of the log's own. The audit asks nothing of the
-                // thread, since it hands every line to a writer of its own wherever it is given.
+                // given on either goes to a writer of the log's own, and a line the audit is given
+                // there is queued for the audit's writer past the bound a connection's line waits
+                // at.
                 var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
 
                 _log = new TraceGateLog(mayNotWait);
@@ -527,7 +528,7 @@ namespace KeePassGate
                 // The audit is opened before anything can be decided, and it is the plugin's own
                 // file rather than the database's: a record of what an agent reached, kept inside
                 // the thing it reached, is a record whoever compromised the database can edit.
-                _audit = new JsonLinesAudit(JsonLinesAudit.DefaultPath(), _log, _incidents);
+                _audit = new JsonLinesAudit(JsonLinesAudit.DefaultPath(), _log, _incidents, mayNotWait);
 
                 // One check for the gate's decisions and the record of what happens to admissions,
                 // the operator's revocations on the tab among them, so that the file has one clock

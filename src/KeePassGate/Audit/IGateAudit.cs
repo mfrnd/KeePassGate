@@ -17,6 +17,18 @@ namespace KeePassGate.Audit
     {
         void Record(AuditEntry entry);
 
+        /// <summary>
+        /// Waits as long as a line recorded now on this thread would wait before it is kept, and
+        /// keeps nothing.
+        /// </summary>
+        /// <remarks>
+        /// For a turn charged with no line, `AccessCheck.Write`: two cases answered alike are held
+        /// alike by an audit that makes a line wait only if the case that writes nothing waits
+        /// where the case that writes a line does. An audit that never makes a line wait returns
+        /// at once.
+        /// </remarks>
+        void WaitForRoom();
+
         /// <summary>Whether what is recorded here is kept anywhere.</summary>
         /// <remarks>
         /// Asked by the pace, `DecisionPace`, which holds a client back only so that its lines
@@ -41,6 +53,10 @@ namespace KeePassGate.Audit
         }
 
         public void Record(AuditEntry entry)
+        {
+        }
+
+        public void WaitForRoom()
         {
         }
     }

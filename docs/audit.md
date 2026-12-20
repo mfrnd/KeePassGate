@@ -228,20 +228,36 @@ of itself that reached the database is written down even when a defect in KeePas
 plugin ends the request afterwards. The program is then told `500`, and a pairing or a renewal
 ended that way hands over no certificate, so the program asks again.
 
-**Nothing waits for this file.** Every line is handed to a writer of the plugin's own at once rather
-than written by whatever recorded it, so a file on slow or unreachable storage costs neither KeePass
-nor a program its answer. That holds for these lines and the operator's revocation at **OK**,
-recorded while KeePass's own window is busy with the change, for the `unanswered` line of a pairing
-or renewal dialog that locking KeePass, closing its database or exiting KeePass takes away, recorded
-as the dialog goes so that an exit under a dialog still leaves the line in the file, and for every
-decision about a program's request. The lines reach the file in the order they were handed over, so
-a pairing's line always comes before anything the program it admitted asked for. Beyond what can
-stop any line being written, below, a line is lost only if KeePass ends before the writer reaches
-it, and a program can have its answer a few milliseconds before that. Closing KeePass waits two
-seconds at most for that writer, which on storage that answers is far more than it needs, so the
-lines written as KeePass closes reach the file; on storage that does not answer, the lines wait in
-memory meanwhile, however many there are, and KeePass closes after those two seconds with the lines
-still waiting lost.
+**Nothing waits for this file until a thousand lines are waiting for it.** Every line is handed to a
+writer of the plugin's own at once rather than written by whatever recorded it, so a file on slow
+storage costs neither KeePass nor a program its answer, and a file on unreachable storage costs
+KeePass nothing and a program its answer only past those thousand lines, below. That holds for these
+lines and the operator's revocation at **OK**, recorded while KeePass's own window is busy with the
+change, for the `unanswered` line of a pairing or renewal dialog that locking KeePass, closing its
+database or exiting KeePass takes away, recorded as the dialog goes so that an exit under a dialog
+still leaves the line in the file, and for every decision about a program's request. The lines reach
+the file in the order they were handed over, so a pairing's line always comes before anything the
+program it admitted asked for. Beyond what can stop any line being written, below, a line is lost
+only if KeePass ends before the writer reaches it, and a program can have its answer a few
+milliseconds before that. Closing KeePass waits two seconds at most for that writer, which on
+storage that answers is far more than it needs, so the lines written as KeePass closes reach the
+file; on storage that does not answer, KeePass closes after those two seconds with the lines still
+waiting lost.
+
+**On storage that does not answer, the lines wait in memory, up to a thousand, and then the programs
+wait.** A thousand lines are well under a megabyte, and on storage that answers the writer keeps far
+fewer waiting. Past a thousand, a request's line waits for room before it is queued, and the
+request's answer waits with it, so no line is ever dropped. A change naming a string the entry does
+not hold waits there as well, as the change of a protected value refused does, so the two are still
+answered alike. KeePass itself never waits: what it records goes past the thousand at once. A
+request waiting there keeps its connection, and the gate serves only so many connections at once, so
+storage that stays stalled long enough ends with every program locked out until the storage answers
+again. Each further connection is then refused, and the plugin's log has the refusal, where the
+log's own storage answers; the log is in the audit's directory unless it was moved, and where that
+storage is stalled as well, further connections wait without being accepted. That is deliberate:
+locking programs out is better than losing their lines. **What a crash costs then is the lines
+waiting**: up to those thousand, each about a request already answered, and anything KeePass queued
+past them.
 
 ## Sealing the store again
 
@@ -344,8 +360,9 @@ own: the two are answered alike, so that a program cannot tell which of an entry
 hold secrets, and pacing them alike keeps them alike. The turn counts against the allowance as a
 line does, inside the first thousand as well, so such a change spends two of them. Nothing is
 written for the turn, since nothing was refused, and the refusal's own line goes to the file's
-writer like every line, so neither answer waits for the file. A pairing waits on the operator,
-and the operator's revocation on nobody, so neither is held back.
+writer like every line, so neither answer waits for the file, and past a thousand lines waiting
+both wait for room alike. A pairing waits on the operator, and the operator's revocation on
+nobody, so neither is held back.
 
 ## When it is not being written
 
@@ -367,4 +384,7 @@ independent of that, and the plugin's log states which of the two happened as it
 
 A decision made once the plugin has stopped and written what it was given, by a request still
 being answered as KeePass closes, has no writer left to go to. It is never recorded, however long
-KeePass takes to close after that, and the plugin's log states it, once.
+KeePass takes to close after that, and the plugin's log states it, once. **So is a decision still
+waiting for room as the plugin stops**: stopping lets every request waiting there go, so that
+closing KeePass waits for none of them, and their lines are not recorded either, in the same
+single statement in the log.

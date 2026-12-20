@@ -44,7 +44,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Lines_still_queued_past_the_bound_do_not_hold_the_exit()
+        public void Lines_still_queued_as_the_exit_s_wait_runs_out_do_not_hold_the_exit()
         {
             // Neither writer is let go. The audit's own writer is held inside a write, by the log
             // it reports the refused write to, and the log's writer behind a connection holding
@@ -60,7 +60,7 @@ namespace KeePassGate.Tests
                 Func<bool> onKeePass = () => Thread.CurrentThread == keePass;
 
                 var reporting = new HoldingLog(release);
-                var audit = new JsonLinesAudit(auditPath, reporting, null);
+                var audit = new JsonLinesAudit(auditPath, reporting, null, onKeePass);
                 var asked = 0;
                 Func<DateTime> clock = () =>
                 {
@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
                             waited.Stop();
 
                             Assert.That(written, Is.False, "the lines are still queued");
-                            Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(2)), "and the exit was let go at the bound");
+                            Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(2)), "and the exit was let go as its wait ran out");
                         }
                     }
                     finally
@@ -136,12 +136,12 @@ namespace KeePassGate.Tests
         public void Lines_queued_on_a_disk_that_answers_are_all_written_before_the_exit_goes_on()
         {
             // As `Terminate` waits: the audit's writer told to end once it has written what it
-            // holds, and both writers waited for together, within the bound.
+            // holds, and both writers waited for together, within `PluginFiles.ExitWait`.
             var auditPath = Paths.Join(_directory, "audit.jsonl");
             var logPath = Paths.Join(_directory, "plugin.log");
             Thread keePass = null;
             Func<bool> onKeePass = () => Thread.CurrentThread == keePass;
-            var audit = new JsonLinesAudit(auditPath, null, null);
+            var audit = new JsonLinesAudit(auditPath, null, null, onKeePass);
             var log = new TraceGateLog(logPath, null, null, onKeePass);
 
             try
