@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KeePassGate.Authority;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
 using KeePassGate.Testing;
@@ -759,7 +760,7 @@ namespace KeePassGate.Tests
             using (var authority = Fakes.TestAuthority.New())
             using (var client = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("db", client, Array.Empty<string>());
+                return ClientIdentity.Paired("db", client, CertificateDigest.ClientKeyOf(client), Array.Empty<string>());
             }
         }
     }

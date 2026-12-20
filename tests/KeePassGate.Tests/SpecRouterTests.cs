@@ -695,7 +695,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var client = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired(databaseId, client, new List<string>());
+                return ClientIdentity.Paired(databaseId, client, CertificateDigest.ClientKeyOf(client), new List<string>());
             }
         }
 

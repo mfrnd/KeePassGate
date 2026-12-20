@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KeePassGate.Audit;
+using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
@@ -248,7 +249,7 @@ namespace KeePassGate.Host.Tests
                         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                         Bodies.LengthOf(body)),
                     body,
-                    ClientIdentity.Paired("d1e2f3", certificate, new[] { "agent" }));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "agent" }));
                 new ServedDatabase(vault).PutOn(context);
 
                 _router.Handle(context);

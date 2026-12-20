@@ -302,7 +302,7 @@ namespace KeePassGate.Tests
                 Key(grid, Keys.Up);
                 Key(grid, Keys.Enter);
 
-                Assert.That(_revoked, Is.EqualTo(new[] { _refused.AdmissionKey }));
+                Assert.That(_revoked, Is.EqualTo(new[] { _refused.ClientKey }));
                 Assert.That(_lifted, Is.Empty);
                 Assert.That(_taken, Is.Empty);
                 Assert.That(list.Clients, Is.EqualTo(new[] { _asked }));

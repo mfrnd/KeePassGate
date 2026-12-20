@@ -101,13 +101,13 @@ namespace KeePassGate.Host.Tests
                 using (var paired = Issue(database, "agent-paired"))
                 {
                     var served = StoreSeeds.Served(new StoredAdmissions(database.Database).Store);
-                    var revokedKey = CertificateDigest.Of(revoked);
-                    new StoredAdmissions(database.Database).Write(AdmissionRecord.For(revoked, DateTimeOffset.UtcNow, new[] { "ops" }, served));
+                    var revokedRecord = AdmissionRecord.For(revoked, DateTimeOffset.UtcNow, new[] { "ops" }, served);
+                    new StoredAdmissions(database.Database).Write(revokedRecord);
                     var pairing = AdmissionRecord.For(paired, DateTimeOffset.UtcNow, new[] { "ops" }, served);
 
                     using (var panel = (AuthorityPanel)factory.CreatePanel(dialog))
                     {
-                        Assume.That(panel.Revoke(revokedKey), Is.Null, "the revocation waits on the tab for OK");
+                        Assume.That(panel.Revoke(revokedRecord.ClientKey), Is.Null, "the revocation waits on the tab for OK");
 
                         guard.Tick += (sender, e) =>
                         {
@@ -138,7 +138,8 @@ namespace KeePassGate.Host.Tests
                         Assert.That(saves, Is.EqualTo(1));
 
                         var admissions = new StoredAdmissions(database.Database);
-                        Assert.That(admissions.Holds("revoked", revokedKey), Is.True, "the operator's revocation is in the store");
+                        Assert.That(admissions.Holds("revoked", revokedRecord.ClientKey), Is.True, "the operator's revocation is in the store");
+                        Assert.That(admissions.Find(revokedRecord.AdmissionKey), Is.Null, "and refuses the client's certificate");
                         Assert.That(admissions.Holds("client", pairing.AdmissionKey), Is.True, "beside the pairing's admission");
                     }
                 }

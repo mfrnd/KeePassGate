@@ -216,10 +216,11 @@ record that was never written would be a program that is refused forever and can
 save that fails takes the record back out of the database, with any profile the approval added.
 
 **Every answer is written to [the audit file](audit.md)**, by the invitation the request arrived on:
-approved, with the key of the certificate it admitted, once the record is saved; refused; or
-unanswered, when the dialog closed by itself, or locking KeePass, closing the database or exiting
-KeePass took it away. An approval whose record never landed admitted nobody and is not written
-down, and neither are the profiles, whichever were asked for or kept.
+approved, with the admission key of the certificate it admitted and the client key its record names
+the program by, once the record is saved; refused; or unanswered, when the dialog closed by itself,
+or locking KeePass, closing the database or exiting KeePass took it away. An approval whose record
+never landed admitted nobody and is not written down, and neither are the profiles, whichever were
+asked for or kept.
 
 **If KeePass is busy when Approve is pressed**, saving or with a dialog open that would take the
 record back, as KeePass's entry dialog does while it is open on an entry of the plugin's own
@@ -293,6 +294,8 @@ What it needs to come back as itself, and nothing about any other client:
 - **The authority's certificate**, which the program checks the gate against from then on.
 - **The gate key**, from which it makes a new name for every connection it opens, the name the
   gate finds this database by.
+- **Its client key**, the key the operator knows it by, which the gate assigns now and keeps
+  through every renewal. The program stores it as it came and compares it, and never computes it.
 - **Its subject, the database's fingerprint, when the certificate expires, and its profiles**, to
   show and to keep beside the rest.
 

@@ -176,7 +176,9 @@ namespace KeePassGate.Pairing
             }
 
             var key = client.AdmissionKey;
-            var clientKey = client.ClientKey ?? key;
+            // Every paired identity carries the client key its record names it by, so there is
+            // nothing to fall back on.
+            var clientKey = client.ClientKey;
             if (!Enter(clientKey))
             {
                 _log.Warn("a renewal by " + CertificateDigest.Shorten(key) + " was refused for now: " +
@@ -829,7 +831,10 @@ namespace KeePassGate.Pairing
                           CertificateDigest.Shorten(target.DatabaseId));
                 _audit.TakeTurn(clientKey);
 
-                context.Respond(200, PairingHandler.Bundle(target, identity, profiles));
+                // The renewed record's client key, which is the key copied from the record that
+                // asked, and which the client stores in place of the key it held, so that once
+                // this lands it is the key the client holds.
+                context.Respond(200, PairingHandler.Bundle(target, identity, profiles, record.ClientKey));
             }
         }
 

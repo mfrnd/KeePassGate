@@ -259,17 +259,18 @@ def identified(
     profiles: Sequence[str] = (),
     removed_profiles: Sequence[str] = (),
     *,
-    client_key: str | None = None,
+    client_key: str,
 ) -> tuple[int, str]:
     """What the plugin answers `GET /gate/whoami` for a client its record holds so.
 
     `profiles` are the record's profiles the database still names and `removed_profiles` the
-    rest; `client_key` is the admission key unless a renewal has changed the certificate since
-    pairing. A handler returns it, as it would any answer.
+    rest; `client_key` is the record's client key, which the gate assigns when the client pairs
+    and keeps through every renewal, and which no admission key stands for, so it has no default.
+    A handler returns it, as it would any answer.
     """
     document = {
         "subject": subject,
-        "clientKey": admission_key if client_key is None else client_key,
+        "clientKey": client_key,
         "admissionKey": admission_key,
         "expires": expires.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "profiles": list(profiles),

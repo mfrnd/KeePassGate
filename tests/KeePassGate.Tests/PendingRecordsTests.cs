@@ -550,7 +550,7 @@ namespace KeePassGate.Tests
             // its own.
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
-            var client = Revoked(live, first, out _);
+            var revoked = Revoked(live, first, out _);
             var log = new RecordingGateLog();
             var pending = new PendingDatabase(live, log);
             Assert.That(Service(pending).Recreate().Succeeded, Is.True);
@@ -559,7 +559,7 @@ namespace KeePassGate.Tests
             Assert.That(pending.Apply(), Is.False);
 
             Assert.That(StoreAuthorities.Served(live.Store.Read()), Is.EqualTo(first));
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client), "the revocation stays as it was");
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(revoked.ClientKey), "the revocation stays as it was");
             Assert.That(live.MarkedModifiedCount, Is.EqualTo(0));
             Assert.That(log.Warnings.Single().Message, Does.Contain("Recreate").And.Contain("part way through a save"));
             Assert.That(log.Errors, Is.Empty, "a refusal the operator's OK can meet is no defect");
@@ -574,7 +574,7 @@ namespace KeePassGate.Tests
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
             MemoryStore stale;
-            var client = Revoked(live, first, out stale);
+            var revoked = Revoked(live, first, out stale);
             var pending = new PendingDatabase(live, NullGateLog.Instance);
             Assert.That(Service(pending).Recreate().Succeeded, Is.True);
             var other = StoreSeeds.Beside(live.Store);
@@ -586,8 +586,8 @@ namespace KeePassGate.Tests
             live.Records.MergeWithoutDeletions(stale);
 
             Assert.That(StoreAuthorities.Served(live.Store.Read()), Is.EqualTo(first));
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client));
-            Assert.That(new Admissions(live).Find(client), Is.Null);
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(revoked.ClientKey));
+            Assert.That(new Admissions(live).Find(revoked.AdmissionKey), Is.Null);
         }
 
         [Test]
@@ -595,16 +595,16 @@ namespace KeePassGate.Tests
         {
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
-            var client = Admitted(live, first);
+            var admitted = Admitted(live, first);
             var pending = new PendingDatabase(live, NullGateLog.Instance);
-            Assert.That(new Admissions(pending).Remove(client), Is.True);
+            Assert.That(new Admissions(pending).Remove(admitted.AdmissionKey), Is.True);
             Assert.That(Service(pending).Recreate().Succeeded, Is.True);
             StoreSeeds.Retire(live.Store, first);
 
             pending.Apply();
 
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client), "the Recreate was left out, and the revocation is the operator's own");
-            Assert.That(new Admissions(live).Find(client), Is.Null);
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(admitted.ClientKey), "the Recreate was left out, and the revocation is the operator's own");
+            Assert.That(new Admissions(live).Find(admitted.AdmissionKey), Is.Null);
         }
 
         [Test]
@@ -615,9 +615,9 @@ namespace KeePassGate.Tests
             // press and OK, under which the revocation is written.
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
-            var client = Admitted(live, first);
+            var admitted = Admitted(live, first);
             var pending = new PendingDatabase(live, NullGateLog.Instance);
-            Assert.That(new Admissions(pending).Remove(client), Is.True);
+            Assert.That(new Admissions(pending).Remove(admitted.AdmissionKey), Is.True);
 
             foreach (var candidate in live.Records.Candidates.ToList())
             {
@@ -627,7 +627,7 @@ namespace KeePassGate.Tests
             StoreSeeds.Authority(live.Store);
 
             Assert.That(pending.Apply(), Is.True);
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client));
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(admitted.ClientKey));
         }
 
         [Test]
@@ -640,7 +640,7 @@ namespace KeePassGate.Tests
             // act again.
             var live = new FakeGateDatabase();
             var served = StoreSeeds.Authority(live.Store);
-            var clients = Enumerable.Range(0, 4).Select(index => Admitted(live, served)).ToList();
+            var clients = Enumerable.Range(0, 4).Select(index => Admitted(live, served).ClientKey).ToList();
             var records = new PendingRecords(() => live.Store);
             var kept = new List<StoreAct>();
             var atPress = new List<int>();
@@ -686,10 +686,10 @@ namespace KeePassGate.Tests
             // under it.
             var live = new FakeGateDatabase();
             var served = StoreSeeds.Authority(live.Store);
-            var client = Admitted(live, served);
+            var admitted = Admitted(live, served);
             var log = new RecordingGateLog();
             var pending = new PendingDatabase(live, log);
-            Assert.That(new Admissions(pending).Remove(client), Is.True);
+            Assert.That(new Admissions(pending).Remove(admitted.AdmissionKey), Is.True);
             var pressed = ((PendingRecords)pending.Store).Acts.Single();
 
             foreach (var candidate in live.Records.Candidates.ToList())
@@ -722,7 +722,7 @@ namespace KeePassGate.Tests
             Assert.That(StoreAuthorities.Served(live.Store.Read()), Is.Not.EqualTo(first));
             Assert.That(live.Store.Read().InForce.Admissions, Is.Empty,
                 "every admission went, the admission landed under the dialog among them");
-            Assert.That(new Admissions(live).Find(later), Is.Null);
+            Assert.That(new Admissions(live).Find(later.AdmissionKey), Is.Null);
         }
 
         [Test]
@@ -731,7 +731,7 @@ namespace KeePassGate.Tests
             // As where the dialogs that would take a write back are not watched.
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
-            var client = Revoked(live, first, out _);
+            var revoked = Revoked(live, first, out _);
             live.Records.Unwritable = "the dialogs that would take a write back could not be watched";
             var pending = new PendingDatabase(live, NullGateLog.Instance);
 
@@ -741,7 +741,7 @@ namespace KeePassGate.Tests
             Assert.That(recreated.Message, Does.Contain("could not be watched"));
             Assert.That(pending.AuthorityWaiting, Is.False, "nothing is held that OK could not write");
             Assert.That(pending.Apply(), Is.False);
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client));
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(revoked.ClientKey));
             Assert.That(StoreAuthorities.Served(live.Store.Read()), Is.EqualTo(first));
         }
 
@@ -1447,7 +1447,7 @@ namespace KeePassGate.Tests
             }
 
             var unread = new string('e', 64);
-            live.Records.Put(StoreComposer.Record(key, "client", "client:" + unread, StoreComposer.Content(("certificate", unread), ("client", unread))));
+            live.Records.Put(StoreComposer.Record(key, "client", "client:" + unread, StoreComposer.Content(("certificate", new string('f', 64)), ("client", unread))));
             Array.Clear(key, 0, key.Length);
             int listed;
             using (var reading = live.Store.Read())
@@ -1615,7 +1615,7 @@ namespace KeePassGate.Tests
             var live = new FakeGateDatabase();
             var served = StoreSeeds.Authority(live.Store);
             StoreSeeds.Name(live.Store, "pf");
-            var client = Admitted(live, served);
+            var admitted = Admitted(live, served);
             int named;
             using (var reading = live.Store.Read())
             {
@@ -1630,7 +1630,7 @@ namespace KeePassGate.Tests
                 Assert.That(buffered.InForce.HeadsReplaced, Is.Zero);
             }
 
-            StoreSeeds.Revoke(pending.Store, client);
+            StoreSeeds.Revoke(pending.Store, admitted.ClientKey);
             Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
 
             var writes = live.Records.Writes;
@@ -1642,7 +1642,7 @@ namespace KeePassGate.Tests
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named));
                 Assert.That(reading.InForce.HeadsInForce.Single().Form.Member("after"), Is.Empty, "its summary entry names nothing");
-                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(client));
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(admitted.ClientKey));
                 Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EqualTo(new[] { "pf" }));
             }
 
@@ -1658,10 +1658,10 @@ namespace KeePassGate.Tests
             var live = new FakeGateDatabase();
             var served = StoreSeeds.Authority(live.Store);
             StoreSeeds.Name(live.Store, "pf");
-            var client = Admitted(live, served);
+            var admitted = Admitted(live, served);
 
             var pending = new PendingDatabase(live, NullGateLog.Instance);
-            StoreSeeds.Revoke(pending.Store, client);
+            StoreSeeds.Revoke(pending.Store, admitted.ClientKey);
             Assert.That(Service(pending).Compact().Succeeded, Is.True);
             Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
 
@@ -1670,7 +1670,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1));
-                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(client));
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(admitted.ClientKey));
             }
         }
 
@@ -1853,27 +1853,32 @@ namespace KeePassGate.Tests
                 null);
         }
 
-        /// <summary>A client of this authority admitted in the live database, answering its admission key.</summary>
-        private static string Admitted(FakeGateDatabase live, string authority)
+        /// <summary>
+        /// A client of this authority admitted in the live database, answering its admission, which
+        /// names the certificate by its admission key and the client by its client key.
+        /// </summary>
+        private static AdmissionRecord Admitted(FakeGateDatabase live, string authority)
         {
             using (var client = new AuthorityIssuer().IssueClient(StoreSeeds.KeyOf(live.Store, authority), "agent-fictitious", new[] { "reader" }).Read())
             {
-                StoreSeeds.Client(live.Store, AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "reader" }, authority).Members());
-                return CertificateDigest.Of(client);
+                var admission = AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "reader" }, authority);
+                StoreSeeds.Client(live.Store, admission.Members());
+                return admission;
             }
         }
 
         /// <summary>
         /// A client of this authority admitted and revoked in the live database, answering its
-        /// admission key and a copy of the store made before the revocation.
+        /// admission and a copy of the store made before the revocation.
         /// </summary>
-        private static string Revoked(FakeGateDatabase live, string authority, out MemoryStore stale)
+        private static AdmissionRecord Revoked(FakeGateDatabase live, string authority, out MemoryStore stale)
         {
-            var client = Admitted(live, authority);
+            var admitted = Admitted(live, authority);
             stale = live.Records.Copy();
-            StoreSeeds.Revoke(live.Store, client);
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(client));
-            return client;
+            StoreSeeds.Revoke(live.Store, admitted.ClientKey);
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(admitted.ClientKey));
+            Assert.That(new Admissions(live).Find(admitted.AdmissionKey), Is.Null, "the revocation refuses the admission");
+            return admitted;
         }
     }
 }

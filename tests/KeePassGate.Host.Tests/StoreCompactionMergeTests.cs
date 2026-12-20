@@ -146,7 +146,7 @@ namespace KeePassGate.Host.Tests
             // record. The ledger names identifiers and no height, so the deletion record of the
             // summary entry made apart is answered by nothing at copy 0.
             var original = Seeded();
-            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Admitted }, { StoreKinds.Certificate, Admitted } });
+            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Admitted }, { StoreKinds.Certificate, new string('c', 64) } });
             original.Save();
             var stale = Opened(original);
             for (var write = 0; write < 70; write++)

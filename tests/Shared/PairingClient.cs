@@ -89,6 +89,12 @@ namespace KeePassGate.Testing
         /// <summary>The gate key every connection after pairing is named from.</summary>
         public byte[] GateKey { get; private set; }
 
+        /// <summary>
+        /// The client key the admission record names this client by, as the answer handed it
+        /// over: a client stores the key it is given rather than making a key of its own.
+        /// </summary>
+        public string ClientKey { get; private set; }
+
         public IReadOnlyList<string> Profiles { get; private set; }
 
         /// <summary>Phase 3. The client speaks first, and only then is the server's proof checked.</summary>
@@ -178,8 +184,9 @@ namespace KeePassGate.Testing
             var identity = reply.Json.Text("identity");
             var authority = Base64(reply.Json.Text("authority"));
             var gateKey = Base64(reply.Json.Text("gateKey"));
+            var clientKey = reply.Json.Text("clientKey");
 
-            if (identity == null || authority == null || gateKey == null)
+            if (identity == null || authority == null || gateKey == null || clientKey == null)
             {
                 reply.Failure = "the bundle was missing something";
                 return reply;
@@ -200,6 +207,7 @@ namespace KeePassGate.Testing
 
             Authority = new X509Certificate2(authority);
             GateKey = gateKey;
+            ClientKey = clientKey;
             Profiles = reply.Json.Array("profiles") ?? Array.Empty<string>();
             return reply;
         }

@@ -15,14 +15,15 @@ namespace KeePassGate.Pipeline
     ///
     /// **The keys are the ones the operator sees**, so a program and the person running KeePass can
     /// name the same client in the same words. `clientKey` is the key the operator knows the client
-    /// by, which is the operator's ruling of 2026-10-16: the admission key of the certificate it
-    /// paired with, kept through every renewal, which every count and naming of clients on the KPG
-    /// tab goes by and each row of the Clients page names. `admissionKey` is the certificate on
-    /// this connection, which the Clients page revokes, and which changes with each renewal. Both
-    /// stay, because each answers a question the other cannot, and the audit names a client under
-    /// these same two names: both on a line about a request an admitted certificate made, and a
-    /// single key on a pairing's line and on a refused certificate's, as `openapi.yaml`'s
-    /// `Identity` sets out.
+    /// by, which is the operator's ruling of 2026-10-16: the key its record carries, kept through
+    /// every renewal, which every count and naming of clients on the KPG tab goes by and each row
+    /// of the Clients page names. A pairing makes it as a digest of the certificate it issues
+    /// under a label of its own, which keeps it apart from that certificate's admission key.
+    /// `admissionKey` is the certificate on this connection, which the Clients page revokes, and
+    /// which changes with each renewal. Both stay, because each answers a question the other
+    /// cannot, and the audit names a client under these same two names: both on a line about a
+    /// request an admitted certificate made, and a single key on a pairing's line and on a refused
+    /// certificate's, as `openapi.yaml`'s `Identity` sets out.
     ///
     /// **The profiles come in two halves of one list.** `profiles` is what the record holds that
     /// the database still names, which is all the rules are ever asked about for this client, and

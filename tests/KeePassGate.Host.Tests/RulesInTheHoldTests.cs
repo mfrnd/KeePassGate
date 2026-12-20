@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using KeePassGate.Acl;
 using KeePassGate.Audit;
+using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
 using KeePassGate.Pipeline;
@@ -250,7 +251,7 @@ namespace KeePassGate.Host.Tests
                         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                         0),
                     string.Empty,
-                    ClientIdentity.Paired("d1e2f3", certificate, Reader));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), Reader));
                 new ServedDatabase(vault).PutOn(context);
 
                 Assert.DoesNotThrow(() => GateOperations.Router("9.9.9", null, new AccessCheck(NullGateAudit.Instance)).Handle(context));
@@ -331,7 +332,7 @@ namespace KeePassGate.Host.Tests
                         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                         Bodies.LengthOf(body)),
                     body,
-                    ClientIdentity.Paired("d1e2f3", certificate, Reader));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), Reader));
                 new ServedDatabase(vault).PutOn(context);
 
                 GateOperations.Router("9.9.9", null, new AccessCheck(NullGateAudit.Instance)).Handle(context);

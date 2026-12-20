@@ -5,8 +5,9 @@ using System.Security.Cryptography.X509Certificates;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// SHA-256 over a certificate's DER, lowercase hex. This is the identifier the design uses
-    /// everywhere a certificate has to be named.
+    /// SHA-256 over a certificate's DER, lowercase hex, which is the identifier the design uses
+    /// everywhere a certificate has to be named, and the same digest under a label, which makes
+    /// the key a pairing names its client by.
     /// </summary>
     /// <remarks>
     /// Not <see cref="X509Certificate2.Thumbprint"/>, which is SHA-1: measured at 40 hex
@@ -34,6 +35,55 @@ namespace KeePassGate.Authority
             using (var sha256 = SHA256.Create())
             {
                 return KeePassGate.Hex.Of(sha256.ComputeHash(der));
+            }
+        }
+
+        /// <summary>
+        /// What the input of a client key's digest begins with, ahead of the certificate's DER:
+        /// ASCII, with no terminator, since it never varies.
+        /// </summary>
+        public const string ClientKeyLabel = "kpg-client-key";
+
+        /// <summary>
+        /// The client key of a client whose first certificate this is: SHA-256 over
+        /// <see cref="ClientKeyLabel"/> and the certificate's DER, lowercase hex, `CA.md` §217.
+        /// </summary>
+        /// <remarks>
+        /// **Never the certificate's own admission key, and that reverses a client key that was
+        /// the first certificate's admission key.** The two were equal until the client's first
+        /// renewal, so code reading one key where it meant the other worked on every client that
+        /// had not renewed and failed on the first that had. Taken apart by the label from the
+        /// start, a mix-up fails on the first pairing. Only the gate makes it: the pairing's
+        /// answer hands the client the key its record carries, the client stores it as it came,
+        /// and a renewal copies the key from the record that asked, so it never changes.
+        /// `CertificateDigestTests` holds this to the derivation `CA.md` documents.
+        /// </remarks>
+        public static string ClientKeyOf(X509Certificate2 first)
+        {
+            if (first == null)
+            {
+                throw new ArgumentNullException(nameof(first));
+            }
+
+            return ClientKeyOf(first.RawData);
+        }
+
+        /// <summary>The same, over the DER of the client's first certificate.</summary>
+        internal static string ClientKeyOf(byte[] firstDer)
+        {
+            if (firstDer == null)
+            {
+                throw new ArgumentNullException(nameof(firstDer));
+            }
+
+            var label = System.Text.Encoding.ASCII.GetBytes(ClientKeyLabel);
+            var input = new byte[label.Length + firstDer.Length];
+            Buffer.BlockCopy(label, 0, input, 0, label.Length);
+            Buffer.BlockCopy(firstDer, 0, input, label.Length, firstDer.Length);
+
+            using (var sha256 = SHA256.Create())
+            {
+                return KeePassGate.Hex.Of(sha256.ComputeHash(input));
             }
         }
 

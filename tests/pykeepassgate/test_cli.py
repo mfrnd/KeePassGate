@@ -197,17 +197,18 @@ def test_identity_names_the_keys_the_audit_names_this_client_by(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     # Without connecting: what lets a person match the audit file's lines to the program they are
-    # about. The admission key is read off the stored certificate, and the client key is stored,
-    # which on a pairing is the same key, since this certificate is the client's first.
+    # about. The admission key is read off the stored certificate, and the client key is the key
+    # the gate handed over at pairing, stored as it came.
     credentials_module.save(tmp_path / "kept", 45678, bundle)
 
     assert cli.main(["identity", "--directory", str(tmp_path / "kept")]) == 0
 
     lines = capsys.readouterr().out.splitlines()
     key = admission_key(client_certificate)
-    assert lines.index(f"client key:    {key}") + 1 == lines.index(f"admission key: {key}"), (
-        "the client key is printed above the admission key"
-    )
+    assert bundle["clientKey"] != key
+    assert lines.index(f"client key:    {bundle['clientKey']}") + 1 == lines.index(
+        f"admission key: {key}"
+    ), "the client key is printed above the admission key"
 
 
 def test_identity_prints_the_client_key_a_renewal_kept_beside_its_own_admission_key(
@@ -216,10 +217,10 @@ def test_identity_prints_the_client_key_a_renewal_kept_beside_its_own_admission_
     client_certificate: Issued,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # A renewed identity holds a certificate that is not the one it paired with, so the two keys
-    # differ, and only the stored one says which client this is.
+    # A renewed identity holds a certificate that is not the certificate it paired with, so the
+    # two keys differ, and only the client key the gate handed over states which client this is.
     paired = "c" * 64
-    credentials_module.save(tmp_path / "kept", 45678, bundle, client_key=paired)
+    credentials_module.save(tmp_path / "kept", 45678, {**bundle, "clientKey": paired})
 
     assert cli.main(["identity", "--directory", str(tmp_path / "kept")]) == 0
 
@@ -678,6 +679,42 @@ def test_pairing_prints_the_key_the_audit_names_the_approval_by(
     assert code == 0
     lines = capsys.readouterr().out.splitlines()
     assert f"admission key: {admission_key(client_certificate)}" in lines
+
+
+def test_pairing_prints_the_client_key_the_gate_handed_over_above_the_admission_key(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    client_certificate: Issued,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # The key every line of the audit about this client names as `clientKey`, as stored: the
+    # fixture's key is no digest of the certificate, so a key made here would print otherwise.
+    from test_pairing import INVITATION, Gate
+
+    gate.handler = Gate(gate, gate.host_certificate, bundle=bundle)
+
+    code = cli.main(
+        [
+            "pair",
+            "--port",
+            str(gate.port),
+            "--name",
+            "agent-invented",
+            "--invitation",
+            INVITATION,
+            "--directory",
+            str(tmp_path / "kept"),
+        ]
+    )
+
+    assert code == 0
+    lines = capsys.readouterr().out.splitlines()
+    key = admission_key(client_certificate)
+    assert bundle["clientKey"] != key
+    assert lines.index(f"client key:    {bundle['clientKey']}") + 1 == lines.index(
+        f"admission key: {key}"
+    ), "the client key is printed above the admission key, the two values lined up"
 
 
 def test_pairing_from_the_command_line_passes_on_what_it_was_given(

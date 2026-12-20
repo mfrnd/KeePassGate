@@ -168,10 +168,11 @@ class Credentials:
     database: str
     profiles: tuple[str, ...]
     expires: str
-    #: The key the operator knows this client by: SHA-256 over the certificate it paired with, in
-    #: lower case hex, which every renewal keeps while `admission_key` changes. Stored rather than
-    #: read off a certificate, since after a renewal the one it paired with is no longer here; the
-    #: gate answers the same key at `GET /gate/whoami`, and every line of its audit names it.
+    #: The key the operator knows this client by, which the gate assigns when the client pairs,
+    #: writes into the admission record and hands over with the identity, and which every renewal
+    #: keeps while `admission_key` changes. Stored as the gate sent it, since the record is what
+    #: names the client: the gate answers the same key at `GET /gate/whoami`, and every line of
+    #: its audit names it. A program compares it and never computes it.
     client_key: str
 
     @property
@@ -290,13 +291,27 @@ class Credentials:
         return _digest(certificate)
 
 
+def admission_key_in(held: dict[str, bytes]) -> str:
+    """The admission key of the certificate in an identity's four files, held in memory.
+
+    The digest `Credentials.admission_key` reads off the disk, for a renewed identity a renewal
+    holds and could not store: the operator takes its certificate away by the admission key the
+    clients page shows on its row. What `contents` made always reads.
+    """
+    return _digest(x509.load_pem_x509_certificate(held[IDENTITY_FILE]))
+
+
 def _digest(certificate: x509.Certificate) -> str:
     """SHA-256 over a certificate's DER in lower case hex, which is the plugin's admission key."""
     return hashlib.sha256(certificate.public_bytes(serialization.Encoding.DER)).hexdigest()
 
 
 def _is_key(value: object) -> TypeGuard[str]:
-    """Whether a stored value is a key as `_digest` writes one: 64 characters of lower case hex."""
+    """Whether a value is a key in the shape the gate writes: 64 characters of lower case hex.
+
+    The shape of an admission key as `_digest` makes it, and of a client key as the gate hands it
+    over and `save` stores it.
+    """
     return (
         isinstance(value, str)
         and len(value) == 64
@@ -332,7 +347,6 @@ def save(
     bundle: dict[str, Any],
     allow_shared_directory: bool = False,
     key_password: transport.KeyPassword | None = None,
-    client_key: str | None = None,
 ) -> Credentials:
     """Write what pairing or a renewal handed over, and hand back what a client needs to use it.
 
@@ -347,17 +361,20 @@ def save(
     which `load` refuses, so nothing would ever clean it up.
 
     `allow_shared_directory` is `prepare`'s, and means the same here. `key_password` stores the
-    key encrypted under it, and a client then opens it with the same one. `client_key` is the
-    client this identity belongs to: a renewal passes the one it renews from, and a pairing
-    passes nothing, since the certificate it was issued is its first and so its client key.
+    key encrypted under it, and a client then opens it with the same password.
+
+    **The client key is the bundle's**, `clientKey`, stored as the gate sent it: the gate makes it
+    and writes it into the admission record, so the record is what names this client, and a
+    renewal's bundle carries the key it copied from the record that asked. A bundle without a
+    client key in the shape the gate writes is refused as a bundle missing a secret is.
     """
     # Everything is read before anything is written. See the note in the docstring above: a
     # bundle refused halfway is a working identity destroyed, and the invitation that produced
     # it is spent either way, so there is nothing left to try again with.
-    contents = _contents(port, bundle, key_password, client_key)
+    written = contents(port, bundle, key_password)
 
     with prepare(directory, allow_shared_directory=allow_shared_directory) as prepared:
-        prepared.write(contents)
+        prepared.write(written)
 
     return load(directory)
 
@@ -382,10 +399,9 @@ class Prepared:
         port: int,
         bundle: dict[str, Any],
         key_password: transport.KeyPassword | None = None,
-        client_key: str | None = None,
     ) -> Credentials:
         """What `save` does, through the handles this already holds."""
-        self.write(_contents(port, bundle, key_password, client_key))
+        self.write(contents(port, bundle, key_password))
         return load(self.directory)
 
     def write(self, contents: dict[str, bytes]) -> None:
@@ -398,7 +414,11 @@ class Prepared:
             _write(self.directory / name, self._handles[name], contents[name])
 
         # Written before the directory is flushed, so that a refusal to flush leaves the files
-        # where they are rather than taking away an identity the gate has already admitted.
+        # where they are rather than taking away an identity the gate has already admitted. Each
+        # file is on the disk by then: what a refusal to flush leaves out is the directory's record
+        # of their names, on POSIX. A renewal reads `_written` to tell a whole identity from part
+        # of an identity, and once set `_written` stays set, whatever a later `write` on the same
+        # handles does.
         self._written = True
         _flush(self.directory)
 
@@ -458,13 +478,15 @@ class Prepared:
         _held_to(path, descriptor, existed)
 
 
-def _contents(
+def contents(
     port: int,
     bundle: dict[str, Any],
     key_password: transport.KeyPassword | None = None,
-    client_key: str | None = None,
 ) -> dict[str, bytes]:
-    """All four files' contents, read out of the bundle before any of them is touched."""
+    """All four files' contents, read out of the bundle before any of them is touched.
+
+    What `save` writes, for a renewal, which writes it through handles of its own.
+    """
     # The port as well, which is not the bundle's: one TCP does not have would be written into
     # `client.json`, and `load` would then refuse the identity stored beside it. And the
     # password, which a callable could still refuse to give.
@@ -475,15 +497,34 @@ def _contents(
         else transport.key_secret(transport.key_password_limit(key_password))
     )
 
-    identity, issued = _identity(_text(bundle, "identity"), password)
-
     return {
-        IDENTITY_FILE: identity,
+        IDENTITY_FILE: _identity(_text(bundle, "identity"), password),
         AUTHORITY_FILE: _anchor(_text(bundle, "authority")),
         GATE_KEY_FILE: _gate_key(_text(bundle, "gateKey")),
-        # A pairing's own certificate is its first, which is what makes a client key.
-        DETAILS_FILE: _details(port, bundle, issued if client_key is None else client_key),
+        DETAILS_FILE: _details(port, bundle, _client_key(bundle)),
     }
+
+
+def carrying(held: dict[str, bytes], client_key: str) -> dict[str, bytes]:
+    """The four files of an identity as `held`, with `client.json` naming this client key.
+
+    For a renewal, which stores the key its answer names in the copy of the identity it renews
+    from, and the key stored before in the renewed identity when that copy cannot be made. The
+    other three files are left as they are, and so is a `client.json` that names the key already,
+    so that the files are then `held` byte for byte, and a `client.json` that does not read as an
+    object, which holds no key to correct: `load` refuses the copy as it refuses the original, and
+    a renewal that has its answer by then raises nothing of its own over it.
+    """
+    try:
+        details = json.loads(held[DETAILS_FILE].decode("utf-8"))
+    except (ValueError, RecursionError):
+        return held
+
+    if not isinstance(details, dict) or details.get("clientKey") == client_key:
+        return held
+
+    corrected = json.dumps(details | {"clientKey": client_key}, indent=2).encode("utf-8") + b"\n"
+    return held | {DETAILS_FILE: corrected}
 
 
 def load(directory: Path) -> Credentials:
@@ -553,11 +594,8 @@ def load(directory: Path) -> Credentials:
     )
 
 
-def _identity(value: str, password: bytes | None = None) -> tuple[bytes, str]:
-    """The PKCS#12 the gate sent, as the PEM `ssl` will read, the key under `password` if given.
-
-    With the admission key of the certificate in it, which a pairing stores as its client key.
-    """
+def _identity(value: str, password: bytes | None = None) -> bytes:
+    """The PKCS#12 the gate sent, as the PEM `ssl` will read, the key under `password` if given."""
     try:
         key, certificate, _ = pkcs12.load_key_and_certificates(
             _base64(value, "identity"),
@@ -582,13 +620,11 @@ def _identity(value: str, password: bytes | None = None) -> tuple[bytes, str]:
         else serialization.BestAvailableEncryption(password)
     )
 
-    pem = certificate.public_bytes(serialization.Encoding.PEM) + key.private_bytes(
+    return certificate.public_bytes(serialization.Encoding.PEM) + key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
         encryption_algorithm=encryption,
     )
-
-    return pem, _digest(certificate)
 
 
 def _anchor(value: str) -> bytes:
@@ -617,8 +653,27 @@ def _gate_key(value: str) -> bytes:
     return key
 
 
+def _client_key(bundle: dict[str, Any]) -> str:
+    """The client key the admission record carries, as the gate sent it, in the shape it writes.
+
+    Required, since nothing else names this client as the operator knows it, and held to the
+    shape `load` holds a stored key to: a key in another shape would be written into `client.json`
+    and refused by every `load` after it, with the invitation or the approval already spent.
+    """
+    value = _text(bundle, "clientKey")
+    if not _is_key(value):
+        raise ProtocolError(
+            "the bundle's clientKey is not a client key, which is 64 characters of lower case hex"
+        )
+
+    return value
+
+
 def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
-    """The text about the identity, which is the part of the bundle nothing else checks."""
+    """The text about the identity, beside the client key `_client_key` read.
+
+    The rest is the part of the bundle nothing else checks.
+    """
     profiles = bundle.get("profiles") or []
     if not isinstance(profiles, list) or not all(isinstance(name, str) for name in profiles):
         # `list()` over a string spells it out one character at a time, and the operator is

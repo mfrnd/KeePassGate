@@ -24,11 +24,12 @@ namespace KeePassGate.Authority
     /// would leave a credential nobody can see and nobody can revoke.
     ///
     /// **An admission names the client as well as the certificate**, by its
-    /// <see cref="ClientKey"/>: the admission key of the first certificate the client was issued,
-    /// the one it paired with. A renewal writes a second admission for the same client, naming the
-    /// certificate it was renewed from in <see cref="From"/>, and a client chooses its own name, so
-    /// neither the name nor the certificate tells one client from another; the client key does, and
-    /// every count and naming of clients goes by it.
+    /// <see cref="ClientKey"/>, which a pairing makes as a digest of the certificate it issues, the
+    /// first the client holds, under a label of its own, `CertificateDigest.ClientKeyOf`. A
+    /// renewal writes a second admission for the same client, naming the certificate it was
+    /// renewed from in <see cref="From"/>, and a client chooses its own name, so neither the name
+    /// nor the certificate tells one client from another; the client key does, and every count and
+    /// naming of clients goes by it.
     ///
     /// **A member for each field**, `STORE.md` §615 (S4): <see cref="Members"/> writes them and
     /// <see cref="Read"/> reads them, and a content that is not exactly an admission reads as none.
@@ -83,7 +84,7 @@ namespace KeePassGate.Authority
             if (!CertificateDigest.IsDigest(clientKey))
             {
                 throw new ArgumentException(
-                    "An admission names its client by the digest of the certificate it paired with.",
+                    "An admission names its client by its client key, a digest of the certificate it paired with.",
                     nameof(clientKey));
             }
 
@@ -132,14 +133,15 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Which client this is: the admission key of the first certificate it was issued, the
-        /// one it paired with, lowercase hex.
+        /// Which client this is, lowercase hex: for a record a pairing writes, the key
+        /// `CertificateDigest.ClientKeyOf` makes of the certificate it issues, the client's first.
         /// </summary>
         /// <remarks>
-        /// Pairing writes the new certificate's own key here, and a renewal copies it from the
-        /// admission that asked, so every certificate a client has held carries the same one. Two
-        /// admissions with one client key are one client, however many certificates it holds; two
-        /// with one name and different client keys are two. A revocation names it, `STORE.md` §615.
+        /// Pairing writes the new certificate's client key here, and a renewal copies it from the
+        /// admission that asked, so the record of every certificate a client has held carries the
+        /// same key. Two admissions with one client key are one client, however many certificates
+        /// it holds; two with one name and different client keys are two. A revocation names it,
+        /// `STORE.md` §615.
         /// </remarks>
         public string ClientKey
         {
@@ -224,8 +226,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The admission a pairing writes: a new client, whose client key is this certificate's own
-        /// admission key.
+        /// The admission a pairing writes: a new client, whose client key is this certificate's
+        /// client key, <see cref="CertificateDigest.ClientKeyOf(X509Certificate2)"/>.
         /// </summary>
         /// <param name="issuer">The `id` of the authority that issued the certificate.</param>
         public static AdmissionRecord For(
@@ -236,7 +238,7 @@ namespace KeePassGate.Authority
                 throw new ArgumentNullException(nameof(certificate));
             }
 
-            return For(certificate, admitted, profiles, issuer, CertificateDigest.Of(certificate), null);
+            return For(certificate, admitted, profiles, issuer, CertificateDigest.ClientKeyOf(certificate), null);
         }
 
         /// <summary>

@@ -137,7 +137,14 @@ namespace KeePassGate.Host.Tests
             var read = AdmissionRecord.Read(null, admission.Members());
 
             Assert.That(read, Is.Not.Null, seededBy + " writes an admission of " + client + " that does not read");
-            Assert.That(read.ClientKey, Is.EqualTo(read.AdmissionKey), "a client known by the certificate it paired with");
+            using (var certificate = read.Certificate())
+            {
+                Assert.That(
+                    read.ClientKey, Is.EqualTo(CertificateDigest.ClientKeyOf(certificate)),
+                    "a client known by the certificate it paired with");
+            }
+
+            Assert.That(read.ClientKey, Is.Not.EqualTo(read.AdmissionKey), "and never by that certificate's own key");
             Assert.That(read.Issuer, Is.EqualTo(CertificateDigest.Of(CertificateBlob.Load(authority).CertificateDer)));
             Assert.That(read.Subject, Is.EqualTo("CN=" + client));
         }

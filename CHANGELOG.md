@@ -14,6 +14,15 @@ none, since it releases both.
 
 ## 0.5.0, unreleased
 
+### Upgrading from 0.4
+
+1. **Install the 0.5 plugin first**, on every machine that serves the database. A client paired
+   before goes on working with it, and a 0.5 PyKeePassGate refuses a 0.4 gate, `API.md` §411.
+2. **Then move each program to PyKeePassGate 0.5.** Nothing stored needs changing by hand. An
+   identity a 0.4 PyKeePassGate paired at a 0.5 gate stores a client key its record does not
+   carry, and `identity` prints that wrong key until the identity's first renewal under 0.5, which
+   stores the key the gate's answer names in its place.
+
 ### Breaking for programs and client authors
 
 - **The answer to what a client may do at a group or an entry gains a member**, `sealed`, beside
@@ -30,6 +39,53 @@ none, since it releases both.
 - **`Renewal` gains `stopped_by`**, last and `None` by default, so a `Renewal` a program builds
   with three arguments still works, but its printed form now ends with `stopped_by=None`, and two
   renewals that differ only there are not equal.
+- **A pairing makes a client key that is never an admission key.** Up to 0.4 the client key was
+  the admission key of the certificate the client paired with, so the two were equal until the
+  client's first renewal, and code that took one key for the other worked until then.
+  `GET /gate/whoami` answers the client key as `clientKey`, and the audit file names it under
+  `clientKey` from the pairing's own line on. A record a 0.4 gate wrote keeps the key it was
+  written with, and so does the identity a 0.4 client stored at a 0.4 gate, so a client paired
+  before this release is still named by its first certificate's admission key and needs nothing
+  done. In `pykeepassgate.testing`, `identified` takes `client_key` as a required keyword, since no
+  admission key stands for it any more.
+- **The pairing and renewal answers carry the client key, and PyKeePassGate stores it rather than
+  computing it.** Both answers gain a required `clientKey`, the key the admission record carries,
+  read from the record written: at a renewal, the key copied from the record that asked, which the
+  client holds once the renewal has landed. The 0.4 routing document declared both answers with
+  `additionalProperties: false`, so a program that holds an answer to that schema refuses the 0.5
+  answer. PyKeePassGate stores the key it is handed as it came, and refuses an answer without a
+  well formed key with `ProtocolError`, as it refuses an answer missing its identity. `save` and
+  `Prepared.save` no longer take `client_key`, since the bundle carries it. A program's own
+  `FakeGate` script that answers `/pair/request` or `/gate/renew` now carries `clientKey` as well,
+  64 lowercase hex characters. A renewal stores the answer's key in every identity it keeps, the
+  copy of the identity it renewed from included, so a key stored wrong is corrected by the next
+  renewal.
+- **A renewal refuses an identity beside the identity in place under another authority**: an
+  identity in `<dir>.renewing` or `<dir>.retired` trusting an authority other than the authority
+  the identity in place trusts stops the renewal with `StorageError`, with nothing asked and
+  nothing there touched, whatever key it carries. And where the gate's answer corrects the client
+  key, the copy of the old identity is written into `<dir>.retired` before the new identity into
+  `<dir>.renewing`, so that a renewal stopped once the new identity is stored, before it is in
+  place, leaves a copy beside it that marks it as this client's. Under a corrected key the new
+  identity is held in memory alone for one write longer.
+- **A 0.4 client stores a key its record does not carry when it pairs with this gate.** It takes
+  this gate for a gate it works with, by the comparison `API.md` §411 sets out, ignores `clientKey`
+  and makes its own key, the admission key of the certificate it pairs with. Its `identity` then
+  prints a key that `whoami`, the Clients page and the audit file do not, until a renewal under 0.5
+  stores the key the record carries. PyKeePassGate 0.5 refuses a 0.4 gate, at the pairing's hello
+  and before a paired client's first request, so it never stores a key a 0.4 gate made.
+- **`pykeepassgate pair` prints the client key**, as `client key` on the line above
+  `admission key`, the two values lined up, so the person running the client can read out the key
+  the audit file names the client by. `renew` prints it there too when the gate's answer named a
+  key other than the key stored.
+
+### Breaking for operators
+
+- **A client paired from this release on has a client key that differs from its certificate's
+  admission key.** The tooltip on its row of the Clients page shows two different keys, where a
+  client paired before shows the same key twice until it renews, and the audit file's `clientKey`
+  for it differs from the admission key the approval's line names as `issued`. A client paired
+  before keeps the key it was paired with.
 
 ### New
 
@@ -87,6 +143,22 @@ none, since it releases both.
   async generator or another awaitable all the same is a `TypeError` in place of the wait, with the
   refusal as its `__context__`. `api.OnWait` is its type. The command line takes none and prints
   nothing while it waits. `docs/pykeepassgate.md`.
+
+### Fixed
+
+- **A renewal whose identity's own directory will not flush after its four files leaves the new
+  identity in place**, on POSIX. Each file is flushed as it is written, over a name that was there
+  already, so only the directory's own flush failed, and 0.4 wrote the old identity back over a
+  renewal the gate had already recorded, leaving the new identity in `<dir>.renewing` to be
+  finished by hand.
+- **A renewed certificate that cannot be stored is a `StorageError` naming it**, by the admission
+  key its row on the Clients page shows, as a certificate the gate admits and nothing here holds
+  the key to, where 0.4 raised the error of the write alone.
+- **A renewal stopped part way through writing the new identity over the old is still there to
+  finish.** 0.4 took the identity staged in `<dir>.renewing` for a copy of the identity in place
+  whenever the live directory presented the same certificate, which a renewal stopped after
+  `identity.pem` leaves beside the `client.json` it renewed from, and removed it, so the only whole
+  copy of the renewed identity was gone.
 
 ## 0.4.1, the plugin, 2026-12-18
 

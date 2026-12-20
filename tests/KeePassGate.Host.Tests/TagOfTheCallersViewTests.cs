@@ -86,7 +86,7 @@ namespace KeePassGate.Host.Tests
 
             _router = GateOperations.Router("9.9.9", null, new AccessCheck(NullGateAudit.Instance));
             _saves = 0;
-            _clientKey = "d1e2f3";
+            _clientKey = new string('c', 64);
             _clientName = "CN=agent-fictitious";
         }
 
@@ -449,7 +449,7 @@ namespace KeePassGate.Host.Tests
             Granting(Reads);
             var first = Tag(Reads);
 
-            _clientKey = "a1b2c3";
+            _clientKey = new string('a', 64);
             _clientName = "CN=another-fictitious-agent";
             Assert.That(Tag(Reads), Is.EqualTo(first));
 
@@ -851,7 +851,7 @@ namespace KeePassGate.Host.Tests
                 var context = new GateContext(
                     new HttpRequestHead(method, path, new Dictionary<string, string>(), headers, Bodies.LengthOf(body)),
                     body ?? string.Empty,
-                    ClientIdentity.Paired(_clientKey, certificate, profiles));
+                    ClientIdentity.Paired("d1e2f3", certificate, _clientKey, profiles));
                 new ServedDatabase(vault).PutOn(context);
 
                 _router.Handle(context);

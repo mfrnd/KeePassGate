@@ -65,8 +65,7 @@ print(credentials.admission_key)  # what the operator's audit file names this ce
 print(credentials.client_key)  # what the KPG tab knows this client by, kept through renewals
 ```
 
-`pair` prints the profiles and the admission key, and `identity` prints them again with the
-client key, without connecting.
+`pair` prints the profiles and both keys, and `identity` prints them again without connecting.
 
 ## Use
 

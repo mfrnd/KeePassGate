@@ -184,7 +184,7 @@ namespace KeePassGate.Host.Tests
             // back, into either copy and with the sealed copy's deletion records kept or cleared
             // as Database Maintenance clears them, the client is refused.
             var original = Seeded();
-            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Revoked }, { StoreKinds.Certificate, Revoked } });
+            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Revoked }, { StoreKinds.Certificate, new string('c', 64) } });
             original.Save();
             var stale = Opened(original);
 

@@ -813,7 +813,7 @@ namespace KeePassGate.Tests
             // stores are held to what each answers of every kind a client reaches.
             var store = new ComposedStore(One);
             store.Add(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
-            store.Add(StoreComposer.Record(One, "client", "client:" + Hex('c'), StoreComposer.Content(("certificate", Hex('c')), ("client", Hex('c')))));
+            store.Add(StoreComposer.Record(One, "client", "client:" + Hex('c'), StoreComposer.Content(("certificate", Hex('e')), ("client", Hex('c')))));
             store.Add(StoreComposer.Record(One, "revoked", "client:" + Hex('d'), StoreComposer.Content(("client", Hex('d')))));
             store.Add(StoreComposer.Record(One, "profile", "profile:pf", StoreComposer.Content(("after", string.Empty), ("name", "pf"))));
             var rule = StoreComposer.RowObject(new string('1', 32), "pf");

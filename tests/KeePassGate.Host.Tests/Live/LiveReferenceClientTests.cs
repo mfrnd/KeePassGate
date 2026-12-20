@@ -24,10 +24,11 @@ namespace KeePassGate.Host.Tests.Live
     /// things are held here and nowhere else the gate runs: the identity the plugin
     /// writes with Bouncy Castle's PKCS#12 and the client reads with `cryptography`, the TLS 1.3
     /// handshake between Bouncy Castle's server and Python's `ssl`, and the plugin's framing under
-    /// the client's reader. And three of the client's answers are held against the plugin's own:
-    /// the admission key it works out from its certificate is the one the gate names it by, a
-    /// protected value reaches it through the field route only because the rule grants `P`, and
-    /// the two refusals a client waits out, a dialog open on the entry and a lock, arrive under the
+    /// the client's reader. And four of the client's answers are held against the plugin's own:
+    /// the admission key it works out from its certificate is the key the gate names it by, the
+    /// client key it stores is the key its admission record carries in the file, a protected
+    /// value reaches it through the field route only because the rule grants `P`, and the two
+    /// refusals a client waits out, a dialog open on the entry and a lock, arrive under the
     /// names a program catches them by. And a write made with `--if-match` carries the tag a read
     /// printed to the plugin as the plugin handed it out, quotes and all, goes ahead under the
     /// current one and is refused with `PreconditionFailed` under one the entry has changed since.
@@ -258,10 +259,12 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(KeyIn(_storedIdentity), Is.EqualTo(paired), _storedIdentity.ToString());
             Assert.That(KeyIn(_gateWhoami), Is.EqualTo(paired), _gateWhoami.ToString());
 
-            // And a pairing's certificate is the client's first, so its client key is the same key,
-            // stored on the client's side and kept in the record on the gate's.
-            Assert.That(ClientKeyIn(_storedIdentity), Is.EqualTo(paired), _storedIdentity.ToString());
-            Assert.That(ClientKeyIn(_gateWhoami), Is.EqualTo(paired), _gateWhoami.ToString());
+            // And the client key the client stored is the key the pairing's answer handed over: the
+            // key the gate names it by, and never the certificate's own.
+            var client = ClientKeyIn(_storedIdentity);
+            Assert.That(client, Does.Match("^[0-9a-f]{64}$"), _storedIdentity.ToString());
+            Assert.That(client, Is.Not.EqualTo(paired), _storedIdentity.ToString());
+            Assert.That(ClientKeyIn(_gateWhoami), Is.EqualTo(client), _gateWhoami.ToString());
         }
 
         [Test]
@@ -279,14 +282,35 @@ namespace KeePassGate.Host.Tests.Live
                 "a new certificate is a new key");
             Assert.That(KeyIn(_renewed), Is.EqualTo(KeyIn(_renewedIdentity)), "and it is the one stored");
 
-            // The same client under a new certificate: the client key the client copied is the one
-            // the gate copied into the new record, and both are the key it paired with.
+            // The same client under a new certificate: the client key the client stored is the key
+            // the renewal's answer handed over, which the gate copied into the new record from the
+            // record that asked, so the key it was paired under.
             Assert.That(_renewedWhoami.ExitCode, Is.Zero, _renewedWhoami.ToString());
-            Assert.That(ClientKeyIn(_renewedIdentity), Is.EqualTo(KeyIn(_paired)), _renewedIdentity.ToString());
-            Assert.That(ClientKeyIn(_renewedWhoami), Is.EqualTo(KeyIn(_paired)), _renewedWhoami.ToString());
+            var client = ClientKeyIn(_storedIdentity);
+            Assert.That(ClientKeyIn(_renewedIdentity), Is.EqualTo(client), _renewedIdentity.ToString());
+            Assert.That(ClientKeyIn(_renewedWhoami), Is.EqualTo(client), _renewedWhoami.ToString());
             Assert.That(KeyIn(_renewedWhoami), Is.EqualTo(KeyIn(_renewed)), _renewedWhoami.ToString());
             Assert.That(_renewedStatus.ExitCode, Is.Zero, "the new identity is admitted: " + _renewedStatus);
             Assert.That(_renewed.Errors, Does.Not.Contain("still admitted"), "the old one was given up");
+        }
+
+        [Test]
+        public void The_client_key_the_client_stored_is_the_key_its_admission_record_carries()
+        {
+            // Read out of the file once KeePass has gone, since the record is what names the
+            // client. The record the pairing wrote went when the client gave its certificate up, so
+            // the record left is the renewed record, which carries the key copied from it: the key
+            // stored at pairing and again at the renewal.
+            Assert.That(_exited, Is.True, "KeePass did not exit cleanly");
+            Assert.That(_renewedIdentity, Is.Not.Null, "the client never paired, so nothing was renewed");
+            Assert.That(_renewedIdentity.ExitCode, Is.Zero, _renewedIdentity.ToString());
+
+            var renewed = KeyIn(_renewedIdentity);
+            var record = _session.KeePass.ReadAdmissions()
+                .SingleOrDefault(admitted => admitted.AdmissionKey == renewed);
+            Assert.That(record, Is.Not.Null, "the renewed certificate is admitted in the file");
+            Assert.That(ClientKeyIn(_storedIdentity), Is.EqualTo(record.ClientKey), _storedIdentity.ToString());
+            Assert.That(ClientKeyIn(_renewedIdentity), Is.EqualTo(record.ClientKey), _renewedIdentity.ToString());
         }
 
         [Test]

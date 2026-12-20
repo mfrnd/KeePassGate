@@ -518,7 +518,7 @@ namespace KeePassGate.Tests
         private static StoreComposer.Composed Admission(int number, int? client = null, int? from = null, string issuer = null)
         {
             var der = Certificate(number);
-            var clientKey = Key(client ?? 0);
+            var clientKey = ClientKey(client ?? 0);
             var members = new List<(string Name, string Value)>
             {
                 ("admitted", Moments.Wire(Then)),
@@ -619,6 +619,15 @@ namespace KeePassGate.Tests
         private static string Key(int number)
         {
             return CertificateDigest.Of(Certificate(number));
+        }
+
+        /// <summary>
+        /// The client key of a client whose first certificate is the certificate of this number,
+        /// as a pairing makes it, so a test cannot pass on the two keys being equal.
+        /// </summary>
+        private static string ClientKey(int number)
+        {
+            return CertificateDigest.ClientKeyOf(Certificate(number));
         }
 
         /// <summary>
@@ -734,8 +743,9 @@ namespace KeePassGate.Tests
             /// </summary>
             public void Revoke(int client)
             {
-                Add(StoreComposer.Record(One, "revoked", "client:" + Key(client), StoreComposer.Content(("client", Key(client)))));
-                _items.Add(StoreComposer.Item(("client", Key(client)), ("kind", "revoked")));
+                var key = ClientKey(client);
+                Add(StoreComposer.Record(One, "revoked", "client:" + key, StoreComposer.Content(("client", key))));
+                _items.Add(StoreComposer.Item(("client", key), ("kind", "revoked")));
             }
 
             /// <summary>

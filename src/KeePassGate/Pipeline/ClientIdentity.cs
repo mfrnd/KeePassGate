@@ -100,9 +100,10 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Which client this is: the client key its admission record carries, the admission key
-        /// of the certificate it paired with, which a renewal keeps. Null for anybody who is not
-        /// paired.
+        /// Which client this is: the client key its admission record carries, which a pairing makes
+        /// as a digest of the certificate it issues, under a label of its own, where a record
+        /// written before the label carries its first certificate's admission key, and which a
+        /// renewal keeps. Null for anybody who is not paired.
         /// </summary>
         /// <remarks>
         /// The key the operator knows a client by, `CA.md` §223, since every count and naming of
@@ -231,24 +232,30 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// A client whose certificate this database's authority issued, holding these profiles,
-        /// and holding on its record these others that the database no longer lists.
+        /// A client whose certificate this database's authority issued, named by the client key its
+        /// record carries, holding these profiles, and holding on its record these others that the
+        /// database no longer lists.
         /// </summary>
         /// <param name="clientKey">
-        /// The client key the record carries. Every record carries one, and a client that has not
-        /// renewed carries its own certificate's admission key there; null stands in for a record
-        /// only where there is none, as in a test, and is read as that admission key.
+        /// The client key the record carries, which is never made here from the certificate: a
+        /// renewed certificate's record carries the key copied from the record that asked, so the
+        /// record is the only place to read it.
         /// </param>
         public static ClientIdentity Paired(
             string databaseId,
             X509Certificate2 certificate,
+            string clientKey,
             IReadOnlyList<string> profiles,
-            IReadOnlyList<string> removed = null,
-            string clientKey = null)
+            IReadOnlyList<string> removed = null)
         {
             if (certificate == null)
             {
                 throw new ArgumentNullException(nameof(certificate));
+            }
+
+            if (clientKey == null)
+            {
+                throw new ArgumentNullException(nameof(clientKey));
             }
 
             var admissionKey = CertificateDigest.Of(certificate);
@@ -263,7 +270,7 @@ namespace KeePassGate.Pipeline
                 null,
                 removed,
                 new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero),
-                clientKey ?? admissionKey);
+                clientKey);
         }
 
         /// <summary>
@@ -280,6 +287,11 @@ namespace KeePassGate.Pipeline
             IReadOnlyList<string> removed,
             string clientKey)
         {
+            if (clientKey == null)
+            {
+                throw new ArgumentNullException(nameof(clientKey));
+            }
+
             return new ClientIdentity(
                 true,
                 false,
@@ -291,7 +303,7 @@ namespace KeePassGate.Pipeline
                 null,
                 removed,
                 _expires,
-                clientKey ?? _admissionKey);
+                clientKey);
         }
 
         /// <summary>

@@ -129,6 +129,20 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void What_it_was_given_names_it_by_the_client_key_its_record_carries()
+        {
+            // Handed over with the certificate, over the real socket, rather than made on the
+            // client's side, and the key the record holds rather than the certificate's own.
+            var client = NewClient();
+            Assume.That(client.Hello().ServerProved, Is.True);
+            var paired = client.Request("agent-fictitious");
+
+            Assert.That(paired.Status, Is.EqualTo(200), paired.Failure ?? paired.Body);
+            Assert.That(client.ClientKey, Is.EqualTo(_target.Admitted.ClientKey));
+            Assert.That(client.ClientKey, Is.Not.EqualTo(CertificateDigest.Of(client.Identity)));
+        }
+
+        [Test]
         public void An_invitation_reaches_pairing_and_nothing_else()
         {
             byte[] nonce;

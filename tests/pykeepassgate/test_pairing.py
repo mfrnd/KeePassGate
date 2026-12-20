@@ -170,6 +170,7 @@ class Gate:
                 "authority": base64.b64encode(self.host.der).decode(),
                 "gateKey": base64.b64encode(bytes(32)).decode(),
                 "subject": "CN=agent-invented",
+                "clientKey": "c1" * 32,
                 "database": "abcdef01",
                 "expires": "2027-08-15T09:00:00Z",
                 # What the operator approved, which here is one fewer than was asked for.
@@ -604,6 +605,20 @@ def test_the_profile_ceiling_is_the_routing_document_s() -> None:
     profiles = resolved(declared, routing_table())["properties"]["profiles"]
 
     assert resolved(profiles, routing_table())["maxItems"] == pairing_module.MAX_PROFILES
+
+
+@pytest.mark.parametrize("operation", ["pairRequest", "renewCertificate"])
+def test_the_bundle_these_tests_store_carries_every_member_the_document_declares(
+    bundle: dict[str, Any], operation: str
+) -> None:
+    # The fixture stands for the gate's answer to both routes, so a member the gate sends that the
+    # fixture lacks is a member no test here reads, and a member only the fixture carries is a
+    # member no gate sends.
+    declared = operations(routing_table())[operation]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"]
+
+    assert set(bundle) == set(declared["required"]) == set(declared["properties"])
 
 
 def test_the_names_the_gate_does_allow_are_sent(gate: FakeGate, pairing_gate: Gate) -> None:

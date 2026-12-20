@@ -1,8 +1,10 @@
 """A paired client renewing its certificate against a gate that answers the way the plugin answers.
 
-What these hold the client to is the order the design rests on: the new identity is stored whole
-before anything else happens, the old certificate is then given up by presenting it, and a failure
-at either end leaves something a person can act on rather than nothing, or two half identities.
+What these hold the client to is the order the design rests on: the new identity and a copy of
+the old identity are stored whole before the identity in place is written over, the copy first
+only where the gate's answer corrects the client key, the old certificate is then given up by
+presenting it, and a failure at either end leaves something a person can act on rather than
+nothing, or two half identities.
 """
 
 from __future__ import annotations
@@ -56,8 +58,14 @@ from test_reference import operations, routing_table
 from timeouts import PEER_TIMEOUT
 
 
-def bundle_for(authority: Authority, issued: Issued, expires: str) -> dict[str, Any]:
-    """What the gate answers a renewal with, for this certificate: pairing's bundle."""
+def bundle_for(
+    authority: Authority, issued: Issued, expires: str, *, client_key: str
+) -> dict[str, Any]:
+    """What the gate answers a renewal with, for this certificate: pairing's bundle.
+
+    `client_key` is the key the gate copied into the new record from the record that asked, which
+    is the key the client paired under.
+    """
     loaded = serialization.load_pem_private_key(issued.pem.read_bytes(), password=None)
     assert isinstance(loaded, ec.EllipticCurvePrivateKey)
 
@@ -76,6 +84,7 @@ def bundle_for(authority: Authority, issued: Issued, expires: str) -> dict[str, 
         ).decode(),
         "gateKey": base64.b64encode(bytes(range(32))).decode(),
         "subject": "CN=agent-invented",
+        "clientKey": client_key,
         "database": "abcdef01",
         "expires": expires,
         "profiles": ["reader"],
@@ -122,10 +131,18 @@ def paired(tmp_path: Path, bundle: dict[str, Any], gate: FakeGate) -> GateClient
 
 @pytest.fixture
 def renewing(
-    gate: FakeGate, authority: Authority, renewed_certificate: Issued
+    gate: FakeGate, authority: Authority, renewed_certificate: Issued, bundle: dict[str, Any]
 ) -> Gate:
-    """A gate that renews into the certificate above, and takes the old one back when asked."""
-    answering = Gate(bundle_for(authority, renewed_certificate, "2127-01-02T03:04:05Z"))
+    """A gate that renews into the certificate above, and takes the old certificate back when asked.
+
+    Under the client key the pairing handed over, which the gate copies into every record it
+    renews.
+    """
+    answering = Gate(
+        bundle_for(
+            authority, renewed_certificate, "2127-01-02T03:04:05Z", client_key=bundle["clientKey"]
+        )
+    )
     gate.handler = answering
     return answering
 
@@ -151,10 +168,10 @@ def test_a_renewal_stores_the_new_identity_and_gives_the_old_one_up_by_presentin
     assert renewal.credentials.directory == where
     assert renewal.credentials.expires == "2127-01-02T03:04:05Z"
     assert api.load(where).expires == "2127-01-02T03:04:05Z", "what load finds is the new one"
-    # The same client under a new certificate: the client key is the one it paired with, and the
-    # admission key is the new certificate's.
-    assert first == hashlib.sha256(der(client_certificate)).hexdigest()
-    assert api.load(where).client_key == first, "carried over from the identity renewed"
+    # The same client under a new certificate: the client key is the key the gate handed over,
+    # which it copied from the record that asked and so is the key the client paired under, and
+    # the admission key is the new certificate's.
+    assert api.load(where).client_key == renewing.renewed["clientKey"] == first
     assert renewal.credentials.admission_key == hashlib.sha256(der(renewed_certificate)).hexdigest()
 
     assert [(method, path) for method, path in gate.requests] == [
@@ -167,8 +184,54 @@ def test_a_renewal_stores_the_new_identity_and_gives_the_old_one_up_by_presentin
     assert not where.with_name("default.renewing").exists()
 
 
+def test_a_renewal_stores_the_client_key_the_gate_sent_rather_than_the_key_it_held(
+    paired: GateClient, renewing: Gate
+) -> None:
+    # The record is what names the client, and the renewal has landed by the time it is answered,
+    # so the key the gate sent is stored as it came and never compared with the key this client
+    # held. The two differ here, as they do for an identity a 0.4 client paired at a 0.5 gate,
+    # whose record carries a key the client never stored, so that a client carrying its own key
+    # forward would store the wrong value.
+    sent = "d2" * 32
+    assert sent != paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+
+    renewal = paired.renew()
+
+    assert renewal.credentials.client_key == sent
+    assert api.load(paired.credentials.directory).client_key == sent
+
+
+@pytest.mark.parametrize(
+    "client_key", [None, "D2" * 32, "d2" * 31, "g2" * 32], ids=["none", "upper", "short", "not hex"]
+)
+def test_a_renewal_answered_without_a_client_key_the_gate_writes_keeps_the_identity_it_had(
+    gate: FakeGate, paired: GateClient, renewing: Gate, client_key: str | None
+) -> None:
+    # Refused as a bundle missing its identity would be, before anything is written: the old
+    # identity is still the identity in place, and nothing was given up, since a certificate the
+    # renewal could not store replaces nothing.
+    where = paired.credentials.directory
+    held = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    answered = dict(renewing.renewed)
+    if client_key is None:
+        del answered["clientKey"]
+    else:
+        answered["clientKey"] = client_key
+    renewing.renewal = (200, json.dumps(answered))
+
+    with pytest.raises(ProtocolError, match="clientKey"):
+        paired.renew()
+
+    assert [method for method, _ in gate.requests] == ["POST"], "nothing was given up"
+    assert {name: (where / name).read_bytes() for name in credentials_module.FILES} == held
+    assert not where.with_name("default.renewing").exists()
+    assert not where.with_name("default.retired").exists()
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
 def test_every_file_a_renewal_writes_is_on_the_disk_before_anything_is_taken_away(
-    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch, corrected: bool
 ) -> None:
     # Taken away are the staging copy and, once the gate took the old certificate back, the
     # retired copy: a file still only in the system's cache then, and a power loss, left the
@@ -196,19 +259,23 @@ def test_every_file_a_renewal_writes_is_on_the_disk_before_anything_is_taken_awa
     monkeypatch.setattr(credentials_module, "_flush", listed)
     monkeypatch.setattr(credentials_module, "forget", forgotten)
     parent = paired.credentials.directory.parent.name
+    if corrected:
+        renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": "d2" * 32}))
 
     paired.renew()
 
     # The staging and retired copies made beside the identity, flushed into the directory above
-    # it, then four files into each copy and into the identity's own directory, each directory
+    # it, then four files into the staging copy and into the retired copy, the retired copy first
+    # where the answer corrected the key, and into the identity's own directory, each directory
     # flushed once its files are.
+    first, second = ("retired", "renewing") if corrected else ("renewing", "retired")
     assert events == [
         f"flushed {parent}",
         f"flushed {parent}",
         *["flushed"] * 4,
-        "flushed default.renewing",
+        f"flushed default.{first}",
         *["flushed"] * 4,
-        "flushed default.retired",
+        f"flushed default.{second}",
         *["flushed"] * 4,
         "flushed default",
         "forgot default.renewing",
@@ -481,12 +548,70 @@ def test_a_copy_of_the_old_identity_that_cannot_be_made_leaves_it_in_place(
     with pytest.raises(StorageError) as refused:
         paired.renew()
 
-    said = str(refused.value)
-    assert f"whole in {staging} and the gate admits it" in said
-    assert f"still in {where} and still admitted" in said
-    assert f"pykeepassgate revoke --directory {staging}" in said
+    message = str(refused.value)
+    assert f"whole in {staging} and the gate admits it" in message
+    assert f"still in {where} and still admitted" in message
+    assert f"pykeepassgate revoke --directory {staging}" in message
+    # With no copy for a later renewal to give up, the old certificate is given up first.
+    assert "No copy of the identity it renewed from is kept" in message
+    assert f"first, with `pykeepassgate revoke --directory {where}`" in message
     assert api.load(where).expires == "2126-08-15T09:00:00Z"
     assert api.load(staging).expires == "2127-01-02T03:04:05Z"
+    assert not where.with_name("default.retired").exists()
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_a_renewed_identity_that_cannot_be_stored_leaves_the_old_identity_alone(
+    paired: GateClient,
+    renewing: Gate,
+    renewed_certificate: Issued,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # Under a corrected key the copy is written by then, and is a copy of what is still in place,
+    # so it is no kept identity, and is taken away as a later renewal would take it away. Under
+    # the key stored, the renewed identity is stored first, and nothing is copied.
+    if corrected:
+        renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": "d2" * 32}))
+    where = paired.credentials.directory
+    failing(monkeypatch, where.with_name("default.renewing"), 1, OSError("disk full"))
+
+    with pytest.raises(StorageError, match="could not be stored") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert "Take certificate away" in message, "the gate admits a certificate nobody holds"
+    assert "the first row of this client" in message
+    assert hashlib.sha256(der(renewed_certificate)).hexdigest() in message, "by its row's key"
+    assert f"still in {where} and still admitted" in message
+    assert isinstance(refused.value.__cause__, OSError)
+    assert api.load(where).expires == "2126-08-15T09:00:00Z"
+    assert not where.with_name("default.renewing").exists()
+    assert not where.with_name("default.retired").exists()
+
+
+def test_a_copy_and_a_renewed_identity_that_both_cannot_be_stored_name_what_was_lost(
+    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Under a corrected key the copy goes first, and the renewed identity is stored all the same
+    # when the copy cannot be made: when that write fails too, the certificate is lost, and what
+    # is raised names it rather than the file that would not write.
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": "d2" * 32}))
+    where = paired.credentials.directory
+    failing(monkeypatch, where.with_name("default.retired"), 1, OSError("read-only file system"))
+    failing(monkeypatch, where.with_name("default.renewing"), 1, OSError("disk full"))
+
+    with pytest.raises(StorageError, match="could not be stored") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert "Take certificate away" in message
+    assert "the gate admits it all the same: disk full." in message
+    assert "could not be made either: read-only file system." in message
+    assert isinstance(refused.value.__cause__, OSError)
+    assert str(refused.value.__cause__) == "disk full"
+    assert api.load(where).expires == "2126-08-15T09:00:00Z"
+    assert not where.with_name("default.renewing").exists()
     assert not where.with_name("default.retired").exists()
 
 
@@ -497,9 +622,10 @@ def test_an_identity_that_cannot_be_written_over_is_put_back(
     staging = where.with_name("default.renewing")
     failing(monkeypatch, where, 1, OSError("disk full"))
 
-    with pytest.raises(StorageError, match=f"back in {re.escape(str(where))}"):
+    with pytest.raises(StorageError, match=f"back in {re.escape(str(where))}") as refused:
         paired.renew()
 
+    assert f"first, with `pykeepassgate revoke --directory {where}`" in str(refused.value)
     assert api.load(where).expires == "2126-08-15T09:00:00Z"
     assert api.load(staging).expires == "2127-01-02T03:04:05Z"
     assert not where.with_name("default.retired").exists(), (
@@ -509,23 +635,288 @@ def test_an_identity_that_cannot_be_written_over_is_put_back(
         paired.renew()
 
 
-def test_an_identity_that_cannot_be_put_back_either_says_where_each_one_is(
+def test_an_identity_written_back_under_a_corrected_key_is_what_this_client_goes_on_as(
     paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Written back over a failed write, the old identity carries the answer's key, as the renewed
+    # identity left in staging does, and this client carries on under it. Under the key stored
+    # before, this client took that renewed identity for another client's.
+    sent = "d2" * 32
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    failing(monkeypatch, where, 1, OSError("disk full"))
+
+    with pytest.raises(StorageError, match=f"back in {re.escape(str(where))}"):
+        paired.renew()
+
+    assert api.load(where).client_key == sent
+    assert api.load(where).expires == "2126-08-15T09:00:00Z", "the old identity, written back"
+    assert paired.credentials.client_key == sent
+    for client in (paired, GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)):
+        with pytest.raises(StorageError, match="Finish that renewal"):
+            client.renew()
+
+
+def failing_at(
+    monkeypatch: pytest.MonkeyPatch, directory: Path, names: list[str], raised: BaseException
+) -> None:
+    """Make writing the named files into `directory` fail, each name once, in the order given."""
+    write = credentials_module._write
+    left = list(names)
+
+    def wrapped(path: Path, descriptor: int, content: bytes) -> None:
+        if left and path == directory / left[0]:
+            left.pop(0)
+            raise raised
+        write(path, descriptor, content)
+
+    monkeypatch.setattr(credentials_module, "_write", wrapped)
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_an_identity_that_cannot_be_put_back_either_says_where_each_one_is(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # The write over stops after the certificate, and the write back stops at the certificate,
+    # the first file it writes: the identity's own directory holds the new certificate beside the
+    # rest of the old identity. Taken for a copy of it, since it holds the same certificate, the
+    # renewed identity was forgotten by this client's next renewal. Offered to give the renewed
+    # identity up as well, a person revoked the certificate that directory presents.
+    sent = "d2" * 32 if corrected else paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
     where = paired.credentials.directory
     staging = where.with_name("default.renewing")
     retired = where.with_name("default.retired")
-    failing(monkeypatch, where, 2, OSError("disk full"))
+    failing_at(monkeypatch, where, ["gate.key", "identity.pem"], OSError("disk full"))
 
     with pytest.raises(StorageError) as refused:
         paired.renew()
 
-    said = str(refused.value)
-    assert f"{where} holds part of each" in said
-    assert f"whole in {retired} and still admitted" in said
-    assert f"whole in {staging}" in said
+    message = str(refused.value)
+    assert f"{where} holds part of each" in message
+    assert f"whole in {retired}: leave it there" in message
+    assert f"whole in {staging}" in message
+    assert "revoke --directory" not in message, "giving it up would revoke what is in place"
     assert api.load(retired).expires == "2126-08-15T09:00:00Z"
     assert api.load(staging).expires == "2127-01-02T03:04:05Z"
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    assert "revoke --directory" not in str(refused.value)
+    assert f"whole in {retired}: leave it there" in str(refused.value)
+    assert api.load(staging).expires == "2127-01-02T03:04:05Z", "not forgotten as a copy"
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def stopped_after_three_files(
+    monkeypatch: pytest.MonkeyPatch, client: GateClient
+) -> tuple[Path, Path, Path]:
+    """Stop a renewal as a crash after the first three of the four files leaves it.
+
+    The write over stops at `client.json` and the write back at the certificate, the first file
+    it writes, so that neither changes a byte more, and Ctrl+C takes the write back's message
+    away: the new certificate in place beside the `client.json` it renewed from, under the key
+    and expiry stored before, the renewed identity whole in staging and the old identity whole in
+    the copy. Answers the identity's directory, staging and the copy.
+    """
+    where = client.credentials.directory
+    failing_at(monkeypatch, where, ["client.json", "identity.pem"], KeyboardInterrupt())
+
+    with pytest.raises(KeyboardInterrupt):
+        client.renew()
+
+    return where, where.with_name("default.renewing"), where.with_name("default.retired")
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_a_renewal_stopped_part_way_through_the_four_files_is_still_the_renewal_to_finish(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    client_certificate: Issued,
+    renewed_certificate: Issued,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # Taken for a copy of what is in place, since it holds the same certificate, the renewed
+    # identity was forgotten, and under a corrected key the copy of the old identity was then
+    # taken for another client's, so that the old certificate was never given up. Offered to give
+    # the renewed identity up as well, a person revoked the certificate the identity's own
+    # directory presents, and the renewal after that gave the old certificate up through the
+    # copy, leaving this client nothing admitted.
+    sent = "d2" * 32 if corrected else paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where, staging, retired = stopped_after_three_files(monkeypatch, paired)
+
+    stopped = GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)
+    assert stopped.credentials.admission_key == api.load(staging).admission_key
+    assert stopped.credentials.expires == "2126-08-15T09:00:00Z", "the old client.json"
+    assert api.load(retired).expires == "2126-08-15T09:00:00Z", "the old identity, whole"
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        stopped.renew()
+
+    message = str(refused.value)
+    assert "revoke --directory" not in message, "giving it up would revoke what is in place"
+    assert f"whole in {retired}: leave it there" in message
+    assert api.load(staging).client_key == sent, "not forgotten as a copy"
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+    # Finished as the refusal advises, the renewal after it gives the old certificate up.
+    for name in credentials_module.FILES:
+        (where / name).write_bytes((staging / name).read_bytes())
+    credentials_module.forget(staging)
+    finished = GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)
+
+    assert finished.renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests[1:]] == ["DELETE", "POST", "DELETE"]
+    assert renewing.seen[1][2] == der(client_certificate), "the old certificate, given up"
+    assert renewing.seen[2][2] == der(renewed_certificate), "renewed from the renewed certificate"
+
+
+def test_a_renewed_certificate_in_place_with_no_copy_beside_it_is_left_to_the_operator(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The renewed identity is then the only way on, and nothing here holds the old certificate's
+    # key to give it up with.
+    where, staging, retired = stopped_after_three_files(monkeypatch, paired)
+    credentials_module.forget(retired)
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        GateClient(api.load(where), connection_timeout=PEER_TIMEOUT).renew()
+
+    message = str(refused.value)
+    assert f"copy the four files in {staging} over the files in {where}" in message
+    assert "revoke --directory" not in message
+    assert "nothing here holds its key: have the operator take its certificate away" in message
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+
+@pytest.mark.parametrize("damage", ["cut short", "gone"])
+def test_a_renewed_identity_beside_a_damaged_identity_is_given_up_only_after_the_copy(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    client_certificate: Issued,
+    renewed_certificate: Issued,
+    monkeypatch: pytest.MonkeyPatch,
+    damage: str,
+) -> None:
+    # A certificate that will not read is the renewed certificate to nobody, so giving the renewed
+    # identity up is offered, but only once the copy of the old identity is back in place: given
+    # up beside a directory holding no whole identity, it left this client nothing to present.
+    where, staging, retired = stopped_after_three_files(monkeypatch, paired)
+    certificate = where / credentials_module.IDENTITY_FILE
+    if damage == "gone":
+        certificate.unlink()
+    else:
+        certificate.write_bytes(certificate.read_bytes()[:40])
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert f"or copy the four files in {retired} over the files in {where}" in message
+    assert f"and then give it up with `pykeepassgate revoke --directory {staging}`" in message
+    assert "or forgets the copy once the renewed identity is given up instead" in message
+
+    # Given up that way, the renewal after it forgets the copy as a copy of what is in place.
+    for name in credentials_module.FILES:
+        (where / name).write_bytes((retired / name).read_bytes())
+    GateClient(api.load(staging), connection_timeout=PEER_TIMEOUT).revoke_certificate()
+    credentials_module.forget(staging)
+
+    assert GateClient(api.load(where), connection_timeout=PEER_TIMEOUT).renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests[1:]] == ["DELETE", "POST", "DELETE"]
+    assert renewing.seen[1][2] == der(renewed_certificate), "the renewed identity, given up"
+    assert renewing.seen[2][2] == der(client_certificate), "renewed from the copy put back"
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_an_identity_whose_directory_will_not_flush_after_its_four_files_is_in_place(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # Four names that were there already, each file written over and flushed: a directory that
+    # would not flush after them leaves the renewed identity in place. Written back over it, the
+    # old identity undid a renewal that had landed.
+    sent = "d2" * 32 if corrected else paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    flush_refused(monkeypatch, where)
+
+    renewal = paired.renew()
+
+    assert renewal.retired is None
+    assert api.load(where).expires == "2127-01-02T03:04:05Z"
+    assert api.load(where).client_key == sent
+    assert paired.credentials.expires == "2127-01-02T03:04:05Z"
+    assert not where.with_name("default.renewing").exists()
+    assert not where.with_name("default.retired").exists()
+    assert [method for method, _ in gate.requests] == ["POST", "DELETE"]
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_an_interruption_once_the_renewed_identity_is_in_place_leaves_this_client_it(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    client_certificate: Issued,
+    renewed_certificate: Issued,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # Ctrl+C at the flush after the four files leaves the renewed identity in place. Carrying on
+    # as the identity it renewed from, a second renewal in the same process gave up the
+    # certificate it then presented, or under a corrected key took the copy beside it for another
+    # client's.
+    sent = "d2" * 32 if corrected else paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    retired = where.with_name("default.retired")
+    flush_refused(monkeypatch, where, KeyboardInterrupt())
+
+    with pytest.raises(KeyboardInterrupt):
+        paired.renew()
+
+    assert paired.credentials.expires == "2127-01-02T03:04:05Z"
+    assert paired.credentials.client_key == sent
+    assert api.load(retired).expires == "2126-08-15T09:00:00Z", "not given up yet"
+
+    assert paired.renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests] == ["POST", "DELETE", "POST", "DELETE"]
+    assert renewing.seen[1][2] == der(client_certificate), "the old certificate, given up"
+    assert renewing.seen[2][2] == der(renewed_certificate), "renewed as the renewed identity"
+
+
+def test_an_identity_written_back_whose_directory_will_not_flush_is_back_in_place(
+    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Judged by what the directory holds: the write back failed only at its flush, so the old
+    # identity is whole in its own directory, and the message names it there rather than calling
+    # the directory part of each.
+    where = paired.credentials.directory
+    failing(monkeypatch, where, 1, OSError("disk full"))
+    flush_refused(monkeypatch, where)
+
+    with pytest.raises(StorageError, match=f"back in {re.escape(str(where))}"):
+        paired.renew()
+
+    assert api.load(where).expires == "2126-08-15T09:00:00Z"
+    assert api.load(where.with_name("default.renewing")).expires == "2127-01-02T03:04:05Z"
+    assert not where.with_name("default.retired").exists()
 
 
 def test_an_interruption_while_the_identity_is_written_over_puts_it_back(
@@ -597,9 +988,7 @@ def test_a_renewed_identity_an_earlier_renewal_left_is_never_written_over(
     # the same program again and leave a record nobody holds the key to.
     where = paired.credentials.directory
     staging = where.with_name("default.renewing")
-    credentials_module.save(
-        staging, gate.port, renewing.renewed, client_key=paired.credentials.client_key
-    )
+    credentials_module.save(staging, gate.port, renewing.renewed)
 
     with pytest.raises(StorageError, match="Finish that renewal") as refused:
         paired.renew()
@@ -608,6 +997,48 @@ def test_a_renewed_identity_an_earlier_renewal_left_is_never_written_over(
     assert gate.requests == []
     assert api.load(staging).expires == "2127-01-02T03:04:05Z", "left exactly as it was"
     assert api.load(where).expires == "2126-08-15T09:00:00Z"
+
+
+def test_a_renewal_stopped_before_the_copy_has_the_old_certificate_given_up_first(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Under the key stored the renewed identity is stored first: stopped before the copy, nothing
+    # is left for a later renewal to give up, and a person putting the renewed identity in place
+    # by hand left the old certificate admitted with nobody holding its key.
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    failing(monkeypatch, where.with_name("default.retired"), 1, KeyboardInterrupt())
+
+    with pytest.raises(KeyboardInterrupt):
+        paired.renew()
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert f"or give it up with `pykeepassgate revoke --directory {staging}`" in message
+    assert "No copy of the identity it renewed from is kept" in message
+    assert f"first, with `pykeepassgate revoke --directory {where}`, or have the" in message
+
+
+def test_another_clients_identity_where_the_copy_goes_is_not_named_as_the_copy(
+    gate: FakeGate, paired: GateClient, renewing: Gate
+) -> None:
+    # Only a copy under the renewed identity's key is the copy a renewal left: an identity of
+    # another client's there is not to be left for a later renewal to give up.
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    credentials_module.save(staging, gate.port, renewing.renewed)
+    credentials_module.save(retired, gate.port, {**renewing.renewed, "clientKey": "e3" * 32})
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert f"whole in {retired}" not in message
+    assert "No copy of the identity it renewed from is kept" in message
+    assert gate.requests == []
 
 
 @pytest.mark.parametrize("purpose", ["renewing", "retired"])
@@ -619,7 +1050,7 @@ def test_another_clients_identity_beside_this_one_stops_a_renewal_untouched(
     # turned every renewal of this client away with advice to copy it over this client's files.
     where = paired.credentials.directory
     beside = where.with_name(f"default.{purpose}")
-    other = credentials_module.save(beside, gate.port, renewing.renewed)
+    other = credentials_module.save(beside, gate.port, {**renewing.renewed, "clientKey": "e3" * 32})
     assert other.client_key != paired.credentials.client_key
     held = {name: (beside / name).read_bytes() for name in credentials_module.FILES}
 
@@ -633,6 +1064,317 @@ def test_another_clients_identity_beside_this_one_stops_a_renewal_untouched(
     assert api.load(where).expires == "2126-08-15T09:00:00Z"
 
 
+@pytest.mark.parametrize("purpose", ["renewing", "retired"])
+def test_an_identity_beside_this_one_under_another_authority_stops_a_renewal_untouched(
+    tmp_path: Path, gate: FakeGate, paired: GateClient, renewing: Gate, purpose: str
+) -> None:
+    # Under this client's own key, which is no proof of whose it is: anybody can write a key into
+    # a `client.json`. A renewal never changes the authority, since the gate hands over the
+    # authority it serves, so an identity trusting another was never this client's, and taken
+    # for it, it would be presented to that authority's gate and revoked there, or copied over
+    # this client's files on the refusal's advice.
+    other = Authority(tmp_path / "other")
+    issued = other.issue("agent-invented", x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH, "other.pem")
+    where = paired.credentials.directory
+    beside = where.with_name(f"default.{purpose}")
+    credentials_module.save(
+        beside,
+        gate.port,
+        bundle_for(
+            other, issued, "2127-01-02T03:04:05Z", client_key=paired.credentials.client_key
+        ),
+    )
+    held = {name: (beside / name).read_bytes() for name in credentials_module.FILES}
+
+    with pytest.raises(StorageError, match="trusting an authority other than") as refused:
+        paired.renew()
+
+    assert str(beside) in str(refused.value)
+    assert gate.requests == []
+    assert {name: (beside / name).read_bytes() for name in credentials_module.FILES} == held
+    assert api.load(where).expires == "2126-08-15T09:00:00Z"
+
+
+def test_a_key_the_answer_corrects_is_carried_by_the_identity_kept_for_giving_up(
+    gate: FakeGate, paired: GateClient, renewing: Gate, client_certificate: Issued
+) -> None:
+    # Kept under the key stored before, the old identity was taken for another client's by the
+    # next renewal, whose advice to move it away left a certificate admitted with nothing to give
+    # it up. Under the answer's key, as every identity this client keeps from the answer on, the
+    # next renewal presents it and gives it up as it gives up any other.
+    sent = "d2" * 32
+    assert sent != paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    renewing.revocation = (500, json.dumps({"error": "not saved"}))
+    retired = paired.credentials.directory.with_name("default.retired")
+
+    first = paired.renew()
+
+    assert first.retired == retired
+    assert api.load(retired).client_key == sent, "the copy of the old identity carries it"
+    assert api.load(retired).expires == "2126-08-15T09:00:00Z", "and is the old identity"
+    assert api.load(paired.credentials.directory).client_key == sent
+    asked = len(gate.requests)
+    renewing.revocation = (200, json.dumps({"ok": True}))
+
+    second = paired.renew()
+
+    assert second.retired is None
+    assert not retired.exists()
+    assert gate.requests[asked:] == [
+        ("DELETE", "/gate/certificate"),
+        ("POST", "/gate/renew"),
+        ("DELETE", "/gate/certificate"),
+    ]
+    assert renewing.seen[-3][2] == der(client_certificate), "the kept certificate, presented"
+
+
+def test_a_renewal_stopped_under_a_corrected_key_is_still_the_renewal_to_finish(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Stopped once the copy and the renewed identity are stored and before the identity in place
+    # is written over, which is what a power loss there leaves: the renewed identity under the
+    # answer's key beside an identity still under the key stored before. Taken for another
+    # client's, the advice was to move it away, which strands a certificate the gate admits; the
+    # copy of the old identity under the answer's key is what marks it as this client's.
+    sent = "d2" * 32
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    failing(monkeypatch, where, 2, KeyboardInterrupt())
+
+    with pytest.raises(KeyboardInterrupt):
+        paired.renew()
+
+    assert api.load(where).client_key == paired.credentials.client_key, "nothing written over"
+    assert api.load(staging).client_key == sent
+    assert api.load(retired).client_key == sent
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    assert f"pykeepassgate revoke --directory {staging}" in str(refused.value)
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+    # Finished as the refusal advises, the renewal after it gives the old certificate up.
+    for name in credentials_module.FILES:
+        (where / name).write_bytes((staging / name).read_bytes())
+    credentials_module.forget(staging)
+    finished = GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)
+
+    assert finished.renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests[1:]] == ["DELETE", "POST", "DELETE"]
+
+
+def test_an_identity_neither_written_over_nor_back_is_named_under_the_key_stored_before(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Under a corrected key the old identity written back carries the answer's key, so a
+    # directory that neither write changed is not what the write back would have left, and was
+    # called part of each, with no word of the identity whole in it.
+    sent = "d2" * 32
+    stored = paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    failing(monkeypatch, where, 2, OSError("disk full"))
+
+    with pytest.raises(StorageError, match="could not be put in place") as refused:
+        paired.renew()
+
+    message = str(refused.value)
+    assert f"still in {where}, under the key stored before, and still admitted" in message
+    assert "part of each" not in message
+    assert f"or give it up with `pykeepassgate revoke --directory {staging}`" in message
+    assert f"whole in {retired}: leave it there" in message
+    assert api.load(where).client_key == stored
+    assert api.load(retired).client_key == sent, "the copy that marks the renewed identity, kept"
+    assert paired.credentials.client_key == stored, "the identity in place carries it"
+
+    with pytest.raises(StorageError, match="Finish that renewal") as refused:
+        paired.renew()
+
+    assert f"or give it up with `pykeepassgate revoke --directory {staging}`" in str(refused.value)
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+
+def flush_refused(
+    monkeypatch: pytest.MonkeyPatch, directory: Path, raised: BaseException | None = None
+) -> None:
+    """Make flushing `directory` refuse once, after a write has put its four files there.
+
+    With the `StorageError` a refusal to flush raises, or with `raised` where it is given.
+    """
+    flush = credentials_module._flush
+    left = [1]
+
+    def refusing(where: Path) -> None:
+        if where == directory and left[0] > 0:
+            left[0] -= 1
+            if raised is not None:
+                raise raised
+            raise StorageError(f"{where} could not be flushed to the disk: input/output error")
+        flush(where)
+
+    monkeypatch.setattr(credentials_module, "_flush", refusing)
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_a_renewed_identity_whose_directory_will_not_flush_is_the_renewal_to_finish(
+    gate: FakeGate,
+    paired: GateClient,
+    renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+    corrected: bool,
+) -> None:
+    # Its four files are written before the directory is flushed, so a refusal to flush leaves it
+    # whole in staging, and the gate admits it. When that refusal was taken for a write that did
+    # not happen, staging stayed whole while the copy that marks it as this client's under a
+    # corrected key was taken away, and the next renewal took it for another client's, to be moved
+    # away.
+    sent = "d2" * 32 if corrected else paired.credentials.client_key
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    flush_refused(monkeypatch, staging)
+
+    with pytest.raises(StorageError, match=f"whole in {re.escape(str(staging))}") as refused:
+        paired.renew()
+
+    assert api.load(staging).client_key == sent
+    assert api.load(staging).expires == "2127-01-02T03:04:05Z"
+    assert api.load(where).expires == "2126-08-15T09:00:00Z", "nothing written over"
+    named = f"A copy of the identity it renewed from is whole in {retired}: leave it there"
+    if corrected:
+        assert api.load(retired).client_key == sent, "the copy that marks it, kept"
+        assert named in str(refused.value)
+    else:
+        assert not retired.exists(), "nothing copied, since the key in place ties the two"
+        assert named not in str(refused.value)
+
+    with pytest.raises(StorageError, match="Finish that renewal"):
+        paired.renew()
+
+    assert gate.requests == [("POST", "/gate/renew")], "the second asked nothing"
+
+
+def test_a_copy_whose_directory_will_not_flush_marks_the_renewed_identity_as_this_client_s(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The copy's four files are written before its directory is flushed, so a refusal to flush
+    # leaves it whole under the answer's key, and the renewed identity is stored under that key
+    # beside it. Stored under the key in place instead, the identity finished by hand carried a
+    # key the copy did not, and the next renewal took the copy for another client's, leaving the
+    # old certificate admitted with nothing to give it up.
+    sent = "d2" * 32
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    flush_refused(monkeypatch, retired)
+
+    with pytest.raises(StorageError, match=f"whole in {re.escape(str(staging))}") as refused:
+        paired.renew()
+
+    assert f"whole in {retired}: leave it there" in str(refused.value)
+    assert api.load(staging).client_key == sent
+    assert api.load(retired).client_key == sent
+    assert api.load(retired).expires == "2126-08-15T09:00:00Z", "the old identity"
+
+    # Finished as the refusal advises, the renewal after it gives the old certificate up.
+    for name in credentials_module.FILES:
+        (where / name).write_bytes((staging / name).read_bytes())
+    credentials_module.forget(staging)
+    finished = GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)
+
+    assert finished.renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests[1:]] == ["DELETE", "POST", "DELETE"]
+
+
+def test_a_copy_whose_directory_will_not_flush_is_named_and_given_up_once_finished(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Under the key stored the renewed identity goes first, and the copy after it: a copy whose
+    # directory will not flush is whole all the same, and named, so that a person finishing the
+    # renewal leaves it where the next renewal gives the old certificate up.
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    retired = where.with_name("default.retired")
+    flush_refused(monkeypatch, retired)
+
+    with pytest.raises(StorageError, match=f"whole in {re.escape(str(staging))}") as refused:
+        paired.renew()
+
+    assert f"whole in {retired}: leave it there" in str(refused.value)
+    assert api.load(retired).expires == "2126-08-15T09:00:00Z", "the old identity"
+    assert api.load(staging).expires == "2127-01-02T03:04:05Z"
+
+    for name in credentials_module.FILES:
+        (where / name).write_bytes((staging / name).read_bytes())
+    credentials_module.forget(staging)
+    finished = GateClient(api.load(where), connection_timeout=PEER_TIMEOUT)
+
+    assert finished.renew().retired is None
+    assert not retired.exists()
+    assert [method for method, _ in gate.requests[1:]] == ["DELETE", "POST", "DELETE"]
+
+
+def test_a_copy_that_cannot_be_made_stores_the_renewed_identity_under_the_key_in_place(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # With no copy to show whose it is, a renewed identity under the answer's key would be taken
+    # for another client's by the next renewal. Under the key the identity in place carries, it
+    # is the renewal to finish, and the renewal after that corrects the key again.
+    sent = "d2" * 32
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = paired.credentials.directory
+    staging = where.with_name("default.renewing")
+    failing(monkeypatch, where.with_name("default.retired"), 1, OSError("disk full"))
+
+    with pytest.raises(StorageError, match="could not be put in place"):
+        paired.renew()
+
+    assert api.load(staging).client_key == paired.credentials.client_key
+    assert api.load(staging).expires == "2127-01-02T03:04:05Z"
+    with pytest.raises(StorageError, match="Finish that renewal"):
+        paired.renew()
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["kept", "corrected"])
+def test_renew_prints_the_client_key_only_when_the_answer_corrected_it(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    renewing: Gate,
+    renewed_certificate: Issued,
+    capsys: pytest.CaptureFixture[str],
+    corrected: bool,
+) -> None:
+    # A key that stayed is the key `pair` printed. A key the answer corrected is not, so it is
+    # printed on a line of its own, above the admission key and lined up with it.
+    sent = "d2" * 32 if corrected else bundle["clientKey"]
+    renewing.renewal = (200, json.dumps({**renewing.renewed, "clientKey": sent}))
+    where = tmp_path / "kept"
+    credentials_module.save(where, gate.port, bundle)
+
+    assert cli.main(["renew", "--directory", str(where)]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    renewed = hashlib.sha256(der(renewed_certificate)).hexdigest()
+    keys = [line for line in lines if line.startswith("client key")]
+    assert keys == ([f"client key:    {sent}"] if corrected else [])
+    if corrected:
+        assert lines.index(keys[0]) + 1 == lines.index(f"admission key: {renewed}")
+
+
 def test_a_kept_identity_under_a_password_is_opened_with_the_one_this_client_was_given(
     gate: FakeGate, paired: GateClient, renewing: Gate
 ) -> None:
@@ -641,11 +1383,7 @@ def test_a_kept_identity_under_a_password_is_opened_with_the_one_this_client_was
     # identity the gate still admits though the gate was asked nothing.
     retired = paired.credentials.directory.with_name("default.retired")
     credentials_module.save(
-        retired,
-        gate.port,
-        renewing.renewed,
-        key_password="an invented password",
-        client_key=paired.credentials.client_key,
+        retired, gate.port, renewing.renewed, key_password="an invented password"
     )
     client = GateClient(
         paired.credentials, connection_timeout=PEER_TIMEOUT, key_password="an invented password"
@@ -662,9 +1400,7 @@ def test_a_kept_identity_that_will_not_load_is_not_called_admitted(
 ) -> None:
     # Refused while the client that would present it was built, so nothing was asked.
     retired = paired.credentials.directory.with_name("default.retired")
-    kept = credentials_module.save(
-        retired, gate.port, renewing.renewed, client_key=paired.credentials.client_key
-    )
+    kept = credentials_module.save(retired, gate.port, renewing.renewed)
     kept.identity.write_bytes(b"not a certificate or a key")
 
     with pytest.raises(StorageError, match="could not be presented to give it up") as refused:
@@ -1424,7 +2160,10 @@ def test_renew_prints_one_document_naming_what_it_kept(
 
     shown = json.loads(capsys.readouterr().out)
     assert shown["subject"] == "CN=agent-invented"
+    # Each key under its own name, which a program reads by name.
+    assert shown["clientKey"] == bundle["clientKey"]
     assert shown["admissionKey"] == hashlib.sha256(der(renewed_certificate)).hexdigest()
+    assert shown["clientKey"] != shown["admissionKey"]
     assert shown["directory"] == str(where)
     assert shown["retired"] == (str(where.with_name("kept.retired")) if kept else None)
 

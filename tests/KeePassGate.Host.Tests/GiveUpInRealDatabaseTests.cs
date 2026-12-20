@@ -532,9 +532,9 @@ namespace KeePassGate.Host.Tests
             // `STORE.md` §648: a certificate taken away leaves the client's answer untouched, and
             // nothing is removed for a certificate no admission names, `STORE.md` §618. The answer
             // is about the client, and goes with no certificate of it.
-            var key = Admitted();
-            Admissions().Refuse(key, RenewalRefusal.Forever());
-            Assume.That(Admissions().Answer(key).IsForever, Is.True);
+            var key = Admitted(out var client);
+            Admissions().Refuse(client, RenewalRefusal.Forever());
+            Assume.That(Admissions().Answer(client).IsForever, Is.True);
             _database.Database.Modified = false;
 
             var result = _writer.GiveUp(_database.Database, key, _authority);
@@ -542,7 +542,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(result.Ok, Is.True, result.Reason);
             var afterwards = Admissions();
             Assert.That(afterwards.Find(key), Is.Null, "the certificate is given up");
-            Assert.That(afterwards.Answer(key), Is.Not.Null.And.Property("IsForever").True,
+            Assert.That(afterwards.Answer(client), Is.Not.Null.And.Property("IsForever").True,
                 "and the client's answer still refuses its renewals");
         }
 
@@ -708,12 +708,21 @@ namespace KeePassGate.Host.Tests
         /// </summary>
         private string Admitted()
         {
+            return Admitted(out _);
+        }
+
+        /// <summary>
+        /// The same, handing back the client key the pairing named the new client by.
+        /// </summary>
+        private string Admitted(out string clientKey)
+        {
             using (var certificate = Issue("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, new[] { "ops" }, Served());
                 var written = _writer.WriteAdmission(_database.Database, record);
                 Assume.That(written.Ok, Is.True, written.Reason);
                 _saves = 0;
+                clientKey = record.ClientKey;
                 return record.AdmissionKey;
             }
         }

@@ -484,8 +484,8 @@ and the database closed among them,
 `PairingInRealDatabaseTests.A_store_that_stops_serving_under_the_open_dialog_ends_the_dialog_with_the_store_s_word_and_no_unanswered_line`.
 
 **Every answer is written to the audit**, `DESIGN.md` §120, naming the invitation the request
-arrived on: approved, with the admission key of the certificate it admitted, which is the new
-client's client key as well, once the record is saved and before the bundle is handed over;
+arrived on: approved, with the admission key of the certificate it admitted and the client key
+the record carries, once the record is saved and before the bundle is handed over;
 refused; or unanswered, those two naming no client. An approval that admitted nobody, because the
 record did not land, the invitation was gone by the time the operator answered, or the approval
 was stale at its write, §311, gets no line, and no line carries a profile. A stale approval is
@@ -867,12 +867,20 @@ POST /pair/request
           "authority": "<DER: what to pin from now on>",
           "gateKey": "<32 bytes: what to name every later connection from>",
           "subject": "CN=agent-fictitious",
+          "clientKey": "<64 lowercase hex: the key the record names this client by>",
           "profiles": ["ops"],
           "expires": "...", "database": "..." }
 ```
 
 Every part is length prefixed before it is signed, so no two different sets of parts produce the
 same bytes, and each proof carries its own label, so none of them can be replayed as another.
+
+**`clientKey` is the gate's to make and the client's to store.** It is the client key the admission
+record carries, `CA.md` §217, read from the record the pairing wrote rather than made again for the
+answer, and a client stores it as it came rather than making a key of its own from the certificate,
+so nothing but the record names the client. A renewal's answer carries the key the renewed record
+copied from the record that asked, §312, which the client stores in place of the key it held, so
+that once the renewal lands the client holds the key its records carry.
 
 **The hello carries the gate's version so that a client can refuse before anybody is asked.** A
 client works with a gate of its own major version whose major and minor it does not lead,
@@ -1262,7 +1270,8 @@ runs.
 ```text
 POST /gate/renew
   { "lifetime": "P30D" }          or {} to ask for nothing
-->  200 { the bundle the pairing request answers with, for the new certificate }
+->  200 { the bundle the pairing request answers with, for the new certificate,
+          with the "clientKey" of the record that asked }
 ```
 
 **What the operator is shown is read from the record, not from the request.** Who is asking is the
@@ -1495,13 +1504,13 @@ save, of a large database or a database on slow storage, waits longer still. Wha
 means is in the route's own responses, [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) §510.
 
 **The new record is the same client.** It carries the client key of the record that asked,
-`CA.md` §223, the digest of the certificate the client paired with, so the two records name one
-client while both stand and every count of clients counts it once. It also names the certificate
-it was renewed from, which is the certificate on the connection, `STORE.md` §648. Nothing is
-issued in two steps and nothing is revoked by name: the operator's ruling of 2026-10-16 first
-had a renewal revoke every other certificate under the same name once the client had shown it
-held the new certificate, and withdrew that the same day, since a name is the client's own
-choice and two programs may share a name.
+`CA.md` §223, which the renewal's answer hands over again, so the two records name one client
+while both stand and every count of clients counts it once. It also names the certificate it was
+renewed from, which is the certificate on the connection, `STORE.md` §648. Nothing is issued in
+two steps and nothing is revoked by name: the operator's ruling of 2026-10-16 first had a renewal
+revoke every other certificate under the same name once the client had shown it held the new
+certificate, and withdrew that the same day, since a name is the client's own choice and two
+programs may share a name.
 
 ## 11. What this deliberately does not defend §310
 

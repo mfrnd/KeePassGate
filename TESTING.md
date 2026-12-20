@@ -604,19 +604,20 @@ well, but only when the pictures are retaken. Without `uv` it is ignored, as the
 KeePass.
 
 It goes on to hold the client's answers against the plugin's own. The admission key the client works
-out from its certificate is the one the gate names it by, and the gate names which profile counts.
-Under a rule granting `P`, the password the client stored reads back through the field route, and a
-new one it sets reads back as the new one. The gate answers what the client may do at the entry and
-at the root, in the tab's notation. A write with `--if-match` under the tag `show -o json` printed
-goes ahead, and a second under the same tag, stale by then, is met as `PreconditionFailed` and
-writes nothing, which is the one end to end test of the command line's conditional write. It then
-renews through the real renewal dialog with `pykeepassgate renew`, which stores the new identity and
-gives up the certificate it renewed from, so `renew` and `revoke_certificate` meet the plugin as
-well; every step after that runs on the renewed identity. A write made while the entry's dialog is
-open in KeePass is turned away as `GateBusy` and changes nothing, and once KeePass is locked the
-client meets `DatabaseLocked`. The protected value is read on its own route with `field`, and the
-password changed with `update --password` from standard input, so both meet the plugin through the
-command line as well.
+out from its certificate is the key the gate names it by, the client key it stored at pairing and
+again at its renewal is the key its admission record carries in the file, and the gate names which
+profile counts. Under a rule granting `P`, the password the client stored reads back through the
+field route, and a new password it sets reads back as that password. The gate answers what the
+client may do at the entry and at the root, in the tab's notation. A write with `--if-match` under
+the tag `show -o json` printed goes ahead, and a second under the same tag, stale by then, is met as
+`PreconditionFailed` and writes nothing, which is the one end to end test of the command line's
+conditional write. It then renews through the real renewal dialog with `pykeepassgate renew`, which
+stores the new identity and gives up the certificate it renewed from, so `renew` and
+`revoke_certificate` meet the plugin as well; every step after that runs on the renewed identity. A
+write made while the entry's dialog is open in KeePass is turned away as `GateBusy` and changes
+nothing, and once KeePass is locked the client meets `DatabaseLocked`. The protected value is read
+on its own route with `field`, and the password changed with `update --password` from standard
+input, so both meet the plugin through the command line as well.
 
 **The grant editor**, in `LiveGrantEditorTests`: a rule made on the KPG tab of the entry dialog,
 the group dialog and the Add Entry dialog of a real KeePass, written into the plugin's store as
@@ -721,8 +722,8 @@ KeePass has gone the file holds a revocation of each of the first two, a record 
 `withdrawn` and no revocation for the third, no standing answer but the lift, a version `ask`
 that names the refusal the file held, nothing of the plugin's in the custom data, and the audit
 a line for each of the three. The refusal is about the client, so the renewed certificate's
-refusal in this session is read from the file by the client key of the certificate it paired
-with.
+refusal in this session is read from the file by the client key, made from the certificate the
+client paired with.
 
 **A standing answer whose write is refused**, in `LiveRefusalNotWrittenTests`. The database's file
 is saved again from outside while the renewal dialog stands, so that its bytes are not those

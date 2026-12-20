@@ -1023,11 +1023,13 @@ namespace KeePassGate.Pairing
 
                 // The audit's line is the write's to write, once the record has landed and before
                 // anything else hears of it, so nothing that runs after the write can lose it. The
-                // audit keeps the log's rule below: the invitation and the key the record admits,
-                // and nothing else.
+                // audit keeps the log's rule below, never the profiles: the invitation, the
+                // admission key of the certificate the record admits and the client key the record
+                // carries, and nothing else.
                 var databaseId = target.DatabaseId;
                 var invitationId = invitation.Id;
                 var issued = record.AdmissionKey;
+                var clientKey = record.ClientKey;
 
                 // **Asked under the writer's lock, once the database is known to be writable**,
                 // which is the one moment none of it can move before the record relies on it: the
@@ -1074,7 +1076,7 @@ namespace KeePassGate.Pairing
                 AdmissionWrite written;
                 try
                 {
-                    written = target.Admit(record, condition, () => _audit.Paired(databaseId, invitationId, issued))
+                    written = target.Admit(record, condition, () => _audit.Paired(databaseId, invitationId, issued, clientKey))
                               ?? AdmissionWrite.Failed("nothing was reported");
                 }
                 catch (Exception error) when (Expected.OfCustomData(error) || Expected.OfUserInterface(error))
@@ -1119,7 +1121,7 @@ namespace KeePassGate.Pairing
                 _log.Info("paired " + certificate.Subject + " with " +
                           CertificateDigest.Shorten(target.DatabaseId));
 
-                context.Respond(200, Bundle(target, identity, profiles));
+                context.Respond(200, Bundle(target, identity, profiles, clientKey));
                 return true;
             }
         }
@@ -1232,13 +1234,24 @@ namespace KeePassGate.Pairing
 
         /// <summary>
         /// What the client is given: its own certificate and key, the authority to pin from now on,
-        /// and the gate key every connection after this one is named from. A renewal answers with
-        /// the same, so that a client stores either the same way.
+        /// the gate key every later connection is named from, and the client key its record names
+        /// it by. A renewal answers with the same, so that a client stores either the same way.
         /// </summary>
         /// <param name="target">The database the client is admitted to.</param>
         /// <param name="identity">The certificate and key handed over, as they are stored.</param>
         /// <param name="profiles">The profiles the record holds.</param>
+        /// <param name="clientKey">
+        /// The client key of the record written, `CA.md` §217: at a pairing the key made from the
+        /// certificate it issued, and at a renewal the key copied from the record that asked.
+        /// </param>
         /// <remarks>
+        /// **The client key is the record's, passed in and never made here.** The record is what
+        /// names the client, so the answer hands over the key the record carries, and the client
+        /// stores it as it came rather than making a key of its own from the certificate, which
+        /// would be a second copy of a rule the client does not own. Made here from the certificate
+        /// in hand, a renewal's answer would name a client its record does not, since a renewed
+        /// record carries the key copied from the record that asked.
+        ///
         /// **The name and the dates are read off the identity itself**, so that what a client
         /// stores beside its identity can only ever describe that identity. They used to arrive as
         /// a second argument, Windows's reading of the same certificate, and nothing held the two
@@ -1246,7 +1259,8 @@ namespace KeePassGate.Pairing
         /// Windows's reading still, rather than Bouncy Castle's, because the subject is the one the
         /// record and the log carry, in the form Windows renders it.
         /// </remarks>
-        internal static string Bundle(IGateTarget target, CertifiedKey identity, IReadOnlyList<string> profiles)
+        internal static string Bundle(
+            IGateTarget target, CertifiedKey identity, IReadOnlyList<string> profiles, string clientKey)
         {
             using (var certificate = new X509Certificate2(identity.CertificateDer))
             {
@@ -1272,6 +1286,8 @@ namespace KeePassGate.Pairing
                         json.WriteValue(Convert.ToBase64String(gateKey));
                         json.WritePropertyName("subject");
                         json.WriteValue(certificate.Subject);
+                        json.WritePropertyName("clientKey");
+                        json.WriteValue(clientKey);
                         json.WritePropertyName("database");
                         json.WriteValue(CertificateDigest.Shorten(target.DatabaseId));
                         json.WritePropertyName("expires");

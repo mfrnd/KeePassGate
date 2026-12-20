@@ -320,7 +320,7 @@ namespace KeePassGate.Host.Tests
                     2);
 
                 var context = new GateContext(
-                    head, "{}", ClientIdentity.Paired(target.DatabaseId, certificate, new[] { "ops" }));
+                    head, "{}", ClientIdentity.Paired(target.DatabaseId, certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "ops" }));
                 new ServedDatabase(null, target).PutOn(context);
                 ConnectionPeer.PutOn(context, "127.0.0.1:60001");
 

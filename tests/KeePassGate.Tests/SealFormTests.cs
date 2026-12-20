@@ -467,7 +467,7 @@ namespace KeePassGate.Tests
             store.Put(StoreRecords.Authority(One, 'a'));
             var standing = StoreComposer.RuleVersion(One, StoreComposer.RowObject(Node, "ops"), "row:R");
             store.Put(standing);
-            store.Put(StoreComposer.Record(One, "client", "client:" + Hex('e'), StoreComposer.Content(("certificate", Hex('e')), ("client", Hex('e')))));
+            store.Put(StoreComposer.Record(One, "client", "client:" + Hex('e'), StoreComposer.Content(("certificate", Hex('f')), ("client", Hex('e')))));
             store.Put(Head(One, 1, string.Empty, StoreComposer.RuleVersionItem(standing, StoreComposer.RowObject(Node, "ops"), "row:R")));
             store.Delete(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
             store.Delete(StoreComposer.IdentifierOf(One, "version", "rule:" + Node, StoreComposer.ProfileTag(One, "ops"), new string('6', 64)));

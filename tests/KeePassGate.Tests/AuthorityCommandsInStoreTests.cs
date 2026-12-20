@@ -243,13 +243,17 @@ namespace KeePassGate.Tests
             Assert.That(store.Candidates.Select(candidate => candidate.Hex), Does.Contain(other.Hex));
         }
 
-        /// <summary>A record of kind `client` under a store key, of a certificate this authority issued.</summary>
+        /// <summary>
+        /// A record of kind `client` under a store key, of a certificate this authority issued,
+        /// whose admission key is apart from the client key.
+        /// </summary>
         private static StoreComposer.Composed Client(byte[] key, char client, string issuer)
         {
             var clientKey = new string(client, 64);
+            var certificate = new string('f', 32) + new string(client, 32);
             return StoreComposer.Record(
                 key, "client", "client:" + clientKey,
-                StoreComposer.Content(("certificate", clientKey), ("client", clientKey), ("issuer", issuer)));
+                StoreComposer.Content(("certificate", certificate), ("client", clientKey), ("issuer", issuer)));
         }
 
         [Test]

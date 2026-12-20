@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using KeePassGate.Acl;
+using KeePassGate.Authority;
 using KeePassGate.Pipeline;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
@@ -233,7 +234,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                client = ClientIdentity.Paired("d1e2f3", certificate, new[] { "reader" }, null, pairedWith);
+                client = ClientIdentity.Paired("d1e2f3", certificate, pairedWith, new[] { "reader" });
             }
 
             _check.Decide(client, "readEntry", AclVerb.Read, AclReach.Fields, entry);
@@ -624,7 +625,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("d1e2f3", certificate, profiles);
+                return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }
         }
 
@@ -634,7 +635,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("d1e2f3", certificate, held, removed);
+                return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), held, removed);
             }
         }
     }

@@ -1052,24 +1052,47 @@ Each record holds that key, the certificate itself so expiry is knowable, the su
 certificate and, where a renewal wrote the record, the certificate it was renewed from, §223.
 
 **The client key says which client a record belongs to**, and it is the operator's ruling of
-2026-10-16. It is the admission key of the client's first certificate, the one it paired with:
-pairing writes the new certificate's own key there, and a renewal copies it from the record that
-asked, so every certificate a client is ever issued carries the same one. A record is one
-certificate, and a client can hold two at once, since a renewal leaves the old record valid until the
-client gives it up, `PAIRING.md` §312; and a client chooses its own name, so two programs may pair
-under one, such as one program on two machines. Neither the name nor the certificate tells clients
-apart, and the client key does: **every count and naming of clients goes by it**, so a renewal never
-counts twice and two programs under one name are two clients. Names need not be unique, and nothing
-is ever revoked by name: a revocation names the client key, and refuses every certificate whose
-record carries it. Written once with the record and never changed, so no merge has anything to
-decide about it. It grants nothing, so it is not checked against anything: whoever holds the
-store's key can write a whole record.
+2026-10-16. A pairing makes it as SHA-256 over the ASCII label `kpg-client-key` followed by the DER
+of the client's first certificate, the certificate it paired with, in 64 lowercase hexadecimal
+characters: pairing writes the new certificate's client key there and hands it to the client in its
+answer, as `clientKey`, which the client stores as it came, and a renewal copies the key from the
+record that asked and hands it over again, so the record of every certificate a client is ever
+issued carries the same key. A record is one certificate, and a client can hold two at once, since a
+renewal leaves the old record valid until the client gives it up, `PAIRING.md` §312; and a client
+chooses its own name, so two programs may pair under one name, such as one program on two machines.
+Neither the name nor the certificate tells clients apart, and the client key does: **every count and
+naming of clients goes by it**, so a renewal never counts twice and two programs under one name are
+two clients. Names need not be unique, and nothing is ever revoked by name: a revocation names the
+client key, and refuses every certificate whose record carries it. Written once with the record and
+never changed, so no merge has anything to decide about it. It grants nothing, so it is not checked
+against anything: whoever holds the store's key can write a whole record.
 
 This reverses counting clients by name, which made a renewal one client again, after counting by
 record had made it two, and merged every program that chose the same name into one. It also
 reverses an earlier ruling of the same day, one admitted certificate per name with issuance in two
 steps, withdrawn after review: revoking by name let a client push another out by choosing its name,
 and let a merge bring a revoked one back.
+
+**The label reverses a client key that was the first certificate's own admission key**, the
+operator's ruling of 2026-12-16. The two keys were then equal until a client's first renewal, so
+code that read one key where it meant the other, on either side, worked for every client that had
+not renewed and failed on the first that had, and the clients page showed the same fingerprint
+twice. Under the label no client key a pairing makes is any certificate's admission key, so a mix-up
+fails at the first pairing. It is derived from the certificate rather than drawn at random so that a
+pairing's client key can be worked out again from the certificate it issued, which the record holds
+until that record goes, and which after that only the pairing's audit line names, by its admission
+key, under `issued`. A record written before the label keeps the key it was written with: nothing
+reads a client key against a certificate, so it goes on naming its client.
+
+**The gate hands the key over, and that reverses a client that made it**, the operator's ruling of
+2026-12-19. The client worked its key out as the admission key of the certificate the pairing
+handed it, and a renewal passed the key it held forward. Copying the label to the client would have
+kept a second copy of a rule the client does not own, so the pairing's answer and the renewal's
+carry the key as `clientKey`, read from the record written, and the client stores it as it came,
+refusing an answer without it. The key is whatever the record carries: a renewal's answer names
+the key of the record that asked, and the client stores it in place of the key it held, which
+corrects a key stored wrong. Only the gate derives it, and `CertificateDigestTests` pins the
+derivation above.
 
 ### The stored form §223
 
@@ -1080,7 +1103,7 @@ one flat object of strings, a member for each field, under the record's check.
 | --- | --- |
 | `certificate` | the admission key: the SHA-256 over the certificate, as 64 lowercase hexadecimal characters |
 | `der` | the certificate itself, base64 of its DER |
-| `client` | the client key, in the form of an admission key |
+| `client` | the client key, 64 lowercase hexadecimal characters as an admission key is |
 | `issuer` | the digest the authority that issued the certificate is filed under, §204 |
 | `profiles` | the approved names, separated by single spaces, each once and in ordinal order |
 | `subject` | the subject as issued |
@@ -1204,7 +1227,9 @@ Recorded because a reader seeing only this version will not know which parts wer
 | A client warned about thirty days before its end, whatever its life | in the last third of its life, and thirty days at most | a client may ask for a week, which a fixed thirty days warned about from the day it was issued |
 | A client about to expire paired again, with an invitation the operator handed out | it renews, on a dialog like the pairing one with no invitation, and gives the old certificate up itself | an admitted client is already known, so an invitation proved nothing new and cost the operator a step; the old record is left valid so that a lost answer costs nothing |
 | The record of an expired certificate kept until somebody removed it, and an emptied one kept for good | both taken away by the plugin's next write of its own, an emptied one with its revocation | a client may ask for a day, and renewing leaves the old record behind until the client gives it up, so kept they were a key for every certificate ever issued; past its end the gate refuses a certificate on its dates, so neither record had anything left to say |
-| Clients counted by record, then by the name they paired under | by the client key every record carries, the digest of the client's first certificate | by record a renewal was two clients, and by name two programs that chose one name were one; names need not be unique, and a name is never what is revoked |
+| Clients counted by record, then by the name they paired under | by the client key every record carries, which a pairing makes as a digest of the certificate it issues under the label `kpg-client-key` | by record a renewal was two clients, and by name two programs that chose one name were counted as a single client; names need not be unique, and a name is never what is revoked |
+| The client key, the admission key of the client's first certificate | SHA-256 over the label `kpg-client-key` and that certificate | the two were equal until a renewal, so reading one key where the other was meant worked until a client renewed |
+| The client working its client key out as the admission key of the certificate the pairing handed it, and a renewal passing the key it held forward | the pairing's answer and the renewal's carry the key as `clientKey`, read from the record written, and the client stores it as it came | the key is whatever the record carries, and copying the label to the client would have kept a second copy of a rule the client does not own |
 | An admission as a custom data key for each certificate, `KPG.Client.<sha256>`, holding lines of text | a record of the plugin's store for each certificate, a member for each field, naming the authority that issued it | a KeePassXC merge replaces the whole of the custom data with the other copy's, which took the records written since away, measured; an entry written once arrived in every merge that was run, `STORE.md` §603 |
 | A revocation as a custom data key for each certificate revoked, `KPG.Revoked.<sha256>`, beside an emptied record | a record of the plugin's store that names the client's key, restated by every summary entry and never removed | the same merge took the revocations away; and a renewal made at a gate not yet told of a revocation by certificate escaped it once the copies met, `STORE.md` §615 |
 | A client's own `DELETE /gate/certificate` wrote what the operator's revocation writes | a record of a kind of its own that names that single certificate | the reference client gives the old certificate up after every renewal, and a revocation by the client's key would refuse the certificate the renewal had just issued, `STORE.md` §648 |
