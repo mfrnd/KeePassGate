@@ -225,13 +225,14 @@ namespace KeePassGate.Ui
         /// is holding KeePass's thread still.
         /// </summary>
         /// <remarks>
-        /// What the plugin's log and its audit ask before they write a line. KeePass's window
-        /// waits for its own thread, and for as long as a read holds that thread it waits for the
-        /// reader as well, so a line logged inside a hold that waited on slow or unreachable
-        /// storage held the window for that file, up to the hold's limit, and then cost the
-        /// request its answer. A request that changes nothing is decided inside one hold, and
-        /// a caller can make that log a line as often as it asks: a precondition nothing meets
-        /// on a group is logged where it is refused.
+        /// What the plugin's log asks before it writes a line, and what the audit asks of every
+        /// line, to tell whether it may wait for room in the queue. KeePass's window waits for its
+        /// own thread, and for as long as a read holds that thread it waits for the reader as
+        /// well, so a line logged inside a hold that waited on slow or unreachable storage held
+        /// the window for that file, up to the hold's limit, and then cost the request its answer.
+        /// A request that changes nothing is decided inside one hold, and a caller can make that
+        /// log a line as often as it asks: a precondition nothing meets on a group is logged where
+        /// it is refused.
         /// </remarks>
         /// <param name="keePass">The thread KeePass's windows belong to.</param>
         internal static Func<bool> MayNotWait(Thread keePass)

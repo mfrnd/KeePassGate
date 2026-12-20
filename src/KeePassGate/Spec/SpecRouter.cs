@@ -634,7 +634,10 @@ namespace KeePassGate.Spec
             // audit's pacing on the thread the operator is typing into. So every line the
             // request's decisions come to gathers in one place, the later decision in place of
             // the earlier, and is written once nothing of the request is left to decide: after
-            // the handler, before the answer goes out, on the caller's own connection.
+            // the handler, before the answer goes out, on the caller's own connection, where
+            // each line takes its turn and is handed to the audit's own writer, which puts it
+            // in the file without the answer waiting for it, unless the writer's queue is full
+            // and the line waits for room first.
             var lines = AclVerbs.IsGoverned(operation.Verb) ? new DecisionLines() : null;
 
             try

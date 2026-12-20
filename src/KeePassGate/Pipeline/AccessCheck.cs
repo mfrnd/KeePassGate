@@ -454,6 +454,15 @@ namespace KeePassGate.Pipeline
         /// own thread, which is the thread that pays the wait <see cref="DecisionPace"/> imposes.
         /// Each line keeps the moment it was decided at. A refusal kept to be paced and not
         /// written, by `Reaches`, pays the wait in its place and writes nothing.
+        ///
+        /// **A line costs its turn, its room in the audit's queue and a hand-off, and nothing
+        /// more.** Once its turn has come it is handed to the audit, whose own writer puts it in
+        /// the file, `JsonLinesAudit.Record`, so no answer waits on the disk while the writer
+        /// keeps up, and past the queue's bound the line waits for room first. A turn charged with
+        /// nothing written waits for room the same way and queues nothing,
+        /// <see cref="IGateAudit.WaitForRoom"/>, so a full queue holds the two alike. What this
+        /// thread runs for the two differs by the hand-off alone; what the hand-off costs, and
+        /// what the scheduler does around it, `DESIGN.md` §120 states.
         /// </remarks>
         public void Write(DecisionLines lines)
         {
@@ -467,6 +476,7 @@ namespace KeePassGate.Pipeline
                 if (line.Entry == null)
                 {
                     Pay(line.Allowance);
+                    _audit.WaitForRoom();
                     continue;
                 }
 

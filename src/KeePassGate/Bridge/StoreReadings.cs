@@ -462,9 +462,9 @@ namespace KeePassGate.Bridge
         /// the client again, asks the rules and keeps its audit lines, `SpecRouter.Inside`. None
         /// of them shows a dialog, calls `DoEvents`, or waits on another thread: a hold asked for
         /// on KeePass's own thread runs inline, the log queues a line written there, the audit's
-        /// lines are written and paced once the request is answered, and the writer saves only
-        /// after the change has returned. A turn of the writer's is never run inside another,
-        /// since the writer's lock is taken before the turn is asked for.
+        /// lines are paced and handed to its writer once the request is answered, and the writer
+        /// saves only after the change has returned. A turn of the writer's is never run inside
+        /// another, since the writer's lock is taken before the turn is asked for.
         /// </remarks>
         public T InTurn<T>(Func<T> change)
         {

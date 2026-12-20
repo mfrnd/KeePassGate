@@ -192,6 +192,10 @@ namespace KeePassGate.Host.Tests
             {
                 Recorded.Add(entry);
             }
+
+            public void WaitForRoom()
+            {
+            }
         }
 
         /// <summary>KeePass's thread with nothing ahead of the write.</summary>

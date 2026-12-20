@@ -230,8 +230,9 @@ namespace KeePassGate.Host.Tests.Live
             // plugin recorded not one decision. What is lost is silent, which is the single
             // thing an audit exists to make impossible.
             //
-            // The session is over by the time any of these run, and a line is appended and closed
-            // per decision, so the file is complete rather than merely started.
+            // The session is over by the time any of these run, and KeePass's exit waited for the
+            // audit's writer to write every line it was handed, so the file is complete rather
+            // than merely started.
             var path = _session.KeePass.AuditPath;
 
             Assert.That(File.Exists(path), Is.True, "the plugin recorded no decision at all");

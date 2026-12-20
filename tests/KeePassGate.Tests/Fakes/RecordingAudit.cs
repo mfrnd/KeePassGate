@@ -41,5 +41,9 @@ namespace KeePassGate.Tests.Fakes
                 _entries.Add(entry);
             }
         }
+
+        public void WaitForRoom()
+        {
+        }
     }
 }

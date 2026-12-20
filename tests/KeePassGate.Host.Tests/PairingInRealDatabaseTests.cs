@@ -2075,6 +2075,10 @@ namespace KeePassGate.Host.Tests
             {
                 Decisions.Add(entry.Decision);
             }
+
+            public void WaitForRoom()
+            {
+            }
         }
 
         /// <summary>

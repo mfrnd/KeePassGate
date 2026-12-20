@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using KeePassGate.Audit;
 using KeePassGate.Authority;
+using KeePassGate.Diagnostics;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
 using KeePassGate.Testing;
@@ -23,7 +25,10 @@ namespace KeePassGate.Tests
     /// and every line waits for its turn once a client has spent its burst, `DecisionPace`, so
     /// the protected name was answered a turn later than the absent name and the difference the
     /// answer denies was there in the time it took. The operator's ruling of 2026-12-19 charges
-    /// the absent name the refusal's turn, with nothing written for it.
+    /// the absent name the refusal's turn, with nothing written for it, and a later ruling of the
+    /// same day hands every line to the audit's own writer, so the refusal's line is not appended
+    /// before its answer either. The ruling of 2026-12-20 holds a connection's line while the
+    /// writer's queue is full, and the absent name's charge is held there as long.
     ///
     /// Driven by a clock and a wait of the test's own, as `DecisionPaceTests` is, with each
     /// client's burst spent before its request, so every turn a request takes is a wait counted
@@ -250,6 +255,137 @@ namespace KeePassGate.Tests
             Assert.That(served.Turns, Is.EqualTo(served.Lines.Count), "a turn for each line written and none besides");
         }
 
+        [TestCase("PUT", "CRUL", TestName = "An update of a protected value refused and of a name the entry lacks are both answered while the audit's file is held")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a protected value refused and of a name the entry lacks are both answered while the audit's file is held")]
+        public void Both_are_answered_while_the_audit_s_file_is_held(string method, string mask)
+        {
+            // The refusal's own line was appended before its answer went out, a wait on the disk
+            // the absent name did not take. Every line now goes to the audit's own writer, so
+            // here the writer is held inside a write all the while both requests are answered,
+            // and their lines reach the file only once it is let go, in the order they were
+            // handed over.
+            var directory = Paths.Join(Path.GetTempPath(), "KeePassGateTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var path = Paths.Join(directory, "audit.jsonl");
+            var log = new HeldLog();
+            var audit = new JsonLinesAudit(path, log);
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(audit, null, _pace));
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            try
+            {
+                Served refused;
+                Served missing;
+
+                try
+                {
+                    // The file is let go before the writer is, so the writer finds it free.
+                    using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                    {
+                        audit.Record(new AuditEntry(
+                            DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "listEntries", "7b1c", "3a9f", true, "why"));
+                        Assume.That(log.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True, "the writer is held inside its first write");
+
+                        refused = Send(method, Secret, "agent");
+                        missing = Send(method, Missing, "agent");
+                    }
+                }
+                finally
+                {
+                    log.Release.Set();
+                }
+
+                Assert.That(refused.Status, Is.EqualTo(404), refused.Document);
+                Assert.That(missing.Document, Is.EqualTo(refused.Document), "both answered alike, with the writer held");
+                Assert.That(missing.Waited, Is.EqualTo(refused.Waited), "and paced alike");
+
+                audit.Close();
+                Assert.That(audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer wrote what it was handed");
+
+                var lines = File.ReadAllLines(path);
+                Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
+                Assert.That(lines[0], Does.Contain("\"decision\":\"permitted\""), "the protected value's route");
+                Assert.That(lines[1], Does.Contain("\"decision\":\"refused\""), "then the protected value refused");
+                Assert.That(lines[2], Does.Contain("\"decision\":\"permitted\""), "then the absent name's route");
+                Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused");
+            }
+            finally
+            {
+                audit.Close();
+                audit.Drain(TimeSpan.FromSeconds(10));
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestCase("PUT", "CRUL", TestName = "An update of a protected value refused and of a name the entry lacks both wait while the audit's queue is full")]
+        [TestCase("DELETE", "CRUSL", TestName = "A strip of a protected value refused and of a name the entry lacks both wait while the audit's queue is full")]
+        public void Both_wait_while_the_audit_s_queue_is_full(string method, string mask)
+        {
+            // Past the queue's bound, a line recorded on a connection waits for room, and the
+            // absent name, charged the refusal's turn with nothing written, waits for room the
+            // same way, so a full queue holds the two alike. Each request is answered through an
+            // audit of its own, with the writer held inside a write and the queue a line short of
+            // the bound behind it: the route's decision takes the last place, and the refusal's
+            // line and the absent name's charge both wait until the writer is let go.
+            var directory = Paths.Join(Path.GetTempPath(), "KeePassGateTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            _vault.Granting(_group, Rules.Granting(("agent", mask)));
+
+            try
+            {
+                using (var refusing = new FullAudit(Paths.Join(directory, "refused.jsonl")))
+                using (var lacking = new FullAudit(Paths.Join(directory, "missing.jsonl")))
+                {
+                    var refused = Change(method, Secret);
+                    var missing = Change(method, Missing);
+                    var refusal = refusing.Answering(refused);
+                    var absence = lacking.Answering(missing);
+                    bool refusalWaited;
+                    bool absenceWaited;
+
+                    try
+                    {
+                        refusal.Start();
+                        refusalWaited = !refusal.Join(TimeSpan.FromMilliseconds(300));
+                        absence.Start();
+                        absenceWaited = !absence.Join(TimeSpan.FromMilliseconds(300));
+                    }
+                    finally
+                    {
+                        refusing.Release();
+                        lacking.Release();
+                    }
+
+                    Assert.That(refusalWaited, Is.True, "the refused value stayed unanswered while the queue was full");
+                    Assert.That(absenceWaited, Is.True, "and so did the absent name");
+                    Assert.That(refusal.Join(TimeSpan.FromSeconds(10)), Is.True, "the refused value was answered once room came");
+                    Assert.That(absence.Join(TimeSpan.FromSeconds(10)), Is.True, "and so was the absent name");
+
+                    Assert.That(refused.Status, Is.EqualTo(404), refused.Document());
+                    Assert.That(missing.Status, Is.EqualTo(404), missing.Document());
+                    Assert.That(missing.Document(), Is.EqualTo(refused.Document()), "the two are answered alike");
+
+                    var refusedLines = refusing.Written();
+                    var missingLines = lacking.Written();
+                    var bound = JsonLinesAudit.QueueBound;
+                    var route = "\"operation\":\"" + (method == "PUT" ? "updateField" : "stripField") + "\"";
+
+                    Assert.That(refusedLines.Length, Is.EqualTo(bound + 1), "the lines queued, the route's and the refusal's");
+                    Assert.That(refusedLines[bound - 1], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
+                        "the route's decision took the last place");
+                    Assert.That(refusedLines[bound], Does.Contain(route).And.Contain("\"decision\":\"refused\""),
+                        "and the refusal waited for room");
+                    Assert.That(missingLines.Length, Is.EqualTo(bound), "the lines queued and the route's, with nothing for the charge");
+                    Assert.That(missingLines[bound - 1], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
+                        "the route's decision took the last place");
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
         [Test]
         public void Nothing_is_charged_for_an_audit_that_keeps_nothing()
         {
@@ -299,6 +435,26 @@ namespace KeePassGate.Tests
             }
         }
 
+        /// <summary>
+        /// A request to change a string on the entry, from a client of its own with its burst
+        /// unspent, to be answered on a thread of its own.
+        /// </summary>
+        private GateContext Change(string method, string name)
+        {
+            var body = method == "PUT" ? Bodies.Of(("value", "chosen-by-the-caller")) : string.Empty;
+            var context = new GateContext(
+                new HttpRequestHead(
+                    method,
+                    "/entries/" + _entry + "/fields/" + name,
+                    new Dictionary<string, string>(),
+                    new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                    Bodies.LengthOf(body)),
+                body,
+                Paired(new[] { "agent" }));
+            new ServedDatabase(_vault).PutOn(context);
+            return context;
+        }
+
         /// <summary>A request from a client of its own, with its burst spent first.</summary>
         private Served Request(string method, string path, string body, string[] profiles)
         {
@@ -338,6 +494,79 @@ namespace KeePassGate.Tests
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
+            }
+        }
+
+        /// <summary>
+        /// An audit whose writer is held inside its first write, which a held file refuses, with
+        /// its queue a line short of the bound behind it, and a router answering through it.
+        /// </summary>
+        private sealed class FullAudit : IDisposable
+        {
+            private readonly string _path;
+            private readonly HeldLog _log = new HeldLog();
+            private readonly FileStream _file;
+            private readonly JsonLinesAudit _audit;
+            private readonly SpecRouter _router;
+
+            public FullAudit(string path)
+            {
+                _path = path;
+                _audit = new JsonLinesAudit(path, _log);
+
+                // A pace of its own on the real clock, which no request here waits on, since
+                // each comes from a client of its own whose burst is unspent.
+                _router = GateOperations.Router("9.9.9", null, new AccessCheck(_audit, null, new DecisionPace()));
+                _file = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+
+                _audit.Record(Queued());
+                if (!_log.Reporting.Wait(TimeSpan.FromSeconds(10)))
+                {
+                    Dispose();
+                    Assert.Inconclusive("the writer was not held inside its first write");
+                }
+
+                for (var i = 1; i < JsonLinesAudit.QueueBound; i++)
+                {
+                    _audit.Record(Queued());
+                }
+            }
+
+            /// <summary>
+            /// A thread, not yet started and ending with the test run however the test ends, that
+            /// answers this request through this audit.
+            /// </summary>
+            public System.Threading.Thread Answering(GateContext context)
+            {
+                return new System.Threading.Thread(() => _router.Handle(context)) { IsBackground = true };
+            }
+
+            /// <summary>Lets the file go, and then the writer, which finds it free.</summary>
+            public void Release()
+            {
+                _file.Dispose();
+                _log.Release.Set();
+            }
+
+            /// <summary>The file's lines, once the writer has written them and ended.</summary>
+            public string[] Written()
+            {
+                _audit.Close();
+                Assert.That(_audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer wrote what it was handed");
+                return File.ReadAllLines(_path);
+            }
+
+            public void Dispose()
+            {
+                Release();
+                _audit.Close();
+                _audit.Drain(TimeSpan.FromSeconds(10));
+            }
+
+            private static AuditEntry Queued()
+            {
+                return new AuditEntry(
+                    DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "listEntries", "7b1c", "3a9f", true, "why");
             }
         }
 

@@ -1172,6 +1172,10 @@ namespace KeePassGate.Tests
             {
                 throw new NullReferenceException("a defect writing an audit line");
             }
+
+            public void WaitForRoom()
+            {
+            }
         }
     }
 }

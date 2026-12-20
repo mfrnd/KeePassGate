@@ -213,6 +213,28 @@ none, since it releases both.
   does for any refusal. `pykeepassgate.testing` has `no_field()` and `no_attachment()`, the
   plugin's answers, for a handler to return.
 
+### Changed
+
+- **Every line of the audit is written by a writer of the plugin's own, and no answer waits for the
+  file until a thousand lines are waiting for it.** 0.4 appended a request's lines to the file on
+  its own connection before the answer went out, and handed to a writer only the lines recorded on
+  KeePass's own thread, so every answer waited for the disk, and on slow or unreachable storage for
+  every line ahead of it as well. A refused protected value's line, appended where a name the entry
+  does not hold appended nothing, also left the two cases `updateField` and `stripField` answer
+  alike a fraction of a millisecond apart. Each line still takes its turn on the program's
+  connection, and is then handed over and written in the order it was handed over, so an answer can
+  reach its program a few milliseconds before its line is in the file, and a crash in between loses
+  the line. Closing KeePass still waits two seconds at most for the lines handed over, and a
+  decision made once the plugin has stopped and written what it was given, by a request still being
+  answered as KeePass closes, is never recorded, which the plugin's log states once, where 0.4
+  appended it if KeePass lived long enough. On storage that has stopped answering, a thousand lines
+  wait in memory, and past them a request's line, and its answer with it, waits for room rather than
+  being dropped, so storage that stays stalled ends with every connection held: programs are locked
+  out rather than their lines lost. Each further connection is refused, or waits unaccepted where
+  the plugin's log is on the same stalled storage. KeePass itself still waits for nothing. A crash
+  while the thousand wait loses them, each about a request already answered, and a line still
+  waiting for room as the plugin stops is not recorded either.
+
 ### Fixed
 
 - **A renewal whose identity's own directory will not flush after its four files leaves the new
@@ -236,9 +258,7 @@ none, since it releases both.
   its protected names by timing `updateField` or `stripField`. The absent name now waits the same
   turn wherever the rules would refuse a protected value on that entry, and nothing is written for
   it. The turn is spent from the allowance inside the burst as well, so such a change counts as two
-  of the thousand, as the refusal does. The refusal's own line is appended to the file before its
-  answer, a fraction of a millisecond the absent name does not take. 0.4.1 and every earlier
-  release have the fault.
+  of the thousand, as the refusal does. 0.4.1 and every earlier release have the fault.
 - **`500 internal error` is no longer documented as a write that left nothing behind.** The routing
   document's `Internal` answer, the `500` of `DELETE /gate/certificate` and the client's table of
   refusals told a program that nothing was left written that sending a change again would

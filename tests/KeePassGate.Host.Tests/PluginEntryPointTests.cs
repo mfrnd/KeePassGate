@@ -160,7 +160,8 @@ namespace KeePassGate.Host.Tests
         /// <summary>
         /// Points the plugin's log and audit at files of this fixture's own: every `Initialize`
         /// here writes to the log, and with nothing named that is the log of whoever runs the
-        /// tests. Nothing here records a decision, so the audit is named before one ever does.
+        /// tests. The audit is named before anything here records to it, which only the test of
+        /// its writer at the unload does.
         /// </summary>
         [OneTimeSetUp]
         public void KeepTheLogOutOfTheAccountsOwn()
@@ -411,6 +412,42 @@ namespace KeePassGate.Host.Tests
                     GlobalWindowManager.RemoveWindow(form);
                 }
             }
+        }
+
+        [Test]
+        public void Terminating_writes_what_the_audit_was_handed_and_ends_its_writer()
+        {
+            // The unload, at KeePass's exit and at a load refused part way, after which KeePass
+            // carries on: the audit's writer lives as long as the audit, so `Terminate` tells it
+            // to end and waits for it, for `PluginFiles.ExitWait` at most. A line handed over
+            // before the unload is in the file afterwards, and a line handed over after it has no
+            // writer left to go to and is counted as lost.
+            Assert.That(_plugin.Initialize(new FakePluginHost()), Is.True);
+            var audit = (JsonLinesAudit)typeof(KeePassGateExt)
+                .GetField("_audit", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(_plugin);
+            Assert.That(audit, Is.Not.Null, "the plugin opened an audit");
+
+            audit.Record(Entry("readEntry"));
+            _plugin.Terminate();
+
+            // Past `PluginFiles.ExitWait`, on a loaded host, the writer can still be ending, and a
+            // line handed over before it has ended is still written: waited for here, so that the
+            // line after it finds the writer gone.
+            Assert.That(audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer ended");
+            Assert.That(Holds(audit.Path, "\"operation\":\"readEntry\""), Is.True,
+                "the line handed over before the unload is in the file");
+
+            audit.Record(Entry("deleteEntry"));
+
+            Assert.That(audit.Lost, Is.EqualTo(1), "a line handed over after the unload has no writer to go to");
+            Assert.That(Holds(audit.Path, "\"operation\":\"deleteEntry\""), Is.False);
+        }
+
+        private static AuditEntry Entry(string operationId)
+        {
+            return new AuditEntry(
+                DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", operationId, "7b1c", "3a9f", true, "why");
         }
 
         private static TabPage GateTabOf(Form form)

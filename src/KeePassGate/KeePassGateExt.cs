@@ -474,8 +474,10 @@ namespace KeePassGate
                 // write it.
                 //
                 // KeePass calls this on its own thread, which is the one that may not wait for a
-                // file, and neither may a thread holding it still for a read: a line the log or
-                // the audit is given on either goes to a writer of its own.
+                // file, and neither may a thread holding it still for a read: a line the log is
+                // given on either goes to a writer of the log's own, and a line the audit is given
+                // there is queued for the audit's writer past the bound a connection's line waits
+                // at.
                 var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
 
                 _log = new TraceGateLog(mayNotWait);
@@ -781,12 +783,21 @@ namespace KeePassGate
             {
                 // Last, once every step above has logged what it did, and briefly: the writers are
                 // background threads, and `PluginFiles.ExitWait` is how long the process is held
-                // for them before it is let end anyway.
+                // for them before it is let end anyway. The audit's writer is told to end first,
+                // once it has written what it was handed, so that a KeePass carrying on after a
+                // refused load keeps no thread of this plugin waiting for lines that never come.
                 var log = _log as TraceGateLog;
+                var audit = _audit;
+                if (audit != null)
+                {
+                    audit.Close();
+                }
+
                 PluginFiles.WaitForQueuedLines(
                     PluginFiles.ExitWait,
-                    _audit == null ? null : (Func<TimeSpan, bool>)_audit.Drain,
+                    audit == null ? null : (Func<TimeSpan, bool>)audit.Drain,
                     log == null ? null : (Func<TimeSpan, bool>)log.Drain);
+                _audit = null;
             });
 
             _incidents = null;
