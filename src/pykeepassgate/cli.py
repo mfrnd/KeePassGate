@@ -11,12 +11,17 @@ it, which is when the rule granted `P`. When it did not, `show` prints `(withhel
 fails, since what `field` prints is taken by a script for the value.
 
 Exit codes are the point of a command line: `0` worked; `2` nothing was sent, because the parser
-refused an argument or a command could not read the input it was given; `1` failed after that,
-which is the gate refusing or out of reach and is also whatever the library refuses before it
-dials, nothing paired, a key that will not open, an invitation that will not read and a name the
-gate would refuse among them; and `130` Ctrl+C, as a shell has it, with the line `interrupted`
-rather than a traceback. A reader that stops reading, as `head` does, ends a command with `1` and
-nothing more. A script can branch on that without reading English.
+refused an argument or a command could not read the input it was given; `1` failed after that, which
+is the gate refusing or out of reach and is also whatever the library refuses before it dials,
+nothing paired, a key that will not open, an invitation that will not read and a name the gate would
+refuse among them; `3` from `add` alone, its create left uncertain, so whether the entry was made
+is not known, with the create key and the identifier on standard error after the sentence, as
+`create key: KEY` and `uuid: UUID`, and the same `add` given that key as `--create-key` settles
+it; `4` from `add` alone, `UuidTaken`, the identifier its key gives taken already, with
+`uuid: UUID` after the sentence; and `130` Ctrl+C, as a shell has it, with the line
+`interrupted` rather than a traceback, and the same two lines as `3` after it where `add` was
+sending its create. A reader that stops reading, as `head` does, ends a command with `1` and nothing
+more. A script can branch on that without reading English.
 
 **What a command prints is chosen with `-o`/`--output`**, on every command: `plain`, lines for a
 person, and `json`, one document for a program such as `jq`. A choice rather than a `--json`
@@ -58,11 +63,20 @@ from typing import Literal, TextIO, TypedDict
 from . import api, compatibility, pairing, refs, transport
 from .client import IDENTITY_PATH, STATUS_PATH, _segment
 from .credentials import IDENTITY_FILE, write_owner_only
-from .errors import GateError, ProtocolError, StorageError
+from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
 from .model import TITLE, URL
 
 #: Everything went wrong that this program knows how to be wrong about.
 FAILED = 1
+
+#: What `add` exits with where the answer to its create was lost and the repeats `create_entry`
+#: makes ran out, so that whether the entry was made is not known: `CreateUncertain`.
+UNCERTAIN = 3
+
+#: What `add` exits with where the identifier its create key gives is taken already, `UuidTaken`,
+#: with or without `--create-key`. Nothing beyond that is claimed: the script that chose the key
+#: knows whether it used it before, and so whether this is its own earlier try having landed.
+TAKEN = 4
 
 #: What a shell reports for a program ended by Ctrl+C: 128 and the number of SIGINT.
 INTERRUPTED = 130
@@ -110,17 +124,37 @@ def _command(argv: list[str] | None) -> int:
         # rather than at exit, where the interpreter's own flush reports an exception it ignored.
         sys.stdout.flush()
         return code
-    except KeyboardInterrupt:
+    except KeyboardInterrupt as interrupt:
         # Ctrl+C, which is the way out of the minutes a pairing or a renewal waits on the operator,
         # and of a prompt: a line and the shell's number for an interrupt, 128 and SIGINT's 2,
         # rather than a traceback. Whatever the library was doing has run its own cleanup by now.
         print("interrupted", file=sys.stderr)
+        if isinstance(interrupt, _Unsettled):
+            # An `add` stopped while it sent its create, which may have landed: what settling it
+            # takes, as a create left uncertain prints it.
+            print(f"create key: {interrupt.create_key}", file=sys.stderr)
+            print(f"uuid: {interrupt.uuid}", file=sys.stderr)
+
         return INTERRUPTED
     except _Refused as refusal:
         # Found inside a reader a command calls, where returning 2 is not possible, and the same
         # answer a command gives an argument it cannot use: nothing has been sent.
         print(str(refusal), file=sys.stderr)
         return 2
+    except CreateUncertain as uncertain:
+        # A code of its own, because a script has a create to settle rather than a failure to
+        # report, and a line each for what settling it takes, so that it reads them by name.
+        # The sentence is the command line's, since the library's names its own arguments.
+        print(f"{type(uncertain).__name__}: {_uncertain(uncertain)}", file=sys.stderr)
+        print(f"create key: {uncertain.create_key}", file=sys.stderr)
+        print(f"uuid: {uncertain.uuid}", file=sys.stderr)
+        return UNCERTAIN
+    except UuidTaken as taken:
+        # A code of its own as well, so that a script settling a create tells its earlier try
+        # having landed from a refusal, and the identifier on a line of its own to read.
+        print(f"{type(taken).__name__}: {_taken(taken)}", file=sys.stderr)
+        print(f"uuid: {taken.uuid}", file=sys.stderr)
+        return TAKEN
     except GateError as error:
         # The exception hierarchy already says what happened in a sentence a person can act on, so
         # the command line adds nothing to it beyond the class name for anybody grepping. That
@@ -137,6 +171,38 @@ def _command(argv: list[str] | None) -> int:
         # The platform's names for signals and errors: cspell:ignore SIGPIPE EINVAL
         _silenced()
         return FAILED
+
+
+def _uncertain(uncertain: CreateUncertain) -> str:
+    """A create left uncertain, in the words of this command line rather than the library's."""
+    return (
+        "the answer to the create was lost, and whether it made the entry is not known. If it "
+        f"did, the entry is {uncertain.uuid}: read it with show, or run the same add again with "
+        f"--create-key {uncertain.create_key}, which makes the entry if nothing did and exits "
+        f"with {TAKEN} if a try did"
+    )
+
+
+def _taken(taken: UuidTaken) -> str:
+    """An identifier taken, in the words of this command line rather than the library's."""
+    return (
+        f"the identifier {taken.uuid} that the create key gives is taken already, so nothing "
+        "was made. Where the key settles a create left uncertain, that create made the entry; "
+        "otherwise run add again without --create-key, which makes a new key"
+    )
+
+
+class _Unsettled(KeyboardInterrupt):
+    """Ctrl+C while `add` sent its create, carrying the key and the identifier to settle it with.
+
+    A `KeyboardInterrupt` still, so that it ends the command as any Ctrl+C does.
+    """
+
+    def __init__(self, create_key: str, uuid: str) -> None:
+        """Keep what settling the create takes."""
+        super().__init__()
+        self.create_key = create_key
+        self.uuid = uuid
 
 
 def _reader_gone(error: OSError) -> bool:
@@ -613,6 +679,26 @@ def _parser() -> argparse.ArgumentParser:
             "name, so a value given without = becomes the field's name, which nothing protects: "
             "check it before running. Without a terminal standard input holds one value, so only "
             "one of --password and a NAME alone may read it"
+        ),
+    )
+
+    add.add_argument(
+        "--create-key",
+        metavar="KEY",
+        help=(
+            "the create key to send: the key an add that exited with 3 printed, to settle it, "
+            "which makes the entry if nothing did and exits with 4, UuidTaken, if a try did. "
+            "Left off, a random key is made for this add, and never used again"
+        ),
+    )
+    add.add_argument(
+        "--retry-create-timeout",
+        type=_budget,
+        default=None,
+        help=(
+            "seconds to go on sending the create again when its answer is lost, "
+            f"{api.DEFAULT_RETRY_CREATE_TIMEOUT:g} unless this gives another; 0 sends it once. "
+            "Once that runs out, add exits with 3"
         ),
     )
 
@@ -2250,6 +2336,15 @@ def _add(arguments: argparse.Namespace) -> int:
         key_password=_key_password(arguments),
         **_dialing(arguments),
     )
+    # Made here rather than by the library, so that whatever stops the create, Ctrl+C among it,
+    # leaves the key and the identifier to name. Asked before a secret is read, so a key that
+    # cannot be sent is exit 2 with nothing typed.
+    key = api.new_create_key() if arguments.create_key is None else arguments.create_key
+    try:
+        uuid = client.entry_uuid(key)
+    except ValueError as unusable:
+        print(f"--create-key: {unusable}", file=sys.stderr)
+        return 2
 
     password = None
     if arguments.password:
@@ -2265,19 +2360,30 @@ def _add(arguments: argparse.Namespace) -> int:
 
         fields[name] = api.NewField(value, protected=protected)
 
-    uuid = client.create_entry(
-        group=arguments.group,
-        title=arguments.title,
-        username=arguments.username,
-        password=password,
-        url=arguments.url,
-        notes=arguments.notes,
-        expires=arguments.expires,
-        fields=fields,
-    )
+    try:
+        made = client.create_entry(
+            group=arguments.group,
+            title=arguments.title,
+            username=arguments.username,
+            password=password,
+            url=arguments.url,
+            notes=arguments.notes,
+            expires=arguments.expires,
+            fields=fields,
+            create_key=key,
+            retry_create_timeout=(
+                transport.KEEP
+                if arguments.retry_create_timeout is None
+                else arguments.retry_create_timeout
+            ),
+        )
+    except KeyboardInterrupt as interrupt:
+        # Named whatever the create had reached, since nothing here can tell: settling a create
+        # that never left makes the entry, which is what was asked for.
+        raise _Unsettled(key, uuid) from interrupt
 
     # The identifier alone, so `$(pykeepassgate add ...)` is what addresses the new entry.
-    _emit(arguments, {"uuid": uuid}, [uuid])
+    _emit(arguments, {"uuid": made}, [made])
     return 0
 
 

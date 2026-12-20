@@ -739,6 +739,22 @@ database keeps its record of deleted nodes, which KeePass's Database Maintenance
 key that is used up stops only its own create, so a client holding `C` can make the entry again
 under a new key. [`../API.md`](../API.md) §413 has the argument.
 
+`add` prints the identifier whichever try made the entry. It makes the create key itself, so it
+can name the key whatever stops it: when the create is left uncertain it exits with 3, writing
+the sentence on standard error and then `create key: KEY` and `uuid: UUID`, and Ctrl+C while the
+create is being sent writes the same two lines after `interrupted`, exit 130. The same `add`
+given that key as `--create-key` settles it. **`UuidTaken` is exit 4**, with `uuid: UUID` on
+standard error after the sentence, whether a key was given or not, and claims nothing beyond the
+identifier being taken: only the script knows whether it used that key before, so a script
+settling an uncertain create reads it as its earlier try having landed, and any other calls
+again without a key. A settling `add` whose own answer is lost, and whose repeat then finds the
+identifier taken, prints the identifier and exits 0, as the library returns it.
+`--retry-create-timeout` takes the budget, and `0` sends the create once.
+
+```shell
+pykeepassgate add --title "Invented Service" --create-key 0f1e2d3c4b5a69788796a5b4c3d2e1f0
+```
+
 Groups are written the same way:
 
 ```python
@@ -1099,11 +1115,12 @@ entry never expires. Members are named as the gate names them, so
 [`--if-match`](#write-against-what-was-read).
 
 **A refusal is never a document.** It is the sentence on standard error and the exit code, `1` or
-`2`, whichever format was asked for, so a pipe into `jq` reads nothing rather than half an answer.
-A command that found something and failed all the same prints what it found as well, and the
-sentence and exit code 1 beside it: `renew` that kept the certificate before, whose document
-names it, `revoke` whose files would not all go, whose document names no `removed`, and `status`
-answered `ok: false`, which prints `not serving` in place of `serving`.
+`2`, or from `add` `3` for a create left uncertain and `4` for an identifier taken, whichever
+format was asked for, so a pipe into `jq` reads nothing rather than half an answer. A command that
+found something and failed all the same prints what it found as well, and the sentence and exit
+code 1 beside it: `renew` that kept the certificate before, whose document names it, `revoke` whose
+files would not all go, whose document names no `removed`, and `status` answered `ok: false`, which
+prints `not serving` in place of `serving`.
 Ctrl+C, the way out of the wait `pair` and `renew` spend on the operator, ends a command with the
 line `interrupted` and exit code 130, as a shell has it, and a reader that stops reading, as
 `head -1` does, ends it with exit code 1 and nothing more on standard error.

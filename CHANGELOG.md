@@ -164,6 +164,10 @@ none, since it releases both.
   and `create_entry` called again with that key settles it.
 - **`FakeGate.lose_answers`** lets a program's tests script a create whose write lands and whose
   answer is lost, once or every time.
+- **`pykeepassgate add` takes `--create-key` and `--retry-create-timeout`**, and exits with 3 when
+  the create is left uncertain, writing the create key and the identifier on standard error, as it
+  does after `interrupted` for Ctrl+C while the create is being sent. `UuidTaken` is exit 4, with
+  the identifier on standard error.
 - **What a client may do at a group or an entry is answered with `sealed`** beside the masks:
   `true` where the node's own rules refuse every profile they do not name, which is the KPG tab's
   **Refuse any profile not named here** on that node, the box's third mark and a setting whose
