@@ -236,6 +236,7 @@ words:
   - nosniff
   - OCSP
   - oids
+  - preimage
   - SPIFFE
   - sslcert
   - syscall

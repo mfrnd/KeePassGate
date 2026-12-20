@@ -107,6 +107,21 @@ namespace KeePassGate.Pipeline
         internal const string FieldsMember = "fields";
 
         /// <summary>
+        /// The member of a create's body carrying the random value every try of that create
+        /// carries, from which the new entry's identifier is derived, `API.md` §413: a string the
+        /// entry does not hold, read by <see cref="CreateEntry"/> and kept out of
+        /// <see cref="Standard"/>.
+        /// </summary>
+        internal const string CreateKeyMember = "createKey";
+
+        /// <summary>
+        /// The word a `409` carries where the identifier a create key gives is taken already: on a
+        /// try after the first an earlier try landed, and on the first try the identifier is
+        /// taken and nothing more is known, `API.md` §413.
+        /// </summary>
+        public const string AlreadyCreatedError = "already created";
+
+        /// <summary>
         /// What the name of a custom field a create makes is held to, which is what `createField`
         /// holds its `name` to: at least one character and at most 512, counted as the document
         /// counts them.
@@ -378,7 +393,28 @@ namespace KeePassGate.Pipeline
             // it is asked for the password, which is where `createField` would ask it of the entry
             // this makes: the entry holds no rule of its own, so the group's rules are its rules.
             Answer(context, vault.CreateEntry(
-                Captured(context, "uuid"), Standard(body), Asking(context, false, Setting(AclVerb.Create)), expiry, custom));
+                Captured(context, "uuid"),
+                Standard(body),
+                Asking(context, false, Setting(AclVerb.Create)),
+                expiry,
+                custom,
+                Derived(context, body)));
+        }
+
+        /// <summary>
+        /// The identifier the body's create key gives the entry, or null for a body carrying none,
+        /// whose entry KeePass gives an identifier at random.
+        /// </summary>
+        /// <remarks>
+        /// **Derived, and never taken from the request**, `API.md` §413: the caller's client key
+        /// is in the digest, so no client reaches an identifier another client's create keys give,
+        /// and reaching an identifier chosen beforehand takes a SHA-256 preimage. Whether the
+        /// identifier is held already is the vault's to answer, inside the change.
+        /// </remarks>
+        private static string Derived(IGateContext context, JsonBody body)
+        {
+            var createKey = body == null ? null : body.Text(CreateKeyMember);
+            return createKey == null ? null : CreateKey.Uuid(context.Client.ClientKey, createKey);
         }
 
         /// <summary>
@@ -1051,9 +1087,10 @@ namespace KeePassGate.Pipeline
 
         /// <summary>The standard fields a body named, and only those it named.</summary>
         /// <remarks>
-        /// `expires` is the one string of those bodies that is not a string the entry holds, and
-        /// <see cref="Expiring"/> reads it instead: written here, it would be a custom field. A
-        /// create's `fields` is a map rather than a string, which <see cref="Custom"/> reads.
+        /// `expires` and a create's `createKey` are the strings of those bodies that are not
+        /// strings the entry holds, and <see cref="Expiring"/> and <see cref="Derived"/> read them
+        /// instead: written here, either would be a custom field. A create's `fields` is a map
+        /// rather than a string, which <see cref="Custom"/> reads.
         /// </remarks>
         private static IReadOnlyDictionary<string, string> Standard(JsonBody body)
         {
@@ -1067,7 +1104,9 @@ namespace KeePassGate.Pipeline
             foreach (var name in body.Names)
             {
                 var value = body.Text(name);
-                if (value != null && !string.Equals(name, ExpiresMember, StringComparison.Ordinal))
+                if (value != null
+                    && !string.Equals(name, ExpiresMember, StringComparison.Ordinal)
+                    && !string.Equals(name, CreateKeyMember, StringComparison.Ordinal))
                 {
                     fields[name] = value;
                 }
@@ -2300,7 +2339,10 @@ namespace KeePassGate.Pipeline
 
             if (write.IsConflict)
             {
-                context.Respond(409, HttpResponse.ErrorBody("conflict"));
+                // A word of its own for an identifier held already, because a client sending again
+                // a create it never saw answered is asking exactly whether an earlier try landed,
+                // and any other conflict tells it the body can never be made.
+                context.Respond(409, HttpResponse.ErrorBody(write.IsAlreadyCreated ? AlreadyCreatedError : "conflict"));
                 return;
             }
 

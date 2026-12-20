@@ -17,10 +17,12 @@ from datetime import timedelta
 from pathlib import Path
 
 from .client import ROOT, GateClient, NewField, Renewal, Status
+from .create_key import entry_uuid, new_create_key
 from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
 from .errors import (
     AmbiguousName,
     AuthorityUndecided,
+    CreateUncertain,
     DatabaseLocked,
     GateBusy,
     GateError,
@@ -52,6 +54,7 @@ from .errors import (
     StoreStopped,
     TransportError,
     Unresolved,
+    UuidTaken,
     Withheld,
 )
 from .model import Access, Attachment, Entry, Field, Fields, Group, Identity
@@ -67,6 +70,7 @@ from .transport import (
     BOUNDED_RESPONSE_KILOBYTES,
     DEFAULT_CONNECTION_TIMEOUT,
     DEFAULT_RETRY_BUSY_TIMEOUT,
+    DEFAULT_RETRY_CREATE_TIMEOUT,
     DEFAULT_RETRY_LOCKED_TIMEOUT,
     DEFAULT_RETRY_UNDECIDED_TIMEOUT,
     LOOPBACK,
@@ -90,6 +94,7 @@ __all__ = [
     "DEFAULT_CONNECTION_TIMEOUT",
     "DEFAULT_PORT",
     "DEFAULT_RETRY_BUSY_TIMEOUT",
+    "DEFAULT_RETRY_CREATE_TIMEOUT",
     "DEFAULT_RETRY_LOCKED_TIMEOUT",
     "DEFAULT_RETRY_UNDECIDED_TIMEOUT",
     "LONGEST_LIFETIME",
@@ -102,6 +107,7 @@ __all__ = [
     "AmbiguousName",
     "Attachment",
     "AuthorityUndecided",
+    "CreateUncertain",
     "Credentials",
     "DatabaseLocked",
     "Dial",
@@ -149,10 +155,13 @@ __all__ = [
     "StoreStopped",
     "TransportError",
     "Unresolved",
+    "UuidTaken",
     "Withheld",
     "default_directory",
+    "entry_uuid",
     "forget",
     "load",
+    "new_create_key",
     "pair",
     "prepare",
     "save",

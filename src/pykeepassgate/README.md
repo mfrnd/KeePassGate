@@ -98,6 +98,18 @@ rather than a control. `client.entries(include_expired=False)` leaves the expire
 entry's `expires` says when it expires, and `client.update_entry(uuid, expires=False)` takes the
 mark off a password that has just been rotated.
 
+**A create is sent again when its answer is lost.** `create_entry` sends every create under a
+create key, a random value made fresh for that one create and never used for another, and the gate
+makes the entry under an identifier derived from it and the client's client key. So once a try may
+have reached the gate and its answer was lost, the same create goes again under the same key, for
+as long as `retry_create_timeout=` allows, thirty seconds by default, and a try finding the
+identifier taken is an earlier try having landed: the call returns the identifier. When the repeats
+run out it raises `CreateUncertain`, carrying `create_key` and `uuid`, and calling `create_entry`
+again with `create_key=` that key settles it. `UuidTaken` on the first try is the identifier taken
+already, which is all the gate knows: call again without a key. A program that has to survive its
+own crash makes the key with `pykeepassgate.api.new_create_key()`, stores it with
+`client.entry_uuid(key)`, and passes it in.
+
 **A value comes back as the entry stores it**, a field reference such as `{REF:P@I:...}`
 included, and `pykeepassgate.refs.resolve(client, entry, value)` gives what KeePass would give
 for it instead: it follows a reference by identifier, reading the entry it names under this client's
@@ -189,7 +201,9 @@ catches whatever this client raises of its own and nothing the standard library 
 | `ProtocolError` | Something on the wire is not what the protocol allows: an answer this client cannot read, or a request it will not send. Do not retry an answer it cannot read: the two halves disagree about the wire, which `tests/pykeepassgate/test_protocol.py` exists to stop. An answer longer than the limit it was read under is refused this way too. For a read under `max_response_kilobytes` the message names the setting: raise it, for that read or for the client, rather than retry. An answer of a bounded shape, a pairing's or a write's among them, is read under a limit no setting raises, and its message names none: asking again reads the same answer. |
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message says why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it. |
-| `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, as below, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. |
+| `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, as below, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. `create_entry` sends a create again itself. |
+| `CreateUncertain` | From `create_entry`: the answer to a try that may have reached the gate was lost and the repeats ran out, or would not read, or was a `500` other than `not saved`, so whether the entry was made is not known. A `TransportError` carrying `.create_key` and `.uuid` and no value of the entry: read the entry by `.uuid`, or call `create_entry` again with `create_key=` that key, where `UuidTaken` is an earlier try having made it. |
+| `UuidTaken` | From `create_entry`, on a create's first try: the identifier its key gives is already taken, which is all the gate knows, and nothing was made. Call again without a key. Given the key a `CreateUncertain` carried, it is that create's earlier try having landed. |
 | `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a `dial` or an `on_wait`. The message names it. |
 | `AttributeError` | Something this client never read: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, a listed group's or entry's `etag`. Read it first. Also the `etag` of an answer the gate gave no tag for, because this client holds no `read` on the node, which the message names. Never raised for a withheld value. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. |
@@ -200,13 +214,14 @@ certificate only a locked database answers the handshake with, which is waited o
 is, and only when a budget is given for its word. Each `503` carries a `Retry-After` giving when to
 come back, the lock two seconds, and each of the three budgets, a budget for each word, is how long
 to go on doing that. All three are off by default, so a refusal is raised exactly where it happened,
-and a word none of them names is raised at once whatever they are set to. Nothing else is retried,
-because waiting fixes none of it. `on_wait=`, on `GateClient.open` and on `pair`, is called before
-each wait with the refusal and the seconds about to be waited, and what it raises ends the waiting
-and reaches the caller in place of the wait, so a program can log that it is waiting or stop at a
-deadline of its own. While a renewal gives the old certificate up, an `Exception` it raises is
-`stopped_by` on the `Renewal` instead, since the renewal is made by then, and a `KeyboardInterrupt`
-or a `SystemExit` leaves `renew` as it came. `docs/` has the whole of it.
+and a word none of them names is raised at once whatever they are set to. Nothing else is retried
+but a create whose answer was lost, as [Use](#use) explains, because waiting fixes none of the rest.
+`on_wait=`, on `GateClient.open` and on `pair`, is called before each wait with the refusal, or the
+`CreateUncertain` a create sent again would end with, and the seconds about to be waited, and what
+it raises ends the waiting and reaches the caller in place of the wait, so a program can log that it
+is waiting or stop at a deadline of its own. While a renewal gives the old certificate up, an
+`Exception` it raises is `stopped_by` on the `Renewal` instead, since the renewal is made by then,
+and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. `docs/` has the whole of it.
 
 **`pair`, `renew` and `revoke_certificate` can meet `StoreLost`, `StoreSplit`, `StoreOutdated`,
 `StoreStopped` or `StoreFrozen` after the gate accepted the request**, where the store came to

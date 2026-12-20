@@ -613,7 +613,8 @@ namespace KeePassGate.Bridge
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
             VaultExpiry expiry = null,
-            IReadOnlyList<VaultNewField> custom = null)
+            IReadOnlyList<VaultNewField> custom = null,
+            string uuid = null)
         {
             // The handler refuses both before asking, so either arriving here is a defect on this
             // side, answered as `CreateField` answers an empty name rather than written: a string
@@ -628,9 +629,19 @@ namespace KeePassGate.Bridge
                 return Logged(VaultWrite.Failed("a new entry was asked to carry a string of the plugin's store"));
             }
 
+            // Only the handler names an identifier, and only an identifier it derived, so text that
+            // is no identifier is a defect on this side. `PwUuid.Zero` is what KeePass reserves for
+            // no node at all, and the derivation's version bits keep it from ever arising there.
+            var id = uuid == null ? null : Identifier(uuid);
+            if (uuid != null && (id == null || id.Equals(PwUuid.Zero)))
+            {
+                return Logged(VaultWrite.Failed("a new entry was asked to carry text that is no identifier"));
+            }
+
             return Change(() =>
             {
-                var group = FindGroup(groupUuid);
+                var root = _database.RootGroup;
+                var group = FindGroup(root, groupUuid);
                 if (group == null)
                 {
                     return VaultWrite.Missing();
@@ -648,7 +659,11 @@ namespace KeePassGate.Bridge
                     return refusal;
                 }
 
-                var entry = new PwEntry(true, true);
+                var entry = new PwEntry(id == null, true);
+                if (id != null)
+                {
+                    entry.Uuid = id;
+                }
 
                 // No history revision, and KeePass's own editor makes none either when it is
                 // adding an entry rather than changing one: there is no earlier state for a
@@ -700,6 +715,22 @@ namespace KeePassGate.Bridge
                     {
                         entry.Strings.Set(field.Name, StoredStrings.Of(field.IsProtected || Protects(field.Name), field.Value));
                     }
+                }
+
+                // An earlier try of this create landed where the identifier its key gives is held.
+                // Asked after every answer the body alone decides and before whether an Add Group
+                // dialog may take the group back out, for the reasons below, and of the tree as
+                // this turn finds it, so that of two tries carrying one create key the second
+                // finds the first's entry, or finds it gone with a save that failed and was taken
+                // back out. The writer's own refusals come before all of it.
+                if (id != null && Taken(root, id))
+                {
+                    return VaultWrite.AlreadyCreated("an entry or a group already carries the identifier the create key gives");
+                }
+
+                if (id != null && DeletedForGood(id))
+                {
+                    return VaultWrite.AlreadyCreated("the identifier the create key gives belonged to a node deleted for good");
                 }
 
                 // After every answer the body alone decides, as `CreateField` asks it after whether
@@ -2345,6 +2376,48 @@ namespace KeePassGate.Bridge
 
             var reading = _store.Now(_database, root);
             return KeePassGate.Bridge.Discards.Of(_database, root, reading).Holds(entry) || StoreNodes.Of(reading).Holds(entry) ? null : entry;
+        }
+
+        /// <summary>
+        /// Whether any node under this root carries the identifier, the root itself, the recycle
+        /// bin and the plugin's store included.
+        /// </summary>
+        /// <remarks>
+        /// **Everywhere, not what a route reaches**, since the question is whether an earlier try
+        /// of the create landed, and an entry the operator moved into the bin or out of the
+        /// caller's reach was still made by it. Answering that tells the caller nothing it could
+        /// not know, `API.md` §413: no identifier this is asked about can be reached without the
+        /// caller's client key or a SHA-256 preimage.
+        /// </remarks>
+        private static bool Taken(PwGroup root, PwUuid id)
+        {
+            return root.FindGroup(id, true) != null || root.FindEntry(id, true) != null;
+        }
+
+        /// <summary>
+        /// Whether the database records a node of this identifier as deleted for good, which it
+        /// does for a node removed with no recycle bin kept, by KeePass or through a route, and
+        /// for a node emptied from the bin.
+        /// </summary>
+        /// <remarks>
+        /// **Answered as an identifier held**, the operator's ruling of 2026-12-20, `API.md` §413:
+        /// an earlier try of the create landed, so the key is used up, and making the entry again
+        /// would bring back a node the operator removed, under the identifier it was removed by.
+        /// It holds only as long as the database keeps that record, which **Delete** under
+        /// Deleted objects information in KeePass's Database Maintenance takes away. The one place
+        /// that answers a create key whose entry was deleted.
+        /// </remarks>
+        private bool DeletedForGood(PwUuid id)
+        {
+            foreach (var deleted in _database.DeletedObjects)
+            {
+                if (deleted.Uuid.Equals(id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

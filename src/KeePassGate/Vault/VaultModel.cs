@@ -473,6 +473,18 @@ namespace KeePassGate.Vault
         public bool IsConflict { get; private set; }
 
         /// <summary>
+        /// A conflict of one kind: the identifier the create key gives is taken already, which on
+        /// a try after the first means an earlier try of the create landed.
+        /// </summary>
+        /// <remarks>
+        /// **Told apart from every other conflict**, because the two ask opposite things of the
+        /// client that sent the create. Any other conflict on a create is a body that can never be
+        /// made, and this is a try of a create that landed before, `API.md` §413, which is what a
+        /// client sending again a create whose answer never reached it is asking about.
+        /// </remarks>
+        public bool IsAlreadyCreated { get; private set; }
+
+        /// <summary>
         /// The change was made and did not reach the disk.
         /// </summary>
         /// <remarks>
@@ -615,6 +627,15 @@ namespace KeePassGate.Vault
         public static VaultWrite Conflict(string reason)
         {
             return new VaultWrite(false, false, true, null, reason);
+        }
+
+        /// <summary>
+        /// The identifier a create key gives is held already, or was held by a node deleted for
+        /// good, and nothing was made.
+        /// </summary>
+        public static VaultWrite AlreadyCreated(string reason)
+        {
+            return new VaultWrite(false, false, true, null, reason) { IsAlreadyCreated = true };
         }
 
         /// <summary>Nothing was attempted, because this plugin could not attempt it.</summary>

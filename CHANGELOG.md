@@ -91,6 +91,15 @@ none, since it releases both.
   there. It is now the answer `createEntry` gives such a name under `fields`, the same word from
   the same check. A program the rules do not let reach the entry is still answered
   `no such route`, whatever the body names.
+- **Every create of an entry carries `createKey`**, so a stand-in gate's script that compares a
+  create's body whole sees a member it did not expect.
+- **A create whose answer is lost is sent again by default**: a program that sent it again itself,
+  or that read the `TransportError` as the entry possibly made, sets `retry_create_timeout=None` to
+  keep the answer it had.
+- **`create_entry` raises `CreateUncertain` for `500 not verified` and `500 internal error`**,
+  where it raised `RouteRefused` with `.status` `500`, since the write may have landed, and for a
+  `201` that will not read, where it raised `ProtocolError`. `CreateUncertain` is a
+  `TransportError`, which `except RouteRefused` and `except ProtocolError` do not catch.
 
 ### Breaking for operators
 
@@ -121,6 +130,44 @@ none, since it releases both.
   password, asked for at a terminal and read from standard input otherwise. Standard input holds one
   value, so without a terminal only one of `--password` and a `--protected-field NAME` may read it,
   and a second is exit 2 with nothing sent. The two forms mix in one command.
+- **A create can be sent again until it is answered, under a `createKey`**: a random value the
+  client makes fresh for a single create, sends with every try of it and never uses for another
+  create. It is not a name and not something to reuse. The gate makes the entry under an
+  identifier derived from the key and the client's client key, which the client computes before
+  the first try, and a try that finds that identifier taken is `409 already created` and makes
+  nothing. On a try after the first, an earlier try landed; on the first try, the identifier is
+  taken and nothing more is known, so the program makes a new random key and creates again. The
+  word is not `conflict`, which stays the answer for a name in `fields` that is taken. An entry
+  deleted for good keeps its identifier taken only while the database keeps its record of deleted
+  nodes, and a key that is used up does not stop a client holding `create` from making the entry
+  again under another key. Without a key, a create sent again makes another entry, as before:
+  `API.md` §413.
+- **`create_entry` sends every create under a create key**, `create_key` or a fresh random key
+  made for the call, and **`UuidTaken`** is `409 already created`: the identifier the key gives is
+  taken, which is all the gate knows, and a call without a key makes a new key. A `201` returns
+  the identifier the gate answered, which from a correct gate is the identifier the key gives.
+- **`api.new_create_key()` makes a create key and `client.entry_uuid(key)` gives the identifier**
+  the entry is made under, with nothing asked, so a program that has to survive its own crash
+  stores both before it creates; `api.entry_uuid` takes the client key as well.
+- **`already_created()` in `pykeepassgate.testing`** is the answer a stand-in gate's script gives a
+  create whose identifier is taken.
+- **`create_entry` sends a create again when its answer is lost.** Once a try may have reached the
+  gate, a failure after it sends the same create again under the same key, for
+  `retry_create_timeout`, thirty seconds by default, on the client and on the call. It is read off
+  a clock from that first failure: no try starts once it has passed and no wait runs past it, so
+  the call ends within it and the connection timeouts of a single try. `already created` on a try
+  after the first returns the identifier the key gives, so `UuidTaken` is the first try's alone. A
+  create nothing could be sent for is `TransportError` as before.
+- **`CreateUncertain`, a `TransportError`, is raised when the repeats run out**, and at once for
+  an answer that will not read, a `201`'s among them, or a `500` other than `not saved`, after
+  which the write may have landed. It carries `create_key` and `uuid` and no value of the entry,
+  and `create_entry` called again with that key settles it.
+- **`FakeGate.lose_answers`** lets a program's tests script a create whose write lands and whose
+  answer is lost, once or every time.
+- **`pykeepassgate add` takes `--create-key` and `--retry-create-timeout`**, and exits with 3 when
+  the create is left uncertain, writing the create key and the identifier on standard error, as it
+  does after `interrupted` for Ctrl+C while the create is being sent. `UuidTaken` is exit 4, with
+  the identifier on standard error.
 - **What a client may do at a group or an entry is answered with `sealed`** beside the masks:
   `true` where the node's own rules refuse every profile they do not name, which is the KPG tab's
   **Refuse any profile not named here** on that node, the box's third mark and a setting whose
@@ -137,15 +184,19 @@ none, since it releases both.
   `Pairing` for each hello it waits out: a callable called before each wait as
   `on_wait(error, delay)`. `error` is the `GateBusy`, `DatabaseLocked` or `AuthorityUndecided` a
   `503` raised, or the `DatabaseLocked` read before anything is sent off the certificate only a
-  locked database answers with, and `delay` is the seconds about to be waited. That includes the
+  locked database answers with, and `delay` is the seconds about to be waited. Before a repeat of
+  a create, `error` is the `CreateUncertain` `create_entry` would raise there. That includes the
   waits on an approval the gate holds, which `pair` and `renew` make with no budget given. Given to
   `open`, it covers every request the client makes, the status route asked before the first, a
   renewal and the revocation of the certificate a renewal replaced among them. It should return
-  promptly, since the time it takes counts toward no budget. What it returns changes nothing, but
-  for the `TypeError` below. What it raises ends the waiting and reaches the caller in place of the
-  wait, with nothing slept and nothing more asked, so a program can log once that it is waiting, or
-  turn a deadline of its own into an exit code of its own, without turning the budgets off and
-  running the loops itself. What it raises, or the `TypeError` below, while a renewal gives the old
+  promptly, since the time it takes counts toward no budget but a create's deadline. What it
+  returns changes nothing, but for the `TypeError` below. What it raises ends the waiting and
+  reaches the caller in place of the wait, with nothing slept and nothing more asked, so a program
+  can log once that it is waiting, or turn a deadline of its own into an exit code of its own,
+  without turning the budgets off and running the loops itself. Inside a create that may have
+  reached the gate, what it raises ends the call as well, in a try's own waits too, with the
+  `CreateUncertain` in its chain, so the key and the identifier are never lost.
+  What it raises, or the `TypeError` below, while a renewal gives the old
   certificate up stops only that, since the renewal is made by then: `renew` returns the `Renewal`,
   with what was raised as its new `stopped_by`, the refusal it was called for as `unrevoked` and the
   old identity kept at `retired`, and only a `KeyboardInterrupt`, a `SystemExit` or another
@@ -188,6 +239,14 @@ none, since it releases both.
   of the thousand, as the refusal does. The refusal's own line is appended to the file before its
   answer, a fraction of a millisecond the absent name does not take. 0.4.1 and every earlier
   release have the fault.
+- **`500 internal error` is no longer documented as a write that left nothing behind.** The routing
+  document's `Internal` answer, the `500` of `DELETE /gate/certificate` and the client's table of
+  refusals told a program that nothing was left written that sending a change again would
+  duplicate, and the client's account of what it does not retry named only `not verified` among
+  the `500`s after which a write may have landed. A defect once the change is saved, in the plugin
+  or in what KeePass runs after its save, is answered `internal error` as well, with the change
+  left in place, so a program reads what a write changed before sending it again. Every earlier
+  release has the wording.
 
 ## 0.4.1, the plugin, 2026-12-18
 

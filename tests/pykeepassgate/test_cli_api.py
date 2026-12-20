@@ -7,6 +7,7 @@ import codecs
 import io
 import json
 import os
+import re
 import stat
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -15,10 +16,18 @@ from typing import Any
 
 import pytest
 
-from pykeepassgate import api, cli, transport
+from pykeepassgate import api, cli, create_key, transport
 from pykeepassgate import client as client_module
 from pykeepassgate import credentials as credentials_module
-from pykeepassgate.testing import FakeGate, granted, identified, no_attachment, no_field
+from pykeepassgate.testing import (
+    FakeGate,
+    already_created,
+    granted,
+    identified,
+    no_attachment,
+    no_field,
+    written,
+)
 from test_cli_output import commands
 from test_credentials import linked
 from timeouts import PEER_TIMEOUT
@@ -422,6 +431,164 @@ def test_add_prints_what_addresses_the_new_entry(
 
     assert capsys.readouterr().out.strip() == UUID
     assert gate.requests[-1] == ("POST", "/groups/root/entries")
+
+
+def _making(gate: FakeGate) -> list[str]:
+    """Answer a create as the plugin answers a create, keeping each create key sent.
+
+    The first try of a key is the entry made under the identifier it gives, from the client key
+    the `bundle` fixture hands over, and every try after is `409 already created`.
+    """
+    keys: list[str] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        key = json.loads(body)["createKey"]
+        if key in keys:
+            keys.append(key)
+            return already_created()
+
+        keys.append(key)
+        return written(uuid=create_key.entry_uuid("c1" * 32, key))
+
+    gate.handler = answer
+    return keys
+
+
+def test_add_sends_the_create_key_it_is_given_and_prints_the_identifier_it_gives(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    keys = _making(gate)
+
+    given = ["--create-key", "0f1e2d3c", "--directory", str(kept)]
+    assert cli.main(["add", "--title", "x", *given]) == 0
+
+    assert keys == ["0f1e2d3c"]
+    assert capsys.readouterr().out.strip() == create_key.entry_uuid("c1" * 32, "0f1e2d3c")
+
+
+def test_add_sends_its_create_again_when_the_answer_is_lost(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The library's repeats, which the command line takes as they are: one entry, and its
+    # identifier printed as a `201` would have it printed.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    keys = _making(gate)
+    gate.lose_answers = 1
+
+    assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == 0
+
+    assert len(keys) == 2 and keys[0] == keys[1]
+    assert capsys.readouterr().out.strip() == create_key.entry_uuid("c1" * 32, keys[0])
+    assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+
+def test_add_whose_create_is_left_uncertain_exits_3_with_how_to_settle_it(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A line each for the key and the identifier, so that a script reads them by name, and no
+    # value of the entry anywhere, since standard error is what a log keeps. The same `add`
+    # given the key printed settles it, and `UuidTaken`, exit 4 with the identifier, is the
+    # earlier try having landed.
+    keys = _making(gate)
+    gate.lose_answers = 100
+    monkeypatch.setattr("sys.stdin", _Line("not-a-real-password\n"))
+
+    given = ["--password", "--retry-create-timeout", "0", "--directory", str(kept)]
+    assert cli.main(["add", "--title", "an invented entry", *given]) == cli.UNCERTAIN
+
+    captured = capsys.readouterr()
+    uuid = create_key.entry_uuid("c1" * 32, keys[0])
+    assert captured.out == ""
+    assert captured.err.splitlines()[0].startswith("CreateUncertain: ")
+    assert f"run the same add again with --create-key {keys[0]}" in captured.err
+    assert "create_key" not in captured.err and "create_entry" not in captured.err
+    assert captured.err.splitlines()[1:] == [f"create key: {keys[0]}", f"uuid: {uuid}"]
+    assert "not-a-real-password" not in captured.err
+    assert "an invented entry" not in captured.err
+
+    gate.lose_answers = 0
+    settling = ["--create-key", keys[0], "--directory", str(kept)]
+    assert cli.main(["add", "--title", "an invented entry", *settling]) == cli.TAKEN
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.splitlines()[0].startswith("UuidTaken: ")
+    assert "run add again without --create-key" in captured.err
+    assert "create_entry" not in captured.err
+    assert captured.err.splitlines()[1:] == [f"uuid: {uuid}"]
+    assert keys == [keys[0]] * 2
+
+
+def test_add_finding_its_identifier_taken_exits_4_whether_or_not_it_was_given_a_key(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The first try answered `already created`: taken, and nothing more is claimed, since only
+    # the script knows whether it used the key before.
+    sent: list[str] = []
+
+    def taken(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body)["createKey"])
+        return already_created()
+
+    gate.handler = taken
+
+    for given in ([], ["--create-key", "0f1e2d3c"]):
+        assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == cli.TAKEN
+
+        lines = capsys.readouterr().err.splitlines()
+        assert lines[0].startswith("UuidTaken: ")
+        assert lines[1:] == [f"uuid: {create_key.entry_uuid('c1' * 32, sent[-1])}"]
+
+    assert sent[1] == "0f1e2d3c" and sent[0] != sent[1]
+
+
+def test_a_settling_add_whose_answer_is_lost_and_then_finds_it_taken_exits_0(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The settle's own first try may have landed, so the repeat finding the identifier taken is
+    # that try having made the entry, as the library returns it: the identifier, and exit 0.
+    monkeypatch.setattr(transport, "pause", lambda seconds: None)
+    keys = _making(gate)
+    gate.handler("/groups/root/entries", json.dumps({"createKey": "0f1e2d3c"}), None)
+    gate.lose_answers = 1
+
+    given = ["--create-key", "0f1e2d3c", "--directory", str(kept)]
+    assert cli.main(["add", "--title", "x", *given]) == 0
+
+    assert capsys.readouterr().out.strip() == create_key.entry_uuid("c1" * 32, "0f1e2d3c")
+    assert keys == ["0f1e2d3c"] * 3
+
+
+def test_ctrl_c_while_add_sends_its_create_prints_how_to_settle_it(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Pressed during the wait after a lost answer, when the entry may already be made: the
+    # line any Ctrl+C prints, and then the two an uncertain create prints, exit 130.
+    def interrupted(seconds: float) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(transport, "pause", interrupted)
+    keys = _making(gate)
+    gate.lose_answers = 1
+
+    assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == cli.INTERRUPTED
+
+    captured = capsys.readouterr()
+    uuid = create_key.entry_uuid("c1" * 32, keys[0])
+    assert captured.out == ""
+    assert captured.err.splitlines() == ["interrupted", f"create key: {keys[0]}", f"uuid: {uuid}"]
+    assert keys == [keys[0]]
+
+
+@pytest.mark.parametrize("given", ["", "a" * 513], ids=["empty", "longer than the gate takes"])
+def test_add_given_a_create_key_that_cannot_be_sent_exits_2_with_nothing_sent(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], given: str
+) -> None:
+    assert cli.main(["add", "--title", "x", "--create-key", given, "--directory", str(kept)]) == 2
+
+    assert gate.requests == []
+    assert capsys.readouterr().err.startswith("--create-key: ")
 
 
 def test_add_makes_the_entry_with_the_custom_fields_it_is_given(
@@ -832,11 +999,20 @@ def test_remove_says_what_it_removed(
 
 
 def _created(gate: FakeGate) -> list[dict[str, Any]]:
-    """Answer every request as an entry created, keeping each body sent."""
+    """Answer every request as an entry created, keeping each body sent less a create key.
+
+    Every create carries a key, which `add` makes fresh unless `--create-key` is given, so
+    the key is held to its shape and taken out, and the rest of the body is what a test compares.
+    A request other than a create carries none.
+    """
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        made = json.loads(body)
+        if path.endswith("/entries"):
+            key = made.pop("createKey")
+            assert re.fullmatch("[0-9a-f]{32}", key), "a key made fresh"
+        sent.append(made)
         return 200, json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -1761,6 +1937,8 @@ def test_add_gives_the_entry_the_expiry_it_was_given(
     gate.handler = answer
 
     assert cli.main(["add", "--title", "x", "--expires", given, "--directory", str(kept)]) == 0
+    sent_key = bodies[-1].pop("createKey")
+    assert sent_key
     assert bodies[-1] == {"Title": "x", "expires": sent}
 
 
@@ -1818,8 +1996,9 @@ def test_an_answer_the_client_cannot_read_is_an_exit_code_rather_than_a_stack_tr
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # A create answered without the identifier of what it made used to leave `main` as a
-    # `KeyError`, which is no exit code a script can branch on.
+    # `KeyError`, which is no exit code a script can branch on. The entry may be made, so it is
+    # a create left uncertain, with what settles it.
     gate.handler = lambda path, body, client: (201, "{}")
 
-    assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == 1
-    assert capsys.readouterr().err.startswith("ProtocolError: ")
+    assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == cli.UNCERTAIN
+    assert capsys.readouterr().err.startswith("CreateUncertain: ")

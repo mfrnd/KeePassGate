@@ -500,6 +500,90 @@ once the hold of KeePass's thread has ended, `DESIGN.md` §119, and a write insi
 that thread, where the comparison and the change are one step. `FINDINGS.md` has the numbers. No
 ceiling was added for it.
 
+## A create can be sent again §413
+
+**The answer to a create can be lost.** A connection that breaks once the request is sent, a client
+that stops waiting, or a `500` other than `not saved`, which alone is taken back out, leaves a
+program not knowing whether its entry was made, and sending the create again made a second entry
+beside the first. A client holding `list` could look. A client holding `create` and nothing else,
+which is what an operator grants an agent that should add and never see, cannot.
+
+**So `createEntry` takes a `createKey`**, and makes the entry under an identifier derived from it,
+the operator's ruling of 2026-12-18: SHA-256 over the ASCII label `kpg-entry-uuid`, the client key
+as its 32 bytes and the create key in UTF-8, of which the first 16 bytes are stamped as a version 8
+identifier, as `NewEntry` in `openapi.yaml` sets out bit by bit. An identifier the database already
+holds is `409 already created`, and nothing is made. That is asked in the write's own turn on
+KeePass's thread, so of two tries carrying the same key only the first to reach the write makes the
+entry, and a try whose save failed and was taken back out has left the identifier free. Without a
+create key KeePass draws the identifier at random, as it always did, and a create sent again makes
+another entry.
+
+**A create key is a random value made fresh for one create, and is there only so that the create
+can be sent again until it is answered**, the operator's ruling of 2026-12-20. It is not a name,
+and it is never used for a second create. The client makes it, such as 16 random bytes in
+hexadecimal, computes the identifier before the first try, and sends the same key with every try
+of that create. So the `409` has two readings, and the program knows which applies, since it knows
+whether it sent this create before. **On a try after the first, an earlier try landed**, and the
+entry is under the identifier the client computed, which it reads where its rules let it. **On the
+first try, the identifier the key gives is already taken**, which is all the gate knows, and the
+program makes a new random key and creates again. A key made from what the entry is, its title for
+instance, would have every entry sharing a title with an entry made before refused this way.
+
+**Derived, because an identifier the client chose was refused.** Three things an identifier somebody
+picks would reach. A field reference `{REF:P@I:<uuid>}` left behind by an entry removed would be
+taken over by whoever made an entry under that identifier next, and KeePass would fill every entry
+referring to it from the new entry. An entry living only in another copy of the database would be
+captured by the next synchronize, which matches entries by identifier, so a client could make an
+entry under the identifier of an entry it may never reach and have the merge join the two. And a
+create naming an identifier would answer whether the identifier is held, which tells a client about
+nodes it cannot see. Each needs an identifier somebody else chose, and reaching such an identifier
+through the derivation takes a SHA-256 preimage. The client key is in the input, so no key one
+client sends reaches an identifier another client's keys give, and two clients that happen on the
+same key make two entries. An identifier made from a random key gives nothing away about the key
+either.
+
+**The client key and not the certificate**, because a renewal keeps the client key and issues a
+new certificate, `CA.md` §217, so a try sent after a renewal is still a try of the same create. A
+client that pairs again holds a new client key, and its tries reach nothing its earlier pairing
+made.
+
+**A node refused and a node absent answer alike, §401, and the `409` is a concession to that.**
+It is answered wherever the node carrying the identifier is: in the recycle bin, moved where this
+client cannot reach it, under a rule that keeps it out, or a group rather than an entry. A `404`
+there would read as a group out of reach, and making the entry again would make the second entry
+the key is there to prevent. The concession costs nothing a client could use: the answer tells that
+an identifier this client derived is taken, and nothing about where the node is, what it holds or
+whether the client may reach it, and a key reaches an identifier somebody else chose only through a
+SHA-256 preimage. The group the create is sent to is still asked about first, so a client that may
+not create there is answered `404` before the identifier is looked at, and a body the routing table
+refuses, or a body naming a field the database cannot tell from a field every entry has, is answered
+for the body before the identifier as well.
+
+**A create key whose entry was deleted for good is used up**, the operator's ruling of 2026-12-20.
+KeePass records the identifier of every node it deletes for good among the database's deleted
+objects, a removal with no recycle bin kept and an emptied bin alike, and a create key whose
+identifier is there is `409 already created` as well, since making the entry again would bring
+back a node the operator removed, under the identifier it was removed by. **That holds only as
+long as the record does**: **Delete** under Deleted objects information in KeePass's Tools,
+Database Maintenance takes it away, and so does a program that saves the file without it, and a
+try sent after that makes the entry again. **Nor does it stop a client that holds `create` from
+making the entry again under another key.** A create key keeps one create from landing twice,
+which is what a client that lost an answer needs, and a client that means to make another entry
+needs no key to do so.
+
+**Stored nowhere.** The entry holds what the body named and not the key. The audit's line for a
+create names the group, as every create's line does, and neither the key nor the identifier
+derived from it, `DESIGN.md` §120: a line records the authorization rather than what the body
+carried, and a random value tells the operator reading it nothing.
+
+**What it costs the database.** An identifier made from a random key is as unpredictable as an
+identifier KeePass draws, since 122 of its bits come from a digest of the key where 122 of KeePass's
+are random. So it meets the tags the plugin's store begins its identifiers with, `STORE.md` §609, as
+rarely as KeePass's own do, and an entry is read as the store's only when it holds a string whose
+name begins `KPG.`, `STORE.md` §621, which no route makes. Copies of the database served by two
+hosts at once, `DESIGN.md` §113, make the entry in each copy where a try lands at each host before
+they meet, and the synchronize that joins them finds one identifier and keeps one entry.
+
 ## Durability §408
 
 Every write goes through the plugin's single writer: it takes one lock, marshals to the thread that

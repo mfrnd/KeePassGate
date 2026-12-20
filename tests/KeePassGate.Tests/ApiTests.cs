@@ -12,6 +12,8 @@ using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
 using KeePassGate.Transport;
 using KeePassGate.Vault;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 // cspell:ignore CRUL CRSL
@@ -64,6 +66,13 @@ namespace KeePassGate.Tests
         /// test sets some.
         /// </summary>
         private string[] _removed;
+
+        /// <summary>
+        /// The client key every request carries, or null for the key of the certificate each
+        /// request is issued, which makes every request a client of its own.
+        /// </summary>
+        private string _clientKey;
+
         private SpecRouter _router;
 
         /// <summary>
@@ -84,6 +93,7 @@ namespace KeePassGate.Tests
             _vault = new FakeVault();
             _profiles = new[] { "agent" };
             _removed = null;
+            _clientKey = null;
             _log = new RecordingGateLog();
             _group = _vault.Add(_vault.RootAlias, "Fictitious");
             _entry = _vault.AddEntry(_group, "an invented service");
@@ -3699,6 +3709,347 @@ namespace KeePassGate.Tests
             Assert.That(Written(), Is.EqualTo(before), "nothing was made");
         }
 
+        /// <summary>The client key of the client the create key tests send as, bytes 64 to 95.</summary>
+        private static readonly string OneClient = KeePassGate.Hex.Of(Enumerable.Range(64, 32).Select(i => (byte)i).ToArray());
+
+        /// <summary>The client key of a second client, bytes 96 to 127.</summary>
+        private static readonly string AnotherClient = KeePassGate.Hex.Of(Enumerable.Range(96, 32).Select(i => (byte)i).ToArray());
+
+        /// <summary>
+        /// A create key as a client makes it, sixteen random bytes in hexadecimal, here
+        /// bytes 128 to 143, the key `ProtocolVectorsTests` derives its first vector from.
+        /// </summary>
+        private const string FreshKey = "808182838485868788898a8b8c8d8e8f";
+
+        /// <summary>A create key made fresh for a second create, bytes 144 to 159.</summary>
+        private const string AnotherFreshKey = "909192939495969798999a9b9c9d9e9f";
+
+        /// <summary>A create of an entry in the fixture's group under a create key.</summary>
+        private Answer CreateUnder(string createKey, string title = "an invented entry")
+        {
+            return Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("Title", title), (VaultHandlers.CreateKeyMember, createKey)));
+        }
+
+        [Test]
+        public void An_entry_made_under_a_create_key_carries_the_identifier_the_client_computes()
+        {
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "CR")));
+
+            var uuid = Made(CreateUnder(FreshKey));
+
+            Assert.That(uuid, Is.EqualTo(CreateKey.Uuid(OneClient, FreshKey)));
+            Assert.That(uuid, Is.EqualTo("A9C669ABDFBABA859215C4416AB40CAA"), "the value the client is held to");
+            Assert.That(Get("/entries/" + uuid).Status, Is.EqualTo(200), "found where the client computed it");
+            Assert.That(
+                _vault.Whole(uuid).Fields.Select(field => field.Name),
+                Is.EquivalentTo(new[] { "Title", "UserName", "Password", "URL", "Notes" }),
+                "the create key is no field of the entry");
+        }
+
+        [Test]
+        public void A_create_sent_again_under_its_create_key_is_already_created_and_makes_nothing()
+        {
+            // A client holding `create` and nothing else, which cannot read what it made and so
+            // learns whether the create landed by sending it again. Whatever the body: the gate
+            // compares no bodies, and a key belongs to one create, which a program sends with
+            // that create's body and no other.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+
+            var uuid = Made(CreateUnder(FreshKey));
+            var count = _vault.Entries(_group).Count;
+
+            var titles = new[] { "an invented entry", "another invented entry" };
+            foreach (var again in titles.Select(title => CreateUnder(FreshKey, title)))
+            {
+                Assert.That(again.Status, Is.EqualTo(409), again.Json);
+                Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.AlreadyCreatedError)));
+            }
+
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(count), "nothing was made again");
+            Assert.That(_vault.Field(uuid, "Title"), Is.EqualTo("an invented entry"), "and nothing was changed");
+        }
+
+        [Test]
+        public void A_try_sent_with_a_renewed_certificate_is_a_try_of_the_same_create()
+        {
+            // Every request here presents a certificate of its own, so with one client key they
+            // are one client renewing between requests, as a renewal copies the key forward.
+            _clientKey = OneClient;
+            Assert.That(Paired().AdmissionKey, Is.Not.EqualTo(Paired().AdmissionKey), "a certificate a request");
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+
+            Made(CreateUnder(FreshKey));
+            var again = CreateUnder(FreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(409), again.Json);
+            Assert.That(again.Json, Does.Contain(VaultHandlers.AlreadyCreatedError));
+        }
+
+        [Test]
+        public void A_first_try_whose_identifier_is_taken_is_already_created_and_a_new_key_makes_the_entry()
+        {
+            // All the gate knows is that the identifier is taken, here by an entry an earlier
+            // create made under the same key, and the remedy is the same whatever took it.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            Made(CreateUnder(FreshKey, "an invented entry"));
+
+            var first = CreateUnder(FreshKey, "another invented entry");
+            var made = Made(CreateUnder(AnotherFreshKey, "another invented entry"));
+
+            Assert.That(first.Status, Is.EqualTo(409), first.Json);
+            Assert.That(first.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.AlreadyCreatedError)));
+            Assert.That(made, Is.EqualTo(CreateKey.Uuid(OneClient, AnotherFreshKey)));
+            Assert.That(_vault.Field(made, "Title"), Is.EqualTo("another invented entry"));
+        }
+
+        [Test]
+        public void Two_clients_sending_one_create_key_make_two_entries()
+        {
+            // The client key is in the digest, so no client can name the identifier another
+            // client's create key gives, and none is refused for a key another client chose.
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+
+            _clientKey = OneClient;
+            var first = Made(CreateUnder(FreshKey));
+            _clientKey = AnotherClient;
+            var second = Made(CreateUnder(FreshKey));
+
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(second, Is.EqualTo("1193A5AB1E08D88390E00AF9A15A64A7"), "the value the client is held to");
+            Assert.That(_vault.Entry(first), Is.Not.Null);
+            Assert.That(_vault.Entry(second), Is.Not.Null);
+        }
+
+        [Test]
+        public void A_create_key_whose_entry_was_removed_is_already_created()
+        {
+            // `DeletedObjects` in the real vault, whose answer is in one place there.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "CD")));
+
+            var uuid = Made(CreateUnder(FreshKey));
+            Assert.That(Send("DELETE", "/entries/" + uuid, null).Status, Is.EqualTo(200));
+
+            var again = CreateUnder(FreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(409), again.Json);
+            Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.AlreadyCreatedError)));
+            Assert.That(_vault.Entry(uuid), Is.Null, "and nothing is brought back");
+        }
+
+        [Test]
+        public void A_create_key_whose_entry_is_out_of_the_caller_s_reach_is_still_already_created()
+        {
+            // Refused and absent answer alike everywhere else, and this is the one concession,
+            // `API.md` §413: the identifier is this client's own, so the answer tells it about
+            // its own creation and nothing about where the entry went.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "CR")));
+
+            var uuid = Made(CreateUnder(FreshKey));
+            _vault.Granting(uuid, Rules.Granting(("agent", "")));
+            Assert.That(Get("/entries/" + uuid).Status, Is.EqualTo(404), "out of reach");
+
+            var again = CreateUnder(FreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(409), again.Json);
+            Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.AlreadyCreatedError)));
+        }
+
+        [Test]
+        public void A_create_key_sent_to_a_group_out_of_reach_is_no_such_route_before_anything_else()
+        {
+            // The router asks about the group before the body is read, so a client that lost
+            // `create` there is told what it is told about any group it cannot reach.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            Made(CreateUnder(FreshKey));
+            _vault.Granting(_group, Rules.Granting(("agent", "RL")));
+
+            var again = CreateUnder(FreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(404), again.Json);
+            Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+        }
+
+        [Test]
+        public void A_body_that_can_never_be_made_is_told_so_before_whether_its_creation_was_made()
+        {
+            // The body first, as everywhere: a body the routing table refuses, and a body naming
+            // a field every entry has, are what they would be without a create key.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            Made(CreateUnder(FreshKey));
+
+            var malformed = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("Title", new string('x', 513)), (VaultHandlers.CreateKeyMember, FreshKey)));
+            var clashing = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                (VaultHandlers.CreateKeyMember, FreshKey),
+                ("fields", Bodies.Map(("Title", new[] { ("value", "x") })))));
+
+            Assert.That(malformed.Status, Is.EqualTo(400), malformed.Json);
+            Assert.That(malformed.Json, Is.EqualTo(HttpResponse.ErrorBody(BodyCheck.Refusal)));
+            Assert.That(clashing.Status, Is.EqualTo(409), clashing.Json);
+            Assert.That(clashing.Json, Is.EqualTo(HttpResponse.ErrorBody("conflict")));
+        }
+
+        [Test]
+        public void A_creation_made_already_is_told_so_under_a_dialog_filling_the_group()
+        {
+            // Nothing is written either way, so a dialog that would make a write wait does not
+            // make the answer wait: only a creation not made yet is `503 busy`.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            Made(CreateUnder(FreshKey));
+            _vault.Busy = "a dialog is open on the group";
+
+            var again = CreateUnder(FreshKey);
+            var fresh = CreateUnder(AnotherFreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(409), again.Json);
+            Assert.That(again.Json, Does.Contain(VaultHandlers.AlreadyCreatedError));
+            Assert.That(fresh.Status, Is.EqualTo(503), fresh.Json);
+            Assert.That(fresh.Json, Does.Contain("busy"));
+        }
+
+        [Test]
+        public void A_create_landing_between_the_router_and_the_write_is_found_by_the_write()
+        {
+            // The identifier is asked about in the write's own turn, so a create carrying the
+            // same key that lands first, after the router has passed this try, is found there,
+            // and of the two only the first to reach the write makes the entry.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            var uuid = CreateKey.Uuid(OneClient, FreshKey);
+            VaultWrite first = null;
+            _vault.After(1, () => first = _vault.CreateEntry(
+                _group, new Dictionary<string, string> { { "Title", "an invented entry" } }, VaultAskings.Free, null, null, uuid));
+            var count = _vault.Entries(_group).Count;
+
+            var second = CreateUnder(FreshKey);
+
+            Assert.That(first, Is.Not.Null, "the other create landed in between");
+            Assert.That(first.Uuid, Is.EqualTo(uuid));
+            Assert.That(second.Status, Is.EqualTo(409), second.Json);
+            Assert.That(second.Json, Does.Contain(VaultHandlers.AlreadyCreatedError));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(count + 1), "one entry between them");
+        }
+
+        [Test]
+        public void A_create_key_is_written_nowhere_in_the_audit()
+        {
+            // A line records the authorization and not what the body carried, so no line carries
+            // the key, and the line of a create names the group it was asked of rather than what
+            // it made.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            var audit = new RecordingAudit();
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+
+            var uuid = Made(CreateUnder(FreshKey));
+            var again = CreateUnder(FreshKey);
+
+            Assert.That(again.Status, Is.EqualTo(409), again.Json);
+            Assert.That(Kinds(audit.Entries), Is.EqualTo(new[] { "createEntry permitted", "createEntry permitted" }));
+            foreach (var line in audit.Entries.Select(entry => entry.Line()))
+            {
+                Assert.That(line, Does.Not.Contain(FreshKey));
+                Assert.That(line, Does.Not.Contain(uuid).IgnoreCase);
+            }
+        }
+
+        /// <summary>Create keys the routing table or the reader refuses, each with the reason, as JSON.</summary>
+        /// <remarks>
+        /// What the reader refuses is read out of `tests/Shared/CreateKeyVectors.json`, which
+        /// `test_protocol.py` holds the client's `entry_uuid` to as well, so that the client
+        /// refuses before sending exactly what this refuses.
+        /// </remarks>
+        private static IEnumerable<TestCaseData> RefusedCreateKeys()
+        {
+            yield return RefusingKey("\"\"", "an empty create key");
+            yield return RefusingKey("\"" + new string('x', 513) + "\"", "a create key longer than a name");
+            foreach (var refused in (JArray)CreateKeyVectors()["refused"])
+            {
+                yield return RefusingKey(JsonConvert.SerializeObject((string)refused["key"]), "a create key of " + (string)refused["why"]);
+            }
+
+            yield return RefusingKey("1", "a number for a create key");
+            yield return RefusingKey("[\"a\"]", "a list for a create key");
+            yield return RefusingKey("{\"a\":\"b\"}", "a map for a create key");
+        }
+
+        private static TestCaseData RefusingKey(string createKey, string why)
+        {
+            return new TestCaseData(createKey).SetName("A body making an entry under " + why + " is malformed and makes nothing");
+        }
+
+        [TestCaseSource(nameof(RefusedCreateKeys))]
+        public void A_create_key_is_held_to_what_the_document_and_the_reader_hold_a_string_to(string createKey)
+        {
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            var count = _vault.Entries(_group).Count;
+
+            var answer = Send("POST", "/groups/" + _group + "/entries", "{\"Title\":\"x\",\"createKey\":" + createKey + "}");
+
+            Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(BodyCheck.Refusal)));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(count), "nothing was made");
+        }
+
+        /// <summary>Create keys the reader takes, which the client derives from as well.</summary>
+        private static IEnumerable<TestCaseData> TakenCreateKeys()
+        {
+            foreach (var taken in (JArray)CreateKeyVectors()["taken"])
+            {
+                yield return new TestCaseData((string)taken["key"])
+                    .SetName("A body making an entry under a create key of " + (string)taken["why"] + " makes the entry");
+            }
+        }
+
+        [TestCaseSource(nameof(TakenCreateKeys))]
+        public void A_create_key_the_reader_takes_makes_the_entry_under_the_identifier_it_gives(string createKey)
+        {
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+
+            Assert.That(Made(CreateUnder(createKey)), Is.EqualTo(CreateKey.Uuid(OneClient, createKey)));
+        }
+
+        /// <summary>The create keys both halves are held to, from `tests/Shared`.</summary>
+        private static JObject CreateKeyVectors()
+        {
+            for (var at = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
+            {
+                var path = KeePassGate.Diagnostics.Paths.Join(at.FullName, "tests", "Shared", "CreateKeyVectors.json");
+                if (System.IO.File.Exists(path))
+                {
+                    return JObject.Parse(System.IO.File.ReadAllText(path));
+                }
+            }
+
+            throw new System.IO.FileNotFoundException("tests/Shared/CreateKeyVectors.json is not above the test's directory");
+        }
+
+        [Test]
+        public void The_longest_create_key_is_taken_and_counted_as_the_document_counts_characters()
+        {
+            // 512 characters beyond the basic plane are 1024 UTF-16 units, and the document counts
+            // characters, so the longest key holds them too, and hashes as their UTF-8.
+            _clientKey = OneClient;
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            var wide = string.Concat(Enumerable.Repeat("\U0001F511", 512));
+
+            var plain = Made(CreateUnder(new string('x', 512)));
+            var astral = Made(CreateUnder(wide));
+
+            Assert.That(plain, Is.EqualTo(CreateKey.Uuid(OneClient, new string('x', 512))));
+            Assert.That(astral, Is.EqualTo(CreateKey.Uuid(OneClient, wide)));
+        }
+
         /// <summary>Each line's operation and whether it was permitted.</summary>
         private static List<string> Kinds(IEnumerable<AuditEntry> lines)
         {
@@ -4598,7 +4949,8 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), _profiles, _removed);
+                return ClientIdentity.Paired(
+                    "d1e2f3", certificate, _clientKey ?? CertificateDigest.ClientKeyOf(certificate), _profiles, _removed);
             }
         }
 

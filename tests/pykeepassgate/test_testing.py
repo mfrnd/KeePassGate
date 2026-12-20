@@ -20,11 +20,20 @@ import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from pykeepassgate import api
-from pykeepassgate.errors import GateBusy, NoAttachment, NoField, RouteRefused
+from pykeepassgate.errors import (
+    CreateUncertain,
+    GateBusy,
+    NoAttachment,
+    NoField,
+    RouteRefused,
+    TransportError,
+    UuidTaken,
+)
 from pykeepassgate.testing import (
     Authority,
     FakeGate,
     Issued,
+    already_created,
     granted,
     held,
     no_attachment,
@@ -165,6 +174,7 @@ def test_an_entry_made_with_its_fields_reaches_the_script_as_the_gate_would_take
     made = api.GateClient(stored, connection_timeout=PEER_TIMEOUT).create_entry(
         title="an invented entry",
         fields={"api key": api.NewField("not-a-real-key", protected=True)},
+        create_key="0f1e2d3c",
     )
 
     assert made == "7b1c" * 8
@@ -172,8 +182,68 @@ def test_an_entry_made_with_its_fields_reaches_the_script_as_the_gate_would_take
         {
             "Title": "an invented entry",
             "fields": {"api key": {"value": "not-a-real-key", "protected": "true"}},
+            "createKey": "0f1e2d3c",
         }
     ]
+
+
+def test_an_answer_lost_is_the_handler_asked_and_nothing_written(
+    gate: FakeGate, tmp_path: Path, bundle: dict[str, object]
+) -> None:
+    # Counted down by one for each answer it throws away, the handler asked every time, so a
+    # script's own record of a write is the write landing whatever the client then met.
+    stored = api.save(tmp_path / "kept", gate.port, dict(bundle))
+    client = api.GateClient(stored, connection_timeout=PEER_TIMEOUT)
+    asked: list[str] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        asked.append(path)
+        return 200, json.dumps({"ok": True})
+
+    gate.handler = answer
+    gate.lose_answers = 2
+
+    for _ in range(2):
+        with pytest.raises(TransportError):
+            client.delete_entry("7b1c" * 8)
+
+    client.delete_entry("7b1c" * 8)
+
+    assert asked == ["/entries/" + "7b1c" * 8] * 3
+    assert gate.lose_answers == 0
+
+
+def test_a_create_whose_answer_is_lost_is_settled_by_the_script_of_its_tries(
+    gate: FakeGate, tmp_path: Path, bundle: dict[str, object], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `already_created` is the plugin's answer to a try after a try that landed, so a program is
+    # handed the identifier when the tries after are answered so, `CreateUncertain` when every
+    # answer is lost, and `UuidTaken` when the first try is answered so. Each wait moves a
+    # clock of the test's own rather than sleeping, which is the clock the deadline is read off.
+    moment = [0.0]
+
+    def pause(seconds: float) -> None:
+        moment[0] += seconds
+
+    monkeypatch.setattr("pykeepassgate.transport.pause", pause)
+    monkeypatch.setattr("pykeepassgate.transport.clock", lambda: moment[0])
+    stored = api.save(tmp_path / "kept", gate.port, dict(bundle))
+    client = api.GateClient(stored, connection_timeout=PEER_TIMEOUT)
+    gate.handler = lambda path, body, client: already_created()
+
+    assert already_created() == (409, '{"error":"already created"}')
+
+    gate.lose_answers = 1
+    key = api.new_create_key()
+    assert client.create_entry(title="x", create_key=key) == client.entry_uuid(key)
+
+    gate.lose_answers = 100
+    with pytest.raises(CreateUncertain):
+        client.create_entry(title="x")
+
+    gate.lose_answers = 0
+    with pytest.raises(UuidTaken):
+        client.create_entry(title="x")
 
 
 def test_a_gate_used_as_a_block_stops_listening_when_the_block_ends(

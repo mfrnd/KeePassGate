@@ -114,6 +114,8 @@ PICKLED: dict[type[Exception], Exception] = {
     errors.PreconditionFailed: errors.PreconditionFailed("precondition failed"),
     errors.NoField: errors.NoField(),
     errors.NoAttachment: errors.NoAttachment(),
+    errors.CreateUncertain: errors.CreateUncertain("0f1e2d3c" * 4, "A9C6" * 8),
+    errors.UuidTaken: errors.UuidTaken("A9C6" * 8),
 }
 
 
@@ -188,6 +190,7 @@ def test_what_a_caller_does_next_is_one_class_each_under_the_one_root() -> None:
         errors.TransportError,
         errors.Unresolved,
         errors.AmbiguousName,
+        errors.UuidTaken,
     )
 
     for kind in separate:
@@ -226,6 +229,29 @@ def test_a_part_an_entry_does_not_carry_is_a_refused_route_with_a_class_per_word
         refused = kind()
         assert (refused.status, refused.error) == (404, word)
         assert str(refused) == f"the gate answered 404: {word}"
+
+
+def test_a_create_left_unsettled_is_a_transport_error_and_carries_how_to_settle_it() -> None:
+    # Under `TransportError`, so a handler written for a connection that failed still catches a
+    # create whose answer was lost, and with the key and the identifier and nothing the entry
+    # holds, since an exception is what is logged.
+    uncertain = errors.CreateUncertain("0f1e2d3c" * 4, "A9C6" * 8)
+
+    assert errors.CreateUncertain.__bases__ == (errors.TransportError,)
+    assert (uncertain.create_key, uncertain.uuid) == ("0f1e2d3c" * 4, "A9C6" * 8)
+    assert "0f1e2d3c" * 4 in str(uncertain)
+    assert "A9C6" * 8 in str(uncertain)
+    assert "UuidTaken" in str(uncertain)
+
+
+def test_an_identifier_taken_is_neither_a_refused_route_nor_a_failed_connection() -> None:
+    # Its own class under the root: a caller catching every `409` as a refusal would read it as a
+    # name in the body that is taken, and a caller catching `TransportError` would send it again.
+    taken = errors.UuidTaken("A9C6" * 8)
+
+    assert not issubclass(errors.UuidTaken, errors.RouteRefused | errors.TransportError)
+    assert taken.uuid == "A9C6" * 8
+    assert "A9C6" * 8 in str(taken)
 
 
 def test_nothing_paired_is_a_storage_error_and_only_that() -> None:

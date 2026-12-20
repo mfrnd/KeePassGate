@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
@@ -35,6 +36,20 @@ def paired(tmp_path: Path, bundle: dict[str, Any], gate: FakeGate) -> GateClient
     """A client that has been through pairing with this gate."""
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     return GateClient(stored, connection_timeout=PEER_TIMEOUT)
+
+
+def keyless(body: str) -> dict[str, Any]:
+    """A request body as sent, less the create key a create carries, which is held to its shape.
+
+    Every create of an entry carries a key, made fresh for it unless the caller gave a key, so a
+    test of what else the body holds takes the key out first.
+    """
+    sent: dict[str, Any] = json.loads(body)
+    if "createKey" in sent:
+        key = sent.pop("createKey")
+        assert re.fullmatch("[0-9a-f]{32}", key), "a key made fresh"
+
+    return sent
 
 
 def answering(gate: FakeGate, body: dict[str, Any], status: int = 200) -> None:
@@ -506,7 +521,7 @@ def test_an_entry_is_made_changed_and_removed(gate: FakeGate, paired: GateClient
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
         if body:
-            sent.append(json.loads(body))
+            sent.append(keyless(body))
         return answers[0], json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -535,7 +550,7 @@ def test_an_entry_and_its_custom_fields_are_one_request(
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        sent.append(keyless(body))
         return 201, json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -549,6 +564,34 @@ def test_an_entry_and_its_custom_fields_are_one_request(
 
     paired.create_entry(fields={"left open": NewField("", protected=False)})
     assert sent[-1] == {"fields": {"left open": {"value": ""}}}
+
+
+def test_every_create_carries_a_create_key_and_a_key_given_is_sent_as_given(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    """`createKey` goes with every create: the caller's when given, and a fresh key otherwise.
+
+    A fresh key is a different key on every call, so two creates of the same values are two
+    creates rather than two tries of a single create.
+    """
+    sent: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return 201, json.dumps({"uuid": UUID})
+
+    gate.handler = answer
+
+    assert paired.create_entry(title="an invented service", create_key="0f1e2d3c") == UUID
+    assert sent[-1] == {"Title": "an invented service", "createKey": "0f1e2d3c"}
+
+    paired.create_entry(title="an invented service")
+    paired.create_entry(title="an invented service")
+    made = [body.pop("createKey") for body in sent[-2:]]
+
+    assert all(re.fullmatch("[0-9a-f]{32}", key) for key in made)
+    assert made[0] != made[1], "a key made fresh for each create"
+    assert sent[-2:] == [{"Title": "an invented service"}] * 2
 
 
 def test_every_create_takes_the_201_the_document_declares(
@@ -935,9 +978,11 @@ WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, 
     ("readEntry", lambda c: c.entry(AWKWARD), {"uuid": AWKWARD}, None),
     (
         "createEntry",
-        lambda c: c.create_entry(AWKWARD, **STANDARD, expires="auto", fields=FIELDS),
+        lambda c: c.create_entry(
+            AWKWARD, **STANDARD, expires="auto", fields=FIELDS, create_key="0f1e2d3c" * 4
+        ),
         {"uuid": AWKWARD},
-        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT},
+        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT, "createKey": "0f1e2d3c" * 4},
     ),
     (
         "updateEntry",
@@ -1290,7 +1335,7 @@ def test_an_entry_is_made_to_expire_or_not(gate: FakeGate, paired: GateClient) -
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        sent.append(json.loads(body))
+        sent.append(keyless(body))
         return 201, json.dumps({"uuid": UUID})
 
     gate.handler = answer
@@ -1354,8 +1399,9 @@ def test_an_expiry_the_gate_would_refuse_is_never_sent(
 
 #: Answers the gate never gives, one member missing or of the wrong type each, and the call that
 #: reads it. Only a plugin defect or a plugin and a client of different versions sends one.
+#: A create's answer is not among them: the write may have landed, so a `201` that will not read
+#: is `CreateUncertain` rather than a `ProtocolError`, which `test_client.py` holds.
 UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
-    ("a create with no uuid", {}, lambda c: c.create_entry(title="x")),
     # Read as a listed group, with its tag dropped, whose notes then advised reading it.
     ("a group read with no notes", {"uuid": UUID, "name": "x", "parent": None},
      lambda c: c.group(UUID)),

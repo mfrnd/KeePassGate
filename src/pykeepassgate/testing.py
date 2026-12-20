@@ -19,7 +19,9 @@ a version other than HTTP/1.1, `505`; a request without a `Host`, a header sent 
 value holding a control character, `400`; and a body over 1 MiB, `413`. A refused `HEAD` is
 answered without content, as the plugin's is. And a handler that raises is answered `500
 internal error`, as the plugin answers a defect of its own, with what it raised kept in
-`FakeGate.failures`.
+`FakeGate.failures`. To a create, that `500` is a write that may have landed, which
+`create_entry` raises as `CreateUncertain`, so the script's own failure is there and not in
+what the program under test meets.
 
 **And the framing it gives an answer is the plugin's.** The plugin writes every answer that grows
 with what a database holds as it is sent, in chunks: each listing, of groups, of a group's
@@ -39,6 +41,15 @@ client asks before its first request to compare the gate's version with its own.
 answer for it, and a test of what the program does with a gate it is refused sets an older version.
 Set to `None`, the route goes to the handler like any other. Answered before the handler is asked,
 it is no more in `FakeGate.requests` than a refusal is.
+
+**And an answer it can lose, when told to**: `FakeGate.lose_answers` closes that many connections
+after the handler answered and before the answer is written, which a client meets as a connection
+that broke once its request was sent. Asked of a create, that is the write landing and its answer
+lost, which `create_entry` sends again under the same create key: a script answers the try after
+with `already_created()`, or keeps losing answers until `CreateUncertain` is raised, so a program
+can be tested on both, and on what it does once the repeats run out. The repeats wait as they
+would against the plugin, so a test that is not about them gives `retry_create_timeout=0`, and
+the first lost answer is `CreateUncertain` at once.
 
 **One refusal it makes on its own, and differently from the plugin.** A client certificate that is
 offered is verified in the handshake, chain and dates, since `ssl` cannot ask for one without: an
@@ -252,6 +263,18 @@ def no_attachment() -> tuple[int, str]:
     return 404, json.dumps({"error": "no attachment"}, separators=(",", ":"))
 
 
+def already_created() -> tuple[int, str]:
+    """What the plugin answers a create whose create key gives an identifier already taken.
+
+    `409 already created`, and nothing made. Answered to a try after a try whose answer was lost,
+    which `FakeGate.lose_answers` scripts, `create_entry` returns the identifier the key gives,
+    as it would for a `201`; answered to the first try, it raises `UuidTaken`. A handler returns
+    it, as it would any answer, and decides for itself which tries get it: this gate knows no
+    entry and so keeps no identifier.
+    """
+    return 409, json.dumps({"error": "already created"}, separators=(",", ":"))
+
+
 def _entity_tag(etag: str) -> str:
     """An entity tag as given, or `ValueError` where RFC 9110 section 8.8.3 would call it none.
 
@@ -343,6 +366,17 @@ class FakeGate:
         #: rather than a number so that a test can be a peer sending the date form, or something
         #: that is not a delay at all.
         self.retry_after: str | None = "2"
+
+        #: How many answers to lose, counted down by one for each: the handler is asked and its
+        #: answer thrown away, and the connection closed with nothing written, which a client
+        #: meets as a connection that broke once its request was sent. So the handler having been
+        #: asked is the write landing, as far as its script goes, and the answer to it lost, which
+        #: is what `create_entry` sends a create again for. `1` loses the first answer, and a
+        #: number larger than the tries a client makes loses all of them, which a test of
+        #: `CreateUncertain` wants. Answers this gate makes on its own are never lost: a refusal of
+        #: its reader's and the status route's.
+        self.lose_answers = 0
+        self._losing = threading.Lock()
 
         #: Held open after the answer is written, so a test can be a peer that framed correctly
         #: and did not close. A client that reads to the close waits out its whole timeout here
@@ -484,6 +518,15 @@ class FakeGate:
         self._in_handler()
         self._answering.etag = _entity_tag(etag)
 
+    def _lost(self) -> bool:
+        """Whether the handler's answer is an answer `lose_answers` throws away, counting it."""
+        with self._losing:
+            if self.lose_answers <= 0:
+                return False
+
+            self.lose_answers -= 1
+            return True
+
     def _in_handler(self) -> None:
         """Refuse a question about the request being answered from outside a handler."""
         self.method()
@@ -575,6 +618,9 @@ class FakeGate:
                     self._answering.method = None
                     self._answering.if_match = None
                     self._answering.etag = None
+
+                if self._lost():
+                    return
 
                 # What the gate does for a HEAD: no content, and no length rather than a wrong
                 # one. RFC 9112 section 6.3 and RFC 9110 section 8.6. Modeled here because a

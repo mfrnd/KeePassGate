@@ -3,26 +3,29 @@ using System.Linq;
 using KeePassGate.Authority;
 using KeePassGate.Gate;
 using KeePassGate.Pairing;
+using KeePassGate.Pipeline;
 using KeePassGate.Testing;
 using NUnit.Framework;
 
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The ten values `tests/pykeepassgate/test_protocol.py` holds the client to, held to the
-    /// plugin here over the same inputs.
+    /// The values `tests/pykeepassgate/test_protocol.py` holds the client to, held to the plugin
+    /// here over the same inputs.
     /// </summary>
     /// <remarks>
     /// The client's copy pins its own code against output this plugin produced once, which catches
     /// the client drifting and nothing else. A change to how the plugin writes a token, builds a
-    /// name, computes a proof or marks a responder passes every property test beside this one and
-    /// would first fail at a real pairing or a real lock, where it would look like a fault in the
-    /// client. These are the other half.
+    /// name, computes a proof, marks a responder or derives an entry's identifier from a create
+    /// key passes every property test beside these and would first fail at a real pairing, a
+    /// real lock or a real create sent again, where it would look like a fault in the client.
+    /// These are the other half.
     /// A value that has to change changes in both files, and is taken from the plugin.
     ///
     /// The inputs are the Python file's and deliberately boring: 0 to 31 for a token, 100 to 115
-    /// for a nonce, 200 to 231 for a challenge, 1 to 32 for a binding, and 1 to 10 for a
-    /// certificate to bind to.
+    /// for a nonce, 200 to 231 for a challenge, 1 to 32 for a binding, 1 to 10 for a certificate
+    /// to bind to, 64 to 95 and 96 to 127 for two client keys, and 128 to 143 in hexadecimal for
+    /// a create key, which is how a client would write the random bytes it makes a key of.
     /// </remarks>
     [TestFixture]
     public sealed class ProtocolVectorsTests
@@ -34,6 +37,12 @@ namespace KeePassGate.Tests
         private static readonly byte[] Challenge = Run(200, 32);
 
         private static readonly byte[] Binding = Run(1, 32);
+
+        private static readonly string OneClient = KeePassGate.Hex.Of(Run(64, 32));
+
+        private static readonly string AnotherClient = KeePassGate.Hex.Of(Run(96, 32));
+
+        private static readonly string Fresh = KeePassGate.Hex.Of(Run(128, 16));
 
         [Test]
         public void A_token_is_written_the_way_the_client_reads_it()
@@ -117,6 +126,26 @@ namespace KeePassGate.Tests
             {
                 Assert.That(CertificateUris.Of(responder), Is.EqualTo(new[] { "kpg://host/responder" }));
             }
+        }
+
+        [Test]
+        public void An_identifier_a_create_key_gives_is_what_the_client_computes()
+        {
+            Assert.That(CreateKey.Uuid(OneClient, Fresh), Is.EqualTo("A9C669ABDFBABA859215C4416AB40CAA"));
+        }
+
+        [Test]
+        public void A_create_key_beyond_ASCII_is_hashed_as_the_client_encodes_it()
+        {
+            // Not what a client makes, and what the wire takes, so the two halves have to agree
+            // on the encoding as well.
+            Assert.That(CreateKey.Uuid(OneClient, Fresh + "\u00fc"), Is.EqualTo("F0D7B1A09DB9E882B131BC6E060D0B4D"));
+        }
+
+        [Test]
+        public void Another_client_s_identifier_for_the_same_create_key_is_what_the_client_computes()
+        {
+            Assert.That(CreateKey.Uuid(AnotherClient, Fresh), Is.EqualTo("1193A5AB1E08D88390E00AF9A15A64A7"));
         }
 
         private static byte[] Run(int first, int count)
