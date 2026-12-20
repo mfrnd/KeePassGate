@@ -367,16 +367,28 @@ has decided, so a refused node is the same `404` whatever tag was named.
 it is not shown.** A condition is asked after a field or an attachment the entry does not carry
 has been answered `404 no field` or `404 no attachment`, so a condition that cannot hold, any
 condition from a client handed no tag and a made-up tag from any other, is answered `412` for a
-name that is there and `404` for a name that is not. A protected value the client may not write
-or strip is answered as a name that is not there, before the condition as well, so no such name
-is learned this way. A client that may change or strip an entry without holding `read` on it learns
-the entry's names that way, a name at a time and without writing anything, and so does a client
-that reads the entry without `attachments` and may strip: it is handed a tag, is shown nothing of
-the attachments, and a strip asks no switch, so it learns their names the same way. A
-write without the condition tells it as much, by making the change wherever the name is there, and
-answering the condition first would go against RFC 9110 section 13.2.1, which has a server ignore a
-condition on a request that would be refused without it. The same is conceded to `create`, whose
-`409` tells a client that may add and not list that a name is taken.
+name that is there and `404` for a name that is not. A client that may change or strip an entry
+without holding `read` on it learns the entry's names that way, a name at a time and without writing
+anything, and so does a client that reads the entry without `attachments` and may strip: it is
+handed a tag, is shown nothing of the attachments, and a strip asks no switch, so it learns their
+names the same way. A write without the condition tells it as much, by making the change wherever
+the name is there, and answering the condition first would go against RFC 9110 section 13.2.1, which
+has a server ignore a condition on a request that would be refused without it. The same is conceded
+to `create`, whose `409` tells a client that may add and not list that a name is taken.
+
+**Which of an entry's custom names hold secrets is not conceded by the answer, and a secret and a
+missing name are paced alike.** A protected value the client may not write or strip is answered as a
+name that is not there, `404 no field`, before any condition is asked, so no such name is learned by
+a condition either, and only the refusal is written down as a second line beside the request's
+decision. Every line waits for its turn once a client has spent its burst, so a change naming a
+string the entry does not carry is charged the turn the refusal's line takes wherever a protected
+string would have been refused, with nothing written for it, `DESIGN.md` §120. What is conceded is
+the refusal's own line, appended to the file before the answer: a fraction of a millisecond, inside
+the burst as well, and the answer to a name that is not there makes no such append. **The five
+standard names are conceded as well**, being on every entry KeePass or the gate makes, so a
+condition that cannot hold is `412` for a standard string in the open and `404` for a protected
+standard string: `PUT /entries/{uuid}/fields/Notes` with a made-up tag tells a client that may
+change the entry and may not set protected values whether its notes are protected.
 
 ## A read is written as it is sent §412
 

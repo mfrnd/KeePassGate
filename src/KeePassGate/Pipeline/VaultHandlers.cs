@@ -706,8 +706,7 @@ namespace KeePassGate.Pipeline
             Answer(context, vault.DeleteField(
                 Captured(context, "uuid"),
                 Captured(context, "name"),
-                Asking(context, true, field: (inside, found) =>
-                    !found.Guarded || !CouldPutBackUnprotected(inside, found.Node))));
+                Asking(context, true, field: Stripping)));
         }
 
         /// <summary>
@@ -722,20 +721,21 @@ namespace KeePassGate.Pipeline
         /// a profile that may not create has nowhere to put anything back.
         ///
         /// **The refusal is written down for the profile that could put a value back**, through
-        /// <see cref="Reaches(IGateContext, IAclNode, AclVerb, IReadOnlyList{string})"/> asked of
-        /// that profile alone, so the strip the guard stops is on record as the attempt it is.
-        /// Recorded by a walk pooling every profile, it was written down only when no profile at
-        /// all could create a protected value here, and the case R10 made this guard refuse wrote
-        /// nothing. Whether a profile could put anything back at all refuses nothing on its own,
-        /// so that question is put to the resolver and not written down.
+        /// <see cref="Reaches(IGateContext, IAclNode, AclVerb, IReadOnlyList{string}, bool)"/>
+        /// asked of that profile alone, so the strip the guard stops is on record as the attempt
+        /// it is. Recorded by a walk pooling every profile, it was written down only when no
+        /// profile at all could create a protected value here, and the case R10 made this guard
+        /// refuse wrote nothing. Whether a profile could put anything back at all refuses nothing
+        /// on its own, so that question is put to the resolver and not written down.
         /// </remarks>
-        private static bool CouldPutBackUnprotected(IGateContext context, IAclNode node)
+        /// <param name="written">Whether that refusal is written down, or only paced.</param>
+        private static bool CouldPutBackUnprotected(IGateContext context, IAclNode node, bool written)
         {
-            // `Any` stops at the first profile that could, so one refusal is written down.
+            // `Any` stops at the first profile that could, so one refusal is written down or paced.
             return context.Client.Profiles
                 .Select(profile => new[] { profile })
                 .Any(alone => AclResolver.Permits(node, alone, AclVerb.Create, AclReach.Fields)
-                              && !Reaches(context, node, AclVerb.Create, alone));
+                              && !Reaches(context, node, AclVerb.Create, alone, written));
         }
 
         public static void ListAttachments(IGateContext context)
@@ -1788,7 +1788,46 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         private static Func<IGateContext, VaultFound, bool> Setting(AclVerb verb)
         {
-            return (inside, found) => !found.Guarded || Reaches(inside, found.Node, verb);
+            return (inside, found) =>
+            {
+                if (found.Guarded)
+                {
+                    return Reaches(inside, found.Node, verb);
+                }
+
+                // A string the entry does not hold is answered as that refusal is, and paced as
+                // it is, `DESIGN.md` §120.
+                if (found.Absent)
+                {
+                    Reaches(inside, found.Node, verb, null, false);
+                }
+
+                return true;
+            };
+        }
+
+        /// <summary>
+        /// What a strip asks beside the router's question: whether it may take away the string it
+        /// names, which it may not where the string is protected and a profile the client holds
+        /// could put an unprotected value back in its place.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="CouldPutBackUnprotected"/> has the question. A string the entry does not
+        /// hold is answered as its refusal is, and paced as it is, `DESIGN.md` §120.
+        /// </remarks>
+        private static bool Stripping(IGateContext inside, VaultFound found)
+        {
+            if (found.Guarded)
+            {
+                return !CouldPutBackUnprotected(inside, found.Node, true);
+            }
+
+            if (found.Absent)
+            {
+                CouldPutBackUnprotected(inside, found.Node, false);
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -1937,16 +1976,19 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         private static bool Reaches(IGateContext context, IAclNode node, AclVerb verb)
         {
-            return Reaches(context, node, verb, null);
+            return Reaches(context, node, verb, null, true);
         }
 
-        /// <summary>The same question, asked of some of the caller's profiles and not all of them.</summary>
+        /// <summary>
+        /// The same question, asked of some of the caller's profiles or of all of them, and
+        /// written down or only paced, as <see cref="ProtectedReach"/> takes it.
+        /// </summary>
         private static bool Reaches(
-            IGateContext context, IAclNode node, AclVerb verb, IReadOnlyList<string> profiles)
+            IGateContext context, IAclNode node, AclVerb verb, IReadOnlyList<string> profiles, bool written)
         {
             object found;
             var reach = context.Items.TryGetValue(SpecRouter.ReachItem, out found) ? found as ProtectedReach : null;
-            return reach != null && reach(node, verb, profiles);
+            return reach != null && reach(node, verb, profiles, written);
         }
 
         /// <summary>

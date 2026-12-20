@@ -2430,6 +2430,42 @@ is not there answer the same 404, because telling them apart would let a client 
 nothing map the database by asking, one identifier at a time, which is what `list` exists to be able
 to withhold. The audit says which it was.
 
+**Nor is it told by the pace of the answer, so two cases answered alike are paced alike**, the
+operator's ruling of 2026-12-19. A change of a protected string its caller may not set or take
+away and a change naming a string the entry does not hold are both `404 no field`, so that a
+caller cannot tell which of an entry's custom names hold secrets, and only the refusal writes a
+line beside the request's decision. The five standard names are on every entry KeePass or the gate
+makes, and `API.md` §410 concedes what a condition tells about them. Every line waits for its turn
+once a client has spent its burst, so the protected name was answered a turn later than the absent
+name, and the difference the answer withholds was there in the time it took. So where the gate
+answers two cases alike to withhold a difference the caller has no other way to learn, and writes a
+line for only the first, the second is charged the turn that line would take. `AccessCheck.Reaches`,
+asked not to write, asks the question the refusal asks, of the same profiles, and keeps the turn
+with the request's lines where the refusal's line would be kept, so it is paid where those lines are
+written, on the caller's own connection once KeePass's thread is free, and only where the audit
+keeps lines, as a line is. A turn is charged only where the rules would refuse a protected value on
+that entry, and it spends the allowance inside the burst as well, so such a change counts as two of
+the thousand, as the refusal does. **Nothing is written for it**, because a line for a refusal that
+was never made would be untrue, and the pace itself, a thousand lines at once and ten a second after
+that, is unchanged. **Paced alike is not timed alike to the microsecond**: the refusal's own line is
+appended to the file before its answer, a fraction of a millisecond inside the burst as well as past
+it, and the answer to a name that is not there makes no such append.
+
+**The other writes that ask the switch need nothing of the kind.** A protected value refused on
+`createEntry`, `createField` or `updateEntry` is answered as a node out of reach is, with a line
+more, and nothing is charged for the cases answered alike: only a caller that reaches the node meets
+that refusal, and `getGroupAccess` and `getEntryAccess` already tell it what it may do there, so the
+time gives away nothing those routes do not. The same holds for the charge itself on `updateField`
+and `stripField`: where a protected value would be refused, a name on an entry the caller reaches
+pays two turns and is answered `404 no field`, and an entry out of reach pays a single turn and is
+answered `404 no such route`. The answer tells the two apart before the time does, and only a caller
+that reaches the entry meets the charge, which is what `getEntryAccess` answers as well. A protected
+value a read withholds writes its line too, and is not charged either. The `GET` of `readField` or
+`readEntry` answers a `200` naming the value as withheld, which differs from the answer to every
+case without it. Its `HEAD` omits the body, so it answers a withheld value and an open value alike
+while only the first writes a line, and that is harmless, because the `GET` under the same rule
+shows the difference.
+
 **Where it is writing is said as it opens, and so is having nowhere to.** Nothing on a screen names
 this file, so a machine where `KEEPASSGATE_AUDIT_FILE` is set, or where the default resolved
 elsewhere, left the record of what an agent reached to be guessed at; the path now goes into the

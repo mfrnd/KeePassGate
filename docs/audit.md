@@ -332,7 +332,14 @@ written just before the file is set aside goes once the next file fills, and onl
 start of a file lasts twice as long. Every line the client writes on the way names it, and where
 what a client did first matters, the lines are worth shipping somewhere else more often than
 that. A client's renewals and its revocation of itself count against the same allowance, since a
-renewal refused by an earlier answer is answered at once and as often as it is asked. A pairing
+renewal refused by an earlier answer is answered at once and as often as it is asked. A change
+naming a string the entry does not hold is paced, wherever the rules would refuse a protected value
+on that entry, as a change of a protected value refused, whose second line takes a turn of its
+own: the two are answered alike, so that a program cannot tell which of an entry's custom names
+hold secrets, and pacing them alike keeps them alike. The turn counts against the allowance as a
+line does, inside the first thousand as well, so such a change spends two of them. Nothing is
+written for the turn, since nothing was refused, and the refusal's own line is appended to the
+file before its answer, a fraction of a millisecond the absent name does not take. A pairing
 waits on the operator, and the operator's revocation on nobody, so neither is held back.
 
 ## When it is not being written

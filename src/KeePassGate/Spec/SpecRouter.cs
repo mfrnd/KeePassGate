@@ -1037,8 +1037,8 @@ namespace KeePassGate.Spec
             var access = _access;
             var operationId = operation.OperationId;
 
-            return (node, verb, profiles) =>
-                access.Reaches(client, operationId, verb, AclReach.Protected, node, profiles, lines);
+            return (node, verb, profiles, written) =>
+                access.Reaches(client, operationId, verb, AclReach.Protected, node, profiles, lines, written);
         }
 
         /// <summary>

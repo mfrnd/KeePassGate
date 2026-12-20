@@ -968,10 +968,11 @@ namespace KeePassGate.Bridge
                 // Never a protected value under a name of the plugin's store, which is not there,
                 // `STORE.md` §633: asked of the flag such a string carries, the question wrote a
                 // refusal of protected values that a name the entry does not hold never writes,
-                // and the audit, and the pace its lines are written at, told the two apart.
+                // and the audit told the two apart.
                 VaultTagging tagging;
                 var guarded = name != null && !StoreNodes.IsField(name) && Guards(entry, name);
-                var refusal = Refusal(asking, new VaultFound(Describe(entry), guarded), out tagging);
+                var found = VaultFound.Naming(Describe(entry), guarded, !Holds(entry, name));
+                var refusal = Refusal(asking, found, out tagging);
                 if (refusal != null)
                 {
                     return refusal;
@@ -1040,7 +1041,8 @@ namespace KeePassGate.Bridge
                 // Never a protected value under a name of the store, as in `UpdateField`.
                 VaultTagging tagging;
                 var guarded = name != null && !StoreNodes.IsField(name) && Guards(entry, name);
-                var refusal = Refusal(asking, new VaultFound(Describe(entry), guarded), out tagging);
+                var found = VaultFound.Naming(Describe(entry), guarded, !Holds(entry, name));
+                var refusal = Refusal(asking, found, out tagging);
                 if (refusal != null)
                 {
                     return refusal;

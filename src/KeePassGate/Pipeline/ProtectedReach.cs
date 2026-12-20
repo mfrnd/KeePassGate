@@ -20,5 +20,11 @@ namespace KeePassGate.Pipeline
     /// The caller's profiles to ask with, for a question a change asks of each profile on its own,
     /// or null for every profile the caller holds.
     /// </param>
-    public delegate bool ProtectedReach(IAclNode node, AclVerb verb, IReadOnlyList<string> profiles);
+    /// <param name="written">
+    /// Whether a refusal is written down. False for a string the entry does not hold, which the
+    /// change answers as it answers a refused protected value: the refusal is then paced as its
+    /// line would be and writes nothing, so that the two are paced alike, `DESIGN.md` §120.
+    /// </param>
+    public delegate bool ProtectedReach(
+        IAclNode node, AclVerb verb, IReadOnlyList<string> profiles, bool written);
 }
