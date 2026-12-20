@@ -24,6 +24,8 @@ from pykeepassgate.errors import (
     DatabaseLocked,
     GateBusy,
     GateUnavailable,
+    NoAttachment,
+    NoField,
     NotAdmitted,
     PreconditionFailed,
     ProtocolError,
@@ -208,6 +210,8 @@ def test_an_empty_answer_is_an_empty_object_rather_than_a_failure(
         (503, "teapot", GateUnavailable),
         (401, "unpaired", NotAdmitted),
         (404, "no such route", RouteRefused),
+        (404, "no field", NoField),
+        (404, "no attachment", NoAttachment),
         (405, "method not allowed", RouteRefused),
         (400, "malformed", RouteRefused),
         (409, "conflict", RouteRefused),
@@ -235,6 +239,74 @@ def test_every_refusal_becomes_something_a_caller_can_act_on(
     assert type(raised.value) is expected, "the class that names the word, and no other"
     if isinstance(raised.value, RouteRefused):
         assert (raised.value.status, raised.value.error) == (status, error)
+
+
+#: Each call naming one part of an entry, and the class the gate's word for that part is raised as.
+PART_CALLS: dict[str, tuple[Callable[[GateClient], object], type[NoField | NoAttachment]]] = {
+    "field": (lambda client: client.field("7b1c" * 8, "Invented"), NoField),
+    "update_field": (lambda client: client.update_field("7b1c" * 8, "Invented", "x"), NoField),
+    "strip_field": (lambda client: client.strip_field("7b1c" * 8, "Invented"), NoField),
+    "attachment": (lambda client: client.attachment("7b1c" * 8, "a.txt"), NoAttachment),
+    "update_attachment": (
+        lambda client: client.update_attachment("7b1c" * 8, "a.txt", b"x"),
+        NoAttachment,
+    ),
+    "strip_attachment": (
+        lambda client: client.strip_attachment("7b1c" * 8, "a.txt"),
+        NoAttachment,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", PART_CALLS)
+def test_a_part_the_entry_does_not_carry_is_told_from_an_entry_out_of_reach(
+    gate: FakeGate, paired: GateClient, name: str
+) -> None:
+    # `openapi.yaml` §515: the word names the part, and the entry's own word is still the
+    # `RouteRefused` it always was, so a program that caught every `404` still does.
+    call, kind = PART_CALLS[name]
+
+    gate.handler = lambda path, body, client: (404, json.dumps({"error": kind.word}))
+    with pytest.raises(kind) as lacking:
+        call(paired)
+
+    assert type(lacking.value) is kind
+    assert isinstance(lacking.value, RouteRefused)
+
+    gate.handler = lambda path, body, client: (404, json.dumps({"error": "no such route"}))
+    with pytest.raises(RouteRefused) as unreachable:
+        call(paired)
+
+    assert type(unreachable.value) is RouteRefused
+    assert unreachable.value.error == "no such route"
+
+
+def test_a_part_s_word_on_another_status_is_no_missing_part(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    # The class is the status and the word together: the gate sends neither word with anything
+    # but a `404`, and a word met elsewhere is passed on as it came.
+    gate.handler = lambda path, body, client: (409, json.dumps({"error": "no field"}))
+
+    with pytest.raises(RouteRefused) as raised:
+        paired.field("7b1c" * 8, "Invented")
+
+    assert type(raised.value) is RouteRefused
+    assert (raised.value.status, raised.value.error) == (409, "no field")
+
+
+def test_a_head_naming_a_part_is_refused_by_its_status_alone(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    # A `head` carries no body, so the gate's word never reaches it: a missing field there is the
+    # `RouteRefused` with an empty word every `404` to a `head` is.
+    gate.handler = lambda path, body, client: (404, json.dumps({"error": "no field"}))
+
+    with pytest.raises(RouteRefused) as raised:
+        paired.head("/entries/" + "7b1c" * 8 + "/fields/Invented")
+
+    assert type(raised.value) is RouteRefused
+    assert (raised.value.status, raised.value.error) == (404, "")
 
 
 @pytest.mark.parametrize(

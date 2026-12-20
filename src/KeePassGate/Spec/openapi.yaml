@@ -30,7 +30,8 @@ info:
   # it. §507
   #
   # The paragraph on protected values. A refused write to one is the `404` an absent field gets,
-  # because a refusal that reads differently from an absence is a way to map what is there. §508
+  # because a refusal that reads differently from an absence is a way to map what is there. On a
+  # route naming the field, that is `no field`, §515. §508
   description: |
     The routing table, not a description of one. This document ships embedded in the plugin and is
     read at startup: an operation with no handler, or a handler with no operation, stops the plugin
@@ -159,9 +160,11 @@ info:
     database protects its name, which is KeePass's own `MemoryProtection` setting, or when the
     string itself is marked so. Writing a protected value needs `protected` too, through whichever
     operation writes it: `updateEntry` naming a protected field and `updateField` on a protected
-    field are the same act and are refused the same way, as the `404` of `Unreachable`, and so
-    are `createEntry` making a protected value, its password or a field under `fields` marked
-    protected, and `createField` making a protected field.
+    field are the same act and are refused alike, as a `404` reading as what each route answers
+    for something not there: the `no such route` of `Unreachable` from `updateEntry`, and the
+    `no field` of `NoField` from `updateField`, which a name the entry does not hold gets there.
+    So are `createEntry` making a protected value, its password or a field under `fields` marked
+    protected, and `createField` making a protected field, as the `404` of `Unreachable`.
 
     **A write is answered once KeePass has saved it**, and two things follow from that a client
     can see. A read sees a change before its save lands: reads take no lock against the writer, so
@@ -1433,7 +1436,10 @@ paths:
                 # and the default ignorable code points because a name holding them is drawn as
                 # the name without them: a client could put a second, unprotected `Password`
                 # beside the real `Password`. A category alone missed the Hangul fillers, which are
-                # letters, and the collation weighs them, so they made a second name.
+                # letters, and the collation weighs them, so they made a second name. A name
+                # beginning `KPG.` was `404 no such route`, which told a client that had reached
+                # the entry that the entry was not there, and is now refused as `createEntry`
+                # refuses it under `fields`.
                 name:
                   type: string
                   minLength: 1
@@ -1452,7 +1458,12 @@ paths:
                     entry carries, or a name the database cannot tell from a name it carries, is
                     `409`. Looking like another name in any other way, by a letter of another
                     script or a space at its end, is not refused. A name beginning `KPG.` is
-                    `404`, whether or not the entry carries it, as `Unreachable` describes.
+                    `400 malformed` too, whether or not the entry carries it, because every route
+                    answers such a string as a string the entry does not hold, as `Unreachable`
+                    describes, so no route could name it again. A client the rules do not let
+                    reach the entry is answered `404`, whatever the body names, since the rules
+                    are asked before the body. Each field `createEntry` makes under `fields` is
+                    held to all of this, as `NewEntry` describes, with the same answers.
                 value:
                   type: string
                   maxLength: 65536
@@ -1502,11 +1513,15 @@ paths:
       operationId: readField
       summary: One string's value.
       description: |
-        The string the entry holds under this name, and `404` for a name it does not hold, a
-        standard field it does not carry among them, while `readEntry` leaves such a field out of
-        `fields`. Only an entry neither KeePass nor the gate made can lack one of the five, since
-        both make all five and the gate empties one rather than taking it off: an entry written by
-        other software, or imported from another program's format and not edited in KeePass since.
+        The string the entry holds under this name, and `404 no field` for a name it does not
+        hold, a standard field it does not carry among them, while `readEntry` leaves such a field
+        out of `fields`. Only an entry neither KeePass nor the gate made can lack a standard field,
+        since both make all five and the gate empties a standard field rather than taking it off:
+        an entry written by other software, or imported from another program's format and not
+        edited in KeePass since.
+
+        An entry that is not there and an entry this client may not read are both
+        `404 no such route` instead, as `NoField` describes.
 
         The answer is written as it is sent, in chunks, and is never refused for the length of
         the value: this document's own description has the framing.
@@ -1529,7 +1544,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoField"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "503":
@@ -1554,7 +1569,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoField"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "503":
@@ -1563,10 +1578,12 @@ paths:
       operationId: updateField
       summary: Change a string this entry already has.
       description: |
-        Refused when there is no such name, which is what makes this different from a create. What
-        it does not change is whether the field is protected: that is something the operator
-        arranged, and writing a value is not the moment to decide it differently. A value the field
-        already holds writes nothing, as the description at the top says of every update.
+        Refused when there is no such name, `404 no field`, which is what makes this different
+        from a create. A protected field this client may not write is that same answer, as
+        `NoField` describes. What it does not change is whether the field is protected: that is
+        something the operator arranged, and writing a value is not the moment to decide it
+        differently. A value the field already holds writes nothing, as the description at the top
+        explains for every update.
       x-kpg-verb: update
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1594,7 +1611,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoField"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "415":
@@ -1613,8 +1630,9 @@ paths:
         off, and a strip of one is a conflict.
 
         A removal asks no switch, and a protected field is refused only when the same rule could
-        create in its place and could not have created a protected value there, which is `404`
-        as any refusal is. A rule that may strip and may not create takes a protected field off.
+        create in its place and could not have created a protected value there, which is the
+        `404 no field` a name the entry does not hold gets, as `NoField` describes. A rule that may
+        strip and may not create takes a protected field off.
       # The five are emptied because KeePass makes all five on every entry and its editor writes
       # all five back on OK, and an entry left without its title read as an empty title in a
       # listing and as no title at all in a read, which a client cannot tell from a value it was
@@ -1631,7 +1649,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoField"
         "409":
           $ref: "#/components/responses/Conflict"
         "412":
@@ -1776,6 +1794,10 @@ paths:
         piece at a time, and is never refused for the attachment's size. This document's own
         description has the framing. What a write takes is smaller, since a write arrives in
         a request's body.
+
+        A name the entry does not hold is `404 no attachment`, and an entry that is not there
+        and an entry whose attachments this client may not read are both `404 no such route`, as
+        `NoAttachment` describes.
       x-kpg-verb: read
       x-kpg-attachments: true
       parameters:
@@ -1794,7 +1816,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoAttachment"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "503":
@@ -1820,7 +1842,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoAttachment"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "503":
@@ -1829,8 +1851,9 @@ paths:
       operationId: updateAttachment
       summary: Replace an attachment this entry already has.
       description: |
-        Content the attachment already holds, byte for byte, writes nothing, as the description at
-        the top says of every update.
+        Refused when there is no such name, `404 no attachment`, as `updateField` is. Content the
+        attachment already holds, byte for byte, writes nothing, as the description at the top
+        explains for every update.
       x-kpg-verb: update
       x-kpg-attachments: true
       parameters:
@@ -1859,7 +1882,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoAttachment"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "415":
@@ -1886,7 +1909,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unpaired"
         "404":
-          $ref: "#/components/responses/Unreachable"
+          $ref: "#/components/responses/NoAttachment"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "500":
@@ -1957,8 +1980,10 @@ components:
             `busy`, `lost`, `split`, `outdated`, `stopped` and `frozen` on a `503`; `proof` on a
             `401` from pairing; `no invitation` and `no exchange` on
             a `409` from pairing, and `this session`, `too early` and `forever` on a `409` from
-            renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`; and
-            `not saved`, `not verified`, `not recorded` and `internal error` on a `500`. The rest
+            renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`;
+            `no such route` beside `no field` or `no attachment` on a `404` from the routes naming
+            a field or an attachment; and `not saved`, `not verified`, `not recorded` and
+            `internal error` on a `500`. The rest
             are told apart by the status and read by a person. None of them carries anything the
             caller sent back to it.
 
@@ -2177,12 +2202,10 @@ components:
             The custom fields the entry is made with, keyed by name, at most 32. Each is made as
             `createField` makes a field, in the same write as the entry, so the entry is made with
             every field or with none. A name is held to what `createField` holds its `name` to,
-            and is `400 malformed` where that is: empty, longer than 512 characters, or a name
-            the routes could not name again. A name that is one of the five, or that the database
-            cannot tell from one of the five or from another name here, is `409`. A name beginning
-            `KPG.` is `400 malformed` too, where `createField` answers `404`: that answer is
-            about the node a route names, which here is the group, and the name is refused for
-            what it is, whatever the database holds, since no route could name it again. A
+            and is `400 malformed` where that is, with the same answer: empty, longer than 512
+            characters, a name beginning `KPG.`, or a name the routes could not name again, each
+            as the `name` of `createField` describes. A name that is one of the five, or that the
+            database cannot tell from one of the five or from another name here, is `409`. A
             protected value, marked or a name the database protects, needs `protected` beside
             `create` in one rule, asked of this group.
 
@@ -2840,9 +2863,55 @@ components:
         recycle bin is: its own group with everything inside it, every entry of its store wherever
         it sits, and on any other entry each string whose name begins `KPG.`. None is in a listing,
         a sweep, an answer or a tag, and a request naming any of them, to read it, change it, add
-        to it or remove it, is this answer. **So is every group that was the recycle bin** and that
-        the store records, wherever it sits and with everything inside it, until the operator
-        releases it, `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
+        to it or remove it, is this answer, except that such a string named in the path of a route
+        about one string is the `no field` of `NoField`, which a name the entry does not hold gets
+        there, and such a name a body brings to be made is `400 malformed`, as the `name` of
+        `createField` describes. **So is every group that was the recycle bin** and that the store
+        records, wherever it sits and with everything inside it, until the operator releases it,
+        `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+    # A part the entry does not carry is told apart from an entry that is not there, once the
+    # caller reaches the entry, and this reverses the answer these routes gave before, which
+    # was `no such route` for both. A program had to read the entry again after every `404` to
+    # learn which it was, and what that read told it is what this answer tells it: a caller the
+    # rules let reach the entry for the operation already learns that the entry is there, from
+    # `getEntryAccess` if from nothing else, and a caller that may read the entry is shown which
+    # names it carries. A caller that may only update or strip is told the word as well, the
+    # maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
+    # there from a part that is not. What stays out of reach is unchanged, since an entry not there
+    # and an entry refused are still one answer. A protected value this caller may not write or
+    # strip, and a string the plugin keeps for itself, carried or not, are `no field` as well, so
+    # that neither reads differently from a name the entry does not hold, §508. §515
+    NoField:
+      description: |
+        Either of two words, and the body names which. `no such route` is the entry, as
+        `Unreachable` describes: an entry that is not there, or that the rules do not let this
+        client reach for this operation, the two answered alike. `no field` is the entry reached
+        and no string under this name for this operation: a name the entry does not hold, a
+        standard field it does not carry among them, and a name beginning `KPG.`, which the plugin
+        keeps for itself, whether or not the entry holds it. On `updateField` it is also a
+        protected value this client may not set, which `protected` decides, and on `stripField` a
+        protected field this client may not take away, as `stripField` describes, so that a
+        refusal there reads as the absence beside it: the field may then be there. Decided before
+        any `If-Match` is asked, and before a dialog open on the entry, so neither a condition nor
+        a dialog turns it into a `412` or a `503`. A `head` answers the status alone, with no word,
+        as it answers every `404`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+    # The same split as §515, for the routes about one attachment.
+    NoAttachment:
+      description: |
+        Either of two words, and the body names which. `no such route` is the entry, as
+        `Unreachable` describes. `no attachment` is the entry reached and no attachment under this
+        name. Decided before any `If-Match` is asked and before a dialog open on the entry, as
+        `NoField` is, and a `head` answers the status alone.
       content:
         application/json:
           schema:
@@ -3026,10 +3095,12 @@ components:
         the field cannot be read, an empty one included, and when this client is not one the
         `ETag` header is sent to, since a tag it was never given is not one it can name. A node that
         is not there, or that the rules do not reach, is the `404` it always is, whatever was
-        asked, and so is every other refusal that does not depend on the tag: a name taken or a
-        group that still holds something is `409`, and a dialog open on the node `503 busy`, as RFC
-        9110 section 13.2.1 orders them. The header sent twice is `400`, as any header this gate
-        reads is.
+        asked, and so is every other refusal that does not depend on the tag: a field or an
+        attachment the entry does not carry is `404 no field` or `404 no attachment`, a protected
+        value this client may not write or strip is the `404` its route answers for something not
+        there, a name taken or a group that still holds something is `409`, and a dialog open on
+        the node `503 busy`, as RFC 9110 section 13.2.1 orders them. The header sent twice is
+        `400`, as any header this gate reads is.
 
         **So a client can learn from an `If-Match` that cannot hold which names an entry carries,
         where it may change or strip a part it is not shown**, without changing anything: a field
@@ -3037,7 +3108,9 @@ components:
         That is a client sent no tag, whatever it sends, and a client that reads the entry without
         `attachments` and may strip, sending a tag it made up. A write without the condition tells
         it as much, by making the change wherever the name is there. What it learns is a name,
-        one guess at a time, and never a value.
+        one guess at a time, and never a value. A protected value the client may not write or
+        strip is `404` before the condition as well, as a name the entry does not carry, so no
+        such name is learned this way.
 
         **A write's condition is checked where the write is made**, on KeePass's thread under the
         writer's lock, against the node as the change would find it, so nothing can land between
@@ -3095,10 +3168,10 @@ components:
         carries every string it holds, such a name included.
 
         A name is matched against the entry's own names byte for byte, and a name not among them is
-        a name the entry does not carry, which is `404`, even where the database could not keep it
-        apart from a name the entry does carry. That is `409` only for a name a body brings, as
-        `createField`, `createAttachment`, `EntryFields` and `NewEntry` state. A name beginning
-        `KPG.` is a name no entry carries, as `Unreachable` describes.
+        a name the entry does not carry, which is `404 no field`, even where the database could not
+        keep it apart from a name the entry does carry. That is `409` only for a name a body brings,
+        as `createField`, `createAttachment`, `EntryFields` and `NewEntry` state. A name beginning
+        `KPG.` is a name no entry carries, as `NoField` describes.
       schema:
         type: string
         minLength: 1
@@ -3113,7 +3186,8 @@ components:
         character cannot be addressed by a path**: the transport refuses such a target with `400`
         before a route is chosen, as the description at the top explains, and a name that decodes
         into a climb matches no route, as `FieldName` explains. The entry's listing still names it.
-        A name is matched as a field's is, which `FieldName` sets out.
+        A name is matched as a field's is, which `FieldName` sets out, and a name the entry does
+        not carry is `404 no attachment`.
       schema:
         type: string
         minLength: 1

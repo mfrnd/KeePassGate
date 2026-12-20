@@ -20,8 +20,17 @@ import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from pykeepassgate import api
-from pykeepassgate.errors import GateBusy, RouteRefused
-from pykeepassgate.testing import Authority, FakeGate, Issued, granted, held, written
+from pykeepassgate.errors import GateBusy, NoAttachment, NoField, RouteRefused
+from pykeepassgate.testing import (
+    Authority,
+    FakeGate,
+    Issued,
+    granted,
+    held,
+    no_attachment,
+    no_field,
+    written,
+)
 from timeouts import PEER_TIMEOUT
 
 
@@ -98,6 +107,27 @@ def test_what_a_client_may_do_is_answered_as_the_plugin_answers_it() -> None:
         200,
         '{"grants":{"reader":".R...L.P","uploader":"C.....A."},"sealed":false}',
     )
+
+
+def test_a_missing_part_is_answered_as_the_plugin_answers_it(
+    gate: FakeGate, tmp_path: Path, bundle: dict[str, object]
+) -> None:
+    # The bodies `VaultHandlers.Lacking` writes, `openapi.yaml` §515, and what the client makes of
+    # each, so a handler handing them back tests what a program does with a part that is missing.
+    assert no_field() == (404, '{"error":"no field"}')
+    assert no_attachment() == (404, '{"error":"no attachment"}')
+
+    client = api.GateClient(
+        api.save(tmp_path / "kept", gate.port, dict(bundle)), connection_timeout=PEER_TIMEOUT
+    )
+
+    gate.handler = lambda path, body, certificate: no_field()
+    with pytest.raises(NoField):
+        client.field("7b1c" * 8, "Invented")
+
+    gate.handler = lambda path, body, certificate: no_attachment()
+    with pytest.raises(NoAttachment):
+        client.attachment("7b1c" * 8, "a.txt")
 
 
 @pytest.mark.parametrize("tag", NO_TAGS)

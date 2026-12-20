@@ -250,6 +250,34 @@ def test_both_pairing_routes_declare_what_a_caller_that_may_not_pair_gets(
         )
 
 
+def test_every_route_naming_a_part_declares_the_word_this_client_raises_for_it(
+    document: dict[str, Any],
+) -> None:
+    """The `404` of each route about one field or one attachment, and the word it names.
+
+    The class is chosen by the word, so a route declaring another `404`, or a response naming
+    another word, is a refusal this client would raise as a plain `RouteRefused`. Every route
+    with `{name}` after a field or an attachment in its path is held, so a route added later is
+    held as well.
+    """
+    for kind, response in ((api.NoField, "NoField"), (api.NoAttachment, "NoAttachment")):
+        described = document["components"]["responses"][response]["description"]
+        assert f"`{kind.word}`" in described, f"{response} names no `{kind.word}`"
+
+    held = {
+        "/fields/{name}": "#/components/responses/NoField",
+        "/attachments/{name}": "#/components/responses/NoAttachment",
+    }
+    named = 0
+    for name, operation in operations(document).items():
+        for ending, declared in held.items():
+            if operation["path"].endswith(ending):
+                named += 1
+                assert operation["responses"]["404"] == {"$ref": declared}, name
+
+    assert named, "no route names a field or an attachment, so nothing here was held"
+
+
 def test_the_two_pairing_routes_are_the_only_ones_reachable_without_a_certificate(
     document: dict[str, Any],
 ) -> None:

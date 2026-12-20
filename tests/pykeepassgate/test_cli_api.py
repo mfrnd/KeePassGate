@@ -18,7 +18,7 @@ import pytest
 from pykeepassgate import api, cli, transport
 from pykeepassgate import client as client_module
 from pykeepassgate import credentials as credentials_module
-from pykeepassgate.testing import FakeGate, granted, identified
+from pykeepassgate.testing import FakeGate, granted, identified, no_attachment, no_field
 from test_cli_output import commands
 from test_credentials import linked
 from timeouts import PEER_TIMEOUT
@@ -1218,6 +1218,34 @@ def test_a_refusal_becomes_an_exit_code_rather_than_a_stack_trace(
 
     assert cli.main(["show", UUID, "--directory", str(kept)]) == cli.FAILED
     assert "RouteRefused" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("argv", "answer", "named"),
+    [
+        (["field", UUID, "Invented"], no_field(), "NoField: the gate answered 404: no field"),
+        (
+            ["strip-attachment", UUID, "a.txt"],
+            no_attachment(),
+            "NoAttachment: the gate answered 404: no attachment",
+        ),
+    ],
+)
+def test_a_part_the_entry_does_not_carry_fails_as_any_refusal_does(
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    answer: tuple[int, str],
+    named: str,
+) -> None:
+    # The exit code every refusal has, and the class beside it, so a script reading the exit code
+    # is handed the code it was handed before these words existed, and a person reads which part
+    # it was.
+    gate.handler = lambda path, body, client: answer
+
+    assert cli.main([*argv, "--directory", str(kept)]) == cli.FAILED
+    assert capsys.readouterr().err.startswith(named)
 
 
 def test_a_command_dials_the_host_it_was_given(

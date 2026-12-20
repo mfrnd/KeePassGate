@@ -30,6 +30,8 @@ from . import credentials as credentials_module
 from .errors import (
     GateError,
     GateUnavailable,
+    NoAttachment,
+    NoField,
     NotAdmitted,
     PreconditionFailed,
     ProtocolError,
@@ -1085,7 +1087,8 @@ class GateClient:
         `protected` beside `create` for a protected value: refused by the rules, the whole entry
         is `RouteRefused` with `404`. A name that is one of the five standard fields, or that the
         database cannot tell from one of them or from another name in `fields`, is `409`, and a
-        name `create_field` would refuse as malformed, or a name beginning `KPG.`, is `400`.
+        name `create_field` would refuse as malformed, a name beginning `KPG.` among them, is
+        `400`, the answer `create_field` gives it.
         """
         body = self._standard(title, username, password, url, notes)
         if expires is not None:
@@ -1211,7 +1214,11 @@ class GateClient:
         retry_undecided_timeout: transport.Given = transport.KEEP,
         max_response_kilobytes: int | transport.Keep = transport.KEEP,
     ) -> Field:
-        """One string's value, and the `etag` of the entry holding it."""
+        """One string's value, and the `etag` of the entry holding it.
+
+        A name the entry does not hold is `NoField`, and an entry that is not there, or that this
+        client may not read, is `RouteRefused` with `no such route`.
+        """
         path = f"/entries/{_segment(uuid)}/fields/{_segment(name)}"
         found = self._read_tagged(
             path,
@@ -1245,6 +1252,9 @@ class GateClient:
 
         `if_match` is the entry's `etag`, and what comes back the entry's tag afterwards, as
         `update_group` says of a group.
+
+        A name beginning `KPG.` is `RouteRefused` with `400 malformed`, as `create_entry` answers
+        it among its `fields`.
         """
         body: dict[str, Any] = {"name": name, "value": value}
         if protected:
@@ -1273,12 +1283,13 @@ class GateClient:
         retry_locked_timeout: transport.Given = transport.KEEP,
         retry_undecided_timeout: transport.Given = transport.KEEP,
     ) -> str | None:
-        """Change a string this entry already has. Refused when there is no such name.
+        """Change a string this entry already has. `NoField` when there is no such name.
 
-        What it does not change is whether the field is protected: the operator arranged that, and
-        writing a value is not the moment to decide it differently. `if_match` is the entry's
-        `etag`, so the write is refused if anything this client may read in the entry changed,
-        not only this field.
+        A protected value this client's rules do not let it set is `NoField` as well, since the
+        gate answers it as an absence. What it does not change is whether the field is protected:
+        the operator arranged that, and writing a value is not the moment to decide it
+        differently. `if_match` is the entry's `etag`, so the write is refused if anything this
+        client may read in the entry changed, not only this field.
         """
         return self._written(
             "PUT",
@@ -1308,7 +1319,9 @@ class GateClient:
         needs `strip` on the entry and says nothing about whether the entry itself may be removed,
         and the entry left still has a tag for the next write to name. The five standard fields
         every entry has are refused, `RouteRefused` with `409`: empty one with `update_field`
-        instead.
+        instead. A name the entry does not hold is `NoField`, and so is a protected value the gate
+        keeps from this strip, since a rule of this client's could put an unprotected value in its
+        place.
         """
         return self._written(
             "DELETE",
@@ -1374,6 +1387,9 @@ class GateClient:
         memory, the attachment arrives in it as base64, four thirds of its size, and an answer
         over the limit raises `ProtocolError` naming the setting. So a limit of 65536 kilobytes
         takes an attachment of a little under 48 MiB, and is given for the read that needs it.
+
+        A name the entry does not hold is `NoAttachment`, and an entry that is not there, or whose
+        attachments this client may not read, is `RouteRefused` with `no such route`.
         """
         path = f"/entries/{_segment(uuid)}/attachments/{_segment(name)}"
         found = self._read_tagged(
@@ -1423,7 +1439,10 @@ class GateClient:
         retry_locked_timeout: transport.Given = transport.KEEP,
         retry_undecided_timeout: transport.Given = transport.KEEP,
     ) -> str | None:
-        """Replace an attachment this entry already has. `if_match` is the entry's `etag`."""
+        """Replace an attachment this entry already has. `if_match` is the entry's `etag`.
+
+        `NoAttachment` when there is no such name.
+        """
         return self._written(
             "PUT",
             f"/entries/{_segment(uuid)}/attachments/{_segment(name)}",
@@ -1448,7 +1467,8 @@ class GateClient:
     ) -> str | None:
         """Take an attachment off an entry, and answer with the entry's tag as that left it.
 
-        Needs `strip`, and not the attachment switch: removing shows nobody anything.
+        Needs `strip`, and not the attachment switch: removing shows nobody anything. A name the
+        entry does not hold is `NoAttachment`.
         """
         return self._written(
             "DELETE",
@@ -2447,5 +2467,14 @@ def _refuse(reply: transport.Response) -> None:
             "the gate does not admit this certificate: it was never admitted, it was revoked, or "
             "it has expired. Pair again"
         )
+
+    if reply.status == 404:
+        # A class of its own for a part the entry does not carry, under `RouteRefused`, because
+        # what a caller does next differs from an entry it cannot reach: the entry is there, so
+        # it adds the part, leaves it, or asks the operator to open a protected field, without
+        # reading the entry again (`openapi.yaml` §515).
+        for lacking in (NoField, NoAttachment):
+            if error == lacking.word:
+                raise lacking()
 
     raise RouteRefused(reply.status, error)

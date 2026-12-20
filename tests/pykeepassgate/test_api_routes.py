@@ -20,7 +20,7 @@ import pytest
 
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import ROOT, GateClient, NewField
-from pykeepassgate.errors import ProtocolError, Withheld
+from pykeepassgate.errors import ProtocolError, RouteRefused, Withheld
 from pykeepassgate.model import Access, Attachment, Entry, Field, Fields, Group, Identity
 from pykeepassgate.testing import FakeGate, identified
 from test_reference import operations, routing_table
@@ -563,6 +563,36 @@ def test_every_create_takes_the_201_the_document_declares(
     # These two answer nothing a caller keeps, so the assertion is that they do not raise.
     paired.create_field(UUID, "Invented", "a value")
     paired.create_attachment(UUID, "invented.txt", b"nothing real")
+
+
+@pytest.mark.parametrize(
+    ("status", "word"),
+    [(400, "malformed"), (404, "no such route")],
+    ids=["a name of the store", "a node out of reach"],
+)
+def test_a_name_of_the_store_is_one_refusal_from_both_creates(
+    gate: FakeGate, paired: GateClient, status: int, word: str
+) -> None:
+    """Both creates raise one class, status and word for an answer the gate gives both alike.
+
+    The gate answers a name beginning `KPG.` `400 malformed` on both routes, and a node this client
+    may not reach `404 no such route` on both, so a program catching either catches it from both.
+    """
+    answering(gate, {"error": word}, status=status)
+
+    with pytest.raises(RouteRefused) as field:
+        paired.create_field(UUID, "KPG.invented", "a value")
+    with pytest.raises(RouteRefused) as entry:
+        paired.create_entry(fields={"KPG.invented": NewField("a value")})
+
+    assert type(field.value) is RouteRefused
+    assert type(entry.value) is RouteRefused
+    assert (entry.value.status, entry.value.error) == (field.value.status, field.value.error)
+    assert (field.value.status, field.value.error) == (status, word)
+    assert gate.requests == [
+        ("POST", f"/entries/{UUID}/fields"),
+        ("POST", f"/groups/{ROOT}/entries"),
+    ]
 
 
 def test_a_title_a_listing_withholds_raises_rather_than_reading_as_none(

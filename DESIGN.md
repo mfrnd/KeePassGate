@@ -948,8 +948,9 @@ when any rule the client holds could create in that field's place and could not 
 protected value there, each profile asked on its own, whichever profile's rule allows the strip. The
 question is asked about `create`, never about `strip`, which is what leaves the paragraph above
 standing: a client whose rules may strip and may not create still takes a protected field off with
-no switch at all. The refusal is the `404` every other protected refusal gives, and the audit
-records which it was.
+no switch at all. The refusal is a `404` worded as its route words something not there:
+`no field` on the routes naming one string, this strip among them, and `no such route` on a
+route naming the entry or creating, `openapi.yaml` §515. The audit records which it was.
 
 **It governs writing too.** A rule holding `update` without `protected` may change a URL and may not
 overwrite a password, and one holding `create` without it may add a field but not a protected one.
@@ -2185,14 +2186,14 @@ one: a line naming only the first sends an operator to an entry that carries no 
 title, never a value, because a log of titles is an inventory of the database sitting beside it.
 A write failure is reported, not fatal, so a full disk cannot silently revoke every agent's
 access, and its end is reported too, with how many decisions went unrecorded while it lasted.
-A line records the authorization and not what the request then did, so a permitted line also
-stands for a request answered afterwards with a malformed body, a conflict, `503 busy` or a
-failure, none of which gets a line of its own. **A refused line can stand beside `503 busy` as
-well.** A request decided in a hold that does not last is answered `busy` whatever was decided
-there, and keeps the line of what was decided: a request the rules refuse, a read or a change
-asked about before its turn alike, leaves a `refused` line while its client is told `busy`, and
-asked again it leaves a second `refused` line beside the `404` it is answered with. **A line is
-composed where the decision is made and written once KeePass's thread is free again**, which
+A line records the authorization and not what the request then did, so a permitted line also stands
+for a request answered afterwards with a malformed body, `404 no field` or `404 no attachment`, a
+conflict, `412`, `503 busy` or a failure, none of which gets a line of its own. **A refused line can
+stand beside `503 busy` as well.** A request decided in a hold that does not last is answered `busy`
+whatever was decided there, and keeps the line of what was decided: a request the rules refuse, a
+read or a change asked about before its turn alike, leaves a `refused` line while its client is told
+`busy`, and asked again it leaves a second `refused` line beside the `404` it is answered with. **A
+line is composed where the decision is made and written once KeePass's thread is free again**, which
 reverses writing it before the handler ran: a request is decided inside the hold of its read, or
 inside the hold a change is asked about in before its turn and again in the turn it is made in,
 §119, and the audit's file and the pace a client's lines are held to are waits that belong on the
@@ -2202,11 +2203,11 @@ twice, and the answer inside its turn replaces the router's, so a change permitt
 and refused inside it leaves only the refused line, and a change that never reached its turn keeps
 the router's. A client revoked while its request waited leaves the refused certificate's line in
 place of a decision. **A lock is not a decision either.** A request that meets the database locked
-or closed before the rules have been asked about it, whether it was locked when the request
-arrived or locked while the request was being read, is answered `503 locked` and written down
-nowhere, because no rule was asked, and a change that meets a lock inside its turn keeps the line
-the router's answer got; a node that is simply not there while the database is open is still
-decided about, refused and recorded. `openapi.yaml` §502 states the rule for the caller.
+or closed before the rules have been asked about it, whether it was locked when the request arrived
+or locked while the request was being read, is answered `503 locked` and written down nowhere,
+because no rule was asked, and a change that meets a lock inside its turn keeps the line the
+router's answer got; a node that is simply not there while the database is open is still decided
+about, refused and recorded. `openapi.yaml` §502 states the rule for the caller.
 
 **And what happens to the database's admissions, in the same file and form.** No rule decides any
 of it, and it is what an operator opening this file to see what reached the database needs first: a

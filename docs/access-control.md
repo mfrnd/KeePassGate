@@ -195,7 +195,9 @@ changed since it read it, and a tag that does not match is refused. But a field 
 the entry does not hold is refused as missing before that, so naming a tag that cannot match tells
 the program whether a name is there: one guess at a time again, and never a value. That is open to
 a program without `R` on the entry, which is handed no tag at all, and to a program with `R` and
-`S` and no `A`, which is shown nothing of the attachments and may still strip them.
+`S` and no `A`, which is shown nothing of the attachments and may still strip them. A protected
+field the program may not write or strip is refused as missing before the tag as well, so its name
+is not learned this way.
 
 **A program holding `R` is handed a tag of what its rules let it read, and of nothing else.**
 With `P` in the same rule the protected values are in its tag, with `A` in the same rule the

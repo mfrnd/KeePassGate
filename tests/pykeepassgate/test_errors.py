@@ -112,6 +112,8 @@ PICKLED: dict[type[Exception], Exception] = {
     errors.Withheld: errors.Withheld("Password", listed=True, through="{REF:P@I:" + "0" * 32 + "}"),
     errors.RouteRefused: errors.RouteRefused(404, "no such route"),
     errors.PreconditionFailed: errors.PreconditionFailed("precondition failed"),
+    errors.NoField: errors.NoField(),
+    errors.NoAttachment: errors.NoAttachment(),
 }
 
 
@@ -211,6 +213,19 @@ def test_every_503_is_one_family_with_one_class_per_word() -> None:
 
         refused = kind("not now", 2.0)
         assert (refused.error, refused.retry_after) == (word, 2.0)
+
+
+def test_a_part_an_entry_does_not_carry_is_a_refused_route_with_a_class_per_word() -> None:
+    # Under `RouteRefused`, so a caller that caught every `404` before these words existed still
+    # catches them, and neither under the other, so a caller acting on a missing attachment is not
+    # handed a missing field.
+    for kind, word in ((errors.NoField, "no field"), (errors.NoAttachment, "no attachment")):
+        assert kind.__bases__ == (errors.RouteRefused,), f"{kind.__name__} is elsewhere"
+        assert kind.word == word
+
+        refused = kind()
+        assert (refused.status, refused.error) == (404, word)
+        assert str(refused) == f"the gate answered 404: {word}"
 
 
 def test_nothing_paired_is_a_storage_error_and_only_that() -> None:

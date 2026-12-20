@@ -84,6 +84,31 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_string_a_change_names_is_asked_about_only_where_the_change_asks()
+        {
+            // A change handed no question about the string it names lets the string through, since
+            // `Allows` is what refuses a change with no questions; a change handed such a question
+            // asks it of what was found, and fails closed on nothing found.
+            var unasked = new VaultAsking(found => true, null, null, true);
+            Assert.That(unasked.AllowsField(Guarded()), Is.True);
+            Assert.That(unasked.AllowsField(null), Is.True);
+
+            var asked = new List<VaultFound>();
+            var asking = new VaultAsking(found => true, null, null, true, found =>
+            {
+                asked.Add(found);
+                return !found.Guarded;
+            });
+
+            var open = Open();
+            var guarded = Guarded();
+            Assert.That(asking.AllowsField(open), Is.True);
+            Assert.That(asking.AllowsField(guarded), Is.False);
+            Assert.That(asking.AllowsField(null), Is.False);
+            Assert.That(asked, Is.EqualTo(new[] { open, guarded }), "and nothing found is not asked about");
+        }
+
+        [Test]
         public void A_sight_that_reads_keeps_the_condition_asked_and_answers_a_tag_only_where_one_was_asked_for()
         {
             var condition = VaultPrecondition.Read("\"0123456789abcdef0123456789abcdef\"");

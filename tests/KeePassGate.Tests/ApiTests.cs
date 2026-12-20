@@ -14,6 +14,7 @@ using KeePassGate.Transport;
 using KeePassGate.Vault;
 using NUnit.Framework;
 
+// cspell:ignore CRUL CRSL
 namespace KeePassGate.Tests
 {
     /// <summary>
@@ -1514,7 +1515,10 @@ namespace KeePassGate.Tests
             var answer = Send("POST", "/entries/" + _entry + "/fields",
                 "{\"name\":\"Recovery\",\"value\":\"invented\",\"protected\":\"true\"}");
 
+            // The entry's word and not the field's: a create names a field that is not there
+            // yet, so `no field` would refuse it for being what it asks for.
             Assert.That(answer.Status, Is.EqualTo(404));
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
             Assert.That(_vault.Field(_entry, "Recovery"), Is.Null);
         }
 
@@ -1566,8 +1570,10 @@ namespace KeePassGate.Tests
 
             var stripped = Send("DELETE", "/entries/" + _entry + "/fields/PIN", null);
 
-            Assert.That(stripped.Status, Is.EqualTo(404),
-                "a refusal reads like everything else this rule cannot reach");
+            Assert.That(stripped.Status, Is.EqualTo(404));
+            Assert.That(stripped.Json, Is.EqualTo(Send("DELETE", "/entries/" + _entry + "/fields/NotThere", null).Json),
+                "a refusal reads as a field the entry does not carry, `openapi.yaml` §515");
+            Assert.That(stripped.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
             Assert.That(_vault.Field(_entry, "PIN"), Is.EqualTo("not-a-real-secret"));
         }
 
@@ -1611,7 +1617,10 @@ namespace KeePassGate.Tests
             _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("tidier", "CRSL"), ("maker", "CRLP")));
 
-            Assert.That(Send("DELETE", "/entries/" + _entry + "/fields/PIN", null).Status, Is.EqualTo(404));
+            var stripped = Send("DELETE", "/entries/" + _entry + "/fields/PIN", null);
+
+            Assert.That(stripped.Status, Is.EqualTo(404));
+            Assert.That(stripped.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
             Assert.That(_vault.Field(_entry, "PIN"), Is.EqualTo("not-a-real-secret"));
         }
 
@@ -1624,7 +1633,10 @@ namespace KeePassGate.Tests
             _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("tidier", "RSL"), ("maker", "CRL")));
 
-            Assert.That(Send("DELETE", "/entries/" + _entry + "/fields/PIN", null).Status, Is.EqualTo(404));
+            var stripped = Send("DELETE", "/entries/" + _entry + "/fields/PIN", null);
+
+            Assert.That(stripped.Status, Is.EqualTo(404));
+            Assert.That(stripped.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
             Assert.That(_vault.Field(_entry, "PIN"), Is.EqualTo("not-a-real-secret"));
         }
 
@@ -1867,14 +1879,159 @@ namespace KeePassGate.Tests
             Assert.That(again.Json, Does.Contain("conflict"));
         }
 
-        [Test]
-        public void Changing_a_field_that_is_not_there_says_there_is_nothing_there()
+        /// <summary>The routes naming a part of an entry, each with a body it may carry.</summary>
+        private static IEnumerable<TestCaseData> PartRoutes()
         {
+            const string Value = "{\"value\":\"x\"}";
+            const string Content = "{\"content\":\"aW52ZW50ZWQ=\"}";
+
+            foreach (var method in new[] { "GET", "HEAD", "PUT", "DELETE" })
+            {
+                yield return new TestCaseData(method, "/fields/", "NotThere", method == "PUT" ? Value : null, VaultHandlers.NoFieldError)
+                    .SetArgDisplayNames(method, "field");
+                yield return new TestCaseData(method, "/attachments/", "absent.txt", method == "PUT" ? Content : null, VaultHandlers.NoAttachmentError)
+                    .SetArgDisplayNames(method, "attachment");
+            }
+        }
+
+        [TestCaseSource(nameof(PartRoutes))]
+        public void A_part_the_entry_does_not_carry_is_named_as_the_part(
+            string method, string route, string name, string body, string word)
+        {
+            // `openapi.yaml` §515: the caller reaches the entry, so what the answer names is the
+            // part, and a program need not read the entry again to learn which of the two is not
+            // there. Nothing is written by asking.
+            _vault.Granting(_group, AllButProtected);
+            var before = Written();
+
+            var answer = Send(method, "/entries/" + _entry + route + name, body);
+
+            Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
+            Assert.That(Written(), Is.EqualTo(before));
+        }
+
+        [TestCaseSource(nameof(PartRoutes))]
+        public void An_entry_that_is_not_there_keeps_its_own_word_on_the_routes_naming_a_part(
+            string method, string route, string name, string body, string word)
+        {
+            _vault.Granting(_vault.RootAlias, AllButProtected);
+
+            var answer = Send(method, "/entries/" + new string('f', 32) + route + name, body);
+
+            Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+        }
+
+        [TestCaseSource(nameof(PartRoutes))]
+        public void An_entry_the_rules_do_not_let_the_caller_reach_keeps_its_own_word_on_the_routes_naming_a_part(
+            string method, string route, string name, string body, string word)
+        {
+            // Every verb but the verb the operation needs, so the entry is there and the caller is
+            // refused it: told what an entry that is not there is told, part or no part.
+            var needed = method == "PUT" ? "U" : method == "DELETE" ? "S" : "R";
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSDLA".Replace(needed, string.Empty))));
+            Assume.That(_vault.CreateField(_entry, "Present", "invented", false, VaultAskings.Free).Ok, Is.True);
+            Assume.That(_vault.CreateAttachment(_entry, "present.txt", new byte[] { 1 }, VaultAskings.Free).Ok, Is.True);
+
+            foreach (var part in new[] { name, route == "/fields/" ? "Present" : "present.txt" })
+            {
+                var answer = Send(method, "/entries/" + _entry + route + part, body);
+
+                Assert.That(answer.Status, Is.EqualTo(404), part + " " + answer.Json);
+                Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)), part);
+            }
+        }
+
+        [TestCaseSource(nameof(PartRoutes))]
+        public void A_condition_is_asked_after_a_part_the_entry_does_not_carry(
+            string method, string route, string name, string body, string word)
+        {
+            // `API.md` §410: a part that is not there is answered as such, whatever tag is
+            // named, so the answer is the part's `404` and not the condition's `412`.
             _vault.Granting(_group, AllButProtected);
 
-            var answer = Send("PUT", "/entries/" + _entry + "/fields/NotThere", "{\"value\":\"x\"}");
+            foreach (var tag in new[] { "*", "\"00000000000000000000000000000000\"" })
+            {
+                var answer = Conditioned(method, "/entries/" + _entry + route + name, body, tag);
 
-            Assert.That(answer.Status, Is.EqualTo(404));
+                Assert.That(answer.Status, Is.EqualTo(404), tag + " " + answer.Json);
+                Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(word)), tag);
+            }
+        }
+
+        [TestCase("GET", null)]
+        [TestCase("HEAD", null)]
+        [TestCase("PUT", "{\"content\":\"aW52ZW50ZWQ=\"}")]
+        public void An_attachment_the_switch_keeps_from_the_caller_keeps_the_entry_s_word(string method, string body)
+        {
+            // Every verb and no `A`: the router refuses these before the handler looks for the
+            // name, so a caller kept from an entry's attachments learns nothing of which are
+            // there, and a name the entry holds is answered as a name it does not hold.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSDL")));
+            Assume.That(_vault.CreateAttachment(_entry, "present.txt", new byte[] { 1 }, VaultAskings.Free).Ok, Is.True);
+
+            foreach (var name in new[] { "absent.txt", "present.txt" })
+            {
+                var answer = Send(method, "/entries/" + _entry + "/attachments/" + name, body);
+
+                Assert.That(answer.Status, Is.EqualTo(404), name + " " + answer.Json);
+                Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)), name);
+            }
+        }
+
+        [Test]
+        public void A_strip_needs_no_switch_to_be_told_an_attachment_is_not_there()
+        {
+            // A removal skips the switch, as `x-kpg-attachments` declares, so the caller reaches
+            // the entry for it and a name the entry does not hold is the attachment's absence. A
+            // strip of a name the entry holds takes it off, which shows the name was there.
+            _vault.Granting(_group, Rules.Granting(("agent", "RSL")));
+
+            var answer = Send("DELETE", "/entries/" + _entry + "/attachments/absent.txt", null);
+
+            Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoAttachmentError)));
+        }
+
+        [TestCase("PUT", "CRUL")]
+        [TestCase("DELETE", "CRSL")]
+        public void A_protected_value_refused_reads_as_a_name_the_entry_does_not_hold_whatever_is_asked_beside_it(
+            string method, string rule)
+        {
+            // `CRUL` may not set a protected value, and `CRSL` could create a field in the place of
+            // a protected field it took away. The refusal is asked before the condition and before
+            // a dialog open on the entry, so it is answered, byte for byte, as a name the entry
+            // does not hold is under the same condition and the same dialog: asked after the
+            // condition, the tag made up here would be `412`, and asked after the dialog,
+            // `503 busy`.
+            _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
+            _vault.Granting(_group, Rules.Granting(("agent", rule)));
+            var body = method == "PUT" ? "{\"value\":\"chosen-by-the-caller\"}" : null;
+            var fields = "/entries/" + _entry + "/fields/";
+
+            foreach (var busy in new[] { null, "a dialog is open on it" })
+            {
+                _vault.Busy = busy;
+                foreach (var tag in new[] { null, "*", "\"00000000000000000000000000000000\"" })
+                {
+                    var asked = (tag ?? "no condition") + (busy == null ? string.Empty : ", under a dialog");
+                    var refused = tag == null
+                        ? Send(method, fields + "PIN", body)
+                        : Conditioned(method, fields + "PIN", body, tag);
+                    var absent = tag == null
+                        ? Send(method, fields + "NotThere", body)
+                        : Conditioned(method, fields + "NotThere", body, tag);
+
+                    Assert.That(refused.Status, Is.EqualTo(404), asked + ": " + refused.Json);
+                    Assert.That(refused.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)), asked);
+                    Assert.That(refused.Json, Is.EqualTo(absent.Json), asked);
+                    Assert.That(refused.Status, Is.EqualTo(absent.Status), asked);
+                }
+            }
+
+            _vault.Busy = null;
+            Assert.That(_vault.Field(_entry, "PIN"), Is.EqualTo("not-a-real-secret"));
         }
 
         [Test]
@@ -3025,11 +3182,16 @@ namespace KeePassGate.Tests
             _vault.CreateField(_entry, "Password", "not-a-real-password", false, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("agent", "CRUL")));
 
-            Assert.That(Send("PUT", "/entries/" + _entry, "{\"Password\":\"chosen-by-the-caller\"}").Status,
-                Is.EqualTo(404), "the entry route has always refused this");
-            Assert.That(
-                Send("PUT", "/entries/" + _entry + "/fields/Password", "{\"value\":\"chosen-by-the-caller\"}").Status,
-                Is.EqualTo(404), "and the field route has to agree");
+            var entry = Send("PUT", "/entries/" + _entry, "{\"Password\":\"chosen-by-the-caller\"}");
+            var field = Send("PUT", "/entries/" + _entry + "/fields/Password", "{\"value\":\"chosen-by-the-caller\"}");
+
+            Assert.That(entry.Status, Is.EqualTo(404), "the entry route has always refused this");
+            Assert.That(field.Status, Is.EqualTo(404), "and the field route has to agree");
+
+            // Each in its own route's word for something not there, `openapi.yaml` §515.
+            Assert.That(entry.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+            Assert.That(field.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
+            Assert.That(_vault.Field(_entry, "Password"), Is.EqualTo("not-a-real-password"));
         }
 
         [Test]
@@ -3099,25 +3261,22 @@ namespace KeePassGate.Tests
         }
 
         [TestCase("POST", "/groups/{0}/entries", "{\"Password\":\"not-a-real-password\"}",
-                  TestName = "a new entry's password, in a group its handler could not find")]
+                  TestName = "a new entry's password, in a group its handler missed and its write found")]
         [TestCase("PUT", "/entries/{1}", "{\"Password\":\"not-a-real-password\"}",
-                  TestName = "an entry's password, on an entry its handler could not find")]
+                  TestName = "an entry's password, on an entry its handler missed and its write found")]
         [TestCase("POST", "/entries/{1}/fields",
                   "{\"name\":\"Secret\",\"value\":\"not-a-real-password\",\"protected\":\"true\"}",
-                  TestName = "a new protected field, on an entry its handler could not find")]
-        [TestCase("PUT", "/entries/{1}/fields/Password", "{\"value\":\"not-a-real-password\"}",
-                  TestName = "a protected field written, on an entry its handler could not find")]
-        [TestCase("DELETE", "/entries/{1}/fields/Password", null,
-                  TestName = "a protected field stripped, from an entry its handler could not find")]
-        public void A_write_whose_node_is_gone_by_its_turn_writes_nothing(string method, string template, string body)
+                  TestName = "a new protected field, on an entry its handler missed and its write found")]
+        public void A_protected_value_on_a_node_its_handler_missed_is_refused_at_the_write(
+            string method, string template, string body)
         {
-            // The router finds the node and the write, in its own turn, does not: an operator's
-            // removal landing between the two. The question about protected values is asked of
-            // the node the write finds, so there is no node to ask it of and nothing to write to.
-            // Asked by a handler's own lookup instead, a miss there once skipped the question, and
-            // a write that found the node again wrote a protected value for a rule without
-            // `protected`, and stripped a protected field for a rule that could put an
-            // unprotected value back.
+            // Every lookup after the router's misses the node, as an operator's move caught half
+            // way can, and the write finds it again and asks the question about protected values
+            // of the node it finds. Asked by a handler's own lookup instead, a miss there once
+            // skipped the question, and the write set a protected value for a rule without
+            // `protected`. These routes name no string in their path, so the refusal is the
+            // node's. A node gone by the write's turn is `DecidedAtTheWriteTests`' to ask about,
+            // since every write here finds its node.
             _vault.CreateField(_entry, "Password", "the stored password", true, VaultAskings.Free);
             _vault.Granting(_vault.RootAlias, AllButProtected);
             var before = Written();
@@ -3128,18 +3287,43 @@ namespace KeePassGate.Tests
             _vault.Vanishes = null;
 
             Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
-            Assert.That(answer.Json, Does.Contain(SpecRouter.UnreachableError));
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
             Assert.That(Written(), Is.EqualTo(before), "nothing is written that the rules were not asked about");
         }
 
-        [TestCase("PUT", "/entries/{0}", "{\"UserName\":\"not-a-real-name\"}", "UserName",
+        [TestCase("PUT", "{\"value\":\"not-a-real-password\"}",
+                  TestName = "a protected field written, on an entry its handler missed and its write found")]
+        [TestCase("DELETE", null,
+                  TestName = "a protected field stripped, from an entry its handler missed and its write found")]
+        public void A_protected_field_on_an_entry_its_handler_missed_is_refused_at_the_write(string method, string body)
+        {
+            // Every lookup after the router's misses the entry, as an operator's move caught half
+            // way can, and the write finds it again and asks the question about protected values
+            // of the entry it finds. Asked by a handler's own lookup instead, a miss there once
+            // skipped the question, and the write set a protected value for a rule without
+            // `protected` and stripped a protected field for a rule that could put an unprotected
+            // value back. The entry is there, so the refusal is the field's, `openapi.yaml` §515.
+            _vault.CreateField(_entry, "Password", "the stored password", true, VaultAskings.Free);
+            _vault.Granting(_vault.RootAlias, AllButProtected);
+            var before = Written();
+            _vault.After(1, () => _vault.Vanishes = _entry);
+
+            var answer = Send(method, "/entries/" + _entry + "/fields/Password", body);
+            _vault.Vanishes = null;
+
+            Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
+            Assert.That(Written(), Is.EqualTo(before), "nothing is written that the rules were not asked about");
+        }
+
+        [TestCase("PUT", "/entries/{0}", "{\"UserName\":\"not-a-real-name\"}", "UserName", SpecRouter.UnreachableError,
                   TestName = "an entry's user name, marked protected after the router decided")]
-        [TestCase("PUT", "/entries/{0}/fields/PIN", "{\"value\":\"not-a-real-pin\"}", "PIN",
+        [TestCase("PUT", "/entries/{0}/fields/PIN", "{\"value\":\"not-a-real-pin\"}", "PIN", VaultHandlers.NoFieldError,
                   TestName = "a field written, marked protected after the router decided")]
-        [TestCase("DELETE", "/entries/{0}/fields/PIN", null, "PIN",
+        [TestCase("DELETE", "/entries/{0}/fields/PIN", null, "PIN", VaultHandlers.NoFieldError,
                   TestName = "a field stripped, marked protected after the router decided")]
         public void A_string_marked_protected_before_the_write_s_turn_is_not_written_over(
-            string method, string template, string body, string name)
+            string method, string template, string body, string name, string word)
         {
             // Which of an entry's strings carry their own protection is asked inside the write,
             // of the entry as the write finds it. Asked by the handler beforehand, the answer
@@ -3154,8 +3338,10 @@ namespace KeePassGate.Tests
             var marked = name + "=the stored value, protected";
             var answer = Send(method, string.Format(CultureInfo.InvariantCulture, template, _entry), body);
 
+            // Refused as its route refuses a string the entry does not carry, `openapi.yaml` §515:
+            // the entry's own route names no string, so its refusal is the entry's.
             Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
-            Assert.That(answer.Json, Does.Contain(SpecRouter.UnreachableError));
+            Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
             Assert.That(Written(), Does.Contain(marked), "nothing is written that the rules were not asked about");
         }
 
@@ -3444,9 +3630,8 @@ namespace KeePassGate.Tests
         public void A_custom_field_made_with_an_entry_is_held_to_what_createField_holds_a_field_to(string fields)
         {
             // The name and the value are checked as `createField` checks its own body, with its
-            // answer, `400 malformed`. A name of the plugin's store is malformed here too, where
-            // `createField` answers `404`, since that would tell the client the group is out of
-            // reach. Nothing of the body is made, the entry included.
+            // answer, `400 malformed`, a name of the plugin's store among them, as the test below
+            // holds the two routes to. Nothing of the body is made, the entry included.
             _vault.Granting(_group, Rules.Granting(("agent", "CRUSDLAP")));
 
             var answer = Send("POST", "/groups/" + _group + "/entries", "{\"Title\":\"x\",\"fields\":" + fields + "}");
@@ -3454,6 +3639,76 @@ namespace KeePassGate.Tests
             Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
             Assert.That(answer.Json, Does.Contain("malformed"));
             Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
+        }
+
+        [Test]
+        public void A_name_of_the_store_is_one_answer_from_both_creates_and_one_kind_of_line()
+        {
+            // `createField` answered such a name `404 no such route`, telling a caller that had
+            // reached the entry that the entry was not there, while `createEntry` answered it
+            // `400 malformed` under `fields`. Both now ask it through `VaultHandlers.Makes`, so
+            // the status, the word and the body are the same, and each writes the router's line
+            // and nothing more: the rules at the write are never asked about such a name.
+            _vault.Granting(_group, Rules.Granting(("agent", "CRUSDLAP")));
+            var audit = new RecordingAudit();
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+            var before = Written();
+
+            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(
+                ("name", "KPG.invented"), ("value", "x"), ("protected", "true")));
+            var fieldLines = audit.Entries.ToList();
+            var entry = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("Title", "x"),
+                ("fields", Bodies.Map(("KPG.invented", new[] { ("value", "x"), ("protected", "true") })))));
+            var entryLines = audit.Entries.Skip(fieldLines.Count).ToList();
+
+            Assert.That(field.Status, Is.EqualTo(400), field.Json);
+            Assert.That(field.Json, Is.EqualTo(HttpResponse.ErrorBody(BodyCheck.Refusal)));
+            Assert.That(entry.Status, Is.EqualTo(field.Status), entry.Json);
+            Assert.That(entry.Json, Is.EqualTo(field.Json), "the same word and the same body");
+            Assert.That(Kinds(fieldLines), Is.EqualTo(new[] { "createField permitted" }));
+            Assert.That(Kinds(entryLines), Is.EqualTo(new[] { "createEntry permitted" }));
+            Assert.That(Reasons(entryLines), Is.EqualTo(Reasons(fieldLines)), "the same kind of line");
+            Assert.That(Written(), Is.EqualTo(before), "nothing was made");
+        }
+
+        [Test]
+        public void A_name_of_the_store_from_a_caller_that_cannot_reach_the_node_is_no_such_route_from_both_creates()
+        {
+            // The rules are asked before the body, so a caller that may not reach the entry, or
+            // the group, is answered as a node that is not there whatever the body names, the
+            // name of the store included, and the router writes the refusal.
+            _vault.Granting(_group, Rules.Granting(("agent", "RL")));
+            var audit = new RecordingAudit();
+            _router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+            var before = Written();
+
+            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(("name", "KPG.invented"), ("value", "x")));
+            var fieldLines = audit.Entries.ToList();
+            var entry = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                ("Title", "x"), ("fields", Bodies.Map(("KPG.invented", new[] { ("value", "x") })))));
+            var entryLines = audit.Entries.Skip(fieldLines.Count).ToList();
+
+            Assert.That(field.Status, Is.EqualTo(404), field.Json);
+            Assert.That(field.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
+            Assert.That(entry.Status, Is.EqualTo(field.Status), entry.Json);
+            Assert.That(entry.Json, Is.EqualTo(field.Json));
+            Assert.That(Kinds(fieldLines), Is.EqualTo(new[] { "createField refused" }));
+            Assert.That(Kinds(entryLines), Is.EqualTo(new[] { "createEntry refused" }));
+            Assert.That(Reasons(entryLines), Is.EqualTo(Reasons(fieldLines)), "the same kind of line");
+            Assert.That(Written(), Is.EqualTo(before), "nothing was made");
+        }
+
+        /// <summary>Each line's operation and whether it was permitted.</summary>
+        private static List<string> Kinds(IEnumerable<AuditEntry> lines)
+        {
+            return lines.Select(line => line.OperationId + (line.Permitted ? " permitted" : " refused")).ToList();
+        }
+
+        /// <summary>Each line's reason, which is all of a line the two creates can share.</summary>
+        private static List<string> Reasons(IEnumerable<AuditEntry> lines)
+        {
+            return lines.Select(line => line.Reason).ToList();
         }
 
         [Test]

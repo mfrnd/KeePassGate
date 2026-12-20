@@ -1134,6 +1134,12 @@ namespace KeePassGate.Tests.Fakes
         public VaultWrite CreateField(
             string entryUuid, string name, string value, bool isProtected, VaultAsking asking)
         {
+            // The real vault's rule: refused by the handler first, so a failure on this side.
+            if (Reserves(name))
+            {
+                return VaultWrite.Failed("an entry was asked to carry a string of the plugin's store");
+            }
+
             return Change(() =>
             {
                 var entry = FindEntry(entryUuid);
@@ -1189,7 +1195,7 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 VaultTagging tagging;
-                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && Guards(entry, name)), out tagging);
+                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && !Reserves(name) && Guards(entry, name)), out tagging);
                 Saw = tagging != null && Viewed(entry, tagging).Reads(new[] { name });
                 if (refusal != null)
                 {
@@ -1199,7 +1205,7 @@ namespace KeePassGate.Tests.Fakes
                 // After the rules, as the real vault asks it, so a refused caller learns no name.
                 if (!Holds(entry.Fields.Keys, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 if (Busy != null)
@@ -1229,7 +1235,7 @@ namespace KeePassGate.Tests.Fakes
                 }
 
                 VaultTagging tagging;
-                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && Guards(entry, name)), out tagging);
+                var refusal = Refusal(asking, new VaultFound(entry.Describe(), name != null && !Reserves(name) && Guards(entry, name)), out tagging);
                 if (refusal != null)
                 {
                     return refusal;
@@ -1237,7 +1243,7 @@ namespace KeePassGate.Tests.Fakes
 
                 if (!Holds(entry.Fields.Keys, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 // The real vault's rule, and in its order: emptied and never taken off, compared as
@@ -1312,7 +1318,7 @@ namespace KeePassGate.Tests.Fakes
 
                 if (!Holds(entry.Attachments.Keys, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Attachment);
                 }
 
                 var refused = Refused(tagging, () => Found(entry, tagging));
@@ -1345,7 +1351,7 @@ namespace KeePassGate.Tests.Fakes
 
                 if (!Holds(entry.Attachments.Keys, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Attachment);
                 }
 
                 var refused = Refused(tagging, () => Found(entry, tagging));
@@ -1378,8 +1384,8 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         /// <remarks>
         /// The real vault's answers, so a handler test meets them: a change handed no questions
-        /// is refused, as one the rules refuse is, and questions that cannot be answered are
-        /// `busy`.
+        /// is refused, as a change the rules refuse is, a string the change may not touch is a
+        /// field the entry does not carry, and questions that cannot be answered are `busy`.
         /// </remarks>
         private VaultWrite Refusal(VaultAsking asking, VaultFound found, out VaultTagging tagging)
         {
@@ -1390,6 +1396,11 @@ namespace KeePassGate.Tests.Fakes
                 if (asking == null || !asking.Allows(found))
                 {
                     return VaultWrite.Refused();
+                }
+
+                if (!asking.AllowsField(found))
+                {
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 tagging = asking.Tagging(found);

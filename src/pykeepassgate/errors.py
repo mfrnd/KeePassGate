@@ -529,3 +529,57 @@ class PreconditionFailed(RouteRefused):
     def __reduce__(self) -> tuple[type[RouteRefused], tuple[object, ...]]:
         """Pickled by the word it was made of, which is all this constructor takes."""
         return type(self), (self.error,)
+
+
+class NoField(RouteRefused):
+    """`404 no field`: this client reached the entry, and no field of that name is there for it.
+
+    Raised by `field`, `update_field` and `strip_field` for a name the entry does not hold, a
+    standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps
+    for itself whether or not the entry holds it. From `update_field` and `strip_field` the field
+    may also be there and protected, where this client's rules do not let it set the value or
+    take the field away: the gate answers that as an absence, so that the refusal and the absence
+    read alike. So the entry need not be read again to learn that the entry is there. Where the
+    entry holds no field of that name, which a read of the entry shows, `create_field` adds the
+    field, unless the name begins `KPG.`: no client can create such a name, and `create_field`
+    refuses it as `create_entry` refuses it among its fields, `RouteRefused` with
+    `400 malformed`. A protected field this client may not change is the operator's to open, and
+    `create_field` is refused for it. An entry that is not there, or that this client may not
+    reach, is still `RouteRefused` with `no such route`, as on every route. A `404` from `head`
+    carries no word, so it is a plain `RouteRefused` whichever it was. A `RouteRefused`, so a
+    caller that catches every refusal already catches this refusal, with `status` `404`.
+    """
+
+    #: The word the gate sends with this refusal.
+    word: ClassVar[str] = "no field"
+
+    def __init__(self) -> None:
+        """Keep the status and the word, which are all this refusal carries."""
+        super().__init__(404, self.word)
+
+    def __reduce__(self) -> tuple[type[RouteRefused], tuple[object, ...]]:
+        """Pickled as what it was, since this constructor takes nothing."""
+        return type(self), ()
+
+
+class NoAttachment(RouteRefused):
+    """`404 no attachment`: the entry is there and this client reached it, and holds none so named.
+
+    Raised by `attachment`, `update_attachment` and `strip_attachment` for a name the entry does
+    not hold, so the entry need not be read again to learn that the attachment is what is
+    missing, and `create_attachment` is how the attachment is added. An entry that is not there,
+    or that this client may not reach, is still `RouteRefused` with `no such route`. A `404` from
+    `head` carries no word, so it is a plain `RouteRefused` whichever it was. A `RouteRefused`, so
+    a caller that catches every refusal already catches this refusal, with `status` `404`.
+    """
+
+    #: The word the gate sends with this refusal.
+    word: ClassVar[str] = "no attachment"
+
+    def __init__(self) -> None:
+        """Keep the status and the word, which are all this refusal carries."""
+        super().__init__(404, self.word)
+
+    def __reduce__(self) -> tuple[type[RouteRefused], tuple[object, ...]]:
+        """Pickled as what it was, since this constructor takes nothing."""
+        return type(self), ()

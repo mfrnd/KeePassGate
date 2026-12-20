@@ -85,11 +85,12 @@ the key stays the program's for good.
 
 **`permitted` means the rules allowed it, and nothing more.** The line records what the rules
 answered and not what came of the request, so a request can be `permitted` here and still be
-answered with a refusal of its body, a conflict, `412`, `503 busy`, `503 locked` or a failure. None
-of those gets a line of its own: what the request came to is what the program was answered. Why a
-change was refused is in the plugin's log, a warning per refusal, a change's `412` included, which
-is where to look when a program's writes keep coming back `busy`: some of the reasons, a dialog
-left open or a database file changed on disk, clear only when somebody at the desk acts.
+answered with a refusal of its body, `404 no field` or `404 no attachment`, a conflict, `412`,
+`503 busy`, `503 locked` or a failure. None of those gets a line of its own: what the request came
+to is what the program was answered. Why a change was refused is in the plugin's log, a warning
+per refusal, a change's `412` included, which is where to look when a program's writes keep coming
+back `busy`: some of the reasons, a dialog left open or a database file changed on disk, clear only
+when somebody at the desk acts.
 
 **`refused` can stand beside `busy` as well.** A read is decided while KeePass is held still for
 it, and a change is asked about the same way as it arrives, before it waits for its turn. When
@@ -120,11 +121,14 @@ a list of tags, or that it names no strong tag.
 **A protected value withheld is a second decision, and gets a line of its own.** When the rules
 allow a request whose answer would carry a value the database protects, and no rule of the
 program's reaches protected values there, the value is withheld from the answer, or a write that
-would set such a value is refused as a node that cannot be reached. Either way a second line
-follows the request's `permitted` line, about the same operation and node: `refused`, with the
-reason the rules give, usually `a rule here does not reach protected values`. So `readEntry`
-permitted and then refused for one node is a read that went ahead without its protected values. A
-request that withheld nothing gets no second line.
+would set such a value is refused as its route answers something not there: `no such route` on
+the routes about the entry and on a create, and `no field` on `updateField`. A strip that could put
+an unprotected value back in the place of a protected field is refused the same way, as `no field`
+on `stripField`. In each case a second line follows the request's `permitted` line, about the same
+operation and node: `refused`, with the reason the rules give, usually
+`a rule here does not reach protected values`. So `readEntry` permitted and then refused for one
+node is a read that went ahead without its protected values. A request that withheld nothing gets
+no second line.
 
 **A program asking what it may do at a group or an entry is a decision as well**, and written down
 like any other: `permitted` when some profile it holds may do something there, `refused` when none

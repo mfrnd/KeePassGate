@@ -45,6 +45,26 @@ at a node under it, as the box on that node does not show it either.
 about them is a rule on the entry that holds them. A create's node is the container it goes into,
 because that is what somebody has to be allowed to add to.
 
+**A part the entry does not carry is answered as the part, and an entry out of reach as the
+entry.** A route naming a field or an attachment in its path answers `404 no field` or
+`404 no attachment` once the rules let the caller reach the entry for the operation and the
+entry carries no such part, and `404 no such route` for an entry that is not there or that the
+caller may not reach, those two answered alike as every node is. **This reverses the answer
+those routes gave before**, which was `no such route` for all three, settled by writing down
+that they were one answer rather than by telling them apart. A program then had to read the
+entry again after every such `404` to learn which it was, and what that read told it is what the
+word tells it now: a caller the rules let reach the entry for the operation learns that the
+entry is there from `getEntryAccess` if from nothing else, and a caller that may read the entry
+is shown the names it carries, so telling a missing part from a missing entry shows it nothing
+the entry does not show already. A caller that may only update or strip is told the word as well,
+the maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
+there from a part that is not. What stays out of reach is as it was, since an entry not there
+and an entry refused are still one answer. On those routes a protected value the caller may not
+write or strip is `no field`, and so is a string whose name begins `KPG.`, carried or not, so
+that neither reads differently from a name the entry does not hold. `openapi.yaml` §515 has the
+detail. A create names a part that is not there yet, so its refusals by the rules stay the entry's,
+and a field `createField` would make under a name beginning `KPG.` is `400 malformed`, §407.
+
 ## Bodies are flat, but for the fields of a new entry §409
 
 Flat objects of strings and arrays of strings, because a request body is bytes from a caller that
@@ -151,12 +171,15 @@ client that changes it more often than that has pushed out every revision from b
 of its store wherever it sits, the recycle bin included, and on every other entry each string whose
 name begins `KPG.`, are out of reach as the recycle bin is: in no listing and no sweep, not
 readable, in no tag, not offered by the routes that answer what a client may do at a node, and
-answered like a node that is not there, §401. Creating, changing or stripping such a string is
-answered the same way. A group that holds an entry of the store is refused its removal as any group
-that holds something is, which tells a client that something it cannot see is there, as the bin
-does. Which nodes those are, and why no route may serve such a node, is `STORE.md` §633. Every
-group that was the recycle bin and that the store records is out of reach as the bin is, until the
-operator releases it, `STORE.md` §619.
+answered like a node that is not there, §401. Reading, changing or stripping such a string by
+name is answered as a string the entry does not carry, `no field`, whether or not the entry holds
+it, §401, and a body that would make such a string is `400 malformed`, through `createField` and
+among the fields of `createEntry` alike, as the `name` of `createField` in `openapi.yaml`
+describes. A group that holds an entry of the store is refused its removal as any group that holds
+something is, which tells a client that something it cannot see is there, as the bin does. Which
+nodes those are, and why no route may serve such a node, is `STORE.md` §633. Every group that was
+the recycle bin and that the store records is out of reach as the bin is, until the operator
+releases it, `STORE.md` §619.
 
 **Tags are not here yet, and nothing refuses them.** An entry's tags and a group's are neither
 served nor accepted, and nothing in the rules stands against serving them, or filtering a listing on
@@ -342,9 +365,11 @@ has decided, so a refused node is the same `404` whatever tag was named.
 
 **It does tell a client which names an entry carries, where the client may change or strip a part
 it is not shown.** A condition is asked after a field or an attachment the entry does not carry
-has been answered `404`, so a condition that cannot hold, any condition from a client handed no
-tag and a made-up tag from any other, is answered `412` for a name that is there and `404` for a
-name that is not. A client that may change or strip an entry without holding `read` on it learns
+has been answered `404 no field` or `404 no attachment`, so a condition that cannot hold, any
+condition from a client handed no tag and a made-up tag from any other, is answered `412` for a
+name that is there and `404` for a name that is not. A protected value the client may not write
+or strip is answered as a name that is not there, before the condition as well, so no such name
+is learned this way. A client that may change or strip an entry without holding `read` on it learns
 the entry's names that way, a name at a time and without writing anything, and so does a client
 that reads the entry without `attachments` and may strip: it is handed a tag, is shown nothing of
 the attachments, and a strip asks no switch, so it learns their names the same way. A

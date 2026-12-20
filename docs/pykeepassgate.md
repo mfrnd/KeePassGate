@@ -487,14 +487,15 @@ attachment's bytes and no answer's body, because a repr is what a log line, a tr
 agent's transcript carries. A value is printed only by reading it, which is a decision somebody
 made in the code that reads it.
 
-**A standard field the entry does not carry reads as `""`, and is `404` on its own route.**
+**A standard field the entry does not carry reads as `""`, and is `NoField` on its own route.**
 `entry.username` and the rest of the five read a string the entry does not hold as empty, which is
 how KeePass reads one. `client.field(uuid, "UserName")` asks the gate for that one string, and the
-gate answers as it does for any name the entry does not carry: a `RouteRefused` with `404`. Only an
-entry neither KeePass nor the gate made can lack one, since both give every entry all five, KeePass's
-entry dialog writes all five back on OK, and the gate empties one rather than taking it off. An
-entry written by other software, or brought in by an import from another program's format and not
-edited in KeePass since, is where one can be missing.
+gate answers as it does for any name the entry does not carry: `404 no field`, which this client
+raises as `NoField`, a `RouteRefused` with `404`. Only an entry neither KeePass nor the gate made
+can lack a standard field, since both give every entry all five, KeePass's entry dialog writes all
+five back on OK, and the gate empties a standard field rather than taking it off. An entry written
+by other software, or brought in by an import from another program's format and not edited in
+KeePass since, is where a standard field can be missing.
 
 **A value is the string the entry stores.** A field reference such as `{REF:P@I:...}` or a
 placeholder such as `{USERNAME}` comes back as that text, not as what KeePass would show or type,
@@ -657,7 +658,8 @@ entry and not the secret, as making the entry and then adding each field could l
 held to what `create_field` holds a field to, and a protected field needs `P` beside `C`. A name
 that is one of the five standard fields, or that the database cannot tell from one of them or from
 another name in `fields`, is `RouteRefused` with `409`, and a name beginning `KPG.` is
-`RouteRefused` with `400`.
+`RouteRefused` with `400`, as from `create_field`, which
+[Fields and attachments](#fields-and-attachments) describes.
 
 `add` takes them as `--field NAME=VALUE` and `--protected-field`, each given again for each field,
 the name ending at the first `=`; a name given twice is exit 2, with nothing sent.
@@ -736,6 +738,14 @@ value protected whatever its name, however the value was given. Without it, the 
 the value if it protects that name, as it does `Password`, and `update-field` never changes whether
 a field is protected. `strip-field` takes a string off the entry, which needs `S`; the five
 standard ones are refused, and `update` empties one instead.
+
+**A field whose name begins `KPG.` is the plugin's own, and no client can make it.**
+`create_field`, and `create_entry` for each of its `fields`, refuse such a name as they refuse any
+other name the gate will not take: `RouteRefused`, with `.status` `400` and `.error` `malformed`,
+the same answer from both and whether or not the entry holds a string of that name. An entry or a
+group this client may not reach is `RouteRefused` with `404 no such route` from both instead,
+whatever the body names, since the rules are asked first. On the routes naming one field such a
+name is `NoField`, as a name the entry does not hold is.
 
 **A read of an entry is never refused for its size.** The gate writes the answer to a read of
 an entry, and of a single field, as it is sent, a value at a time and a long value a piece at
@@ -862,7 +872,9 @@ and any `if_match` it sends is `PreconditionFailed`, since it cannot know what i
 `update_entry`, `delete_entry`, `create_field`, `update_field`, `strip_field`,
 `create_attachment`, `update_attachment` and `strip_attachment`. A node that no longer holds what
 it names is `PreconditionFailed`, `412`, with nothing changed. A refusal that does not depend on
-the tag comes first: a node that is not there, or not reachable, is the `404` it always is, a name
+the tag comes first: a node that is not there, or not reachable, is the `404` it always is, a field
+or an attachment the entry does not carry is `NoField` or `NoAttachment`, a protected value this
+client may not set with `update_field` or take away with `strip_field` is `NoField` as well, a name
 taken or a group still holding something is `409`, and a dialog open on the node is `503 busy`.
 Left out, nothing is asked, and the write goes ahead whatever changed. `"*"` asks only that the
 node is there. An `if_match` that could not be sent as a header is refused with `ProtocolError`
@@ -1052,7 +1064,7 @@ client already holds.
 from pykeepassgate import api
 
 try:
-    client.entry(uuid)
+    client.update_field(uuid, "deploy token", text, if_match=tag)
 except api.DatabaseLocked:
     ...     # wait, and try again
 except api.GateBusy:
@@ -1063,6 +1075,8 @@ except api.NotAdmitted:
     ...     # never admitted, revoked, or expired. Pair again.
 except api.PreconditionFailed:
     ...     # changed since the tag was read: read it again and decide again
+except api.NoField:
+    ...     # the entry is there, and no field of that name is there for this call
 except api.RouteRefused:
     ...     # the rules do not allow this. Ask the operator, not the gate.
 ```
@@ -1080,7 +1094,9 @@ except api.RouteRefused:
 | `GateUnavailable` | The base of every class above from `GateBusy` on, so catching it catches every `503`, and raised on its own for a `503` whose word this client does not know, or that names none. A `503` to a `head` names its word as well, in `KPG-Unavailable`, since its answer carries no body, so it is `GateBusy`, `DatabaseLocked` or `AuthorityUndecided` and waited out as a `get` is. `.error` is the word, and `.retry_after` the delay the gate asked for. No budget waits it out, because nothing on this side knows what ends it. |
 | `NotAdmitted` | The gate does not admit this certificate: it was never admitted, it was revoked, or it has expired. One that has expired by this machine's clock, by more than the five minutes a clock running ahead of the gate's is allowed, is named as expired, with the moment, before anything is dialed, rather than left for the gate to refuse as it refuses a stranger. To go on reaching the gate, pair again: a renewal needs a certificate that has not expired. To give the identity up, `revoke` removes what is stored for it, and `forget` from a program. |
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
-| `RouteRefused` | The gate refused it. `.status` tells which: `404` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` or `500 internal error` nothing was left written that sending it again would duplicate; after `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
+| `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. Where the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
+| `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` or `500 internal error` nothing was left written that sending it again would duplicate; after `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` alone: a value it will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.COMPILES` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |
@@ -1131,7 +1147,9 @@ certificate the database no longer admits, as after its authority was recreated 
 
 **A node that may not be reached and a node that is not there answer the same way**, so an absent entry
 and a forbidden one are not distinguishable from here. That is deliberate: telling them apart would
-let a client map a database by asking.
+let a client map a database by asking. **What a reached entry does not carry is told apart**, as
+`NoField` and `NoAttachment`, since a client that reaches the entry learns that the entry is there
+in any case, and a client that may read it is shown the names it carries.
 
 **A failed handshake states why, in the TLS library's words**, and the reasons want different things
 done. `certificate has expired` is a database that has stayed locked longer than the ninety days the
@@ -1452,7 +1470,10 @@ handler to return while a test watches `pair` or `renew` ask again. Its answer t
 the names its record holds that the database does not name. `granted(grants, sealed=...)` is its
 answer to what the client may do at a group or an entry, from the masks by profile, and not sealed
 unless `sealed=True`, so a test can play a group that lets other profiles in under a program that
-refuses such a group.
+refuses such a group. `no_field()` and `no_attachment()` are its `404` to a route naming a field or
+an attachment that an entry reached does not hold, which this client raises as `NoField` and
+`NoAttachment`, where a gate nobody scripted answers every path `404 no such route`, as the plugin
+answers an entry that is not there.
 **It frames an answer as the plugin does**: a `GET` answered `200` goes out in chunks wherever
 the plugin writes the answer as it is sent, which is every listing and a read of an entry, of a
 single field or of an attachment, whatever query the path carries, and every other answer under

@@ -234,6 +234,24 @@ def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]
     return (200 if uuid is None else 201), json.dumps(document, separators=(",", ":"))
 
 
+def no_field() -> tuple[int, str]:
+    """What the plugin answers a route naming a field the entry it reached does not hold.
+
+    `404 no field`, which `field`, `update_field` and `strip_field` raise as `NoField`. An entry
+    that is not there, or that the caller may not reach, is the `404 no such route` a gate nobody
+    scripted answers. A handler returns it, as it would any answer.
+    """
+    return 404, json.dumps({"error": "no field"}, separators=(",", ":"))
+
+
+def no_attachment() -> tuple[int, str]:
+    """The same for an attachment: `404 no attachment`, which this client raises as `NoAttachment`.
+
+    A handler returns it, as it would any answer.
+    """
+    return 404, json.dumps({"error": "no attachment"}, separators=(",", ":"))
+
+
 def _entity_tag(etag: str) -> str:
     """An entity tag as given, or `ValueError` where RFC 9110 section 8.8.3 would call it none.
 

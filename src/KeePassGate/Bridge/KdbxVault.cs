@@ -895,6 +895,15 @@ namespace KeePassGate.Bridge
                 return Logged(VaultWrite.Failed("a field needs a name"));
             }
 
+            // The handler refuses a string of the plugin's store before asking, `STORE.md` §633,
+            // as it refuses such a name among the fields of a new entry, so such a name arriving
+            // here is a defect on this side, answered as `CreateEntry` answers it rather than
+            // written.
+            if (Reserves(name))
+            {
+                return Logged(VaultWrite.Failed("an entry was asked to carry a string of the plugin's store"));
+            }
+
             return Change(() =>
             {
                 var entry = FindEntry(entryUuid);
@@ -914,14 +923,6 @@ namespace KeePassGate.Bridge
                 if (refusal != null)
                 {
                     return refusal;
-                }
-
-                // A string of the plugin's store is absent, `STORE.md` §633, so creating such a
-                // string is answered as an absent node is, whether or not the entry holds it,
-                // and before asking whether it does.
-                if (StoreNodes.IsField(name))
-                {
-                    return VaultWrite.Missing();
                 }
 
                 if (entry.Strings.Exists(name))
@@ -964,18 +965,23 @@ namespace KeePassGate.Bridge
                     return VaultWrite.Missing();
                 }
 
+                // Never a protected value under a name of the plugin's store, which is not there,
+                // `STORE.md` §633: asked of the flag such a string carries, the question wrote a
+                // refusal of protected values that a name the entry does not hold never writes,
+                // and the audit, and the pace its lines are written at, told the two apart.
                 VaultTagging tagging;
-                var guarded = name != null && Guards(entry, name);
+                var guarded = name != null && !StoreNodes.IsField(name) && Guards(entry, name);
                 var refusal = Refusal(asking, new VaultFound(Describe(entry), guarded), out tagging);
                 if (refusal != null)
                 {
                     return refusal;
                 }
 
-                // After the rules, so a caller they refuse is not told which names the entry holds.
+                // After the rules, so a caller they refuse is not told which names the entry holds,
+                // and answered as the field and not the entry, since the caller reached the entry.
                 if (!Holds(entry, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 var blocked = Blocking(entry);
@@ -1031,8 +1037,9 @@ namespace KeePassGate.Bridge
                     return VaultWrite.Missing();
                 }
 
+                // Never a protected value under a name of the store, as in `UpdateField`.
                 VaultTagging tagging;
-                var guarded = name != null && Guards(entry, name);
+                var guarded = name != null && !StoreNodes.IsField(name) && Guards(entry, name);
                 var refusal = Refusal(asking, new VaultFound(Describe(entry), guarded), out tagging);
                 if (refusal != null)
                 {
@@ -1041,7 +1048,7 @@ namespace KeePassGate.Bridge
 
                 if (!Holds(entry, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 if (IsStandard(name))
@@ -1156,7 +1163,7 @@ namespace KeePassGate.Bridge
                 // After the rules, for the reason `UpdateField` gives.
                 if (!Keeps(entry, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Attachment);
                 }
 
                 var blocked = Blocking(entry);
@@ -1219,7 +1226,7 @@ namespace KeePassGate.Bridge
                 // After the rules, for the reason `UpdateField` gives.
                 if (!Keeps(entry, name))
                 {
-                    return VaultWrite.Missing();
+                    return VaultWrite.Lacks(VaultPart.Attachment);
                 }
 
                 var blocked = Blocking(entry);
@@ -1595,6 +1602,10 @@ namespace KeePassGate.Bridge
         ///
         /// **A change handed no questions is refused**, as the rules refusing it is.
         ///
+        /// **The string a change names is asked about second**, and its refusal is the string's,
+        /// <see cref="VaultAsking.AllowsField"/>: a field the entry does not carry, which is what
+        /// the same change answers when the name is not there.
+        ///
         /// **Busy when the questions cannot be answered.** The admission records are read again
         /// for them, and records that will not list throw <see cref="VaultUnsettled"/>, which is
         /// a database to ask again and neither a refusal nor a defect.
@@ -1609,6 +1620,11 @@ namespace KeePassGate.Bridge
                 if (asking == null || !asking.Allows(found))
                 {
                     return VaultWrite.Refused();
+                }
+
+                if (!asking.AllowsField(found))
+                {
+                    return VaultWrite.Lacks(VaultPart.Field);
                 }
 
                 tagging = asking.Tagging(found);
