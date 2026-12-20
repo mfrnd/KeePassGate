@@ -2,14 +2,16 @@
 
 **The vectors are the point of this file.** Everything here could pass while the client and the
 plugin agreed on something neither document describes, because both halves would be this code. So
-the expected values were produced by the plugin itself, from `PairingToken`, `SniName` and
-`PairingProof`, over inputs written down beside them, and the responder marker was read off a
-responder certificate `AuthorityIssuer` issued. These hold the client to them, and so fail here if
-the client's construction changes; `ProtocolVectorsTests` holds the plugin to the same values, so a
-change to the plugin's fails in its own tier. Neither waits for the first real pairing.
+the expected values were produced by the plugin itself, from `PairingToken`, `SniName`,
+`PairingProof` and `CreateKey`, over inputs written down beside them, and the responder marker
+was read off a responder certificate `AuthorityIssuer` issued. These hold the client to them, and
+so fail here if the client's construction changes; `ProtocolVectorsTests` holds the plugin to the
+same values, so a change to the plugin's fails in its own tier. Neither waits for the first real
+pairing.
 
 The inputs are deliberately boring: 0 to 31 for a token, 100 to 115 for a nonce, 200 to 231 for a
-challenge, 1 to 32 for a binding. Nothing about them is secret and nothing about them is realistic,
+challenge, 1 to 32 for a binding, 64 to 95 and 96 to 127 for two client keys, and 128 to 143 in
+hexadecimal for a create key. Nothing about them is secret and nothing about them is realistic,
 which is what makes them reproducible on the other side.
 """
 
@@ -19,7 +21,7 @@ import base64
 
 import pytest
 
-from pykeepassgate import proofs, sni, transport
+from pykeepassgate import create_key, proofs, sni, transport
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import MalformedToken
 
@@ -27,6 +29,9 @@ TOKEN = bytes(range(32))
 NONCE = bytes(range(100, 116))
 CHALLENGE = bytes(range(200, 232))
 BINDING = bytes(range(1, 33))
+ONE_CLIENT = bytes(range(64, 96)).hex()
+ANOTHER_CLIENT = bytes(range(96, 128)).hex()
+FRESH = bytes(range(128, 144)).hex()
 
 # Produced by the plugin. See the module docstring.
 TOKEN_TEXT = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
@@ -39,6 +44,9 @@ PROOF_ASKED_NO_LIFETIME = "YWdlbnQtaW52ZW50ZWQKcmVhZGVyLHdyaXRlcgo="
 PROOF_REQUEST = "BdArJ130P+Sjp+VtBYmmfWXD1+lMQV5xsAiNUz6JabY="
 BINDING_OF_TEN = "yEjhAT+fBKnWP6Q85/1K8DUVLHxmmkpAS2cQfO5fLk4="
 RESPONDER_CLAIM = "kpg://host/responder"
+ENTRY_UUID = "A9C669ABDFBABA859215C4416AB40CAA"
+ENTRY_UUID_BEYOND_ASCII = "F0D7B1A09DB9E882B131BC6E060D0B4D"
+ENTRY_UUID_ANOTHER_CLIENT = "1193A5AB1E08D88390E00AF9A15A64A7"
 
 
 def unb64(text: str) -> bytes:
@@ -192,3 +200,37 @@ class TestResponder:
         # A client reading another string finds no marker, takes every responder for a host, and
         # sends it the request a locked database is there to refuse, `CA.md` §208.
         assert transport.RESPONDER_CLAIM == RESPONDER_CLAIM
+
+
+class TestCreateKey:
+    def test_the_identifier_is_what_the_plugin_derives(self) -> None:
+        assert create_key.entry_uuid(ONE_CLIENT, FRESH) == ENTRY_UUID
+
+    def test_a_create_key_beyond_ascii_is_hashed_as_the_gate_encodes_it(self) -> None:
+        assert create_key.entry_uuid(ONE_CLIENT, FRESH + "ü") == ENTRY_UUID_BEYOND_ASCII
+
+    def test_another_client_s_identifier_for_the_same_key_is_another_identifier(self) -> None:
+        assert create_key.entry_uuid(ANOTHER_CLIENT, FRESH) == ENTRY_UUID_ANOTHER_CLIENT
+
+    def test_every_identifier_is_a_version_8_identifier_of_the_rfc_variant(self) -> None:
+        # In the order KeePass keeps an identifier's bytes, where its own carry version 4.
+        for n in range(1000):
+            made = bytes.fromhex(create_key.entry_uuid(ONE_CLIENT, str(n)))
+
+            assert made[7] >> 4 == 8
+            assert made[8] >> 6 == 2
+
+    @pytest.mark.parametrize(
+        ("client_key", "key"),
+        [
+            (ONE_CLIENT.upper(), FRESH),
+            (ONE_CLIENT[2:], FRESH),
+            ("", FRESH),
+            (ONE_CLIENT, "a\ud800"),
+        ],
+    )
+    def test_anything_the_gate_would_not_derive_from_is_refused(
+        self, client_key: str, key: str
+    ) -> None:
+        with pytest.raises(ValueError):
+            create_key.entry_uuid(client_key, key)
