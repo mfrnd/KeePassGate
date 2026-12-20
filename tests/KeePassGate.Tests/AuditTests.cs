@@ -230,17 +230,32 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class JsonLinesAuditTests
     {
+        /// <summary>
+        /// How long a test waits for the audit to write what it was handed before it reads the
+        /// file.
+        /// </summary>
+        private static readonly TimeSpan WriterWait = TimeSpan.FromSeconds(10);
+
         private string _directory;
+        private System.Collections.Generic.List<JsonLinesAudit> _opened;
 
         [SetUp]
         public void SetUp()
         {
             _directory = Paths.Join(Path.GetTempPath(), "KeePassGateTests", Guid.NewGuid().ToString("N"));
+            _opened = new System.Collections.Generic.List<JsonLinesAudit>();
         }
 
         [TearDown]
         public void TearDown()
         {
+            // Every audit the test opened has written what it was handed before its directory
+            // goes, so that no writer of an audit makes the directory again after it has gone.
+            foreach (var audit in _opened)
+            {
+                audit.Drain(WriterWait);
+            }
+
             try
             {
                 if (Directory.Exists(_directory))
@@ -254,6 +269,31 @@ namespace KeePassGate.Tests
                 // An audit file still open somewhere as the test ends. The directory is named for
                 // this test alone, under the temporary folder, so a leftover is in no other test's way.
             }
+        }
+
+        /// <summary>The audit at this path, which the test's end waits for.</summary>
+        private JsonLinesAudit Opened(string path, IGateLog log)
+        {
+            return Opened(path, log, null);
+        }
+
+        /// <summary>
+        /// The same, counting a line that could not be shaped in these incidents.
+        /// </summary>
+        private JsonLinesAudit Opened(string path, IGateLog log, GateIncidents incidents)
+        {
+            var audit = new JsonLinesAudit(path, log, incidents, null);
+            _opened.Add(audit);
+            return audit;
+        }
+
+        /// <summary>
+        /// Returns once every line the audit was handed is written, whichever thread writes it,
+        /// which is when the file can be read for them.
+        /// </summary>
+        private static void Written(JsonLinesAudit audit)
+        {
+            Assert.That(audit.Drain(WriterWait), Is.True, "the audit did not write what it was handed");
         }
 
         [Test]
@@ -298,10 +338,11 @@ namespace KeePassGate.Tests
             FileAcls.Allow(path, FileAcls.AppendOnly);
 
             var log = new Fakes.RecordingGateLog();
-            var audit = new JsonLinesAudit(path, log);
+            var audit = Opened(path, log);
 
             audit.Record(Entry("readEntry", true));
             audit.Record(Entry("deleteEntry", false));
+            Written(audit);
 
             Assert.That(audit.Lost, Is.Zero);
             Assert.That(System.Linq.Enumerable.Any(log.Errors), Is.False);
@@ -398,9 +439,13 @@ namespace KeePassGate.Tests
             FileAcls.Seal(_directory, also);
 
             var log = new Fakes.RecordingGateLog();
-            var audit = new JsonLinesAudit(path, log);
+            var audit = Opened(path, log);
 
-            if (!run(() => audit.Record(Entry("readEntry", true))))
+            if (!run(() =>
+                {
+                    audit.Record(Entry("readEntry", true));
+                    Written(audit);
+                }))
             {
                 Assert.Ignore(BackupPrivileges.NotHeld);
             }
@@ -430,10 +475,11 @@ namespace KeePassGate.Tests
         public void Decisions_are_appended_one_to_a_line()
         {
             var path = Paths.Join(_directory, "audit.jsonl");
-            var audit = new JsonLinesAudit(path, null);
+            var audit = Opened(path, null);
 
             audit.Record(Entry("readEntry", true));
             audit.Record(Entry("deleteEntry", false));
+            Written(audit);
 
             var lines = File.ReadAllLines(path);
 
@@ -448,7 +494,9 @@ namespace KeePassGate.Tests
         {
             var path = Paths.Join(_directory, "made", "up", "audit.jsonl");
 
-            new JsonLinesAudit(path, null).Record(Entry("readEntry", true));
+            var audit = Opened(path, null);
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
 
             Assert.That(File.Exists(path), Is.True);
         }
@@ -463,10 +511,11 @@ namespace KeePassGate.Tests
             Directory.CreateDirectory(path);
 
             var log = new Fakes.RecordingGateLog();
-            var audit = new JsonLinesAudit(path, log);
+            var audit = Opened(path, log);
 
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", true)));
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", false)));
+            Written(audit);
 
             Assert.That(audit.Lost, Is.EqualTo(2));
             Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(1),
@@ -484,17 +533,21 @@ namespace KeePassGate.Tests
             Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
-            var audit = new JsonLinesAudit(path, log);
+            var audit = Opened(path, log);
 
             audit.Record(Entry("readEntry", true));
+            Written(audit);
 
+            // Written while the file is held, so that both lines meet the reader.
             using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 audit.Record(Entry("readEntry", true));
                 audit.Record(Entry("readEntry", false));
+                Written(audit);
             }
 
             audit.Record(Entry("readEntry", true));
+            Written(audit);
 
             Assert.That(audit.Lost, Is.EqualTo(2));
             Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(1), "the failure, once");
@@ -504,6 +557,7 @@ namespace KeePassGate.Tests
             using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 audit.Record(Entry("readEntry", true));
+                Written(audit);
             }
 
             Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(2),
@@ -519,7 +573,7 @@ namespace KeePassGate.Tests
             // probe lost about a third of 6400 lines to sharing violations. Each loss is counted
             // and only the first is reported, so nothing else would notice the lock going.
             var path = Paths.Join(_directory, "audit.jsonl");
-            var audit = new JsonLinesAudit(path, null);
+            var audit = Opened(path, null);
             const int threads = 16;
             const int each = 40;
 
@@ -547,6 +601,7 @@ namespace KeePassGate.Tests
                 }
             }
 
+            Written(audit);
             var lines = File.ReadAllLines(path);
 
             Assert.That(audit.Lost, Is.Zero);
@@ -592,7 +647,7 @@ namespace KeePassGate.Tests
         public void An_audit_keeps_what_it_records_only_where_a_file_was_named()
         {
             // What the pace asks before it holds a client back, which it does only to protect a file.
-            Assert.That(new JsonLinesAudit(Paths.Join(_directory, "audit.jsonl"), null).Keeps, Is.True);
+            Assert.That(Opened(Paths.Join(_directory, "audit.jsonl"), null).Keeps, Is.True);
             Assert.That(new JsonLinesAudit(null, null).Keeps, Is.False);
         }
 
@@ -623,7 +678,7 @@ namespace KeePassGate.Tests
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
 
-            var audit = new JsonLinesAudit(path, log);
+            var audit = Opened(path, log);
 
             Assert.That(audit.Path, Is.EqualTo(path));
             Assert.That(
@@ -640,7 +695,9 @@ namespace KeePassGate.Tests
             Directory.CreateDirectory(_directory);
             Grow(path, JsonLinesAudit.RollAt + 1);
 
-            new JsonLinesAudit(path, null).Record(Entry("readEntry", true));
+            var audit = Opened(path, null);
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
 
             Assert.That(File.Exists(path + ".1"), Is.True, "the old lines are set aside, not deleted");
             Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(1), "and the new file starts clean");
@@ -654,7 +711,9 @@ namespace KeePassGate.Tests
             File.WriteAllText(path + ".1", "older");
             Grow(path, JsonLinesAudit.RollAt + 1);
 
-            new JsonLinesAudit(path, null).Record(Entry("readEntry", true));
+            var audit = Opened(path, null);
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
 
             Assert.That(File.ReadAllText(path + ".1"), Does.Not.Contain("older"));
         }
@@ -674,9 +733,10 @@ namespace KeePassGate.Tests
             using (new FileStream(path + ".1", FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
             {
                 var log = new Fakes.RecordingGateLog();
-                var audit = new JsonLinesAudit(path, log);
+                var audit = Opened(path, log);
 
                 audit.Record(Entry("readEntry", true));
+                Written(audit);
 
                 Assert.That(audit.Lost, Is.Zero, "the decision was recorded, so nothing was lost");
                 Assert.That(File.ReadAllText(path), Does.Contain("readEntry"));
@@ -709,10 +769,11 @@ namespace KeePassGate.Tests
 
             File.WriteAllText(path + ".1", Line(older, "aaaa", "eeee") + "\n" + Line(newer, "bbbb", "ffff") + "\n");
 
-            var audit = new JsonLinesAudit(path, null);
+            var audit = Opened(path, null);
             audit.Record(new AuditEntry(newer, "d1e2f3", "aaaa", "eeee", "getEntry", null, null, true, "why"));
             audit.Record(new AuditEntry(older, "d1e2f3", "bbbb", "ffff", "getEntry", null, null, false, "why"));
             audit.Record(new AuditEntry(newer, "d1e2f3", "cccc", "9999", "getEntry", null, null, true, "why"));
+            Written(audit);
 
             var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "dddd" });
 
@@ -736,7 +797,7 @@ namespace KeePassGate.Tests
             var older = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);
             var newer = new DateTimeOffset(2026, 9, 20, 10, 30, 0, TimeSpan.Zero);
 
-            var audit = new JsonLinesAudit(path, null);
+            var audit = Opened(path, null);
             audit.Record(AuditEntry.Admission(
                 newer, "d1e2f3", null, "eeee", "pairRequest", AuditEntry.Approved, "why", "abcdef01", "aaaa"));
             audit.Record(AuditEntry.Admission(
@@ -744,6 +805,7 @@ namespace KeePassGate.Tests
             audit.Record(new AuditEntry(older, "d1e2f3", "dddd", "ffff", "getEntry", null, null, true, "why"));
             audit.Record(AuditEntry.Admission(
                 newer, "d1e2f3", "dddd", "ffff", null, AuditEntry.Revoked, "why", null, null));
+            Written(audit);
 
             var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "cccc", "dddd", "eeee" });
 
@@ -834,19 +896,21 @@ namespace KeePassGate.Tests
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
             var incidents = new GateIncidents(log);
-            var audit = new JsonLinesAudit(path, log, incidents, null);
+            var audit = Opened(path, log, incidents);
             var broken = new AuditEntry(
                 DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "readEntry", "7b1c", "3a9f", false,
                 AccessCheckReason, new UnreadableList());
 
             Assert.DoesNotThrow(() => audit.Record(broken));
             Assert.DoesNotThrow(() => audit.Record(broken));
+            Written(audit);
 
             Assert.That(audit.Lost, Is.EqualTo(2));
             Assert.That(incidents.Count, Is.EqualTo(2), "each one counted on the window under Tools");
             Assert.That(File.Exists(path), Is.False, "and nothing half written");
 
             audit.Record(Entry("readEntry", true));
+            Written(audit);
             Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(1), "the next line is written as usual");
         }
 

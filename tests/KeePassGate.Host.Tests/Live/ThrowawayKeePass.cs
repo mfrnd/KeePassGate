@@ -871,10 +871,18 @@ namespace KeePassGate.Host.Tests.Live
                 database.Close();
             }
 
-            new KeePassGate.Audit.JsonLinesAudit(AuditPath, NullGateLog.Instance).Record(
+            var audit = new KeePassGate.Audit.JsonLinesAudit(AuditPath, NullGateLog.Instance);
+            audit.Record(
                 new KeePassGate.Audit.AuditEntry(
                     at, databaseId, admission.AdmissionKey, admission.ClientKey, "listEntries", root, root, true,
                     "a rule here grants it"));
+
+            // In the file before KeePass starts: `Drain` returns once every line the audit was
+            // handed is written, whichever thread writes it.
+            if (!audit.Drain(TimeSpan.FromSeconds(10)))
+            {
+                throw new InvalidOperationException("the audit did not write the line seeded at " + AuditPath);
+            }
         }
 
         /// <summary>
