@@ -933,52 +933,25 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_invitation_box_takes_the_width_the_page_leaves()
-        {
-            // The row shares the page between a button, a box and an icon, and the box is the part
-            // that grows. A box that ends up a few characters wide still passes every other test
-            // here, because a narrow control fits: what it stops being is readable, and reading a
-            // code out of it is the whole reason it is on screen.
-            //
-            // This pins the arithmetic rather than the hazard. A page that has never been in front
-            // is sized differently by a real dialog than by a panel a test built and laid out, so
-            // the way this actually went wrong is only visible on the desktop, which is what
-            // `DocumentationScreenshots` walks into every time it runs.
-            foreach (var state in States())
-            {
-                using (var panel = state.Panel)
-                {
-                    LayOut(panel, _page.DisplayRectangle.Size);
-
-                    var box = ControlTree.FindByName<TextBox>(panel, GateTab.InvitationBoxName);
-                    Assert.That(box, Is.Not.Null);
-                    Show(box);
-
-                    var page = Page(box);
-                    Assert.That(page, Is.Not.Null);
-
-                    var room = page.ClientSize.Width - page.Padding.Horizontal;
-                    TestContext.Out.WriteLine(state.Description + ": the box has " + box.Width + " of " + room);
-
-                    Assert.That(box.Width, Is.GreaterThanOrEqualTo(room / 2),
-                        state.Description + ": the invitation box is " + box.Width +
-                        " wide on a page offering " + room + ".");
-                }
-            }
-        }
-
-        [Test]
         [TestCase(1.00f)]
         [TestCase(1.25f)]
         [TestCase(1.50f)]
         [TestCase(2.00f)]
         public void The_invitation_box_shows_the_whole_of_a_code(float scaling)
         {
-            // The hazard the test above leaves alone. A box wide enough to read out of still cut
-            // the last character off at 100 percent, which is what the row left it beside "Renew
-            // invite", and nothing here noticed: a narrower box fits the page as well as a wide
-            // one. So the edit control itself is asked, with a code in it, where it puts the last
-            // character, against the room it draws text in.
+            // The row shares the page between a button, a box and an icon, and the box is the part
+            // that grows. A box that ends up a few characters wide still passes every other test
+            // here, because a narrow control fits: what it stops being is readable, and reading a
+            // code out of it is the whole reason it is on screen. A box wide enough to read out of
+            // still cut the last character off at 100 percent, which is what the row left it
+            // beside "Renew invite", and nothing here noticed. So the edit control itself is asked,
+            // with a code in it, where it puts the last character, against the room it draws text
+            // in, which no box narrower than a whole code passes.
+            //
+            // A page that has never been in front is sized differently by a real dialog than by a
+            // panel a test built and laid out, so the way a box once came out too narrow is only
+            // visible on the desktop, which is what `DocumentationScreenshots` walks into every
+            // time it runs.
             using (var scaled = scaling > 1.00f ? ScaledDialog(scaling) : null)
             {
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
