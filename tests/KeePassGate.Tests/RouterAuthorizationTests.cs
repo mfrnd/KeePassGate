@@ -24,6 +24,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class RouterAuthorizationTests
     {
+        /// <summary>
+        /// The keys the authorities here are made over, minted once for the fixture: a test
+        /// that writes into its database or sets what it answers takes an authority of its own
+        /// over them, `Afresh`, and every other test only issues a certificate from them.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         private const string Document =
             "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{" +
             "\"/entries/{uuid}\":{\"get\":{\"operationId\":\"readEntry\",\"x-kpg-verb\":\"read\",\"parameters\":[{\"name\":\"uuid\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\"}}]," +
@@ -153,8 +172,7 @@ namespace KeePassGate.Tests
             // A revoked client still trying. It is answered what every caller without an
             // admission is answered, and the operator who revoked it can see it keep asking.
             ClientIdentity refused;
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _minted.IssueClientToRead("agent-fictitious"))
             {
                 refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
             }
@@ -189,8 +207,8 @@ namespace KeePassGate.Tests
             // The rule for `reader` is still on the node and the record still names it. The list
             // does not any more, so the client the router is handed holds nothing and the rule
             // answers about nobody.
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious", "reader"))
+            using (var authority = _minted.Afresh())
+            using (var certificate = authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 authority.Admit(certificate, "reader");
                 Assume.That(Ask(ClientCredentials.For(certificate, authority, _log)).Status, Is.EqualTo(200));
@@ -217,8 +235,8 @@ namespace KeePassGate.Tests
         {
             // A stranger is told to pair, and this client is admitted: what failed was the
             // listing, for as long as a write on KeePass's thread took.
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious", "reader"))
+            using (var authority = _minted.Afresh())
+            using (var certificate = authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 authority.Admit(certificate, "reader");
                 authority.AdmissionThrows = new VaultUnsettled("the admission records could not be listed");
@@ -858,7 +876,7 @@ namespace KeePassGate.Tests
             // each, asked of a request that reached it, answers `503 frozen` for each operation
             // that section lists, and every other operation has no guard of the store's, so it
             // answers as over a store with room.
-            using (var target = TestAuthority.New())
+            using (var target = _minted.Afresh())
             using (var book = new KeePassGate.Pairing.InvitationBook(TimeSpan.FromMinutes(10), null, _log))
             {
                 target.IsFrozen = frozen;
@@ -955,10 +973,9 @@ namespace KeePassGate.Tests
         {
         }
 
-        private static ClientIdentity Paired(params string[] profiles)
+        private ClientIdentity Paired(params string[] profiles)
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _minted.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }

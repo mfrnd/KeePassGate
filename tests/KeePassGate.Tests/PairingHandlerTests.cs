@@ -33,6 +33,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class PairingHandlerTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here write into its
+        /// store or set what it answers.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         // Where the document declares the two operations, which is how the router chooses them.
         private static readonly string HelloPath = GateOperations.PathOf(GateOperations.PairHello);
         private static readonly string RequestPath = GateOperations.PathOf(GateOperations.PairRequest);
@@ -66,7 +85,7 @@ namespace KeePassGate.Tests
             _atEachDialog = new List<string>();
             _audit = new RecordingAudit();
             _held = new ApprovalBook();
-            _target = TestAuthority.New();
+            _target = _minted.Afresh();
             _log = new RecordingGateLog();
             _incidents = new GateIncidents(_log);
             _book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log);
@@ -175,7 +194,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_that_already_has_a_certificate_finds_no_such_route_either()
         {
-            using (var certificate = _target.IssueAdmittedClient())
+            using (var certificate = _target.IssueAdmittedClientToRead())
             {
                 var context = Send(
                     "POST",
@@ -1371,7 +1390,7 @@ namespace KeePassGate.Tests
             // that client. A further removal under the write makes the approval stale, and the
             // screen reads the row as the dialog showed it, restored and regained by the same
             // client: no dialog comes back, and the approval is written as given.
-            using (var holder = _target.IssueClient("agent-holding", "ops"))
+            using (var holder = _target.IssueClientToRead("agent-holding", "ops"))
             {
                 _target.Admit(holder, "ops");
                 _target.Forget("ops");
@@ -1893,8 +1912,8 @@ namespace KeePassGate.Tests
             // there: the write would give `ops` back to a client no table named. Nothing is
             // written or spent, and the dialog shown again names both clients, its row unchecked
             // and highlighted; the operator checks it again, and that approval is written.
-            using (var first = _target.IssueClient("agent-first", "ops"))
-            using (var second = _target.IssueClient("agent-second", "ops"))
+            using (var first = _target.IssueClientToRead("agent-first", "ops"))
+            using (var second = _target.IssueClientToRead("agent-second", "ops"))
             {
                 var copy = HeldInACopy(first, second, "ops", "ops");
                 _target.BeforeWrite = () =>
@@ -1929,8 +1948,8 @@ namespace KeePassGate.Tests
             // dialog showed. `agent-second`, from a copy, holds `audit`, which the operator left
             // unchecked: the write restores no `audit`. Neither is a client the approval restores
             // a name for that no table showed, so the approval is written at the first Approve.
-            using (var first = _target.IssueClient("agent-first", "ops"))
-            using (var second = _target.IssueClient("agent-second", "audit"))
+            using (var first = _target.IssueClientToRead("agent-first", "ops"))
+            using (var second = _target.IssueClientToRead("agent-second", "audit"))
             {
                 _target.KnownProfiles = new[] { "ops", "audit" };
                 _target.Admit(first, "ops");
@@ -1964,8 +1983,8 @@ namespace KeePassGate.Tests
             // As above, with the approval held for a busy KeePass and the copy synchronized
             // before the retry: the retry's write finds the client, and the retry puts the dialog
             // up again.
-            using (var first = _target.IssueClient("agent-first", "ops"))
-            using (var second = _target.IssueClient("agent-second", "ops"))
+            using (var first = _target.IssueClientToRead("agent-first", "ops"))
+            using (var second = _target.IssueClientToRead("agent-second", "ops"))
             {
                 var copy = HeldInACopy(first, second, "ops", "ops");
                 var approval = Answering(request => PairingApproval.Approved(request.Profiles));
@@ -2518,7 +2537,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_first_dialog_marks_a_name_removed_that_a_client_holds_as_removed_naming_the_client()
         {
-            using (var holder = _target.IssueClient("agent-holding", "ops"))
+            using (var holder = _target.IssueClientToRead("agent-holding", "ops"))
             {
                 _target.Admit(holder, "ops");
                 _target.Forget("ops");
@@ -2666,7 +2685,7 @@ namespace KeePassGate.Tests
             // what the write would tell it for the same store. A database that closed under the
             // connection is answered as a renewal's reading and every connection to a locked
             // database are, since that is a lock nearly always.
-            using (var holder = _target.IssueClient("agent-holding", "ops"))
+            using (var holder = _target.IssueClientToRead("agent-holding", "ops"))
             {
                 _target.Admit(holder, "ops");
             }
@@ -3025,7 +3044,7 @@ namespace KeePassGate.Tests
             // let the connection in, so a client that holds a certificate is told what it is told
             // on every pairing route.
             _target.IsFrozen = true;
-            using (var certificate = _target.IssueAdmittedClient("reader"))
+            using (var certificate = _target.IssueAdmittedClientToRead("reader"))
             {
                 var context = Routed(
                     "POST",
@@ -3090,7 +3109,7 @@ namespace KeePassGate.Tests
         {
             // Pairing writes the approved names onto the list, so a removed name approved again is
             // back for every client whose record still holds it. The operator is shown who.
-            using (var old = _target.IssueClient("ci-runner", "ops"))
+            using (var old = _target.IssueClientToRead("ci-runner", "ops"))
             {
                 _target.Admit(old, "ops");
                 _target.Forget("ops");

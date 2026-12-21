@@ -20,6 +20,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class RevocationOperationTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here write into its
+        /// store or set what it answers.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         private TestAuthority _authority;
         private RecordingAudit _audit;
         private SpecRouter _router;
@@ -27,7 +46,7 @@ namespace KeePassGate.Tests
         [SetUp]
         public void SetUp()
         {
-            _authority = TestAuthority.New();
+            _authority = _minted.Afresh();
             _audit = new RecordingAudit();
             _router = GateOperations.Router("9.9.9", null, new AccessCheck(_audit));
         }
@@ -41,7 +60,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_that_revokes_itself_is_told_so_and_is_no_longer_admitted()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Revoking(Paired(certificate));
 
@@ -57,8 +76,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Only_the_certificate_presented_is_revoked()
         {
-            using (var asking = _authority.IssueAdmittedClient("reader"))
-            using (var other = _authority.IssueAdmittedClient("reader"))
+            using (var asking = _authority.IssueAdmittedClientToRead("reader"))
+            using (var other = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _router.Handle(Revoking(Paired(asking)));
 
@@ -86,7 +105,7 @@ namespace KeePassGate.Tests
             // authorities standing are answered `undecided`.
             _authority.GiveUpAnswers = Outcome(outcome);
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Revoking(Paired(certificate));
 
@@ -104,7 +123,7 @@ namespace KeePassGate.Tests
             // room, and nothing is written down, since nothing was taken away.
             _authority.IsFrozen = true;
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Revoking(Paired(certificate));
 
@@ -120,7 +139,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_that_took_is_written_down_by_the_key_it_took_away()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _router.Handle(Revoking(Paired(certificate)));
 
@@ -141,7 +160,7 @@ namespace KeePassGate.Tests
             // read as the connection was admitted.
             var pairedWith = new string('c', 64);
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _router.Handle(Revoking(
                     ClientIdentity.Paired(_authority.DatabaseId, certificate, pairedWith, new[] { "reader" })));
@@ -168,7 +187,7 @@ namespace KeePassGate.Tests
                 _authority.GiveUpAnswers = Outcome(outcome);
             }
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var client = Paired(certificate);
                 for (var i = 0; i < DecisionPace.Burst; i++)
@@ -192,7 +211,7 @@ namespace KeePassGate.Tests
             // the operation writes no second line of its own.
             _authority.WhenLanded = () => { throw new NullReferenceException("a listener's defect"); };
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.Throws<NullReferenceException>(() => _router.Handle(Revoking(Paired(certificate))));
 
@@ -212,7 +231,7 @@ namespace KeePassGate.Tests
             // anything here, and the operator's own revocation is written down where it lands.
             _authority.GiveUpAnswers = Outcome(outcome);
 
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _router.Handle(Revoking(Paired(certificate)));
 
@@ -223,7 +242,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_connection_with_no_database_behind_it_is_this_plugin_failing()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = new GateContext(Head("DELETE", 0), string.Empty, Paired(certificate));
 
@@ -253,7 +272,7 @@ namespace KeePassGate.Tests
         {
             // It takes no body, so there is no way to name a certificate other than the one
             // presented, and one sent anyway is answered as every undeclared target is.
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 const string body = "{\"certificate\":\"somebody else's\"}";
                 var context = new GateContext(Head("DELETE", Bodies.LengthOf(body)), body, Paired(certificate));
@@ -270,7 +289,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Any_other_method_is_told_the_one_this_path_serves()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = new GateContext(Head("GET", 0), string.Empty, Paired(certificate));
                 new ServedDatabase(null, _authority).PutOn(context);

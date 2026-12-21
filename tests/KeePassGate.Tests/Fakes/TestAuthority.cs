@@ -58,9 +58,9 @@ namespace KeePassGate.Tests.Fakes
         /// A new authority, its host certificate and its gate key, over a store of its own.
         /// </summary>
         /// <remarks>
-        /// Several certificates and keys at a time, so a fixture whose tests only issue clients or
-        /// ask through one mints it once, in `[OneTimeSetUp]`, and a test takes an authority of its
-        /// own only where it changes what the authority holds or answers.
+        /// Several certificates and keys at a time, so a fixture mints it once, in
+        /// `[OneTimeSetUp]`: a test that only issues clients or asks through it shares it, and a
+        /// test that changes what the authority holds or answers takes <see cref="Afresh"/>.
         /// </remarks>
         public static TestAuthority New()
         {
@@ -78,6 +78,21 @@ namespace KeePassGate.Tests.Fakes
             }
 
             return new TestAuthority(authority, host, gateKey);
+        }
+
+        /// <summary>
+        /// An authority over this authority's keys with a store and a state of its own, as this
+        /// authority was when it was minted: for each test of a fixture that mints its keys once,
+        /// where a test writes into its authority's store or sets what it answers.
+        /// </summary>
+        /// <remarks>
+        /// Making the keys is most of what <see cref="New"/> costs, and nothing a test does changes
+        /// them. Every copy names the same database, so a test asking about two databases mints
+        /// the second.
+        /// </remarks>
+        public TestAuthority Afresh()
+        {
+            return new TestAuthority(_authorityKey, _hostKey, (byte[])_gateKey.Clone());
         }
 
         public string DatabaseId

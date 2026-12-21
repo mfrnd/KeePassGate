@@ -22,6 +22,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class PendingChangesTests
     {
+        /// <summary>
+        /// The authority the client certificates here are issued by, made once for the fixture,
+        /// since a test reads only the certificates it issues: the database's own authority is
+        /// the authority each test creates.
+        /// </summary>
+        private TestAuthority _issuer;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _issuer = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _issuer.Dispose();
+        }
+
         [Test]
         public void An_OK_holding_a_name_and_a_lift_writes_both_and_the_log_names_each()
         {
@@ -59,9 +78,8 @@ namespace KeePassGate.Tests
             // operator revoking the same client in the same minute: neither undoes the other.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
-            using (var authority = TestAuthority.New())
-            using (var leaving = authority.IssueClient("agent-fictitious", "ops"))
-            using (var other = authority.IssueClient("agent-invented", "ops"))
+            using (var leaving = _issuer.IssueClientToRead("agent-fictitious", "ops"))
+            using (var other = _issuer.IssueClientToRead("agent-invented", "ops"))
             {
                 var store = new Admissions(live);
                 store.Write(AdmissionRecord.For(leaving, DateTimeOffset.UtcNow, new[] { "ops" }, InventedIssuer.Id));
@@ -96,8 +114,7 @@ namespace KeePassGate.Tests
             // stays in the store beside the revocation, refusing what the revocation refuses too.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
-            using (var authority = TestAuthority.New())
-            using (var client = authority.IssueClient("agent-fictitious", "ops"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "ops"))
             {
                 var store = new Admissions(live);
                 store.Write(AdmissionRecord.For(client, DateTimeOffset.UtcNow, new[] { "ops" }, InventedIssuer.Id));
@@ -122,8 +139,7 @@ namespace KeePassGate.Tests
             // The audit writes its lines for each revocation OK wrote, read off this list.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
-            using (var authority = TestAuthority.New())
-            using (var other = authority.IssueClient("agent-invented", "ops"))
+            using (var other = _issuer.IssueClientToRead("agent-invented", "ops"))
             {
                 new Admissions(live).Write(AdmissionRecord.For(other, DateTimeOffset.UtcNow, new[] { "ops" }, InventedIssuer.Id));
                 var certificate = CertificateDigest.Of(other);
