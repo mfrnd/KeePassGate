@@ -627,6 +627,17 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
+        /// The same, as Windows reads the certificate without its key, for a test that never
+        /// presents it over TLS: <see cref="IssueClientToRead(string, string[])"/> has the reason.
+        /// </summary>
+        public X509Certificate2 IssueAdmittedClientToRead(params string[] profiles)
+        {
+            var certificate = IssueClientToRead("agent-fictitious", profiles);
+            Admit(certificate, profiles);
+            return certificate;
+        }
+
+        /// <summary>
         /// The same, as the certificate and key Bouncy Castle holds, for a client that is not
         /// SChannel.
         /// </summary>

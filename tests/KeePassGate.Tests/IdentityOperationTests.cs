@@ -45,7 +45,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_is_told_who_it_is_as_the_database_admitted_it()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 _authority.Admit(certificate, "reader", "ops");
 
@@ -66,7 +66,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_key_is_the_one_the_operator_revokes_it_by()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = (string)Answered("GET", Identified(certificate))["admissionKey"];
 
@@ -83,8 +83,8 @@ namespace KeePassGate.Tests
             // it into the record; the admission key is the certificate on this connection, which
             // the audit names and a renewal changes. The certificate it paired with is still
             // admitted, as a renewal's origin has to be, and its admission key is neither.
-            using (var paired = _authority.IssueClient("agent-fictitious", "reader"))
-            using (var renewed = _authority.IssueClient("agent-fictitious", "reader"))
+            using (var paired = _authority.IssueClientToRead("agent-fictitious", "reader"))
+            using (var renewed = _authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var first = CertificateDigest.Of(paired);
                 var client = CertificateDigest.ClientKeyOf(paired);
@@ -103,7 +103,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_expiry_is_when_the_certificate_presented_stops_being_admitted()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious", TimeSpan.FromDays(30), "reader"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious", TimeSpan.FromDays(30), "reader"))
             {
                 _authority.Admit(certificate, "reader");
 
@@ -120,7 +120,7 @@ namespace KeePassGate.Tests
         {
             // The record keeps every name it was approved for, and the rules are asked about only
             // the ones the database still names. Both halves are this client's own record.
-            using (var certificate = _authority.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 _authority.Admit(certificate, "reader", "ops");
                 _authority.Forget("ops");
@@ -137,7 +137,7 @@ namespace KeePassGate.Tests
         {
             // What a rule grants at a node is a question about the node. Nothing about a group, an
             // entry or a rule is in here, and the members are exactly the ones the document requires.
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var answer = Answered("GET", Identified(certificate));
 
@@ -153,7 +153,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_HEAD_runs_what_the_GET_runs()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Asking("HEAD", Identified(certificate));
 
@@ -179,7 +179,7 @@ namespace KeePassGate.Tests
         {
             // It needs an admitted certificate, so one the operator revoked is a stranger here as
             // anywhere, and the refusal is recorded against the key the Clients page revoked.
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.Revoke(certificate);
 
@@ -199,7 +199,7 @@ namespace KeePassGate.Tests
         {
             // No rule is asked, as for every operation declaring `none`, so there is no decision to
             // record, and a line for it would bury the ones that are.
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Answered("GET", Identified(certificate));
 
@@ -210,7 +210,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Any_other_method_is_told_the_two_this_path_serves()
         {
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Asking("POST", Identified(certificate));
 
@@ -226,7 +226,7 @@ namespace KeePassGate.Tests
         {
             // A connection on an invitation reaches the pairing routes and nothing else, whatever
             // certificate it carries: what it is told here is what an undeclared path tells it.
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, NullGateLog.Instance))
             {
                 var context = Asking("GET", Identified(certificate));

@@ -24,10 +24,26 @@ namespace KeePassGate.Tests
         private CertifiedKey _issued;
         private X509Certificate2 _certificate;
 
+        /// <summary>
+        /// The authority each test's certificate is issued by, made once for the fixture: nothing
+        /// here changes what the authority holds, and a test needs a certificate of its own, not
+        /// an authority of its own.
+        /// </summary>
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         [SetUp]
         public void SetUp()
         {
-            _authority = TestAuthority.New();
             _issued = _authority.IssueClientKey("agent-fictitious", "ops");
             _certificate = _issued.Read();
         }
@@ -36,7 +52,6 @@ namespace KeePassGate.Tests
         public void TearDown()
         {
             _certificate.Reset();
-            _authority.Dispose();
         }
 
         [Test]
@@ -223,7 +238,7 @@ namespace KeePassGate.Tests
         {
             // Two things stapled together rather than an admission, and a PKCS#12 carried in place
             // of a bare certificate.
-            using (var other = _authority.IssueClient("agent-invented"))
+            using (var other = _authority.IssueClientToRead("agent-invented"))
             {
                 var members = Members();
                 members["der"] = Convert.ToBase64String(other.RawData);
