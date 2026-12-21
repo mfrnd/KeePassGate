@@ -15,6 +15,7 @@ using KeePassGate.Gate;
 using KeePassGate.Store;
 using KeePassGate.Transport;
 using NUnit.Framework;
+using Org.BouncyCastle.Crypto.Parameters;
 
 using KeePassGate.Testing;
 
@@ -709,16 +710,6 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Serving_a_real_database_writes_no_key_anywhere()
         {
-            // Locked against every other test process this account runs, so that a key one of
-            // them writes never lands inside this window: `PrivateKeyFiles.Lock` says why.
-            using (PrivateKeyFiles.Lock())
-            {
-                Serving_a_real_database_writes_no_key_anywhere_while_locked();
-            }
-        }
-
-        private void Serving_a_real_database_writes_no_key_anywhere_while_locked()
-        {
             // The claim the whole design rests on, checked at the end of the chain rather than at
             // the start: a key that came out of a KDBX file and into a handshake, and no file.
             //
@@ -734,70 +725,25 @@ namespace KeePassGate.Host.Tests
             // So each handshake is the gate's own, through `GateListener` over these targets,
             // which is where such a return would land: one made beside it, with a TLS server built
             // for the test, would stay green over a listener that wrote a key on every connection.
-            // It is worth its three handshakes for that alone.
             //
-            // **Asked more than once, because the directories are not ours.** Both belong to the
-            // whole logon session, so anything else running can put a file in one inside the
-            // window and read exactly like a regression here. That is not hypothetical: it failed
-            // against the other test assembly, run beside this one by `dotnet test` on the
-            // solution, and passed alone immediately after.
-            //
-            // What tells the two apart is repetition rather than a quiet moment afterwards. A gate
-            // that writes a key writes one every time it serves, so a single clean attempt is
-            // enough to acquit it; something else on the machine has to interfere with every
-            // attempt in a row to convict it. The earlier version watched an idle window after the
-            // fact instead, which only ever caught interference that was still going on, and it
-            // failed rather than saying it could not tell.
-            //
-            // Each attempt mints its own authority, so none of them is a second handshake with a
-            // key the first one already put somewhere.
-            var appeared = new List<string>();
-
-            for (var attempt = 0; attempt < Attempts; attempt++)
+            // **Only the target's keys count**, because the directories are not ours. Both belong
+            // to the whole account, and a run in another logon session writes beside this one with
+            // no lock between them, so a key file is the gate's own only when the key in it is the
+            // host key or the authority key the target holds, which nothing else holds. Each
+            // attempt recreates the authority, so a later attempt serves keys of its own: an
+            // attempt that asked to create a second time was refused, which made the test
+            // inconclusive against the very return it guards.
+            PrivateKeyFiles.AssertNoneWritten(() =>
             {
-                CreateAuthorityIn(_first);
+                var made = ServiceFor(_first).Recreate();
+                Assert.That(made.Succeeded, Is.True, made.Message);
                 var target = _targets.Current()[0];
 
-                var before = PrivateKeyFiles.Names();
                 Assert.That(Served(target), Is.EqualTo("ok"));
-
-                var written = PrivateKeyFiles.Appeared(before);
-                if (written.Length == 0)
-                {
-                    return;
-                }
-
-                appeared.AddRange(written);
-            }
-
-            // Every attempt saw one, which is either the gate or a machine writing keys throughout.
-            // One last look at an idle window separates those, and saying the run cannot tell is
-            // worth more than accusing the code or quietly passing.
-            var idle = PrivateKeyFiles.Names();
-            Thread.Sleep(IdleWindow);
-
-            if (PrivateKeyFiles.Appeared(idle).Length > 0)
-            {
-                Assert.Inconclusive(
-                    "something else on this machine is writing private keys throughout, so this" +
-                    " run cannot tell whether the gate wrote one");
-            }
-
-            Assert.Fail("a private key reached the disk on every attempt: " +
-                        string.Join(", ", appeared));
+                return new[] { target.Host, target.AuthorityKey }
+                    .Select(key => (ECPublicKeyParameters)key.Certificate.GetPublicKey());
+            });
         }
-
-        /// <summary>
-        /// How many handshakes have to write a key before the gate is the one being accused.
-        /// </summary>
-        /// <remarks>
-        /// Three. A regression writes one every time, so this costs three handshakes in the failing
-        /// case and one in the passing case, which is the run everybody has.
-        /// </remarks>
-        private const int Attempts = 3;
-
-        /// <summary>How long to watch an idle machine before believing it wrote nothing.</summary>
-        private static readonly TimeSpan IdleWindow = TimeSpan.FromMilliseconds(250);
 
         /// <summary>
         /// A handshake with the gate this plugin serves, its listener over these targets writing to
