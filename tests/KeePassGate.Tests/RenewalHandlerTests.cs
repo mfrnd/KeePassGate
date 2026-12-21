@@ -1892,10 +1892,13 @@ namespace KeePassGate.Tests
         [Test]
         public void A_renewal_a_lock_kept_off_the_screen_is_not_written_down_as_unanswered()
         {
-            // S081, as pairing has it: never shown, so nobody was asked.
-            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, _log);
+            // S081, as pairing has it: never shown, so nobody was asked. The screen and the
+            // handler write to the same audit, since the screen writes the line of a dialog it
+            // takes away.
+            var audit = new AdmissionAudit(_audit);
+            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, null, audit, _log);
             var handler = new RenewalHandler(
-                prompt, _options, new AuthorityIssuer(), () => _now, _session, new AdmissionAudit(_audit), _log, _held);
+                prompt, _options, new AuthorityIssuer(), () => _now, _session, audit, _log, _held);
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -1969,7 +1972,8 @@ namespace KeePassGate.Tests
             var aCenturyOn = new AuthorityIssuer(
                 () => DateTimeOffset.UtcNow + AuthorityIssuer.AuthorityLifetime + TimeSpan.FromDays(1));
             var handler = new RenewalHandler(
-                FakeRenewalApproval.Approving(), new PairingOptions(), aCenturyOn, () => _now, _session, null, _log);
+                FakeRenewalApproval.Approving(), new PairingOptions(), aCenturyOn, () => _now, _session,
+                new AdmissionAudit(_audit), _log);
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {

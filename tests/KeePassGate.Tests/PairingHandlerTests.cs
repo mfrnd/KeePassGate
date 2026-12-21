@@ -513,7 +513,9 @@ namespace KeePassGate.Tests
             // S081. It waited for the screen while KeePass locked and was never shown, so nobody
             // was asked and the audit records nothing, as with no screen to ask. It was taken
             // for a dialog the lock closed, written down as left unanswered, and logged as closed.
-            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, _log);
+            // The screen writes that line itself, so it is given the audit the handler writes to.
+            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(
+                new FakeUiThread(), databaseId => false, null, new AdmissionAudit(_audit), _log);
             Hello(ClientProof());
 
             var context = Request("agent-fictitious", Array.Empty<string>(), prompt);
