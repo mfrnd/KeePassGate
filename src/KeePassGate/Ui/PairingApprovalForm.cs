@@ -1590,6 +1590,23 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
+        /// Ends a moment held back now, as its timer does once <see cref="ApproveHeldBack"/> has
+        /// passed, and does nothing while no moment is held back.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test of what follows the moment does not wait the moment out: the
+        /// timer still ends a moment no test ends, and a test of the moment's own length waits
+        /// for it.
+        /// </remarks>
+        internal void EndHeldBack()
+        {
+            if (_arming.Enabled)
+            {
+                Arm();
+            }
+        }
+
+        /// <summary>
         /// Every key pressed on the dialog goes nowhere while a press is held back,
         /// <see cref="Hold"/>, but Enter and Escape: asked here before the key reaches the window
         /// it is typed on, so that no letter, with Alt or without, presses a button by its

@@ -712,6 +712,7 @@ namespace KeePassGate.Tests
                 Assert.That(refuse.Focused, Is.True, "Tab moved the focus");
 
                 var approve = Button(dialog, GateTab.ApproveButtonName);
+                dialog.EndHeldBack();
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                 Press(refuse, Keys.Tab);
                 Assert.That(refuse.Focused, Is.False, "Tab moves no focus once the moment has passed");
@@ -748,6 +749,7 @@ namespace KeePassGate.Tests
                 Assert.That(box.Focused, Is.True, key + " moved the focus");
 
                 var approve = Button(dialog, GateTab.ApproveButtonName);
+                dialog.EndHeldBack();
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                 Press(box, key);
                 Assert.That(first.Top, Is.LessThan(0), key + " scrolls no table once the moment has passed");
@@ -848,6 +850,7 @@ namespace KeePassGate.Tests
                     Assert.That(Change(dialog), Is.Empty);
                     var approve = Button(dialog, GateTab.ApproveButtonName);
                     Assert.That(approve.Enabled, Is.False, "Approve takes no press for a moment after a Refresh");
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
 
                     BoxOf(list, 0).Checked = true;
@@ -1030,15 +1033,17 @@ namespace KeePassGate.Tests
                 using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromMinutes(2)))
                 {
                     var approve = Button(dialog, GateTab.ApproveButtonName);
-                    var since = ShownOffScreen(dialog);
+                    ShownOffScreen(dialog);
                     authority.Forget("reader");
                     dialog.Watch();
 
-                    Assert.That(PumpUntil(() => since.Elapsed > PairingApprovalForm.ApproveHeldBack + TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(10)), Is.True);
+                    dialog.EndHeldBack();
+                    OffScreenForm.Pump();
                     Assert.That(approve.Enabled, Is.False, "its moment passed, and a change still waits");
 
                     Button(dialog, GateTab.ApprovalRefreshName).PerformClick();
                     OffScreenForm.Pump();
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Assert.That(Backgrounds(Profiles(dialog))[1], Is.EqualTo(PairingApprovalForm.ChangedBackground), "the row a Refresh changed");
                     Assert.That(Checks(Profiles(dialog)), Is.EqualTo(new[] { true, false }),
@@ -1148,6 +1153,7 @@ namespace KeePassGate.Tests
                     Assert.That(Checks(list), Is.EqualTo(shown), "a Space toggled a row");
 
                     var approve = Button(dialog, GateTab.ApproveButtonName);
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Assert.That(approve.Focused, Is.False, "enabling Approve took the focus");
                     Press(view, Keys.Tab);
@@ -1688,6 +1694,7 @@ namespace KeePassGate.Tests
                         PressAt(dialog, stood);
                         Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a press in the moment answered the dialog");
 
+                        dialog.EndHeldBack();
                         Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                         PressAt(dialog, stood);
                         Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a press after the moment answered the dialog");
@@ -1824,7 +1831,8 @@ namespace KeePassGate.Tests
                     Assert.That(Rows(list)[1][1], Is.Empty, "F5 in the moment held back showed the change");
 
                     var refresh = Button(dialog, GateTab.ApprovalRefreshName);
-                    Assert.That(PumpUntil(() => since.Elapsed > PairingApprovalForm.ApproveHeldBack + TimeSpan.FromMilliseconds(100), TimeSpan.FromSeconds(10)), Is.True);
+                    dialog.EndHeldBack();
+                    OffScreenForm.Pump();
                     failing = true;
                     dialog.Watch();
                     var box = Focus(BoxOf(list, 2));
@@ -4004,6 +4012,7 @@ namespace KeePassGate.Tests
                     Assert.That(view.Focused, Is.True, "the focus went elsewhere than the view");
 
                     var approve = Button(dialog, GateTab.ApproveButtonName);
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Press(view, Keys.Space);
                     Assert.That(Checks(list), Is.EqualTo(new[] { false, true }), "Space on the view changed a check");
