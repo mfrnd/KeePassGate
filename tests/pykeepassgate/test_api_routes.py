@@ -885,8 +885,21 @@ def test_a_limit_raised_on_the_client_reads_an_attachment_whole(
     assert raised.attachment(UUID, "disk.img").content == content
 
 
-def test_a_moment_the_gate_did_not_write_is_absent_rather_than_wrong(
-    gate: FakeGate, paired: GateClient
+@pytest.mark.parametrize(
+    "created",
+    [
+        "not a time",
+        # A time the gate did not write is `None`, as one it wrote wrongly already was. A number
+        # used to reach `strptime` and leave as a `TypeError`.
+        20260304,
+    ],
+    ids=[
+        "a moment the gate did not write is absent rather than wrong",
+        "a moment that is not text is absent rather than a crash",
+    ],
+)
+def test_a_moment_that_will_not_read_is_absent(
+    gate: FakeGate, paired: GateClient, created: object
 ) -> None:
     answering(
         gate,
@@ -895,7 +908,7 @@ def test_a_moment_the_gate_did_not_write_is_absent_rather_than_wrong(
             "group": OTHER,
             "fields": {},
             "protected": [],
-            "created": "not a time",
+            "created": created,
             "expires": None,
         },
     )
@@ -1496,26 +1509,6 @@ def test_an_answer_this_client_cannot_read_is_a_protocol_error(
 
     with pytest.raises(ProtocolError):
         call(paired)
-
-
-def test_a_moment_that_is_not_text_is_absent_rather_than_a_crash(
-    gate: FakeGate, paired: GateClient
-) -> None:
-    # A time the gate did not write is `None`, as one it wrote wrongly already was. A number used
-    # to reach `strptime` and leave as a `TypeError`.
-    answering(
-        gate,
-        {
-            "uuid": UUID,
-            "group": OTHER,
-            "fields": {},
-            "protected": [],
-            "created": 20260304,
-            "expires": None,
-        },
-    )
-
-    assert paired.entry(UUID).created is None
 
 
 @pytest.mark.parametrize("kind", [Entry, Group, Field, Attachment, GateClient])
