@@ -337,7 +337,11 @@ def pause(seconds: float) -> None:
 
 
 def now() -> datetime:
-    """The moment, in UTC, that a `heldUntil` is compared with."""
+    """The moment, in UTC, that a `heldUntil` and a certificate's expiry are compared with.
+
+    This machine's clock, read here for every comparison of either, so that a test can set it
+    ahead of the gate's.
+    """
     return datetime.now(UTC)
 
 

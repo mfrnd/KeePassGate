@@ -185,10 +185,10 @@ identity this client stored.
 `status` connects and asks. `identity` states what this client is without connecting, which is what
 to run when nothing is answering, to find out which side the problem is on: the subject, the client
 key, the admission key, the database, the profiles the operator approved at pairing or at the last
-renewal, when the certificate expires and whether it has, or that the stored moment is not one it
-can read, which leaves the gate to decide, whether the key is encrypted, the port, and where the
-identity is stored. The expiry and the key are what stop every other command before it dials, and
-`identity` reads both off the stored files without asking for a password.
+renewal, when the certificate expires and whether it has, read off the certificate itself, as every
+command that dials reads it, rather than off `client.json`, whether the key is encrypted, the port,
+and where the identity is stored. The expiry and the key are what stop every other command before it
+dials, and `identity` reads both off the stored files without asking for a password.
 
 `whoami` asks the gate who this client is, as the database admitted it: the subject, the client key,
 the admission key, when the certificate stops being admitted, and two lists of profiles. The
@@ -264,8 +264,13 @@ a certificate of a client the operator revoked on the Clients page, a certificat
 `revoke` then removes the files as well, states the gate already refused it, and exits 0.
 
 A file that will not go once the certificate is given up, such as a file held open on Windows,
-leaves the revocation standing: `revoke` prints what it gave up and the admission key all the
-same, and names on standard error the directory to remove by hand, with exit code 1.
+leaves the revocation standing, and every other file of the four goes all the same, so that what is
+left holds no certificate, or, where the file held is `identity.pem`, a certificate with nothing
+naming whose it is. In the identity's own directory that is never read as an identity. In
+`.renewing` or `.retired`, the next renewal names it as a certificate nothing can present, since
+nothing tells it from the only key of a certificate the gate admits, and removing that directory
+once the file is let go is all there is to do. `revoke` prints what it gave up and the admission key
+all the same, and names on standard error the directory to remove by hand, with exit code 1.
 
 From a program, `revoke_certificate` asks the gate and leaves the files alone, and `forget` removes
 them:
@@ -296,51 +301,120 @@ after they approve, nothing is issued yet and the gate holds the approval, stati
 once that moment has passed, or KeePass locked in between, is `GateBusy` raised, with
 `held_until` stating when it ran out, and asking again then shows them the dialog again.
 
-The new identity is written into a directory ending `.renewing` and a copy of the old identity
-into a directory ending `.retired`, both directories made before the operator is asked, so that a
+The new identity is written into a directory ending `.renewing` and a copy of the old identity into
+a directory ending `.retired`, both directories made before the operator is asked, so that a
 directory that cannot be made costs nothing. Only then are the four files of the identity written
-over with the new files: **anything else kept in the directory stays where it is**. A renewal that
-stops once the new identity is stored, before it is in place, leaves it whole in `.renewing`, and
-the gate already admits it: `renew` states so, but for a renewal ended with Ctrl+C there, which
-prints `interrupted` and leaves the telling to the next renewal. That renewal, while the identity's
-own files still read, refuses to start rather than write over the only key for it, and states how to
-finish: by copying its four files over the identity's, or, where that leaves a whole identity in
-place, by giving it up with `revoke --directory`. Where nothing keeps a copy of the old identity, it
-states as well that the old certificate is given up first, since copying over it would leave that
-certificate admitted with nobody holding its key. **Until the new identity is stored, it is held in
-memory alone**: a crash or a power loss loses it, and so does a failure of the write that stores it,
-which `renew` reports as a certificate the gate admits and nothing here holds, naming its admission
-key, or an answer that does not read, raised as `ProtocolError` after the operator approved. The
-gate admits that certificate all the same, and the operator takes it away alone, as after a renewal
+over with the new files: **anything else kept in the directory stays where it is**. `.renewing` is
+then taken away, `identity.pem` first and `client.json` next, and every file of it that will go
+goes, so that a crash between two of them leaves no certificate there, and a file in it that another
+program holds open, an antivirus scanner on Windows among them, stays alone. Any file but
+`identity.pem` then holds no certificate, which a renewal writes over. An `identity.pem` held open
+in `.renewing` holds the certificate this client presents, which the next renewal forgets, since the
+identity in place holds it too. Held open in `.retired`, it holds the certificate given up already,
+which the next renewal names as a certificate nothing can present, since nothing tells it from the
+only key of a certificate the gate admits, and removing `.retired` once the file is let go is then
+all there is to do.
+
+**The identity in place has to hold the certificate this client presents.** The renewal copies
+that identity into `.retired` and gives its certificate up by presenting the copy, so where the
+identity's own files no longer hold that certificate with the whole of its key, as pairing again or
+a renewal in another program leaves them, `renew` refuses to start with nothing asked and names the
+directory to open again. The certificate this client presents is the certificate it opened with, or
+the new certificate once a renewal puts it in place.
+
+**A renewal that stops once the new identity is stored, before it is in place, leaves it whole in
+`.renewing`**, and the gate already admits it: `renew` states so, but for a renewal ended with
+Ctrl+C there, which prints `interrupted` and leaves the telling to the next renewal. That renewal
+presents the new identity to ask the gate about it first, and where the gate admits it, refuses to
+start rather than write over the only key for it, and states how to finish: by copying its four
+files over the identity's, or, where that leaves a whole identity in place, by giving it up with
+`revoke --directory`. Where the gate refuses it, given up since, the renewal forgets it and goes on,
+and so it does where its certificate has expired by this machine's clock, but only once the gate
+admits the certificate this client presents: a clock running ahead of the gate's makes a certificate
+the gate admits look expired, and where the old certificate was given up already, the new identity
+is the only identity of this client the gate admits. Where the gate does not admit this client,
+`renew` raises `NotAdmitted` naming `.renewing`, with nothing touched. Where nothing keeps a copy of
+the old identity, the steps give the old certificate up first, or have the operator take it away
+alone, and copy the new identity in after that, since copying over the old identity first would
+leave its certificate admitted with nobody holding its key. Where the identity's own files no longer
+hold that certificate either, the steps ask the operator to keep the new certificate, by its
+admission key, and to take away alone the certificate it renewed from where the clients page still
+lists it, usually the client's earlier row. A row whose certificate a program on another machine
+presents, as a copy of this identity renewed there leaves it, is that program's, and stays. Each
+certificate is named by its admission key, which the tooltip of its row shows, since the order of
+the rows follows the gate's clock.
+
+**A new certificate in `.renewing` that nothing can present stops the renewal too**, with nothing
+asked: a key cut short, or files beside it that do not load as an identity, as a crash while the new
+identity is stored leaves them. A key stored under a password that PyKeePassGate is not given, or
+that does not open it, is no such certificate: that refusal comes out as it came, since nothing
+tells it from damage inside the encryption, and the key may be whole. The gate may admit that
+certificate until it expires, so the renewal names it by its admission key for the operator to take
+away alone, and removing `.renewing` then lets the renewal go on. This reverses writing over such a
+directory, which took the new identity for held in memory alone until all four of its files were
+stored: a crash after its certificate and key were written left the only key of a certificate the
+gate admits there, and the next renewal wrote over it with nothing named. **Until its certificate is
+written, the new identity is held in memory alone**: a crash or a power loss loses it, and so does a
+failure of the write that stores it, which `renew` reports as a certificate the gate admits and
+nothing here holds, naming its admission key, or an answer that does not read, raised as
+`ProtocolError` after the operator approved. The gate admits that certificate all the same, until it
+expires or the operator takes it away alone, as after a renewal
 [ended with Ctrl+C](#read-what-a-command-prints-from-a-program).
+
+**A file in `.renewing`, `.retired` or the identity's own directory that will not be read stops the
+renewal** with nothing asked, since what it holds may be the only key, and so does a key there in a
+form PyKeePassGate cannot read. What holds no certificate that reads is written over, since no key
+is there to keep.
+
+**A crash or a power loss while the four files are written over can leave a file of the four cut
+short.** Where the file left reads, as a file missing only its last line break can, the identity
+still opens, and the next renewal refuses to start over the new identity in `.renewing`, stating
+how to finish.
 
 **What either directory holds is taken for this client's only when it trusts the authority this
 client trusts and holds this client's certificate or carries this client's key**, as everything a
-renewal leaves there does. A renewal stores the client key the gate's answer names in all three
-directories, which corrects a key stored wrong: the answer names the key the record carries. Where
-it corrects the key, the copy of the old identity is written before the new identity, and otherwise
-the new identity goes first. So a renewed identity in `.renewing` under a key the identity in place
-does not carry is still this client's when the copy in `.retired` carries that key, which is what a
-renewal stopped before putting it in place leaves. Another client's identity kept in either
-directory, by a `--directory` naming that path, stops the renewal with nothing asked and nothing
-there touched, since presenting it would revoke it on the gate and forgetting it would remove its
-files.
+renewal leaves there does. The authority is compared as the certificates each `authority.pem`
+holds, so a file a crash left missing its last line break, which still opens, trusts what the whole
+file trusts, while a file holding a second certificate after the first trusts another authority,
+and a file gone or holding none that reads tells nothing either way. A renewal stores the client key
+the gate's answer names in all three directories, which corrects a key stored wrong: the answer
+names the key the record carries. Where it corrects the key, the copy of the old identity is written
+before the new identity, and otherwise the new identity goes first. So a renewed identity in
+`.renewing` under a key the identity in place does not carry is still this client's when the copy in
+`.retired` carries that key, which is what a renewal stopped before putting it in place leaves.
+Another client's identity kept in either directory, by a `--directory` naming that path, stops the
+renewal with nothing asked and nothing there touched, since presenting it would revoke it on the
+gate and forgetting it would remove its files.
 
 **Renew before the certificate runs out.** The gate renews only a certificate it still admits, and
 one that has expired by the gate's clock is refused as it refuses a stranger. So this client asks
 nothing with one that has expired by this machine's clock: once that clock is five minutes past the
 moment, it raises `NotAdmitted` naming it, before anything is dialed, and the way back is pairing
-again. The five minutes are for a clock running ahead of the gate's, which would otherwise give up
-on a renewal the gate still grants; a clock running behind dials and meets the gate's `401`. Beyond
-that the two clocks are taken to agree, which on loopback, one machine, they do.
+again. The moment is read off the certificate this client presents, as the gate reads it, and not
+off `client.json`, which a crash while a renewal writes the four files over can leave beside the new
+certificate. The five minutes are for a clock running ahead of the gate's, which would otherwise
+give up on a renewal the gate still grants; a clock running behind dials and meets the gate's `401`.
+Beyond that the two clocks are taken to agree, which on loopback, one machine, they do.
 
-When giving the old certificate up does not happen, the renewal has still worked, and this client
-is the new identity. The old one is then kept beside it, in a directory ending `.retired`, because
+When giving the old certificate up does not happen, the renewal has still worked, and this client is
+the new identity. The old identity is then kept beside it, in a directory ending `.retired`, because
 giving a certificate up takes presenting it: `revoke --directory` on that directory gives it up and
-removes it, and `renew` states so, with exit code 1. A later renewal tries first: it gives the kept
-certificate up itself, and forgets it once the gate takes it back, already refuses it or it has
-expired. Only while the gate still admits it and will not take it back does the renewal refuse to
-start.
+removes it, and `renew` states so, with exit code 1. A later renewal tries first, once the gate
+admits the certificate this client presents, which it asks with `GET /gate/whoami`: where the gate
+refuses that certificate, the kept identity may be the identity of this client the gate still
+admits, so `renew` raises `NotAdmitted` naming `whoami --directory` on `.retired`, with nothing
+given up. It then gives the kept certificate up itself, and forgets it once the gate takes it back
+or already refuses it, or where it has expired by the certificate's own dates, since the gate admits
+this client, without presenting it. The renewal refuses to start while giving the kept certificate
+up does not happen, and while a kept certificate that nothing can present has not expired: a key cut
+short, files that do not load or open as an identity, or an `identity.pem` alone, as a removal that
+could not take it away leaves it. Nothing can give that certificate up, so the renewal names it by
+its admission key, for the operator to take away alone with **Take certificate away** in the menu of
+its row on the [clients page](clients.md#taking-a-single-certificate-away), and removing `.retired`
+then lets the renewal go on; for an `identity.pem` alone, a certificate given up already, removing
+`.retired` once the file is let go is all there is to do. Revoking the client there would revoke the
+certificate in place as well. A key under a password PyKeePassGate is not given, or that does not
+open it, comes out as that refusal instead.
 
 From a program:
 
@@ -1130,8 +1204,10 @@ after the client has gone spends the invitation, or grants the renewal, all the 
 [clients page](clients.md) then lists a certificate this client never received. Ask the operator
 to refuse it instead. A pairing approved that way leaves a client on the list that the operator
 can revoke. After `renew`, the certificate this client already holds goes on working, and the
-certificate it never received is the first row of this client on the list: **Take certificate
-away** in that row's menu
+certificate it never received is the row of this client whose admission key, which the tooltip
+of the row shows, is neither the key `identity` prints nor, where a `.retired` directory is kept
+beside the identity, the key `identity --directory` prints for that directory, and usually the
+first row of this client on the list: **Take certificate away** in that row's menu
 [takes it away alone](clients.md#taking-a-single-certificate-away), where revoking there
 revokes the client with both.
 

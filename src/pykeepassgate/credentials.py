@@ -49,7 +49,6 @@ import os
 import re
 import stat
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import TracebackType
 from typing import Any, TypeGuard
@@ -217,38 +216,6 @@ class Credentials:
         return key
 
     @property
-    def expired(self) -> bool:
-        """Whether the certificate has expired, by `expires` and this machine's clock.
-
-        The gate refuses an expired certificate as it refuses a stranger, with nothing to say
-        why, so a client that knows it has expired says so itself. False for an `expires` this
-        cannot read as well, which leaves the gate to say: a client refused on a guess would be
-        one refused for nothing.
-        """
-        return self.expired_by(timedelta(0))
-
-    def expired_by(self, margin: timedelta) -> bool:
-        """Whether the certificate expired more than `margin` ago by this machine's clock.
-
-        What a client asks before refusing to dial, with the leeway a clock running ahead of the
-        gate's is owed; False for an `expires` this cannot read, as `expired` is.
-        """
-        ends = self.expiry
-        return ends is not None and ends + margin < datetime.now(UTC)
-
-    @property
-    def expiry(self) -> datetime | None:
-        """`expires` as a moment in UTC, or `None` where it is not one this client can read.
-
-        What the gate writes is RFC 3339 in UTC to the second, so anything else is a `client.json`
-        somebody edited or something older wrote.
-        """
-        try:
-            return datetime.strptime(self.expires, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
-        except ValueError:
-            return None
-
-    @property
     def key_encrypted(self) -> bool:
         """Whether the key in `identity.pem` is stored under a password.
 
@@ -262,7 +229,7 @@ class Credentials:
         except OSError as error:
             raise StorageError(f"{self.identity} will not read: {error}") from error
 
-        if b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in held:
+        if encrypts_key(held):
             return True
 
         if b"-----BEGIN PRIVATE KEY-----" in held:
@@ -277,40 +244,90 @@ class Credentials:
         The plugin keys this client's admission record on the same digest, and its audit file
         names this certificate by it on every line, as `admissionKey`, so a person holding both can
         tell which lines are this certificate's. A renewal changes it, and `client_key` does not.
-        Read off the certificate in `identity.pem` rather than stored beside it, so
-        it cannot disagree with the certificate this client presents; nothing about the key is
-        read, so an encrypted one needs no password here.
+        Read off the certificate in `identity.pem` rather than stored beside it, so it cannot
+        disagree with the certificate this client presents, `certificate_in`.
         """
-        try:
-            certificate = x509.load_pem_x509_certificate(self.identity.read_bytes())
-        except (OSError, ValueError) as error:
-            raise StorageError(
-                f"{self.identity} holds no certificate this client can read"
-            ) from error
-
-        return _digest(certificate)
+        return admission_key_of(certificate_in(self.identity))
 
 
-def admission_key_in(held: dict[str, bytes]) -> str:
-    """The admission key of the certificate in an identity's four files, held in memory.
+def certificate_in(identity: Path) -> x509.Certificate:
+    """The certificate the `identity.pem` at `identity` holds, read off the file.
 
-    The digest `Credentials.admission_key` reads off the disk, for a renewed identity a renewal
-    holds and could not store: the operator takes its certificate away by the admission key the
-    clients page shows on its row. What `contents` made always reads.
+    What the admission key is taken over and what holds the moment the certificate expires, which
+    `client.json` stores beside it only as the gate wrote it. Nothing about the key is read, so an
+    encrypted key needs no password here. A `StorageError` naming the file where it holds no
+    certificate this client can read.
     """
-    return _digest(x509.load_pem_x509_certificate(held[IDENTITY_FILE]))
+    try:
+        return x509.load_pem_x509_certificate(identity.read_bytes())
+    except (OSError, ValueError) as error:
+        raise StorageError(f"{identity} holds no certificate this client can read") from error
 
 
-def _digest(certificate: x509.Certificate) -> str:
-    """SHA-256 over a certificate's DER in lower case hex, which is the plugin's admission key."""
+def admission_key_of(certificate: x509.Certificate) -> str:
+    """SHA-256 over a certificate's DER in lower case hex, which is the plugin's admission key.
+
+    The only digest this client takes of a certificate: `Credentials.admission_key` reads it off
+    the certificate on the disk, and a renewal names by it a certificate it holds in memory or
+    finds beside the identity, for the operator to find on the clients page, whose tooltips show
+    it whole.
+    """
     return hashlib.sha256(certificate.public_bytes(serialization.Encoding.DER)).hexdigest()
+
+
+def anchors(authority: bytes) -> list[bytes]:
+    """The certificates the bytes of an `authority.pem` hold, each as DER, in the order written.
+
+    What trusting that file means, compared as certificates rather than byte for byte, so that a
+    file missing only its last line break, which `ssl` reads as it reads the whole file, trusts
+    what the whole file trusts. Raises `ValueError` where the file holds no certificate that
+    reads.
+    """
+    return [
+        certificate.public_bytes(serialization.Encoding.DER)
+        for certificate in x509.load_pem_x509_certificates(authority)
+    ]
+
+
+def encrypts_key(identity: bytes) -> bool:
+    """Whether the bytes of an `identity.pem` hold a key stored under a password, by its label.
+
+    `save` writes a key it was given a password for as an `ENCRYPTED PRIVATE KEY`, so nothing is
+    decrypted to tell.
+    """
+    return b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in identity
+
+
+def holds_key(identity: bytes) -> bool:
+    """Whether the bytes of an `identity.pem` hold a certificate and the whole of the key after it.
+
+    What a renewal keeps beside an identity is worth keeping only for that key, and a file holding
+    less, cut short or edited by hand, leaves no key that anything could present. **The key is read
+    up to its end and not opened**, so an encrypted key needs no password here: `cryptography`
+    asks for the password only of a key block it has read whole, and refuses a block cut short as
+    it refuses no block at all.
+    """
+    try:
+        x509.load_pem_x509_certificate(identity)
+    except ValueError:
+        return False
+
+    try:
+        serialization.load_pem_private_key(identity, password=None)
+    except TypeError:
+        # Encrypted, and read whole.
+        return True
+    except ValueError:
+        return False
+
+    return True
 
 
 def _is_key(value: object) -> TypeGuard[str]:
     """Whether a value is a key in the shape the gate writes: 64 characters of lower case hex.
 
-    The shape of an admission key as `_digest` makes it, and of a client key as the gate hands it
-    over and `save` stores it.
+    The shape of an admission key as `admission_key_of` makes it, and of a client key as the gate
+    hands it over and `save` stores it.
     """
     return (
         isinstance(value, str)
@@ -325,16 +342,46 @@ def forget(directory: Path) -> None:
     For an identity nothing can use any more, which is one whose certificate has been revoked: a
     private key kept for a certificate the gate refuses protects nothing and is one more copy of a
     key to look after. Only the four files this client writes are touched, so a directory holding
-    anything else is left holding it, and a file already gone is not an error.
+    anything else is left holding it, and a file already gone is not an error, nor is a name that
+    is a file rather than a directory, which holds none of the four: Linux refuses each file under
+    it with `NotADirectoryError`, where Windows answers that the file is not found.
+
+    **`identity.pem` goes first and `client.json` next, and every file that will go goes.** A
+    crash or a power loss between two of them leaves no certificate, which nothing reads as an
+    identity, and a renewal writes over what is left. A file another program holds open, an
+    antivirus scanner on Windows among them, stays, and the files after it are taken away all the
+    same: any other file held stays without a certificate beside it, and so is no identity either,
+    while an `identity.pem` held stays alone, a certificate and its key with nothing naming whose
+    they are. A renewal then names that certificate rather than write over it, since nothing tells
+    it from the only key of a certificate the gate admits, and the person removes the directory
+    once the file goes, which is all there is to do for a certificate given up already. Taken away
+    last, `client.json` stayed beside part of the files it describes, and a renewal took the copy
+    it keeps in `<dir>.renewing`, which it could not take away whole, for a renewed identity the
+    gate admits; and a removal that stopped at the first file held left the whole of an identity
+    given up, which a renewal then advised putting in place. A file that would not go is a
+    `StorageError` naming it, after the others are gone.
     """
-    for name in FILES:
+    unremoved: list[tuple[Path, OSError]] = []
+    first = (IDENTITY_FILE, DETAILS_FILE)
+    for name in (*first, *(each for each in FILES if each not in first)):
         path = directory / name
         try:
             path.unlink()
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             continue
         except OSError as error:
-            raise StorageError(f"{path} could not be removed: {error}") from error
+            unremoved.append((path, error))
+
+    try:
+        if unremoved:
+            raise StorageError(
+                "; ".join(f"{path} could not be removed: {error}" for path, error in unremoved)
+            ) from unremoved[0][1]
+    finally:
+        # What refused each removal carries a traceback holding this frame, so the list would keep
+        # it, this frame and every caller's frame alive until the cyclic collector ran, a
+        # renewal's among them with the keys it holds.
+        unremoved.clear()
 
     # Only an empty one, which `rmdir` refuses to be anything else about.
     with contextlib.suppress(OSError):

@@ -62,7 +62,7 @@ from typing import Literal, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
 from .client import IDENTITY_PATH, STATUS_PATH, _segment
-from .credentials import IDENTITY_FILE, write_owner_only
+from .credentials import IDENTITY_FILE, admission_key_of, certificate_in, write_owner_only
 from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
 from .model import TITLE, URL
 
@@ -2011,19 +2011,22 @@ def _revoke(arguments: argparse.Namespace) -> int:
 def _identity(arguments: argparse.Namespace) -> int:
     where = arguments.directory or api.default_directory(arguments.profile)
     credentials = api.load(where)
-    # The two things that stop every other command before it dials are said here as well, since
+    certificate = certificate_in(credentials.identity)
+    admission_key = admission_key_of(certificate)
+    # The two things that stop every other command before it dials are shown here as well, since
     # this is what is run to find out which side a problem is on: a certificate that has expired,
-    # which no request can use, and a key under a password, which is asked for at a terminal.
-    expired = " (expired)" if credentials.expired else ""
-    if credentials.expiry is None:
-        # Said rather than shown as though it were an answer: every other command leaves this to
-        # the gate, which judges by the certificate itself.
-        expired = " (not a moment this client can read, so the gate decides)"
+    # which no request can use, and a key under a password, which is asked for at a terminal. The
+    # expiry is read off the certificate, as every request judges it, and not off the moment
+    # `client.json` stores, which a crash while a renewal writes the four files over can leave
+    # beside the renewed certificate.
+    expires = _moment(certificate.not_valid_after_utc)
+    expired = certificate.not_valid_after_utc < transport.now()
     encrypted = credentials.key_encrypted
     key = "encrypted" if encrypted else "not encrypted"
     document = _stored(credentials) | {
-        # `null` for a moment this client cannot read, which leaves the gate to judge, as above.
-        "expired": None if credentials.expiry is None else credentials.expired,
+        "admissionKey": admission_key,
+        "expires": expires,
+        "expired": expired,
         "keyEncrypted": encrypted,
         "port": credentials.port,
     }
@@ -2033,10 +2036,10 @@ def _identity(arguments: argparse.Namespace) -> int:
         [
             f"subject:       {credentials.subject}",
             f"client key:    {credentials.client_key}",
-            f"admission key: {credentials.admission_key}",
+            f"admission key: {admission_key}",
             f"database:      {credentials.database}",
             f"profiles:      {', '.join(credentials.profiles) or 'none'}",
-            f"expires:       {credentials.expires}{expired}",
+            f"expires:       {expires}{' (expired)' if expired else ''}",
             f"key:           {key}",
             f"port:          {credentials.port}",
             f"stored:        {credentials.directory}",

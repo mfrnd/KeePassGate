@@ -230,30 +230,34 @@ def test_identity_prints_the_client_key_a_renewal_kept_beside_its_own_admission_
 
 
 @pytest.mark.parametrize(
-    ("expires", "line"),
-    [
-        ("2001-02-03T04:05:06Z", "expires:       2001-02-03T04:05:06Z (expired)"),
-        ("2126-08-15T09:00:00Z", "expires:       2126-08-15T09:00:00Z"),
-        (
-            "whenever",
-            "expires:       whenever (not a moment this client can read, so the gate decides)",
-        ),
-    ],
-    ids=["passed", "to come", "unreadable"],
+    ("stored", "passed"),
+    [(None, False), (None, True), ("2001-02-03T04:05:06Z", False), ("whenever", False)],
+    ids=["to come", "passed", "a past moment stored", "a moment stored that does not read"],
 )
-def test_identity_says_whether_the_certificate_has_expired(
+def test_identity_judges_the_expiry_by_the_certificate(
     tmp_path: Path,
     bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    expires: str,
-    line: str,
+    stored: str | None,
+    passed: bool,
 ) -> None:
-    # Every command that dials refuses an expired certificate before dialing, so this is where it
-    # is seen without one being tried.
-    credentials_module.save(tmp_path / "kept", 45678, {**bundle, "expires": expires})
+    # Every command that dials refuses an expired certificate before dialing, judged by the
+    # certificate, so this is where that is seen without a command being tried. The moment
+    # `client.json` stores decides nothing: a crash while a renewal writes the four files over can
+    # leave the renewed certificate beside the `client.json` it renewed from, and a past moment
+    # there was shown as expired while the gate served every request.
+    kept = credentials_module.save(
+        tmp_path / "kept", 45678, bundle if stored is None else {**bundle, "expires": stored}
+    )
+    expires = credentials_module.certificate_in(kept.identity).not_valid_after_utc
+    if passed:
+        monkeypatch.setattr(transport, "now", lambda: expires + timedelta(seconds=1))
 
-    assert cli.main(["identity", "--directory", str(tmp_path / "kept")]) == 0
-    assert line in capsys.readouterr().out.splitlines()
+    assert cli.main(["identity", "--directory", str(kept.directory)]) == 0
+
+    shown = f"expires:       {expires:%Y-%m-%dT%H:%M:%SZ}" + (" (expired)" if passed else "")
+    assert shown in capsys.readouterr().out.splitlines()
 
 
 @pytest.mark.parametrize(
@@ -368,17 +372,22 @@ def test_a_gate_that_says_it_is_not_ok_exits_with_the_number_a_script_reads(
 
 
 def test_a_certificate_that_has_expired_is_reported_as_expired(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    gate: FakeGate,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Not as a missing record, which is what the gate's `401` alone would have said.
-    credentials_module.save(
-        tmp_path / "kept", gate.port, {**bundle, "expires": "2001-02-03T04:05:06Z"}
-    )
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    expires = credentials_module.certificate_in(stored.identity).not_valid_after_utc
+    monkeypatch.setattr(transport, "now", lambda: expires + timedelta(days=1))
 
     assert cli.main(["status", "--directory", str(tmp_path / "kept")]) == 1
 
     printed = capsys.readouterr().err
-    assert printed.startswith("NotAdmitted: this client's certificate expired at 2001-02-03")
+    expired = f"NotAdmitted: this client's certificate expired at {expires:%Y-%m-%dT%H:%M:%SZ}"
+    assert printed.startswith(expired)
     assert gate.names == []
 
 
@@ -814,18 +823,17 @@ def test_a_revocation_the_gate_did_not_confirm_keeps_what_was_stored(
 
 
 @pytest.mark.parametrize(
-    ("expires", "asked"),
-    [
-        ("2126-08-15T09:00:00Z", [("DELETE", "/gate/certificate")]),
-        ("2001-02-03T04:05:06Z", []),
-    ],
+    ("expired", "asked"),
+    [(False, [("DELETE", "/gate/certificate")]), (True, [])],
+    ids=["current", "expired"],
 )
 def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
     capsys: pytest.CaptureFixture[str],
-    expires: str,
+    monkeypatch: pytest.MonkeyPatch,
+    expired: bool,
     asked: list[tuple[str, str]],
 ) -> None:
     # Revoked on the Clients page, left refused by an earlier `not verified`, or expired, which is
@@ -833,7 +841,10 @@ def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     # refuses protects nothing, so it goes as it would after a `200`.
     gate.handler = lambda path, body, client: (401, json.dumps({"error": "unpaired"}))
     where = tmp_path / "kept"
-    credentials_module.save(where, gate.port, {**bundle, "expires": expires})
+    stored = credentials_module.save(where, gate.port, bundle)
+    if expired:
+        moment = credentials_module.certificate_in(stored.identity).not_valid_after_utc
+        monkeypatch.setattr(transport, "now", lambda: moment + timedelta(days=1))
 
     code = cli.main(["revoke", "--directory", str(where)])
 
