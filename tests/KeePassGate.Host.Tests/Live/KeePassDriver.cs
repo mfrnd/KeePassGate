@@ -1122,30 +1122,83 @@ namespace KeePassGate.Host.Tests.Live
         ///
         /// **And the exit code is read.** A KeePass ended by something thrown on a thread of its
         /// own, a shutting down plugin's among them, exits within the time as well, and only its
-        /// code tells the two apart. Which of them it was goes into <see cref="Diagnostics"/>.
+        /// code tells the two apart. Which of them it was goes into <see cref="Diagnostics"/>, and
+        /// into <see cref="ShutDownReport"/> with when the close was delivered and, for a KeePass
+        /// still running, what it shows, so that a fixture can put it in its failure.
         /// </remarks>
         public bool ShutDown()
         {
+            var asked = Stopwatch.StartNew();
             var deadline = DateTime.UtcNow + ShutdownTimeout;
-            while (!_process.HasExited && !_process.CloseMainWindow() && DateTime.UtcNow < deadline)
+            var attempts = 0;
+            var delivered = false;
+            while (!_process.HasExited && DateTime.UtcNow < deadline)
             {
+                attempts++;
+                if (_process.CloseMainWindow())
+                {
+                    delivered = true;
+                    break;
+                }
+
                 System.Threading.Thread.Sleep(250);
             }
 
+            var close = delivered
+                ? "the close was delivered " + Seconds(asked.Elapsed) + " after it was asked for, at attempt " +
+                  attempts
+                : _process.HasExited
+                    ? "it exited before the close was delivered, after " + attempts + " attempts"
+                    : "the close was never delivered, in " + attempts + " attempts";
             var left = deadline - DateTime.UtcNow;
             if (!_process.WaitForExit(left > TimeSpan.Zero ? (int)left.TotalMilliseconds : 0))
             {
-                _diagnostics.AppendLine("KeePass had not exited " + ShutdownTimeout.TotalSeconds + " s after it was closed");
+                ShutDownReport = "KeePass had not exited " + ShutdownTimeout.TotalSeconds +
+                                 " s after it was asked to close; " + close + "; " + Showing();
+                _diagnostics.AppendLine(ShutDownReport);
                 return false;
             }
 
+            var exited = "KeePass exited within " + Seconds(asked.Elapsed) + " of being asked to close";
             if (_process.ExitCode != 0)
             {
-                _diagnostics.AppendLine("KeePass exited with code " + _process.ExitCode);
+                ShutDownReport = exited + ", with code " + _process.ExitCode + "; " + close;
+                _diagnostics.AppendLine(ShutDownReport);
                 return false;
             }
 
+            ShutDownReport = exited + "; " + close;
             return true;
+        }
+
+        /// <summary>
+        /// What the last <see cref="ShutDown"/> came to: when the close was delivered, when KeePass
+        /// exited and with what code, or what a KeePass that had not exited was showing.
+        /// </summary>
+        public string ShutDownReport { get; private set; } = "KeePass was never asked to close";
+
+        /// <summary>A span in seconds, to a tenth.</summary>
+        private static string Seconds(TimeSpan span)
+        {
+            return span.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s";
+        }
+
+        /// <summary>
+        /// Whether KeePass answers, and the windows it shows, for a KeePass still running.
+        /// </summary>
+        private string Showing()
+        {
+            try
+            {
+                return "it is " + (_process.Responding ? "answering" : "not answering") + " and showing " +
+                       NativeWindows.Titles(_process);
+            }
+            catch (Exception error) when (
+                error is InvalidOperationException || error is System.ComponentModel.Win32Exception)
+            {
+                // Gone as it was looked at, which answers both.
+                return "it exited as it was being looked at";
+            }
         }
 
         /// <summary>How long a dialog is given to close once it has been told to.</summary>

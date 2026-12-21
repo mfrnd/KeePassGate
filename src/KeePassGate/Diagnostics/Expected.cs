@@ -98,7 +98,7 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Writing to a file this plugin owns, which today is the audit.
+        /// Writing to a file this plugin owns: the audit and the log.
         /// </summary>
         /// <remarks>
         /// Every way a path can turn out to be unusable: gone, locked by somebody else, forbidden

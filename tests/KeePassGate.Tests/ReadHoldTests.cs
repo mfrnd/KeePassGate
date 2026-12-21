@@ -318,10 +318,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_thread_holding_KeePass_s_thread_may_wait_for_a_file_no_more_than_that_thread_may()
         {
-            // What the log and the audit ask before a line is written. A read's hold keeps
-            // KeePass's window waiting, so a line logged inside a hold is queued as a line logged
-            // on KeePass's own thread is, and the same thread waits for the file as any
-            // connection does before the hold and after it.
+            // What the audit asks before a line is queued. A read's hold keeps KeePass's window
+            // waiting, so a decision recorded inside a hold goes past the audit's bound as a
+            // decision recorded on KeePass's own thread does, and the same thread waits for room
+            // as any connection does before the hold and after it.
             using (var form = Made())
             using (var ui = new ControlUiThread(form, NoMerge))
             {

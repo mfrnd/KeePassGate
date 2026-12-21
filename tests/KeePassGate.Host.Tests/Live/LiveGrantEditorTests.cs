@@ -350,6 +350,21 @@ namespace KeePassGate.Host.Tests.Live
             // KeePass has handled the dialog's result, and the title and the log are what it left.
             var node = entry ? Mailbox : Automation;
             var answer = entry ? _asker.AtEntry(ThrowawayKeePass.MailboxUuid) : _asker.AtGroup(ThrowawayKeePass.AutomationUuid);
+
+            // The log is written by a writer of its own, in the order its lines were handed over,
+            // so a line is in the file only once the writer has got to it. A connection made after
+            // the answer logs a line handed over after anything KeePass's thread logged as it
+            // handled the dialog's result, so once that connection's line is in the file, a write
+            // logged there would be in it too. Counted over the whole file, since a connection's
+            // line is handed over before its answer and can still be on its way to the file when
+            // the mark is read: lines from connections before the mark could otherwise make up a
+            // count taken after it. The session's log is its own and every connection to it is the
+            // asker's, so the count is met once every connection the asker made is in the file, the
+            // connection just made among them.
+            _asker.AtGroup(ThrowawayKeePass.AutomationUuid);
+            Assert.That(_log.WaitFor(0, "connection to ", _asker.Asked, LiveRules.WriteTimeout), Is.True,
+                "the log never wrote the connections asked on:" + Environment.NewLine + _log.Since(mark));
+
             _discarded.Add(new Discarded
             {
                 Case = name,

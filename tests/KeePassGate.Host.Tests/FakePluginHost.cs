@@ -58,12 +58,19 @@ namespace KeePassGate.Host.Tests
             _readsLeft = 0;
         }
 
+        /// <summary>
+        /// Run as a read of the main window is refused, just before the refusal is thrown, which is
+        /// how a test reaches what a start had made by the time it failed.
+        /// </summary>
+        public Action Refusing { get; set; }
+
         public MainForm MainWindow
         {
             get
             {
                 if (_refusal != null && _readsLeft-- <= 0)
                 {
+                    Refusing?.Invoke();
                     throw _refusal;
                 }
 

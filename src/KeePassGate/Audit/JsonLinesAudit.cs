@@ -252,7 +252,9 @@ namespace KeePassGate.Audit
         /// and stated once in the log, and so is a line that still finds the queue full when the
         /// close, <see cref="Close"/>, lets it go from waiting for room, which the close does so
         /// that no connection waits on a writer that is ending. The writer ends only once the
-        /// audit is closed, and only once it has written every line queued until then.
+        /// audit is closed, and only once it has written every line queued until then. The log's
+        /// writer is never ended, so the statement reaches the log's file for as long as KeePass
+        /// runs.
         /// </remarks>
         public void Record(AuditEntry entry)
         {
@@ -261,7 +263,7 @@ namespace KeePassGate.Audit
                 return;
             }
 
-            if (_lines.Hand(entry, !_mayNotWait()))
+            if (_lines.Hand(entry, !_mayNotWait()) == Handed.Queued)
             {
                 return;
             }

@@ -758,8 +758,8 @@ namespace KeePassGate.Transport
         /// unhandled exception in the password manager's process, which is what ends the process.
         /// It is not one of the places that catch everything, and what makes that safe rather than
         /// lucky is that every call it makes is total or filtered: the counter is interlocked, the
-        /// set is behind a lock, and the log guards its own writes where it makes them (see
-        /// `TraceGateLog`). A bare `Close` was the exception to that. It raises a
+        /// set is behind a lock, and the log hands its line to a writer of its own and waits for
+        /// nothing (see `TraceGateLog`). A bare `Close` was the exception to that. It raises a
         /// `SocketException` like any other socket call, and there were two of them on this
         /// thread with nothing around them.
         ///
@@ -784,7 +784,7 @@ namespace KeePassGate.Transport
         /// <remarks>
         /// `Retire` clears `_running` before it closes the listener, so a flag still set is an end
         /// nobody chose, whatever exception carried it. Total, since it runs on the accept thread:
-        /// the log guards its own writes (see `Drop`).
+        /// the log throws nothing and waits for nothing (see `Drop`).
         /// </remarks>
         private void Ended(string why, Exception error)
         {

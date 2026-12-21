@@ -1526,7 +1526,7 @@ So the rules here:
   its file, not a dialog and not the network. So the answer is kept inside the hold and written
   to the connection once the hold has ended, each decision's audit line is composed where the
   decision is made and takes its turn once the hold is over, §120, and a line logged inside a hold
-  is queued for the log's own writer, as a line logged on KeePass's own thread is.
+  is handed to the log's own writer, as every line the log is given is, §120.
 
   **Liveness now depends on KeePass's thread, which is the cost the earlier rule existed to
   avoid**, and it is bounded rather than denied: a hold whose turn has not come in ten seconds,
@@ -2121,7 +2121,7 @@ is total or filtered. `GateListener.Drop` explains what keeps that true, and wha
 accept loop has to do if it cannot. The audit's own writer, which writes every line the audit is
 handed, is a root of the same kind: shaping a line catches everything, as a reporter, and every
 file call it makes is filtered, as `LineWriter.WriteInTurn` and `JsonLinesAudit.Write` explain. So
-is the plugin log's own writer, for the lines KeePass's thread logs, as the `TraceGateLog`
+is the plugin log's own writer, which writes every line the log is handed, as the `TraceGateLog`
 constructor explains.
 
 **Places that catch everything without being a kind**, since each throws what it caught again where
@@ -2399,8 +2399,8 @@ waits for nothing**, and nor does a thread holding it still for a read: what eit
 queued past the bound at once, since a window waiting on the file is what handing lines over took
 away. That covers a pairing's, a renewal's and a client's own revocation's line as each lands, the
 operator's revocation at OK and a dialog taken away unanswered, and the audit asks
-`ControlUiThread.MayNotWait`, as the log does, below. A pairing's line is queued that way before its
-client holds its certificate, so it still comes before that client's first request.
+`ControlUiThread.MayNotWait`, below. A pairing's line is queued that way before its client holds
+its certificate, so it still comes before that client's first request.
 
 **What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
@@ -2408,26 +2408,90 @@ for room keeps its thread and its place among the thirty-two connections the gat
 ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
 behind it. Storage that stays stalled long enough therefore ends with every place held until the
 storage answers and the writer makes room. Each connection after that is refused as it is accepted,
-and the refusal is in the plugin's log, where the log's own storage answers. By default the log is
-in the audit's directory, and where its storage is stalled too, the accept thread waits on the log's
-file as it writes the refusal, so the connections after that wait unaccepted instead; the log's
-behavior is not changed for this. While a connection wrote its own lines, each waited on the file's
-lock in the same way, so the gate had this lockout then as well, with the difference that the
-queue's thousand lines are answered before it begins. Two other answers were refused. **Dropping a
-line at the bound**, the oldest queued or the newest recorded, keeps every client answered and loses
-audit lines, which is the loss the ruling refuses: the oldest takes a line already answered out of
-the record, and the newest leaves a request answered with no line at all. **A queue with no bound**
-answers every client while it grows, and loses every line in it to a crash, however many that has
-become.
+whatever the log's own storage does, since the plugin's log waits for nothing, below; the refusal's
+line reaches the log's file once that storage answers, unless the log had to drop it and count it
+instead. While a connection wrote its own lines, each waited on the file's lock in the same way, so
+the gate had this lockout then as well, with the difference that the queue's thousand lines are
+answered before it begins. Two other answers were refused. **Dropping a line at the bound**, the
+oldest queued or the newest recorded, keeps every client answered and loses audit lines, which is
+the loss the ruling refuses: the oldest takes a line already answered out of the record, and the
+newest leaves a request answered with no line at all. **A queue with no bound** answers every client
+while it grows, and loses every line in it to a crash, however many that has become.
 
-**A thread holding KeePass's thread still for a read may not wait on a file either**, for the
-plugin's log, since the window waits for the reader as it waits for its own thread. A line the log
-was given inside a hold went to the file with KeePass's window waiting for it, which mattered
-little while a hold was one step of a read. A request is now decided inside one hold, §119, and a
-caller can have a line logged there as often as it asks, since a precondition nothing meets on a
-group is logged where the read is refused. `ControlUiThread.MayNotWait` is the question the log
-asks, and the audit asks it too, of every line it is given, so that such a thread queues its
-line past the bound rather than waiting for room, above.
+**A thread holding KeePass's thread still for a read may not wait on a file either**, since the
+window waits for the reader as it waits for its own thread. A line given inside a hold went to the
+file with KeePass's window waiting for it, which mattered little while a hold was one step of a
+read. A request is now decided inside one hold, §119, and a caller can have a decision recorded
+there as often as it asks. `ControlUiThread.MayNotWait` is the question the audit asks of every
+line it is given, so that such a thread queues its line past the bound rather than waiting for
+room, above. The plugin's log asked it as well, for the lines it then handed to a writer of its
+own, until it handed every line over, below.
+
+**The plugin's log waits for nothing, and past a bound of its own it drops lines and counts them**,
+the operator's ruling of 2026-12-21, which reverses a concession made with the audit's bound. Each
+thread wrote its own log line in place, under a lock of the log's, and only KeePass's thread and a
+thread holding it still handed theirs to a writer of the log's own. By default the log is in the
+audit's directory, so where that storage stalled, every connection waited on the log's file as well
+as on the audit's queue, and the accept thread waited on it as it logged the first connection it
+refused at the ceiling: every connection after that waited unaccepted, with nothing logged, where
+the lockout above rests on those connections being refused. That was conceded, with the log left as
+it was, and the concession is withdrawn because it took away the very refusal the audit's bound
+relies on. Now every line goes to the trace at once, on the thread that logs it, and is handed to
+the log's own writer, the audit's `LineWriter` with a different answer at the bound: past 4096
+queued lines, `TraceGateLog.QueueBound`, a line is dropped, whichever thread logs it, rather than
+waited for. **The two answers differ because the lines do.** An audit line is evidence, and holding
+a request for room is the price of keeping it; a log line is a diagnostic the trace has already had,
+and a thread held for a log line was the fault. The count is kept on the line queued last, which the
+dropped lines would have followed, and once the file takes that line it is followed by a single line
+naming how many were dropped and when the first of them was logged, stamped as the last was, in the
+same append, so the file reads in the order its lines were handed over and setting the file aside
+never parts the two. Where the file refuses that line, the count is carried to the next line it
+takes and written ahead of it, since every line it counts was handed over before that line; a count
+still carried when the writer can no longer write is lost, which is only as the process ends with
+the file still refusing. Each append gives the file its whole text in a single write, through a
+stream that keeps none of it back to write again as it closes, so a count reaches the file once,
+unless Windows keeps part of a write that then fails, which a share can, and the count is then
+written again with the next line the file takes. 4096 is more than the requests the audit holds make
+by themselves while the same storage stalls, since each of the audit's thousand lines comes from a
+request whose connection logged a line or two as it was served, the connections held past that are
+capped by the ceiling, and the refusals beyond it are logged once a minute at most. **It bounds
+nothing else**: every connection naming a database logs a line as it is served or turned away, a
+handshake that fails and a database that is locked or cannot be served among them, and no such line
+is paced, so a program that can name the database, as every paired client can, fills the queue
+within seconds by making such connections as fast as it can. A connection past the ceiling is still
+refused then, and the line refusing it is dropped and counted like any other. A typical line is a
+few hundred bytes, so a full queue holds about a megabyte. **A drop is no incident** and the window
+under Tools counts none, since storage that does not answer is no defect of the plugin's, and the
+trace is told once as a run of drops begins, decided under the writer's own lock, and again once the
+writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits for
+it once the audit's has been waited for, since the audit's writer reports to the log as it ends,
+within what is left of the same two seconds, and then leaves it running. So a line logged after
+that, such as the audit's statement that a decision went unrecorded, is still written while the
+process lives, and after a refused load for as long as KeePass carries on, at the cost of a thread
+waiting for lines. **A line still queued when the process ends is lost**, however it ends: an exit
+waits for it, as above, and a crash, another plugin's among them, does not, where each line was in
+the file before the thread that logged it went on. The trace had it.
+
+**The log's writer runs at normal priority throughout**, waiting for work and touching the file
+alike, which is the reverse of the audit's writer, above. The audit's lowers itself so that what a
+connection's own thread runs does not differ by how many lines it handed over, because the audit's
+lines differ by what the rules decided. The log's lines do not. Every connection logs a line as it
+is served or turned away, whatever it asks, and beyond that what a request logs differs by what it
+sent, by the state of the database or of KeePass, or by the client's own standing, such as the
+certificate it presented or the answer to a pairing or a renewal it asked for, but never by a
+decision of the rules: a node the rules refuse and a node that is not there log the same, which is
+nothing either way. So lowering the log's writer buys nothing, and on a busy host it cost the log
+its file. Measured with the log in a program of its own and four threads busy at normal priority in
+another, both held to the same two of the host's twelve cores, and the queue sampled once a second
+straight after a line was handed over: a writer lowering itself for each file call fell behind in
+stretches, catching up, or nearly, within a few seconds between them. Handed five lines a second, it
+wrote four of the first 236 and held 232 at the 47th second, and in a run of 120 seconds 164 lines
+were still queued at the end; handed fifty a second, it wrote four lines while its queue grew from
+108 to 1904 over 36 seconds, so a longer stretch reaches the bound and drops lines while the storage
+answers. At normal priority, under the same conditions, the writer described here kept up: no sample
+found more in its queue than the line just handed over, at five a second over 60 seconds or at fifty
+over 90, and every line was in the file. And since the writer is never below normal, the exit's wait
+for it is never spent on a writer the scheduler has not run, whatever the audit's wait left of it.
 
 Three things are settled about it. It defaults to this user's own application data rather than
 beside the `.kdbx`, because a database is often on a share or in a cloud folder and a record of

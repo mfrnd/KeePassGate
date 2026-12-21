@@ -167,11 +167,16 @@ one before that is deleted, as the audit's are. Every line goes to Windows's deb
 which a debugger or a viewer such as Sysinternals DebugView shows while KeePass is running, and on
 an account with no local application data directory for the plugin to find, that is the only place
 it goes. A `KEEPASSGATE_LOG_FILE` that is no path at all, such as one holding a `|`, leaves the log
-where it would have been, and the log's first line names the value it refused. A line KeePass's own
-window writes is handed to a writer of the plugin's own rather than written there, so a log on slow
-or unreachable storage costs KeePass nothing; the lines still reach the file in order. Closing
-KeePass waits two seconds at most for the lines still waiting, and loses any that are still waiting
-after that.
+where it would have been, and the log's first line names the value it refused.
+
+**Nothing waits for the log.** Every line is handed to a writer of the plugin's own rather than
+written where it was logged, so a log on slow or unreachable storage holds up neither KeePass nor
+the programs it serves, and the lines still reach the file in the order they were logged. Up to
+4096 lines wait for the file; past that, a line goes to the debug output alone, and once the file
+is written again, a line in it states how many lines are missing and from when. Closing KeePass
+waits two seconds at most for the lines still waiting. A line still waiting when KeePass ends is
+lost however it ends, closed or crashed, by another plugin's fault as much as by this plugin's, so
+the last lines before a crash can be missing from the file while the debug output had them.
 
 ## Find the tab
 

@@ -210,9 +210,8 @@ namespace KeePassGate.Host.Tests
         /// Whether the log comes to hold this text within a few seconds.
         /// </summary>
         /// <remarks>
-        /// A few seconds, because `Initialize` runs here on the test's thread, which it takes for
-        /// KeePass's own, and a line logged there goes to the log's own writer rather than straight
-        /// to the file. Read sharing writing, so that the writer is not refused the file meanwhile.
+        /// A few seconds, because every line goes to the log's own writer rather than straight to
+        /// the file. Read sharing writing, so that the writer is not refused the file meanwhile.
         /// </remarks>
         private bool Logged(string text)
         {
@@ -261,6 +260,50 @@ namespace KeePassGate.Host.Tests
             Assert.That(WindowManagerHandlers(), Is.EqualTo(watching),
                 "the failed start left a handler on KeePass's window manager");
             Assert.That(Logged("initialization failed"), Is.True);
+        }
+
+        [Test]
+        public void After_a_start_that_fails_part_way_the_log_still_writes()
+        {
+            // KeePass carries on after a load it was refused, for as long as it runs, and whatever
+            // a teardown that failed part way left behind still reports to the log it was given.
+            // `Terminate` waits for the log's writer and does not end it, so what is logged then
+            // is still in the file. The log is taken as the second read of the main window is
+            // refused, which is the start failing.
+            var thrown = new InvalidOperationException("the main window could not be read");
+            var host = new FakePluginHost(1, thrown);
+            IGateLog log = null;
+            host.Refusing = () => log = Log();
+
+            Assert.Throws<InvalidOperationException>(() => _plugin.Initialize(host));
+            Assert.That(log, Is.Not.Null, "the start had made its log by the time it failed");
+
+            var line = "logged after the refused load " + Guid.NewGuid().ToString("N");
+            log.Warn(line);
+            Assert.That(Logged(line), Is.True, "the log's writer outlived the refused load");
+        }
+
+        [Test]
+        public void After_terminating_the_log_still_writes()
+        {
+            // The unload waits for the log's writer, at normal priority, and leaves it running, so
+            // that a line logged after it, as the audit's statement of a decision it could not
+            // record is, still reaches the file while the process lives.
+            Assert.That(_plugin.Initialize(new FakePluginHost()), Is.True);
+            var log = Log();
+            _plugin.Terminate();
+
+            var line = "logged after the unload " + Guid.NewGuid().ToString("N");
+            log.Info(line);
+            Assert.That(Logged(line), Is.True, "the log's writer outlived the unload");
+        }
+
+        /// <summary>The plugin's log, as it holds it now.</summary>
+        private IGateLog Log()
+        {
+            return (IGateLog)typeof(KeePassGateExt)
+                .GetField("_log", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(_plugin);
         }
 
         [Test]
@@ -442,6 +485,8 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(audit.Lost, Is.EqualTo(1), "a line handed over after the unload has no writer to go to");
             Assert.That(Holds(audit.Path, "\"operation\":\"deleteEntry\""), Is.False);
+            Assert.That(Logged("was closed as the plugin stopped, so no decision"), Is.True,
+                "and the log, whose writer the unload left running, states it");
         }
 
         private static AuditEntry Entry(string operationId)
