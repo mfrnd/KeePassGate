@@ -2776,10 +2776,13 @@ namespace KeePassGate.Tests
         {
             // No cap on the lines: the row is as tall as its clients, and every other cell, the
             // box among them, stays at the row's top, level with the first client.
+            // The names are written out here rather than read back through the function the cell
+            // uses, and in the order of their names, which is the order they were issued in.
+            var names = Enumerable.Range(0, clients)
+                .Select(at => "agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             using (var authority = _minted.Afresh())
             {
-                using (var holders = new IssuedClients(Enumerable.Range(0, clients)
-                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                using (var holders = new IssuedClients(names.Select(each => authority.IssueClientToRead(each))))
                 {
                     var store = PairingRequests.Listing("reader");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -2800,7 +2803,7 @@ namespace KeePassGate.Tests
                         var line = name.Height;
 
                         Assert.That(heldBy.Text.Split(new[] { Environment.NewLine }, StringSplitOptions.None),
-                            Is.EqualTo(ClientList.ClientNames(records)), "a line for each client, in order");
+                            Is.EqualTo(names), "a line for each client, in order");
                         Assert.That(heldBy.Height, Is.EqualTo(line * clients), "as tall as its lines");
                         Assert.That(state.Height, Is.EqualTo(line), "a state of a single line");
                         Assert.That(new[] { state.Top, heldBy.Top }, Is.All.EqualTo(name.Top), "the cells at the row's top");
@@ -2808,7 +2811,7 @@ namespace KeePassGate.Tests
                         Assert.That(rows[0].Height, Is.GreaterThanOrEqualTo(heldBy.Bottom), "the row holds every line");
                         Assert.That(rows[1].Top, Is.EqualTo(rows[0].Bottom), "the next row under the last line");
                         Assert.That(ProfileRows.Spoken(list)[0], Is.EqualTo(
-                            "gone. " + PairingApprovalForm.RemovedTip + " Regained by: " + string.Join(", ", ClientList.ClientNames(records)) + "."),
+                            "gone. " + PairingApprovalForm.RemovedTip + " Regained by: " + string.Join(", ", names) + "."),
                             "read out with every client");
                     }
                 }
