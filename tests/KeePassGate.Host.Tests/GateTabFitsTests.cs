@@ -696,18 +696,21 @@ namespace KeePassGate.Host.Tests
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
                 var where = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
 
-                foreach (var crowded in new[] { false, true })
+                // **Each panel measured under both listings in turn**, rather than built again for
+                // the second: the list is filled with the listing it is measured under, which is
+                // the whole of what the page shows of it.
+                foreach (var state in States())
                 {
-                    foreach (var state in States())
+                    using (var panel = state.Panel)
                     {
-                        using (var panel = state.Panel)
+                        if (scaled != null)
                         {
-                            if (scaled != null)
-                            {
-                                panel.Scale(Spacing.ScaleOf(scaled.Dialog));
-                                panel.Font = scaled.Font;
-                            }
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
+                            panel.Font = scaled.Font;
+                        }
 
+                        foreach (var crowded in new[] { false, true })
+                        {
                             LayOut(panel, area);
 
                             var list = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
@@ -853,18 +856,21 @@ namespace KeePassGate.Host.Tests
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
                 var where = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
 
-                foreach (var unreadable in new[] { false, true })
+                // **Each panel measured with the line and without it in turn**, rather than built
+                // again for the second: the list is filled with what it is measured under, in both
+                // groupings, which is the whole of what the page shows of it.
+                foreach (var state in States())
                 {
-                    foreach (var state in States())
+                    using (var panel = state.Panel)
                     {
-                        using (var panel = state.Panel)
+                        if (scaled != null)
                         {
-                            if (scaled != null)
-                            {
-                                panel.Scale(Spacing.ScaleOf(scaled.Dialog));
-                                panel.Font = scaled.Font;
-                            }
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
+                            panel.Font = scaled.Font;
+                        }
 
+                        foreach (var unreadable in new[] { false, true })
+                        {
                             LayOut(panel, area);
 
                             var list = ControlTree.FindByName<AssignmentList>(panel, AssignmentList.ControlName);
