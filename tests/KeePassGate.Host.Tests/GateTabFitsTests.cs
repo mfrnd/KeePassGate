@@ -46,6 +46,7 @@ namespace KeePassGate.Host.Tests
         private const int MinimumPageHeight = 200;
 
         private TemporaryDatabase _database;
+        private TemporaryDatabase _bare;
         private TemporaryDatabase _several;
         private TemporaryDatabase _damaged;
         private TemporaryDatabase _stopped;
@@ -91,6 +92,12 @@ namespace KeePassGate.Host.Tests
             }
 
             _database.Dispose();
+
+            if (_bare != null)
+            {
+                _bare.Dispose();
+                _bare = null;
+            }
 
             if (_several != null)
             {
@@ -1409,7 +1416,8 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            var panel = new AuthorityPanel(Opened(_database), null, NullGateLog.Instance, book);
+            var database = withAuthority ? _database : Bare();
+            var panel = new AuthorityPanel(Opened(database), null, NullGateLog.Instance, book);
 
             if (withInvitation)
             {
@@ -1417,6 +1425,21 @@ namespace KeePassGate.Host.Tests
             }
 
             return panel;
+        }
+
+        /// <summary>
+        /// A database no authority is ever made in. A panel with an authority makes the
+        /// authority in <see cref="_database"/>, and a page brought forward reads again, so a
+        /// panel meant to have no authority over that database read the authority the next
+        /// panel made, from its first page switch on, and measured a tab with an authority under
+        /// the name of a tab with none.
+        /// </summary>
+        private TemporaryDatabase Bare()
+        {
+            // The last database first, for the reason `Undecided` gives.
+            _bare?.Dispose();
+            _bare = TemporaryDatabase.New();
+            return _bare;
         }
 
         /// <summary>
