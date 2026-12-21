@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -496,11 +495,7 @@ namespace KeePassGate.Tests
         {
             using (var panel = NewPanel())
             {
-                var tips = (ToolTip)typeof(AuthorityPanel)
-                    .GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .GetValue(panel);
-
-                Assert.That(tips.GetToolTip(Box(panel, GateTab.InvitationBoxName)),
+                Assert.That(panel.Tips.GetToolTip(Box(panel, GateTab.InvitationBoxName)),
                     Is.EqualTo(Tooltips.Wrapped(GateTab.InvitationBoxHelp)));
             }
         }

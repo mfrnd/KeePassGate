@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Authority;
@@ -1066,8 +1065,7 @@ namespace KeePassGate.Tests
         private static string Tip(Control panel, Control control)
         {
             var store = ControlTree.FindByName<StorePanel>(panel, "KpgStoreColumn");
-            var tips = (ToolTip)typeof(StorePanel).GetField("_tips", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(store);
-            return tips.GetToolTip(control);
+            return store.Tips.GetToolTip(control);
         }
 
         private static string Text(Control panel, string name)

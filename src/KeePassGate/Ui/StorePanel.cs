@@ -304,6 +304,17 @@ namespace KeePassGate.Ui
             get { return new[] { _headline, _line }; }
         }
 
+        /// <summary>
+        /// The tips of the panel's buttons, its headline and the facts beside them.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test can read the tip a control of the panel shows.
+        /// </remarks>
+        internal ToolTip Tips
+        {
+            get { return _tips; }
+        }
+
         // The parameter keeps the name WinForms declares, which CA1725 holds this to.
         // cspell:ignore levent
         protected override void OnLayout(LayoutEventArgs levent)

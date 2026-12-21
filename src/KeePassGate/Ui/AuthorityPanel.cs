@@ -543,6 +543,17 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
+        /// The tips of the copy button, the invitation box and Start store again.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test can read the tip a control of the panel shows.
+        /// </remarks>
+        internal ToolTip Tips
+        {
+            get { return _tips; }
+        }
+
+        /// <summary>
         /// Creates an authority, exactly as the button does. Public because a button press needs a
         /// visible control tree and a test of the real dialog does not have one.
         /// </summary>
