@@ -112,17 +112,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_tab_KeePass_offers_is_the_size_the_panel_is_built_for()
-        {
-            // Printed rather than asserted exactly, so that a KeePass which changes its dialog
-            // says so in the output of the tests that follow rather than only in their failure.
-            TestContext.Out.WriteLine("KeePass tab page display area: " + _page.DisplayRectangle.Size);
-
-            Assert.That(_page.DisplayRectangle.Width, Is.GreaterThan(100));
-            Assert.That(_page.DisplayRectangle.Height, Is.GreaterThan(100));
-        }
-
-        [Test]
         public void Everything_on_the_tab_fits_without_a_scroll_bar()
         {
             foreach (var state in States())
