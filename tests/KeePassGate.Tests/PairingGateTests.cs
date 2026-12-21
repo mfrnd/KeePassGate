@@ -95,7 +95,8 @@ namespace KeePassGate.Tests
         {
             var client = NewClient();
 
-            Assume.That(client.Hello().ServerProved, Is.True);
+            Assert.That(
+                client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
             var paired = client.Request("agent-fictitious", "ops");
 
             Assert.That(paired.Status, Is.EqualTo(200), paired.Failure ?? paired.Body);
@@ -208,7 +209,8 @@ namespace KeePassGate.Tests
             using (var listener = Listening(deliberate, new GateOptions { Port = 0, Budget = TimeSpan.FromSeconds(2) }))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var reply = client.Request("agent-fictitious", "ops");
 
@@ -244,7 +246,8 @@ namespace KeePassGate.Tests
             using (var listener = Listening(FakePairingApproval.Approving("ops"), options))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var reply = client.Request("agent-fictitious", "ops");
 
@@ -293,7 +296,8 @@ namespace KeePassGate.Tests
             using (var listener = Listening(slow, options))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var spent = Stopwatch.StartNew();
                 var reply = client.Request("agent-fictitious", "ops");
@@ -386,7 +390,8 @@ namespace KeePassGate.Tests
             using (var listener = Listening(operatorAt))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
                 client.Request("agent-fictitious", "ops");
 
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
@@ -403,8 +408,10 @@ namespace KeePassGate.Tests
             var first = NewClient();
             var second = NewClient();
 
-            Assume.That(first.Hello().ServerProved, Is.True);
-            Assume.That(second.Hello().ServerProved, Is.True);
+            Assert.That(
+                first.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
+            Assert.That(
+                second.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
             var one = first.Request("agent-one");
             var two = second.Request("agent-two");
