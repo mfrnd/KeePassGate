@@ -167,6 +167,8 @@ namespace KeePassGate.Bridge
             AskWhichToKeep = ShowChooser;
             AskWhichStoreToKeep = ShowStoreChooser;
             After = Shortly;
+            var running = System.Diagnostics.Stopwatch.StartNew();
+            Elapsed = () => running.Elapsed;
             _incidents = incidents ?? new GateIncidents(_log);
         }
 
@@ -318,7 +320,7 @@ namespace KeePassGate.Bridge
                     // nothing asks it again in the meantime.
                     _log.Info(Because(store, "the " + Subject(store) + " the operator chose could not be kept yet, so it is tried again", kept));
                     trying = true;
-                    TryAgain(database, chosen, offered, store, kept, System.Diagnostics.Stopwatch.StartNew());
+                    TryAgain(database, chosen, offered, store, kept, Elapsed());
                 }
 
                 return kept;
@@ -339,26 +341,35 @@ namespace KeePassGate.Bridge
         internal Action<TimeSpan, Action> After { get; set; }
 
         /// <summary>
+        /// The time since a fixed moment, which <see cref="KeepTrying"/> is counted on. Settable so
+        /// that a test can move it as far as its own <see cref="After"/> waits, rather than wait.
+        /// </summary>
+        internal Func<TimeSpan> Elapsed { get; set; }
+
+        /// <summary>
         /// Tries once more to keep the authority the operator chose, until it is kept, its
         /// database closes, or a refusal that does not end by itself has outlasted
         /// <see cref="KeepTrying"/>, and then tells the operator. A try refused because the
         /// authorities changed meanwhile ends the trying as well, and has the question put again.
         /// </summary>
+        /// <param name="since">
+        /// The moment on <see cref="Elapsed"/> that the bound counts from.
+        /// </param>
         private void TryAgain(
             PwDatabase database,
             string chosen,
             IReadOnlyList<string> offered,
             bool store,
             AuthorityChange last,
-            System.Diagnostics.Stopwatch trying)
+            TimeSpan since)
         {
             if (last.IsBehindAnotherWrite)
             {
                 // Waited out, and the bound counts from the moment the writer is free.
-                trying.Restart();
+                since = Elapsed();
             }
 
-            if (!database.IsOpen || trying.Elapsed >= KeepTrying)
+            if (!database.IsOpen || Elapsed() - since >= KeepTrying)
             {
                 NotKept(database, last, store, false);
                 return;
@@ -385,7 +396,7 @@ namespace KeePassGate.Bridge
                     return;
                 }
 
-                TryAgain(database, chosen, offered, store, kept, trying);
+                TryAgain(database, chosen, offered, store, kept, since);
             });
         }
 
