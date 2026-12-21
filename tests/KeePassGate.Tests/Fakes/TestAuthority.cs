@@ -27,7 +27,7 @@ namespace KeePassGate.Tests.Fakes
         private readonly CertifiedKey _authorityKey;
         private readonly X509Certificate2 _authority;
         private readonly X509Certificate2 _host;
-        private readonly CertifiedKey _hostKey;
+        private CertifiedKey _hostKey;
         private readonly byte[] _gateKey;
         private readonly List<X509Certificate2> _issued = new List<X509Certificate2>();
         private readonly MemoryStore _store = new MemoryStore();
@@ -158,9 +158,18 @@ namespace KeePassGate.Tests.Fakes
             get { return (byte[])_gateKey.Clone(); }
         }
 
+        /// <summary>
+        /// The host key the gate serves with: the key minted with the authority, unless a test set
+        /// another, for a test of host material that cannot be served.
+        /// </summary>
+        /// <remarks>
+        /// Set rather than given to a new authority, since the store holds the material it was
+        /// seeded with, and material that cannot be served cannot be seeded either.
+        /// </remarks>
         public CertifiedKey Host
         {
             get { return _hostKey; }
+            set { _hostKey = value; }
         }
 
         /// <summary>The same certificate as Windows sees it, for tests that compare what was sent.</summary>

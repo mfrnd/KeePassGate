@@ -488,9 +488,7 @@ namespace KeePassGate.Tests
                 typeof(CertifiedKey)
                     .GetField("_certificateDer", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(unreadable, new byte[] { 1, 2, 3 });
-                typeof(TestAuthority)
-                    .GetField("_hostKey", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(broken, unreadable);
+                broken.Host = unreadable;
 
                 var log = new QueueLog();
                 var incidents = new KeePassGate.Diagnostics.GateIncidents(log);
@@ -872,7 +870,7 @@ namespace KeePassGate.Tests
             // entering while a stop runs throws a `NullReferenceException`. Nothing on the accept
             // thread catches one, and in KeePass an exception escaping a thread ends the process.
             // Closing the socket where it is leaves an accept there nothing but a closed socket.
-            var underneath = Underneath(_listener);
+            var underneath = _listener.Underneath;
             var socket = underneath.Server;
 
             _listener.Stop();
@@ -953,7 +951,7 @@ namespace KeePassGate.Tests
             using (var listener = new GateListener(
                 new GateOptions { Port = 0 }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
             {
-                AcceptOnThisThread(listener, underneath);
+                listener.AcceptOver(underneath);
 
                 Assert.That(listener.IsListening, Is.False);
                 Assert.That(
@@ -985,7 +983,7 @@ namespace KeePassGate.Tests
                 using (var peer = new TcpClient())
                 {
                     peer.Connect(IPAddress.Loopback, listener.Port);
-                    Assert.That(Waited(() => Conversations(listener) == 1), Is.True, "the connection was never taken");
+                    Assert.That(Waited(() => listener.Conversations == 1), Is.True, "the connection was never taken");
 
                     FailUnderneath(listener);
                     Assert.That(Waited(() => !listener.IsListening), Is.True, "the accept loop did not end");
@@ -1551,14 +1549,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>The listener's own socket, so a test can end its accept loop from outside.</summary>
-        private static TcpListener Underneath(GateListener listener)
-        {
-            var field = typeof(GateListener).GetField(
-                "_listener", BindingFlags.Instance | BindingFlags.NonPublic);
-            return (TcpListener)field.GetValue(listener);
-        }
-
         /// <summary>
         /// Ends a running listener's accept loop for a reason the listener did not choose, by
         /// closing the socket it accepts on.
@@ -1574,24 +1564,7 @@ namespace KeePassGate.Tests
         /// </remarks>
         private static void FailUnderneath(GateListener listener)
         {
-            Underneath(listener).Server.Close();
-        }
-
-        /// <summary>
-        /// Runs a listener's accept loop on the calling thread over the listener given, as though
-        /// `Start` had bound it.
-        /// </summary>
-        /// <remarks>
-        /// What the loop meets first is then decided by the test rather than by the scheduler: the
-        /// accept thread `Start` makes may or may not have reached its accept by the time a test
-        /// does anything to the socket underneath.
-        /// </remarks>
-        private static void AcceptOnThisThread(GateListener listener, TcpListener underneath)
-        {
-            const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-            typeof(GateListener).GetField("_listener", Private).SetValue(listener, underneath);
-            typeof(GateListener).GetField("_running", Private).SetValue(listener, true);
-            typeof(GateListener).GetMethod("Accept", Private).Invoke(listener, null);
+            listener.Underneath.Server.Close();
         }
 
         /// <summary>Waits for something a background thread does, rather than for a duration.</summary>
@@ -1794,8 +1767,8 @@ namespace KeePassGate.Tests
                         peer.Connect("127.0.0.1", listener.Port);
                     }
 
-                    Assert.That(Waited(() => Conversations(listener) == silent), Is.True,
-                        Conversations(listener) + " of " + silent + " connections were taken");
+                    Assert.That(Waited(() => listener.Conversations == silent), Is.True,
+                        listener.Conversations + " of " + silent + " connections were taken");
 
                     using (var ran = new ManualResetEventSlim())
                     {
@@ -1812,14 +1785,6 @@ namespace KeePassGate.Tests
                     }
                 }
             }
-        }
-
-        /// <summary>How many conversations the listener counts as holding a slot.</summary>
-        private static int Conversations(GateListener listener)
-        {
-            var field = typeof(GateListener).GetField(
-                "_conversations", BindingFlags.Instance | BindingFlags.NonPublic);
-            return (int)field.GetValue(listener);
         }
 
         /// <summary>
