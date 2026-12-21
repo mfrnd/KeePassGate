@@ -6,6 +6,7 @@ using KeePassGate.Authority;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
 using NUnit.Framework;
+using Org.BouncyCastle.Crypto.Parameters;
 
 namespace KeePassGate.Tests
 {
@@ -258,66 +259,29 @@ namespace KeePassGate.Tests
         [NonParallelizable]
         public void Reading_an_admission_that_carries_a_private_key_writes_no_key_to_the_disk()
         {
-            // Locked against every other test process this account runs, so that a key any of
-            // them writes never lands inside this window: `PrivateKeyFiles.Lock` gives the reason.
-            using (PrivateKeyFiles.Lock())
-            {
-                Reading_an_admission_that_carries_a_private_key_writes_no_key_to_the_disk_while_locked();
-            }
-        }
-
-        private void Reading_an_admission_that_carries_a_private_key_writes_no_key_to_the_disk_while_locked()
-        {
             // The PKCS#12 a `.kdbx` could carry in `der` has a key in it, and parsing it without
             // `EphemeralKeySet` writes that key into the operator's profile, from bytes the file
             // chose. Every listing and every hold reads admissions. The parse is inside a `using`,
             // which deletes the file again before `Read` returns, so comparing the key files before
-            // and after sees nothing either way. A watcher sees a key arrive.
+            // and after sees nothing either way, and each file is read as it appears.
             //
-            // **Asked more than once, because the directories are not ours.** They belong to the
-            // whole logon session, so a key any other process writes inside the window, the other
-            // test assembly `dotnet test` runs beside this assembly among them, reads exactly like
-            // a regression. A parse that writes a key writes a key every time, so an attempt that
-            // sees nothing acquits it, and only every attempt seeing something accuses it. A quiet
-            // moment afterwards then tells a machine writing keys throughout from the parse.
+            // **Only the key in the PKCS#12 counts**, because the directories are not ours. They
+            // belong to the whole account, and a run in another logon session writes beside this
+            // one with no lock between them, so a key file is the parse's own only when the key
+            // in it is the key issued here, which nothing else holds. A parse of this kind deletes
+            // its file before the watch reads it, and a file nobody could read asks again rather
+            // than acquits, so such a parse fails on every attempt.
             var pkcs12 = _issued.ToPkcs12();
             var members = Members();
             members["der"] = Convert.ToBase64String(pkcs12);
             members["certificate"] = CertificateDigest.Of(pkcs12);
-            var seen = new List<string>();
 
-            for (var attempt = 0; attempt < KeyAttempts; attempt++)
+            PrivateKeyFiles.AssertNoneWritten(() =>
             {
-                var created = PrivateKeyFiles.CreatedDuring(
-                    () => Assert.That(AdmissionRecord.Read(null, members), Is.Null));
-
-                if (created.Length == 0)
-                {
-                    return;
-                }
-
-                seen.AddRange(created);
-            }
-
-            if (PrivateKeyFiles.CreatedDuring(() => System.Threading.Thread.Sleep(KeyQuietWindow)).Length > 0)
-            {
-                Assert.Inconclusive(
-                    "something else on this machine is writing private keys throughout, so this run " +
-                    "cannot tell whether reading the admission wrote a key");
-            }
-
-            Assert.Fail("a private key reached the disk on every attempt: " + string.Join(", ", seen));
+                Assert.That(AdmissionRecord.Read(null, members), Is.Null);
+                return new[] { (ECPublicKeyParameters)_issued.Certificate.GetPublicKey() };
+            });
         }
-
-        /// <summary>
-        /// How many parses in a row have to write a key before the parse is accused.
-        /// </summary>
-        private const int KeyAttempts = 3;
-
-        /// <summary>
-        /// How long nothing is done while the key directories are watched for anybody else.
-        /// </summary>
-        private static readonly TimeSpan KeyQuietWindow = TimeSpan.FromMilliseconds(250);
 
         [Test]
         public void What_an_admission_grants_cannot_be_added_to_by_whoever_holds_it()
