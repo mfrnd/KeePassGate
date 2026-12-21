@@ -187,9 +187,11 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assert.That(list.TopIndex, Is.GreaterThan(0), "the wheel scrolls the list");
 
+                // A notch to a message costs about 0.4 s a turn and 26 turns to reach the end, so a
+                // turn here is as many notches as there are names, in a single message.
                 for (var turn = 0; turn < names.Length && !list.ClientRectangle.Contains(list.GetItemRectangle(names.Length - 1)); turn++)
                 {
-                    TestNativeMethods.PostMessage(list.Handle, WheelMessage, (IntPtr)(-120 << 16), IntPtr.Zero);
+                    TestNativeMethods.PostMessage(list.Handle, WheelMessage, (IntPtr)((-120 * names.Length) << 16), IntPtr.Zero);
                     OffScreenForm.Pump();
                 }
 
