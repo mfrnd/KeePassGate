@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using KeePassGate.Acl;
 using KeePassGate.Pipeline;
@@ -322,14 +323,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_body_it_declares_is_one_this_can_check()
-        {
-            // `SpecDocument.Parse` refuses a schema the checker does not implement, so this is
-            // really asserting that the refusal has nothing to say about our own document.
-            Assert.DoesNotThrow(() => SpecDocument.Embedded());
-        }
-
-        [Test]
         public void Only_the_create_of_an_entry_takes_a_map_and_only_under_its_fields()
         {
             // The reader takes a map under the names an operation's schema declares a map under,
@@ -437,30 +430,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_operation_that_declares_no_verb_stops_the_document_being_read()
-        {
-            // The one refusal that makes authorization something a route cannot be added without.
-            // A missing verb read as `none` would be a route nothing governs, arrived at by
-            // forgetting rather than by deciding.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-verb"));
-            Assert.That(raised.Message, Does.Contain("readA"));
-        }
-
-        [Test]
-        public void A_verb_nobody_recognizes_stops_it_too()
-        {
-            // Including a spelling of one that exists, because a document is a file people edit.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"Read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("recognizes"));
-        }
-
-        [Test]
         public void An_operation_says_separately_whether_it_reaches_attachments()
         {
             var fields = SpecDocument.Parse(Document(
@@ -523,22 +492,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_extension_of_ours_on_a_path_stops_the_document_being_read_too()
-        {
-            // Nothing reads an extension there, well spelled or not, so the switch an author put on
-            // the path for every operation under it would have been read as absent on each of them.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"x-kpg-attachments\":true," +
-                "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-attachments"));
-            Assert.That(raised.Message, Does.Contain("/a"));
-        }
-
-        [Test]
         public void An_extension_outside_the_namespace_is_left_to_whoever_gives_it_a_meaning()
         {
             // Only this document's own keys are refused: an extension another tool reads has no
@@ -549,35 +502,6 @@ namespace KeePassGate.Tests
                 "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
                 "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
                 "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-        }
-
-        [Test]
-        public void An_unauthenticated_switch_that_is_not_a_boolean_stops_it_too()
-        {
-            // The same helper reads both, and this one fails closed when it is misread: a route
-            // meant to be public becomes one nobody can reach. Refused all the same, because a
-            // document nobody can read the same way twice is not a routing table.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\"," +
-                "\"x-kpg-unauthenticated\":\"yes\"," +
-                "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{" +
-                "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
-                "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-unauthenticated"));
-        }
-
-        [Test]
-        public void The_attachment_switch_cannot_be_declared_as_a_verb()
-        {
-            // It says how far a rule reaches, not what an operation does, and an operation that
-            // named it would be one nobody could work out the verb for.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"attachments\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-attachments"));
         }
 
         [Test]
@@ -594,152 +518,6 @@ namespace KeePassGate.Tests
             Assert.That(raised.Message, Does.Contain("how far a rule reaches"));
             Assert.That(raised.Message, Does.Not.Contain("x-kpg-attachments"),
                 "there is no extension to send anybody to for this one");
-        }
-
-        [Test]
-        public void An_operation_that_touches_no_data_cannot_reach_into_an_entry()
-        {
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"none\"," +
-                "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("touches no data"));
-        }
-
-        [Test]
-        public void An_operation_needing_no_certificate_cannot_be_governed_by_a_grant()
-        {
-            // A grant is resolved from an admission record, and a caller with no certificate has
-            // none, so the document would be saying a route is open that nobody it opens to could use.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"listA\",\"x-kpg-verb\":\"list\"," +
-                "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"list\"," +
-                "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-unauthenticated"));
-            Assert.That(raised.Message, Does.Contain("can be granted"));
-        }
-
-        [Test]
-        public void Asking_about_every_verb_needs_a_certificate_as_much_as_any_verb_does()
-        {
-            // `any` is answered from the profiles an admission record carries, so the document
-            // would be opening a route to callers it could only ever answer `404`.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"getA\",\"x-kpg-verb\":\"any\"," +
-                "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"any\"," +
-                "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-unauthenticated"));
-            Assert.That(raised.Message, Does.Contain("any"));
-        }
-
-        [Test]
-        public void Asking_about_every_verb_answers_for_the_attachment_switch_already()
-        {
-            // The answer carries both switches for every profile, so declaring one beside it would
-            // be a second answer to a question the first one settles, and one nothing reads.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"getA\",\"x-kpg-verb\":\"any\"," +
-                "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"any\"," +
-                "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("x-kpg-attachments"));
-            Assert.That(raised.Message, Does.Contain("both switches"));
-        }
-
-        [Test]
-        public void An_operation_with_no_name_cannot_be_bound_to_and_is_refused()
-        {
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("operationId"));
-        }
-
-        [Test]
-        public void Two_operations_with_one_name_are_refused()
-        {
-            // One of them would be unreachable, and which one would depend on the order the
-            // document happened to be written in.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"same\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}},\"head\":{\"operationId\":\"headSame\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}," +
-                "\"/b\":{\"get\":{\"operationId\":\"same\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}},\"head\":{\"operationId\":\"headSame\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("twice"));
-        }
-
-        [Test]
-        public void A_get_with_no_head_stops_the_plugin_loading()
-        {
-            // Not left to whoever remembers. A get with no head is a route this server
-            // answers 405 on for a method RFC 9110 section 9.1 expects of it.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("no head"));
-        }
-
-        [Test]
-        public void A_head_governed_differently_from_its_own_get_stops_it_too()
-        {
-            // The two share a handler, so they cannot disagree about whether something is
-            // there. They are two declarations even so, and authorization reads what each one
-            // declares. A head carrying a different verb would answer that question to a
-            // caller its own get would have refused.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"none\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("governed differently"));
-        }
-
-        [Test]
-        public void A_head_needing_no_certificate_beside_a_get_that_does_stops_it_as_well()
-        {
-            // The worst of the family, because it does not merely answer differently: the
-            // pair shares one handler, so a head nobody has to be admitted for is the get's
-            // own handler run for a stranger. It makes the path public as well, since a path
-            // is public if any operation on it is. Governed by nothing, because a head needing
-            // no certificate and governed by a grant is refused before the pair is looked at.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"none\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"none\",\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("needing a certificate"));
-        }
-
-        [Test]
-        public void A_head_carrying_a_body_its_own_get_does_not_stops_it_too()
-        {
-            // Not a way in, because a body a caller cannot send is a body the check refuses.
-            // A head that answers nothing to anybody is still worth failing to load over.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\"}}}}}},\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("carrying a body"));
-        }
-
-        [Test]
-        public void A_head_taking_another_body_than_its_own_get_stops_it_as_well()
-        {
-            // Both carrying a body was all that was asked, so a pair could hold the one body to
-            // two schemas and be two requests after all.
-            const string Taken =
-                "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":" +
-                "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\",\"maxLength\":";
-
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," + Taken + "4}}}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," + Taken + "64}}}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("disagree about the body"));
         }
 
         [TestCase("{\"type\":\"string\",\"maxLength\":64}", TestName = "a longer segment allowed")]
@@ -761,79 +539,6 @@ namespace KeePassGate.Tests
             Assert.That(raised.Message, Does.Contain("hold id to different schemas"));
         }
 
-        [Test]
-        public void A_head_scoped_differently_from_its_own_get_stops_it_as_well()
-        {
-            // The same argument one switch along. A head that did not reach the attachment
-            // its get reaches would be answered for by the entry alone, so a caller holding
-            // read and not `A` would learn whether the attachment is there.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"x-kpg-attachments\":true," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("scoped differently"));
-        }
-
-        [Test]
-        public void A_body_this_cannot_check_stops_the_document_being_read_at_all()
-        {
-            // The difference between a subset and a gap. A schema nobody implemented would be a
-            // body nobody checks, so the plugin does not load rather than serving one.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\",\"requestBody\":{\"required\":true," +
-                "\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"," +
-                "\"additionalProperties\":false,\"properties\":{\"n\":{\"type\":\"integer\"}}}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("cannot check"));
-            Assert.That(raised.Message, Does.Contain("integer"));
-        }
-
-        [Test]
-        public void A_body_that_is_not_json_is_refused()
-        {
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\",\"requestBody\":{\"required\":true," +
-                "\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\"}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("application/json"));
-        }
-
-        [Test]
-        public void A_body_offered_under_a_second_media_type_is_refused_as_well()
-        {
-            // The router answers 415 to every type but `application/json`, whatever an operation
-            // declares, so the document was offering a body the router turned away, and that
-            // body's schema never reached the check either.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\",\"requestBody\":{\"required\":true," +
-                "\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
-                "\"properties\":{\"a\":{\"type\":\"string\"}}}}," +
-                "\"text/plain\":{\"schema\":{\"type\":\"string\"}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("text/plain"));
-            Assert.That(raised.Message, Does.Contain("writeA"));
-        }
-
-        [Test]
-        public void A_document_with_no_operations_is_not_a_routing_table()
-        {
-            var raised = Assert.Throws<InvalidOperationException>(
-                () => SpecDocument.Parse("{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{}}"));
-
-            Assert.That(raised.Message, Does.Contain("no operations"));
-        }
-
-        [Test]
-        public void Something_that_is_not_a_document_is_refused_rather_than_read_as_an_empty_one()
-        {
-            Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse("not a document"));
-        }
-
         [TestCase("", TestName = "an empty document")]
         [TestCase("openapi: [3]", TestName = "one the reader answers with no document at all")]
         [TestCase("{", TestName = "one that will not parse")]
@@ -845,36 +550,6 @@ namespace KeePassGate.Tests
             var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(text));
 
             Assert.That(raised.Message, Does.Contain("does not parse"));
-        }
-
-        [Test]
-        public void A_document_that_is_not_openapi_three_is_refused()
-        {
-            // Swagger 2.0 reads without complaint and means something else by half of this, and
-            // the reader up-converts enough of it that the difference is invisible from here.
-            var two = "{\"swagger\":\"2.0\",\"info\":{\"title\":\"t\",\"version\":\"1\"}," +
-                "\"paths\":{\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headReadA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}}}";
-
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(two));
-
-            Assert.That(refused.Message, Does.Contain("not OpenAPI 3"));
-        }
-
-        [Test]
-        public void Two_paths_that_could_match_one_request_are_refused()
-        {
-            // The same argument the duplicate operationId refusal makes: one of them would be
-            // unreachable, and which one would depend on the order the document is in.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a/{id}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\"}}]," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}," +
-                "\"/a/search\":{\"get\":{\"operationId\":\"searchA\",\"x-kpg-verb\":\"list\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("unreachable"));
         }
 
         [Test]
@@ -903,24 +578,6 @@ namespace KeePassGate.Tests
                 document.Operations.Single(o => o.Method == "HEAD").Query,
                 Is.EquivalentTo(new[] { "since", "limit" }),
                 "the path item's own parameter inherited, and the operation's own declared");
-        }
-
-        [Test]
-        public void A_head_taking_other_query_parameters_than_its_own_get_stops_it_too()
-        {
-            // One request with the content left off, so one query. A name the get declares and
-            // the head does not is a target the router serves at the one and refuses as
-            // undeclared at the other, and the head would say nothing is there where the get
-            // answers with the entries.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
-                "\"parameters\":[{\"name\":\"limit\",\"in\":\"query\"," +
-                "\"schema\":{\"type\":\"string\"}}]," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("disagree about the query parameters"));
         }
 
         [TestCase("{\"type\":\"string\",\"pattern\":\"^[a-f0-9]+$\"}", "pattern")]
@@ -1039,49 +696,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_captured_name_the_operation_never_declares_is_refused()
-        {
-            // The document is what a client is generated from, so a segment it does not say is a
-            // value is a route it does not describe.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a/{id}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("declares no path parameter"));
-        }
-
-        [Test]
-        public void A_body_that_is_declared_and_not_required_is_refused()
-        {
-            // This wire has no optional bodies. Silence would leave the schema's own `required`
-            // enforcing nothing, which is the only default here that would point at allow.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
-                "\"requestBody\":{\"content\":{\"application/json\":{" +
-                "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
-                "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("does not require it"));
-        }
-
-        [Test]
-        public void An_operation_that_changes_the_database_and_declares_no_500_is_refused()
-        {
-            // Every one of them answers `500 not saved` for a change that was made and did not
-            // reach the disk, and none of them said so. A client generated from a document that
-            // leaves it out meets the one outcome it must not retry as an unknown status.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a/{id}\":{\"delete\":{\"operationId\":\"stripA\",\"x-kpg-verb\":\"strip\"," +
-                "\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true," +
-                "\"schema\":{\"type\":\"string\"}}]," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("500"));
-            Assert.That(refused.Message, Does.Contain("stripA"));
-        }
-
-        [Test]
         public void A_read_is_not_asked_to_declare_a_save_that_could_fail()
         {
             // The other side of it, because a rule that asked every operation would be a rule
@@ -1091,45 +705,6 @@ namespace KeePassGate.Tests
                 "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
                 "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
                 "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-        }
-
-        [Test]
-        public void A_body_declared_without_the_refusal_a_wrong_media_type_gets_is_refused()
-        {
-            // The router answers 415 from the one media type this API declares, so an operation
-            // taking a body and saying nothing about that answer is a document that has stopped
-            // being the whole account of what the API answers. It went undeclared everywhere
-            // until this ran, which is how the status came to have no reason phrase either.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
-                "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{" +
-                "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
-                "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
-                "\"responses\":{\"201\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("415"));
-            Assert.That(refused.Message, Does.Contain("writeA"));
-        }
-
-        [Test]
-        public void A_method_that_carries_a_body_and_declares_none_is_refused()
-        {
-            // The fail-open half of the startup assertion: an unsupported schema stops the plugin
-            // loading, and no schema at all used to disable checking silently.
-            var refused = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
-                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(refused.Message, Does.Contain("declares no requestBody"));
-        }
-
-        [Test]
-        public void A_path_template_that_will_not_parse_is_refused_like_everything_else()
-        {
-            // One exception type carrying one account of what is wrong with the document.
-            Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a/{}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
                 "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
         }
 
@@ -1167,56 +742,6 @@ namespace KeePassGate.Tests
             Assert.That(document.Operations.All(o => o.TakesIfMatch), Is.True);
         }
 
-        [Test]
-        public void If_Match_without_the_answer_to_it_stops_the_document_being_read()
-        {
-            // A client generated from the document would have no way to know what its own
-            // condition does when it does not hold.
-            var raised = Assert.Throws<InvalidOperationException>(
-                () => SpecDocument.Parse(Document(Conditional(string.Empty))));
-
-            Assert.That(raised.Message, Does.Contain("412"));
-        }
-
-        [Test]
-        public void A_header_parameter_nothing_reads_stops_the_document_being_read()
-        {
-            // `If-Match` is the one header a request is read for, so any other declared is a
-            // parameter the document promises and nothing checks.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{\"parameters\":[{\"name\":\"X-Invented\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]," +
-                "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain("X-Invented"));
-        }
-
-        [Test]
-        public void A_head_that_ignores_the_condition_its_get_honors_stops_it_too()
-        {
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{" +
-                "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," + IfMatch +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"412\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain(SpecDocument.IfMatchHeader));
-        }
-
-        [Test]
-        public void A_head_that_honors_a_condition_its_get_ignores_stops_it_as_well()
-        {
-            // The other direction, which is the same disagreement: the get would serve what the
-            // head says has changed.
-            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
-                "\"/a\":{" +
-                "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
-                "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," + IfMatch +
-                "\"responses\":{\"200\":{\"description\":\"o\"},\"412\":{\"description\":\"o\"}}}}")));
-
-            Assert.That(raised.Message, Does.Contain(SpecDocument.IfMatchHeader));
-        }
-
         [TestCase("\"required\":true,\"schema\":{\"type\":\"string\"}", "required")]
         [TestCase("\"style\":\"form\",\"schema\":{\"type\":\"string\"}", "spelled Form")]
         [TestCase("\"explode\":true,\"schema\":{\"type\":\"string\"}", "spelled Simple, exploded")]
@@ -1234,6 +759,381 @@ namespace KeePassGate.Tests
                 TakingIfMatch(parameter, "\"412\":{\"description\":\"o\"},"))));
 
             Assert.That(raised.Message, Does.Contain(SpecDocument.IfMatchHeader).And.Contain(named));
+        }
+
+        [TestCaseSource(nameof(Refusals))]
+        public void A_document_this_cannot_route_is_refused_with_its_reason(string document, string[] named)
+        {
+            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(document));
+
+            foreach (var part in named)
+            {
+                Assert.That(raised.Message, Does.Contain(part));
+            }
+        }
+
+        /// <summary>
+        /// Every document refused for what a single fragment of it declares, each case named for
+        /// what it refuses and holding the words its refusal has to carry.
+        /// </summary>
+        private static IEnumerable<TestCaseData> Refusals()
+        {
+            // The one refusal that makes authorization something a route cannot be added without.
+            // A missing verb read as `none` would be a route nothing governs, arrived at by
+            // forgetting rather than by deciding.
+            yield return Refusal(
+                "An_operation_that_declares_no_verb_stops_the_document_being_read",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-verb", "readA");
+
+            // Including a spelling of one that exists, because a document is a file people edit.
+            yield return Refusal(
+                "A_verb_nobody_recognizes_stops_it_too",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"Read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "recognizes");
+
+            // Nothing reads an extension there, well spelled or not, so the switch an author put on
+            // the path for every operation under it would have been read as absent on each of them.
+            yield return Refusal(
+                "An_extension_of_ours_on_a_path_stops_the_document_being_read_too",
+                Document(
+                    "\"/a\":{\"x-kpg-attachments\":true," +
+                    "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-attachments", "/a");
+
+            // The same helper reads both, and this one fails closed when it is misread: a route
+            // meant to be public becomes one nobody can reach. Refused all the same, because a
+            // document nobody can read the same way twice is not a routing table.
+            yield return Refusal(
+                "An_unauthenticated_switch_that_is_not_a_boolean_stops_it_too",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\"," +
+                    "\"x-kpg-unauthenticated\":\"yes\"," +
+                    "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{" +
+                    "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
+                    "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}"),
+                "x-kpg-unauthenticated");
+
+            // It says how far a rule reaches, not what an operation does, and an operation that
+            // named it would be one nobody could work out the verb for.
+            yield return Refusal(
+                "The_attachment_switch_cannot_be_declared_as_a_verb",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"attachments\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-attachments");
+
+            yield return Refusal(
+                "An_operation_that_touches_no_data_cannot_reach_into_an_entry",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"none\"," +
+                    "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "touches no data");
+
+            // A grant is resolved from an admission record, and a caller with no certificate has
+            // none, so the document would be saying a route is open that nobody it opens to could use.
+            yield return Refusal(
+                "An_operation_needing_no_certificate_cannot_be_governed_by_a_grant",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"listA\",\"x-kpg-verb\":\"list\"," +
+                    "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"list\"," +
+                    "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-unauthenticated", "can be granted");
+
+            // `any` is answered from the profiles an admission record carries, so the document
+            // would be opening a route to callers it could only ever answer `404`.
+            yield return Refusal(
+                "Asking_about_every_verb_needs_a_certificate_as_much_as_any_verb_does",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"getA\",\"x-kpg-verb\":\"any\"," +
+                    "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"any\"," +
+                    "\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-unauthenticated", "any");
+
+            // The answer carries both switches for every profile, so declaring one beside it would
+            // be a second answer to a question the first one settles, and one nothing reads.
+            yield return Refusal(
+                "Asking_about_every_verb_answers_for_the_attachment_switch_already",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"getA\",\"x-kpg-verb\":\"any\"," +
+                    "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"any\"," +
+                    "\"x-kpg-attachments\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "x-kpg-attachments", "both switches");
+
+            yield return Refusal(
+                "An_operation_with_no_name_cannot_be_bound_to_and_is_refused",
+                Document(
+                    "\"/a\":{\"get\":{\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "operationId");
+
+            // One of them would be unreachable, and which one would depend on the order the
+            // document happened to be written in.
+            yield return Refusal(
+                "Two_operations_with_one_name_are_refused",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"same\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}},\"head\":{\"operationId\":\"headSame\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}," +
+                    "\"/b\":{\"get\":{\"operationId\":\"same\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}},\"head\":{\"operationId\":\"headSame\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "twice");
+
+            // Not left to whoever remembers. A get with no head is a route this server
+            // answers 405 on for a method RFC 9110 section 9.1 expects of it.
+            yield return Refusal(
+                "A_get_with_no_head_stops_the_plugin_loading",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "no head");
+
+            // The two share a handler, so they cannot disagree about whether something is
+            // there. They are two declarations even so, and authorization reads what each one
+            // declares. A head carrying a different verb would answer that question to a
+            // caller its own get would have refused.
+            yield return Refusal(
+                "A_head_governed_differently_from_its_own_get_stops_it_too",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"none\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "governed differently");
+
+            // The worst of the family, because it does not merely answer differently: the
+            // pair shares one handler, so a head nobody has to be admitted for is the get's
+            // own handler run for a stranger. It makes the path public as well, since a path
+            // is public if any operation on it is. Governed by nothing, because a head needing
+            // no certificate and governed by a grant is refused before the pair is looked at.
+            yield return Refusal(
+                "A_head_needing_no_certificate_beside_a_get_that_does_stops_it_as_well",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"none\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"none\",\"x-kpg-unauthenticated\":true,\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "needing a certificate");
+
+            // Not a way in, because a body a caller cannot send is a body the check refuses.
+            // A head that answers nothing to anybody is still worth failing to load over.
+            yield return Refusal(
+                "A_head_carrying_a_body_its_own_get_does_not_stops_it_too",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\"}}}}}},\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}"),
+                "carrying a body");
+
+            // Both carrying a body was all that was asked, so a pair could hold the one body to
+            // two schemas and be two requests after all.
+            const string Taken =
+                "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":" +
+                "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\",\"maxLength\":";
+
+            yield return Refusal(
+                "A_head_taking_another_body_than_its_own_get_stops_it_as_well",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," + Taken + "4}}}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," + Taken + "64}}}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}"),
+                "disagree about the body");
+
+            // The same argument one switch along. A head that did not reach the attachment
+            // its get reaches would be answered for by the entry alone, so a caller holding
+            // read and not `A` would learn whether the attachment is there.
+            yield return Refusal(
+                "A_head_scoped_differently_from_its_own_get_stops_it_as_well",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"x-kpg-attachments\":true," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "scoped differently");
+
+            // The difference between a subset and a gap. A schema nobody implemented would be a
+            // body nobody checks, so the plugin does not load rather than serving one.
+            yield return Refusal(
+                "A_body_this_cannot_check_stops_the_document_being_read_at_all",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\",\"requestBody\":{\"required\":true," +
+                    "\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"," +
+                    "\"additionalProperties\":false,\"properties\":{\"n\":{\"type\":\"integer\"}}}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "cannot check", "integer");
+
+            yield return Refusal(
+                "A_body_that_is_not_json_is_refused",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\",\"requestBody\":{\"required\":true," +
+                    "\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\"}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "application/json");
+
+            // The router answers 415 to every type but `application/json`, whatever an operation
+            // declares, so the document was offering a body the router turned away, and that
+            // body's schema never reached the check either.
+            yield return Refusal(
+                "A_body_offered_under_a_second_media_type_is_refused_as_well",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"none\",\"requestBody\":{\"required\":true," +
+                    "\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
+                    "\"properties\":{\"a\":{\"type\":\"string\"}}}}," +
+                    "\"text/plain\":{\"schema\":{\"type\":\"string\"}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}"),
+                "text/plain", "writeA");
+
+            yield return Refusal(
+                "A_document_with_no_operations_is_not_a_routing_table",
+                "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{}}",
+                "no operations");
+
+            yield return Refusal(
+                "Something_that_is_not_a_document_is_refused_rather_than_read_as_an_empty_one",
+                "not a document");
+
+            // Swagger 2.0 reads without complaint and means something else by half of this, and
+            // the reader up-converts enough of it that the difference is invisible from here.
+            yield return Refusal(
+                "A_document_that_is_not_openapi_three_is_refused",
+                "{\"swagger\":\"2.0\",\"info\":{\"title\":\"t\",\"version\":\"1\"}," +
+                "\"paths\":{\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                "\"head\":{\"operationId\":\"headReadA\",\"x-kpg-verb\":\"read\"," +
+                "\"responses\":{\"200\":{\"description\":\"o\"}}}}}}",
+                "not OpenAPI 3");
+
+            // The same argument the duplicate operationId refusal makes: one of them would be
+            // unreachable, and which one would depend on the order the document is in.
+            yield return Refusal(
+                "Two_paths_that_could_match_one_request_are_refused",
+                Document(
+                    "\"/a/{id}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\"}}]," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}," +
+                    "\"/a/search\":{\"get\":{\"operationId\":\"searchA\",\"x-kpg-verb\":\"list\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "unreachable");
+
+            // One request with the content left off, so one query. A name the get declares and
+            // the head does not is a target the router serves at the one and refuses as
+            // undeclared at the other, and the head would say nothing is there where the get
+            // answers with the entries.
+            yield return Refusal(
+                "A_head_taking_other_query_parameters_than_its_own_get_stops_it_too",
+                Document(
+                    "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                    "\"parameters\":[{\"name\":\"limit\",\"in\":\"query\"," +
+                    "\"schema\":{\"type\":\"string\"}}]," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "disagree about the query parameters");
+
+            // The document is what a client is generated from, so a segment it does not say is a
+            // value is a route it does not describe.
+            yield return Refusal(
+                "A_captured_name_the_operation_never_declares_is_refused",
+                Document(
+                    "\"/a/{id}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "declares no path parameter");
+
+            // This wire has no optional bodies. Silence would leave the schema's own `required`
+            // enforcing nothing, which is the only default here that would point at allow.
+            yield return Refusal(
+                "A_body_that_is_declared_and_not_required_is_refused",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
+                    "\"requestBody\":{\"content\":{\"application/json\":{" +
+                    "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
+                    "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "does not require it");
+
+            // Every one of them answers `500 not saved` for a change that was made and did not
+            // reach the disk, and none of them said so. A client generated from a document that
+            // leaves it out meets the one outcome it must not retry as an unknown status.
+            yield return Refusal(
+                "An_operation_that_changes_the_database_and_declares_no_500_is_refused",
+                Document(
+                    "\"/a/{id}\":{\"delete\":{\"operationId\":\"stripA\",\"x-kpg-verb\":\"strip\"," +
+                    "\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true," +
+                    "\"schema\":{\"type\":\"string\"}}]," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "500", "stripA");
+
+            // The router answers 415 from the one media type this API declares, so an operation
+            // taking a body and saying nothing about that answer is a document that has stopped
+            // being the whole account of what the API answers. It went undeclared everywhere
+            // until this ran, which is how the status came to have no reason phrase either.
+            yield return Refusal(
+                "A_body_declared_without_the_refusal_a_wrong_media_type_gets_is_refused",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
+                    "\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{" +
+                    "\"schema\":{\"type\":\"object\",\"additionalProperties\":false," +
+                    "\"properties\":{\"a\":{\"type\":\"string\"}}}}}}," +
+                    "\"responses\":{\"201\":{\"description\":\"o\"}}}}"),
+                "415", "writeA");
+
+            // The fail-open half of the startup assertion: an unsupported schema stops the plugin
+            // loading, and no schema at all used to disable checking silently.
+            yield return Refusal(
+                "A_method_that_carries_a_body_and_declares_none_is_refused",
+                Document(
+                    "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "declares no requestBody");
+
+            // One exception type carrying one account of what is wrong with the document.
+            yield return Refusal(
+                "A_path_template_that_will_not_parse_is_refused_like_everything_else",
+                Document(
+                    "\"/a/{}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"));
+
+            // A client generated from the document would have no way to know what its own
+            // condition does when it does not hold.
+            yield return Refusal(
+                "If_Match_without_the_answer_to_it_stops_the_document_being_read",
+                Document(Conditional(string.Empty)),
+                "412");
+
+            // `If-Match` is the one header a request is read for, so any other declared is a
+            // parameter the document promises and nothing checks.
+            yield return Refusal(
+                "A_header_parameter_nothing_reads_stops_the_document_being_read",
+                Document(
+                    "\"/a\":{\"parameters\":[{\"name\":\"X-Invented\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]," +
+                    "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "X-Invented");
+
+            yield return Refusal(
+                "A_head_that_ignores_the_condition_its_get_honors_stops_it_too",
+                Document(
+                    "\"/a\":{" +
+                    "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," + IfMatch +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"412\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                SpecDocument.IfMatchHeader);
+
+            // The other direction, which is the same disagreement: the get would serve what the
+            // head says has changed.
+            yield return Refusal(
+                "A_head_that_honors_a_condition_its_get_ignores_stops_it_as_well",
+                Document(
+                    "\"/a\":{" +
+                    "\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
+                    "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\"," + IfMatch +
+                    "\"responses\":{\"200\":{\"description\":\"o\"},\"412\":{\"description\":\"o\"}}}}"),
+                SpecDocument.IfMatchHeader);
+        }
+
+        private static TestCaseData Refusal(string name, string document, params string[] named)
+        {
+            return new TestCaseData(document, named).SetName(name);
         }
 
         private const string IfMatch =

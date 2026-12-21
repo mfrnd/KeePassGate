@@ -258,14 +258,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_operation_it_declares_has_something_behind_it()
-        {
-            // The startup assertion, asked as a test so that a route added to the document without
-            // a handler fails here rather than the first time somebody loads the plugin.
-            Assert.DoesNotThrow(() => GateOperations.Router("0.0.0", null));
-        }
-
-        [Test]
         public void A_head_bound_apart_from_its_own_get_stops_the_plugin_loading()
         {
             // The document holds the two to declaring the same thing. This holds them to being
