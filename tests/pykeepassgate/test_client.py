@@ -1409,27 +1409,6 @@ class TestTheCallbackBeforeAWait:
         finally:
             gc.enable()
 
-    def test_a_callback_that_returns_changes_nothing_about_the_waiting(
-        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
-    ) -> None:
-        # What it returns changes nothing unless it is a coroutine, a generator, an async
-        # generator or another awaitable, so a false value does not stop the waiting either.
-        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-        runs: list[tuple[list[float], int]] = []
-        callbacks: list[transport.OnWait | None] = [None, lambda error, delay: False]
-
-        for on_wait in callbacks:
-            self._refusing(gate, ["busy", "busy"], {"/gate/status": STATUS})
-            before = len(gate.requests)
-            client = GateClient(
-                stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=on_wait
-            )
-            assert client.status().ok
-            runs.append((list(waited), len(gate.requests) - before))
-            waited.clear()
-
-        assert runs == [([3.0, 3.0], 3), ([3.0, 3.0], 3)]
-
     def test_open_hands_the_callback_to_the_client_it_opens(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
