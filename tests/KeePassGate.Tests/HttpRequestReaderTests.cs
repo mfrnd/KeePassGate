@@ -135,24 +135,62 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_transfer_encoding_is_refused_outright()
+        // Not implemented rather than parsed. Two parsers that disagree about framing is the whole
+        // of request smuggling.
+        [TestCase("POST /thing HTTP/1.1\r\nHost: gate\r\nTransfer-Encoding: chunked\r\n\r\n", 501,
+            TestName = "A_transfer_encoding_is_refused_outright")]
+        [TestCase("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\n", 400,
+            TestName = "Two_content_lengths_are_refused")]
+        [TestCase("GET / HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\n  two\r\n\r\n", 400,
+            TestName = "A_folded_header_is_refused")]
+        [TestCase("POST /thing HTTP/1.1\r\nHost: gate\r\n\r\n", 411,
+            TestName = "A_bodied_method_without_a_length_is_refused")]
+        // Nothing maps a path to a file, and nothing ever will, but a path that can climb is a
+        // liability the moment somebody forgets that.
+        [TestCase("GET /../../secrets HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_path_that_climbs_is_refused({0})")]
+        [TestCase("GET /a/%2e%2e/b HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_path_that_climbs_is_refused({0})")]
+        // A parser that accepts %0A is a parser that puts a line break into a log.
+        [TestCase("GET /thing%0A/other HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_percent_escape_that_would_produce_a_control_character_is_refused({0})")]
+        [TestCase("GET /thing%00 HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_percent_escape_that_would_produce_a_control_character_is_refused({0})")]
+        // RFC 9112 section 3: a request line the grammar makes invalid is answered with 400 rather
+        // than processed.
+        [TestCase("GET /entries/x/fields/a|b HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_target_carrying_a_character_it_should_have_escaped_is_refused({0})")]
+        [TestCase("GET /entries/x/fields/a#b HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_target_carrying_a_character_it_should_have_escaped_is_refused({0})")]
+        [TestCase("GET /thing?a={b} HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_target_carrying_a_character_it_should_have_escaped_is_refused({0})")]
+        // Keeping the last of two is a guess, and an intermediary in front of this would have to
+        // make the same guess to agree with it.
+        [TestCase("GET /a HTTP/1.1\r\nHost: gate\r\nExpect: 100-continue\r\nExpect: other\r\n\r\n", 400,
+            TestName = "A_repeated_header_is_refused_rather_than_resolved({0})")]
+        [TestCase("GET /a HTTP/1.1\r\nHost: a\r\nhost: b\r\n\r\n", 400,
+            TestName = "A_repeated_header_is_refused_rather_than_resolved({0})")]
+        // The same guess about a query, and waiting for the first operation that declares one: a
+        // limit sent twice would be served as whichever came last. Names are compared once
+        // decoded, so two spellings of one name are one name sent twice.
+        [TestCase("GET /a?limit=10&limit=100000 HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_repeated_query_name_is_refused_rather_than_resolved({0})")]
+        [TestCase("GET /a?group=a&group=a HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_repeated_query_name_is_refused_rather_than_resolved({0})")]
+        [TestCase("GET /a?x=1&x HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_repeated_query_name_is_refused_rather_than_resolved({0})")]
+        [TestCase("GET /a?x+y=1&x%20y=2 HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_repeated_query_name_is_refused_rather_than_resolved({0})")]
+        [TestCase("GET /a?title=%C3 HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "An_escape_that_is_not_utf8_is_refused_rather_than_repaired({0})")]
+        [TestCase("GET /a?title=%FF%FE HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "An_escape_that_is_not_utf8_is_refused_rather_than_repaired({0})")]
+        public void A_request_is_refused_with_the_status_of_its_fault(string request, int status)
         {
-            // Not implemented rather than parsed. Two parsers that disagree about framing is the
-            // whole of request smuggling.
-            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nTransfer-Encoding: chunked\r\n\r\n");
+            var result = Read(request);
 
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(501));
-        }
-
-        [Test]
-        public void Two_content_lengths_are_refused()
-        {
-            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\n");
-
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(400));
+            Assert.That(result.Ok, Is.False, request);
+            Assert.That(result.Status, Is.EqualTo(status), request);
         }
 
         [TestCase("X-Thing: a\rb")]
@@ -182,15 +220,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_folded_header_is_refused()
-        {
-            var result = Read("GET / HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\n  two\r\n\r\n");
-
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(400));
-        }
-
-        [Test]
         public void A_body_larger_than_the_cap_is_refused_before_it_is_read()
         {
             var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: " + (_options.MaxBodyBytes + 1) + "\r\n\r\n");
@@ -207,15 +236,6 @@ namespace KeePassGate.Tests
 
             Assert.That(result.Ok, Is.False);
             Assert.That(result.Status, Is.EqualTo(431));
-        }
-
-        [Test]
-        public void A_bodied_method_without_a_length_is_refused()
-        {
-            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\n\r\n");
-
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(411));
         }
 
         [TestCase("GET /thing HTTP/2.0\r\n\r\n", 505)]
@@ -238,42 +258,12 @@ namespace KeePassGate.Tests
             Assert.That(result.Status, Is.EqualTo(status));
         }
 
-        [Test]
-        public void A_path_that_climbs_is_refused()
-        {
-            // Nothing maps a path to a file, and nothing ever will, but a path that can climb is a
-            // liability the moment somebody forgets that.
-            Assert.That(Read("GET /../../secrets HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
-            Assert.That(Read("GET /a/%2e%2e/b HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
-        }
-
-        [Test]
-        public void A_percent_escape_that_would_produce_a_control_character_is_refused()
-        {
-            // A parser that accepts %0A is a parser that puts a line break into a log.
-            Assert.That(Read("GET /thing%0A/other HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
-            Assert.That(Read("GET /thing%00 HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
-        }
-
         [TestCase("GET /thing%2 HTTP/1.1\r\nHost: gate\r\n\r\n")]
         [TestCase("GET /thing% HTTP/1.1\r\nHost: gate\r\n\r\n")]
         [TestCase("GET /thing%zz HTTP/1.1\r\nHost: gate\r\n\r\n")]
         public void A_malformed_percent_escape_is_refused_rather_than_repaired(string request)
         {
             Assert.That(Read(request).Ok, Is.False);
-        }
-
-        [TestCase("GET /entries/x/fields/a|b HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /entries/x/fields/a#b HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /thing?a={b} HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        public void A_target_carrying_a_character_it_should_have_escaped_is_refused(string request)
-        {
-            // RFC 9112 section 3: a request line the grammar makes invalid is answered with 400
-            // rather than processed.
-            var result = Read(request);
-
-            Assert.That(result.Ok, Is.False, request);
-            Assert.That(result.Status, Is.EqualTo(400));
         }
 
         [Test]
@@ -307,43 +297,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_repeated_header_is_refused_rather_than_resolved()
-        {
-            // Keeping the last of two is a guess, and an intermediary in front of this would have
-            // to make the same guess to agree with it.
-            Assert.That(Read("GET /a HTTP/1.1\r\nHost: gate\r\nExpect: 100-continue\r\nExpect: other\r\n\r\n").Ok, Is.False);
-            Assert.That(Read("GET /a HTTP/1.1\r\nHost: a\r\nhost: b\r\n\r\n").Ok, Is.False);
-        }
-
-        [TestCase("GET /a?limit=10&limit=100000 HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /a?group=a&group=a HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /a?x=1&x HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /a?x+y=1&x%20y=2 HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        public void A_repeated_query_name_is_refused_rather_than_resolved(string request)
-        {
-            // The same guess about a query, and waiting for the first operation that declares one:
-            // a limit sent twice would be served as whichever came last. Names are compared once
-            // decoded, so two spellings of one name are one name sent twice.
-            var result = Read(request);
-
-            Assert.That(result.Ok, Is.False, request);
-            Assert.That(result.Status, Is.EqualTo(400));
-        }
-
-        [Test]
         public void An_escape_is_read_as_utf8_rather_than_one_character_per_byte()
         {
             var result = Read("GET /a?title=caf%C3%A9 HTTP/1.1\r\nHost: gate\r\n\r\n");
 
             Assert.That(result.Ok, Is.True, result.Reason);
             Assert.That(result.Head.Query["title"], Is.EqualTo("café"));
-        }
-
-        [Test]
-        public void An_escape_that_is_not_utf8_is_refused_rather_than_repaired()
-        {
-            Assert.That(Read("GET /a?title=%C3 HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
-            Assert.That(Read("GET /a?title=%FF%FE HTTP/1.1\r\nHost: gate\r\n\r\n").Ok, Is.False);
         }
 
         [Test]
