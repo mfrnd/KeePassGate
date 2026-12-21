@@ -2341,10 +2341,28 @@ raise of its own for a thread of the foreground process whose wait ends, which c
 above a connection running at its base priority, and any connection's time slice can end between
 its hand-off and its answer. So on a host with no idle core the scheduler can still run the writer
 between a hand-off and its answer, and the plugin does not control that; what the connection's own
-thread runs differs by the hand-off alone. The writer cannot be starved for long: Windows' balance
-set manager raises a thread that has been ready for about four seconds without running to the top
-of the dynamic range for a time slice, and connections waiting for room at the bound, below, run
-nothing meanwhile, which leaves the processor to the writer.
+thread runs differs by the hand-off alone.
+
+**Below normal, the writer can fall far behind, and this paragraph claimed it could not.** The claim
+rested on two things: Windows' balance set manager raises a thread that has been ready for about
+four seconds without running to the top of the dynamic range for a time slice, and connections
+waiting for room at the bound, below, run nothing meanwhile, which was taken to leave the processor
+to the writer. The first bounds how long a single call below normal waits, not how far the writer
+falls behind. The second is false where other programs are what keep the cores busy: a connection
+waiting for room leaves the processor to them, and the writer, below them, still does not run.
+Measured with the plugin's Release build, the audit made as the plugin makes it and thirty-two
+threads recording lines the way the connections do, while two threads of another program kept two of
+the host's twelve cores busy at normal priority, both programs held to those two, and no process was
+in the foreground: handed fifty lines a second, the writer kept up for one to ten seconds and then
+wrote about a line every 9.4 to 13 seconds, the queue reached its thousand lines 21 to 30 seconds
+in, every connection thread was held from then on, and the longest call waited 96 to 151 seconds.
+Handed two hundred a second, the queue was full at nine and a half seconds and the longest call
+waited 183 seconds, with 22 calls still held two minutes after the load ended. The same load with
+the writer at normal priority never queued more than eleven lines and held no call longer than 34
+milliseconds. The cadence matches two calls below normal for every line, the roll and the append,
+each waiting the balance set manager's four seconds or so, which is inferred from the cadence and
+not traced. Two busy threads were enough, where the log's measurement below used four. `FINDINGS.md`
+section 26 has the runs.
 
 **And the writer never holds a lock of the plugin's while it runs below normal priority**, because a
 monitor lends no priority to the thread holding it. A writer below normal preempted inside the
@@ -2390,15 +2408,16 @@ write takes as long as the storage makes it take, and every line handed over mea
 queue behind it, up to a thousand, `JsonLinesAudit.QueueBound`. Past that, a line recorded on a
 connection waits for room, with no limit on the wait, and is then queued, so no line is ever dropped
 for the bound; the turn charged with nothing written, below, waits for room the same way and queues
-nothing. On storage that answers, the writer keeps the queue near empty, so the bound is met only
-once the storage has stopped answering, and every line held to it is a line already answered that a
-crash would lose: the bound is what that cost is counted in. A thousand is the burst a single client
-is allowed at once, so a client spending its whole burst against a writer that has stopped meets the
-bound and goes no further, and a thousand lines are well under a megabyte. **KeePass's own thread
-waits for nothing**, and nor does a thread holding it still for a read: what either records is
-queued past the bound at once, since a window waiting on the file is what handing lines over took
-away. That covers a pairing's, a renewal's and a client's own revocation's line as each lands, the
-operator's revocation at OK and a dialog taken away unanswered, and the audit asks
+nothing. On storage that answers, the writer keeps the queue near empty, so the bound is met once
+the storage has stopped answering, or where other programs keep the cores busy enough that the
+writer, below normal priority, falls behind, above. Every line held to it is a line already
+answered that a crash would lose: the bound is what that cost is counted in. A thousand is the
+burst a single client is allowed at once, so a client spending its whole burst against a writer that
+has stopped meets the bound and goes no further, and a thousand lines are well under a megabyte.
+**KeePass's own thread waits for nothing**, and nor does a thread holding it still for a read: what
+either records is queued past the bound at once, since a window waiting on the file is what handing
+lines over took away. That covers a pairing's, a renewal's and a client's own revocation's line as
+each lands, the operator's revocation at OK and a dialog taken away unanswered, and the audit asks
 `ControlUiThread.MayNotWait`, below. A pairing's line is queued that way before its client holds
 its certificate, so it still comes before that client's first request.
 

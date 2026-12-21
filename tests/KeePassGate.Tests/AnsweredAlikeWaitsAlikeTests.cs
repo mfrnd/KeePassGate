@@ -78,6 +78,14 @@ namespace KeePassGate.Tests
         /// <summary>A third name of the store's, planted on the entry in the open.</summary>
         private const string StoreOpen = "KPG.Unmarked";
 
+        /// <summary>
+        /// How long a test waits for the audit's writer, or for a request held behind it: a
+        /// minute, since below normal priority on a host whose cores other programs keep busy, a
+        /// single call that touches the file can wait longer than ten seconds, `FINDINGS.md`
+        /// section 26, and a wait that ends as it should costs a passing test nothing.
+        /// </summary>
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
+
         private TimeSpan _now;
         private List<TimeSpan> _waits;
         private DecisionPace _pace;
@@ -302,7 +310,7 @@ namespace KeePassGate.Tests
                     {
                         audit.Record(new AuditEntry(
                             DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "listEntries", "7b1c", "3a9f", true, "why"));
-                        Assume.That(log.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True, "the writer is held inside its first write");
+                        Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
 
                         refused = Send(method, Secret, "agent");
                         missing = Send(method, Missing, "agent");
@@ -318,7 +326,7 @@ namespace KeePassGate.Tests
                 Assert.That(missing.Waited, Is.EqualTo(refused.Waited), "and paced alike");
 
                 audit.Close();
-                Assert.That(audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer wrote what it was handed");
+                Assert.That(audit.Drain(WriterWait), Is.True, "the writer wrote what it was handed");
 
                 var lines = File.ReadAllLines(path);
                 Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
@@ -330,7 +338,7 @@ namespace KeePassGate.Tests
             finally
             {
                 audit.Close();
-                audit.Drain(TimeSpan.FromSeconds(10));
+                audit.Drain(WriterWait);
                 Directory.Delete(directory, true);
             }
         }
@@ -376,8 +384,8 @@ namespace KeePassGate.Tests
 
                     Assert.That(refusalWaited, Is.True, "the refused value stayed unanswered while the queue was full");
                     Assert.That(absenceWaited, Is.True, "and so did the absent name");
-                    Assert.That(refusal.Join(TimeSpan.FromSeconds(10)), Is.True, "the refused value was answered once room came");
-                    Assert.That(absence.Join(TimeSpan.FromSeconds(10)), Is.True, "and so was the absent name");
+                    Assert.That(refusal.Join(WriterWait), Is.True, "the refused value was answered once room came");
+                    Assert.That(absence.Join(WriterWait), Is.True, "and so was the absent name");
 
                     Assert.That(refused.Status, Is.EqualTo(404), refused.Document());
                     Assert.That(missing.Status, Is.EqualTo(404), missing.Document());
@@ -537,7 +545,7 @@ namespace KeePassGate.Tests
                 _file = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
 
                 _audit.Record(Queued());
-                if (!_log.Reporting.Wait(TimeSpan.FromSeconds(10)))
+                if (!_log.Reporting.Wait(WriterWait))
                 {
                     Dispose();
                     Assert.Inconclusive("the writer was not held inside its first write");
@@ -569,7 +577,7 @@ namespace KeePassGate.Tests
             public string[] Written()
             {
                 _audit.Close();
-                Assert.That(_audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer wrote what it was handed");
+                Assert.That(_audit.Drain(WriterWait), Is.True, "the writer wrote what it was handed");
                 return File.ReadAllLines(_path);
             }
 
@@ -577,7 +585,7 @@ namespace KeePassGate.Tests
             {
                 Release();
                 _audit.Close();
-                _audit.Drain(TimeSpan.FromSeconds(10));
+                _audit.Drain(WriterWait);
             }
 
             private static AuditEntry Queued()

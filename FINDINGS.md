@@ -994,3 +994,31 @@ KeePass 2.62 rather than run states so.
 | **The context menus' items are no fields of the main window.** KeePass makes them as copies of the main menu's items, named as the main menu's with `m_menu` turned into `m_ctx`, and they are found by those names once a database is open rather than as a plugin loads | `MainForm`'s fields read by reflection, and `KeePass.UI.MenuItemLinks.CreateCopy`'s strings read off the IL; `KeePassContractTests` on `spikes/window-guard` pins both |
 | **UI automation leaves Add Entry, Select All and Rearrange out of KeePass's Entry menu**, and the entry dialog's tabs out of it altogether, so a driver clicks where the plugin's own read of the drop-down places an item | every read of the drop-down in the probe's runs |
 | **A reading of the plugin's store made afresh grows with the database.** A reading with no checked form kept took 1.6 ms at the median over 1,000 entries with ten history items each, 27 ms over 10,000 and 257 ms over 100,000, and beside a store at the plugin's ceilings 123, 121 and 349 ms. KeePass raises `UIStateUpdated` at a change of the list's selection at most once in 100 ms, and leaves a change inside that to its main timer's next tick, so whatever reads the store afresh at that event holds KeePass's thread that long at each | `StoreReadingCostTests.What_the_guard_s_judgment_of_a_selection_costs` on `spikes/window-guard`, explicit, in Debug, twenty-one runs after a first, five at 100,000 entries; `MainForm.OnPwListSelectedIndexChanged` read off KeePass 2.62's IL |
+
+## 26. The audit's writer on a busy host
+
+**A writer below normal priority was believed unable to fall far behind, since Windows raises a
+thread left ready for about four seconds, and on a host whose cores other programs kept busy it
+wrote about a line every ten seconds.** Measured on a Windows 11 virtual machine of twelve cores
+and .NET Framework 4.8, with the plugin's Release build as it was before each pass of the writer
+took every line waiting, by a throwaway probe that made the audit as the plugin makes it and
+recorded lines through `JsonLinesAudit.Record` from thirty-two threads at normal priority, the
+gate's `MaxConnections`, on an open schedule for ninety seconds. Two threads of another program
+kept two of the cores busy at normal priority, and the probe was held to the same two. Lines were
+about 417 bytes, the probe ran in session 0 with no process in the foreground, so the raise Windows
+gives a foreground thread whose wait ends could not occur, and Windows Defender's real-time
+protection was on. The probe timed each call and sampled the queue, the writer's priority and the
+file's size every 50 to 62 ms. `DESIGN.md` §120 is what this corrected.
+
+| Fact | How it was established |
+| --- | --- |
+| **Below normal, the writer fell into writing about a line every 9.4 to 13 seconds**, after keeping up for one to ten seconds, and stayed there for up to three and a half minutes, until a catch-up of a thousand lines in under a second whose cause is not known. Which runs fell into it, and when, was erratic | three runs at fifty lines a second, and a burst of a thousand followed by ten a second, run three times warm and once with a writer that had never written |
+| **The thousand-line queue filled 21 to 30 seconds into fifty lines a second, and 9.5 seconds into two hundred**, and from then on all thirty-two connection threads were held, an arrival getting in only as a line went out | the queue sampled through the runs at fifty a second and one at two hundred |
+| **The longest held call waited 96 to 151 seconds at fifty a second, and 183 seconds at two hundred**, with 37 to 71 calls a run held over a second, and 22 still held and the queue still full two minutes after the load ended | each call into `Record` timed on its own thread |
+| **At normal priority under the same load nothing backed up**: the queue peaked at 2 and 11 lines, and the longest call took 34 ms, so the hold is the priority and not the disk | the runs at fifty and two hundred a second repeated with the writer raised by its own `Raise`, which is what closing the audit does to its priority |
+| **The cost is a cost per file call, not per byte**: the recurring 9.44 second stretch matches two calls below normal for every line, the roll and the append, each waiting about 4.7 seconds for the balance set manager | inferred from the cadence of the file's growth, and not traced |
+| **A connection waiting for room leaves the processor to the other programs, not to the writer**, which below them still does not run | every connection thread held while the writer wrote a line every ten seconds |
+| **A single client at its paced ten lines a second would meet the bound as well**, about 95 seconds into a run that fell behind | the burst followed by ten a second, whose queue grew from 60 to 937 lines by its 90th second, extrapolated |
+| **A writer that had never written was slow before any burst**: three lines handed to it with the cores already busy took 31.6, 35.8 and 62.7 seconds to reach the file, where a burst of a thousand handed to such a writer put 955 lines in the file within 1.5 seconds | the warm-up of three runs started after the load, and a run with no warm-up |
+| **The cost `DESIGN.md` lowers the writer to avoid shows at normal priority**: at fifty a second the median call into `Record` took 1.495 ms, against 0.004 to 0.017 ms in every other run, the woken writer running ahead of the caller and appending before the call came back; at two hundred a second, with the writer mostly busy, the median was 0.005 ms | the same timing, in the runs at normal priority |
+| **Two busy threads are enough**, where the measurement of the log's writer in `DESIGN.md` §120 used four | per-core counters reading the two cores at 100% and the other ten at 2 to 14% |

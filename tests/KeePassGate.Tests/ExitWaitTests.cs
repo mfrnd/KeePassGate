@@ -21,6 +21,15 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class ExitWaitTests
     {
+        /// <summary>
+        /// How long a test waits for a writer, or for a thread handing it a line, before it gives
+        /// up on either: a minute, since below normal priority on a host whose cores other
+        /// programs keep busy, a single call that touches the file can wait longer than ten
+        /// seconds, `FINDINGS.md` section 26, and a wait that ends as it should costs a passing
+        /// test nothing.
+        /// </summary>
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
+
         private string _directory;
 
         [SetUp]
@@ -69,7 +78,7 @@ namespace KeePassGate.Tests
                     using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                     {
                         audit.Record(Entry("readEntry"));
-                        Assert.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's writer is held");
+                        Assert.That(reporting.Holding.Wait(WriterWait), Is.True, "the audit's writer is held");
                     }
 
                     using (var held = Fakes.HeldTrace.Stalled(log, logPath))
@@ -82,7 +91,7 @@ namespace KeePassGate.Tests
                                 log.Info("stopped listening");
                             });
                             keePass.Start();
-                            Assert.That(keePass.Join(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread handed both over");
+                            Assert.That(keePass.Join(WriterWait), Is.True, "KeePass's thread handed both over");
 
                             // As `Terminate` waits: the audit's writer told to end first, and the
                             // log's waited for in its own turn.
@@ -101,7 +110,7 @@ namespace KeePassGate.Tests
                         }
                     }
 
-                    Assert.That(PluginFiles.WaitForQueuedLines(TimeSpan.FromSeconds(10), audit.Drain, log.Drain), Is.True,
+                    Assert.That(PluginFiles.WaitForQueuedLines(WriterWait, audit.Drain, log.Drain), Is.True,
                         "once the files answer, the same wait finds everything written");
                     Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
                     Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
@@ -109,7 +118,7 @@ namespace KeePassGate.Tests
                     // The audit's writer has ended, and the log's has not: a line logged after the
                     // exit's wait is still written.
                     log.Info("logged after the wait");
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log's writer is still running");
+                    Assert.That(log.Drain(WriterWait), Is.True, "the log's writer is still running");
                     Assert.That(File.ReadAllText(logPath), Does.Contain("logged after the wait"));
                 }
                 finally
@@ -118,9 +127,9 @@ namespace KeePassGate.Tests
                     // the test's end has taken it away.
                     release.Set();
                     audit.Close();
-                    audit.Drain(TimeSpan.FromSeconds(10));
+                    audit.Drain(WriterWait);
                     log.Dispose();
-                    log.Drain(TimeSpan.FromSeconds(10));
+                    log.Drain(WriterWait);
                 }
             }
         }
@@ -157,9 +166,9 @@ namespace KeePassGate.Tests
             {
                 // Whatever the test came to, as above.
                 audit.Close();
-                audit.Drain(TimeSpan.FromSeconds(10));
+                audit.Drain(WriterWait);
                 log.Dispose();
-                log.Drain(TimeSpan.FromSeconds(10));
+                log.Drain(WriterWait);
             }
         }
 
@@ -190,12 +199,12 @@ namespace KeePassGate.Tests
                         held.Release.Set();
                     }
 
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log wrote what it held");
+                    Assert.That(log.Drain(WriterWait), Is.True, "the log wrote what it held");
 
                     using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                     {
                         audit.Record(Entry("readEntry"));
-                        Assert.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's writer is held");
+                        Assert.That(reporting.Holding.Wait(WriterWait), Is.True, "the audit's writer is held");
                     }
 
                     audit.Close();
@@ -209,7 +218,7 @@ namespace KeePassGate.Tests
                     Assert.That(lowered, Is.False, "the log's writer waits for work at normal priority");
 
                     log.Info("logged after the wait");
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log's writer is still running");
+                    Assert.That(log.Drain(WriterWait), Is.True, "the log's writer is still running");
                     Assert.That(File.ReadAllText(logPath), Does.Contain("logged after the wait"));
                 }
                 finally
@@ -217,9 +226,9 @@ namespace KeePassGate.Tests
                     // Whatever the test came to, as above.
                     release.Set();
                     audit.Close();
-                    audit.Drain(TimeSpan.FromSeconds(10));
+                    audit.Drain(WriterWait);
                     log.Dispose();
-                    log.Drain(TimeSpan.FromSeconds(10));
+                    log.Drain(WriterWait);
                 }
             }
         }

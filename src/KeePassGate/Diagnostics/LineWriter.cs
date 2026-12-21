@@ -363,10 +363,15 @@ namespace KeePassGate.Diagnostics
         /// slice can end between its hand-off and its answer. So on a host with no idle core the
         /// scheduler can still run the writer between a hand-off and its answer, and the plugin
         /// does not control that; what it controls is the connection's own thread, whose work
-        /// differs by the hand-off alone. The writer cannot be starved for long: Windows' balance
-        /// set manager raises a thread that has been ready for about four seconds without running
-        /// to the top of the dynamic range for a time slice, and a connection waiting for room at
-        /// the bound runs nothing meanwhile, which leaves the processor to the writer.
+        /// differs by the hand-off alone.
+        ///
+        /// **Below normal, the writer can fall far behind.** Windows' balance set manager raises a
+        /// thread that has been ready for about four seconds without running to the top of the
+        /// dynamic range for a time slice, which bounds how long a single call waits and not how
+        /// far the writer falls behind: where other programs keep the cores busy at normal
+        /// priority, each file call below normal can wait that long, and a connection waiting for
+        /// room at the bound leaves the processor to those programs rather than to the writer.
+        /// `DESIGN.md` §120 has the measurement.
         ///
         /// **A writer that does not lower itself, which is the log's, runs at normal priority
         /// throughout.** What the lowering buys is a connection's own work that does not differ by

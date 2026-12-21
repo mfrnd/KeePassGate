@@ -83,13 +83,15 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// **A line waits for room rather than being dropped**, the operator's ruling of
         /// 2026-12-20, because locking clients out is better than losing audit lines. On storage
-        /// that answers, the writer keeps the queue near empty, so the bound is met only once the
-        /// storage has stopped answering, and every line held to it is a line already answered
-        /// that a crash would lose: the bound is what that cost is counted in. A thousand is the
-        /// burst a single client is allowed at once, `DecisionPace.Burst`, so a client spending its
-        /// whole burst against a writer that has stopped meets the bound and goes no further, and
-        /// a thousand lines are well under a megabyte. The queue is made with room for that many,
-        /// so that a line added below the bound never grows it.
+        /// that answers, the writer keeps the queue near empty, so the bound is met once the
+        /// storage has stopped answering, or where other programs keep the cores busy enough that
+        /// the writer, below normal priority, falls behind, `LineWriter.WriteInTurn`. Every line
+        /// held to it is a line already answered that a crash would lose: the bound is what that
+        /// cost is counted in. A thousand is the burst a single client is allowed at once,
+        /// `DecisionPace.Burst`, so a client spending its whole burst against a writer that has
+        /// stopped meets the bound and goes no further, and a thousand lines are well under a
+        /// megabyte. The queue is made with room for that many, so that a line added below the
+        /// bound never grows it.
         /// </remarks>
         public const int QueueBound = 1000;
 
@@ -233,9 +235,10 @@ namespace KeePassGate.Audit
         /// unreachable audit path held KeePass's window for every line written there.
         ///
         /// **The cost is accepted**: an answer can reach its client a few milliseconds before its
-        /// line is in the file, and a process that ends in between loses the line. An ordinary
-        /// exit waits for the writer, <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and
-        /// a line still queued when the process ends is lost, which `docs/audit.md` states.
+        /// line is in the file, or far longer where other programs keep the processor busy, and a
+        /// process that ends in between loses the line. An ordinary exit waits for the writer,
+        /// <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and a line still queued
+        /// when the process ends is lost, which `docs/audit.md` states.
         ///
         /// **Past <see cref="QueueBound"/>, a line recorded on a connection waits for room**, with
         /// no limit on the wait, and is then queued: no line is dropped for the bound. A line

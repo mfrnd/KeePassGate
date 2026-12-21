@@ -233,9 +233,12 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for the audit to write what it was handed before it reads the
-        /// file.
+        /// file: a minute, since below normal priority on a host whose cores other programs keep
+        /// busy, a single call that touches the file can wait longer than ten seconds,
+        /// `FINDINGS.md` section 26, and a wait that ends as it should costs a passing test
+        /// nothing.
         /// </summary>
-        private static readonly TimeSpan WriterWait = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
         private string _directory;
         private System.Collections.Generic.List<JsonLinesAudit> _opened;
