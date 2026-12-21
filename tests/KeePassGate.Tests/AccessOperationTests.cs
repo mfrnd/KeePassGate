@@ -25,6 +25,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class AccessOperationTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         private FakeVault _vault;
         private RecordingAudit _audit;
         private SpecRouter _router;
@@ -378,10 +396,9 @@ namespace KeePassGate.Tests
             return context;
         }
 
-        private static ClientIdentity Paired(string[] profiles)
+        private ClientIdentity Paired(string[] profiles)
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }

@@ -26,6 +26,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class ExpectationTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         private const string Continue = "HTTP/1.1 100 Continue\r\n\r\n";
 
         private GateOptions _options;
@@ -221,10 +239,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static ClientIdentity Paired()
+        private ClientIdentity Paired()
         {
-            using (var authority = TestAuthority.New())
-            using (var client = authority.IssueClient("agent-fictitious"))
+            using (var client = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("db", client, CertificateDigest.ClientKeyOf(client), Array.Empty<string>());
             }

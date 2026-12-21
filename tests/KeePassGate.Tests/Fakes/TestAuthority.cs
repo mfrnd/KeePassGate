@@ -54,6 +54,14 @@ namespace KeePassGate.Tests.Fakes
             get { return _store; }
         }
 
+        /// <summary>
+        /// A new authority, its host certificate and its gate key, over a store of its own.
+        /// </summary>
+        /// <remarks>
+        /// Several certificates and keys at a time, so a fixture whose tests only issue clients or
+        /// ask through one mints it once, in `[OneTimeSetUp]`, and a test takes an authority of its
+        /// own only where it changes what the authority holds or answers.
+        /// </remarks>
         public static TestAuthority New()
         {
             var issuer = new AuthorityIssuer();
@@ -640,6 +648,26 @@ namespace KeePassGate.Tests.Fakes
         public CertifiedKey IssueClientKey(string subject, params string[] profiles)
         {
             return new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles);
+        }
+
+        /// <summary>
+        /// A client certificate this authority issued, as Windows reads it without its key, for a
+        /// test that only reads it: its bytes, its subject, its dates. For the caller to dispose.
+        /// </summary>
+        /// <remarks>
+        /// Several times cheaper than <see cref="IssueClient(string, string[])"/>, which writes the
+        /// key to a file under a lock every test of the process takes in turn. A test that presents
+        /// the certificate over TLS needs that key file; a test that never does takes this.
+        /// </remarks>
+        public X509Certificate2 IssueClientToRead(string subject, params string[] profiles)
+        {
+            return IssueClientToRead(subject, Lifetime.Unasked, profiles);
+        }
+
+        /// <summary>The same, lasting as long as the caller asks.</summary>
+        public X509Certificate2 IssueClientToRead(string subject, TimeSpan lifetime, params string[] profiles)
+        {
+            return new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles, lifetime).Read();
         }
 
         /// <summary>A name this database will answer to, fresh each time.</summary>

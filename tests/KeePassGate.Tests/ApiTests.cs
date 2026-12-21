@@ -87,6 +87,24 @@ namespace KeePassGate.Tests
         private string _group;
         private string _entry;
 
+        /// <summary>
+        /// The authority every request's certificate is issued by, made once for the fixture: a
+        /// request needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         [SetUp]
         public void SetUp()
         {
@@ -4936,8 +4954,7 @@ namespace KeePassGate.Tests
 
         private ClientIdentity Paired()
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired(
                     "d1e2f3", certificate, _clientKey ?? CertificateDigest.ClientKeyOf(certificate), _profiles, _removed);
