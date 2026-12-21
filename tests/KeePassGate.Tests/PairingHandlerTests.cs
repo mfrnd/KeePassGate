@@ -15,6 +15,7 @@ using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
 using KeePassGate.Transport;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using PairingApprovalForm = KeePassGate.Ui.PairingApprovalForm;
 
 namespace KeePassGate.Tests
@@ -127,26 +128,20 @@ namespace KeePassGate.Tests
             Assert.That(context.Status, Is.EqualTo(401));
             Assert.That(context.Json, Does.Contain("proof"));
             Assert.That(_book.Outstanding().Count, Is.EqualTo(1), "a failed proof must not spend anything");
+
+            // Nobody was asked anything, and the operator's audit is not a record of strangers.
+            Assert.That(_audit.Entries, Is.Empty, "a proof that fails is not written down");
         }
 
         [Test]
         public void A_failed_proof_leaves_no_exchange_behind_for_a_request_to_use()
         {
-            Hello(new byte[32]);
-
-            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
-
-            Assert.That(context.Status, Is.EqualTo(409));
-        }
-
-        [Test]
-        public void A_failed_proof_raises_no_dialog()
-        {
             var approval = Approving();
 
             Hello(new byte[32]);
-            Request("agent-fictitious", Array.Empty<string>(), approval);
+            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
 
+            Assert.That(context.Status, Is.EqualTo(409));
             Assert.That(approval.Asked, Is.Zero,
                 "a replayed name must die at the proof rather than in front of the operator");
         }
@@ -358,19 +353,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_approved_pairing_spends_the_invitation()
-        {
-            Hello(ClientProof());
-            Request("agent-fictitious", Array.Empty<string>(), Approving());
-
-            Assert.That(_book.Outstanding(), Is.Empty);
-        }
-
-        [Test]
         public void The_same_invitation_cannot_pair_a_second_client()
         {
             Hello(ClientProof());
             Request("agent-fictitious", Array.Empty<string>(), Approving());
+
+            Assert.That(_book.Outstanding(), Is.Empty, "an approved pairing spends the invitation");
 
             var again = Hello(ClientProof());
 
@@ -419,16 +407,28 @@ namespace KeePassGate.Tests
             Assert.That(_book.Outstanding(), Is.Empty, "a refusal is a decision, and it spends the invitation");
         }
 
-        [Test]
-        public void Nobody_answering_spends_nothing()
+        [TestCase("timed out", 504, TestName = "Nobody_answering_spends_nothing")]
+        [TestCase("no screen", 503, TestName = "No_screen_to_ask_spends_nothing_either")]
+        public void A_pairing_nobody_decided_spends_nothing(string outcome, int status)
         {
             Hello(ClientProof());
 
-            var context = Request("agent-fictitious", Array.Empty<string>(), FakePairingApproval.Absent());
+            var context = Request(
+                "agent-fictitious",
+                Array.Empty<string>(),
+                outcome == "timed out"
+                    ? FakePairingApproval.Absent()
+                    : new FakePairingApproval(PairingApproval.Unavailable("no screen")));
 
-            Assert.That(context.Status, Is.EqualTo(504));
+            Assert.That(context.Status, Is.EqualTo(status));
             Assert.That(_book.Outstanding().Count, Is.EqualTo(1),
                 "an operator who is away must not cost the invitee its invitation");
+            if (outcome == "no screen")
+            {
+                // A pairing nobody could be asked about is not written down. Nothing was decided: a
+                // screen that was not there is not an answer.
+                Assert.That(_audit.Entries, Is.Empty);
+            }
         }
 
         [Test]
@@ -526,18 +526,6 @@ namespace KeePassGate.Tests
             Assert.That(_audit.Entries, Is.Empty, "nobody was asked");
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("closed unanswered")), Is.False,
                 "and no dialog was closed");
-        }
-
-        [Test]
-        public void No_screen_to_ask_spends_nothing_either()
-        {
-            Hello(ClientProof());
-
-            var context = Request(
-                "agent-fictitious", Array.Empty<string>(), new FakePairingApproval(PairingApproval.Unavailable("no screen")));
-
-            Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(_book.Outstanding().Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -696,41 +684,6 @@ namespace KeePassGate.Tests
             Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Unanswered));
             Assert.That(_audit.Entries.Single().Invitation, Is.EqualTo(_invitation.Id));
             Assert.That(_audit.Entries.Single().ClientKey, Is.Null);
-        }
-
-        [Test]
-        public void A_pairing_nobody_could_be_asked_about_is_not_written_down()
-        {
-            // Nothing was decided: a screen that was not there is not an answer.
-            Hello(ClientProof());
-
-            Request(
-                "agent-fictitious", Array.Empty<string>(), new FakePairingApproval(PairingApproval.Unavailable("no screen")));
-
-            Assert.That(_audit.Entries, Is.Empty);
-        }
-
-        [Test]
-        public void An_approval_that_admitted_nobody_is_not_written_down()
-        {
-            // `approved` always names a key that was admitted. One whose record did not land issued
-            // a certificate nobody was handed, and the plugin's log says why.
-            _target.AdmitAnswers = AdmissionWrite.Failed("the save did not happen");
-            Hello(ClientProof());
-
-            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
-
-            Assert.That(context.Status, Is.EqualTo(500));
-            Assert.That(_audit.Entries, Is.Empty);
-        }
-
-        [Test]
-        public void A_proof_that_fails_is_not_written_down()
-        {
-            // Nobody was asked anything, and the operator's audit is not a record of strangers.
-            Hello(new byte[32]);
-
-            Assert.That(_audit.Entries, Is.Empty);
         }
 
         [Test]
@@ -954,6 +907,10 @@ namespace KeePassGate.Tests
             Assert.That(context.Status, Is.EqualTo(500));
             Assert.That(context.Json, Does.Not.Contain("identity"));
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("did not land")), Is.True);
+
+            // `approved` always names a key that was admitted. An approval whose record did not
+            // land issued a certificate nobody was handed, and the plugin's log gives the reason.
+            Assert.That(_audit.Entries, Is.Empty, "an approval that admitted nobody is not written down");
         }
 
         [Test]
@@ -1064,19 +1021,25 @@ namespace KeePassGate.Tests
             Assert.That(_target.Admitted, Is.Null, "nothing is written");
         }
 
-        [Test]
-        public void A_lock_between_the_operators_answer_and_its_hold_lets_the_answer_go()
+        [TestCase(ByALock, TestName = "A_lock_between_the_operators_answer_and_its_hold_lets_the_answer_go")]
+        [TestCase(ByAClose, TestName = "An_approval_given_after_its_database_closed_is_not_written_into_it_once_reopened")]
+        public void An_answer_given_across_a_lock_or_a_close_is_let_go_rather_than_held(string how)
         {
             // S083. The dialog had answered and KeePass locked before the answer was held, so the
             // book the lock had emptied took it all the same: the client was told `503 busy` until
             // when, and the same request after a quick unlock was written without the dialog.
-            var locked = false;
+            //
+            // D005 and D017, for a close. Nothing takes the dialog down when its database closes
+            // for real, and an Approve pressed after the close was held in the book the close had
+            // emptied, for a retry of the same request on the database opened again under the
+            // same authority.
+            var gone = false;
             var approval = new FakePairingApproval(request =>
             {
-                if (!locked)
+                if (!gone)
                 {
-                    locked = true;
-                    ((IApprovalScreen)_held).Locked();
+                    gone = true;
+                    LockedOrClosed(how);
                     _target.AdmissionBlocked = "the database is not open";
                 }
 
@@ -1088,7 +1051,7 @@ namespace KeePassGate.Tests
 
             Assert.That(context.Status, Is.EqualTo(503));
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
-            Assert.That(_held.Count, Is.Zero, "nothing is held across the lock");
+            Assert.That(_held.Count, Is.Zero, "nothing is held across " + how);
             Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "and nothing is spent");
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("KeePass locked or closed the database")), Is.True);
 
@@ -1097,50 +1060,24 @@ namespace KeePassGate.Tests
             var retry = Request("agent-fictitious", Array.Empty<string>(), approval);
 
             Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
-            Assert.That(approval.Asked, Is.EqualTo(2), "the operator is asked again after the unlock");
+            Assert.That(approval.Asked, Is.EqualTo(2), "the operator of the database open again is asked again");
         }
 
-        [Test]
-        public void An_approval_given_after_its_database_closed_is_not_written_into_it_once_reopened()
-        {
-            // D005 and D017. Nothing takes the dialog down when its database closes for real, and
-            // an Approve pressed after the close was held in the book the close had emptied, for a
-            // retry of the same request on the database opened again under the same authority.
-            var closed = false;
-            var approval = new FakePairingApproval(request =>
-            {
-                if (!closed)
-                {
-                    closed = true;
-                    ((IApprovalScreen)_held).Closed(new[] { _target.DatabaseId });
-                    _target.AdmissionBlocked = "the database is not open";
-                }
-
-                return PairingApproval.Approved(Array.Empty<string>());
-            });
-            Hello(ClientProof());
-
-            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
-
-            Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
-            Assert.That(_held.Count, Is.Zero);
-
-            _target.AdmissionBlocked = null;
-            Hello(ClientProof());
-            var retry = Request("agent-fictitious", Array.Empty<string>(), approval);
-
-            Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
-            Assert.That(approval.Asked, Is.EqualTo(2), "the reopened database's operator is asked again");
-        }
-
-        [Test]
-        public void A_held_approval_another_request_wrote_first_is_told_the_invitation_is_gone()
+        [TestCase(true, 409, "no invitation", 0,
+            TestName = "A_held_approval_another_request_wrote_first_is_told_the_invitation_is_gone")]
+        [TestCase(false, 503, "busy", 1,
+            TestName = "A_held_approval_another_request_used_up_without_spending_anything_asks_again")]
+        public void A_held_approval_another_request_took_first_is_answered_as_that_request_left_the_invitation(
+            bool spent, int status, string error, int outstanding)
         {
             // D006. Two exchanges on one invitation can both find the same held approval, and
             // the write that lands first takes it and spends the invitation. The other was logged
             // as held until its time ran out and told `503 busy`, inviting a retry on an
             // invitation that was already gone.
+            //
+            // Or the other exchange took the approval and wrote nothing, as a write refused
+            // because a profile left the list does: the invitation is still good, so the answer is
+            // the `503 busy` that puts the request to the operator again.
             var approval = Approving();
             _target.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
             Hello(ClientProof());
@@ -1152,46 +1089,23 @@ namespace KeePassGate.Tests
             _target.AdmitAnswers = null;
             _target.BeforeWrite = () =>
             {
-                // The other exchange's write, landing first.
+                // The other exchange's write, landing first, or using the approval up.
                 _held.Take(held);
-                _book.Burn(_invitation.Id);
+                if (spent)
+                {
+                    _book.Burn(_invitation.Id);
+                }
             };
 
             Hello(ClientProof());
             var context = Request("agent-fictitious", Array.Empty<string>(), approval);
 
-            Assert.That(context.Status, Is.EqualTo(409), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+            Assert.That(context.Status, Is.EqualTo(status), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(outstanding));
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("another request")), Is.True);
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("its time ran out")), Is.False);
             Assert.That(approval.Asked, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void A_held_approval_another_request_used_up_without_spending_anything_asks_again()
-        {
-            // The other exchange took the approval and wrote nothing, as a write refused because a
-            // profile left the list does: the invitation is still good, so the answer is the
-            // `503 busy` that puts the request to the operator again.
-            var approval = Approving();
-            _target.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
-            Hello(ClientProof());
-            Assume.That(Request("agent-fictitious", Array.Empty<string>(), approval).Status, Is.EqualTo(503));
-
-            var held = _held.Find(
-                ApprovalBook.Pairing(_invitation.Id, "agent-fictitious", Array.Empty<string>(), null), _target.DatabaseId);
-            Assume.That(held, Is.Not.Null);
-            _target.AdmitAnswers = null;
-            _target.BeforeWrite = () => _held.Take(held);
-
-            Hello(ClientProof());
-            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
-
-            Assert.That(context.Status, Is.EqualTo(503), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("busy")));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1));
-            Assert.That(_log.Warnings.Any(w => w.Message.Contains("another request")), Is.True);
-            Assert.That(_log.Warnings.Any(w => w.Message.Contains("its time ran out")), Is.False);
         }
 
         [Test]
@@ -1605,52 +1519,35 @@ namespace KeePassGate.Tests
             Assert.That(_target.KnownProfiles, Is.EqualTo(new[] { "ops" }));
         }
 
-        [Test]
-        public void Refusing_the_dialog_shown_again_is_answered_as_a_refusal_and_spends_the_invitation()
+        [TestCase("refused", 403, 0, AuditEntry.Refused,
+            TestName = "Refusing_the_dialog_shown_again_is_answered_as_a_refusal_and_spends_the_invitation")]
+        [TestCase("unanswered", 504, 1, AuditEntry.Unanswered,
+            TestName = "Nobody_answering_the_dialog_shown_again_spends_nothing")]
+        public void The_dialog_shown_again_refused_or_unanswered_is_answered_as_a_first_dialog_is(
+            string error, int status, int outstanding, string decision)
         {
             // Answered as a refusal on a first dialog is: `403 refused`, the invitation spent, the
-            // refusal written down by its invitation, and nothing written.
+            // refusal written down by its invitation, and nothing written. And as a first dialog
+            // nobody answers is: `504 unanswered`, nothing written or spent, and the request
+            // written down as unanswered.
             var dialogs = 0;
             var approval = Answering(request => ++dialogs == 1
                 ? request.Approve(request.Profiles, null)
-                : PairingApproval.Refused());
+                : error == "refused" ? PairingApproval.Refused() : PairingApproval.TimedOut());
             ARemovalOfOpsUnderTheFirstWrite();
             Hello(ClientProof());
 
             var context = Request("agent-fictitious", new[] { "ops" }, approval);
 
             Assert.That(approval.Asked, Is.EqualTo(2));
-            Assert.That(context.Status, Is.EqualTo(403), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("refused")));
-            Assert.That(_book.Outstanding(), Is.Empty, "a refusal is a decision, and it spends the invitation");
+            Assert.That(context.Status, Is.EqualTo(status), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(outstanding), "a refusal is a decision, and it spends the invitation");
             Assert.That(_target.Admitted, Is.Null);
             Assert.That(_target.KnownProfiles, Is.Empty);
             Assert.That(_held.Count, Is.Zero);
-            Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Refused));
+            Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(decision));
             Assert.That(_audit.Entries.Single().Invitation, Is.EqualTo(_invitation.Id));
-        }
-
-        [Test]
-        public void Nobody_answering_the_dialog_shown_again_spends_nothing()
-        {
-            // Answered as a first dialog nobody answers is: `504 unanswered`, nothing written or
-            // spent, and the request written down as unanswered.
-            var dialogs = 0;
-            var approval = Answering(request => ++dialogs == 1
-                ? request.Approve(request.Profiles, null)
-                : PairingApproval.TimedOut());
-            ARemovalOfOpsUnderTheFirstWrite();
-            Hello(ClientProof());
-
-            var context = Request("agent-fictitious", new[] { "ops" }, approval);
-
-            Assert.That(approval.Asked, Is.EqualTo(2));
-            Assert.That(context.Status, Is.EqualTo(504), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unanswered")));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1));
-            Assert.That(_target.Admitted, Is.Null);
-            Assert.That(_held.Count, Is.Zero);
-            Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Unanswered));
         }
 
         [Test]
@@ -2758,27 +2655,24 @@ namespace KeePassGate.Tests
 
         [TestCase(SeveralAuthorities, 503, "undecided", "several authorities stand")]
         [TestCase(AuthorityRetired, 409, "no invitation", "no longer the authority served")]
+        [TestCase(ShutUnderTheReading, 503, "locked", "the database is locked or closed",
+            TestName = "A_database_closed_before_the_dialog_s_reading_is_answered_locked_with_no_dialog")]
         public void A_store_that_stopped_serving_before_the_dialog_is_answered_as_its_write_would_be(
             string how, int status, string word, string why)
         {
             // Judged served when its connection arrived, and no longer when the dialog's reading
             // is taken: a dialog from that reading would mark `ops`, on the list, as removed for
             // the client holding it. No dialog is raised, nothing is spent, and the client is told
-            // what the write would tell it for the same store.
+            // what the write would tell it for the same store. A database that closed under the
+            // connection is answered as a renewal's reading and every connection to a locked
+            // database are, since that is a lock nearly always.
             using (var holder = _target.IssueClient("agent-holding", "ops"))
             {
                 _target.Admit(holder, "ops");
             }
 
             Hello(ClientProof());
-            if (how == SeveralAuthorities)
-            {
-                StoreSeeds.Beside(_target.Store);
-            }
-            else
-            {
-                StoreSeeds.Retire(_target.Store, _target.DatabaseId);
-            }
+            StoppedServing(how);
 
             var approval = Approving("ops");
             var context = Request("agent-fictitious", new[] { "ops" }, approval);
@@ -2792,27 +2686,6 @@ namespace KeePassGate.Tests
             Assert.That(
                 _log.Warnings.Select(entry => entry.Message),
                 Has.Some.Contains("pairing on invitation " + _invitation.Id).And.Contains("was not put to the operator").And.Contains(why));
-        }
-
-        [Test]
-        public void A_database_closed_before_the_dialog_s_reading_is_answered_locked_with_no_dialog()
-        {
-            // As a renewal's reading and every connection to a locked database are answered: a
-            // database that closed under the connection is a lock nearly always.
-            Hello(ClientProof());
-            _target.Shut = true;
-
-            var approval = Approving("ops");
-            var context = Request("agent-fictitious", new[] { "ops" }, approval);
-
-            Assert.That(approval.Asked, Is.Zero, "no dialog");
-            Assert.That(context.Status, Is.EqualTo(503), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
-            Assert.That(_target.Admitted, Is.Null, "nothing written");
-            Assert.That(
-                _log.Warnings.Select(entry => entry.Message),
-                Has.Some.Contains("pairing on invitation " + _invitation.Id).And.Contains("the database is locked or closed"));
         }
 
         private const string SeveralAuthorities = "several authorities stand";
@@ -3052,11 +2925,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        [TestCase("split")]
-        [TestCase("outdated")]
-        [TestCase("stopped")]
-        [TestCase("lost")]
-        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(string word)
+        [TestCaseSource(nameof(HeldBackAtTheWrite))]
+        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(
+            string word, IResolveConstraint[] logged)
         {
             // Asked again in the write's own turn, `STORE.md` §627: answered as a connection is,
             // with the approval let go and the invitation unspent. Each word ends by an act of the
@@ -3070,29 +2941,44 @@ namespace KeePassGate.Tests
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
             Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
             Assert.That(_held.Count, Is.Zero, "the approval is let go");
-            Assert.That(
-                _log.Warnings.Select(entry => entry.Message),
-                Has.Some.Contains("the plugin's store holds the gate back").And.Contains(word));
+            foreach (var line in logged)
+            {
+                Assert.That(_log.Warnings.Select(entry => entry.Message), line);
+            }
         }
 
-        [Test]
-        public void A_store_frozen_at_the_write_is_answered_frozen_and_lets_the_approval_go()
+        /// <summary>
+        /// Each word a store can hold the gate back with at the write, and what the log carries.
+        /// </summary>
+        private static IEnumerable<TestCaseData> HeldBackAtTheWrite()
         {
+            foreach (var word in new[] { "split", "outdated", "stopped", "lost" })
+            {
+                yield return new TestCaseData(
+                        word,
+                        new IResolveConstraint[]
+                        {
+                            Has.Some.Contains("the plugin's store holds the gate back").And.Contains(word)
+                        })
+                    .SetName("{m}(\"" + word + "\")");
+            }
+
             // A store that came to have no room for its next write while the operator read the
             // dialog, `STORE.md` §656: answered in the write's own turn, with the approval let go
             // and the invitation unspent, as for the store's other words.
-            _target.AdmitAnswers = AdmissionWrite.Unavailable("frozen");
-            Hello(ClientProof());
+            yield return new TestCaseData(
+                    "frozen", new IResolveConstraint[] { Has.Some.Contains("no room for its next write") })
+                .SetName("A_store_frozen_at_the_write_is_answered_frozen_and_lets_the_approval_go");
 
-            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
-
-            Assert.That(context.Status, Is.EqualTo(503), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
-            Assert.That(_held.Count, Is.Zero, "the approval is let go");
-            Assert.That(
-                _log.Warnings.Select(entry => entry.Message),
-                Has.Some.Contains("no room for its next write"));
+            // Several authorities serve nothing until the operator keeps an authority, and the
+            // pairing is answered as a connection to the database is, with the invitation good.
+            yield return new TestCaseData(
+                    "undecided",
+                    new IResolveConstraint[]
+                    {
+                        Has.Some.Contains("several authorities stand"), Has.None.Contains("holds the gate back")
+                    })
+                .SetName("Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go");
         }
 
         [Test]
@@ -3150,24 +3036,6 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(404), context.Json);
             }
-        }
-
-        [Test]
-        public void Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go()
-        {
-            // Several authorities serve nothing until the operator keeps an authority, and the
-            // pairing is answered as a connection to the database is, with the invitation good.
-            _target.AdmitAnswers = AdmissionWrite.Unavailable("undecided");
-            Hello(ClientProof());
-
-            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
-
-            Assert.That(context.Status, Is.EqualTo(503), context.Json);
-            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("undecided")));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
-            Assert.That(_held.Count, Is.Zero, "the approval is let go");
-            Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("several authorities stand"));
-            Assert.That(_log.Warnings.Select(entry => entry.Message), Has.None.Contains("holds the gate back"));
         }
 
         [Test]
@@ -3280,6 +3148,8 @@ namespace KeePassGate.Tests
         [TestCase("agent\nfictitious")]
         public void A_name_that_could_never_be_issued_is_refused(string name)
         {
+            // The proof is wrong as well, so `400` rather than `401` is the name being checked
+            // before the proof is, and neither spends anything.
             Hello(ClientProof());
 
             var context = Send(
@@ -3287,6 +3157,7 @@ namespace KeePassGate.Tests
                 _connection, Approving());
 
             Assert.That(context.Status, Is.EqualTo(400));
+            Assert.That(_book.Outstanding().Count, Is.EqualTo(1));
         }
 
         [TestCase("de fault")]
@@ -3301,18 +3172,6 @@ namespace KeePassGate.Tests
                 _connection, Approving());
 
             Assert.That(context.Status, Is.EqualTo(400));
-        }
-
-        [Test]
-        public void A_name_is_checked_before_the_proof_is_and_neither_spends_anything()
-        {
-            Hello(ClientProof());
-
-            Send(
-                "POST", RequestPath, RequestBody("", Array.Empty<string>(), null, new byte[32]),
-                _connection, Approving());
-
-            Assert.That(_book.Outstanding().Count, Is.EqualTo(1));
         }
 
         [Test]
