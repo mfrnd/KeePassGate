@@ -139,8 +139,10 @@ namespace KeePassGate.Host.Tests
         {
             // What reading out of KeePass's own buffer buys: an answer serving megabytes keeps
             // none of them alive beside the attachment itself. Measured once the reader has
-            // found what it reads of KeePass, which it does a single time, and with what takes
-            // the pieces made beforehand.
+            // found what it reads of KeePass, which it does a single time, with what takes the
+            // pieces made beforehand, and after a collection that blocks: the 16 MiB made for the
+            // attachment can start a background collection, which charges the thread for bytes
+            // nobody allocated, `Allocated`.
             const int Size = 8 * 1024 * 1024;
             var binary = new ProtectedBinary(false, Invented(Size));
             long handed = 0;
@@ -149,9 +151,7 @@ namespace KeePassGate.Host.Tests
             StoredBinaries.Read(new ProtectedBinary(false, Invented(Block)), counting);
             handed = 0;
 
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            StoredBinaries.Read(binary, counting);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            var allocated = Allocated.By(() => StoredBinaries.Read(binary, counting));
 
             Assert.That(handed, Is.EqualTo(Size));
             Assert.That(allocated, Is.LessThan(4 * 1024), "reading an open attachment copied something");

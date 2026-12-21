@@ -124,6 +124,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Reading_a_value_KeePass_keeps_as_a_string_allocates_next_to_nothing()
         {
+            // Measured after a collection that blocks: the 8 MiB string made for the value can
+            // start a background collection, which charges the thread for bytes nobody
+            // allocated, `Allocated`.
             var value = new ProtectedString(false, new string('a', 4 * 1024 * 1024));
             long handed = 0;
             Action<string> counting = piece => handed += piece.Length;
@@ -131,9 +134,7 @@ namespace KeePassGate.Host.Tests
             StoredStrings.Read(new ProtectedString(false, "a"), counting);
             handed = 0;
 
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            StoredStrings.Read(value, counting);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            var allocated = Allocated.By(() => StoredStrings.Read(value, counting));
 
             Assert.That(handed, Is.EqualTo(4 * 1024 * 1024));
             Assert.That(allocated, Is.LessThan(4 * 1024), "reading a value held as a string copied something");
