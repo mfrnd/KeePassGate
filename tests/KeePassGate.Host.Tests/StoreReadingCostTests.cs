@@ -364,6 +364,9 @@ namespace KeePassGate.Host.Tests
             // §648 rule 4. Asked of the product's own target, as a connection is judged.
             using (var database = TemporaryDatabase.New())
             {
+                // No recycle bin, since Create would make the bin and record it in an item of the
+                // summary entry, `STORE.md` §619, taking the item name the statements leave free.
+                database.Database.RecycleBinEnabled = false;
                 Fill(database.Database, 0);
                 var admitted = Statements(database.Database, StoreFormat.MaxItems - 2, chained);
 
@@ -584,6 +587,9 @@ namespace KeePassGate.Host.Tests
             {
                 using (var database = TemporaryDatabase.New())
                 {
+                    // No recycle bin, since Create would make the bin and record it, `STORE.md`
+                    // §619, and its version, deleted with the others, would be a lost object more.
+                    database.Database.RecycleBinEnabled = false;
                     var entries = Fill(database.Database, history);
                     var plain = new KdbxStore(database.Database, GateVersion.Current, null, entry => null);
                     StoreSeeds.Authority(plain);
