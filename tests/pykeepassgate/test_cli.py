@@ -285,6 +285,46 @@ def test_identity_says_whether_the_key_is_under_a_password_and_asks_for_none(
     assert line in capsys.readouterr().out.splitlines()
 
 
+@pytest.mark.parametrize(
+    ("name", "password"),
+    [
+        (credentials_module.GATE_KEY_FILE, None),
+        (credentials_module.GATE_KEY_FILE, "not-a-real-one"),
+        (credentials_module.AUTHORITY_FILE, None),
+        (credentials_module.AUTHORITY_FILE, "not-a-real-one"),
+        (credentials_module.IDENTITY_FILE, None),
+        (credentials_module.IDENTITY_FILE, "not-a-real-one"),
+    ],
+)
+def test_identity_names_a_stored_file_every_command_that_dials_would_refuse(
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+    password: str | None,
+) -> None:
+    # What is run to find out which side a problem is on: printed as though it were sound, an
+    # identity beside a file that stops every other command sent the search to the gate. Read
+    # without asking for a password, which an encrypted key is read up to and not opened by, so a
+    # key cut short is named either way. `identity.pem` keeps its certificate here, cut in its key.
+    def never(prompt: str = "Password: ", stream: object = None) -> str:
+        raise AssertionError("identity asked for a password")
+
+    monkeypatch.setattr("getpass.getpass", never)
+    where = tmp_path / "kept"
+    credentials_module.save(where, 45678, bundle, key_password=password)
+    held = (where / name).read_bytes()
+    cut = len(held) - 40 if name == credentials_module.IDENTITY_FILE else 16
+    (where / name).write_bytes(held[:cut])
+
+    assert cli.main(["identity", "--directory", str(where)]) == cli.FAILED
+
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    assert printed.err.startswith(f"StorageError: {where / name} ")
+
+
 def _shows_no_credential(printed: str, bundle: dict[str, Any], *also: str) -> None:
     """Whether output keeps the promise the module docstring makes: no credential, ever.
 

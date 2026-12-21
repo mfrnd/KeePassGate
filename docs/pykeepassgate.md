@@ -188,7 +188,10 @@ key, the admission key, the database, the profiles the operator approved at pair
 renewal, when the certificate expires and whether it has, read off the certificate itself, as every
 command that dials reads it, rather than off `client.json`, whether the key is encrypted, the port,
 and where the identity is stored. The expiry and the key are what stop every other command before it
-dials, and `identity` reads both off the stored files without asking for a password.
+dials, and `identity` reads both off the stored files without asking for a password. It reads the
+four files as every command that dials reads them first, and fails naming a file that will not read
+as those commands do, except that an encrypted key is read up to and not opened, since opening it
+takes its password.
 
 `whoami` asks the gate who this client is, as the database admitted it: the subject, the client key,
 the admission key, when the certificate stops being admitted, and two lists of profiles. The
@@ -368,8 +371,14 @@ is there to keep.
 
 **A crash or a power loss while the four files are written over can leave a file of the four cut
 short.** Where the file left reads, as a file missing only its last line break can, the identity
-still opens, and the next renewal refuses to start over the new identity in `.renewing`, stating
-how to finish.
+still opens, and the next renewal refuses to start over the new identity in `.renewing`, stating how
+to finish. Where it does not, nothing opens the identity, so no renewal starts to state anything: a
+command that reads it, `identity` among them, fails, and where every file is as `.renewing` or
+`.retired` holds it, whole or cut short, with a file of them cut short, which takes in whatever such
+a crash leaves, it leads with `.renewing` and how to finish by copying its four files over the
+identity's, unless its certificate has expired, and names the file that will not read after that.
+Nothing asks the gate then, since nothing opens, so the steps hold unless the new identity was given
+up since, which `whoami --directory` on `.renewing` asks the gate.
 
 **What either directory holds is taken for this client's only when it trusts the authority this
 client trusts and holds this client's certificate or carries this client's key**, as everything a

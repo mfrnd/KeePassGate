@@ -19,7 +19,7 @@ import contextlib
 import json
 import os
 import ssl
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -338,21 +338,31 @@ class GateClient:
         here as well, for a key stored under a password, since it is not stored beside the key,
         and so is `on_wait`, called before each wait the client opened makes, as the constructor
         takes it.
+
+        **An identity a renewal stopped while writing it over names that renewal.** A crash or a
+        power loss there can leave a file of the identity's own cut short, and then nothing opens
+        it, a renewal included, so no renewal reaches the refusal that states how to finish. Where
+        every file in the identity's directory is as the renewed identity in `<dir>.renewing` or
+        the copy in `<dir>.retired` holds it, whole or cut short, and a file cut short among them,
+        which takes in whatever such a renewal leaves, the `StorageError` raised here then leads
+        with the renewed identity and how to put it in place, and names what would not open after
+        them, `_naming_renewal`.
         """
         where = directory or credentials_module.default_directory(profile)
-        return cls(
-            credentials_module.load(where),
-            connection_timeout=connection_timeout,
-            host=host,
-            dial=dial,
-            retry_busy_timeout=retry_busy_timeout,
-            retry_locked_timeout=retry_locked_timeout,
-            retry_undecided_timeout=retry_undecided_timeout,
-            max_response_kilobytes=max_response_kilobytes,
-            key_password=key_password,
-            on_wait=on_wait,
-            retry_create_timeout=retry_create_timeout,
-        )
+        with _naming_renewal(where):
+            return cls(
+                credentials_module.load(where),
+                connection_timeout=connection_timeout,
+                host=host,
+                dial=dial,
+                retry_busy_timeout=retry_busy_timeout,
+                retry_locked_timeout=retry_locked_timeout,
+                retry_undecided_timeout=retry_undecided_timeout,
+                max_response_kilobytes=max_response_kilobytes,
+                key_password=key_password,
+                on_wait=on_wait,
+                retry_create_timeout=retry_create_timeout,
+            )
 
     @property
     def host(self) -> str:
@@ -477,13 +487,14 @@ class GateClient:
         certificate away** on the KPG tab's clients page. A crash or a power loss once the
         certificate is written and before the rest is leaves it there, and the next renewal refuses
         to start over it, naming it. **A crash or a power loss while the four files are written over
-        puts nothing back**, and can leave a file of the four cut short. Where the identity still
-        opens then, as a file missing only its last line break can, the next renewal refuses to
-        start over the renewed identity. Every file is on the disk, flushed, before a copy of either
-        is taken away, and on POSIX so is every directory's record of the names in it.
-        `allow_shared_directory` waives `prepare`'s ownership check on the identity's own directory,
-        for an identity paired into a directory shared on purpose; the two beside it are this
-        client's own and are never waived.
+        puts nothing back**, and can leave a file of the four cut short. Where the identity then
+        does not open, `open` names the renewed identity and how to finish from it, unless its
+        certificate has expired by this machine's clock, and where it still does, as a file missing
+        only its last line break can, the next renewal refuses to start over the renewed identity.
+        Every file is on the disk, flushed, before a copy of either is taken away, and on POSIX so
+        is every directory's record of the names in it. `allow_shared_directory` waives `prepare`'s
+        ownership check on the identity's own directory, for an identity paired into a directory
+        shared on purpose; the two beside it are this client's own and are never waived.
 
         **The identity in place holds the certificate this client presents, or nothing is asked.**
         The renewal copies that identity out as the identity it renewed from, and gives its
@@ -732,7 +743,8 @@ class GateClient:
         whose admission key it read beside the context it presents it with. A file there that will
         not read refuses, `_unread`, and so does a file that is gone, a key cut short, and another
         certificate, which pairing again or a renewal in another process leaves, with nothing asked
-        and nothing touched. Opening the identity again presents what it holds then.
+        and nothing touched. Opening the identity again presents what it holds then, and names a
+        renewal stopped while it wrote the identity over, `open`.
         """
         directory = self._credentials.directory
         held = _files(directory)
@@ -2517,7 +2529,7 @@ def _read(path: Path) -> bytes | None:
     another program, an antivirus scanner on Windows among them, it may hold the only key of a
     certificate the gate admits, the identity in place, a renewed identity not yet in place or the
     copy of an identity still to be given up, and nothing tells which. Every file a renewal decides
-    by is read here, before anything is asked of the gate.
+    by is read here, before anything is asked of the gate, and `_stranded` names nothing over it.
     """
     try:
         return path.read_bytes()
@@ -2913,6 +2925,130 @@ def _finishing(
         f"lists it, usually {_EARLIER_ROW}. A row whose certificate a program elsewhere presents, "
         "as a copy of this identity renewed on another machine leaves it, is that program's, and "
         f"stays. {_TAKE_AWAY}"
+    )
+
+
+@contextlib.contextmanager
+def _naming_renewal(directory: Path) -> Iterator[None]:
+    """Where reading the identity in `directory` fails, name a renewal stopped writing it over.
+
+    A `StorageError` raised inside is raised again where `_stranded` finds what such a renewal
+    leaves, led by the renewed identity and how to put it in place, and naming what would not open
+    after them, so that what that advises, to pair again over a `gate.key` cut short among it, is
+    read after the renewal to finish; and as it came otherwise. **This library's own
+    `StorageError` alone**: `NotPaired` is no file cut short, since a renewal writes the four files
+    over in place, so their names were there already and none goes, and a subclass of a caller's
+    own, which a `key_password` callable may raise, comes out as it was raised.
+    """
+    try:
+        yield
+    except StorageError as error:
+        if type(error) is not StorageError:
+            raise
+        finishing = _stranded(directory)
+        if finishing is None:
+            raise
+        raise StorageError(f"{finishing}. Until then {directory} does not open: {error}") from error
+
+
+def _stranded(directory: Path) -> str | None:
+    """How to finish a renewal stopped while it wrote over the identity in `directory`, if any.
+
+    **Decided by what `directory` holds.** A renewal writes over the identity's own four files only
+    once the renewed identity is whole in `<dir>.renewing` and a copy of the identity it renewed
+    from whole in `<dir>.retired`, so what a crash or a power loss while it writes leaves there is
+    each file as either of the two has it, whole or cut short, and a file cut short among them,
+    `_written_over`. Only then is the renewed identity named, as the identity to put in place: the
+    gate hands it over only once its record is saved, and with the copy beside it the next renewal
+    gives up the certificate the copy holds. A copy is what `_copy_beside` takes for this renewed
+    identity's, and **without a copy nothing is named**: that is a copy given up by hand since,
+    and what is left cannot tie the four files to this renewal, since `gate.key` and
+    `authority.pem` are the same for every identity of a database and a certificate cut short can
+    begin any certificate the authority issues. The renewal that left it either stopped there, or
+    put it in place and could not take `<dir>.renewing` away, and a file in place was cut short
+    later, so the message calls it a renewed identity an earlier renewal was given and left there,
+    which is true either way.
+    **Nothing here asks the gate**, since nothing opens, so the renewed identity is put in place
+    only unless it was given up since, which the message names the command to ask: `revoke
+    --directory` gives a renewed identity up before it removes its files, and a crash between the
+    two, or a revocation answered `not verified`, leaves them.
+
+    **Anything else names nothing**: an identity in `directory` that is neither, as pairing again
+    leaves it, whose only key copying over it would destroy for an identity that may have been taken
+    away by then; four whole files there, whichever identity each is from, which failed to open for
+    some other reason, a password among them, that finishing would not mend; a renewed identity
+    nothing could present, `_Kept.found`; a renewed certificate that has expired by this machine's
+    clock, `_expired`, which nothing here can ask the gate about, since nothing opens; and a file
+    there or beside it that will not read, which nothing can compare. A link at either name is
+    refused rather than read through, as a renewal refuses it.
+
+    **What fails while it looks names nothing**, and the error being raised is raised as it came:
+    the `StorageError` of a file that will not read or of a link, and an `OSError`, a `ValueError`
+    or an `UnsupportedAlgorithm` from whatever else reads the disk or a certificate here.
+    """
+    try:
+        staging, retired = _beside(directory, "renewing"), _beside(directory, "retired")
+        renewed = _kept_in(staging)
+        if renewed is None or renewed.found is None or _expired(renewed):
+            return None
+        copy = _copy_beside(retired, renewed)
+        if copy is None:
+            return None
+        live = _files(directory)
+        if len(live) < len(credentials_module.FILES) or not _written_over(
+            live, renewed.files, copy.files, renewed.found.client_key
+        ):
+            return None
+    except (StorageError, OSError, ValueError, UnsupportedAlgorithm):
+        return None
+
+    finishing = _finishing(
+        directory, staging, retired, renewed=renewed.key, former=None, copied=True
+    )
+    return (
+        f"{staging} holds a renewed identity, {renewed.subject}, which an earlier renewal was "
+        f"given and left there, while {directory} holds parts of it or of the identity it renewed "
+        "from, and neither whole. Unless it was given up since, which "
+        f"`pykeepassgate whoami --directory {staging}` asks the gate, put it in place rather than "
+        f"pairing again. To do that, {finishing}"
+    )
+
+
+def _written_over(
+    live: dict[str, bytes], fresh: dict[str, bytes], kept: dict[str, bytes], client_key: str
+) -> bool:
+    """Whether `live` is what writing `fresh` over an identity can leave part way, and not whole.
+
+    Each file is truncated and then written, so a crash or a power loss leaves each of the four as
+    it was, which is as the copy `kept` has it, or as `fresh` has it, whole or cut short, empty
+    among it; and a write back of `kept`, which follows a write over that failed, leaves a file cut
+    short from `kept` as well. `kept` carries `client_key` where the answer corrected the key, so
+    `client.json` as it was is compared under that key, as `_holds` compares it. **A file of the
+    four is cut short**, since four whole files open, whichever identity each is from, or fail to
+    for some other reason, a password among them, that finishing would not mend.
+
+    **This takes in more than a renewal leaves**, four empty files beside both copies among it, and
+    a write over and a write back that each cut a different file short. That costs nothing: what
+    passes is named for the advice it leads to, to copy `fresh` over `live`, and every byte `live`
+    then loses is in `fresh` or in `kept` already.
+    """
+    if live == fresh:
+        return False
+
+    restored = credentials_module.carrying(live, client_key)
+    if restored == kept:
+        return False
+
+    cut = any(
+        len(live[name]) < len(whole[name]) and whole[name].startswith(live[name])
+        for name in credentials_module.FILES
+        for whole in (fresh, kept)
+    )
+    return cut and all(
+        fresh[name].startswith(live[name])
+        or kept[name].startswith(live[name])
+        or restored[name] == kept[name]
+        for name in credentials_module.FILES
     )
 
 

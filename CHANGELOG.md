@@ -362,6 +362,26 @@ none, since it releases both.
   the expiry a renewal judges what it kept by and the expiry `pykeepassgate identity` shows, which
   showed the old moment as expired while requests were served, so that `expired` in its `-o json`
   document is never `null` now. Every earlier release has the fault.
+- **An identity a renewal stopped while writing it over names that renewal when it will not open.**
+  A crash or a power loss while a renewal writes the identity's four files over can leave a file
+  there cut short, and then, unless no more than its last line break went, nothing opens the
+  identity, so no renewal ran to state how to finish: what failed named that file alone, and a
+  `gate.key` cut short was called damage to pair again over, while the new identity was whole in
+  `<dir>.renewing` and the gate admitted it. `GateClient.open`, which every command that reaches the
+  gate opens the identity with, and `pykeepassgate identity` now lead with `<dir>.renewing` and how
+  to put the new identity in place, and name what will not open after them, wherever every file in
+  the identity's directory is as `<dir>.renewing` or the copy of the old identity in `<dir>.retired`
+  holds it, whole or cut short, with a file of them cut short, which takes in whatever that renewal
+  leaves and never an identity paired again in its place, unless the new certificate has expired.
+  Nothing asks the gate then, since nothing opens, so the steps hold unless the new identity was
+  given up since, which `pykeepassgate whoami --directory` on `<dir>.renewing` asks. Every earlier
+  release has the fault.
+- **`pykeepassgate identity` reads all four stored files.** It read `client.json` and the
+  certificate in `identity.pem` alone, so beside a `gate.key` or an `authority.pem` cut short or
+  damaged, or a key that will not read, it printed the identity as though it were sound, while every
+  command that dials failed on that file. It now reads the four as those commands read them, and
+  fails naming the file as they do, without asking for a password: an encrypted key is read up to
+  and not opened. Every earlier release has the fault.
 - **A change of a string an entry does not hold is paced as a change of a protected value
   refused.** The two are answered with the same `404` so that a program cannot tell which of an
   entry's custom names hold secrets, and only the refusal is written down as a second line. Once a
