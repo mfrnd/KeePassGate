@@ -3421,14 +3421,29 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_tall_row_scrolls_whole_with_the_rest_by_the_wheel_the_keys_and_the_scroll_bar()
+        [TestCaseSource(nameof(WaysToScroll))]
+        public void A_tall_row_scrolls_whole_with_the_rest_by_the_wheel_the_keys_and_the_scroll_bar(Action<Control> down, Action<Control> up, bool focusFirstBox)
         {
-            AssertScrolledWhole(view => PostWheel(view, -1), view => PostWheel(view, 1));
-            AssertScrolledWhole(view => PostKey(BoxOf(view.Parent, 0), Keys.Down), view => PostKey(BoxOf(view.Parent, 0), Keys.Up), focusFirstBox: true);
-            AssertScrolledWhole(view => PostKey(BoxOf(view.Parent, 0), Keys.PageDown), view => PostKey(BoxOf(view.Parent, 0), Keys.PageUp), focusFirstBox: true);
-            AssertScrolledWhole(view => SendScrollBar(view, LineDown), view => SendScrollBar(view, LineUp));
-            AssertScrolledWhole(view => SendScrollBar(view, PageDown), view => SendScrollBar(view, PageUp));
+            AssertScrolledWhole(down, up, focusFirstBox);
+        }
+
+        /// <summary>
+        /// Each way a table scrolls a step down and a step up, a case of its own so that a way
+        /// that fails hides none of the ways after it: the wheel, the arrow keys and the page keys
+        /// on the first box, which holds the focus, and the scroll bar's lines and pages.
+        /// </summary>
+        private static IEnumerable<TestCaseData> WaysToScroll()
+        {
+            yield return new TestCaseData(new Action<Control>(view => PostWheel(view, -1)), new Action<Control>(view => PostWheel(view, 1)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_wheel");
+            yield return new TestCaseData(new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.Down)), new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.Up)), true)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_Down_and_Up");
+            yield return new TestCaseData(new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.PageDown)), new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.PageUp)), true)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_Page_Down_and_Page_Up");
+            yield return new TestCaseData(new Action<Control>(view => SendScrollBar(view, LineDown)), new Action<Control>(view => SendScrollBar(view, LineUp)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_scroll_bar_s_lines");
+            yield return new TestCaseData(new Action<Control>(view => SendScrollBar(view, PageDown)), new Action<Control>(view => SendScrollBar(view, PageUp)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_scroll_bar_s_pages");
         }
 
         [Test]
