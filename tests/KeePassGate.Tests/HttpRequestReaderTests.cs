@@ -185,29 +185,58 @@ namespace KeePassGate.Tests
             TestName = "An_escape_that_is_not_utf8_is_refused_rather_than_repaired({0})")]
         [TestCase("GET /a?title=%FF%FE HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
             TestName = "An_escape_that_is_not_utf8_is_refused_rather_than_repaired({0})")]
+        // RFC 9110 section 5.5. A bare CR or LF is not a line ending here, so either can sit
+        // inside a value, and a value that trims into a match, like the last case, is exactly
+        // the guess this reader does not make.
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\rb\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\\rb\")")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\nb\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\\nb\")")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\0b\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\\0b\")")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\u001Bb\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\u001Bb\")")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\u007Fb\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\u007Fb\")")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nExpect: 100-continue\n\r\n\r\n", 400,
+            TestName = "A_header_value_holding_a_control_character_is_refused(\"Expect: 100-continue\\n\")")]
+        [TestCase("GET /thing%2 HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_malformed_percent_escape_is_refused_rather_than_repaired({0})")]
+        [TestCase("GET /thing% HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_malformed_percent_escape_is_refused_rather_than_repaired({0})")]
+        [TestCase("GET /thing%zz HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "A_malformed_percent_escape_is_refused_rather_than_repaired({0})")]
+        [TestCase("GET /thing HTTP/2.0\r\n\r\n", 505,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.0\r\n\r\n", 505,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing http/1.1\r\n\r\n", 505,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET http://example.com/thing HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET  HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.1 extra\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GE T /thing HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nBadHeader\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\n: value\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: many\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
+        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: -1\r\n\r\n", 400,
+            TestName = "Malformed_requests_are_refused_with_a_status{a}")]
         public void A_request_is_refused_with_the_status_of_its_fault(string request, int status)
         {
             var result = Read(request);
 
-            Assert.That(result.Ok, Is.False, request);
+            Assert.That(result.Ok, Is.False,
+                request + " was read as " + (result.Head == null ? "nothing" : result.Head.Path));
             Assert.That(result.Status, Is.EqualTo(status), request);
-        }
-
-        [TestCase("X-Thing: a\rb")]
-        [TestCase("X-Thing: a\nb")]
-        [TestCase("X-Thing: a\0b")]
-        [TestCase("X-Thing: a\u001Bb")]
-        [TestCase("X-Thing: a\u007Fb")]
-        [TestCase("Expect: 100-continue\n")]
-        public void A_header_value_holding_a_control_character_is_refused(string header)
-        {
-            // RFC 9110 section 5.5. A bare CR or LF is not a line ending here, so either can sit
-            // inside a value, and a value that trims into a match, like the last case, is exactly
-            // the guess this reader does not make.
-            var result = Read("GET /thing HTTP/1.1\r\nHost: gate\r\n" + header + "\r\n\r\n");
-
-            Assert.That(result.Ok, Is.False, header);
-            Assert.That(result.Status, Is.EqualTo(400));
         }
 
         [Test]
@@ -236,34 +265,6 @@ namespace KeePassGate.Tests
 
             Assert.That(result.Ok, Is.False);
             Assert.That(result.Status, Is.EqualTo(431));
-        }
-
-        [TestCase("GET /thing HTTP/2.0\r\n\r\n", 505)]
-        [TestCase("GET /thing HTTP/1.0\r\n\r\n", 505)]
-        [TestCase("GET /thing http/1.1\r\n\r\n", 505)]
-        [TestCase("GET http://example.com/thing HTTP/1.1\r\nHost: gate\r\n\r\n", 400)]
-        [TestCase("GET  HTTP/1.1\r\nHost: gate\r\n\r\n", 400)]
-        [TestCase("GET /thing\r\n\r\n", 400)]
-        [TestCase("GET /thing HTTP/1.1 extra\r\n\r\n", 400)]
-        [TestCase("GE T /thing HTTP/1.1\r\nHost: gate\r\n\r\n", 400)]
-        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nBadHeader\r\n\r\n", 400)]
-        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\n: value\r\n\r\n", 400)]
-        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: many\r\n\r\n", 400)]
-        [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: -1\r\n\r\n", 400)]
-        public void Malformed_requests_are_refused_with_a_status(string request, int status)
-        {
-            var result = Read(request);
-
-            Assert.That(result.Ok, Is.False, "was read as " + (result.Head == null ? "nothing" : result.Head.Path));
-            Assert.That(result.Status, Is.EqualTo(status));
-        }
-
-        [TestCase("GET /thing%2 HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /thing% HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        [TestCase("GET /thing%zz HTTP/1.1\r\nHost: gate\r\n\r\n")]
-        public void A_malformed_percent_escape_is_refused_rather_than_repaired(string request)
-        {
-            Assert.That(Read(request).Ok, Is.False);
         }
 
         [Test]
