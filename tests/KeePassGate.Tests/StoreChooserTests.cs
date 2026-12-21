@@ -27,6 +27,29 @@ namespace KeePassGate.Tests
         /// <summary>How tall the smallest screen the dialog is held to is, at 100%.</summary>
         private const int SmallestScreenHeight = 768;
 
+        /// <summary>
+        /// The choice over thirty-two store keys standing and a store with a hundred clients among
+        /// them, beside the state and the reason of the reading it comes from, and composed only
+        /// where that reading is split. Made once for every scaling: a scaling changes nothing the
+        /// choice is made of, and a dialog laid out over the choice changes nothing in it.
+        /// </summary>
+        private static readonly Lazy<(StoreState State, string Reason, StoreChoice Choice)> Crowded =
+            new Lazy<(StoreState State, string Reason, StoreChoice Choice)>(() =>
+            {
+                var store = new MemoryStore();
+                Own(store, 100);
+                for (var other = 1; other < 32; other++)
+                {
+                    Foreign(store, StoreComposer.Key("from outside " + other.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                }
+
+                using (var reading = store.Read())
+                {
+                    var choice = reading.State == StoreState.Split ? StoreChoice.From(reading, store.Line, null, NullGateLog.Instance) : null;
+                    return (reading.State, reading.Reason, choice);
+                }
+            });
+
         [Test]
         public void Each_standing_store_is_listed_with_what_tells_the_database_s_own_from_one_from_outside()
         {
@@ -202,19 +225,9 @@ namespace KeePassGate.Tests
             // Thirty-two store keys standing, the split the question's cost is measured over, and a
             // store with a hundred clients among them: each list scrolls rather than growing past
             // the screen.
-            var store = new MemoryStore();
-            Own(store, 100);
-            for (var other = 1; other < 32; other++)
-            {
-                Foreign(store, StoreComposer.Key("from outside " + other.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            }
-
-            StoreChoice choice;
-            using (var reading = store.Read())
-            {
-                Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
-                choice = StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
-            }
+            var crowded = Crowded.Value;
+            Assume.That(crowded.State, Is.EqualTo(StoreState.Split), crowded.Reason);
+            var choice = crowded.Choice;
 
             Assume.That(choice.Options, Has.Count.EqualTo(32));
             Assume.That(choice.Options.Max(option => option.ClientCount), Is.EqualTo(100));
