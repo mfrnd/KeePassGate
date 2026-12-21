@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
+using KeePassGate.Authority;
 using KeePassGate.Pairing;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
@@ -249,20 +252,110 @@ namespace KeePassGate.Tests
         public void A_letter_on_the_profile_list_checks_nothing_and_Space_does()
         {
             // The first box has the focus when the dialog is first activated, and a letter on it
-            // reached the dialog's mnemonics.
-            using (var dialog = Shown())
+            // reached the dialog's mnemonics without Alt, as on a button: "r" refused and spent the
+            // invitation, and "f" pressed Refresh. On a box it does nothing, and Space then toggles
+            // the box in front of the operator.
+            using (var dialog = Shown(New(Timeout, "ops", "reader")))
             {
                 var box = Focus(Profiles(dialog));
-                Assert.That(box.Checked, Is.True, "the profile was not checked, so nothing below is measured");
+                Assert.That(Checks(dialog), Is.EqualTo(new[] { true, true }), "the profiles were not checked, so nothing below is measured");
 
-                TestNativeMethods.PostMessage(box.Handle, WmChar, (IntPtr)'o', IntPtr.Zero);
-                OffScreenForm.Pump();
-                Assert.That(box.Checked, Is.True, "a letter unchecked a profile");
+                foreach (var letter in new[] { 'r', 'f', 'o' })
+                {
+                    TestNativeMethods.PostMessage(box.Handle, WmChar, (IntPtr)letter, IntPtr.Zero);
+                    OffScreenForm.Pump();
+                }
+
+                Assert.That(dialog.Visible, Is.True, "a letter ended the dialog");
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut), "a letter answered the dialog");
+                Assert.That(box.Focused, Is.True, "a letter moved the focus");
+                Assert.That(Checks(dialog), Is.EqualTo(new[] { true, true }), "a letter changed a check");
 
                 Press(box, Keys.Space);
+                Assert.That(Checks(dialog), Is.EqualTo(new[] { false, true }), "Space toggled a box other than the box focused");
                 TestNativeMethods.PostMessage(box.Handle, WmChar, (IntPtr)' ', IntPtr.Zero);
                 OffScreenForm.Pump();
-                Assert.That(box.Checked, Is.False, "Space still toggles");
+                Assert.That(Checks(dialog), Is.EqualTo(new[] { false, true }), "Space still toggles, once");
+            }
+        }
+
+        [Test]
+        public void A_dialog_nobody_touches_has_timed_out_rather_than_agreed()
+        {
+            using (var dialog = New())
+            {
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+            }
+        }
+
+        [TestCase(Keys.Enter)]
+        [TestCase(Keys.Escape)]
+        public void A_key_pressed_on_the_closed_lifetime_list_still_reaches_the_refusal(Keys key)
+        {
+            // A closed list claims neither key, so the loop hands both to the dialog's own buttons,
+            // and both of those refuse. Posted through a real loop, because the question is which
+            // control the loop decides a key belongs to, and a key sent straight to a window has
+            // skipped that question. A renewal refused by a key is refused once.
+            using (var dialog = Shown())
+            {
+                var lifetime = Focus(ControlTree.FindByName<ComboBox>(dialog, GateTab.ApprovalLifetimeName));
+
+                Press(lifetime, key);
+
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.Refused));
+                Assert.That(Standing(dialog), Is.Null, "refused once");
+            }
+        }
+
+        /// <summary>What the close box sends, and what Alt with F4 sends.</summary>
+        private const int WmSysCommand = 0x0112;
+
+        private const int ScClose = 0xF060;
+
+        /// <summary>What the window menu and the taskbar send straight to the window.</summary>
+        private const int WmClose = 0x0010;
+
+        [TestCase(WmSysCommand, ScClose, "the close box, and Alt with F4")]
+        [TestCase(WmClose, 0, "the window menu and the taskbar")]
+        public void Dismissing_the_dialog_rather_than_answering_it_refuses(int message, int command, string how)
+        {
+            // A dialog dismissed unread used to answer that nobody had been at the screen, because
+            // only Escape and Enter reach the refusal and none of these reaches a button at all.
+            // That answer throws away the decision somebody just made: the invitation is not spent,
+            // so the client that was turned away presents it again, and goes on presenting it until
+            // the token runs out, raising this dialog every time. A renewal dismissed is refused
+            // once.
+            //
+            // Driven at the window, because a button is precisely what is not being pressed here.
+            using (var dialog = New())
+            {
+                var window = Windowed(dialog);
+
+                TestNativeMethods.SendMessage(window, message, (IntPtr)command, IntPtr.Zero);
+
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.Refused),
+                    "somebody was at the screen, and what they did with " + how + " was refuse");
+                Assert.That(Standing(dialog), Is.Null, "refused once");
+            }
+        }
+
+        [Test]
+        public void A_dialog_the_countdown_closes_has_timed_out_rather_than_refused()
+        {
+            // The trap in reading `CloseReason` instead of what was answered: `Form.Close` reports
+            // `UserClosing` whoever called it, so the clock's own close is indistinguishable from a
+            // press on the close box. Reading that as a refusal would spend the invitation of an
+            // operator who was never at the screen, which is the one thing a timeout exists not to
+            // do.
+            using (var dialog = New(TimeSpan.Zero, "ops"))
+            {
+                var closed = false;
+                dialog.FormClosed += delegate { closed = true; };
+                Windowed(dialog);
+
+                Assert.That(PumpUntil(() => closed, TimeSpan.FromSeconds(10)), Is.True,
+                    "the countdown closes the dialog it is counting down");
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
             }
         }
 
@@ -322,9 +415,17 @@ namespace KeePassGate.Tests
 
         private ApprovalDialog New()
         {
+            return New(Timeout, "ops");
+        }
+
+        /// <summary>
+        /// The dialog of this kind, counting down from this timeout, about these profiles.
+        /// </summary>
+        private ApprovalDialog New(TimeSpan timeout, params string[] profiles)
+        {
             if (_kind == "pairing")
             {
-                return new PairingApprovalForm(PairingRequests.Shown(PairingRequests.Listing("ops"), new[] { "ops" }), Timeout);
+                return new PairingApprovalForm(PairingRequests.Shown(PairingRequests.Listing(profiles), profiles), timeout);
             }
 
             var today = new DateTime(2026, 10, 3);
@@ -335,11 +436,11 @@ namespace KeePassGate.Tests
                     "agent-fictitious",
                     new DateTimeOffset(2026, 4, 1, 9, 0, 0, TimeSpan.Zero),
                     new DateTimeOffset(today.AddDays(40).AddHours(12), TimeSpan.Zero),
-                    new[] { "ops" },
+                    profiles,
                     Array.Empty<string>(),
                     "127.0.0.1:60001",
                     null),
-                Timeout,
+                timeout,
                 null,
                 today,
                 null);
@@ -349,6 +450,16 @@ namespace KeePassGate.Tests
         {
             var pairing = dialog as PairingApprovalForm;
             return pairing != null ? pairing.Answer().Decision : ((RenewalApprovalForm)dialog).Answer().Decision;
+        }
+
+        /// <summary>
+        /// What a renewal's refusal stands for after this request. A pairing's refusal stands for
+        /// nothing after it.
+        /// </summary>
+        private static RenewalRefusal Standing(ApprovalDialog dialog)
+        {
+            var renewal = dialog as RenewalApprovalForm;
+            return renewal != null ? renewal.Answer().Standing : null;
         }
 
         /// <summary>What the log is to read of the dialog's answer.</summary>
@@ -361,11 +472,54 @@ namespace KeePassGate.Tests
         /// <summary>The dialog shown where nobody sees it.</summary>
         private ApprovalDialog Shown()
         {
-            var dialog = New();
+            return Shown(New());
+        }
+
+        private static ApprovalDialog Shown(ApprovalDialog dialog)
+        {
             Place(dialog);
             dialog.Show();
             OffScreenForm.Pump();
             return dialog;
+        }
+
+        /// <summary>
+        /// The dialog's window, forced into existence without the dialog being shown.
+        /// </summary>
+        /// <remarks>
+        /// A form with no window of its own is disposed by `Close` rather than closed by it, so
+        /// nothing about closing such a form can be seen without this.
+        /// </remarks>
+        private static IntPtr Windowed(Form dialog)
+        {
+            dialog.CreateControl();
+
+            var window = dialog.Handle;
+
+            Assert.That(window, Is.Not.EqualTo(IntPtr.Zero));
+            Assert.That(dialog.IsHandleCreated, Is.True);
+
+            return window;
+        }
+
+        /// <summary>
+        /// Runs the message loop until it has happened, or long enough to be sure it did not.
+        /// </summary>
+        private static bool PumpUntil(Func<bool> happened, TimeSpan patience)
+        {
+            var until = DateTime.UtcNow + patience;
+            while (DateTime.UtcNow < until)
+            {
+                if (happened())
+                {
+                    return true;
+                }
+
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+
+            return happened();
         }
 
         private static void Place(Form dialog)
@@ -394,10 +548,21 @@ namespace KeePassGate.Tests
         /// <summary>What the keyboard reaches of the profiles: the first box of the table.</summary>
         private static CheckBox Profiles(Control dialog)
         {
-            var name = dialog is PairingApprovalForm ? GateTab.ApprovalProfilesListName : GateTab.RenewalProfilesListName;
-            var boxes = ProfileRows.Boxes(ProfileRows.Table(dialog, name));
+            var boxes = Boxes(dialog);
             Assert.That(boxes, Is.Not.Empty, "no box in the table");
             return boxes[0];
+        }
+
+        /// <summary>Whether each box of the table is checked, in the order of the rows.</summary>
+        private static bool[] Checks(Control dialog)
+        {
+            return Boxes(dialog).Select(box => box.Checked).ToArray();
+        }
+
+        private static IReadOnlyList<CheckBox> Boxes(Control dialog)
+        {
+            var name = dialog is PairingApprovalForm ? GateTab.ApprovalProfilesListName : GateTab.RenewalProfilesListName;
+            return ProfileRows.Boxes(ProfileRows.Table(dialog, name));
         }
 
         private static void Press(Control control, Keys key)

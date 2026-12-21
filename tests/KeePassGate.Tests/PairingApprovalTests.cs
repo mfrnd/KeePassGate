@@ -455,15 +455,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_dialog_nobody_touches_has_timed_out_rather_than_agreed()
-        {
-            using (var dialog = New())
-            {
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
-            }
-        }
-
-        [Test]
         public void Approving_approves_what_is_still_checked()
         {
             using (var dialog = New("ops", "admin"))
@@ -563,24 +554,6 @@ namespace KeePassGate.Tests
 
                 Assert.That(asked.Answer().Lifetime, Is.EqualTo(TimeSpan.FromDays(90)));
                 Assert.That(unasked.Answer().Lifetime, Is.EqualTo(TimeSpan.FromDays(365)));
-            }
-        }
-
-        [TestCase(Keys.Enter)]
-        [TestCase(Keys.Escape)]
-        public void A_key_pressed_on_the_closed_lifetime_list_still_reaches_the_refusal(Keys key)
-        {
-            // A closed list claims neither key, so the loop hands both to the dialog's own buttons,
-            // and both of those refuse. Posted through a real loop, because the question is which
-            // control the loop decides a key belongs to, and a key sent straight to a window has
-            // skipped that question.
-            using (var dialog = New(TimeSpan.FromDays(30), "ops"))
-            {
-                var lifetime = Focused(dialog);
-
-                Press(lifetime, key);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
             }
         }
 
@@ -2766,34 +2739,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_letter_typed_on_the_table_moves_nothing_and_checks_nothing()
-        {
-            // A letter on a box would reach the dialog's mnemonics without Alt, as on a button:
-            // "r" refused and spent the invitation, and "f" pressed Refresh. On a box it does
-            // nothing, and Space then toggles the box in front of the operator.
-            using (var dialog = New("ops", "reader"))
-            {
-                ShownAway(dialog);
-                var list = Profiles(dialog);
-                var box = Focus(BoxOf(list, 0));
-
-                foreach (var letter in new[] { 'r', 'f', 'o' })
-                {
-                    TestNativeMethods.PostMessage(box.Handle, WmChar, (IntPtr)letter, IntPtr.Zero);
-                    OffScreenForm.Pump();
-                }
-
-                Assert.That(dialog.Visible, Is.True, "a letter ended the dialog");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a letter answered the dialog");
-                Assert.That(box.Focused, Is.True, "a letter moved the focus");
-                Assert.That(Checks(list), Is.EqualTo(new[] { true, true }), "a letter changed a check");
-
-                Press(box, Keys.Space);
-                Assert.That(Checks(list), Is.EqualTo(new[] { false, true }), "Space toggled a box other than the box focused");
-            }
-        }
-
-        [Test]
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(6)]
@@ -4168,36 +4113,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the close box sends, and what Alt with F4 sends.</summary>
-        private const int WmSysCommand = 0x0112;
-
-        private const int ScClose = 0xF060;
-
-        /// <summary>What the window menu and the taskbar send straight to the window.</summary>
-        private const int WmClose = 0x0010;
-
-        [TestCase(WmSysCommand, ScClose, "the close box, and Alt with F4")]
-        [TestCase(WmClose, 0, "the window menu and the taskbar")]
-        public void Dismissing_the_dialog_rather_than_answering_it_refuses(int message, int command, string how)
-        {
-            // A dialog dismissed unread used to answer that nobody had been at the screen, because
-            // only Escape and Enter reach the refusal and none of these reaches a button at all.
-            // That answer throws away the decision somebody just made: the invitation is not spent,
-            // so the client that was turned away presents it again, and goes on presenting it until
-            // the token runs out, raising this dialog every time.
-            //
-            // Driven at the window, because a button is precisely what is not being pressed here.
-            using (var dialog = New("ops"))
-            {
-                var window = Windowed(dialog);
-
-                TestNativeMethods.SendMessage(window, message, (IntPtr)command, IntPtr.Zero);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused),
-                    "somebody was at the screen, and what they did with " + how + " was say no");
-            }
-        }
-
         [Test]
         public void Approving_on_a_dialog_that_really_closes_is_still_an_approval()
         {
@@ -4226,27 +4141,6 @@ namespace KeePassGate.Tests
                 dialog.Refuse();
 
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-            }
-        }
-
-        [Test]
-        public void A_dialog_the_countdown_closes_has_timed_out_rather_than_refused()
-        {
-            // The trap in reading `CloseReason` instead of what was answered: `Form.Close` reports
-            // `UserClosing` whoever called it, so the clock's own close is indistinguishable from a
-            // press on the close box. Reading that as a refusal would spend the invitation of an
-            // operator who was never at the screen, which is the one thing a timeout exists not to
-            // do.
-            using (var dialog = new PairingApprovalForm(
-                Request("agent-fictitious", new[] { "ops" }), TimeSpan.Zero))
-            {
-                var closed = false;
-                dialog.FormClosed += delegate { closed = true; };
-                Windowed(dialog);
-
-                Assert.That(PumpUntil(() => closed, TimeSpan.FromSeconds(10)), Is.True,
-                    "the countdown closes the dialog it is counting down");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
             }
         }
 
