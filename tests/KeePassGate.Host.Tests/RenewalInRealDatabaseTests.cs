@@ -694,35 +694,36 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        [Test]
-        public void A_renewal_arriving_once_its_authority_was_retired_beside_several_others_is_answered_unpaired_before_the_dialog()
+        [TestCase(RetiredBesideOthers, 401, "unpaired",
+            TestName = "A_renewal_arriving_once_its_authority_was_retired_beside_several_others_is_answered_unpaired_before_the_dialog")]
+        [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided,
+            TestName = "A_renewal_arriving_once_a_second_authority_stands_is_answered_undecided_before_the_dialog")]
+        [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped,
+            TestName = "A_renewal_arriving_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_the_dialog")]
+        public void A_renewal_arriving_where_its_write_would_be_refused_is_answered_before_the_dialog(string how, int status, string word)
         {
             using (var renewal = new RealRenewal(this))
             {
-                new StoredAdmissions(_database.Database).RetiredBesideOthers();
+                var admissions = new StoredAdmissions(_database.Database);
+                if (how == RetiredBesideOthers)
+                {
+                    admissions.RetiredBesideOthers();
+                }
+                else
+                {
+                    admissions.HoldBack(how);
+                }
 
                 var context = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
 
-                Assert.That(context.Status, Is.EqualTo(401), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(renewal.Asked, Is.Zero, "the operator is asked nothing");
             }
         }
 
-        [Test]
-        public void A_renewal_arriving_once_a_second_authority_stands_is_answered_undecided_before_the_dialog()
-        {
-            using (var renewal = new RealRenewal(this))
-            {
-                new StoredAdmissions(_database.Database).HoldBack(HeldBackTarget.Undecided);
-
-                var context = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(HeldBackTarget.Undecided)));
-                Assert.That(renewal.Asked, Is.Zero, "the operator is asked nothing");
-            }
-        }
+        /// <summary>The authority retired beside several others, for the table above.</summary>
+        private const string RetiredBesideOthers = "retired beside others";
 
         [Test]
         public void A_renewal_whose_store_comes_to_hold_the_gate_back_while_the_dialog_stands_is_answered_its_word()
@@ -825,21 +826,6 @@ namespace KeePassGate.Host.Tests
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("busy")));
                 Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
-            }
-        }
-
-        [Test]
-        public void A_renewal_arriving_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_the_dialog()
-        {
-            using (var renewal = new RealRenewal(this))
-            {
-                new StoredAdmissions(_database.Database).HoldBack(StoreWords.Stopped);
-
-                var context = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(StoreWords.Stopped)));
-                Assert.That(renewal.Asked, Is.Zero, "the operator is asked nothing");
             }
         }
 
