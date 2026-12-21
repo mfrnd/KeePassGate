@@ -1316,7 +1316,7 @@ by a record and by an item,
 `AdmissionActsTests.A_certificate_taken_away_names_nothing_a_deletion_record_alone_tells_of`,
 `AdmissionActsTests.A_certificate_whose_record_does_not_read_is_taken_away_with_the_origin_the_record_holds_and_naming_nothing`
 and
-`StoreAdmissionChainTests.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away`.
+`StoreAdmissionChainTests.NothingALedgerCarries.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away`.
 
 **Where the records of the certificate taken away hold other origins** (S29). A record holds a
 single `from`. The origins of a certificate are the `from` of each admission in force that
@@ -1426,7 +1426,7 @@ it arrived, and stays refused, with whatever was renewed onward from it, also on
 certificate between was given up there. And a deletion record vouches for nothing, since it
 holds no origin: a certificate that a deletion record alone tells of is named by no statement
 about its origin, and what was renewed from it stays refused. *Held by*
-`StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted`.
+`StoreAdmissionChainTests.NothingALedgerCarries.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted`.
 
 **Why an admission whose certificate of origin is nowhere does not count.** Every deletion of
 an admission by the plugin comes with a record that covers what was renewed from it: a
