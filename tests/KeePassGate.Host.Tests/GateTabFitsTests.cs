@@ -399,8 +399,11 @@ namespace KeePassGate.Host.Tests
                 {
                     using (var panel = state.Panel)
                     {
+                        // Scaled as `TabPageInjector` scales the page it attaches, which is the
+                        // page a scaled display shows.
                         if (scaled != null)
                         {
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
                             panel.Font = scaled.Font;
                         }
 
