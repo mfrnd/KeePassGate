@@ -49,6 +49,15 @@ namespace KeePassGate.Tests
         private static int _serialEnd;
 
         /// <summary>
+        /// The chain as long as a summary entry holds: for each certificate between the first and
+        /// the last, the item of a statement taking it away, naming the next and holding the
+        /// certificate before. Composed once, for both readings of the fixture and for both stores
+        /// of the test, each of which takes the items into a list of its own.
+        /// </summary>
+        private static readonly Lazy<IReadOnlyList<string>> LongChain = new Lazy<IReadOnlyList<string>>(
+            () => Enumerable.Range(1, StoreFormat.MaxItems - 2).Select(at => ItemOf(Statement(at, new[] { at + 1 }, at - 1))).ToList());
+
+        /// <summary>
         /// The template, issued once for both readings of the fixture and for the fixture read
         /// once, so that a fixture set up while another runs changes no certificate under it.
         /// </summary>
@@ -289,10 +298,18 @@ namespace KeePassGate.Tests
                 store.Add(Admission(length + 1, from: length));
             }
 
+            var chain = LongChain.Value;
             for (var at = 1; at <= length; at++)
             {
-                named.TakeAway(at, new[] { at + 1 }, at - 1, "an item");
-                broken.TakeAway(at, at == length / 2 ? Array.Empty<int>() : new[] { at + 1 }, at - 1, "an item");
+                named.RestatingItem(chain[at - 1]);
+                if (at == length / 2)
+                {
+                    broken.TakeAway(at, Array.Empty<int>(), at - 1, "an item");
+                }
+                else
+                {
+                    broken.RestatingItem(chain[at - 1]);
+                }
             }
 
             var reading = named.Read();
