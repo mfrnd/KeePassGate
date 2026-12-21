@@ -652,26 +652,26 @@ def test_a_pending_review_an_earlier_run_left_is_deleted_before_the_new_one(
     assert waits == [GAP] * 3
 
 
-def test_an_opening_answered_502_is_read_back_and_not_opened_again(waits: list[float]) -> None:
-    github = Fumbling(opening=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(3), "s") == 3
-    assert [len(r["threads"]) for r in github.reviews] == [3]
-    assert waits == [GAP] * 3
-
-
-def test_an_opening_5xx_that_opened_nothing_is_tried_again_after_a_wait(
+@pytest.mark.parametrize(("fumbling", "notes", "waited"), [
+    (lambda: Fumbling(opening=[SERVER], made=True), 3, [GAP] * 3),
+    (lambda: Fumbling(opening=[SERVER]), 2, [60.0, GAP, GAP]),
+    (lambda: Fumbling(adding=[SERVER], made=True), 3, [GAP] * 3),
+    (lambda: Fumbling(submitting=[SERVER], made=True), 2, [GAP, GAP]),
+    (lambda: Fumbling(submitting=[SERVER]), 2, [GAP, GAP, 60.0]),
+], ids=[
+    "an opening answered 502 is read back and not opened again",
+    "an opening 5xx that opened nothing is tried again after a wait",
+    "a thread answered 502 is read back and not added again",
+    "a submission answered 502 is read back rather than sent again",
+    "a submission a 5xx left pending is sent again after a wait",
+])
+def test_a_step_answered_with_a_5xx_is_carried_out_once(
+        fumbling: Callable[[], Fumbling], notes: int, waited: list[float],
         waits: list[float]) -> None:
-    github = Fumbling(opening=[SERVER])
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [len(r["threads"]) for r in github.reviews] == [2]
-    assert waits == [60.0, GAP, GAP]
-
-
-def test_a_thread_answered_502_is_read_back_and_not_added_again(waits: list[float]) -> None:
-    github = Fumbling(adding=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(3), "s") == 3
-    assert [len(r["threads"]) for r in github.reviews] == [3]
-    assert waits == [GAP] * 3
+    github = fumbling()
+    assert review.post(github, 5, "abc", _notes(notes), "s") == notes
+    assert [(r["state"], len(r["threads"])) for r in github.reviews] == [("COMMENTED", notes)]
+    assert waits == waited
 
 
 def test_a_twin_in_the_review_does_not_pass_for_one_a_5xx_left_unmade(waits: list[float]) -> None:
@@ -680,21 +680,6 @@ def test_a_twin_in_the_review_does_not_pass_for_one_a_5xx_left_unmade(waits: lis
     assert review.post(github, 5, "abc", [*_notes(2), twin], "s") == 3
     assert [t["line"] for t in github.reviews[0]["threads"]] == [1, 2, 99]
     assert waits == [GAP, GAP, 60.0, GAP]
-
-
-def test_a_submission_answered_502_is_read_back_rather_than_sent_again(
-        waits: list[float]) -> None:
-    github = Fumbling(submitting=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [r["state"] for r in github.reviews] == ["COMMENTED"]
-    assert waits == [GAP, GAP]
-
-
-def test_a_submission_a_5xx_left_pending_is_sent_again_after_a_wait(waits: list[float]) -> None:
-    github = Fumbling(submitting=[SERVER])
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [r["state"] for r in github.reviews] == ["COMMENTED"]
-    assert waits == [GAP, GAP, 60.0]
 
 
 def test_a_refusal_for_rate_is_waited_out_as_long_as_github_asks(waits: list[float]) -> None:
