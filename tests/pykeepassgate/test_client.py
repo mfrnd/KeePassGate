@@ -708,20 +708,6 @@ def test_a_limit_raised_past_an_answer_takes_it(
     assert raised.get("/gate/whoami")["ok"] is True
 
 
-@pytest.mark.parametrize("limit", [0, -1, True, False, 1.5, "4096", None])
-def test_a_limit_nothing_fits_under_is_refused_before_anything_is_dialed(
-    limit: Any, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
-) -> None:
-    # A whole number of kilobytes from 1: `True` is 1 to Python and a limit nobody meant, and
-    # text from a configuration file is no number until somebody has converted it.
-    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-
-    with pytest.raises(ValueError, match="max_response_kilobytes"):
-        GateClient(stored, max_response_kilobytes=limit)
-
-    assert gate.names == []
-
-
 def test_the_smallest_limit_is_a_kilobyte_and_a_client_takes_it(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
@@ -1475,6 +1461,10 @@ class TestTheCallbackBeforeAWait:
         ("retry_undecided_timeout", math.nan),
         ("max_response_kilobytes", 1.5),
         ("max_response_kilobytes", 0),
+        # What `transport.connect` takes for an exchange no setting reaches, and so the one value
+        # a change could let through as a limit nobody set. The rest are `response_limit`'s, and
+        # `TestASettingThatCannotWork` holds all of them.
+        ("max_response_kilobytes", None),
         ("on_wait", 5),
         ("on_wait", waiting_later),
     ],
@@ -1816,12 +1806,14 @@ def test_a_read_given_a_limit_that_cannot_work_is_refused_before_anything_is_dia
     assert gate.names == [], "not even the comparison that precedes a first request"
 
 
-@pytest.mark.parametrize("limit", [0, -1, True, False, 1.5, "4096", None])
 def test_a_limit_given_for_one_read_is_held_to_the_client_s_rule(
-    gate: FakeGate, paired: GateClient, limit: Any
+    gate: FakeGate, paired: GateClient
 ) -> None:
+    # `None` is what a change could mistake for the client's own, which a read is given as `KEEP`.
+    # Every other value the rule refuses is `response_limit`'s, which `TestASettingThatCannotWork`
+    # holds, and the test above holds every growing read to it.
     with pytest.raises(ValueError, match="max_response_kilobytes"):
-        paired.entry("7b1c" * 8, max_response_kilobytes=limit)
+        paired.entry("7b1c" * 8, max_response_kilobytes=cast(Any, None))
 
     assert gate.names == []
 

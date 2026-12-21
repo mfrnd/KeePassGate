@@ -1717,65 +1717,33 @@ def test_a_command_with_an_answer_of_a_bounded_shape_refuses_a_response_limit(
     assert gate.names == []
 
 
-@pytest.mark.parametrize("given", ["0", "-5", "4MiB", "1.5"])
-def test_a_limit_that_is_not_a_whole_number_of_kilobytes_from_1_is_refused_as_an_argument(
-    given: str, kept: Path, gate: FakeGate
-) -> None:
-    # Exit code 2, which the module reserves for arguments that are wrong, and nothing dialed.
-    with pytest.raises(SystemExit) as raised:
-        cli.main(["groups", "--directory", str(kept), "--max-response-kilobytes", given])
-
-    assert raised.value.code == 2
-    assert gate.requests == []
-
-
 @pytest.mark.parametrize(
-    ("option", "given"),
+    "command",
     [
-        ("--connection-timeout", "0"),
-        ("--connection-timeout", "-1"),
-        ("--connection-timeout", "nan"),
-        ("--connection-timeout", "inf"),
-        ("--connection-timeout", "soon"),
-        ("--retry-busy-timeout", "-1"),
-        ("--retry-busy-timeout", "nan"),
-        ("--retry-locked-timeout", "inf"),
-        ("--retry-undecided-timeout", "-0.5"),
+        ["groups", "--max-response-kilobytes", "4MiB"],
+        ["groups", "--max-response-kilobytes", "1.5"],
+        ["groups", "--connection-timeout", "soon"],
+        ["pair", "--port", "port", "--name", "agent-invented", "--invitation", "x"],
+    ],
+    ids=[
+        "a limit that is no number",
+        "a limit that is not a whole number of kilobytes",
+        "a timeout that is not a number of seconds",
+        "a port tcp does not have",
     ],
 )
-def test_a_timeout_that_is_not_a_number_of_seconds_is_refused_as_an_argument(
-    option: str, given: str, kept: Path, gate: FakeGate
+def test_text_an_option_cannot_convert_is_refused_as_an_argument(
+    command: list[str], kept: Path, gate: FakeGate
 ) -> None:
-    # Exit code 2 and nothing dialed. Passed on, a zero socket timeout dialed non-blocking and
-    # was reported as nothing listening, exit 1; a negative, NaN or infinite one left `main` as a
-    # traceback; and a NaN budget, which no delay is ever larger than, never ran out.
+    # Exit code 2, which the module reserves for arguments that are wrong, and nothing dialed.
+    # Each range a number is held to is held at its edges by `REFUSED_BY_BOTH` below, asked of
+    # the parser `main` asks first; text a converter cannot convert, a decimal where a whole
+    # number goes among it, is what reaches each converter's own refusal of it.
     with pytest.raises(SystemExit) as raised:
-        cli.main(["groups", "--directory", str(kept), option, given])
+        cli.main([*command, "--directory", str(kept)])
 
     assert raised.value.code == 2
     assert gate.requests == []
-
-
-@pytest.mark.parametrize("given", ["0", "-1", "65536", "70000", "port"])
-def test_a_port_tcp_does_not_have_is_refused_as_an_argument(given: str, tmp_path: Path) -> None:
-    # Rather than dialed, and reported as nothing listening there, exit 1, which a script cannot
-    # tell from a gate that is not running.
-    with pytest.raises(SystemExit) as raised:
-        cli.main(
-            [
-                "pair",
-                "--port",
-                given,
-                "--name",
-                "agent-invented",
-                "--invitation",
-                "x",
-                "--directory",
-                str(tmp_path / "kept"),
-            ]
-        )
-
-    assert raised.value.code == 2
 
 
 def test_the_edges_of_every_numeric_option_are_accepted() -> None:
@@ -1812,10 +1780,16 @@ def test_the_edges_of_every_numeric_option_are_accepted() -> None:
     assert limited.max_response_kilobytes == 1
 
 
-#: Every number the command line refuses as an argument, by the option that refuses it.
+#: Every number the command line refuses as an argument, by the option that refuses it. Passed on,
+#: a port TCP does not have was reported as nothing listening there, exit 1, which a script cannot
+#: tell from a gate that is not running; a zero socket timeout dialed non-blocking and was reported
+#: the same way; a negative, NaN or infinite timeout left `main` as a traceback; and a NaN budget,
+#: which no delay is ever larger than, never ran out.
 REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--port", "0"),
+    ("--port", "-1"),
     ("--port", "65536"),
+    ("--port", "70000"),
     ("--connection-timeout", "0"),
     ("--connection-timeout", "-1"),
     ("--connection-timeout", "nan"),
@@ -1823,6 +1797,7 @@ REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--retry-busy-timeout", "-1"),
     ("--retry-busy-timeout", "nan"),
     ("--retry-locked-timeout", "inf"),
+    ("--retry-undecided-timeout", "-0.5"),
     ("--retry-undecided-timeout", "nan"),
     ("--max-response-kilobytes", "0"),
     ("--max-response-kilobytes", "-5"),

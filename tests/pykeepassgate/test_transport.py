@@ -1945,8 +1945,9 @@ class TestASettingThatCannotWork:
 
     @pytest.mark.parametrize("limit", [1.5, math.nan, True, False, "4096", None, 0, -4096])
     def test_a_limit_that_is_not_a_whole_number_of_kilobytes_from_1(self, limit: Any) -> None:
-        # A NaN limit compares false with every length, so it bounded nothing at all, and `True`
-        # is 1 to Python and a limit nobody meant.
+        # A NaN limit compares false with every length, so it bounded nothing at all, `True` is 1
+        # to Python and a limit nobody meant, and text from a configuration file is no number
+        # until somebody has converted it.
         with pytest.raises(ValueError, match="max_response_kilobytes"):
             transport.response_limit(limit)
 
