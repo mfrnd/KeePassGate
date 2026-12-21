@@ -74,11 +74,16 @@ namespace KeePassGate.Audit
         /// How large the file grows before it is set aside. Eight megabytes is tens of thousands
         /// of decisions, and small enough that a text editor still opens it.
         /// </summary>
+        /// <remarks>
+        /// Checked before each pass of the writer, which appends every line waiting at once, so a
+        /// file set aside has passed this by at most the lines of a pass, <see cref="QueueBound"/>
+        /// at most, which are well under a megabyte.
+        /// </remarks>
         public const long RollAt = 8 * 1024 * 1024;
 
         /// <summary>
-        /// How many lines may wait for the writer before a line recorded on a connection waits
-        /// for room: a thousand.
+        /// How many lines may wait for the writer, the lines it is writing among them, before a
+        /// line recorded on a connection waits for room: a thousand.
         /// </summary>
         /// <remarks>
         /// **A line waits for room rather than being dropped**, the operator's ruling of
@@ -107,8 +112,12 @@ namespace KeePassGate.Audit
         // it was told to, has been reported: set once, by whichever such line comes first.
         private int _closedReported;
 
-        // The writer's alone, since nothing else writes the file.
+        // The writer's alone, since nothing else writes the file: whether the last append failed,
+        // which is reported as the failure begins, whether an append has been made since the
+        // audit opened, whether a file that could not be set aside has been reported, and how many
+        // decisions have not been written since the file last took a pass.
         private bool _reported;
+        private bool _appended;
         private bool _rollReported;
         private int _unrecorded;
 
@@ -354,10 +363,27 @@ namespace KeePassGate.Audit
         }
 
         /// <summary>
-        /// Shapes one line and appends it, on the writer's thread, which is the only thread that
-        /// writes the file.
+        /// Shapes the lines of a pass and appends them, on the writer's thread, which is the only
+        /// thread that writes the file.
         /// </summary>
         /// <remarks>
+        /// **A single roll and a single append for the whole pass**, however many lines it
+        /// carries, with a single look for the directory beside them, since each touches the file
+        /// system below normal priority and on a busy host each such call can wait seconds for the
+        /// scheduler, `LineWriter.WriteInTurn`. A line that cannot be
+        /// shaped is counted and left out, and the others are written. An append the file refuses
+        /// costs every line of the pass, counted in <see cref="Lost"/> and reported as a single
+        /// failure. The roll comes before the append, so the file can pass <see cref="RollAt"/> by
+        /// the lines of a pass before it is set aside.
+        ///
+        /// **An append that fails part way can leave the start of its text in the file**, which a
+        /// share can do, so lines counted in <see cref="Lost"/> can be in the file, whole or
+        /// cut short. The next pass after a failed append therefore begins with a line break where
+        /// the file ends partway through a line, or cannot be read to find out,
+        /// `PluginFiles.EndsInsideLine`, so that its first line is never joined onto what was left.
+        /// So does the first pass since the audit opened, where the file can be read and ends
+        /// partway through a line, which a KeePass that ended in the middle of an append leaves.
+        ///
         /// **Total, since the writer's thread is a root**, `LineWriter.WriteInTurn`: the shaping
         /// catches everything for the reason it gives, every file call is filtered by
         /// `Expected.OfStorage`, and the log and the incidents are total. Anything added here has
@@ -366,34 +392,53 @@ namespace KeePassGate.Audit
         /// has returned, since the log's and the incidents' locks are taken by KeePass's thread
         /// and the connections as well.
         /// </remarks>
-        private void Write(AuditEntry entry)
+        private void Write(IReadOnlyList<AuditEntry> entries)
         {
-            string line;
+            var text = new StringBuilder();
+            var shaped = 0;
 
-            try
+            for (var i = 0; i < entries.Count; i++)
             {
-                line = entry.Line();
+                string line;
+
+                try
+                {
+                    line = entries[i].Line();
+                }
+                // codeql[cs/catch-of-all-exceptions] the audit line its writer shapes, which may not end the writer
+                catch (Exception error)
+                {
+                    // Deliberately everything, and for the reason the log gives about its own
+                    // formatting: the writer's thread is a root, so an exception the audit added
+                    // of its own would end KeePass's process, and every line still queued with it,
+                    // where the audit exists to watch passively. Shaping the line inside the
+                    // storage filter below was worse than that. `ArgumentOutOfRangeException`
+                    // derives from `ArgumentException`, so a bad moment was caught there and
+                    // reported as a file that could not be written, naming a path that was never
+                    // the trouble.
+                    //
+                    // **Counted as an incident, every time**, because nothing a line is made of
+                    // can fail but a defect here, and the audit is no part of how an incident is
+                    // reported, so recording an incident adds nothing that could come back. Logged
+                    // once instead, a defect would hide every later decision behind one line, with
+                    // nothing on the window under Tools.
+                    Interlocked.Increment(ref _lost);
+                    _incidents.Record(
+                        "an audit line could not be written down, and is lost", error);
+                    continue;
+                }
+
+                text.Append(line).Append(Environment.NewLine);
+                shaped++;
             }
-            // codeql[cs/catch-of-all-exceptions] the audit line its writer shapes, which may not end the writer
-            catch (Exception error)
+
+            if (shaped == 0)
             {
-                // Deliberately everything, and for the reason the log gives about its own
-                // formatting: the writer's thread is a root, so an exception the audit added of
-                // its own would end KeePass's process, and every line still queued with it, where
-                // the audit exists to watch passively. Shaping the line inside the storage filter
-                // below was worse than that. `ArgumentOutOfRangeException` derives from
-                // `ArgumentException`, so a bad moment was caught there and reported as a file
-                // that could not be written, naming a path that was never the trouble.
-                //
-                // **Counted as an incident, every time**, because nothing a line is made of can
-                // fail but a defect here, and the audit is no part of how an incident is reported,
-                // so recording an incident adds nothing that could come back. Logged once instead,
-                // a defect would hide every later decision behind one line, with nothing on the
-                // window under Tools.
-                Interlocked.Increment(ref _lost);
-                _incidents.Record("an audit line could not be written down, and is lost", error);
                 return;
             }
+
+            // Made at normal priority, before either file call.
+            var whole = text.ToString();
 
             try
             {
@@ -431,13 +476,18 @@ namespace KeePassGate.Audit
                         Directory.CreateDirectory(directory);
                     }
 
-                    Append(line + Environment.NewLine);
+                    // After an append that failed, or that never came since the audit opened,
+                    // either of which can have left part of a line in the file: see the remarks.
+                    var torn = _reported
+                        ? PluginFiles.EndsInsideLine(_path, true)
+                        : !_appended && PluginFiles.EndsInsideLine(_path, false);
+                    Append(torn ? Environment.NewLine + whole : whole);
                 });
             }
             catch (Exception error) when (Expected.OfStorage(error))
             {
-                Interlocked.Increment(ref _lost);
-                _unrecorded++;
+                Interlocked.Add(ref _lost, shaped);
+                _unrecorded += shaped;
 
                 if (!_reported)
                 {
@@ -449,6 +499,7 @@ namespace KeePassGate.Audit
                 return;
             }
 
+            _appended = true;
             if (_reported)
             {
                 // Written again, which a sharing violation is the moment whoever held the file
@@ -491,7 +542,9 @@ namespace KeePassGate.Audit
         /// aside grows past its bound until it can be, and a file that grew for months was read
         /// whole while KeePass's window waited. What lies before the last stretch of such a file is
         /// not read, so a client seen only there is answered as not seen, which is the answer a
-        /// file that did roll gives once those lines have gone.
+        /// file that did roll gives once those lines have gone. A file that did roll can have
+        /// passed its bound, <see cref="RollAt"/>, by the lines of the writer's last pass on it, so
+        /// the first of its lines can go unread the same way.
         ///
         /// Shared for reading and writing both, so a decision being appended while this reads is
         /// neither blocked nor lost.

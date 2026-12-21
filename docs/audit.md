@@ -334,9 +334,11 @@ record, and a second copy of that is what is worth stealing.
 
 ## How large it gets
 
-At eight megabytes the file is set aside as `audit.jsonl.1` and a new one is started. One previous
-file is kept, and the one before that is deleted. Anybody who needs more than the recent past is
-shipping the lines somewhere else, which is what a line per decision is for.
+At eight megabytes the file is set aside as `audit.jsonl.1` and a new file is started. The size is
+checked before the plugin writes the lines waiting, up to a thousand at once, so a file set aside
+can be larger by those lines, well under a megabyte. A single previous file is kept, and the file
+before that is deleted. Anybody who needs more than the recent past is shipping the lines somewhere
+else, which is what a line per decision is for.
 
 **A client cannot roll the file away quickly.** Every request the rules decide about writes a line,
 so a program sending requests as fast as it can would otherwise push everything before them out of
@@ -373,6 +375,16 @@ begins and the gate carries on answering, because a plugin that refused every re
 could not write a log would be a denial of service anybody could arrange. When a line can be written
 again the log states so, with how many decisions went unrecorded in between, and a later failure is
 reported in its turn.
+
+**A write that fails part way can leave some of what it was writing in the file**, which a share can
+do. Those lines are still counted among the decisions that went unrecorded, so a decision counted
+there can be in the file, whole or cut short, and the next write begins with a line break where the
+file ends partway through a line. Where the file cannot be read back, as an append-only file cannot,
+the plugin cannot tell whether anything was left, and begins with a line break anyway, so such a
+file can hold an empty line after a failure. **KeePass ending in the middle of a write can leave
+part of a line too**, so the first write after KeePass starts also begins with a line break where
+the file ends partway through a line, though not where the file cannot be read, since nothing then
+points to anything having been left.
 
 Not every failure lasts. A program that opens the file for reading without letting anybody else
 write to it stops every line for exactly as long as it holds the file, and most programs that

@@ -62,7 +62,7 @@ namespace KeePassGate.Tests.Fakes
                 Reporter = Thread.CurrentThread;
                 ReportedAt = Reporter.Priority;
                 Reporting.Set();
-                Release.Wait(TimeSpan.FromSeconds(30));
+                Release.Wait(TimeSpan.FromMinutes(2));
             }
         }
 

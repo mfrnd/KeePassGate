@@ -393,16 +393,16 @@ namespace KeePassGate.Tests
 
                     var refusedLines = refusing.Written();
                     var missingLines = lacking.Written();
-                    var bound = JsonLinesAudit.QueueBound;
+                    var behind = FullAudit.Behind;
                     var route = "\"operation\":\"" + (method == "PUT" ? "updateField" : "stripField") + "\"";
 
-                    Assert.That(refusedLines.Length, Is.EqualTo(bound + 1), "the lines queued, the route's and the refusal's");
-                    Assert.That(refusedLines[bound - 1], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
+                    Assert.That(refusedLines.Length, Is.EqualTo(behind + 2), "the lines queued, the route's and the refusal's");
+                    Assert.That(refusedLines[behind], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
                         "the route's decision took the last place");
-                    Assert.That(refusedLines[bound], Does.Contain(route).And.Contain("\"decision\":\"refused\""),
+                    Assert.That(refusedLines[behind + 1], Does.Contain(route).And.Contain("\"decision\":\"refused\""),
                         "and the refusal waited for room");
-                    Assert.That(missingLines.Length, Is.EqualTo(bound), "the lines queued and the route's, with nothing for the charge");
-                    Assert.That(missingLines[bound - 1], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
+                    Assert.That(missingLines.Length, Is.EqualTo(behind + 1), "the lines queued and the route's, with nothing for the charge");
+                    Assert.That(missingLines[behind], Does.Contain(route).And.Contain("\"decision\":\"permitted\""),
                         "the route's decision took the last place");
                 }
             }
@@ -551,11 +551,17 @@ namespace KeePassGate.Tests
                     Assert.Inconclusive("the writer was not held inside its first write");
                 }
 
-                for (var i = 1; i < JsonLinesAudit.QueueBound; i++)
+                for (var i = 0; i < Behind; i++)
                 {
                     _audit.Record(Queued());
                 }
             }
+
+            /// <summary>
+            /// How many lines wait behind the line being written, which counts against the bound
+            /// until it is written, so that the queue is a line short of it.
+            /// </summary>
+            public const int Behind = JsonLinesAudit.QueueBound - 2;
 
             /// <summary>
             /// A thread, not yet started and ending with the test run however the test ends, that

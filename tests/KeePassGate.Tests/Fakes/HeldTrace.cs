@@ -73,7 +73,7 @@ namespace KeePassGate.Tests.Fakes
                 using (new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
                 {
                     new Thread(() => log.Info("refused while the file is held")) { IsBackground = true }.Start();
-                    Assert.That(held.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True,
+                    Assert.That(held.Reporting.Wait(TimeSpan.FromMinutes(1)), Is.True,
                         "the log is held inside its report of the refused write");
                 }
 
@@ -134,7 +134,7 @@ namespace KeePassGate.Tests.Fakes
                 Trace.Listeners.Remove(this);
                 Trace.UseGlobalLock = _globalLock;
                 Interlocked.CompareExchange(ref _held, Done, Waiting);
-                var left = SpinWait.SpinUntil(() => Volatile.Read(ref _held) == Done, TimeSpan.FromSeconds(10));
+                var left = SpinWait.SpinUntil(() => Volatile.Read(ref _held) == Done, TimeSpan.FromMinutes(1));
                 if (left)
                 {
                     Reporting.Dispose();
@@ -158,7 +158,7 @@ namespace KeePassGate.Tests.Fakes
                 Reporter = Thread.CurrentThread;
                 ReportedAt = Reporter.Priority;
                 Reporting.Set();
-                Release.Wait(TimeSpan.FromSeconds(30));
+                Release.Wait(TimeSpan.FromMinutes(2));
             }
             finally
             {

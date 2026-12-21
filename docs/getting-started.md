@@ -162,12 +162,15 @@ beside [the audit file](audit.md):
 
 The directory is made the first time a line is written. **To put it somewhere else**, set
 `KEEPASSGATE_LOG_FILE` to the full path of the file, for the account KeePass runs as, before KeePass
-starts. At eight megabytes the file is set aside as `plugin.log.1` and a new one is started, and the
-one before that is deleted, as the audit's are. Every line goes to Windows's debug output as well,
-which a debugger or a viewer such as Sysinternals DebugView shows while KeePass is running, and on
-an account with no local application data directory for the plugin to find, that is the only place
-it goes. A `KEEPASSGATE_LOG_FILE` that is no path at all, such as one holding a `|`, leaves the log
-where it would have been, and the log's first line names the value it refused.
+starts. At eight megabytes the file is set aside as `plugin.log.1` and a new file is started, and
+the file before that is deleted, as the audit's are. The size is checked before the lines waiting
+are written together, so a file set aside can be larger by those lines, up to 4096 of them, and by
+the lines written with them counting any that were dropped or not written. Every line goes to
+Windows's debug output as well, which a debugger or a viewer such as Sysinternals DebugView shows
+while KeePass is running, and on an account with no local application data directory for the
+plugin to find, that is the only place it goes. A `KEEPASSGATE_LOG_FILE` that is no path at all,
+such as a value holding a `|`, leaves the log where it would have been, and the log's first line
+names the value it refused.
 
 **Nothing waits for the log.** Every line is handed to a writer of the plugin's own rather than
 written where it was logged, so a log on slow or unreachable storage holds up neither KeePass nor

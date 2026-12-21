@@ -236,9 +236,14 @@ none, since it releases both.
   alike a fraction of a millisecond apart. Each line still takes its turn on the program's
   connection, and is then handed over and written in the order it was handed over, so an answer can
   reach its program a few milliseconds before its line is in the file, and a crash in between loses
-  the line. Closing KeePass still waits two seconds at most for the lines handed over, and a
-  decision made once the plugin has stopped and written what it was given, by a request still being
-  answered as KeePass closes, is never recorded, which the plugin's log states once, where 0.4
+  the line. The writer writes every line waiting at once, up to the thousand, and a line being
+  written counts among the thousand until it is in the file, so a file set aside at eight megabytes
+  can be larger by the lines of a single write, well under a megabyte. A write that fails part way
+  can leave some of its lines in the file though they are counted as unrecorded, and the next write
+  then begins on a line of its own, as does the first write after KeePass starts where the file ends
+  partway through a line. Closing KeePass still waits two seconds at most for the lines handed over,
+  and a decision made once the plugin has stopped and written what it was given, by a request still
+  being answered as KeePass closes, is never recorded, which the plugin's log states once, where 0.4
   appended it if KeePass lived long enough. On storage that has stopped answering, a thousand lines
   wait in memory, and past them a request's line, and its answer with it, waits for room rather than
   being dropped, so storage that stays stalled ends with every connection held: programs are locked
@@ -260,19 +265,20 @@ none, since it releases both.
   it. What the record was found to be is now remembered until the record or the store holding it
   changes, or the database is locked, unlocked or closed, so it is read once for each change, as a
   whole authority always was, and is still not served. Every earlier release has the fault.
-- **The gate goes on refusing connections past its ceiling, and answering the connections it
-  serves, while the plugin's log is on storage that does not answer.** Each line of the log was
-  written in place by the thread that logged it, under a lock of the log's, and the log is beside
-  the audit by default, so a network share or a disk that stopped answering held every connection
-  on the log as well as on the audit, and held the thread accepting connections as it logged the
-  first connection refused at the ceiling: every connection after that waited without being
-  accepted, and nothing was logged. Every line now goes to Windows's debug output at once and is
-  handed to a writer of the log's own, which nothing waits for. Past 4096 lines waiting, a line is
-  dropped from the file and reaches the debug output alone, and once the file is written again, a
-  line in it states how many lines are missing and from when. A line now reaches the file a moment
-  after it is logged rather than before the thread that logged it goes on, so a crash, another
-  plugin's included, loses the lines still waiting, and closing KeePass still waits two seconds at
-  most for them. Every earlier release has the fault.
+- **The gate goes on refusing connections past its ceiling, and answering the connections it serves,
+  while the plugin's log is on storage that does not answer.** Each line of the log was written in
+  place by the thread that logged it, under a lock of the log's, and the log is beside the audit by
+  default, so a network share or a disk that stopped answering held every connection on the log as
+  well as on the audit, and held the thread accepting connections as it logged the first connection
+  refused at the ceiling: every connection after that waited without being accepted, and nothing was
+  logged. Every line now goes to Windows's debug output at once and is handed to a writer of the
+  log's own, which nothing waits for and which writes every line waiting at once, as the audit's
+  writer does, with the same rules for a file set aside and for a write cut short. Past 4096 lines
+  waiting, a line is dropped from the file and reaches the debug output alone, and once the file is
+  written again, a line in it states how many lines are missing and from when. A line now reaches
+  the file a moment after it is logged rather than before the thread that logged it goes on, so a
+  crash, another plugin's included, loses the lines still waiting, and closing KeePass still waits
+  two seconds at most for them. Every earlier release has the fault.
 - **A renewal whose identity's own directory will not flush after its four files leaves the new
   identity in place**, on POSIX. Each file is flushed as it is written, over a name that was there
   already, so only the directory's own flush failed, and 0.4 wrote the old identity back over a
