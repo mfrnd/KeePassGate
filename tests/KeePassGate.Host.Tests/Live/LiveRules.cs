@@ -454,10 +454,28 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>Whether the log holds this text after the mark before the time is up.</summary>
         public bool WaitFor(int mark, string text, TimeSpan timeout)
         {
+            return WaitFor(mark, text, 1, timeout);
+        }
+
+        /// <summary>
+        /// Whether the log holds this text after the mark at least this many times before the time
+        /// is up.
+        /// </summary>
+        public bool WaitFor(int mark, string text, int times, TimeSpan timeout)
+        {
             var deadline = DateTime.UtcNow + timeout;
             while (true)
             {
-                if (Since(mark).IndexOf(text, StringComparison.Ordinal) >= 0)
+                var since = Since(mark);
+                var found = 0;
+                for (var at = since.IndexOf(text, StringComparison.Ordinal);
+                     at >= 0 && found < times;
+                     at = since.IndexOf(text, at + text.Length, StringComparison.Ordinal))
+                {
+                    found++;
+                }
+
+                if (found >= times)
                 {
                     return true;
                 }
@@ -558,8 +576,15 @@ namespace KeePassGate.Host.Tests.Live
             return Ask("/entries/" + uuid + "/access");
         }
 
+        /// <summary>
+        /// How many connections this has made, each of which the gate logs a line for, starting
+        /// `connection to `, as it serves it.
+        /// </summary>
+        public int Asked { get; private set; }
+
         private string Ask(string path)
         {
+            Asked++;
             var reply = LiveGateClient.Get(_port, NewName(), _client, path);
             if (!reply.Answered)
             {

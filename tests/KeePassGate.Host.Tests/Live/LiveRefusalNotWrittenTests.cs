@@ -156,7 +156,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             Assert.That(_askedAtExit, Is.False, "KeePass asked about unsaved changes as it exited");
             Assert.That(_toldAtExit, Is.False, "a message of the plugin's came up as KeePass exited");
-            Assert.That(_exited, Is.True, "KeePass was still running");
+            Assert.That(_exited, Is.True, "KeePass was still running, or ended other than cleanly");
             Assert.That(_fileHoldsNoAnswer, Is.True, "the file holds an answer nothing saved");
         }
 
@@ -230,7 +230,10 @@ namespace KeePassGate.Host.Tests.Live
                 Thread.Sleep(200);
             }
 
-            _exited = process.WaitForExit(20000);
+            // A clean exit as well as an exit, because a KeePass that ends any other way ends
+            // without the plugin's wait for its log, and the lines the log still held are then not
+            // in the file the checks on the log read.
+            _exited = process.WaitForExit(20000) && process.ExitCode == 0;
         }
     }
 }

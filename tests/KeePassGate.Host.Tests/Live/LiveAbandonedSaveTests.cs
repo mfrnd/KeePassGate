@@ -88,6 +88,7 @@ namespace KeePassGate.Host.Tests.Live
         private string _titleAfterTheWrite;
         private string _titleAfterSaving;
         private bool _exited;
+        private string _shutDown;
         private string _pluginLog;
 
         [OneTimeSetUp]
@@ -138,6 +139,7 @@ namespace KeePassGate.Host.Tests.Live
                 _titleAfterSaving = WaitForTitle(driver, false);
 
                 _exited = driver.ShutDown();
+                _shutDown = driver.ShutDownReport;
                 TestContext.Out.WriteLine(driver.Diagnostics);
             }
 
@@ -186,7 +188,9 @@ namespace KeePassGate.Host.Tests.Live
         {
             Assert.That(_titleAfterSaving, Does.Not.Contain(UnsavedMark),
                 "KeePass's title bar was '" + _titleAfterSaving + "'");
-            Assert.That(_exited, Is.True, "KeePass did not exit cleanly");
+            // With the driver's account of the exit, since what the set up prints reaches neither
+            // the result file nor the console.
+            Assert.That(_exited, Is.True, "KeePass did not exit cleanly: " + _shutDown);
         }
 
         /// <summary>

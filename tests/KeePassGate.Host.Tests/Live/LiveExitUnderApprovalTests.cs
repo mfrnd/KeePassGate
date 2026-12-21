@@ -167,6 +167,9 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Nothing_escapes_to_the_incidents()
         {
+            // The exit waits for the log's writer and leaves it running, so a line the connection
+            // still waiting on the dialog logs as the gate stops, or after the plugin has stopped,
+            // is in the file whenever KeePass lived long enough to write it.
             Assert.That(_pluginLog, Does.Not.Contain(" UNEXPECTED "));
         }
     }

@@ -469,18 +469,18 @@ namespace KeePassGate
 
             try
             {
-                // The log first, before anything that can throw, so that whatever does is written
-                // down by `Report` in the catch below rather than meeting a plugin with nowhere to
-                // write it.
+                // The log first, so that whatever throws after it is written down by `Report` in
+                // the catch below rather than meeting a plugin with nowhere to write it. Making the
+                // log starts its writer's thread, which only a process out of memory or out of
+                // threads refuses: what that throws reaches KeePass's own warning, which names it,
+                // and nothing of the plugin's.
                 //
-                // KeePass calls this on its own thread, which is the one that may not wait for a
-                // file, and neither may a thread holding it still for a read: a line the log is
-                // given on either goes to a writer of the log's own, and a line the audit is given
-                // there is queued for the audit's writer past the bound a connection's line waits
-                // at.
+                // The log hands every line to a writer of its own and waits for nothing. KeePass
+                // calls this on its own thread, which may not wait for a file, and neither may a
+                // thread holding it still for a read: a line the audit is given on either is queued
+                // for the audit's writer past the bound a connection's line waits at.
+                _log = new TraceGateLog();
                 var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
-
-                _log = new TraceGateLog(mayNotWait);
                 _incidents = new GateIncidents(_log);
 
                 // KeePass's own icons, lent to the tabs for as long as this plugin is loaded. The
@@ -783,9 +783,14 @@ namespace KeePassGate
             {
                 // Last, once every step above has logged what it did, and briefly: the writers are
                 // background threads, and `PluginFiles.ExitWait` is how long the process is held
-                // for them before it is let end anyway. The audit's writer is told to end first,
-                // once it has written what it was handed, so that a KeePass carrying on after a
-                // refused load keeps no thread of this plugin waiting for lines that never come.
+                // for them before it is let end anyway. The audit's writer is told to end once it
+                // has written what it was handed, so that a KeePass carrying on after a refused
+                // load keeps no audit writer waiting for lines that never come. The log's is waited
+                // for in what is left of the wait, since what the audit's writer reports as it ends
+                // goes to the log, and left running, at the normal priority it always runs at: a
+                // line logged after this, such as the audit's statement that a decision went
+                // unrecorded, is still written while the process lives, and after a refused load
+                // for as long as KeePass carries on, whatever the audit's wait left of the exit's.
                 var log = _log as TraceGateLog;
                 var audit = _audit;
                 if (audit != null)
@@ -797,6 +802,7 @@ namespace KeePassGate
                     PluginFiles.ExitWait,
                     audit == null ? null : (Func<TimeSpan, bool>)audit.Drain,
                     log == null ? null : (Func<TimeSpan, bool>)log.Drain);
+
                 _audit = null;
             });
 

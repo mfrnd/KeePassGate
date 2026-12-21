@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Threading;
 
 namespace KeePassGate.Diagnostics
 {
@@ -27,11 +25,11 @@ namespace KeePassGate.Diagnostics
     /// manager, so a line the file will not take is dropped, the failure is reported to
     /// <see cref="Trace"/> once as it begins, and the file is tried again at the next line.
     ///
-    /// **KeePass's own thread hands its lines to a writer of the log's own** rather than waiting
-    /// on the file, and so does a thread holding KeePass's thread still. Every line keeps its
-    /// place, as the audit's do: see the constructor.
+    /// **Nothing waits for the file.** Every line goes to the trace at once and is handed to a
+    /// writer of the log's own, which writes the lines in the order they were handed over, up to a
+    /// bound past which a line is dropped and counted: see the constructor.
     /// </remarks>
-    public sealed class TraceGateLog : IGateLog
+    public sealed class TraceGateLog : IGateLog, IDisposable
     {
         /// <summary>
         /// Names the file to append to in place of the default. Read from the environment rather
@@ -49,92 +47,142 @@ namespace KeePassGate.Diagnostics
         /// </summary>
         public const long RollAt = 8 * 1024 * 1024;
 
-        private readonly object _fileLock = new object();
+        /// <summary>
+        /// How many lines may wait for the log's writer before a line is dropped: 4096.
+        /// </summary>
+        /// <remarks>
+        /// **A line past it is dropped and counted rather than waited for**, the operator's ruling
+        /// of 2026-12-21, and the reverse of the audit's, `JsonLinesAudit.QueueBound`. An audit
+        /// line is evidence, and holding a request for room is the price of keeping it; a log line
+        /// is a diagnostic the trace has already had, and a thread held for a log line was the
+        /// fault this writer was made for: see the constructor.
+        ///
+        /// **On storage that answers, the writer keeps the queue near empty**, so the bound is met
+        /// once the storage has stopped answering, or once lines come faster than it takes them.
+        /// 4096 is more than the requests the audit holds make by themselves while the same storage
+        /// stalls: each request the audit's thousand lines answer logs a line or two as its
+        /// connection is served, the connections held past that are capped by
+        /// `GateOptions.MaxConnections`, and the thread accepting them logs a refusal at the
+        /// ceiling once a minute at most, `GateListener.Refused`.
+        ///
+        /// **It bounds nothing else.** Every connection naming a database logs a line as it is
+        /// served or turned away, a handshake that fails and a database that is locked or cannot be
+        /// served among them, and no such line is paced, so a program that can name the database,
+        /// which every paired client can, fills the queue within seconds by making such connections
+        /// as fast as it can. A connection past the ceiling is still refused then, since refusing
+        /// waits for nothing, and the line refusing it is dropped and counted like any other; on
+        /// storage that has stalled, a line the queue kept reaches the file only once the storage
+        /// answers again.
+        ///
+        /// A typical line is a few hundred bytes, so a full queue holds about a megabyte, and room
+        /// for 4096 references is made at once, below the size at which the runtime puts an array
+        /// in its large object heap.
+        /// </remarks>
+        public const int QueueBound = 4096;
+
+        // What the file is written in: UTF-8, with no byte order mark.
+        private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+
         private readonly string _filePath;
         private readonly Func<DateTime> _clock;
 
-        // Under the lock, like the setting aside it is about.
-        private bool _rollReported;
+        // The log's writer, or null where the log is kept in no file.
+        private readonly LineWriter<LogLine> _lines;
 
-        // Under the lock too: whether the last line could not be written, and how many have not
-        // been since the file last took one.
+        // Touched by the writer's thread alone, in `WriteLine`, and so under no lock: whether the
+        // file not being set aside has been reported, whether the last line could not be written
+        // and how many have not been since the file last took a line, and how many lines were
+        // dropped behind a line the file did not take, with when the first and the last were
+        // logged, which the next line the file takes carries.
+        private bool _rollReported;
         private bool _failing;
         private int _missed;
-
-        private readonly Func<bool> _mayNotWait;
-
-        // The lines a thread that may not wait has logged, with when each was, for the log's own
-        // writer to take, and whether a writer is running to take them, under a lock of their own.
-        private readonly object _queueLock = new object();
-        private readonly Queue<KeyValuePair<DateTime, string>> _queued = new Queue<KeyValuePair<DateTime, string>>();
-        private bool _writing;
+        private long _carried;
+        private DateTime _firstCarried;
+        private DateTime _lastCarried;
 
         /// <summary>
         /// Writes to the file the environment names, or to one beside the audit, which is also
         /// where it writes when the environment names something that is not a path.
         /// </summary>
-        /// <param name="mayNotWait">
-        /// Whether the thread logging a line may not wait for the file, which is true of KeePass's
-        /// own thread and of a thread holding it still, or null when every thread may.
-        /// </param>
-        public TraceGateLog(Func<bool> mayNotWait)
-            : this(PluginFiles.Resolve(LogFileVariable, DefaultFileName, out var refused), refused, null, mayNotWait)
+        public TraceGateLog()
+            : this(PluginFiles.Resolve(LogFileVariable, DefaultFileName, out var refused), refused, null)
         {
         }
 
         public TraceGateLog(string filePath)
-            : this(filePath, null, null, null)
+            : this(filePath, null, null)
         {
         }
 
         internal TraceGateLog(string filePath, Func<DateTime> clock)
-            : this(filePath, null, clock, null)
+            : this(filePath, null, clock)
         {
         }
 
         /// <summary>The log at this path, by this clock, beginning with a name refused in its place.</summary>
         /// <remarks>
-        /// **KeePass's own thread never waits on the file**, which is the audit's rule for its
-        /// lines and holds for these for the same reason: a log on slow or unreachable storage
-        /// held KeePass's window for every line it wrote there, and for every connection's line
-        /// ahead of it on the lock. So a line logged on a thread that may not wait goes to the
-        /// trace at once and is queued for a thread of the log's own, which runs while anything is
-        /// queued and ends once nothing is. A line logged on any other thread first writes every
-        /// line queued before it, under the file's lock that the log's writer takes too, so every
-        /// line keeps its place.
+        /// **Nobody waits for the file**, the operator's ruling of 2026-12-21: not KeePass's own
+        /// thread, not a connection, and not the thread accepting them. A line goes to the trace at
+        /// once, on the thread that logs it, and is handed to the log's writer, `LineWriter`, which
+        /// writes the lines in the order they were handed over, so every line keeps its place.
+        /// Each thread used to write its own line in place, under a lock of the log's, and only
+        /// KeePass's thread and a thread holding it still handed theirs over. By default the log is
+        /// beside the audit, so storage that stopped answering held every connection on the log as
+        /// well, and the thread accepting them on the line it logs for a connection refused at the
+        /// ceiling: connections past it waited unaccepted, with nothing logged, where the audit's
+        /// own bound relies on their being refused, `DESIGN.md` §120.
         ///
-        /// **A thread holding KeePass's thread still is such a thread**, since the window waits
-        /// for the reader as it waits for its own thread: `ControlUiThread.MayNotWait` is the
-        /// question the plugin hands in, and what a read logs inside its hold is queued with the
-        /// rest.
+        /// **Past <see cref="QueueBound"/> a line is dropped and counted**, whichever thread logs
+        /// it, rather than waited for. The count is kept on the line queued last, which the dropped
+        /// line would have followed, and is written as a single line after it once the file takes
+        /// it, naming how many lines were dropped and when the first of them was logged, stamped
+        /// with when the last was: see <see cref="WriteLine"/>. A dropped line still reaches the
+        /// trace, and the first drop is reported there too, once until the writer has caught up.
         ///
-        /// **An ordinary exit waits for it, briefly**: what KeePass logs as it closes, the gate
-        /// stopping among it, is queued just before the process ends, and the writer is a background
-        /// thread, ended with the process wherever it had got to. So `Terminate` waits for it,
-        /// <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and then lets the process end
-        /// anyway, so that storage that does not answer never keeps KeePass's process alive or holds
-        /// up a logoff. A line still queued when the process ends is lost, which
-        /// `docs/getting-started.md` states.
+        /// **A drop is no incident**, and the window under Tools counts none: storage that does not
+        /// answer is no defect of the plugin's, every line dropped is a line the trace still had,
+        /// and the line the file is given once it answers again is where the operator finds it.
+        ///
+        /// **The writer runs for as long as the process does.** An ordinary exit waits for it,
+        /// briefly: what KeePass logs as it closes, the gate stopping among it, is handed over just
+        /// before the process ends, and the writer is a background thread, ended with the process
+        /// wherever it had got to. So `Terminate` waits for it, <see cref="Drain"/>, once the
+        /// audit's writer has been waited for, within what is left of `PluginFiles.ExitWait`, and
+        /// then lets the process end anyway, so that storage that does not answer never keeps
+        /// KeePass's process alive or holds up a logoff. It does not end the writer. A line logged
+        /// after the wait, such as the audit's statement that a decision went unrecorded, is still
+        /// written while the process lives; and after a load the plugin refused, after which
+        /// KeePass carries on, whatever a teardown that failed part way left reporting here is
+        /// still written for the rest of the session, at the cost of a thread waiting for lines. A
+        /// line still queued when the process ends is lost, however the process ends, closed or
+        /// crashed, which `docs/getting-started.md` states.
+        ///
+        /// **The writer runs at normal priority throughout**, waiting for work and touching the
+        /// file alike, where the audit's lowers itself for both: `LineWriter.WriteInTurn` explains
+        /// why the log's has no reason to, and what lowering itself cost it on a busy host. So the
+        /// exit's wait for it is never spent on a writer the scheduler has not run, whatever the
+        /// audit's wait left of it.
         ///
         /// **The writer is a root**, in the sense `GateIncidents` means: its thread has nothing
         /// above it, and an exception escaping it ends the process. It is safe the way the accept
-        /// thread is, `DESIGN.md` §141: what it writes goes through <see cref="AppendToFile"/>,
-        /// whose every call is filtered or guarded like the rest of this log, and the locks it takes
-        /// throw nothing. Anything added there has to keep that true.
+        /// thread is, `DESIGN.md` §141: what it writes goes through <see cref="WriteLine"/>, whose
+        /// every call is filtered or guarded like the rest of this log. Anything added there has to
+        /// keep that true.
         /// </remarks>
         /// <param name="refused">
         /// What <see cref="LogFileVariable"/> held when it named no path, which the first line
         /// names beside where the log is kept instead, or null when nothing was refused.
         /// </param>
-        /// <param name="mayNotWait">
-        /// Whether the thread logging a line may not wait for the file, or null when every thread
-        /// may.
-        /// </param>
-        internal TraceGateLog(string filePath, string refused, Func<DateTime> clock, Func<bool> mayNotWait)
+        internal TraceGateLog(string filePath, string refused, Func<DateTime> clock)
         {
             _filePath = string.IsNullOrEmpty(filePath) ? null : filePath;
             _clock = clock ?? (() => DateTime.UtcNow);
-            _mayNotWait = mayNotWait ?? (() => false);
+
+            if (_filePath != null)
+            {
+                _lines = new LineWriter<LogLine>("KeePassGate log", QueueBound, WriteLine, Count, false);
+            }
 
             if (refused != null)
             {
@@ -163,14 +211,45 @@ namespace KeePassGate.Diagnostics
             Write(GateLogFormat.UnexpectedLevel, message, error);
         }
 
+        /// <summary>
+        /// Ends the log's writer once it has written every line handed over, without waiting for
+        /// it: <see cref="Drain"/> is the wait.
+        /// </summary>
+        /// <remarks>
+        /// Only a test disposes a log, so that no writer it made outlives it: the plugin's own log
+        /// is never ended, as the constructor explains. A line logged after this reaches the trace
+        /// alone.
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_lines != null)
+            {
+                _lines.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Waits until every line handed over so far is written, and, once the log is disposed,
+        /// until its writer has ended, or until <paramref name="within"/> has passed, and answers
+        /// whether that came.
+        /// </summary>
+        /// <remarks>
+        /// The log's turn in the exit's wait, after the audit's, which leaves the writer running,
+        /// so that a line logged after the wait is still written; and what a test waits on before
+        /// it reads the file, since a line is in it only once the writer has written it.
+        /// </remarks>
+        internal bool Drain(TimeSpan within)
+        {
+            return _lines == null || _lines.Drain(within);
+        }
+
         private void Write(string level, string message, Exception error)
         {
-            DateTime at;
-            string line;
+            LogLine line;
             try
             {
-                at = _clock();
-                line = GateLogFormat.Line(at, level, message, error);
+                var at = _clock();
+                line = new LogLine(at, GateLogFormat.Line(at, level, message, error));
             }
             // codeql[cs/catch-of-all-exceptions] the log the catch-alls report to, which may not throw
             catch (Exception)
@@ -184,7 +263,7 @@ namespace KeePassGate.Diagnostics
 
             try
             {
-                Trace.WriteLine(line);
+                Trace.WriteLine(line.Text);
             }
             // codeql[cs/catch-of-all-exceptions] a trace listener can throw anything, and the log may not
             catch (Exception)
@@ -193,235 +272,150 @@ namespace KeePassGate.Diagnostics
                 // throw anything at all. Losing the line is the lesser failure.
             }
 
-            if (_filePath == null)
+            if (_lines == null)
             {
                 return;
             }
 
-            if (_mayNotWait())
+            // Never waits for room: a caller that may wait is a caller the writer would hold at
+            // the bound, and nothing is held for the log. Whether the drop is the first since the
+            // writer last caught up is decided under the writer's own lock, so a run of drops is
+            // reported once however the writer and the callers interleave. A line handed over once
+            // the log is disposed, which only a test does, has no writer left and reaches the trace
+            // alone.
+            if (_lines.Hand(line, false) == Handed.FirstDropped)
             {
-                Queue(at, line);
-                return;
-            }
-
-            lock (_fileLock)
-            {
-                WriteQueued();
-                AppendToFile(at, line);
+                ToTrace(line.At, "log file behind by more than its queue holds, so lines reach the trace" +
+                        " alone until it catches up", null);
             }
         }
 
         /// <summary>
-        /// Puts a line in the queue, and starts the log's own writer unless it is already running.
+        /// Counts a dropped line on the line queued last, which it would have followed. Called by
+        /// the writer under its queue's lock, so it takes no lock and throws nothing.
         /// </summary>
-        private void Queue(DateTime at, string line)
+        private static void Count(LogLine last, LogLine dropped)
         {
-            lock (_queueLock)
+            if (last.Dropped == 0)
             {
-                _queued.Enqueue(new KeyValuePair<DateTime, string>(at, line));
-                if (_writing)
-                {
-                    return;
-                }
-
-                _writing = true;
+                last.FirstDropped = dropped.At;
             }
 
-            try
-            {
-                // A background thread, so that storage that does not answer never keeps KeePass's
-                // process alive: an exit waits for it no longer than `PluginFiles.ExitWait`.
-                new Thread(WriteInTurn) { IsBackground = true, Name = "KeePassGate log" }.Start();
-            }
-            // codeql[cs/catch-of-all-exceptions] the log the catch-alls report to, which may not throw
-            catch (Exception)
-            {
-                // A thread that could not be started, which only a process out of memory meets.
-                // The line stays queued for the next line logged on another thread, which writes
-                // what is queued first, and the next line logged here asks for a writer again.
-                lock (_queueLock)
-                {
-                    _writing = false;
-                }
-            }
+            last.Dropped++;
+            last.LastDropped = dropped.At;
         }
 
         /// <summary>
-        /// Waits until every line queued so far is written, or <paramref name="within"/> has passed,
-        /// and answers whether they were.
-        /// </summary>
-        /// <remarks>
-        /// For KeePass exiting, the one moment its thread waits for this file, and only briefly:
-        /// `PluginFiles.ExitWait` states for how long and why.
-        /// </remarks>
-        internal bool Drain(TimeSpan within)
-        {
-            var waited = Stopwatch.StartNew();
-            lock (_queueLock)
-            {
-                while (_writing || _queued.Count > 0)
-                {
-                    var left = within - waited.Elapsed;
-                    if (left <= TimeSpan.Zero)
-                    {
-                        return false;
-                    }
-
-                    Monitor.Wait(_queueLock, left);
-                }
-
-                return true;
-            }
-        }
-
-        /// <summary>The log's own writer: every queued line, until the queue stays empty.</summary>
-        private void WriteInTurn()
-        {
-            while (true)
-            {
-                lock (_fileLock)
-                {
-                    WriteQueued();
-                }
-
-                lock (_queueLock)
-                {
-                    // Asked under the queue's lock, where a line queued after the last one written
-                    // either finds this still running or starts another writer.
-                    if (_queued.Count == 0)
-                    {
-                        _writing = false;
-                        Monitor.PulseAll(_queueLock);
-                        return;
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Writes every line queued so far, in the order queued. Called under the file's lock, so
-        /// that taking a line from the queue and writing it are one step to every other writer.
-        /// </summary>
-        private void WriteQueued()
-        {
-            while (true)
-            {
-                KeyValuePair<DateTime, string> next;
-                lock (_queueLock)
-                {
-                    if (_queued.Count == 0)
-                    {
-                        return;
-                    }
-
-                    next = _queued.Dequeue();
-                }
-
-                AppendToFile(next.Key, next.Value);
-            }
-        }
-
-        /// <summary>
-        /// Adds a line to the file, after a line naming how many went unwritten when the last of
-        /// them could not be written.
+        /// Writes a line, on the writer's thread: the file set aside where it has reached its
+        /// bound, then the line, after the lines counting what earlier lines left out of the file
+        /// and before the line counting the lines dropped behind it.
         /// </summary>
         /// <remarks>
         /// **Tried again at every line, as the audit is**, because not every failure lasts. A
         /// program reading the file without letting anybody write to it stops every append for
-        /// exactly as long as it holds the file, and then the next one works: given up on after one
-        /// failure, the file stayed silent for the rest of the session behind a single line to the
-        /// trace, while everything the plugin shows sends the operator to it. The failure is
-        /// reported to the trace once when it begins, since a line written through this log would
-        /// come straight back here, and its end goes into the file, with what it cost.
+        /// exactly as long as it holds the file, and then the next append works: given up on after
+        /// a single failure, the file stayed silent for the rest of the session behind a single
+        /// line to the trace, while everything the plugin shows sends the operator to it. The
+        /// failure is reported to the trace once when it begins, since a line written through this
+        /// log would come straight back here, and its end goes into the file, with what it cost.
+        ///
+        /// **The lines dropped are counted in the file as a single line, written with the line
+        /// they came after.** The count comes with the line queued last before the drops, and is
+        /// written straight after it, in the same append, stamped with when the last line dropped
+        /// was logged, so the file reads in the order the lines were handed over, and setting the
+        /// file aside never parts a count from its line. **Where that line is not written, its
+        /// count is carried** to the next line the file takes, and written first, ahead of the line
+        /// naming how many went unwritten and of the line itself, since every line it counts was
+        /// handed over before that line. A count is no line the trace had, so it is never counted
+        /// among those not written. **A count still carried when the writer can no longer write is
+        /// lost**, which is only as the process ends with the file still refusing, since the
+        /// plugin never ends its log's writer, and the trace had every line it counts.
+        ///
+        /// **Total, by what it calls**, because its thread is a root: every call that touches the
+        /// file is filtered by `Expected.OfStorage`, and what is formatted inside the filter is a
+        /// moment that was already formatted once inside the catch of <see cref="Write"/>. All of
+        /// it runs at normal priority, the calls that touch the file as well as the reports to the
+        /// trace, whose lock every thread logging a line takes too: see the constructor.
         /// </remarks>
-        private void AppendToFile(DateTime at, string line)
+        private void WriteLine(LogLine line)
         {
-            if (_filePath == null)
+            try
+            {
+                Roll();
+            }
+            catch (Exception error) when (Expected.OfStorage(error))
+            {
+                // Its own attempt, as the audit's is: setting the file aside bounds it and is no
+                // condition for writing to it, and a viewer holding the previous file, which is
+                // how anything following a log holds it, would otherwise end the log for the rest
+                // of the session. Reported once until it works again, and to the trace alone: a
+                // line written through this log would come straight back here.
+                if (!_rollReported)
+                {
+                    _rollReported = true;
+                    ToTrace(null, "log file not set aside, so it grows past its bound", error);
+                }
+            }
+
+            try
+            {
+                Append(line);
+            }
+            catch (Exception error) when (Expected.OfStorage(error))
+            {
+                // Every way a path can be unusable: gone, locked, forbidden, or not a path at
+                // all, named once in `Expected` now that the audit needs the same list. Two
+                // spellings of one list can only ever be found to disagree by a failure neither
+                // anticipated.
+                _missed++;
+                Carry(line);
+                if (!_failing)
+                {
+                    _failing = true;
+                    ToTrace(null, "log file not written, so lines reach the trace alone until it can be", error);
+                }
+
+                return;
+            }
+
+            _failing = false;
+            _missed = 0;
+            _carried = 0;
+        }
+
+        /// <summary>
+        /// Adds the count a line brought, which was not written with it, to the count the next
+        /// line the file takes carries.
+        /// </summary>
+        private void Carry(LogLine line)
+        {
+            if (line.Dropped == 0)
             {
                 return;
             }
 
-            lock (_fileLock)
+            if (_carried == 0)
             {
-                try
-                {
-                    Prepare();
-
-                    // Share the file so that a reader can watch it while KeePass is running.
-                    using (var stream = new FileStream(_filePath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
-                    using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
-                    {
-                        if (_failing)
-                        {
-                            writer.WriteLine(GateLogFormat.Line(
-                                at,
-                                GateLogFormat.WarnLevel,
-                                "the log file is being written again, and " + Lines(_missed) +
-                                " written while it could not be are not in it",
-                                null));
-                        }
-
-                        writer.WriteLine(line);
-                    }
-
-                    _failing = false;
-                    _missed = 0;
-                }
-                catch (Exception error) when (Expected.OfStorage(error))
-                {
-                    // Every way a path can be unusable: gone, locked, forbidden, or not a path at
-                    // all, named once in `Expected` now that the audit needs the same list. Two
-                    // spellings of one list can only ever be found to disagree by a failure neither
-                    // anticipated.
-                    _missed++;
-                    if (_failing)
-                    {
-                        return;
-                    }
-
-                    _failing = true;
-                    try
-                    {
-                        Trace.WriteLine(GateLogFormat.Line(
-                            _clock(), GateLogFormat.WarnLevel,
-                            "log file not written, so lines reach the trace alone until it can be", error));
-                    }
-                    // codeql[cs/catch-of-all-exceptions] the log the catch-alls report to, which may not throw
-                    catch (Exception)
-                    {
-                        // As above: there is nowhere left to report a logger that cannot report.
-                    }
-                }
+                _firstCarried = line.FirstDropped;
             }
-        }
 
-        private static string Lines(int count)
-        {
-            return count == 1
-                ? "1 line"
-                : count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " lines";
+            _carried += line.Dropped;
+            _lastCarried = line.LastDropped;
         }
 
         /// <summary>
-        /// Makes the directory the file goes in, and sets the file aside once it has reached
-        /// <see cref="RollAt"/>, keeping one previous file. Called under the lock.
+        /// Adds a line to the file, with the lines <see cref="WriteLine"/> names on either side of
+        /// it, making the directory it goes in first.
         /// </summary>
         /// <remarks>
-        /// A directory that cannot be made throws, and the line is lost as it is for any write that
-        /// fails, the next being tried again. Setting the file aside is an attempt of its own, as
-        /// the audit's is: it bounds the file and is no condition for writing to it, and a viewer
-        /// holding the previous file, which is how anything following a log holds it, would
-        /// otherwise end the log for the rest of the session. It is tried again at the next line.
-        ///
-        /// **And it goes by what the ACLs allow, as the audit's does**, through
-        /// `PluginFiles.SetAside`. The log is beside the audit by default, so a directory sealed
-        /// against adding files for an append-only audit holds the log too. There a process with
-        /// the backup and restore privileges enabled set the log aside and then could not make the
-        /// next file, which gave the log up for the session; and wherever the log's own ACL lets
-        /// it be removed, any process lost the previous file to the removal before the rename was
-        /// refused.
+        /// **The whole text in a single write.** Written line by line, a long line, such as a stack
+        /// trace, on a disk that filled could leave the carried count in the file and fail on the
+        /// rest, and the next line the file took wrote the count again. What remains is what
+        /// Windows does with a single write that fails part way, which a share can do: the part it
+        /// wrote stays in the file, and the count it held is written again with the next line. The
+        /// stream the text goes through keeps none of it back, see <see cref="Appending"/>.
         /// </remarks>
-        private void Prepare()
+        private void Append(LogLine line)
         {
             var directory = Path.GetDirectoryName(_filePath);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
@@ -429,38 +423,144 @@ namespace KeePassGate.Diagnostics
                 Directory.CreateDirectory(directory);
             }
 
+            var text = new StringBuilder();
+            if (_carried > 0)
+            {
+                text.AppendLine(Counted(_carried, _firstCarried, _lastCarried));
+            }
+
+            if (_failing)
+            {
+                text.AppendLine(GateLogFormat.Line(
+                    line.At,
+                    GateLogFormat.WarnLevel,
+                    "the log file is being written again, and " + Lines(_missed) +
+                    " written while it could not be are not in it",
+                    null));
+            }
+
+            text.AppendLine(line.Text);
+
+            if (line.Dropped > 0)
+            {
+                text.AppendLine(Counted(line.Dropped, line.FirstDropped, line.LastDropped));
+            }
+
+            var bytes = Utf8.GetBytes(text.ToString());
+
+            using (var stream = Appending(_filePath))
+            {
+                stream.Write(bytes, 0, bytes.Length);
+            }
+        }
+
+        /// <summary>
+        /// The file at <paramref name="path"/>, opened to append to and shared so that a reader
+        /// can watch it while KeePass is running.
+        /// </summary>
+        /// <remarks>
+        /// **A buffer of a single byte**, which every write goes past, so that the text reaches the
+        /// file in the call that writes it and a write the file refuses leaves nothing behind.
+        /// Through a buffer as large as the default, a text shorter than the buffer stayed in it
+        /// when the flush after the write failed, and the stream wrote it as it was disposed: where
+        /// what refused the flush was a byte-range lock let go in between, the text was in the file
+        /// while the log counted its line as missed, and a count the text held was written again
+        /// with the next line. Measured on .NET Framework 4.8.1, and pinned by
+        /// `A_write_the_file_refuses_leaves_nothing_for_the_stream_to_write_as_it_is_disposed`.
+        /// </remarks>
+        internal static FileStream Appending(string path)
+        {
+            return new FileStream(
+                path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1);
+        }
+
+        /// <summary>
+        /// The line counting lines dropped, logged from <paramref name="first"/> to
+        /// <paramref name="last"/>, and stamped with the last.
+        /// </summary>
+        private static string Counted(long dropped, DateTime first, DateTime last)
+        {
+            return GateLogFormat.Line(
+                last,
+                GateLogFormat.WarnLevel,
+                "the log file fell behind by more than its queue holds, so " + Lines(dropped) +
+                " logged from " + Moments.Log(first) + " on are not in it",
+                null);
+        }
+
+        /// <summary>
+        /// Sets the file aside once it has reached <see cref="RollAt"/>, keeping one previous file.
+        /// </summary>
+        /// <remarks>
+        /// **It goes by what the ACLs allow, as the audit's does**, through
+        /// `PluginFiles.SetAside`. The log is beside the audit by default, so a directory sealed
+        /// against adding files for an append-only audit holds the log too. There a process with
+        /// the backup and restore privileges enabled set the log aside and then could not make the
+        /// next file, which gave the log up for the session; and wherever the log's own ACL lets
+        /// it be removed, any process lost the previous file to the removal before the rename was
+        /// refused.
+        /// </remarks>
+        private void Roll()
+        {
+            var file = new FileInfo(_filePath);
+            if (!file.Exists || file.Length < RollAt)
+            {
+                return;
+            }
+
+            PluginFiles.SetAside(_filePath);
+            _rollReported = false;
+        }
+
+        /// <summary>
+        /// Writes a report about the log to the trace alone, where a line written through the log
+        /// would come straight back here, stamped as the line it is about was or, where it is about
+        /// none, by the clock.
+        /// </summary>
+        private void ToTrace(DateTime? at, string message, Exception error)
+        {
             try
             {
-                var file = new FileInfo(_filePath);
-                if (!file.Exists || file.Length < RollAt)
-                {
-                    return;
-                }
-
-                PluginFiles.SetAside(_filePath);
-                _rollReported = false;
+                Trace.WriteLine(GateLogFormat.Line(at ?? _clock(), GateLogFormat.WarnLevel, message, error));
             }
-            catch (Exception error) when (Expected.OfStorage(error))
+            // codeql[cs/catch-of-all-exceptions] the log the catch-alls report to, which may not throw
+            catch (Exception)
             {
-                if (_rollReported)
-                {
-                    return;
-                }
-
-                // Said once until it works again, and to the trace alone: a line written through
-                // this log would come straight back here.
-                _rollReported = true;
-                try
-                {
-                    Trace.WriteLine(GateLogFormat.Line(
-                        _clock(), GateLogFormat.WarnLevel, "log file not set aside, so it grows past its bound", error));
-                }
-                // codeql[cs/catch-of-all-exceptions] the log the catch-alls report to, which may not throw
-                catch (Exception)
-                {
-                    // As above: there is nowhere left to report a logger that cannot report.
-                }
+                // As above: there is nowhere left to report a logger that cannot report.
             }
+        }
+
+        private static string Lines(long count)
+        {
+            return count == 1
+                ? "1 line"
+                : count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " lines";
+        }
+
+        /// <summary>
+        /// A line as it was logged, with when, and the lines dropped while it was the line queued
+        /// last.
+        /// </summary>
+        private sealed class LogLine
+        {
+            internal LogLine(DateTime at, string text)
+            {
+                At = at;
+                Text = text;
+            }
+
+            internal DateTime At { get; }
+
+            internal string Text { get; }
+
+            // Written under the writer's queue lock while this is the line queued last, and read by
+            // the writer once it has taken this line from the queue, after which nothing writes
+            // them again.
+            internal long Dropped { get; set; }
+
+            internal DateTime FirstDropped { get; set; }
+
+            internal DateTime LastDropped { get; set; }
         }
     }
 }

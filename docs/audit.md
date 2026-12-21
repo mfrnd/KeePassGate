@@ -252,12 +252,12 @@ not hold waits there as well, as the change of a protected value refused does, s
 answered alike. KeePass itself never waits: what it records goes past the thousand at once. A
 request waiting there keeps its connection, and the gate serves only so many connections at once, so
 storage that stays stalled long enough ends with every program locked out until the storage answers
-again. Each further connection is then refused, and the plugin's log has the refusal, where the
-log's own storage answers; the log is in the audit's directory unless it was moved, and where that
-storage is stalled as well, further connections wait without being accepted. That is deliberate:
-locking programs out is better than losing their lines. **What a crash costs then is the lines
-waiting**: up to those thousand, each about a request already answered, and anything KeePass queued
-past them.
+again. Each further connection is then refused, even where the plugin's log is on the same stalled
+storage, since nothing waits for the log. The log's file has the refusal once its storage answers,
+unless so much was logged meanwhile that the log dropped the refusal's line, which the file then
+counts among the lines missing. That is deliberate: locking programs out is better than losing their
+lines. **What a crash costs then is the lines waiting**: up to those thousand, each about a request
+already answered, and anything KeePass queued past them.
 
 ## Sealing the store again
 

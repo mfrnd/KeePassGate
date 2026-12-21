@@ -258,7 +258,7 @@ namespace KeePassGate.Bridge
                           + StoreWords.Frozen + " where a compaction gives it none: " + reading.Room.Grown);
             }
 
-            // Logged inside the hold, which queues the line, `ControlUiThread.MayNotWait`. What
+            // Logged inside the hold, where the log waits for nothing, `TraceGateLog`. What
             // the reading counted beside its state is what tells an operator where to look.
             var counted = !reading.Judged ? string.Empty : string.Format(
                 CultureInfo.InvariantCulture,
@@ -461,7 +461,7 @@ namespace KeePassGate.Bridge
         /// watch asked of what is open, and the router's decision inside the turn, which reads
         /// the client again, asks the rules and keeps its audit lines, `SpecRouter.Inside`. None
         /// of them shows a dialog, calls `DoEvents`, or waits on another thread: a hold asked for
-        /// on KeePass's own thread runs inline, the log queues a line written there, the audit's
+        /// on KeePass's own thread runs inline, the log hands every line to its writer, the audit's
         /// lines are paced and handed to its writer once the request is answered, and the writer
         /// saves only after the change has returned. A turn of the writer's is never run inside
         /// another, since the writer's lock is taken before the turn is asked for.

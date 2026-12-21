@@ -48,7 +48,9 @@ namespace KeePassGate.Audit
     /// that records it, so neither an answer nor KeePass's own thread waits on the file, and every
     /// line keeps its place: see <see cref="Record"/>. **Up to a bound**, past which a line
     /// recorded on a connection waits for room and KeePass's own thread still waits for nothing:
-    /// see <see cref="QueueBound"/>.
+    /// see <see cref="QueueBound"/>. The writer, `LineWriter`, lives as long as the audit, since a
+    /// thread started for a refused value's line against nothing for a name the entry does not hold
+    /// would be a smaller copy of the very difference that handing lines over takes away.
     ///
     /// **It asks for the right to append and no other**, so it goes on working on a file an
     /// administrator has made append only, where it can no longer set the file aside. See
@@ -96,27 +98,12 @@ namespace KeePassGate.Audit
         private readonly GateIncidents _incidents;
         private readonly Func<bool> _mayNotWait;
 
-        // The lines handed over and not yet taken by the writer, and where the writer has got to,
-        // all under the queue's lock: whether it holds a line it took and has not yet written,
-        // whether it has been told to end, whether it has ended, and whether a line handed over
-        // after it ended, or released from waiting for room as it was told to, has been reported.
-        // Whether it has been told to end is written under the lock and read by the writer outside
-        // it as well, `Lower`, which takes no lock.
-        private readonly object _queueLock = new object();
-        private readonly Queue<AuditEntry> _queued = new Queue<AuditEntry>(QueueBound);
-        private bool _writing;
-        private bool _closing;
-        private bool _ended;
-        private bool _closedReported;
+        // The audit's own writer, and null where nothing is kept.
+        private readonly LineWriter<AuditEntry> _lines;
 
-        // Set under the queue's lock once a line is queued or the audit is told to end, so that the
-        // writer waits for work holding no lock of the plugin's, `WriteInTurn`, and released by the
-        // writer as it ends, once nothing can set it again.
-        private readonly AutoResetEvent _work = new AutoResetEvent(false);
-
-        // The writer's own thread, which the close raises to normal priority, `WriteInTurn`, and
-        // null where nothing is kept.
-        private readonly Thread _writer;
+        // Whether a line handed over after the writer ended, or released from waiting for room as
+        // it was told to, has been reported: set once, by whichever such line comes first.
+        private int _closedReported;
 
         // The writer's alone, since nothing else writes the file.
         private bool _reported;
@@ -170,7 +157,6 @@ namespace KeePassGate.Audit
 
             if (_path == null)
             {
-                _ended = true;
                 _log.Error(
                     "no audit file could be named, so no decision this session makes is being " +
                     "recorded. Set " + AuditFileVariable + " to the full path of a file and " +
@@ -180,16 +166,8 @@ namespace KeePassGate.Audit
 
             _log.Info("decisions are being recorded to " + _path);
 
-            // Last, once everything the writer reads is set. A background thread, so that storage
-            // that does not answer never keeps KeePass's process alive: an exit waits for it no
-            // longer than `PluginFiles.ExitWait`. At normal priority, which it leaves only while it
-            // holds no lock of the plugin's, for the reason `WriteInTurn` gives.
-            _writer = new Thread(WriteInTurn)
-            {
-                IsBackground = true,
-                Name = "KeePassGate audit",
-            };
-            _writer.Start();
+            // Last, once everything the writer reads is set.
+            _lines = new LineWriter<AuditEntry>("KeePassGate audit", QueueBound, Write);
         }
 
         /// <summary>Where this is writing, or null when nowhere is. The log says it too.</summary>
@@ -244,7 +222,7 @@ namespace KeePassGate.Audit
         /// threads differs by that step alone. The step's own cost depends on the writer and never
         /// on the request: below the bound a line goes into room already made for it, and setting
         /// the event costs a little more where the writer waits on it than where it is busy. What
-        /// the scheduler does around the step is in <see cref="WriteInTurn"/>, and it is not the
+        /// the scheduler does around the step is in `LineWriter.WriteInTurn`, and it is not the
         /// plugin's to decide. Written on the connection that recorded it, as every line not
         /// recorded on KeePass's thread used to be, a refused protected value's line was appended
         /// before its answer where a name the entry does not hold appended nothing, and every
@@ -265,49 +243,35 @@ namespace KeePassGate.Audit
         /// queued past the bound at once, since KeePass's window may not wait on the file however
         /// long the storage takes.
         ///
-        /// **Every line keeps its place.** There is one queue and one writer, which takes the lines
-        /// in the order they were queued, so a pairing's line, queued inside the write that admits
-        /// the client and before the client holds its certificate, is never written after the
-        /// first request of the client it admitted. A line that waited for room takes its place as
-        /// it is queued, and lines that waited at once are queued in whichever order their threads
-        /// come to the queue's lock, so each connection's own lines keep their order.
+        /// **Every line keeps its place**, since the writer takes the lines in the order they were
+        /// queued, `LineWriter`, so a pairing's line, queued inside the write that admits the
+        /// client and before the client holds its certificate, is never written after the first
+        /// request of the client it admitted, and each connection's own lines keep their order.
         ///
         /// **A line handed over once the writer has ended is lost**, counted in <see cref="Lost"/>
         /// and stated once in the log, and so is a line that still finds the queue full when the
         /// close, <see cref="Close"/>, lets it go from waiting for room, which the close does so
         /// that no connection waits on a writer that is ending. The writer ends only once the
-        /// audit is closed, and only once it has written every line queued until then.
+        /// audit is closed, and only once it has written every line queued until then. The log's
+        /// writer is never ended, so the statement reaches the log's file for as long as KeePass
+        /// runs.
         /// </remarks>
         public void Record(AuditEntry entry)
         {
-            if (entry == null || _path == null)
+            if (entry == null || _lines == null)
             {
                 return;
             }
 
-            var mayWait = !_mayNotWait();
-            lock (_queueLock)
+            if (_lines.Hand(entry, !_mayNotWait()) == Handed.Queued)
             {
-                if (Room(mayWait))
-                {
-                    _queued.Enqueue(entry);
+                return;
+            }
 
-                    // Under the lock, so that no line sets the event once the writer has ended and
-                    // released it. A writer it wakes takes this lock at normal priority, so a lock
-                    // still held here is waited for there and never held below normal. A line
-                    // queued after the writer last looked is found when it next looks, which is at
-                    // once where it is waiting, since this leaves the event set until it wakes.
-                    _work.Set();
-                    return;
-                }
-
-                Interlocked.Increment(ref _lost);
-                if (_closedReported)
-                {
-                    return;
-                }
-
-                _closedReported = true;
+            Interlocked.Increment(ref _lost);
+            if (Interlocked.Exchange(ref _closedReported, 1) != 0)
+            {
+                return;
             }
 
             _log.Error(
@@ -328,36 +292,12 @@ namespace KeePassGate.Audit
         /// </remarks>
         public void WaitForRoom()
         {
-            if (_path == null)
+            if (_lines == null)
             {
                 return;
             }
 
-            var mayWait = !_mayNotWait();
-            lock (_queueLock)
-            {
-                Room(mayWait);
-            }
-        }
-
-        /// <summary>
-        /// Waits, where the caller may, until the queue has room or the audit is told to end, and
-        /// answers whether a line may be queued now. Called under the queue's lock.
-        /// </summary>
-        /// <remarks>
-        /// A line is queued while the writer has not ended, and, for a caller that may wait, only
-        /// below the bound: a caller released by <see cref="Close"/> with the queue still full
-        /// queues nothing, so that the plugin's unload never waits for a connection, nor a
-        /// connection for a writer that is ending. A caller that may not wait goes past the bound.
-        /// </remarks>
-        private bool Room(bool mayWait)
-        {
-            while (mayWait && !_closing && _queued.Count >= QueueBound)
-            {
-                Monitor.Wait(_queueLock);
-            }
-
-            return !_ended && (!mayWait || _queued.Count < QueueBound);
+            _lines.WaitForRoom(!_mayNotWait());
         }
 
         /// <summary>
@@ -370,25 +310,13 @@ namespace KeePassGate.Audit
         /// the session for lines that never come. Every connection waiting for room is let go as
         /// well, its line lost, so that nothing waits on a writer that is ending. **It raises the
         /// writer to normal priority**, where the writer stays until it ends, because the exit
-        /// waits for it: see <see cref="WriteInTurn"/>.
+        /// waits for it: see `LineWriter.WriteInTurn`.
         /// </remarks>
         internal void Close()
         {
-            lock (_queueLock)
+            if (_lines != null)
             {
-                _closing = true;
-                if (!_ended)
-                {
-                    // Alive, since it ends only under this lock. The barrier keeps the write above
-                    // ahead of the raise, for the writer's own reading after it lowers itself.
-                    Thread.MemoryBarrier();
-                    _writer.Priority = ThreadPriority.Normal;
-                    _work.Set();
-                }
-
-                // Every connection waiting for room, which waits on the queue's lock rather than
-                // on the writer's event.
-                Monitor.PulseAll(_queueLock);
+                _lines.Close();
             }
         }
 
@@ -396,16 +324,15 @@ namespace KeePassGate.Audit
         /// Closes the audit, as <see cref="Close"/> does, without waiting for its writer.
         /// </summary>
         /// <remarks>
-        /// The only disposable the audit holds is the writer's event, and the writer releases it
-        /// itself as it ends. It is the only thread that waits on the event, and on storage that
-        /// does not answer it can outlive this call, so releasing the event here could end a
-        /// thread with nothing above it. Nothing sets the event once the writer has ended, since a
-        /// line and a close set it under the queue's lock and only while the writer has not
-        /// ended.
+        /// The only disposable the audit holds is its writer, whose event the writer's thread
+        /// releases itself as it ends: see `LineWriter.Dispose`.
         /// </remarks>
         public void Dispose()
         {
-            Close();
+            if (_lines != null)
+            {
+                _lines.Dispose();
+            }
         }
 
         /// <summary>
@@ -415,213 +342,27 @@ namespace KeePassGate.Audit
         /// </summary>
         /// <remarks>
         /// For KeePass exiting, the one moment its thread waits for this file, and only briefly:
-        /// `PluginFiles.ExitWait` states for how long and why.
+        /// `PluginFiles.ExitWait` states for how long and why. An audit that keeps nothing has no
+        /// writer, and nothing to wait for.
         /// </remarks>
         internal bool Drain(TimeSpan within)
         {
-            var waited = System.Diagnostics.Stopwatch.StartNew();
-            lock (_queueLock)
-            {
-                while (_writing || _queued.Count > 0 || (_closing && !_ended))
-                {
-                    var left = within - waited.Elapsed;
-                    if (left <= TimeSpan.Zero)
-                    {
-                        return false;
-                    }
-
-                    Monitor.Wait(_queueLock, left);
-                }
-
-                return true;
-            }
-        }
-
-        /// <summary>
-        /// The audit's own writer: each line in the order it was handed over, waiting for the next
-        /// between them, until the audit is closed and nothing is left to write.
-        /// </summary>
-        /// <remarks>
-        /// **It lives as long as the audit**, started as the audit opens, rather than started
-        /// whenever a line found it idle, as it was while KeePass's thread alone handed lines over.
-        /// With every line handed over, that started a thread on nearly every request, and a
-        /// thread started for a refused value's line against nothing for a name the entry does not
-        /// hold was a smaller copy of the very difference that handing lines over takes away.
-        ///
-        /// **It waits for work below normal priority**, so that waking it seldom takes the
-        /// processor from the thread that woke it, and it touches the file below normal priority
-        /// too, so that the disk's answer seldom does either. Windows raises a thread a wait
-        /// released, and at normal priority that put the writer above the connection that handed it
-        /// a line: on a host with no idle core the writer could run at once and append before the
-        /// connection sent its answer, so a request handing over two lines could wait for two
-        /// appends where a request handing over a single line waited for a single append. Below
-        /// normal, the raise usually brings the writer no higher than that connection, and Windows
-        /// hands the processor to a thread made ready only when it outranks the thread running.
-        /// **That is not a guarantee.** Windows can add a raise of its own for a thread of the
-        /// foreground process whose wait ends, which can lift the writer above a connection running
-        /// at its base priority, and any connection's time slice can end between its hand-off and
-        /// its answer. So on a host with no idle core the scheduler can still run the writer
-        /// between a hand-off and its answer, and the plugin does not control that; what it
-        /// controls is the connection's own thread, whose work differs by the hand-off alone. The
-        /// writer cannot be starved for long: Windows' balance set manager raises a thread that has
-        /// been ready for about four seconds without running to the top of the dynamic range for a
-        /// time slice, and a connection waiting for room at the bound runs nothing meanwhile, which
-        /// leaves the processor to the writer.
-        ///
-        /// **It never holds a lock of the plugin's while below normal.** A monitor lends no
-        /// priority to the thread holding it, so a writer below normal that was preempted inside
-        /// the queue's lock held KeePass's thread in <see cref="Record"/>, and every connection
-        /// behind it, until Windows ran the writer again, which on a host with no idle core could
-        /// be the four seconds the balance set manager waits. So the writer runs at normal priority
-        /// except in two places that hold no lock of the plugin's: waiting for work, on an event,
-        /// and the roll and the append, <see cref="Unhurried"/>. It raises itself back to normal as
-        /// it wakes and as the file call returns, so the queue's lock, where it takes a line and
-        /// wakes whoever waits for room, and the locks of the log and the incidents, which
-        /// KeePass's thread and the connections take as well, are only ever taken at normal
-        /// priority. <see cref="Record"/> and <see cref="Close"/> set the event under the queue's
-        /// lock, so a writer woken while that lock is still held waits for it at normal priority,
-        /// and nothing can set the event once the writer has ended and released it.
-        /// `The_writer_logs_at_normal_priority_and_waits_for_work_below_it` and
-        /// `The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it` pin what a
-        /// test can see. No wake is lost: a line queued after the writer found the queue empty sets
-        /// the event, which stays set until the writer waits on it, and the close sets it as well,
-        /// so a writer told to end finds that out at once.
-        ///
-        /// **The runtime's and the process's own locks are not the plugin's to control**, as the
-        /// scheduler is not. Below normal, the roll and the append allocate and call into Windows,
-        /// which takes the runtime's allocator lock and the process heap's lock and, the first time
-        /// a call runs, the runtime's locks for loading and initializing code, and none of those
-        /// lends priority either.
-        ///
-        /// **Once the audit is closed, it runs at normal priority to its end**, because the exit
-        /// waits for it, for `PluginFiles.ExitWait` at most. Ready below normal on a host with no
-        /// idle core and other programs busy at normal priority, a writer woken for the close or
-        /// coming back from the disk could wait about four seconds to run: a line KeePass's thread
-        /// recorded as it closed was lost on storage that answers, and with nothing queued the exit
-        /// waited out its two seconds. So <see cref="Close"/> raises it under the queue's lock
-        /// while it has not ended, and <see cref="Lower"/> lowers it no more once the audit is
-        /// closing. `Closing_raises_the_writer_to_normal_priority` pins the raise.
-        ///
-        /// **It is a root**, in the sense `GateIncidents` means: its thread has nothing above it,
-        /// and an exception escaping it ends the process. It is safe the way the accept thread is,
-        /// `DESIGN.md` §141: what it calls is total or filtered, the shaping catching everything
-        /// for the reason it gives, every file call filtered by `Expected.OfStorage`, the queue's
-        /// lock, the event and the running thread's own priority set to a defined level throwing
-        /// nothing, and the log and the incidents total. Anything added to <see cref="Write"/> has
-        /// to keep that true.
-        ///
-        /// **What waits for storage that does not answer is the queue, and past its bound the
-        /// connections.** A write takes as long as the storage makes it take, and every line handed
-        /// over meanwhile waits behind it, up to <see cref="QueueBound"/>, past which each
-        /// connection recording a line waits for room with its place among the connections the gate
-        /// serves at once, `DESIGN.md` §120.
-        /// </remarks>
-        private void WriteInTurn()
-        {
-            while (true)
-            {
-                // At normal priority, as every pass begins: the queue's lock is taken by KeePass's
-                // thread and by every connection.
-                AuditEntry next = null;
-                lock (_queueLock)
-                {
-                    _writing = false;
-                    if (_queued.Count > 0)
-                    {
-                        next = _queued.Dequeue();
-                        _writing = true;
-
-                        // Room has come, so whoever waits for it is woken: every waiter, since a
-                        // pulse to a single waiter could reach a drain in place of a connection.
-                        // Only as the queue falls below the bound, which every fall from it passes.
-                        if (_queued.Count == QueueBound - 1)
-                        {
-                            Monitor.PulseAll(_queueLock);
-                        }
-                    }
-                    else
-                    {
-                        // Under the queue's lock, where a line handed over after this either sets
-                        // the event waited on below or, once the writer has ended, is counted
-                        // lost. Every drain is woken, since nothing is left for it to wait for.
-                        Monitor.PulseAll(_queueLock);
-                        if (_closing)
-                        {
-                            // Nothing sets the event after this, so its only waiter lets it go.
-                            _ended = true;
-                            _work.Dispose();
-                            return;
-                        }
-                    }
-                }
-
-                if (next != null)
-                {
-                    Write(next);
-                    continue;
-                }
-
-                // Holding no lock of the plugin's, below normal while it waits unless the audit is
-                // closing, and back to normal as it wakes.
-                Lower();
-                _work.WaitOne();
-                _writer.Priority = ThreadPriority.Normal;
-            }
-        }
-
-        /// <summary>
-        /// Runs a call that touches the file below normal priority, unless the audit is closing,
-        /// and comes back to normal whatever it threw.
-        /// </summary>
-        /// <remarks>
-        /// Only around the roll and the append, which take no lock of the plugin's: an exception
-        /// they throw is judged by its filter before this comes back to normal, and
-        /// `Expected.OfStorage` takes no lock either. What they take of the runtime's and of
-        /// Windows' own is not the plugin's to control: see <see cref="WriteInTurn"/>.
-        /// </remarks>
-        private void Unhurried(Action touch)
-        {
-            Lower();
-            try
-            {
-                touch();
-            }
-            finally
-            {
-                _writer.Priority = ThreadPriority.Normal;
-            }
-        }
-
-        /// <summary>
-        /// Lowers the writer below normal priority, unless the audit is closing.
-        /// </summary>
-        /// <remarks>
-        /// The writer's own call, before it waits for work and before a file call. Read again after
-        /// the lowering, behind a barrier, so that a close whose raise came just before the
-        /// lowering is still found and the lowering taken back: <see cref="Close"/> writes that the
-        /// audit is closing before it raises the writer, and the two changes to the writer's
-        /// priority are made in turn, so where the lowering comes after the raise, the reading
-        /// after the lowering comes after that write and finds it.
-        /// </remarks>
-        private void Lower()
-        {
-            if (Volatile.Read(ref _closing))
-            {
-                return;
-            }
-
-            _writer.Priority = ThreadPriority.BelowNormal;
-            Thread.MemoryBarrier();
-            if (Volatile.Read(ref _closing))
-            {
-                _writer.Priority = ThreadPriority.Normal;
-            }
+            return _lines == null || _lines.Drain(within);
         }
 
         /// <summary>
         /// Shapes one line and appends it, on the writer's thread, which is the only thread that
         /// writes the file.
         /// </summary>
+        /// <remarks>
+        /// **Total, since the writer's thread is a root**, `LineWriter.WriteInTurn`: the shaping
+        /// catches everything for the reason it gives, every file call is filtered by
+        /// `Expected.OfStorage`, and the log and the incidents are total. Anything added here has
+        /// to keep that true. The roll and the append touch the file below normal priority,
+        /// `LineWriter.Unhurried`, and what reports them runs at normal priority once each call
+        /// has returned, since the log's and the incidents' locks are taken by KeePass's thread
+        /// and the connections as well.
+        /// </remarks>
         private void Write(AuditEntry entry)
         {
             string line;
@@ -653,7 +394,7 @@ namespace KeePassGate.Audit
 
             try
             {
-                Unhurried(Roll);
+                _lines.Unhurried(Roll);
 
                 if (_rollReported)
                 {
@@ -679,7 +420,7 @@ namespace KeePassGate.Audit
 
             try
             {
-                Unhurried(() =>
+                _lines.Unhurried(() =>
                 {
                     var directory = IoPath.GetDirectoryName(_path);
                     if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))

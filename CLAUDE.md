@@ -304,20 +304,23 @@ designing around them.
   redrawn, so no listener's defect can lose it and the operation writes none of its own. **Queued
   for a writer of the audit's own**, as every line the audit is given is, a connection's decisions
   as well as the operator's revocation at the settings dialog's OK, the operator's ruling of
-  2026-12-19, so that neither KeePass's thread nor an answer waits on the file, and the plugin's log
-  does the same with the lines KeePass's thread logs. A thread holding KeePass's thread still for a
-  read may wait for a file no more than that thread may, so what the log is given inside a hold is
-  queued the same way, `ControlUiThread.MayNotWait`; every line keeps its place, an answer can reach
-  its client a few milliseconds before its line is in the file, KeePass's exit waits for both
-  writers for two seconds at most, `PluginFiles.ExitWait`, and a line still queued when the process
-  ends is lost. **The audit's queue is bounded at a thousand lines**, the operator's ruling of
-  2026-12-20, because locking clients out is better than losing audit lines: past it a connection's
-  line waits for room with no limit, its answer and its connection held with it, so storage that
-  stays stalled ends with every connection held, while KeePass's thread, and a thread holding it
-  still, queues past the bound without waiting. A defect in the save itself, which runs every other
-  plugin's handlers, is settled by a `finally` as the database leaves it, and still reaches the
-  connection thread: a change the file received is written down, and a change it never received is
-  taken back out.
+  2026-12-19, so that neither KeePass's thread nor an answer waits on the file. A thread holding
+  KeePass's thread still for a read may wait for a file no more than that thread may, so what the
+  audit is given inside a hold is queued the same way, `ControlUiThread.MayNotWait`; every line
+  keeps its place, an answer can reach its client a few milliseconds before its line is in the
+  file, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`, and
+  a line still queued when the process ends is lost. **The audit's queue is bounded at a thousand
+  lines**, the operator's ruling of 2026-12-20, because locking clients out is better than losing
+  audit lines: past it a connection's line waits for room with no limit, its answer and its
+  connection held with it, so storage that stays stalled ends with every connection held, while
+  KeePass's thread, and a thread holding it still, queues past the bound without waiting. **The
+  plugin's log hands every line to a writer of its own, and nothing waits for it**, the operator's
+  ruling of 2026-12-21: past 4096 lines a line is dropped and counted in the file once it answers,
+  because the log is beside the audit by default, and a log that held its callers held the accept
+  thread as well, and with it the refusals at the ceiling that the audit's bound rests on. A defect
+  in the save itself, which runs every other plugin's handlers, is settled by a `finally` as the
+  database leaves it, and still reaches the connection thread: a change the file received is written
+  down, and a change it never received is taken back out.
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
   which was safe, because KeePass's database settings dialog holds no copy of anything this
