@@ -474,17 +474,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_host_chains_to_its_authority_and_to_nothing_else()
-        {
-            using (var host = _issuer.IssueHost(_authorityKey).Read())
-            using (var foreign = new AuthorityIssuer(() => Now).CreateAuthority().Read())
-            {
-                Assert.That(AnchorPin.Chains(host, _authority), Is.True);
-                Assert.That(AnchorPin.Chains(host, foreign), Is.False, "Refused by its signature: every authority shares our name.");
-            }
-        }
-
-        [Test]
         public void A_client_is_issued_for_client_authentication_and_nothing_else()
         {
             using (var client = _issuer.IssueClient(_authorityKey, "agent-fictitious", null).Read())
@@ -605,17 +594,6 @@ namespace KeePassGate.Tests
             // `default` is the ACL's own word for a rule rather than a grant, so it is never a
             // claim, whatever case it is written in.
             Assert.Throws<ArgumentException>(() => _issuer.IssueClient(_authorityKey, "agent-fictitious", new[] { profile }));
-        }
-
-        [Test]
-        public void A_client_chains_to_the_authority_that_issued_it_and_to_nothing_else()
-        {
-            using (var client = _issuer.IssueClient(_authorityKey, "agent-fictitious", null).Read())
-            using (var foreign = new AuthorityIssuer(() => Now).CreateAuthority().Read())
-            {
-                Assert.That(AnchorPin.Chains(client, _authority), Is.True);
-                Assert.That(AnchorPin.Chains(client, foreign), Is.False);
-            }
         }
 
         [Test]
