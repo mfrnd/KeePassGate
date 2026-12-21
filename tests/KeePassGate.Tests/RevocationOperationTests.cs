@@ -152,21 +152,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_revocation_kept_in_memory_and_not_verified_is_written_down_too()
-        {
-            // The database KeePass holds refuses the certificate from then on, whatever the file
-            // turns out to say, so the revocation took.
-            _authority.GiveUpAnswers = Outcome("unverified");
-
-            using (var certificate = _authority.IssueAdmittedClient("reader"))
-            {
-                _router.Handle(Revoking(Paired(certificate)));
-
-                Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Revoked));
-            }
-        }
-
         [TestCase("ok", 1, TestName = "A revocation that took takes a turn of the client for its line")]
         [TestCase("unverified", 1, TestName = "A revocation kept in memory takes a turn of the client for its line")]
         [TestCase("busy", 0, TestName = "A revocation that wrote no line takes no turn")]
