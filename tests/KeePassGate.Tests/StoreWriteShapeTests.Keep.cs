@@ -42,27 +42,24 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(KeepSequences))]
-        public void A_sequence_of_a_store_kept_among_several_writes_and_reads_what_the_model_did(string name)
-        {
-            PlayedKeeps(name, null);
-        }
-
-        [TestCaseSource(nameof(KeepSequences))]
         public void Each_store_a_keep_reads_answers_alike_read_from_the_whole_store_s_forms_and_afresh(string name)
         {
-            // At the start and after every step, over the store as each copy holds it: each key
-            // found read as if it were kept, the keep of each planned over that reading, the store
-            // it leaves and the clients of the stores it sets aside, each from the readings the
-            // product makes and from readings made afresh for it alone.
-            PlayedKeeps(name, ReadsAsAfresh);
+            // The sequence played and held to what the model wrote and read after each step. At
+            // the start and after every step, over the store as each copy holds it: each key found
+            // read as if it were kept, the keep of each planned over that reading, the store it
+            // leaves and the clients of the stores it sets aside, each from the readings the
+            // product makes and from readings made afresh for it alone. Those readings change
+            // nothing the next step reads, since every reading of a `MemoryStore` is made afresh
+            // and each is let go, so the steps play as the model played them.
+            PlayedKeeps(name);
         }
 
         /// <summary>
         /// A sequence of the keep vectors played and held to the model, with
-        /// <paramref name="after"/> asked at the start and after every step about the copy it
-        /// changed; null asks nothing.
+        /// <see cref="ReadsAsAfresh"/> asked at the start and after every step about the copy it
+        /// changed.
         /// </summary>
-        private static void PlayedKeeps(string name, Action<MemoryStore, string> after)
+        private static void PlayedKeeps(string name)
         {
             var sequence = (JObject)VectorsAsText("Keeps")["sequences"][name];
             var steps = (JArray)sequence["steps"];
@@ -91,7 +88,7 @@ namespace KeePassGate.Tests
                 var edited = new HashSet<string>(StringComparer.Ordinal);
                 Keys(sequence["start"], first, keys);
                 AssertStarted(sequence["start"], sequence, first, clients, labels, authorities, modelKeys, byModelName, keys, shortName + ", the start");
-                after?.Invoke(first, shortName + ", the start");
+                ReadsAsAfresh(first, shortName + ", the start");
 
                 foreach (var step in steps)
                 {
@@ -171,7 +168,7 @@ namespace KeePassGate.Tests
                     Authorities(step, store, authorities);
                     Keys(step, store, keys);
                     AssertStarted(step, sequence, store, clients, labels, authorities, modelKeys, byModelName, keys, where);
-                    after?.Invoke(store, where);
+                    ReadsAsAfresh(store, where);
                     gives[copy] = (JObject)step["answer"]["rules"]["gives"];
                 }
             }
