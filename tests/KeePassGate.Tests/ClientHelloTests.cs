@@ -108,18 +108,11 @@ namespace KeePassGate.Tests
         // Nothing downstream, including a log line, should ever be handed arbitrary bytes.
         [TestCase("evil\r\nname.kpg", TestName = "A_name_carrying_bytes_a_host_name_cannot_have_is_refused")]
         [TestCase("abc\0def.kpg", TestName = "A_name_with_a_null_byte_in_it_is_refused")]
+        [TestCase("", TestName = "An_empty_name_is_refused")]
         public void A_name_holding_what_a_host_name_cannot_is_refused(string name)
         {
             var hostile = Encoding.ASCII.GetBytes(name);
             var hello = new ClientHelloBuilder().AddServerNameBytes(hostile, 0x00).Build();
-
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void An_empty_name_is_refused()
-        {
-            var hello = new ClientHelloBuilder().AddServerNameBytes(Array.Empty<byte>(), 0x00).Build();
 
             Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
         }
