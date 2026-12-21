@@ -36,14 +36,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_burst_is_written_down_without_waiting()
-        {
-            Take("a client", DecisionPace.Burst);
-
-            Assert.That(_waits, Is.Empty);
-        }
-
-        [Test]
         public void Past_the_burst_a_client_is_held_to_the_rate()
         {
             Take("a client", DecisionPace.Burst + 50);

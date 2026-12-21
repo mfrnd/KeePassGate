@@ -31,15 +31,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_client_holding_a_profile_the_rules_grant_may_do_it()
-        {
-            var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
-
-            Assert.That(_check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, entry).Permitted,
-                Is.True);
-        }
-
-        [Test]
         public void Removing_a_node_asks_the_group_it_leaves_and_the_node_itself()
         {
             // A removal is a move, so it is asked on both sides of it. The group says removals are

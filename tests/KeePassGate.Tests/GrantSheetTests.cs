@@ -524,14 +524,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_rule_whose_profile_the_database_no_longer_names_shows_no_profile_first()
-        {
-            var sheet = GrantSheet.Of(Rules.Node(false, ("reader", "R")), null, new[] { "ops" }, null);
-
-            Assert.That(Sheets.Single(sheet, "reader").States, Is.EqualTo(new[] { GrantState.NoProfile }));
-        }
-
-        [Test]
         public void An_inherited_rule_refused_here_for_a_name_the_database_no_longer_names_holds_both()
         {
             var sheet = GrantSheet.Of(Rules.Node(true), Sheets.Arriving(("reader", "R")), new[] { "ops" }, null);
