@@ -286,12 +286,13 @@ namespace KeePassGate.Tests
             // the answer, which leaves a record on file for a certificate nobody ever received and
             // a client with nothing to try again with.
             //
-            // Five seconds is a generous ordinary budget, far more than a handshake and a request
-            // take on a loaded machine, and the operator outlasts it by two.
+            // Two seconds is a generous ordinary budget, four times the slowest first handshake and
+            // request measured, under half a second in a fresh process with every core busy and
+            // coverage collected, and the operator outlasts it by a second.
             var deliberate = FakePairingApproval.Approving("ops");
-            deliberate.Thinks = TimeSpan.FromSeconds(7);
+            deliberate.Thinks = TimeSpan.FromSeconds(3);
 
-            using (var listener = Listening(deliberate, new GateOptions { Port = 0, Budget = TimeSpan.FromSeconds(5) }))
+            using (var listener = Listening(deliberate, new GateOptions { Port = 0, Budget = TimeSpan.FromSeconds(2) }))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
                 Assume.That(client.Hello().ServerProved, Is.True);
@@ -314,15 +315,17 @@ namespace KeePassGate.Tests
             // running there can only throw away the certificate of a record that lands anyway.
             //
             // The save stands here after the record has landed, which is where the invitation is
-            // spent, and outlasts the pairing budget by two seconds while still answering well
-            // inside the thirty the client waits for a read. The ordinary budget is the generous
-            // five seconds the test above gives the handshake.
-            _target.WhenLanded = () => Thread.Sleep(TimeSpan.FromSeconds(6));
+            // spent, and outlasts the pairing budget by a second while still answering well
+            // inside the thirty the client waits for a read. Ahead of the write the pairing budget
+            // covers only a dialog that answers at once and the issuance. The ordinary budget
+            // covers the handshakes and is never waited out here, so it is five seconds, ten times
+            // the slowest first handshake measured.
+            _target.WhenLanded = () => Thread.Sleep(TimeSpan.FromSeconds(2.5));
             var options = new GateOptions
             {
                 Port = 0,
                 Budget = TimeSpan.FromSeconds(5),
-                PairingBudget = TimeSpan.FromSeconds(4),
+                PairingBudget = TimeSpan.FromSeconds(1.5),
             };
 
             using (var listener = Listening(FakePairingApproval.Approving("ops"), options))
@@ -347,12 +350,17 @@ namespace KeePassGate.Tests
             // that the listener bounds it as it bounds the first dialog. Here the operator
             // outlasts that budget on the dialog shown again, and the connection is closed at its
             // end rather than after the dialog.
+            //
+            // The ordinary budget covers the handshakes and is never waited out here, so it is the
+            // five seconds of the test above. The bound on the time spent lies between the 1.6 s
+            // the request took with every core busy and the five seconds the dialog shown again
+            // takes.
             var dialogs = 0;
             var slow = new FakePairingApproval(request =>
             {
                 if (Interlocked.Increment(ref dialogs) == 2)
                 {
-                    Thread.Sleep(TimeSpan.FromSeconds(8));
+                    Thread.Sleep(TimeSpan.FromSeconds(5));
                 }
 
                 return PairingApproval.Approved(request.Profiles);
@@ -366,7 +374,7 @@ namespace KeePassGate.Tests
             {
                 Port = 0,
                 Budget = TimeSpan.FromSeconds(5),
-                PairingBudget = TimeSpan.FromSeconds(4),
+                PairingBudget = TimeSpan.FromSeconds(1.5),
             };
 
             using (var listener = Listening(slow, options))
@@ -381,7 +389,7 @@ namespace KeePassGate.Tests
                 Assert.That(Volatile.Read(ref dialogs), Is.EqualTo(2), "the dialog was shown again");
                 Assert.That(reply.Status, Is.Not.EqualTo(200), reply.Body);
                 Assert.That(client.Identity, Is.Null);
-                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(7)),
+                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(3.5)),
                     "closed at the end of the pairing budget, not once the dialog was answered");
             }
         }
@@ -395,12 +403,13 @@ namespace KeePassGate.Tests
             // feeds the gate a byte at a time: the harm the locked case is guarded against,
             // against a database that was open.
             //
-            // The ordinary budget is a generous five seconds, because the handshake is inside it
-            // and a loaded machine can take seconds over one, and the pairing budget is a minute.
+            // The ordinary budget is a generous two seconds, because the handshake is inside it:
+            // four times the slowest first handshake measured, under half a second in a fresh
+            // process with every core busy and coverage collected. The pairing budget is a minute.
             var options = new GateOptions
             {
                 Port = 0,
-                Budget = TimeSpan.FromSeconds(5),
+                Budget = TimeSpan.FromSeconds(2),
                 PairingBudget = TimeSpan.FromSeconds(60),
             };
 

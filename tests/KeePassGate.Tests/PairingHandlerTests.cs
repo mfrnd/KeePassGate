@@ -755,7 +755,9 @@ namespace KeePassGate.Tests
         {
             // The same answer as before the dialog, for a condition that arose during it: KeePass
             // locking underneath it, or the TAN wizard opened while the operator read. Found
-            // only inside the write, it came after the burn and cost the invitation.
+            // only inside the write, it came after the burn and cost the invitation. The block
+            // never clears, so the request waits out the settle, which is shortened here.
+            _options = new PairingOptions { ApprovalSettle = TimeSpan.FromMilliseconds(200) };
             Hello(ClientProof());
             var approval = new FakePairingApproval(request =>
             {

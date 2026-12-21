@@ -1029,7 +1029,9 @@ namespace KeePassGate.Tests
         {
             // The approval is kept across requests, held for the pairing budget, so a client that
             // waits out the busy and asks again is written without the dialog: the operator is
-            // asked once, and counted here so that a change either way is seen.
+            // asked once, and counted here so that a change either way is seen. The busy outlasts
+            // the window the request waits for it to clear, which is shortened here.
+            _options.ApprovalSettle = TimeSpan.FromMilliseconds(200);
             var operatorAt = FakeRenewalApproval.Approving();
             operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
