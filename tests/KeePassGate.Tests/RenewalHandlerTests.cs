@@ -15,6 +15,7 @@ using KeePassGate.Tests.Fakes;
 using KeePassGate.Transport;
 using KeePassGate.Vault;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 
 namespace KeePassGate.Tests
 {
@@ -185,17 +186,20 @@ namespace KeePassGate.Tests
                 "while each line names the certificate that asked");
         }
 
-        [Test]
-        public void An_approved_renewal_takes_the_client_s_turn_for_the_line_the_writer_wrote()
+        [TestCase(true, 200, TestName = "An_approved_renewal_takes_the_client_s_turn_for_the_line_the_writer_wrote")]
+        [TestCase(false, 503, TestName = "A_renewal_whose_dialog_a_lock_took_away_takes_the_client_s_turn_for_its_line")]
+        public void A_renewal_takes_the_client_s_turn_for_the_line_written_on_KeePass_s_thread(bool approved, int status)
         {
             // The writer records an approved renewal's line from KeePass's own thread, which must
             // not wait, so the handler takes the client's turn for it on the client's own
-            // connection. Nothing else paces it.
+            // connection. Nothing else paces it. The screen records the line of a dialog a lock
+            // took away from that thread too, and the turn is taken as it is for an approved
+            // renewal's.
             var waits = new List<TimeSpan>();
             var admissions = new AdmissionAudit(_audit, null, new DecisionPace(() => TimeSpan.Zero, waits.Add));
             var handler = new RenewalHandler(
-                FakeRenewalApproval.Approving(), _options, new AuthorityIssuer(), () => _now, _session, admissions,
-                _log, _held);
+                approved ? FakeRenewalApproval.Approving() : new FakeRenewalApproval(RenewalApproval.Locked()),
+                _options, new AuthorityIssuer(), () => _now, _session, admissions, _log, _held);
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -210,7 +214,7 @@ namespace KeePassGate.Tests
                 var context = Context(client, "{}");
                 Router(handler).Handle(context);
 
-                Assert.That(context.Status, Is.EqualTo(200), context.Json);
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(waits, Has.Count.EqualTo(1));
             }
         }
@@ -957,8 +961,11 @@ namespace KeePassGate.Tests
         [TestCase("unavailable", 503, "busy")]
         public void A_renewal_nobody_decided_changes_nothing(string outcome, int status, string error)
         {
+            // A renewal nobody answered is written down, and a renewal nobody could be asked about
+            // is not: a screen that was not there is not an answer.
+            var timedOut = outcome == "timed out";
             var operatorAt = new FakeRenewalApproval(
-                outcome == "timed out" ? RenewalApproval.TimedOut() : RenewalApproval.Unavailable("no screen"));
+                timedOut ? RenewalApproval.TimedOut() : RenewalApproval.Unavailable("no screen"));
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -966,6 +973,9 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(status));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+                Assert.That(
+                    _audit.Entries.Select(entry => entry.Decision),
+                    Is.EqualTo(timedOut ? new[] { AuditEntry.Unanswered } : Array.Empty<string>()));
             }
         }
 
@@ -1008,23 +1018,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void One_opened_while_the_operator_was_deciding_is_found_before_anything_is_issued()
-        {
-            var operatorAt = FakeRenewalApproval.Approving();
-            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var before = _authority.Admitted;
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503));
-                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was written");
-                Assert.That(_audit.Entries, Is.Empty, "an approval that renewed nothing is not written down");
-            }
-        }
-
-        [Test]
         public void A_busy_that_outlasts_the_retry_window_holds_the_approval_for_the_next_request()
         {
             // The approval is kept across requests, held for the pairing budget, so a client that
@@ -1037,10 +1030,15 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
+                // Opened while the operator was deciding, the wizard is found before anything is
+                // issued: nothing is written, and the line the retry writes is the only line.
+                var before = _authority.Admitted;
                 var busy = Renew(operatorAt, old, "{}");
                 Assert.That(busy.Status, Is.EqualTo(503));
                 Assert.That(busy.Json, Does.Contain("heldUntil"));
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
+                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was written");
+                Assert.That(_audit.Entries, Is.Empty, "an approval that renewed nothing is not written down");
 
                 operatorAt.Meanwhile = null;
                 _authority.AdmissionBlocked = null;
@@ -1103,8 +1101,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_store_that_comes_to_hold_the_gate_back_while_the_dialog_stands_lets_the_approval_go()
+        [TestCaseSource(nameof(HeldBackWhileTheDialogStands))]
+        public void A_store_that_comes_to_hold_the_gate_back_while_the_dialog_stands_lets_the_approval_go(
+            string word, IResolveConstraint[] logged)
         {
             // Answered the store's word once the dialog is answered and before anything is issued.
             // The word ends by an act of the operator's, after which the operator is asked again,
@@ -1113,46 +1112,48 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                operatorAt.Meanwhile = () => _authority.Unavailable = "stopped";
+                operatorAt.Meanwhile = () => _authority.Unavailable = word;
 
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("stopped")));
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(
-                    _log.Warnings.Select(entry => entry.Message),
-                    Has.Some.Contains("the plugin's store holds the gate back").And.Contains("stopped"));
+                foreach (var line in logged)
+                {
+                    Assert.That(_log.Warnings.Select(entry => entry.Message), line);
+                }
             }
         }
 
-        [Test]
-        public void A_second_authority_arriving_while_the_dialog_stands_lets_the_approval_go()
+        /// <summary>
+        /// A word a store comes to hold the gate back with while the dialog stands, and what the
+        /// log carries.
+        /// </summary>
+        private static IEnumerable<TestCaseData> HeldBackWhileTheDialogStands()
         {
+            yield return new TestCaseData(
+                    "stopped",
+                    new IResolveConstraint[]
+                    {
+                        Has.Some.Contains("the plugin's store holds the gate back").And.Contains("stopped")
+                    })
+                .SetName("{m}");
+
             // The same for several authorities standing, which serve nothing until the operator
             // keeps an authority, and which the log names as such.
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                operatorAt.Meanwhile = () => _authority.Unavailable = "undecided";
-
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("undecided")));
-                Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("several authorities stand"));
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.None.Contains("holds the gate back"));
-            }
+            yield return new TestCaseData(
+                    "undecided",
+                    new IResolveConstraint[]
+                    {
+                        Has.Some.Contains("several authorities stand"), Has.None.Contains("holds the gate back")
+                    })
+                .SetName("A_second_authority_arriving_while_the_dialog_stands_lets_the_approval_go");
         }
 
-        [TestCase("split")]
-        [TestCase("outdated")]
-        [TestCase("stopped")]
-        [TestCase("lost")]
-        [TestCase("frozen")]
-        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(string word)
+        [TestCaseSource(nameof(HeldBackAtTheWrite))]
+        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(
+            string word, IResolveConstraint[] logged)
         {
             // Asked again in the write's own turn, `STORE.md` §627, as for a pairing, `frozen`
             // among them for a store that came to have no room while the dialog stood.
@@ -1167,7 +1168,26 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(_held.Count, Is.Zero, "the approval is let go");
+                foreach (var line in logged)
+                {
+                    Assert.That(_log.Warnings.Select(entry => entry.Message), line);
+                }
             }
+        }
+
+        /// <summary>
+        /// Each word a store can hold the gate back with at the write, and what the log carries.
+        /// </summary>
+        private static IEnumerable<TestCaseData> HeldBackAtTheWrite()
+        {
+            foreach (var word in new[] { "split", "outdated", "stopped", "lost", "frozen" })
+            {
+                yield return new TestCaseData(word, Array.Empty<IResolveConstraint>()).SetName("{m}(\"" + word + "\")");
+            }
+
+            yield return new TestCaseData(
+                    "undecided", new IResolveConstraint[] { Has.Some.Contains("several authorities stand") })
+                .SetName("Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go");
         }
 
         [Test]
@@ -1187,24 +1207,6 @@ namespace KeePassGate.Tests
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
                 Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
                 Assert.That(_authority.Admitted, Is.Null, "nothing is written");
-            }
-        }
-
-        [Test]
-        public void Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go()
-        {
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                _authority.AdmitAnswers = AdmissionWrite.Unavailable("undecided");
-
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("undecided")));
-                Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("several authorities stand"));
             }
         }
 
@@ -1531,69 +1533,53 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing()
+        [TestCase("a lock", 503, "locked",
+            TestName = "A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing")]
+        [TestCase("a setting aside", 401, "unpaired",
+            TestName = "An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing")]
+        public void What_lets_the_approval_go_while_it_settles_ends_the_wait_and_writes_nothing(
+            string how, int status, string error)
         {
             // KeePass busy as the operator answers, then a lock: the approval is let go, and the
             // wait ends at once rather than writing into the database a quick unlock opens again,
             // after the unlock has closed the connection that would have carried the answer.
             //
+            // Or the authority set aside by the OK of a start of the store, a Recreate or a
+            // Delete, which lets go of the approval: the wait ends at once, and the renewal is
+            // answered as a renewal under an authority set aside is, `401 unpaired`, rather than
+            // `503 busy`, which would invite a retry that cannot be written.
+            //
             // The settle is longer than the operator's two seconds because what is tested is the
-            // lock ending the wait, and a loaded machine starting the lock's thread late would
-            // otherwise end it first. The wait ends at the lock, so a longer one costs nothing.
+            // approval let go ending the wait, and a loaded machine starting that thread late
+            // would otherwise end it first. The wait ends there, so a longer settle costs nothing.
             _options.ApprovalSettle = TimeSpan.FromSeconds(30);
             var operatorAt = FakeRenewalApproval.Approving();
-            System.Threading.Tasks.Task locking = null;
+            System.Threading.Tasks.Task lettingGo = null;
             operatorAt.Meanwhile = () =>
             {
                 _authority.AdmissionBlocked = "KeePass is saving";
-                locking = System.Threading.Tasks.Task.Run(() =>
+                lettingGo = System.Threading.Tasks.Task.Run(() =>
                 {
                     System.Threading.Thread.Sleep(300);
-                    ((IApprovalScreen)_held).Locked();
-                    _authority.AdmissionBlocked = null;
+                    if (how == "a lock")
+                    {
+                        ((IApprovalScreen)_held).Locked();
+                        _authority.AdmissionBlocked = null;
+                    }
+                    else
+                    {
+                        _held.SetAside(new[] { _authority.DatabaseId });
+                    }
                 });
             };
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
-                locking.Wait();
+                lettingGo.Wait();
 
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
-                Assert.That(_authority.Admitted, Is.Null);
-            }
-        }
-
-        [Test]
-        public void An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing()
-        {
-            // KeePass busy as the operator answers, then the authority set aside by the OK of a
-            // start of the store, a Recreate or a Delete, which lets go of the approval: the wait
-            // ends at once, and the renewal is answered as a renewal under an authority set aside
-            // is, `401 unpaired`, rather than `503 busy`, which would invite a retry that cannot
-            // be written. The settle is long for the reason the lock test above gives.
-            _options.ApprovalSettle = TimeSpan.FromSeconds(30);
-            var operatorAt = FakeRenewalApproval.Approving();
-            System.Threading.Tasks.Task settingAside = null;
-            operatorAt.Meanwhile = () =>
-            {
-                _authority.AdmissionBlocked = "KeePass is saving";
-                settingAside = System.Threading.Tasks.Task.Run(() =>
-                {
-                    System.Threading.Thread.Sleep(300);
-                    _held.SetAside(new[] { _authority.DatabaseId });
-                });
-            };
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var context = Renew(operatorAt, old, "{}");
-                settingAside.Wait();
-
-                Assert.That(context.Status, Is.EqualTo(401), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
                 Assert.That(_authority.Admitted, Is.Null);
             }
         }
@@ -1688,6 +1674,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(500));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("not recorded")));
+                Assert.That(_audit.Entries, Is.Empty, "an approval that admitted nobody is not written down");
             }
         }
 
@@ -1775,18 +1762,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_nobody_answered_is_written_down_and_one_nobody_could_be_asked_about_is_not()
-        {
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                Renew(new FakeRenewalApproval(RenewalApproval.TimedOut()), old, "{}");
-                Renew(new FakeRenewalApproval(RenewalApproval.Unavailable("no screen")), old, "{}");
-
-                Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Unanswered));
-            }
-        }
-
-        [Test]
         public void A_lock_that_took_the_question_away_changes_nothing_and_says_the_database_is_locked()
         {
             using (var old = _authority.IssueAdmittedClient("reader"))
@@ -1862,36 +1837,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_whose_dialog_a_lock_took_away_takes_the_client_s_turn_for_its_line()
-        {
-            // The screen records that line from KeePass's own thread, which must not wait, so the
-            // handler takes the client's turn for it on the client's own connection, as it does for
-            // an approved renewal's.
-            var waits = new List<TimeSpan>();
-            var admissions = new AdmissionAudit(_audit, null, new DecisionPace(() => TimeSpan.Zero, waits.Add));
-            var handler = new RenewalHandler(
-                new FakeRenewalApproval(RenewalApproval.Locked()), _options, new AuthorityIssuer(), () => _now,
-                _session, admissions, _log, _held);
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var client = Paired(old);
-                for (var i = 0; i < DecisionPace.Burst; i++)
-                {
-                    admissions.TakeTurn(client.ClientKey);
-                }
-
-                Assume.That(waits, Is.Empty, "the burst itself is never held back");
-
-                var context = Context(client, "{}");
-                Router(handler).Handle(context);
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(waits, Has.Count.EqualTo(1));
-            }
-        }
-
-        [Test]
         public void A_renewal_a_lock_kept_off_the_screen_is_not_written_down_as_unanswered()
         {
             // S081, as pairing has it: never shown, so nobody was asked. The screen and the
@@ -1912,18 +1857,6 @@ namespace KeePassGate.Tests
                 Assert.That(_audit.Entries, Is.Empty, "nobody was asked");
                 Assert.That(_log.Warnings.Any(w => w.Message.Contains("closed unanswered")), Is.False,
                     "and no dialog was closed");
-            }
-        }
-
-        [Test]
-        public void An_approval_that_admitted_nobody_is_not_written_down()
-        {
-            _authority.AdmitAnswers = AdmissionWrite.Failed("the save did not land");
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                Assert.That(Renew(FakeRenewalApproval.Approving(), old, "{}").Status, Is.EqualTo(500));
-                Assert.That(_audit.Entries, Is.Empty);
             }
         }
 
