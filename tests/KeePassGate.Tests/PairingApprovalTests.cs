@@ -31,6 +31,25 @@ namespace KeePassGate.Tests
     [Apartment(ApartmentState.STA)]
     public sealed class PairingApprovalFormTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here take profiles
+        /// off its list. Static, for the helpers that build a dialog.
+        /// </summary>
+        private static TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public static void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public static void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
@@ -175,8 +194,8 @@ namespace KeePassGate.Tests
             var added = new string('W', 64);
             var returned = "W-" + new string('W', 62);
 
-            using (var authority = TestAuthority.New())
-            using (var holder = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var holder = authority.IssueClientToRead("ci-runner"))
             using (var larger = Scaled(Control.DefaultFont, scaling))
             {
                 var store = PairingRequests.Listing("reader");
@@ -232,10 +251,10 @@ namespace KeePassGate.Tests
             var removed = names.Take(31).ToArray();
             var added = names[31];
 
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 15)
-                    .Select(at => authority.IssueClient(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var store = PairingRequests.Listing("ops");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, removed));
@@ -770,7 +789,7 @@ namespace KeePassGate.Tests
             // The dialog reads the store again on its own tick, through the real loop, and shows
             // nothing of what it read: no row, no check and no highlight changes, Refresh is
             // enabled, Approve disabled and the line states why, and nothing takes the focus.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader", "fresh"))
@@ -800,7 +819,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Refresh_shows_the_change_highlights_the_changed_row_keeps_the_checks_and_enables_Approve()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader", "fresh"))
@@ -846,7 +865,7 @@ namespace KeePassGate.Tests
             // A further removal of a name already shown as restored, and a name put on the list
             // that nobody asked for: the table reads the same, so nothing is enabled, and the
             // approval rests on the latest reading, holding that removal as well.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "gone" };
                 authority.Forget("gone");
@@ -870,7 +889,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Enter_and_the_accept_button_refuse_and_Approve_takes_no_press_while_a_change_waits()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -896,7 +915,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_tick_reads_nothing_while_KeePass_is_busy()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var busy = true;
@@ -929,7 +948,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_reading_that_fails_under_the_dialog_disables_Approve_and_Refresh_until_a_tick_reads_again()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var failing = false;
@@ -960,7 +979,7 @@ namespace KeePassGate.Tests
         {
             // A lock leaves no tree: the dialog's reading answers it as unread, and the lock takes
             // the dialog away as it takes away any dialog.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -977,7 +996,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_countdown_running_out_with_a_change_waiting_is_a_timeout()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var profiles = new[] { "ops" };
@@ -1000,7 +1019,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_dialog_shown_again_with_a_change_waiting_enables_Approve_only_after_its_moment_and_Refresh()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 var profiles = new[] { "ops", "reader" };
@@ -1033,7 +1052,7 @@ namespace KeePassGate.Tests
         {
             // Twelve names on the list, the last two out of sight: the last taken off the list
             // under the dialog, a Refresh shows it restored and scrolls its row into view.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var names = Enumerable.Range(1, 12).Select(at => "s" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 authority.KnownProfiles = names;
@@ -1068,7 +1087,7 @@ namespace KeePassGate.Tests
             // shows a tooltip asked of it, where a tooltip asked of a cell is shown only on an
             // active window: no pointer is read or moved. The tooltip a rest of the real pointer
             // brings up over a cell is proved end to end, `LivePairingTests`.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "reader" };
                 using (var dialog = Over(authority, "fresh", "reader"))
@@ -1104,7 +1123,7 @@ namespace KeePassGate.Tests
         {
             // Disabling the focused Refresh moved the focus to Refuse, so that a second Space
             // refused and spent the invitation. Through the real loop.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -1144,7 +1163,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_tick_that_disables_a_focused_Approve_hands_the_focus_to_the_table_and_holds_keys_back()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -1171,7 +1190,7 @@ namespace KeePassGate.Tests
             // The authority retired under the dialog: no later tick reads a store that serves, so
             // the dialog ends answered as a reading before a dialog is, rather than standing
             // disabled until its time runs out.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -1220,9 +1239,9 @@ namespace KeePassGate.Tests
             // `ops` restored for two clients on the dialog before, approved there; a client of the
             // two revoked before the dialog shown again: Approve does less for `ops`, so the row
             // keeps its check, and its change is shown as a Refresh shows it.
-            using (var authority = TestAuthority.New())
-            using (var kept = authority.IssueClient("agent-kept"))
-            using (var revoked = authority.IssueClient("agent-revoked"))
+            using (var authority = _minted.Afresh())
+            using (var kept = authority.IssueClientToRead("agent-kept"))
+            using (var revoked = authority.IssueClientToRead("agent-revoked"))
             {
                 var profiles = new[] { "ops" };
                 authority.KnownProfiles = profiles;
@@ -1259,8 +1278,8 @@ namespace KeePassGate.Tests
             // client more, `fewer` by a client fewer, and `other` by another client in place of
             // the client before.
             var asked = new[] { "more", "fewer", "other" };
-            using (var authority = TestAuthority.New())
-            using (var clients = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClient("agent-" + at))))
+            using (var authority = _minted.Afresh())
+            using (var clients = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClientToRead("agent-" + at))))
             {
                 var then = PairingRequests.Listing(asked);
                 PairingRequests.Holding(then, clients[0], "more");
@@ -1303,9 +1322,9 @@ namespace KeePassGate.Tests
             // that clients were added and removed, since both happened after the profile was first
             // shown. `catalog`, new, named under the dialog: the state cell empties, and the row
             // states that this database names the profile now.
-            using (var authority = TestAuthority.New())
-            using (var first = authority.IssueClient("agent-first"))
-            using (var second = authority.IssueClient("agent-second"))
+            using (var authority = _minted.Afresh())
+            using (var first = authority.IssueClientToRead("agent-first"))
+            using (var second = authority.IssueClientToRead("agent-second"))
             {
                 authority.KnownProfiles = new[] { "ops" };
                 authority.Admit(first, "ops");
@@ -1343,7 +1362,7 @@ namespace KeePassGate.Tests
         {
             // What no list names goes on to the handler of the tick, which counts it: once, since
             // the dialog reads nothing more, with Approve and Refresh disabled until it ends.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var reads = 0;
@@ -1448,11 +1467,11 @@ namespace KeePassGate.Tests
             // dialog grows downward by as much, its top edge where it stood, and the lifetime, the
             // countdown and the answers stand lower by as much. A view kept at two lines hid three
             // of the four clients below it, beside a scroll bar too short for a thumb.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var names = new[] { "ops" }.Concat(Enumerable.Range(1, asked - 1).Select(at => "s" + at)).ToArray();
                 authority.KnownProfiles = names;
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, names))
@@ -1499,14 +1518,14 @@ namespace KeePassGate.Tests
             // bottom, the dialog downward by as much, the dialog still on the smallest screen, and
             // the scroll bar has room for its thumb. A Refresh that makes the rows taller still
             // leaves the view as it stands.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             using (var larger = Scaled(Control.DefaultFont, scaling))
             {
                 var names = new[] { "ops" }.Concat(Enumerable.Range(1, 8).Select(at => "s" + at)).ToArray();
                 authority.KnownProfiles = names;
                 using (var clients = new IssuedClients(Enumerable.Range(0, 20)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
-                using (var others = new IssuedClients(Enumerable.Range(0, 10).Select(at => authority.IssueClient("other-" + at))))
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                using (var others = new IssuedClients(Enumerable.Range(0, 10).Select(at => authority.IssueClientToRead("other-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     others.ForEach(client => authority.Admit(client, "s1"));
@@ -1564,10 +1583,10 @@ namespace KeePassGate.Tests
             // a row of a line, which the view shows whole. Three of the clients revoked and
             // refreshed: the row is a line again. The view keeps its height, an empty room under
             // the last row, and nothing on the dialog moves.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     authority.Forget("ops");
@@ -1607,10 +1626,10 @@ namespace KeePassGate.Tests
             // The dialog five pixels above the bottom of the working area of its screen, and grown
             // by more: it moves up until its bottom stands on the working area's bottom, and
             // nothing sideways.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, "ops", "s1"))
@@ -1643,11 +1662,11 @@ namespace KeePassGate.Tests
             // line. Pressed there through the message loop in the moment held back after the
             // Refresh and again after it, the press approves nothing; a press on Approve where it
             // stands now, after the moment, approves, so that the presses are seen to count.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
                 using (var clients = new IssuedClients(Enumerable.Range(0, holders)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, "ops", "s1"))
@@ -1773,7 +1792,7 @@ namespace KeePassGate.Tests
             // waits, and F5 changes nothing; a change waits, and F5 shows it; in the moment held
             // back after that, a further change waits and F5 shows nothing; the database cannot
             // be read, and F5 shows nothing.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader", "deploy" };
                 var failing = false;
@@ -1829,7 +1848,7 @@ namespace KeePassGate.Tests
             // tooltip of Refresh what a press does; the database unreadable, that it cannot be
             // read for now. A dialog shown again states so until a change waits, and the notice
             // does not come back after the Refresh.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 var failing = false;
@@ -1920,7 +1939,7 @@ namespace KeePassGate.Tests
             // Where the reading of KeePass's picture answers nothing, as with no KeePass, Refresh
             // is a button with no picture and no text, as large as with a picture, named for UI
             // automation, with its tooltip, and F5 presses it.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -1946,7 +1965,7 @@ namespace KeePassGate.Tests
             // A picture of the test's own in place of KeePass's, which the dialog keeps: Refresh
             // shows it, draws it otherwise while disabled, and draws the focus while it holds the
             // focus, with the focus cues left off.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var profiles = new[] { "ops" };
@@ -1990,7 +2009,7 @@ namespace KeePassGate.Tests
             // real loop, and no pointer read or moved: the line reads the place off the message,
             // where it read the system's pointer and put the tooltip where that pointer stood. The
             // pointer resting on Refresh itself is proved end to end, `LivePairingTests`.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -2329,13 +2348,13 @@ namespace KeePassGate.Tests
             // removal of it, and removed where it knows a removal or where clients still hold it,
             // with those clients named in a column of their own, each on a line of its own however
             // many there are. The state is never joined to the name.
-            using (var authority = TestAuthority.New())
-            using (var runner = authority.IssueClient("ci-runner"))
-            using (var first = authority.IssueClient("agent-a"))
-            using (var second = authority.IssueClient("agent-b"))
-            using (var third = authority.IssueClient("agent-c"))
-            using (var fourth = authority.IssueClient("agent-d"))
-            using (var fifth = authority.IssueClient("agent-e"))
+            using (var authority = _minted.Afresh())
+            using (var runner = authority.IssueClientToRead("ci-runner"))
+            using (var first = authority.IssueClientToRead("agent-a"))
+            using (var second = authority.IssueClientToRead("agent-b"))
+            using (var third = authority.IssueClientToRead("agent-c"))
+            using (var fourth = authority.IssueClientToRead("agent-d"))
+            using (var fifth = authority.IssueClientToRead("agent-e"))
             {
                 var store = PairingRequests.Listing("reader");
                 PairingRequests.Holding(store, runner, "kept");
@@ -2390,10 +2409,10 @@ namespace KeePassGate.Tests
         public void A_cell_too_narrow_for_its_text_shows_it_whole_in_a_tooltip_and_a_cell_that_holds_it_shows_none()
         {
             var cut = new string('W', 64);
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 4)
-                    .Select(at => authority.IssueClient(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var store = PairingRequests.Listing("ops");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -2747,10 +2766,10 @@ namespace KeePassGate.Tests
         {
             // No cap on the lines: the row is as tall as its clients, and every other cell, the
             // box among them, stays at the row's top, level with the first client.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, clients)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var store = PairingRequests.Listing("reader");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -2792,9 +2811,9 @@ namespace KeePassGate.Tests
             // Measured in pixels of the row drawn: the name's ink lies in the band of the first
             // line alone, the clients' ink in every band, and the highlight fills the row to its
             // bottom under the box and the name as well as under the clients.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
-                using (var holders = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClient("agent-" + at))))
+                using (var holders = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     var asked = new[] { "ops", "reader" };
                     var store = PairingRequests.Listing("ops", "reader");
@@ -3234,10 +3253,10 @@ namespace KeePassGate.Tests
             // a whole number of rows. Tab to the box of `gone`: the view's top falls on a row's
             // top, with no sliver of the row above it in sight, the last row whole, and the rest
             // of the view below it, less than a row.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var listed = Enumerable.Range(1, 10).Select(at => "s" + at).ToArray();
-                using (var holders = new IssuedClients(Enumerable.Range(0, 3).Select(at => authority.IssueClient("agent-" + at))))
+                using (var holders = new IssuedClients(Enumerable.Range(0, 3).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     var store = PairingRequests.Listing(listed);
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -3298,10 +3317,10 @@ namespace KeePassGate.Tests
         /// </summary>
         private static PairingApprovalForm TallRow(out Control list, out IssuedClients holders)
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 holders = new IssuedClients(Enumerable.Range(0, 30)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
                 var store = PairingRequests.Listing("reader");
                 holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
                 PairingRequests.Taken(store, "gone");
@@ -3686,10 +3705,10 @@ namespace KeePassGate.Tests
         /// </summary>
         private static PairingApprovalForm TallRows(out Control list, out IssuedClients holders)
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 holders = new IssuedClients(Enumerable.Range(0, 20)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
                 var store = PairingRequests.Listing("b");
                 holders.ForEach(holder => PairingRequests.Holding(store, holder, "a", "c", "d"));
                 PairingRequests.Taken(store, "a", "c", "d");
@@ -3724,11 +3743,11 @@ namespace KeePassGate.Tests
             // grown on to the next height that cuts a line in half and the dialog with it; three of
             // the clients revoked, a Refresh makes the row a line again, and the view and the
             // dialog keep their heights. No check changes but that of the row restored.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var listed = Enumerable.Range(1, 9).Select(at => "s" + at).ToArray();
                 authority.KnownProfiles = listed.Concat(new[] { "ops" }).ToArray();
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, new[] { "ops" }.Concat(listed).ToArray()))
@@ -3966,7 +3985,7 @@ namespace KeePassGate.Tests
             // The focus handed from Refresh, as Refresh is disabled, went to the box of the row
             // the Refresh brought to the top, unchecked and with no cue drawn: a Space a moment
             // later checked the row. The view takes it, and the keys there scroll and check nothing.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -4018,8 +4037,8 @@ namespace KeePassGate.Tests
             // loaded desk or a hosted runner with nothing wrong: twice the rows make no more than
             // twice the controls of the table, and no more than twice the layouts the dialog's
             // controls take as the dialog comes up.
-            using (var authority = TestAuthority.New())
-            using (var holders = new IssuedClients(Enumerable.Range(0, 30).Select(at => authority.IssueClient("agent-" + at))))
+            using (var authority = _minted.Afresh())
+            using (var holders = new IssuedClients(Enumerable.Range(0, 30).Select(at => authority.IssueClientToRead("agent-" + at))))
             {
                 var thirty = Built(holders, 30);
                 var sixty = Built(holders, 60);
@@ -4224,8 +4243,8 @@ namespace KeePassGate.Tests
             // client, and no pronoun stands for a noun. Driven with every name that would be seen,
             // a profile of each state and clients holding a profile; the table's cells and the
             // facts above hold the names, and nothing else does.
-            using (var authority = TestAuthority.New())
-            using (var holder = authority.IssueClient("dromedary-holder"))
+            using (var authority = _minted.Afresh())
+            using (var holder = authority.IssueClientToRead("dromedary-holder"))
             {
                 var store = PairingRequests.Listing("aardvark-listed");
                 PairingRequests.Holding(store, holder, "camel-removed");
@@ -4401,9 +4420,9 @@ namespace KeePassGate.Tests
             // Pairing writes the approved names onto the list, so approving a removed name adds it
             // back, and every client approved for it before regains it. The operator approving one
             // client is told who else that approves.
-            using (var authority = TestAuthority.New())
-            using (var seven = authority.IssueClient("agent-seven"))
-            using (var runner = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var seven = authority.IssueClientToRead("agent-seven"))
+            using (var runner = authority.IssueClientToRead("ci-runner"))
             {
                 var store = PairingRequests.Listing("ops");
                 PairingRequests.Holding(store, runner, "retired");
@@ -4439,11 +4458,11 @@ namespace KeePassGate.Tests
         {
             // A client that renewed holds the name through two records and is one client; two
             // programs that chose one name are two, each named with the start of its client key.
-            using (var authority = TestAuthority.New())
-            using (var older = authority.IssueClient("agent-renewing"))
-            using (var renewed = authority.IssueClient("agent-renewing"))
-            using (var one = authority.IssueClient("agent"))
-            using (var other = authority.IssueClient("agent"))
+            using (var authority = _minted.Afresh())
+            using (var older = authority.IssueClientToRead("agent-renewing"))
+            using (var renewed = authority.IssueClientToRead("agent-renewing"))
+            using (var one = authority.IssueClientToRead("agent"))
+            using (var other = authority.IssueClientToRead("agent"))
             {
                 var store = PairingRequests.Listing("ops");
                 var issuer = StoreSeeds.Served(store);
@@ -4476,10 +4495,10 @@ namespace KeePassGate.Tests
             // holder was named in a sentence under the list. The table stops within half a line of
             // the height of ten names of a single line, a line cut in half at its bottom, and
             // scrolls.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 15)
-                    .Select(i => authority.IssueClient("agent-" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(i => authority.IssueClientToRead("agent-" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var removed = Enumerable.Range(0, 12).Select(i => "gone-" + i).ToArray();
                     var store = PairingRequests.Listing("ops");
@@ -4518,8 +4537,8 @@ namespace KeePassGate.Tests
             // list already holds.
             var known = Enumerable.Range(0, 100).Select(i => "named-" + i).ToArray();
 
-            using (var authority = TestAuthority.New())
-            using (var runner = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var runner = authority.IssueClientToRead("ci-runner"))
             {
                 var store = PairingRequests.Listing(known);
                 PairingRequests.Holding(store, runner, "retired");
