@@ -200,38 +200,27 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_unlock_under_the_dialog_still_closes_its_connection()
+        [TestCase(true, "a database was unlocked", null,
+            TestName = "An_unlock_under_the_dialog_still_closes_its_connection")]
+        [TestCase(false, "a database was closed", 200,
+            TestName = "A_close_of_another_database_under_the_dialog_leaves_its_connection_to_answer")]
+        public void A_close_under_the_dialog_takes_the_connections_of_that_database_alone(
+            bool itsOwn, string reason, int? answered)
         {
+            // The operator's ruling R1, for a close of another database. Closing every connection
+            // closed this connection too, so the operator approved into a closed socket: the record
+            // was written, and the certificate never reached the client. Null is no answer at all.
             var operatorAt = FakeRenewalApproval.Approving();
 
             using (var listener = Listening(operatorAt, new GateOptions { Port = 0 }))
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
-                operatorAt.Meanwhile = () => listener.Close(new[] { _authority.DatabaseId }, "a database was unlocked");
+                var closed = itsOwn ? _authority.DatabaseId : "another database's authority";
+                operatorAt.Meanwhile = () => listener.Close(new[] { closed }, reason);
 
                 var reply = Renew(listener, old);
 
-                Assert.That(reply.Answered, Is.False, reply.ToString());
-            }
-        }
-
-        [Test]
-        public void A_close_of_another_database_under_the_dialog_leaves_its_connection_to_answer()
-        {
-            // The operator's ruling R1. Closing every connection closed this connection too, so the
-            // operator approved into a closed socket: the record was written, and the certificate
-            // never reached the client.
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var listener = Listening(operatorAt, new GateOptions { Port = 0 }))
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                operatorAt.Meanwhile = () => listener.Close(new[] { "another database's authority" }, "a database was closed");
-
-                var reply = Renew(listener, old);
-
-                Assert.That(reply.Status, Is.EqualTo(200), reply.ToString());
+                Assert.That(reply.Answered ? reply.Status : (int?)null, Is.EqualTo(answered), reply.ToString());
             }
         }
 
