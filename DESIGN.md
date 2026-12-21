@@ -2460,7 +2460,19 @@ handshake that fails and a database that is locked or cannot be served among the
 is paced, so a program that can name the database, as every paired client can, fills the queue
 within seconds by making such connections as fast as it can. A connection past the ceiling is still
 refused then, and the line refusing it is dropped and counted like any other. A typical line is a
-few hundred bytes, so a full queue holds about a megabyte. **A drop is no incident** and the window
+few hundred bytes, so a full queue holds about a megabyte. **Two such lines are the resolver's**,
+each for a connection it turns away before TLS: an invitation whose database is not open, and a name
+two open copies of a database answer to. Each needs a name only a secret makes, an invitation's
+token or a database's gate key, and each writes a single line for the connection, no more than the
+handshake that fails writes for the same name where its database is open and served alone, so
+neither adds to what the holder of that secret can already write. **The line for a name nothing
+answers to is paced instead**, since such a connection costs a peer one packet and proves nothing:
+the first of a run is written at once and the rest are counted into the next, once a minute at most
+for each reason. Any name still reaches the resolver's line for open databases it could not read,
+because KeePass's thread could not be held still for the read, and that line is not paced. It comes
+only once the connection has waited `ControlUiThread.HoldWait` in its place among the thirty-two the
+gate serves at once, so at most thirty-two every ten seconds from all peers together, and only while
+KeePass's thread lets no read in that long. **A drop is no incident** and the window
 under Tools counts none, since storage that does not answer is no defect of the plugin's, and the
 trace is told once as a run of drops begins, decided under the writer's own lock, and again once the
 writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits for
