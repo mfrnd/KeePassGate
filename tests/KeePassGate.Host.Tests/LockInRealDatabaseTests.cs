@@ -251,18 +251,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void It_has_a_responder_to_answer_with()
-        {
-            _targets.Current();
-
-            Lock();
-
-            var after = _targets.Current().Single();
-
-            Assert.That(after.Host, Is.Not.Null);
-        }
-
-        [Test]
         public void The_authority_and_the_records_are_gone()
         {
             using (var certificate = IssueAndAdmit())
@@ -568,8 +556,11 @@ namespace KeePassGate.Host.Tests
 
             Lock();
 
+            var host = _targets.Current().Single().Host;
+            Assert.That(host, Is.Not.Null, "it has no responder to answer with");
+
             using (var certificate = new System.Security.Cryptography.X509Certificates.X509Certificate2(
-                _targets.Current().Single().Host.CertificateDer))
+                host.CertificateDer))
             {
                 Assert.That(CertificateUris.Of(certificate), Is.EqualTo(new[] { AuthorityIssuer.ResponderClaim }));
             }
