@@ -340,21 +340,6 @@ def test_the_request_goes_out_on_a_new_connection_with_a_new_name(
     assert gate.names[0] != gate.names[1]
 
 
-def test_both_halves_of_the_exchange_go_to_the_host_they_were_given(
-    gate: FakeGate, pairing_gate: Gate
-) -> None:
-    # A tunnel is what puts a gate anywhere but loopback, and it puts both connections of one
-    # exchange in the same place: the challenge only carries across if the second connection
-    # reaches the same KeePass as the first. `localhost` is the same socket by another name, so
-    # what this proves is that the name travels rather than being dropped for the default.
-    pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT, host="localhost")
-
-    bundle = pairing.request(pairing.hello(), "agent-invented", [])
-
-    assert len(gate.names) == 2, "both halves arrived"
-    assert bundle["subject"] == "CN=agent-invented"
-
-
 def test_both_halves_of_the_exchange_go_through_the_dial_they_were_given(
     gate: FakeGate, pairing_gate: Gate, tmp_path: Path
 ) -> None:

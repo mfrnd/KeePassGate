@@ -18,6 +18,7 @@ The vectors taken from the plugin are what prove that.
 from __future__ import annotations
 
 import base64
+import socket
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -84,6 +85,27 @@ def gate(host: Issued, authority: Authority) -> Iterator[FakeGate]:
     """
     with FakeGate(host, authority.pem) as running:
         yield running
+
+
+@pytest.fixture
+def refused_dials(gate: FakeGate) -> Iterator[list[tuple[str, int]]]:
+    """Every address the standard library is asked to connect to, each refused as nothing there.
+
+    A refused connect costs two seconds on Windows and nothing on Linux; refused here it costs
+    nothing anywhere, and the dial a client has unless given another still runs down to the
+    `socket.create_connection` it calls. What it was asked for is recorded, so a host dropped on
+    the way down is seen rather than passing. Undone before the gate stops, which wakes its own
+    accept with a connection of its own.
+    """
+    asked: list[tuple[str, int]] = []
+
+    def refusing(address: tuple[str, int], *rest: object, **named: object) -> socket.socket:
+        asked.append(address)
+        raise ConnectionRefusedError(f"nothing is listening on {address[0]}:{address[1]}")
+
+    with pytest.MonkeyPatch.context() as patching:
+        patching.setattr(socket, "create_connection", refusing)
+        yield asked
 
 
 @pytest.fixture

@@ -1424,23 +1424,17 @@ def test_a_part_the_entry_does_not_carry_fails_as_any_refusal_does(
     assert capsys.readouterr().err.startswith(named)
 
 
-def test_a_command_dials_the_host_it_was_given(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    # `--host` is the local end of a tunnel, and `localhost` is this gate's own socket by another
-    # name, so the request arriving is what says the option reached the socket rather than being
-    # dropped on the way down.
-    answering(gate, {"groups": []})
-
-    assert cli.main(["groups", "--host", "localhost", "--directory", str(kept)]) == 0
-    assert gate.requests == [("GET", "/groups")]
-
-
 def test_a_command_that_dials_nowhere_says_where_it_tried(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    refused_dials: list[tuple[str, int]],
 ) -> None:
+    # `--host` is the local end of a tunnel, so the address dialed is what shows the option
+    # reached the socket rather than being dropped on the way down.
     assert cli.main(["groups", "--host", "127.0.0.2", "--directory", str(kept)]) == cli.FAILED
     assert "127.0.0.2" in capsys.readouterr().err
+    assert refused_dials == [("127.0.0.2", gate.port)]
 
 
 def test_identity_is_not_offered_a_host_because_it_opens_nothing(kept: Path) -> None:

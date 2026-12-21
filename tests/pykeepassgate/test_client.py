@@ -594,32 +594,19 @@ def test_a_client_dials_loopback_unless_it_is_told_otherwise(
     assert GateClient(stored).host == transport.LOOPBACK
 
 
-def test_a_client_dials_the_host_it_was_given(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+def test_a_client_that_dials_nowhere_says_where_it_tried(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, refused_dials: list[tuple[str, int]]
 ) -> None:
     # The gate binds to loopback, so a tunnel is what puts it anywhere else, and the tunnel's own
-    # end is an address like any other. `localhost` resolves to the same socket here, which is what
-    # makes this provable without one: the string travels the whole way down or the connection is
-    # made to the default instead and this passes for the wrong reason. So the name is different
-    # from the default and the request still arrives.
-    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-    client = GateClient(stored, connection_timeout=PEER_TIMEOUT, host="localhost")
-    gate.handler = lambda path, body, client: (200, "{}")
-
-    client.get("/gate/whoami")
-
-    assert client.host == "localhost"
-    assert gate.requests == [("GET", "/gate/whoami")]
-
-
-def test_a_client_that_dials_nowhere_says_where_it_tried(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
-) -> None:
+    # end is an address like any other: the address given is the address dialed, and the
+    # address the refusal names.
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     client = GateClient(stored, connection_timeout=PEER_TIMEOUT, host="127.0.0.2")
 
     with pytest.raises(TransportError, match=re.escape("127.0.0.2")):
         client.status()
+
+    assert refused_dials == [("127.0.0.2", gate.port)]
 
 
 class Dialing:
