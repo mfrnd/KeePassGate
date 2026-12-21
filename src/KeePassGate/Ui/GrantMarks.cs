@@ -53,7 +53,9 @@ namespace KeePassGate.Ui
 
         private static readonly int[] NoPlace = Array.Empty<int>();
 
-        private GrantMarks(bool bound, bool first, bool last, bool changed, IReadOnlyList<int> bold)
+        /// <summary>The marks of a row as <see cref="Of"/> works them out.</summary>
+        /// <remarks>Internal so that a test can make marks that cannot be drawn.</remarks>
+        internal GrantMarks(bool bound, bool first, bool last, bool changed, IReadOnlyList<int> bold)
         {
             Bound = bound;
             First = first;

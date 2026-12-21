@@ -341,8 +341,8 @@ namespace KeePassGate.Tests
                 Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
                 {
                     // Marks that cannot be drawn, on a row whose mask is drawn from them.
-                    var broken = GrantMarks.Of(new[] { (GrantRow)grid.Rows[3].Tag }, true)[0];
-                    typeof(GrantMarks).GetField("<Bold>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(broken, null);
+                    var drawn = GrantMarks.Of(new[] { (GrantRow)grid.Rows[3].Tag }, true)[0];
+                    var broken = new GrantMarks(drawn.Bound, drawn.First, drawn.Last, drawn.Changed, null);
                     grid.Rows[3].GetType().GetProperty("Marks").SetValue(grid.Rows[3], broken);
 
                     // Drawn into a picture each time: a window off the screen is sent no paint.

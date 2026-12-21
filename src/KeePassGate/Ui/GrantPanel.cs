@@ -306,6 +306,13 @@ namespace KeePassGate.Ui
             get { return _open != null; }
         }
 
+        /// <summary>The picker that is showing, or null.</summary>
+        /// <remarks>Internal so that a test can press keys on it as the keyboard does.</remarks>
+        internal ToolStripDropDown ShowingPicker
+        {
+            get { return _open; }
+        }
+
         /// <summary>
         /// Types one key into whichever picker is open. False when nothing took it.
         /// </summary>

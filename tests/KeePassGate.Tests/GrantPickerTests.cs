@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Acl;
@@ -1194,8 +1193,7 @@ namespace KeePassGate.Tests
         /// <summary>The picker that is open.</summary>
         private static ToolStripDropDown Open(GrantPanel panel)
         {
-            var open = (ToolStripDropDown)typeof(GrantPanel)
-                .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+            var open = panel.ShowingPicker;
             Assert.That(open, Is.Not.Null, "no picker is open");
             return open;
         }
