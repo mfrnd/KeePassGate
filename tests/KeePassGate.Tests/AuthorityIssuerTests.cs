@@ -375,22 +375,15 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_host_ends_exactly_when_its_authority_does()
+        // Issued together, so that the one cannot run out while the other has years left: to the
+        // second, which is all either keeps.
+        [TestCase(false, TestName = "A_host_ends_exactly_when_its_authority_does")]
+        [TestCase(true, TestName = "A_host_issued_later_still_ends_with_its_authority")]
+        public void A_host_ends_when_its_authority_does_whenever_it_is_issued(bool later)
         {
-            // Issued together, so that the one cannot run out while the other has years left:
-            // to the second, which is all either keeps.
-            using (var host = _issuer.IssueHost(_authorityKey).Read())
-            {
-                Assert.That(host.NotAfter.ToUniversalTime(), Is.EqualTo(_authority.NotAfter.ToUniversalTime()));
-            }
-        }
-
-        [Test]
-        public void A_host_issued_later_still_ends_with_its_authority()
-        {
-            var later = Now + AuthorityIssuer.AuthorityLifetime - TimeSpan.FromDays(30);
-            var issuer = new AuthorityIssuer(() => later);
+            var issuer = later
+                ? new AuthorityIssuer(() => Now + AuthorityIssuer.AuthorityLifetime - TimeSpan.FromDays(30))
+                : _issuer;
 
             using (var host = issuer.IssueHost(_authorityKey).Read())
             {
@@ -398,18 +391,25 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_responder_never_outlives_the_authority_that_vouches_for_it()
+        // Unlocking in the authority's last ninety days. Unclamped, the responder would outlive the
+        // authority that vouches for it, which `CertificateRequest.Create` refused while it made
+        // these, so the unlock threw rather than minting a shorter responder.
+        [TestCase("responder", TestName = "A_responder_never_outlives_the_authority_that_vouches_for_it")]
+        // Pairing in the authority's last year. Unclamped, the client would outlive the authority
+        // that vouches for it, which `CertificateRequest.Create` refused while it made these, so
+        // the pairing failed rather than being shortened.
+        [TestCase("client", TestName = "A_client_never_outlives_the_authority_that_vouches_for_it")]
+        public void A_leaf_issued_near_the_end_never_outlives_the_authority_that_vouches_for_it(string leaf)
         {
-            // Unlocking in the authority's last ninety days. Unclamped, the responder would outlive
-            // the authority that vouches for it, which `CertificateRequest.Create` refused while it
-            // made these, so the unlock threw rather than minting a shorter responder.
             var later = Now + AuthorityIssuer.AuthorityLifetime - TimeSpan.FromDays(30);
             var issuer = new AuthorityIssuer(() => later);
+            var issued = leaf == "client"
+                ? issuer.IssueClient(_authorityKey, "agent-fictitious", null)
+                : issuer.IssueResponder(_authorityKey);
 
-            using (var responder = issuer.IssueResponder(_authorityKey).Read())
+            using (var certificate = issued.Read())
             {
-                Assert.That(responder.NotAfter.ToUniversalTime(),
+                Assert.That(certificate.NotAfter.ToUniversalTime(),
                     Is.EqualTo(_authority.NotAfter.ToUniversalTime()).Within(TimeSpan.FromSeconds(1)));
             }
         }
@@ -530,22 +530,6 @@ namespace KeePassGate.Tests
             // a lifetime passes before it is a certificate.
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => _issuer.IssueClient(_authorityKey, "agent-fictitious", null, TimeSpan.FromDays(days)));
-        }
-
-        [Test]
-        public void A_client_never_outlives_the_authority_that_vouches_for_it()
-        {
-            // Pairing in the authority's last year. Unclamped, the client would outlive the authority
-            // that vouches for it, which `CertificateRequest.Create` refused while it made these, so
-            // the pairing failed rather than being shortened.
-            var later = Now + AuthorityIssuer.AuthorityLifetime - TimeSpan.FromDays(30);
-            var issuer = new AuthorityIssuer(() => later);
-
-            using (var client = issuer.IssueClient(_authorityKey, "agent-fictitious", null).Read())
-            {
-                Assert.That(client.NotAfter.ToUniversalTime(),
-                    Is.EqualTo(_authority.NotAfter.ToUniversalTime()).Within(TimeSpan.FromSeconds(1)));
-            }
         }
 
         [Test]

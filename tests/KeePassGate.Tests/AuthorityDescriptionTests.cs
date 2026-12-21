@@ -379,26 +379,26 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_admitted_client_about_to_expire_is_mentioned()
+        // A client that expires simply stops being admitted one morning, which is exactly the sort
+        // of failure a tab should see coming.
+        [TestCase(-10, "One client expires within 10 days.", TestName = "An_admitted_client_about_to_expire_is_mentioned")]
+        [TestCase(1, "One client has expired", TestName = "An_admitted_client_that_has_expired_is_mentioned")]
+        public void An_admitted_client_near_or_past_its_end_is_mentioned(int daysFromTheEnd, string mentioned)
         {
-            // A client that expires simply stops being admitted one morning, which is exactly the
-            // sort of failure a tab should see coming.
             _service.Create();
 
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
-                var almostExpired = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
-                    .AddDays(-10);
+                var then = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
+                    .AddDays(daysFromTheEnd);
 
                 using (var reading = _service.Read())
                 {
-                    var text = string.Join(" ",
-                        AuthorityDescription.Of(reading, Listed(record), null, almostExpired).Details);
+                    var text = string.Join(" ", AuthorityDescription.Of(reading, Listed(record), null, then).Details);
 
-                    Assert.That(text, Does.Contain("One client expires within 10 days."));
+                    Assert.That(text, Does.Contain(mentioned));
                 }
             }
         }
@@ -630,27 +630,6 @@ namespace KeePassGate.Tests
                             AuthorityDescription.Of(reading, Listed(record), reaches, almostExpired).Details),
                         Does.Contain("One client expires within 10 days."),
                         "one the gate gets as far as the dates of is still warned about");
-                }
-            }
-        }
-
-        [Test]
-        public void An_admitted_client_that_has_expired_is_mentioned()
-        {
-            _service.Create();
-
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
-            {
-                var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
-                var afterwards = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
-                    .AddDays(1);
-
-                using (var reading = _service.Read())
-                {
-                    var text = string.Join(" ", AuthorityDescription.Of(reading, Listed(record), null, afterwards).Details);
-
-                    Assert.That(text, Does.Contain("One client has expired"));
                 }
             }
         }

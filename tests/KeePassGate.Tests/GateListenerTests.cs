@@ -913,7 +913,7 @@ namespace KeePassGate.Tests
             // exceptions, and only the running flag tells them apart: `Stop` clears it first, so a
             // failure while it is still set is the case this test is standing in for. The log is
             // the one place that reason could be kept, and it used to be dropped there. Which
-            // exception arrives depends on whether the accept had begun, which the two tests below
+            // exception arrives depends on whether the accept had begun, which the two cases below
             // decide rather than leave to the scheduler.
             Assert.That(
                 Waited(delegate { return _log.Errors.Any(e => e.Message.Contains("the accept loop failed")); }),
@@ -925,39 +925,30 @@ namespace KeePassGate.Tests
             Assert.That(port, Is.Not.EqualTo(0));
         }
 
-        [Test]
-        public void An_accept_loop_that_finds_its_listener_stopped_logs_why()
+        // A listener stopped underneath the loop reaches it in one of two ways, and which is up to
+        // the scheduler: a blocked accept fails with a socket error, and an accept not yet begun is
+        // refused with an `InvalidOperationException`, which the loop took for its own stop and
+        // kept quiet about. Run here on the test's thread against a listener stopped before the
+        // loop begins, which is the second way every time.
+        [TestCase(false, "an accept refused by a stopped listener",
+            TestName = "An_accept_loop_that_finds_its_listener_stopped_logs_why")]
+        // The same race with the socket closed rather than the listener stopped: an accept not yet
+        // begun meets a disposed socket, and the `ObjectDisposedException` it raises was taken for
+        // the loop's own stop as well.
+        [TestCase(true, "an accept on a closed socket",
+            TestName = "An_accept_loop_that_finds_its_socket_closed_logs_why")]
+        public void An_accept_loop_that_finds_its_socket_ended_before_it_began_logs_why(bool closed, string accept)
         {
-            // A listener stopped underneath the loop reaches it in one of two ways, and which is up
-            // to the scheduler: a blocked accept fails with a socket error, and an accept not yet
-            // begun is refused with an `InvalidOperationException`, which the loop took for its own
-            // stop and kept quiet about. Run here on the test's thread against a listener stopped
-            // before the loop begins, which is the second way every time.
             var underneath = new TcpListener(IPAddress.Loopback, 0);
             underneath.Start();
-            underneath.Stop();
-
-            using (var listener = new GateListener(
-                new GateOptions { Port = 0 }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
+            if (closed)
             {
-                AcceptOnThisThread(listener, underneath);
-
-                Assert.That(listener.IsListening, Is.False);
-                Assert.That(
-                    _log.Errors.Any(e => e.Message.Contains("the accept loop failed")),
-                    Is.True, "an accept refused by a stopped listener left the log without a reason");
+                underneath.Server.Close();
             }
-        }
-
-        [Test]
-        public void An_accept_loop_that_finds_its_socket_closed_logs_why()
-        {
-            // The same race with the socket closed rather than the listener stopped: an accept not
-            // yet begun meets a disposed socket, and the `ObjectDisposedException` it raises was
-            // taken for the loop's own stop as well.
-            var underneath = new TcpListener(IPAddress.Loopback, 0);
-            underneath.Start();
-            underneath.Server.Close();
+            else
+            {
+                underneath.Stop();
+            }
 
             using (var listener = new GateListener(
                 new GateOptions { Port = 0 }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
@@ -967,7 +958,7 @@ namespace KeePassGate.Tests
                 Assert.That(listener.IsListening, Is.False);
                 Assert.That(
                     _log.Errors.Any(e => e.Message.Contains("the accept loop failed")),
-                    Is.True, "an accept on a closed socket left the log without a reason");
+                    Is.True, accept + " left the log without a reason");
             }
         }
 

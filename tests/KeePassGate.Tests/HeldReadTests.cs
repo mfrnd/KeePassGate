@@ -574,30 +574,20 @@ namespace KeePassGate.Tests
             Assert.That(_audit.Entries.Single().Permitted, Is.True);
         }
 
-        [Test]
-        public void A_database_that_shut_since_the_connection_is_locked_and_leaves_no_line()
+        [TestCase("locked", TestName = "A_database_that_shut_since_the_connection_is_locked_and_leaves_no_line")]
+        [TestCase("busy", TestName = "Records_that_cannot_be_read_just_now_answer_busy")]
+        public void Records_that_cannot_be_read_since_the_connection_are_answered_503_and_leave_no_line(string word)
         {
             var client = Connected();
-            _authority.AdmissionThrows = new DatabaseShut("the database closed under this connection");
+            _authority.AdmissionThrows = word == "locked"
+                ? new DatabaseShut("the database closed under this connection")
+                : new VaultUnsettled("the records could not be listed just now");
 
             var context = Asked("GET", "/entries/{entry}", null, client);
 
             Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody("locked")));
-            Assert.That(_audit.Entries, Is.Empty, "a lock is not a decision");
-        }
-
-        [Test]
-        public void Records_that_cannot_be_read_just_now_answer_busy()
-        {
-            var client = Connected();
-            _authority.AdmissionThrows = new VaultUnsettled("the records could not be listed just now");
-
-            var context = Asked("GET", "/entries/{entry}", null, client);
-
-            Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody("busy")));
-            Assert.That(_audit.Entries, Is.Empty);
+            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody(word)));
+            Assert.That(_audit.Entries, Is.Empty, "a database answered " + word + " is not a decision");
         }
 
         /// <summary>
