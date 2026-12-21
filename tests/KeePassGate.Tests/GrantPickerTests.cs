@@ -127,8 +127,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assume.That(panel.Picking, Is.True);
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 var list = open.Items.OfType<ToolStripControlHost>().Select(host => host.Control)
                     .Single(control => control.Name == name);
 
@@ -247,8 +246,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assume.That(panel.Picking, Is.True);
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 var list = (ListBox)open.Items.OfType<ToolStripControlHost>().Select(host => host.Control)
                     .Single(control => control.Name == GrantTab.ProfilePickerName);
                 try
@@ -389,8 +387,7 @@ namespace KeePassGate.Tests
                 PressKey(grid, Keys.F2);
                 Assert.That(panel.Picking, Is.True, "F2 opened nothing, so nothing below is measured");
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 PressKey(open, Keys.Down);
                 PressKey(open, Keys.Enter);
 
@@ -402,8 +399,7 @@ namespace KeePassGate.Tests
                 // while it is open; Escape leaves it, and the dialog has its keys back.
                 if (panel.Picking)
                 {
-                    var rules = (ToolStripDropDown)typeof(GrantPanel)
-                        .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                    var rules = Open(panel);
                     PressKey(rules, Keys.Escape);
                     PumpUntil(() => !panel.Picking, TimeSpan.FromSeconds(2));
                 }
@@ -485,8 +481,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
 
-                open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                open = Open(panel);
 
                 form.Close();
             }
@@ -922,8 +917,7 @@ namespace KeePassGate.Tests
                     OffScreenForm.Pump();
                     Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
 
-                    var open = (ToolStripDropDown)typeof(GrantPanel)
-                        .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                    var open = Open(panel);
                     var thrown = false;
                     open.Disposed += (sender, e) =>
                     {

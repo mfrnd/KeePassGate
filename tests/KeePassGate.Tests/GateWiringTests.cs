@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Acl;
@@ -145,13 +144,7 @@ namespace KeePassGate.Tests
                 _database.MarkThrows = new InvalidOperationException("invented for the test");
 
                 form.DialogResult = DialogResult.OK;
-                typeof(Form).GetMethod(
-                        "OnFormClosed",
-                        BindingFlags.NonPublic | BindingFlags.Instance,
-                        null,
-                        new[] { typeof(FormClosedEventArgs) },
-                        null)
-                    .Invoke(form, new object[] { new FormClosedEventArgs(CloseReason.UserClosing) });
+                form.RaiseClosed();
 
                 Assert.That(incidents.Count, Is.EqualTo(1), "the failure was not counted");
                 Assert.That(incidents.Recent.Single(), Does.Contain("did not run to its end"));
