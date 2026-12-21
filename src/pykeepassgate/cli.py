@@ -61,8 +61,8 @@ from pathlib import Path
 from typing import Literal, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
-from .client import IDENTITY_PATH, STATUS_PATH, _segment
-from .credentials import IDENTITY_FILE, write_owner_only
+from .client import IDENTITY_PATH, STATUS_PATH, _naming_renewal, _segment
+from .credentials import IDENTITY_FILE, admission_key_of, certificate_in, write_owner_only
 from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
 from .model import TITLE, URL
 
@@ -2008,22 +2008,56 @@ def _revoke(arguments: argparse.Namespace) -> int:
     return FAILED
 
 
+class _Unopened(Exception):
+    """An encrypted key reached, which `identity` does not open, since that takes its password."""
+
+
+def _openable(credentials: api.Credentials) -> None:
+    """Read the stored files as opening a client reads them, without asking for a password.
+
+    The gate key, and the authority, the certificate and the key as `ssl` loads them, so that a
+    file that stops every command that dials stops this command too, naming the file. **An
+    encrypted key is read up to and not opened**: `ssl` asks for the password only once the key
+    reads, so a key cut short or garbled is still named, and what is wrong inside a key that reads
+    is found only by the password.
+    """
+    _ = credentials.gate_key
+
+    def unasked() -> bytes:
+        raise _Unopened
+
+    try:
+        transport.paired_context(credentials.authority, credentials.identity, unasked)
+    except _Unopened:
+        return
+
+
 def _identity(arguments: argparse.Namespace) -> int:
     where = arguments.directory or api.default_directory(arguments.profile)
-    credentials = api.load(where)
-    # The two things that stop every other command before it dials are said here as well, since
+    # Everything read off the stored files is read here, so that a file a renewal stopped while
+    # writing it over is named with that renewal, as opening a client names it, and all four are
+    # read as opening a client reads them, since this is what is run to find out which side a
+    # problem is on: an identity printed as sound beside a file that stops every other command
+    # sends the search to the gate.
+    with _naming_renewal(where):
+        credentials = api.load(where)
+        encrypted = credentials.key_encrypted
+        certificate = certificate_in(credentials.identity)
+        _openable(credentials)
+    admission_key = admission_key_of(certificate)
+    # The two things that stop every other command before it dials are shown here as well, since
     # this is what is run to find out which side a problem is on: a certificate that has expired,
-    # which no request can use, and a key under a password, which is asked for at a terminal.
-    expired = " (expired)" if credentials.expired else ""
-    if credentials.expiry is None:
-        # Said rather than shown as though it were an answer: every other command leaves this to
-        # the gate, which judges by the certificate itself.
-        expired = " (not a moment this client can read, so the gate decides)"
-    encrypted = credentials.key_encrypted
+    # which no request can use, and a key under a password, which is asked for at a terminal. The
+    # expiry is read off the certificate, as every request judges it, and not off the moment
+    # `client.json` stores, which a crash while a renewal writes the four files over can leave
+    # beside the renewed certificate.
+    expires = _moment(certificate.not_valid_after_utc)
+    expired = certificate.not_valid_after_utc < transport.now()
     key = "encrypted" if encrypted else "not encrypted"
     document = _stored(credentials) | {
-        # `null` for a moment this client cannot read, which leaves the gate to judge, as above.
-        "expired": None if credentials.expiry is None else credentials.expired,
+        "admissionKey": admission_key,
+        "expires": expires,
+        "expired": expired,
         "keyEncrypted": encrypted,
         "port": credentials.port,
     }
@@ -2033,10 +2067,10 @@ def _identity(arguments: argparse.Namespace) -> int:
         [
             f"subject:       {credentials.subject}",
             f"client key:    {credentials.client_key}",
-            f"admission key: {credentials.admission_key}",
+            f"admission key: {admission_key}",
             f"database:      {credentials.database}",
             f"profiles:      {', '.join(credentials.profiles) or 'none'}",
-            f"expires:       {credentials.expires}{expired}",
+            f"expires:       {expires}{' (expired)' if expired else ''}",
             f"key:           {key}",
             f"port:          {credentials.port}",
             f"stored:        {credentials.directory}",

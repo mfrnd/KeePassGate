@@ -62,12 +62,24 @@ none, since it releases both.
   renewal.
 - **A renewal refuses an identity beside the identity in place under another authority**: an
   identity in `<dir>.renewing` or `<dir>.retired` trusting an authority other than the authority
-  the identity in place trusts stops the renewal with `StorageError`, with nothing asked and
-  nothing there touched, whatever key it carries. And where the gate's answer corrects the client
-  key, the copy of the old identity is written into `<dir>.retired` before the new identity into
-  `<dir>.renewing`, so that a renewal stopped once the new identity is stored, before it is in
-  place, leaves a copy beside it that marks it as this client's. Under a corrected key the new
-  identity is held in memory alone for one write longer.
+  the identity in place trusts, compared as the certificates each `authority.pem` holds, stops the
+  renewal with `StorageError`, with nothing asked and nothing there touched, whatever key it
+  carries, while an `authority.pem` gone or holding no certificate that reads tells nothing either
+  way. And where the gate's answer corrects the client key, the copy of the old identity is
+  written into `<dir>.retired` before the new identity into `<dir>.renewing`, so that a renewal
+  stopped once the new identity is stored, before it is in place, leaves a copy beside it that marks
+  it as this client's. Under a corrected key the new identity is held in memory alone for one write
+  longer.
+- **`Credentials.expired`, `Credentials.expired_by` and `Credentials.expiry` are gone.** They judged
+  the certificate's expiry by the `expires` that `client.json` stores, which a crash or a power loss
+  while a renewal writes the four files over can leave beside the new certificate, so that they
+  called a certificate the gate admits expired, and nothing in PyKeePassGate read them any more.
+  Every request and `pykeepassgate identity` judge by the certificate in `identity.pem`, and a
+  program reads that expiry the same way, with `cryptography`:
+  `x509.load_pem_x509_certificate(credentials.identity.read_bytes()).not_valid_after_utc` reads the
+  certificate and leaves the key after it alone, so an encrypted key needs no password.
+  `GateClient.identity()` asks the gate instead, and its `expires` is when the gate stops admitting
+  the certificate. `Credentials.expires`, the moment `client.json` stores, as text, stays.
 - **A 0.4 client stores a key its record does not carry when it pairs with this gate.** It takes
   this gate for a gate it works with, by the comparison `API.md` §411 sets out, ignores `clientKey`
   and makes its own key, the admission key of the certificate it pairs with. Its `identity` then
@@ -242,14 +254,134 @@ none, since it releases both.
   already, so only the directory's own flush failed, and 0.4 wrote the old identity back over a
   renewal the gate had already recorded, leaving the new identity in `<dir>.renewing` to be
   finished by hand.
-- **A renewed certificate that cannot be stored is a `StorageError` naming it**, by the admission
-  key its row on the Clients page shows, as a certificate the gate admits and nothing here holds
-  the key to, where 0.4 raised the error of the write alone.
+- **A renewed certificate that cannot be stored is a `StorageError` naming it**, by its admission
+  key, which the tooltip of its row on the Clients page shows, as a certificate the gate admits and
+  nothing here holds the key to, where 0.4 raised the error of the write alone.
 - **A renewal stopped part way through writing the new identity over the old is still there to
   finish.** 0.4 took the identity staged in `<dir>.renewing` for a copy of the identity in place
   whenever the live directory presented the same certificate, which a renewal stopped after
   `identity.pem` leaves beside the `client.json` it renewed from, and removed it, so the only whole
   copy of the renewed identity was gone.
+- **A copy a renewal could not take away whole is no longer read as an identity.** Once the new
+  identity is in place, a renewal takes the copy in `<dir>.renewing` away, and `forget` took
+  `client.json` last and stopped at the first file that would not go. A file there that another
+  program held open, an antivirus scanner on Windows among them, so left `client.json` beside part
+  of the files it describes, which the next renewal took for a renewed identity the gate admits,
+  refusing to start with steps that do not apply, among them giving up the identity in place, while
+  `revoke --directory` on it could not open it. Or it left the whole of an identity, a renewed
+  identity given up with `revoke --directory` among them, which the next renewal advised putting in
+  place. `forget` now takes `identity.pem` first and `client.json` next, and goes on past a file
+  that will not go, so that a crash between two of them leaves no certificate, and a file held alone
+  holds none either, which a renewal writes over, but for an `identity.pem` held alone. A renewal
+  forgets such a file where it holds the certificate this client presents, and otherwise names it,
+  in `<dir>.renewing` or `<dir>.retired`, as a certificate nothing can present, since nothing tells
+  it from the only key of a certificate the gate admits: where it was given up already, removing
+  that directory once the file is let go is all there is to do. A name that is a file rather than a
+  directory holds none of the four, and `forget` no longer refuses it on Linux as files that would
+  not go, which Windows never did. Every earlier release has the fault.
+- **A renewal copies out only the identity this client presents.** A renewal copied whatever the
+  identity's own directory held into `<dir>.retired`, as the identity it renewed from, and gave
+  that certificate up, and it told a copy of this client's own certificate from another by the
+  certificate the directory held at that moment. Where pairing again or a renewal in another
+  program had changed the identity in between, or its `identity.pem` was gone, cut short or would
+  not read, a renewal could give up a certificate this client never presented, after writing over
+  its only key, or present a copy of this client's own certificate to give it up, which revoked
+  this client. A renewal now reads the certificate this client presents once, as the client is
+  built and again as it becomes the new identity, and refuses to start, with nothing asked, where
+  the identity's own directory no longer holds that certificate with the whole of its key, naming
+  the directory to open again. Every earlier release has the fault.
+- **A renewal asks the gate before it calls a renewed identity admitted.** A renewed identity left
+  in `<dir>.renewing` stopped every renewal as an identity the gate admits, with nothing asked, so a
+  renewed identity given up since, by `revoke --directory`, by the operator or by a renewal
+  elsewhere, or a renewed identity whose certificate had expired, stopped them for good. A renewal
+  now presents it at `GET /gate/whoami` first: where the gate admits it, the renewal still refuses
+  to start, stating how to finish, and where the gate refuses it, the renewal forgets it and goes
+  on. So it does where its certificate has expired by this machine's clock, but only once the gate
+  admits the certificate this client presents, since a clock running ahead of the gate's makes a
+  certificate the gate admits look expired, and where the gate does not, `NotAdmitted` names the
+  renewed identity, with nothing touched. Every earlier release has the fault.
+- **A renewal gives up the certificate it kept only once the gate admits this client.** A later
+  renewal gave up the certificate kept in `<dir>.retired` before it asked anything about the
+  certificate this client presents, so where the gate refused that certificate, the kept identity,
+  which could then be the identity of this client the gate admits, was revoked, and the renewal
+  stopped at the refusal all the same. It now asks `GET /gate/whoami` first, and where the gate
+  refuses this client, raises `NotAdmitted` naming `pykeepassgate whoami --directory` on the kept
+  identity, with nothing given up. A kept certificate that has expired by this machine's clock is
+  forgotten only once the gate admits this client too, where a clock running ahead of the gate's
+  forgot it unasked. Where giving it up does not happen, the refusal no longer states that the gate
+  still admits it, since a revocation answered `not verified` is refused already. What an `on_wait`
+  raises while any of these questions waits, about a renewed identity, about this client or while
+  the kept certificate is given up, is raised as it came, a `NotAdmitted` among it, and never read
+  as the gate's answer. Every earlier release has the fault.
+- **A renewed certificate nothing can present is named rather than written over.** A crash or a
+  power loss while a renewal stores the new identity in `<dir>.renewing`, once its certificate and
+  key are written and before `client.json` is, leaves the only key of a certificate the gate admits
+  beside a `client.json` that does not load. The next renewal took that for no identity and wrote
+  over it, leaving the certificate admitted with nothing to name it, and wrote over a certificate in
+  `<dir>.retired` beside a `client.json` that does not load the same way. A crash while the key is
+  written leaves the certificate beside part of its key, which the next renewal wrote over the same
+  way. Where a certificate in either directory reads and nothing can present it, the renewal now
+  refuses to start with nothing asked, naming it by its admission key for the operator to take away
+  alone, until it expires, and removing that directory lets the renewal go on, while a key under a
+  password PyKeePassGate is not given, or that does not open it, is refused as that. This reverses
+  taking the new identity for held in memory alone until all four of its files were written: it is
+  held in memory alone until its certificate is. Every earlier release has the fault.
+- **A file beside the identity that will not be read stops a renewal.** A file in `<dir>.renewing`
+  or `<dir>.retired` that will not be read at that moment, held open by another program, now stops
+  the renewal with nothing asked: a `client.json` that would not read was taken for no identity,
+  and written over by a renewal that could open it, which could destroy the only key of a
+  certificate the gate admits. Every earlier release has the fault.
+- **A kept certificate that cannot be presented no longer sends the operator to revoke the
+  client.** Where the copy of the old identity in `<dir>.retired` could not be presented to give
+  it up, the renewal refused to start, with steps that had the operator revoke it on the Clients
+  page, where Revoke and the X revoke the client with every certificate it holds, the identity in
+  place among them. It now names that certificate by its admission key, which the tooltip of its
+  row shows, and **Take certificate away** in the menu of its row, which takes that certificate
+  away alone. 0.4.0 and 0.3.0 have the fault.
+- **Where no copy of the identity a renewal renewed from is kept, finishing it gives that
+  certificate up first.** A renewal that stopped before it kept the copy in `<dir>.retired`, or that
+  put the identity it renewed from back in place and took the copy away, stated how to finish by
+  copying the new identity over the identity in place, which left the certificate it renewed from
+  admitted with nothing holding its key until it expired. The steps now give that certificate up
+  first, with `pykeepassgate revoke --directory` on the identity's own directory or by having the
+  operator take it away alone, and then copy the new identity in, which makes the directory again
+  where the revocation took it away. A renewal that puts the identity it renewed from back in place
+  now keeps the copy, which the steps give up once the new identity is in place, as a renewal
+  stopped before the write over leaves it. This reverses taking the copy away there: the steps then
+  had to give up the identity in place by hand, before copying the new identity over it. Where no
+  copy is kept and the identity in place holds neither certificate, the steps name the new
+  certificate to keep by its admission key, and no longer call every other row of its client
+  disposable, which a copy of the identity renewed on another machine leaves for that program. Every
+  earlier release has the fault.
+- **Expiry is judged by the certificate this client presents.** A command refused a certificate that
+  had expired before dialing, judged by the expiry `client.json` stores, and a crash or a power loss
+  while a renewal writes the four files over can leave the new `identity.pem` beside the
+  `client.json` it renewed from. Once the old expiry passed, every command but `renew` refused the
+  certificate as expired and advised pairing again, while the gate admitted it, and `revoke` forgot
+  its only key. The moment is now read off the certificate itself, as the gate reads it, and so are
+  the expiry a renewal judges what it kept by and the expiry `pykeepassgate identity` shows, which
+  showed the old moment as expired while requests were served, so that `expired` in its `-o json`
+  document is never `null` now. Every earlier release has the fault.
+- **An identity a renewal stopped while writing it over names that renewal when it will not open.**
+  A crash or a power loss while a renewal writes the identity's four files over can leave a file
+  there cut short, and then, unless no more than its last line break went, nothing opens the
+  identity, so no renewal ran to state how to finish: what failed named that file alone, and a
+  `gate.key` cut short was called damage to pair again over, while the new identity was whole in
+  `<dir>.renewing` and the gate admitted it. `GateClient.open`, which every command that reaches the
+  gate opens the identity with, and `pykeepassgate identity` now lead with `<dir>.renewing` and how
+  to put the new identity in place, and name what will not open after them, wherever every file in
+  the identity's directory is as `<dir>.renewing` or the copy of the old identity in `<dir>.retired`
+  holds it, whole or cut short, with a file of them cut short, which takes in whatever that renewal
+  leaves and never an identity paired again in its place, unless the new certificate has expired.
+  Nothing asks the gate then, since nothing opens, so the steps hold unless the new identity was
+  given up since, which `pykeepassgate whoami --directory` on `<dir>.renewing` asks. Every earlier
+  release has the fault.
+- **`pykeepassgate identity` reads all four stored files.** It read `client.json` and the
+  certificate in `identity.pem` alone, so beside a `gate.key` or an `authority.pem` cut short or
+  damaged, or a key that will not read, it printed the identity as though it were sound, while every
+  command that dials failed on that file. It now reads the four as those commands read them, and
+  fails naming the file as they do, without asking for a password: an encrypted key is read up to
+  and not opened. Every earlier release has the fault.
 - **A change of a string an entry does not hold is paced as a change of a protected value
   refused.** The two are answered with the same `404` so that a program cannot tell which of an
   entry's custom names hold secrets, and only the refusal is written down as a second line. Once a

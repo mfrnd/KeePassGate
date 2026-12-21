@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import errno
 import hashlib
 import importlib
 import json
@@ -52,26 +53,6 @@ def test_the_details_a_person_reads_carry_nothing_secret(
 def test_the_gate_key_survives_the_round_trip(tmp_path: Path, bundle: dict[str, Any]) -> None:
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
     assert stored.gate_key == bytes(range(32))
-
-
-@pytest.mark.parametrize(
-    ("expires", "expired"),
-    [
-        ("2001-02-03T04:05:06Z", True),
-        ("2126-08-15T09:00:00Z", False),
-        ("", False),
-        ("whenever", False),
-        ("2001-02-03", False),
-    ],
-    ids=["passed", "to come", "none", "a word", "a day"],
-)
-def test_whether_the_certificate_has_expired_is_read_off_when_it_does(
-    tmp_path: Path, bundle: dict[str, Any], expires: str, expired: bool
-) -> None:
-    # An expiry this cannot read is not one that has passed: the gate decides then.
-    stored = credentials.save(tmp_path / "kept", 45678, {**bundle, "expires": expires})
-
-    assert stored.expired is expired
 
 
 def test_whether_the_key_is_under_a_password_is_read_off_its_label(
@@ -248,6 +229,109 @@ def test_forgetting_an_identity_leaves_whatever_else_shares_its_directory(
 def test_forgetting_what_is_already_gone_is_not_an_error(tmp_path: Path) -> None:
     credentials.forget(tmp_path / "never")
     credentials.forget(tmp_path / "never")
+
+
+@pytest.mark.parametrize("answer", ["as this platform answers", "as Linux answers"])
+def test_forgetting_a_name_that_is_a_file_rather_than_a_directory_is_not_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: str
+) -> None:
+    # A file there holds none of the four files. Linux refuses each file under it with
+    # `NotADirectoryError`, where Windows answers that the file is not found, and that was refused
+    # as four files that could not be removed, on Linux alone. The platform's name for that
+    # error: cspell:ignore ENOTDIR
+    blocking = tmp_path / "kept"
+    blocking.write_bytes(b"in the way")
+    if answer == "as Linux answers":
+        unlink = Path.unlink
+
+        def refusing(self: Path, missing_ok: bool = False) -> None:
+            if self.parent == blocking:
+                raise NotADirectoryError(errno.ENOTDIR, "Not a directory", str(self))
+            unlink(self, missing_ok=missing_ok)
+
+        monkeypatch.setattr(Path, "unlink", refusing)
+
+    credentials.forget(blocking)
+
+    held = blocking.read_bytes()
+    assert held == b"in the way"
+
+
+def held_open(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
+    """Refuse to remove `path` once, as Windows refuses a file an antivirus scanner holds open.
+
+    Every other file is removed as ever, so `forget` takes away whatever it reaches before it.
+    """
+    unlink = Path.unlink
+    held = [path]
+
+    def refusing(self: Path, missing_ok: bool = False) -> None:
+        if self in held:
+            held.remove(self)
+            raise PermissionError(13, "in use by another process", str(self))
+        unlink(self, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", refusing)
+
+
+@pytest.mark.parametrize("held", credentials.FILES)
+def test_forgetting_goes_on_past_a_file_held_open_and_leaves_that_file_alone(
+    tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    # A removal that stopped at the first file held open left every file it had not reached, the
+    # whole identity where the file held was the first it reached: a certificate given up with
+    # `revoke --directory` among them, which a renewal then advised putting in place. Taken away
+    # last, `client.json` stayed beside part of the files it describes, which a renewal read as a
+    # renewed identity the gate admits. What is left now is the file held, alone, which `load`
+    # reads as no identity; an `identity.pem` alone is what a renewal names, `test_renewal.py`.
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    held_open(monkeypatch, stored.directory / held)
+
+    with pytest.raises(StorageError, match="could not be removed") as refused:
+        credentials.forget(stored.directory)
+
+    assert str(refused.value).startswith(str(stored.directory / held))
+    assert [path.name for path in stored.directory.iterdir()] == [held]
+    if held != credentials.DETAILS_FILE:
+        with pytest.raises(NotPaired):
+            credentials.load(stored.directory)
+
+
+def test_forgetting_takes_the_certificate_first_and_what_describes_it_next(
+    tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A crash or a power loss between two removals leaves what the removals had not reached. With
+    # `identity.pem` first, that is never a certificate: a renewal writes over what is left rather
+    # than naming a certificate given up already as a certificate nothing can present.
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    unlink = Path.unlink
+    taken: list[str] = []
+
+    def recording(self: Path, missing_ok: bool = False) -> None:
+        taken.append(self.name)
+        unlink(self, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", recording)
+    credentials.forget(stored.directory)
+
+    assert taken[:2] == [credentials.IDENTITY_FILE, credentials.DETAILS_FILE]
+    assert sorted(taken) == sorted(credentials.FILES)
+
+
+@pytest.mark.parametrize("password", [None, "an invented password"], ids=["plain", "encrypted"])
+def test_an_identity_holds_a_key_only_where_its_certificate_and_the_whole_key_are_there(
+    tmp_path: Path, bundle: dict[str, Any], password: str | None
+) -> None:
+    # What a renewal keeps beside an identity is worth keeping for its key alone, read up to its
+    # end and not opened, so an encrypted key is whole without its password.
+    stored = credentials.save(tmp_path / "kept", 45678, bundle, key_password=password)
+    held = stored.identity.read_bytes()
+    key = held.index(b"-----BEGIN", 1)
+
+    assert credentials.holds_key(held)
+    assert not credentials.holds_key(held[: len(held) - 40]), "the key cut short"
+    assert not credentials.holds_key(held[:key]), "the certificate alone"
+    assert not credentials.holds_key(held[key:]), "the key alone"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows decides this with an ACL instead")

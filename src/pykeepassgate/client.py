@@ -19,12 +19,15 @@ import contextlib
 import json
 import os
 import ssl
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, NoReturn
 from urllib.parse import quote
+
+from cryptography import x509
+from cryptography.exceptions import UnsupportedAlgorithm
 
 from . import compatibility, sni, transport
 from . import credentials as credentials_module
@@ -301,6 +304,13 @@ class GateClient:
         # old certificate and pinning the old anchor. A client is one identity, and a
         # re-pair is a new client.
         self._gate_key = credentials.gate_key
+        # The certificate this client presents, read beside the context for the same reason, by
+        # its admission key, which a renewal tells a copy beside the identity by, and its expiry,
+        # which `_once` refuses a request by: the file it was read from can change under this
+        # client after this.
+        presenting = credentials_module.certificate_in(credentials.identity)
+        self._presenting = credentials_module.admission_key_of(presenting)
+        self._expires = presenting.not_valid_after_utc
 
     @classmethod
     def open(
@@ -328,21 +338,31 @@ class GateClient:
         here as well, for a key stored under a password, since it is not stored beside the key,
         and so is `on_wait`, called before each wait the client opened makes, as the constructor
         takes it.
+
+        **An identity a renewal stopped while writing it over names that renewal.** A crash or a
+        power loss there can leave a file of the identity's own cut short, and then nothing opens
+        it, a renewal included, so no renewal reaches the refusal that states how to finish. Where
+        every file in the identity's directory is as the renewed identity in `<dir>.renewing` or
+        the copy in `<dir>.retired` holds it, whole or cut short, and a file cut short among them,
+        which takes in whatever such a renewal leaves, the `StorageError` raised here then leads
+        with the renewed identity and how to put it in place, and names what would not open after
+        them, `_naming_renewal`.
         """
         where = directory or credentials_module.default_directory(profile)
-        return cls(
-            credentials_module.load(where),
-            connection_timeout=connection_timeout,
-            host=host,
-            dial=dial,
-            retry_busy_timeout=retry_busy_timeout,
-            retry_locked_timeout=retry_locked_timeout,
-            retry_undecided_timeout=retry_undecided_timeout,
-            max_response_kilobytes=max_response_kilobytes,
-            key_password=key_password,
-            on_wait=on_wait,
-            retry_create_timeout=retry_create_timeout,
-        )
+        with _naming_renewal(where):
+            return cls(
+                credentials_module.load(where),
+                connection_timeout=connection_timeout,
+                host=host,
+                dial=dial,
+                retry_busy_timeout=retry_busy_timeout,
+                retry_locked_timeout=retry_locked_timeout,
+                retry_undecided_timeout=retry_undecided_timeout,
+                max_response_kilobytes=max_response_kilobytes,
+                key_password=key_password,
+                on_wait=on_wait,
+                retry_create_timeout=retry_create_timeout,
+            )
 
     @property
     def host(self) -> str:
@@ -452,30 +472,66 @@ class GateClient:
         made ready before anything is asked, so that a directory that cannot hold an identity costs
         nothing: `<dir>.renewing`, which receives the new identity, `<dir>.retired`, which receives
         a copy of the old identity, and the identity's own. Once the new identity is whole in the
-        first and the copy in the second, the four files of the identity's own directory are
-        written over with the new files, and the first is taken away. **Only those four files
-        move**: anything else a program keeps in the directory stays where it is. A failure while
-        they are written over, before the last of the four is, puts the old files back and names
-        where each identity is, and a failure only at the flush after them leaves the new identity
-        in place: from the moment the new identity is stored, each of the two is whole somewhere,
-        and a person can finish what was interrupted. **Until then the new identity is held in
+        first and the copy in the second, the four files of the identity's own directory are written
+        over with the new files, and the first is taken away. **Only those four files move**:
+        anything else a program keeps in the directory stays where it is. A failure while they are
+        written over, before the last of the four is, puts the old files back, keeps the copy beside
+        them, as a renewal stopped before the write over keeps it, and names where each identity is,
+        and a failure only at the flush after them leaves the new identity in place: from the moment
+        the new identity is stored, each of the two is whole somewhere, and a person can finish what
+        was interrupted. **Until its certificate is written there, the new identity is held in
         memory alone**: a crash or a power loss loses it, and so does a failure of the write that
         stores it, raised as a `StorageError` naming the certificate it lost by its admission key,
         or an answer that does not read, raised as `ProtocolError` after the operator approved. The
         gate admits that certificate all the same, and the operator takes it away alone, with **Take
-        certificate away** on the KPG tab's clients page. Every file is on the disk, flushed, before
-        a copy of either is taken away, and on POSIX so is every directory's record of the names in
-        it. `allow_shared_directory` waives `prepare`'s ownership check on the identity's own
-        directory, for one paired into a directory shared on purpose; the two beside it are this
-        client's own and are never waived.
+        certificate away** on the KPG tab's clients page. A crash or a power loss once the
+        certificate is written and before the rest is leaves it there, and the next renewal refuses
+        to start over it, naming it. **A crash or a power loss while the four files are written over
+        puts nothing back**, and can leave a file of the four cut short. Where the identity then
+        does not open, `open` names the renewed identity and how to finish from it, unless its
+        certificate has expired by this machine's clock, and where it still does, as a file missing
+        only its last line break can, the next renewal refuses to start over the renewed identity.
+        Every file is on the disk, flushed, before a copy of either is taken away, and on POSIX so
+        is every directory's record of the names in it. `allow_shared_directory` waives `prepare`'s
+        ownership check on the identity's own directory, for an identity paired into a directory
+        shared on purpose; the two beside it are this client's own and are never waived.
 
-        **A renewed identity an earlier renewal left in that directory is never written over.**
-        The gate hands a renewed identity over only once its record is saved, so it is admitted
-        and its key is the only key there is: a renewal refuses to start while it is there, with a
-        `StorageError` stating how to finish the renewal that stopped, which offers to give the
-        renewed identity up only where that leaves a whole identity in place. Anything there that
-        does not load as an identity is what a renewal that stopped before its answer leaves, and
-        is written over.
+        **The identity in place holds the certificate this client presents, or nothing is asked.**
+        The renewal copies that identity out as the identity it renewed from, and gives its
+        certificate up by presenting the copy, so where the identity's own directory no longer
+        holds the certificate this client presents beside the whole of its key and the other three
+        files, a renewal refuses to start, with a `StorageError` naming the directory and nothing
+        touched: a file gone or cut short, or another certificate, as pairing again or a renewal in
+        another process leaves it. The certificate this client presents is the certificate it
+        opened with, or the renewed certificate it became, read once beside the context it presents
+        it with, so that a copy beside the identity is told from it whatever the files hold later.
+
+        **A renewed identity an earlier renewal left in that directory is asked about first.** The
+        gate hands a renewed identity over only once its record is saved, so its key may be the only
+        key of a certificate the gate admits. The renewal presents it at `GET /gate/whoami`, and
+        where the gate admits it, refuses to start, with a `StorageError` stating how to finish the
+        renewal that stopped, which offers to give the renewed identity up only where that leaves a
+        whole identity in place; where the gate refuses it, given up since, it is forgotten and the
+        renewal goes on, and so is a renewed identity whose certificate has expired, once the gate
+        admits the certificate this client presents: this machine's clock may run ahead of the
+        gate's, and where the gate does not, `NotAdmitted` names the renewed identity, with nothing
+        touched. A renewed identity whose certificate this client presents is not asked about, and
+        refuses the renewal where the identity in place does not hold all of it. **A renewed
+        certificate nothing can present refuses the renewal too**, with nothing asked, naming it by
+        its admission key for the operator to take away alone: a key cut short, or files beside it
+        that do not load as an identity, as a crash while the renewal stored it or a removal stopped
+        part way leaves them, since the gate may admit it until it expires and nothing can ask.
+        Removing that directory lets the renewal go on. **This reverses writing over a certificate
+        stored part way**, which counted it as held in memory alone: a crash after its certificate
+        and key were written and before its `client.json` was left the only key of a certificate the
+        gate admits in that directory, and the next renewal wrote over it with nothing named. What
+        holds no certificate that reads is written over: what a renewal that stopped before its
+        answer leaves, and what a removal leaves, since `forget` takes `identity.pem` first and goes
+        on past a file held open, but for an `identity.pem` held open itself, which stands alone and
+        is named as a certificate nothing can present, unless it is the certificate this client
+        presents. A file there that will not be read at all, held open by another program, refuses
+        the renewal with nothing asked, since what it holds may be the only key, and so does a key
+        there in a form this client cannot read.
 
         **The answer's client key is this client's from then on.** The gate answers with the key
         the record that asked carries, which is the record of the certificate this client holds,
@@ -491,11 +547,13 @@ class GateClient:
         carries on as from the moment it is in place, whatever stops the renewal after that.
 
         **Only an identity of this client's own is taken for either**: an identity trusting the
-        authority this client trusts, which a renewal never changes, and holding this client's
-        certificate or carrying this client's key, as everything a renewal leaves beside it does
-        once its answer is stored. A renewed identity in the first counts as well when a copy of
-        this client's certificate in the second carries its key, which is what a renewal that
-        corrected the key and stopped before putting the new identity in place leaves. Any other
+        authority this client trusts, which a renewal never changes, and holding the certificate
+        this client presents or carrying this client's key, as everything a renewal leaves beside
+        it does once its answer is stored. A renewed identity in the first counts as well when a
+        copy of the certificate this client presents in the second carries its key, which is what a
+        renewal that corrected the key and stopped before putting the new identity in place leaves.
+        An `authority.pem` gone or holding no certificate that reads, and a `client.json` that does
+        not load, tell nothing either way, as what a crash or a removal leaves. Any other
         identity in either directory is some other client's, kept there by a `directory` naming
         that path, and stops the renewal before anything is asked, with a `StorageError` naming it
         and nothing there touched, since presenting it would revoke it and forgetting it would
@@ -517,17 +575,26 @@ class GateClient:
         leaves `renew` as it came, with the renewal made all the same and the old identity kept at
         `<dir>.retired`.
 
-        **A later renewal gives it up first.** It presents the kept certificate again before it
-        asks for anything, and a certificate the gate then refuses, or one that has expired and is
-        not dialed at all, counts as given up as well: nothing can use it, so what was kept for it
-        is forgotten and the renewal goes on. While the gate still admits it and will not take it
-        back, the renewal refuses to start, with a `StorageError` naming the directory, since a
-        second identity kept beside the first would have nowhere to go. **An `on_wait` that raises
-        while the kept certificate is presented ends the renewal there**, before anything is asked
-        for it, with what it raised in place of whatever giving it up would have ended in, and
-        leaves what was kept where it was, for the next renewal to give up first. The `TypeError`
-        for an `on_wait` handing back a coroutine, a generator, an async generator or another
-        awaitable there ends it the same way.
+        **A later renewal gives it up first**, once the gate admits the certificate this client
+        presents, which it asks at `GET /gate/whoami`: a renewal would stop at the gate's refusal of
+        that certificate in any case, and the identity kept may then be the identity of this client
+        the gate admits, so a refusal there raises `NotAdmitted` with nothing given up. It then
+        presents the kept certificate before it asks for anything else, and a certificate the gate
+        refuses, or a certificate that has expired, which is not presented at all, counts as given
+        up as well: nothing can use it, so what was kept for it is forgotten and the renewal goes
+        on. Where the gate does not take it back, the renewal refuses to start, with a
+        `StorageError` naming the directory, since a second identity kept beside the first would
+        have nowhere to go. So it does, with nothing asked, over a kept certificate nothing can
+        present, a key cut short or files that do not load or open as an identity, until it has
+        expired, and names it by its admission key for the operator to take away alone, while a
+        refusal to open an encrypted key there comes out as it came, since nothing tells a password
+        that does not open it from damage. **An `on_wait` that raises while the kept certificate is
+        presented ends the renewal there**, before anything is asked for it, with what it raised in
+        place of whatever giving it up would have ended in, and leaves what was kept where it was,
+        for the next renewal to give up first. So does an `on_wait` that raises while the gate is
+        asked about this client or about a renewed identity left, as it came, and it is never read
+        as the gate's refusal. The `TypeError` for an `on_wait` handing back a coroutine, a
+        generator, an async generator or another awaitable there ends it the same way.
 
         **This client carries on as the new identity**, for every call after this one: it is the
         same client asking for the same things, and the old certificate is about to be refused.
@@ -569,9 +636,9 @@ class GateClient:
         staging = _beside(directory, "renewing")
         retired = _beside(directory, "retired")
 
-        self._unfinished(staging, retired)
-        self._settle(retired)
-        held = _held(directory)
+        held = self._in_place()
+        self._unfinished(staging, retired, held)
+        self._settle(retired, held)
 
         prepared: list[credentials_module.Prepared] = []
         try:
@@ -625,6 +692,7 @@ class GateClient:
                 fresh,
                 self._credentials.client_key,
                 bundle["clientKey"] != self._credentials.client_key,
+                self._presenting,
             )
             old = credentials_module.load(retired)
             renewed = credentials_module.load(directory)
@@ -637,7 +705,7 @@ class GateClient:
             # identity written back carries the answer's key, which is then the key this client is
             # stored under and the key a later renewal of this client compares with.
             with contextlib.suppress(StorageError):
-                now = _held(directory)
+                now = _files(directory)
                 if now == fresh:
                     self._become(credentials_module.load(directory))
                 elif now == kept:
@@ -665,203 +733,346 @@ class GateClient:
 
         return Renewal(credentials=renewed, unrevoked=None, retired=None)
 
-    def _unfinished(self, staging: Path, retired: Path) -> None:
-        """Refuse to renew over a renewed identity an earlier renewal could not put in place.
+    def _in_place(self) -> dict[str, bytes]:
+        """The four files of the identity in place, which a renewal copies out as the old identity.
 
-        It is admitted, since the gate hands a renewed identity over only once the record is
-        written and saved, and its key may be the only key there is: preparing over it would
-        destroy it, and ask the operator to approve the same program again for a record nobody
-        would then hold the key to. A directory that does not load as an identity is what a
-        renewal that stopped before its answer leaves. A directory whose four files are those of
-        the identity in place, byte for byte, is a copy an earlier renewal put in place and could
-        not take away afterwards, and is forgotten. The same certificate is not enough: a renewal
-        stopped while the four files are written over leaves the new certificate in place beside
-        the `client.json` it renewed from, under the key and expiry stored before. A link there is
-        refused rather than read through, since what it names is not this renewal's, and so is an
-        identity of another client's, which no renewal of this client left. A renewed identity
-        under a key other than this client's is still this client's when `retired` holds a copy
-        of this client's certificate under that key, which a renewal correcting the key writes
-        first. **The refusal offers to give the renewed identity up only where that leaves an
-        identity in place**, never while the identity's own directory presents the renewed
-        certificate, which giving it up would revoke, and names the copy `retired` holds.
+        **They hold the certificate this client presents, with the whole of its key**, or the
+        renewal refuses to start: it gives that certificate up by presenting the copy, so a copy
+        of anything else gives up some other certificate, or none, and the key this client holds
+        in memory ends with the process. `_presenting` is the certificate it opened with or became,
+        whose admission key it read beside the context it presents it with. A file there that will
+        not read refuses, `_unread`, and so does a file that is gone, a key cut short, and another
+        certificate, which pairing again or a renewal in another process leaves, with nothing asked
+        and nothing touched. Opening the identity again presents what it holds then, and names a
+        renewal stopped while it wrote the identity over, `open`.
         """
-        credentials_module.refuse_link(staging)
-        try:
-            found = credentials_module.load(staging)
-        except StorageError:
+        directory = self._credentials.directory
+        held = _files(directory)
+        if len(held) == len(credentials_module.FILES) and _presents(
+            held[credentials_module.IDENTITY_FILE], self._presenting
+        ):
+            return held
+
+        raise StorageError(
+            f"{directory} no longer holds the whole of the identity this client presents, whose "
+            f"certificate has the admission key {self._presenting}, and a renewal copies that "
+            "identity out of it, to give the certificate up by presenting the copy. Nothing was "
+            f"asked of the gate and nothing there was touched: open {directory} again, and renew "
+            "from what it holds then"
+        )
+
+    def _unfinished(self, staging: Path, retired: Path, held: dict[str, bytes]) -> None:
+        """Refuse to renew over a renewed identity an earlier renewal was given and left beside.
+
+        The gate hands a renewed identity over only once the record is written and saved, so its
+        key may be the only key of a certificate the gate admits: preparing over it would destroy
+        that key. **The gate is asked rather than taken at its word**: a renewed identity is
+        presented at `GET /gate/whoami` before anything is stated about it, `_admits`, and a
+        renewed identity the gate refuses, given up since or never admitted, is forgotten, as
+        `_settle` forgets a kept identity the gate refuses, and the renewal goes on. So is a
+        renewed identity whose certificate has expired, `_expired`, but only once the gate admits
+        the certificate this client presents, `_confirm`: this machine's clock may run ahead of
+        the gate's, and where this client's own certificate was given up already, the renewed
+        identity is the only identity of it the gate admits. And so is what an earlier renewal
+        put in place and could not take away afterwards, four files that are those in place,
+        `held`, byte for byte, or the certificate in place with no identity whole beside it. What
+        holds no certificate that reads is no renewed identity, `_kept_in`, and is written over.
+
+        **A renewed certificate nothing can present refuses the renewal**, `_present`: a key cut
+        short, or files beside it that do not load as an identity, as a crash while the renewal
+        stored it or a removal stopped part way leaves them, since the gate may admit it until it
+        expires and nothing can ask. A link there is refused rather than read through, and so is
+        an identity of another client's, which no renewal of this client left, `_refuse_another`.
+
+        **The refusal offers to give the renewed identity up only where that leaves an identity in
+        place**, never while this client presents the renewed certificate, which giving it up
+        would revoke, and names a copy `retired` holds of the identity it renewed from,
+        `_copy_beside`: beside an identity in place presenting another certificate, a copy of the
+        certificate this client presents, which is the certificate that renewal renewed from.
+        """
+        kept = _kept_in(staging)
+        if kept is None:
             return
 
-        self._refuse_another(found, staging, retired)
-        directory = self._credentials.directory
-        if _alike(staging, directory):
+        presented = kept.key == self._presenting
+        if presented and (kept.files == held or kept.found is None):
+            # A copy of what is in place, whole or in part, which holds no key the identity in
+            # place does not.
             credentials_module.forget(staging)
             return
 
-        copy = _copy_beside(retired, found)
-        presented = _same(found, self._credentials)
-        held = not presented and (copy is None or _holds(directory, copy))
+        copy = _copy_beside(retired, kept, of=None if presented else self._presenting)
+        if not presented:
+            self._refuse_another(kept, held, vouched=copy is not None)
+            if _expired(kept):
+                self._confirm(kept, _RENEWED, expired=True)
+                credentials_module.forget(staging)
+                return
+
+            stopped: list[tuple[GateError, Exception]] = []
+            asking = self._present(kept, _RENEWED, _OWN_ROW, _keeping(self._on_wait, stopped))
+            if not _admits(asking, stopped):
+                if _expired(kept):
+                    # Expired while it was asked about, which `_once` refuses here rather than the
+                    # gate, so it is let go as an expired identity is, once the gate admits this
+                    # client.
+                    self._confirm(kept, _RENEWED, expired=True)
+                credentials_module.forget(staging)
+                return
+
         finishing = _finishing(
-            directory, staging, retired, offered=not presented, held=held, copied=copy is not None
+            self._credentials.directory,
+            staging,
+            retired,
+            renewed=kept.key,
+            former=None if presented else self._presenting,
+            copied=copy is not None,
         )
+        admitted = "this client presents it" if presented else "the gate admits it"
         raise StorageError(
-            f"{staging} holds a renewed identity, {found.subject}, which an earlier renewal was "
-            "given and could not put in place, and the gate admits it. Finish that renewal "
-            f"rather than asking for another: {finishing}"
+            f"{staging} holds a renewed identity, {kept.subject}, which an earlier renewal was "
+            f"given and left there, and {admitted}. Finish that renewal rather than asking for "
+            f"another: {finishing}"
         )
 
-    def _settle(self, retired: Path) -> None:
+    def _settle(self, retired: Path, held: dict[str, bytes]) -> None:
         """Give up what an earlier renewal kept at `retired`, or refuse to renew while it stands.
 
-        Kept because its give-up did not happen then: locked, busy, not saved. Asked again now,
-        presenting it, and forgotten once the gate takes it back or already refuses it, which
-        includes one that has expired, since `revoke_certificate` refuses that before dialing.
-        What does not load is no kept identity, and the renewal writes over it. A link there is
-        refused before anything is read through it: presenting what it names would revoke some
-        other identity of this user's, and forgetting it would take that identity's files away.
-        An identity of another client's is refused for the same reason, since no renewal of this
-        client left it.
+        Kept because its give-up did not happen then: locked, busy, not saved. **Given up only once
+        the gate admits the certificate this client presents**, `_confirm`, since a renewal stops
+        at the gate's refusal of that certificate in any case, and the identity kept may then be
+        the identity of this client the gate admits, as copying a renewed identity given up
+        already into place leaves it. Then presented, and forgotten once the gate takes it back or
+        already refuses it. A copy of the certificate this client presents is a copy of this
+        client's own identity, which `held` holds whole as well, `_in_place`, and is forgotten
+        without asking. A certificate that has expired, `_expired`, is forgotten once the gate
+        admits this client, `_confirm`, since this machine's clock may run ahead of the gate's.
+        What holds no certificate that reads is no kept identity, `_kept_in`, and is written over.
+
+        **A certificate there that nothing can present refuses the renewal**, `_present`: a key cut
+        short, files beside it that do not load as an identity, or files this client cannot open as
+        an identity. It cannot be given up, and once written over it would stay admitted until it
+        expires with nothing left to tell which certificate it was, so the renewal stops before
+        anything is asked, naming it by its admission key for the operator to take away alone, and
+        removing `retired` lets the renewal go on. A link there is refused before anything is read
+        through it, and so is an identity of another client's, `_refuse_another`, since presenting
+        it would revoke it and forgetting it would remove it.
         """
-        credentials_module.refuse_link(retired)
-        try:
-            old = credentials_module.load(retired)
-        except StorageError:
-            # Nothing there, or files opened and never written, which a renewal stopped while the
-            # operator read leaves: the old identity was never copied out of its own directory.
+        kept = _kept_in(retired)
+        if kept is None:
             return
 
-        self._refuse_another(old, retired)
-        if _same(old, self._credentials):
-            # A copy of this client's own identity, which a renewal that put the old one back left.
-            # Presenting it would revoke this client.
+        if kept.key == self._presenting:
+            # A copy of this client's own identity, which a renewal that put the old identity back
+            # left. Presenting it would revoke this client.
             credentials_module.forget(retired)
             return
 
-        unrevoked, _ = self._give_up(old, carry=False)
-        if isinstance(unrevoked, StorageError):
-            # Refused before anything was dialed, building the client that would present it, so
-            # the gate was asked nothing and nothing here knows what it would answer.
-            raise StorageError(
-                f"{retired} holds the identity an earlier renewal renewed from, and it could not "
-                f"be presented to give it up: {unrevoked}. Revoke it first, which "
-                f"`pykeepassgate revoke --directory {retired}` does, or, if it will not load, "
-                f"have the operator revoke it on the KPG tab's clients page and remove {retired}"
-            )
+        self._refuse_another(kept, held)
+        if _expired(kept):
+            self._confirm(kept, _RENEWED_FROM, expired=True)
+            credentials_module.forget(retired)
+            return
 
+        # Built before anything is asked: what `_present` refuses after a crash or a removal
+        # stopped part way is a key cut short or files that do not load as an identity, which
+        # nothing can present, so naming it for the operator to take away loses no usable key even
+        # where the gate refuses this client and the identity kept is what is left of it. A whole
+        # unencrypted key beside a whole `client.json` is refused as well where the `gate.key` or
+        # the `authority.pem` beside it will not load, or `ssl` will not load the key with its
+        # certificate, which only a hand edit leaves, and an encrypted key's refusal comes out as
+        # it came.
+        stopped: list[tuple[GateError, Exception]] = []
+        giving_up = self._present(
+            kept, _RENEWED_FROM, _EARLIER_ROW, _keeping(self._on_wait, stopped)
+        )
+        self._confirm(kept, _RENEWED_FROM)
+        unrevoked, _ = _revoked(giving_up, stopped, carry=False)
         if unrevoked is not None:
+            # Not called admitted: a revocation answered `not verified` is refused already.
             raise StorageError(
-                f"{retired} holds the identity an earlier renewal renewed from, and the gate "
-                f"still admits it and did not take it back now either: {unrevoked}. Revoke it "
-                f"first, which `pykeepassgate revoke --directory {retired}` does"
+                f"{retired} holds the identity an earlier renewal renewed from, and giving it up "
+                f"did not happen now either: {unrevoked}. Give it up first, with "
+                f"`pykeepassgate revoke --directory {retired}`"
             )
 
         credentials_module.forget(retired)
 
     def _refuse_another(
-        self, found: credentials_module.Credentials, where: Path, retired: Path | None = None
+        self, kept: _Kept, held: dict[str, bytes], *, vouched: bool = False
     ) -> None:
         """Refuse to touch an identity beside this client's that some other client keeps there.
 
         Everything a renewal leaves trusts the authority this client trusts, since the gate hands
         over the authority it serves and a renewal never changes it, so an identity trusting
-        another is some other client's whatever key it carries. An identity holding this client's
-        own certificate is a copy of this client. Anything else a renewal leaves carries the key its
-        answer named, which is the key stored for this client from then on, so a different key is
-        a different client, with one exception, which `retired` is given for: a renewed identity
-        whose key a copy of this client's certificate at `retired` carries, since a renewal that
-        corrects the key writes that copy before it stores the renewed identity.
+        another is some other client's whatever key it carries, and an `authority.pem` gone or
+        holding no certificate that reads tells nothing either way, `_trusts_alike`. Anything else
+        a renewal leaves carries the key its answer named, which is the key stored for this client
+        from then on, so a different key is a different client, unless `vouched`: a renewed
+        identity whose key a copy of the certificate this client presents carries at `retired`,
+        since a renewal that corrects the key writes that copy before it stores the renewed
+        identity. A `client.json` that does not load names no key either way.
         """
         live = self._credentials
-        if not _anchored_alike(found, live):
+        if _trusts_alike(kept.files, held) is False:
             raise StorageError(
-                f"{where} holds {found.subject}, another client's identity, trusting an authority "
-                f"other than the authority {live.directory} trusts, which no renewal changes. "
-                "Nothing was asked and nothing there was touched: move that identity elsewhere "
-                "and renew again"
+                f"{kept.directory} holds {kept.subject}, another client's identity, trusting an "
+                f"authority other than the authority {live.directory} trusts, which no renewal "
+                "changes. Nothing was asked and nothing there was touched: move that identity "
+                "elsewhere and renew again"
             )
 
-        if _same(found, live) or found.client_key == live.client_key:
-            return
-
-        if retired is not None and _vouched(retired, live, found):
+        stored = kept.stored
+        if stored is None or stored.client_key == live.client_key or vouched:
             return
 
         raise StorageError(
-            f"{where} holds {found.subject}, another client's identity under a client key of its "
-            f"own, {found.client_key}, where a renewal of {live.directory} keeps its own. Nothing "
-            "was asked and nothing there was touched: move that identity elsewhere and renew again"
+            f"{kept.directory} holds {kept.subject}, another client's identity under a client key "
+            f"of its own, {stored.client_key}, where a renewal of {live.directory} keeps its own. "
+            "Nothing was asked and nothing there was touched: move that identity elsewhere and "
+            "renew again"
         )
+
+    def _present(
+        self, kept: _Kept, what: str, row: str, on_wait: transport.OnWait | None
+    ) -> GateClient:
+        """A client presenting what a renewal kept beside this client's identity, `_as`.
+
+        **Refusing to renew where nothing can present it**, `_unusable`, before anything is dialed:
+        a key cut short, an `identity.pem` alone, files beside it that do not load as an identity,
+        or an unencrypted key `ssl` will not load with them, which building the client refuses with
+        a `StorageError` of this library's own. **Beside an encrypted key, what building the client
+        refuses comes out as it came**, and so does a subclass of a caller's own, which a
+        `key_password` callable may raise: no `key_password`, or a password that does not open the
+        key, is no damage, and nothing here tells a key the password given does not open from a key
+        damaged inside its encryption, so nothing names a certificate whose key may be whole for
+        taking away. `what` and `row` name it in that refusal.
+        """
+        found = kept.found
+        if found is None:
+            if not kept.whole:
+                lacking = "whose key is not there whole"
+            elif set(kept.files) == {credentials_module.IDENTITY_FILE}:
+                lacking = (
+                    "whose key stands alone, with no file beside it, as a removal that could not "
+                    "take `identity.pem` away leaves an identity given up"
+                )
+            else:
+                lacking = (
+                    "beside files that do not load as an identity, as a write or a removal "
+                    "stopped part way leaves them"
+                )
+            raise _unusable(kept, what, row, lacking)
+
+        try:
+            return self._as(found, on_wait)
+        except StorageError as error:
+            if type(error) is not StorageError or credentials_module.encrypts_key(
+                kept.files[credentials_module.IDENTITY_FILE]
+            ):
+                raise
+            raise _unusable(kept, what, row, f"which this client cannot open: {error}") from error
+
+    def _as(
+        self, found: credentials_module.Credentials, on_wait: transport.OnWait | None
+    ) -> GateClient:
+        """A client presenting `found`, an identity a renewal keeps beside this client's.
+
+        Dialed as this client dials, and opened with the password that opened this client's own
+        key, which is the password the renewal stored the old key under, and with the password
+        this client was given where its own key needed none: a kept identity encrypted beside an
+        identity that is not was opened with no password at all, and refused for having none. The
+        gate this client compared already is not compared again.
+        """
+        presenting = GateClient(
+            found,
+            connection_timeout=self._connection_timeout,
+            host=self._host,
+            dial=self._dial,
+            retry_busy_timeout=self._retry_busy_timeout,
+            retry_locked_timeout=self._retry_locked_timeout,
+            retry_undecided_timeout=self._retry_undecided_timeout,
+            key_password=self._key_password if self._opened is None else self._opened,
+            on_wait=on_wait,
+        )
+        presenting._compatible = self._compatible
+        return presenting
+
+    def _confirm(self, kept: _Kept, what: str, *, expired: bool = False) -> None:
+        """Refuse to let go of what a renewal kept beside the identity while this is not admitted.
+
+        Asked at `GET /gate/whoami`, presenting the certificate this client presents, before
+        `kept` is given up, or forgotten as `expired`. **Not admitted, nothing kept is let go**:
+        the identity kept may then be what is left of this client the gate admits, as copying a
+        renewed identity given up already into place leaves it, and a clock running ahead of the
+        gate's makes a certificate the gate admits look expired here, this client's own among
+        them, which `_once` refuses before anything is dialed. That is `NotAdmitted` naming the
+        identity kept, which `what` calls it, and how to ask the gate about it, with nothing there
+        touched. **What this client's `on_wait` raises is raised as it came**, `_keeping`, and
+        never read as that answer, as `_admits` reads it, and `stopped` is emptied on the way out.
+        """
+        stopped: list[tuple[GateError, Exception]] = []
+        retry = transport.Retry(
+            busy=self._retry_busy_timeout,
+            locked=self._retry_locked_timeout,
+            undecided=self._retry_undecided_timeout,
+            on_wait=_keeping(self._on_wait, stopped),
+        )
+        try:
+            self._exchange("GET", IDENTITY_PATH, None, _refuse, retry=retry)
+        except NotAdmitted as refused:
+            if stopped and stopped[-1][1] is refused:
+                raise
+
+            refusing = (
+                f"this client's certificate, whose admission key is {self._presenting}, expired "
+                f"at {self._expires:%Y-%m-%dT%H:%M:%SZ} by this machine's clock"
+                if self._expires + CLOCK_LEEWAY < transport.now()
+                else "the gate does not admit the certificate this client presents, whose "
+                f"admission key is {self._presenting}"
+            )
+            letting_go = (
+                f"whose certificate expired at {kept.expiry:%Y-%m-%dT%H:%M:%SZ} by this "
+                "machine's clock, was not forgotten"
+                if expired
+                else "was not given up"
+            )
+            raise NotAdmitted(
+                f"{refusing}, so {what}, kept in {kept.directory}, {letting_go}: it may be the "
+                "identity of this client the gate admits, which "
+                f"`pykeepassgate whoami --directory {kept.directory}` asks the gate. Nothing there "
+                "was touched"
+            ) from refused
+        finally:
+            stopped.clear()
 
     def _give_up(
         self, old: credentials_module.Credentials, *, carry: bool
     ) -> tuple[GateError | None, Exception | None]:
-        """Revoke the certificate a renewal replaced, presenting it, and say why not if not.
+        """Revoke the certificate a renewal replaced, presenting it, and answer with any refusal.
 
-        Opened with the password that opened this client's own key, which is the password the
-        renewal stored the old key under, and with the password this client was given where its
-        own key needed none: a kept identity encrypted beside an identity that is not was opened
-        with no password at all, and refused for having none. A `StorageError` back from here is a
-        refusal to build that client, before anything was dialed. What comes back second is what
-        ended giving it up before a wait on a refusal, and `None` when nothing did.
-
-        **What this client's `on_wait` raises before a wait stops it there**, and so does the
-        `TypeError` for what it hands back: with `carry`, handed back second, beside the refusal
-        that wait was for, and raised as it came otherwise. Never handed back as the refusal
-        giving it up met, whatever its class: a callback raising a `GateError`, the refusal it was
-        handed among them, would read as a revocation the gate turned down, and a callback raising
-        `NotAdmitted` as a certificate given up already. What is no `Exception`, a
-        `KeyboardInterrupt` or a `SystemExit`, is raised as it came either way.
-
-        `stopped` is emptied on the way out, whichever way that is, and nothing handed back stays
-        bound here, since the refusal is read off the list and `raised` is unbound as its handler
-        ends. What the list holds carries a traceback, and the traceback this frame, so the list,
-        the client presenting the old identity and that client's key password would otherwise stay
-        alive until the cyclic collector ran.
+        Presented by `_as`, and given up by `_revoked`. A `StorageError` back from here is a
+        refusal to build the client presenting it, before anything was dialed.
         """
         stopped: list[tuple[GateError, Exception]] = []
         try:
-            giving_up = GateClient(
-                old,
-                connection_timeout=self._connection_timeout,
-                host=self._host,
-                dial=self._dial,
-                retry_busy_timeout=self._retry_busy_timeout,
-                retry_locked_timeout=self._retry_locked_timeout,
-                retry_undecided_timeout=self._retry_undecided_timeout,
-                key_password=self._key_password if self._opened is None else self._opened,
-                on_wait=_keeping(self._on_wait, stopped),
-            )
-            # The gate this client compared already, which the renewal has just been answered by.
-            giving_up._compatible = self._compatible
-            giving_up.revoke_certificate()
-        except Exception as raised:
-            # What the callback raised ends the call it was raised in, so only the last exception
-            # kept can have reached here.
-            if stopped and stopped[-1][1] is raised:
-                if not carry:
-                    raise
+            giving_up = self._as(old, _keeping(self._on_wait, stopped))
+        except GateError as refused:
+            return refused, None
 
-                return stopped[-1][0], raised
-
-            if isinstance(raised, NotAdmitted):
-                # Already refused, by a `401` or because it has expired, which is what giving it
-                # up was for.
-                return None, None
-
-            if isinstance(raised, GateError):
-                return raised, None
-
-            raise
-        finally:
-            stopped.clear()
-
-        return None, None
+        return _revoked(giving_up, stopped, carry=carry)
 
     def _become(self, renewed: credentials_module.Credentials) -> None:
         """Carry on as a renewed identity: its certificate, its anchor and its gate key."""
         context = transport.paired_context(renewed.authority, renewed.identity, self._unlock)
+        gate_key = renewed.gate_key
+        certificate = credentials_module.certificate_in(renewed.identity)
+        presenting = credentials_module.admission_key_of(certificate)
         self._credentials = renewed
         self._context = context
-        self._gate_key = renewed.gate_key
+        self._gate_key = gate_key
+        self._presenting = presenting
+        self._expires = certificate.not_valid_after_utc
 
     def _unlock(self) -> bytes:
         """The password `ssl` asks for when this client's key is encrypted, asked for once.
@@ -2088,23 +2299,27 @@ class GateClient:
         busy KeePass sees a different name each time rather than one repeated.
 
         **A certificate that has expired is refused here, before anything is dialed.** The gate
-        refuses one as it refuses a stranger, `401` with nothing to say why, and this client
-        would then report the missing record its `401` usually means, when the record is there
-        and the certificate is what ran out. What is stored says when it expires, so this says
-        so by name, and spends no connection learning it. **Only once `CLOCK_LEEWAY` has passed
-        as well**, since the gate judges by its own clock and this one may run ahead of it:
-        until then the gate is asked, and still serves, and renews, a certificate it holds
-        current.
+        refuses an expired certificate as it refuses a stranger, `401` with no reason given, and
+        this client would then report the missing record its `401` usually means, when the record is
+        there and the certificate is what ran out. The certificate itself holds the moment it
+        expires, so this names that moment, and spends no connection learning it. **Judged by the
+        certificate this client presents**, as the gate judges, and not by the expiry `client.json`
+        stores: a crash or a power loss while a renewal writes the four files over can leave the
+        renewed certificate beside the `client.json` it renewed from, and once the old expiry
+        passed, every request was refused as expired and `revoke` forgot the only key of a
+        certificate the gate admits. **Only once `CLOCK_LEEWAY` has passed as well**, since the gate
+        judges by its own clock and this machine's may run ahead of it: until then the gate is
+        asked, and still serves, and renews, a certificate it holds current.
 
         `sent`, where given, is told whether this attempt began writing its request.
         """
         if sent is not None:
             sent.written = False
 
-        if self._credentials.expired_by(CLOCK_LEEWAY):
+        if self._expires + CLOCK_LEEWAY < transport.now():
             raise NotAdmitted(
-                f"this client's certificate expired at {self._credentials.expires}, so the gate "
-                "refuses it. To go on reaching the gate, pair again, since a renewal needs a "
+                f"this client's certificate expired at {self._expires:%Y-%m-%dT%H:%M:%SZ}, so the "
+                "gate refuses it. To go on reaching the gate, pair again, since a renewal needs a "
                 "certificate that has not expired; what is stored for this one protects nothing "
                 "now, and forgetting it, which `revoke` does, takes it away"
             )
@@ -2302,156 +2517,538 @@ def _beside(directory: Path, purpose: str) -> Path:
     return whole.with_name(f"{whole.name}.{purpose}")
 
 
-def _held(directory: Path) -> dict[str, bytes]:
-    """The four files of the identity in a directory, as they are, before a renewal changes them."""
-    held: dict[str, bytes] = {}
+def _read(path: Path) -> bytes | None:
+    """The bytes of a file a renewal decides by, or `None` where it is not there.
+
+    **Not there takes in a name under a file**, a file where the directory belongs, which Linux
+    answers with `NotADirectoryError` and Windows with `FileNotFoundError`: such a file holds no
+    identity, and refusing it as a file that will not read named it as what may hold the only key
+    of a certificate the gate admits, on Linux alone.
+
+    **A file there that will not read refuses the renewal**, `_unread`: held open for a moment by
+    another program, an antivirus scanner on Windows among them, it may hold the only key of a
+    certificate the gate admits, the identity in place, a renewed identity not yet in place or the
+    copy of an identity still to be given up, and nothing tells which. Every file a renewal decides
+    by is read here, before anything is asked of the gate, and `_stranded` names nothing over it.
+    """
+    try:
+        return path.read_bytes()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError as error:
+        raise _unread(path, error) from error
+
+
+def _files(directory: Path) -> dict[str, bytes]:
+    """Each of the four files of the identity in a directory that is there, as `_read` reads it."""
+    files: dict[str, bytes] = {}
     for name in credentials_module.FILES:
-        try:
-            held[name] = (directory / name).read_bytes()
-        except OSError as error:
-            raise StorageError(f"{directory / name} will not read: {error}") from error
+        content = _read(directory / name)
+        if content is not None:
+            files[name] = content
 
-    return held
+    return files
 
 
-def _alike(staging: Path, directory: Path) -> bool:
-    """Whether two directories hold the same four files, byte for byte, as a copy left behind does.
+def _presents(identity: bytes, presenting: str) -> bool:
+    """Whether the bytes of an `identity.pem` hold the certificate `presenting` names, and its key.
 
-    A file that will not read in either makes them unlike, so that nothing is forgotten on it.
+    `presenting` is an admission key, and the key after the certificate is whole as
+    `credentials.holds_key` reads it, without a password. A key in a form `cryptography` does not
+    support is no key this client can tell whole, as `_whole` refuses it beside the identity.
     """
     try:
-        return _held(staging) == _held(directory)
-    except StorageError:
+        certificate = x509.load_pem_x509_certificate(identity)
+        return credentials_module.admission_key_of(certificate) == presenting and (
+            credentials_module.holds_key(identity)
+        )
+    except (ValueError, UnsupportedAlgorithm):
         return False
 
 
-def _same(found: credentials_module.Credentials, live: credentials_module.Credentials) -> bool:
-    """Whether two stored identities hold one certificate, so that one is a copy of the other."""
-    try:
-        return found.admission_key == live.admission_key
-    except StorageError:
-        return False
+@dataclass(frozen=True)
+class _Kept:
+    """What a renewal keeps in a directory beside the identity's own, read once, `_kept_in`."""
+
+    directory: Path
+    #: Each of the four files that is there, as it read.
+    files: dict[str, bytes]
+    #: The admission key of the certificate `identity.pem` holds, which the clients page shows.
+    key: str
+    #: When that certificate expires, read off the certificate itself.
+    expiry: datetime
+    #: Who it is: the subject `client.json` stores, or the certificate's where that does not load.
+    subject: str
+    #: The identity `client.json` loads as, or `None`.
+    stored: credentials_module.Credentials | None
+    #: Whether the whole of the key follows the certificate, `_whole`.
+    whole: bool
+
+    @property
+    def found(self) -> credentials_module.Credentials | None:
+        """The identity there where nothing it needs is missing, so that it can be presented.
+
+        `client.json` loads, the key is whole, and every file of the four is there; `None`
+        otherwise.
+        """
+        if self.whole and len(self.files) == len(credentials_module.FILES):
+            return self.stored
+
+        return None
 
 
-def _anchored_alike(
-    found: credentials_module.Credentials, live: credentials_module.Credentials
-) -> bool:
-    """Whether two stored identities trust one authority, byte for byte.
+def _kept_in(directory: Path) -> _Kept | None:
+    """What a renewal keeps in a directory beside the identity's own, or `None` for no certificate.
 
-    A renewal never changes it: the gate hands over the authority it serves, never an authority a
-    record names, so everything a renewal of a client leaves beside it trusts what the client
-    trusts. A file that will not read trusts nothing this client can compare.
+    **A certificate that reads in `identity.pem` is kept**, whatever else is there or is not: what
+    the file holds may be the only key of a certificate the gate admits, and where the key is cut
+    short, the certificate is still what names it to the operator. `None` where no certificate
+    reads, which leaves nothing the gate could admit and nothing to name: what a renewal stopped
+    before its answer leaves, files opened and never written, and what a removal leaves once it has
+    taken `identity.pem`, which `forget` takes first. What is decided here is decided on the bytes
+    `_files` read, `client.json` aside, which `credentials.load` reads again to load it, and a file
+    that will not read refuses the renewal, and so does a key in a form this client cannot read,
+    `_whole`. A link at the name is refused rather than read through, `credentials.refuse_link`.
     """
+    credentials_module.refuse_link(directory)
+    files = _files(directory)
+    identity = files.get(credentials_module.IDENTITY_FILE)
+    if identity is None:
+        return None
+
     try:
-        return found.authority.read_bytes() == live.authority.read_bytes()
-    except OSError:
-        return False
+        certificate = x509.load_pem_x509_certificate(identity)
+    except ValueError:
+        return None
 
+    stored: credentials_module.Credentials | None = None
+    if credentials_module.DETAILS_FILE in files:
+        with contextlib.suppress(StorageError):
+            stored = credentials_module.load(directory)
 
-def _vouched(
-    retired: Path,
-    live: credentials_module.Credentials,
-    renewed: credentials_module.Credentials,
-) -> bool:
-    """Whether `retired` holds a copy of this client's certificate under the renewed identity's key.
-
-    What a renewal whose answer corrected the key writes before it stores the renewed identity,
-    so a renewed identity found with it is this client's, renewed from the certificate in place.
-    A link there is refused, as `_settle` refuses it, rather than read through.
-    """
-    credentials_module.refuse_link(retired)
-    try:
-        copy = credentials_module.load(retired)
-    except StorageError:
-        return False
-
-    return (
-        copy.client_key == renewed.client_key
-        and _same(copy, live)
-        and _anchored_alike(copy, live)
+    return _Kept(
+        directory=directory,
+        files=files,
+        key=credentials_module.admission_key_of(certificate),
+        expiry=certificate.not_valid_after_utc,
+        subject=certificate.subject.rfc4514_string() if stored is None else stored.subject,
+        stored=stored,
+        whole=_whole(directory / credentials_module.IDENTITY_FILE, identity),
     )
 
 
-def _copy_beside(
-    retired: Path, renewed: credentials_module.Credentials
-) -> credentials_module.Credentials | None:
-    """The copy of the identity a renewed identity was renewed from, where `retired` holds it.
+def _expired(kept: _Kept) -> bool:
+    """Whether the certificate kept expired more than `CLOCK_LEEWAY` ago by this machine's clock.
 
-    Written under the renewed identity's key by the renewal that left both, and trusting the
-    authority the renewed identity trusts: anything else there is no copy a refusal can name. A
-    link there is refused, as `_settle` refuses it, rather than read through.
+    Judged by the certificate itself, which is what the gate judges by, with the leeway a clock
+    running ahead of the gate's is owed, as a request allows it before it dials: the gate refuses
+    that certificate, so nothing kept for it is worth keeping.
     """
-    credentials_module.refuse_link(retired)
-    try:
-        copy = credentials_module.load(retired)
-    except StorageError:
-        return None
-
-    if copy.client_key != renewed.client_key or not _anchored_alike(copy, renewed):
-        return None
-    return copy
+    return kept.expiry + CLOCK_LEEWAY < transport.now()
 
 
-def _holds(directory: Path, copy: credentials_module.Credentials) -> bool:
-    """Whether `directory` holds the identity `copy` was made of, whole, under whichever key.
+def _whole(path: Path, identity: bytes) -> bool:
+    """Whether the bytes of the `identity.pem` at `path` hold a certificate and the key after it.
 
-    The copy carries the answer's key, and the identity it was made of may still carry the key
-    stored before, so the two are compared under the key the copy carries. A file that will not
-    read in either leaves nothing whole to compare.
+    `credentials.holds_key`, and a key in a form `cryptography` reads to its end and does not
+    support, `UnsupportedAlgorithm`, is a `StorageError` naming the file: the key is there, whole
+    for all this client can tell, so it may be the only key of a certificate the gate admits, and
+    writing over it would destroy that key.
     """
     try:
-        return credentials_module.carrying(_held(directory), copy.client_key) == _held(
-            copy.directory
-        )
-    except StorageError:
+        return credentials_module.holds_key(identity)
+    except UnsupportedAlgorithm as error:
+        raise StorageError(
+            f"{path} holds a key in a form this client cannot read: {error}. It may be the only "
+            "key of a certificate the gate admits, so nothing was asked of the gate and nothing "
+            "there was touched: move that directory elsewhere, and renew again"
+        ) from error
+
+
+def _unread(path: Path, error: OSError) -> StorageError:
+    """The refusal to renew beside a file that will not read, which may hold the only key."""
+    return StorageError(
+        f"{path} will not read: {error}. What it holds may be the only key of a certificate the "
+        "gate admits, so nothing was asked of the gate and nothing there was touched: renew "
+        "again once it reads"
+    )
+
+
+def _trusts_alike(found: dict[str, bytes], other: dict[str, bytes]) -> bool | None:
+    """Whether two identities' `authority.pem` trust the same authority, or `None` if nothing tells.
+
+    A renewal never changes it: the gate hands over the authority it serves, never an authority a
+    record names, so everything a renewal of a client leaves beside it trusts what the client
+    trusts. **Compared as the certificates each file holds**, `credentials.anchors`, rather than
+    byte for byte: a crash while a renewal writes the identity's four files over can leave its
+    `authority.pem` missing its last line break, which still opens, and which is the same
+    authority. A second certificate written after the first is another authority. **`None` where
+    either file is gone or holds no certificate that reads**, which a crash while a renewal stored
+    an identity, or a removal stopped part way, leaves, and which trusts nothing to compare.
+    """
+    first = found.get(credentials_module.AUTHORITY_FILE)
+    second = other.get(credentials_module.AUTHORITY_FILE)
+    if first is None or second is None:
+        return None
+
+    try:
+        return credentials_module.anchors(first) == credentials_module.anchors(second)
+    except ValueError:
+        return None
+
+
+def _copy_beside(retired: Path, renewed: _Kept, *, of: str | None = None) -> _Kept | None:
+    """The copy of the identity a renewed identity was renewed from, where `retired` holds it whole.
+
+    Written under the renewed identity's key by the renewal that left both, trusting the authority
+    the renewed identity trusts and holding a certificate other than the renewed certificate, with
+    every file of the four there and its key whole, `_Kept.found`, as the renewed identity has
+    them, and holding the certificate whose admission key is `of`, where given: anything else
+    there is no copy a refusal can name. A link there is refused, as `_settle` refuses it, rather
+    than read through.
+    """
+    copy = _kept_in(retired)
+    if copy is None or copy.found is None or renewed.found is None or copy.key == renewed.key:
+        return None
+
+    if of is not None and copy.key != of:
+        return None
+
+    if copy.found.client_key != renewed.found.client_key:
+        return None
+
+    return copy if _trusts_alike(copy.files, renewed.files) else None
+
+
+def _unusable(kept: _Kept, what: str, row: str, lacking: str) -> StorageError:
+    """The refusal to renew beside a certificate nothing can present, which the gate may admit.
+
+    Nothing can ask the gate about it or give it up, and once written over it would stay admitted
+    until it expires with nothing left to name it, so it is named by its admission key for the
+    operator to take away alone, `_row`, where the clients page still lists it: a removal stopped
+    part way leaves this of a certificate given up already, which the page lists no more, and then
+    removing the directory is all there is to do. Removing the directory lets the renewal go on.
+    `what` is what the directory keeps, `row` where its certificate usually is among its client's
+    rows, and `lacking` what stops anything presenting it.
+    """
+    return StorageError(
+        f"{kept.directory} holds {what}, {kept.subject}, whose certificate reads and {lacking}, "
+        "so nothing can present it to ask the gate about it or to give it up, and the gate may "
+        f"admit it until it expires at {kept.expiry:%Y-%m-%dT%H:%M:%SZ}. Nothing was asked of "
+        "the gate and nothing there was touched: have the operator take that certificate away "
+        f"where the clients page still lists it, and then remove {kept.directory}, which lets the "
+        "renewal go on. A certificate given up already is listed no more, and removing "
+        f"{kept.directory} is then all there is to do. Where it is listed, it is "
+        f"{_row(kept.key, row)}. {_TAKE_AWAY}"
+    )
+
+
+def _admits(asking: GateClient, stopped: list[tuple[GateError, Exception]]) -> bool:
+    """Whether the gate admits the certificate `asking` presents, asked at `GET /gate/whoami`.
+
+    `NotAdmitted` is the gate's answer that it does not, a certificate given up since among it,
+    and whatever else asking raises is raised as it came, since nothing is known then. **What this
+    client's `on_wait` raises is raised as it came as well**, `_keeping`, and never read as that
+    answer: a callback raising `NotAdmitted` would otherwise have a renewed identity the gate
+    admits forgotten, with the only key of its certificate. `stopped` is emptied on the way out,
+    as `_revoked` empties it.
+    """
+    try:
+        asking.identity()
+    except NotAdmitted as refused:
+        if stopped and stopped[-1][1] is refused:
+            raise
+
         return False
+    finally:
+        stopped.clear()
+
+    return True
+
+
+def _revoked(
+    giving_up: GateClient, stopped: list[tuple[GateError, Exception]], *, carry: bool
+) -> tuple[GateError | None, Exception | None]:
+    """Give up the certificate `giving_up` presents, and answer with why not where it was not.
+
+    What comes back first is the refusal giving it up met, and `None` where it was given up or the
+    gate refuses it already. What comes back second is what ended giving it up before a wait on a
+    refusal, and `None` when nothing did.
+
+    **What this client's `on_wait` raises before a wait stops it there**, and so does the
+    `TypeError` for what it hands back, kept in `stopped` by `_keeping`: with `carry`, handed back
+    second, beside the refusal that wait was for, and raised as it came otherwise. Never handed
+    back as the refusal giving it up met, whatever its class: a callback raising a `GateError`,
+    the refusal it was handed among them, would read as a revocation the gate turned down, and a
+    callback raising `NotAdmitted` as a certificate given up already. What is no `Exception`, a
+    `KeyboardInterrupt` or a `SystemExit`, is raised as it came either way.
+
+    `stopped` is emptied on the way out, whichever way that is, and nothing handed back stays
+    bound here, since the refusal is read off the list and `raised` is unbound as its handler
+    ends. What the list holds carries a traceback, and the traceback this frame, so the list, the
+    client presenting the old identity and that client's key password would otherwise stay alive
+    until the cyclic collector ran.
+    """
+    try:
+        giving_up.revoke_certificate()
+    except Exception as raised:
+        # What the callback raised ends the call it was raised in, so only the last exception
+        # kept can have reached here.
+        if stopped and stopped[-1][1] is raised:
+            if not carry:
+                raise
+
+            return stopped[-1][0], raised
+
+        if isinstance(raised, NotAdmitted):
+            # Already refused, by a `401` or because it has expired, which is what giving it
+            # up was for.
+            return None, None
+
+        if isinstance(raised, GateError):
+            return raised, None
+
+        raise
+    finally:
+        stopped.clear()
+
+    return None, None
+
+
+#: How many characters of an admission key the first line of a row's menu shows on the clients
+#: page, `ClientList.ShortKeyLength`, which a test reads off the plugin's source to hold this to.
+_MENU_KEY_LENGTH = 8
+
+#: Where a certificate a renewal renewed from usually is among its client's rows.
+_EARLIER_ROW = "a row of this client reading earlier certificate"
+
+#: Where the certificate a renewal issued usually is among its client's rows.
+_OWN_ROW = "this client's own row, the first of its rows, which carries the X"
+
+#: What a renewal keeps in `<dir>.renewing`, as a refusal names it.
+_RENEWED = "a renewed identity an earlier renewal was given and left there"
+
+#: What a renewal keeps in `<dir>.retired`, as a refusal names it.
+_RENEWED_FROM = "the identity an earlier renewal renewed from"
+
+#: What takes a single certificate away on the clients page, `STORE.md` §615 and §648.
+_TAKE_AWAY = (
+    "Take certificate away, in the menu of a row, takes the certificate of that row away alone, "
+    "where Revoke and the X revoke the client, with every certificate it holds"
+)
+
+
+def _row(key: str, row: str) -> str:
+    """The certificate whose admission key is `key`, as the operator finds it on the clients page.
+
+    The clients page tells a certificate from another by its admission key, `ClientList.cs`:
+    the tooltip of a row shows it whole and the first line of its menu begins with its start, and
+    no column holds it. Which of a client's rows a certificate is follows from when the gate
+    admitted each, by the gate's clock, so `row` is written as what it usually is, and the key
+    decides. **The client key is left out**: the key a renewal stored is not always the key the
+    gate's record carries, and the admission key alone names the row.
+    """
+    return (
+        f"the certificate with the admission key {key} on the KPG tab's clients page: the tooltip "
+        "of its row shows that key, the first line of its menu begins with Certificate "
+        f"{key[:_MENU_KEY_LENGTH]}, and it is usually {row}"
+    )
+
+
+def _taking_away(key: str, *, row: str) -> str:
+    """Where the operator finds the certificate whose admission key is `key`, to take it away alone.
+
+    `_row`, and **Take certificate away takes the certificate of its row away alone**, where Revoke
+    and the X revoke the client, with every certificate it holds, `_TAKE_AWAY`.
+    """
+    return f"It is {_row(key, row)}. {_TAKE_AWAY}"
 
 
 def _finishing(
-    directory: Path, staging: Path, retired: Path, *, offered: bool, held: bool, copied: bool
+    directory: Path,
+    staging: Path,
+    retired: Path,
+    *,
+    renewed: str,
+    former: str | None,
+    copied: bool,
 ) -> str:
     """How a person puts a renewed identity left in `staging` in place, or gives it up.
 
-    **Giving it up is offered only where that leaves an identity in place**: never while
-    `directory` presents the renewed certificate, which giving it up would revoke, and where
-    `directory` does not hold the identity it renewed from whole, only after the copy in `retired`
-    is put back over it, which `offered` without `held` asks for. **Without a copy `copied` into
-    `retired`, nothing is left for a later renewal to give up**, so putting the renewed identity
-    in place by hand leaves the certificate it renewed from admitted with nobody holding its key:
-    that certificate is given up first, with `revoke --directory` while `directory` still holds
-    it, or by the operator.
+    `renewed` is the admission key of the renewed certificate, and `former` the admission key of
+    the certificate it renewed from where `directory` holds that identity whole, and `None` where
+    it does not. **Giving the renewed identity up is offered only with `former`**: never while
+    `directory` presents the renewed certificate, which giving it up would revoke, nor while it
+    holds no identity whole. **With a copy `copied` into `retired`**, the identity it renewed from
+    is left there for a later renewal to give up. **Without a copy**, nothing is left for a later
+    renewal to give up, so the certificate it renewed from is given up first, with `revoke
+    --directory` while `directory` holds it or by the operator, by its admission key `former`,
+    `_taking_away`, and the renewed identity copied in after that, which makes the directory
+    again where the revocation took it away. **Where `directory` no longer holds it either**,
+    nothing here can tell a copy never made from a copy given up, so the operator is asked to keep
+    the renewed certificate, by its admission key, and to take away alone the certificate it
+    renewed from where the page still lists it. **The client's other rows are not called
+    disposable**: an identity copied to another machine and renewed there holds a certificate of
+    the same client, which a program there presents. The keys decide which certificate is which,
+    `_row`.
     """
-    steps = f"copy the four files in {staging} over the files in {directory} and remove {staging}"
-    given_up = f"give it up with `pykeepassgate revoke --directory {staging}`"
-    if offered and held:
-        steps += f", or {given_up}"
-    elif offered and copied:
-        steps += (
-            f", or copy the four files in {retired} over the files in {directory}, which no "
-            f"longer holds the identity it renewed from whole, and then {given_up}"
-        )
-
+    putting = f"copy the four files in {staging} over the files in {directory} and remove {staging}"
+    giving = f"give the renewed identity up with `pykeepassgate revoke --directory {staging}`"
     if copied:
-        instead = (
-            ", or forgets the copy once the renewed identity is given up instead" if offered else ""
+        kept = (
+            f"A copy of the identity it renewed from is whole in {retired}: leave it there. A "
+            "later renewal gives that identity up once the renewed identity is in place"
         )
+        if former is None:
+            return f"{putting}. {kept}"
+
         return (
-            f"{steps}. A copy of the identity it renewed from is whole in {retired}: leave it "
-            "there. A later renewal gives that identity up once the renewed identity is in "
-            f"place{instead}"
+            f"{putting}, or {giving}. {kept}, or forgets the copy once the renewed identity is "
+            "given up instead"
         )
 
-    if held:
+    if former is not None:
         return (
-            f"{steps}. No copy of the identity it renewed from is kept, so putting the renewed "
-            "identity in place by hand leaves its certificate admitted with nothing here holding "
-            "its key: give that certificate up first, with "
-            f"`pykeepassgate revoke --directory {directory}`, or have the operator take it away"
+            "first give up the certificate it renewed from, since no copy of its identity is kept "
+            f"for a later renewal to give up: with `pykeepassgate revoke --directory {directory}`, "
+            f"which takes the four files in {directory} away, or by having the operator take it "
+            f"away alone. {_taking_away(former, row=_EARLIER_ROW)}. Then copy the four files in "
+            f"{staging} into {directory}, which the copy makes again where the revocation took it "
+            f"away, and remove {staging}, keeping the renewed certificate, whose admission key is "
+            f"{renewed}. Or, instead of both, {giving}, which leaves {directory} as it is"
         )
 
     return (
-        f"{steps}. No copy of the identity it renewed from is kept, and nothing here holds its "
-        "key: have the operator take its certificate away"
+        f"{putting}. No copy of the identity it renewed from is kept, and nothing here holds its "
+        f"key. Keep the renewed certificate, which is {_row(renewed, _OWN_ROW)}. Have the "
+        "operator take away alone the certificate it renewed from, where the clients page still "
+        f"lists it, usually {_EARLIER_ROW}. A row whose certificate a program elsewhere presents, "
+        "as a copy of this identity renewed on another machine leaves it, is that program's, and "
+        f"stays. {_TAKE_AWAY}"
+    )
+
+
+@contextlib.contextmanager
+def _naming_renewal(directory: Path) -> Iterator[None]:
+    """Where reading the identity in `directory` fails, name a renewal stopped writing it over.
+
+    A `StorageError` raised inside is raised again where `_stranded` finds what such a renewal
+    leaves, led by the renewed identity and how to put it in place, and naming what would not open
+    after them, so that what that advises, to pair again over a `gate.key` cut short among it, is
+    read after the renewal to finish; and as it came otherwise. **This library's own
+    `StorageError` alone**: `NotPaired` is no file cut short, since a renewal writes the four files
+    over in place, so their names were there already and none goes, and a subclass of a caller's
+    own, which a `key_password` callable may raise, comes out as it was raised.
+    """
+    try:
+        yield
+    except StorageError as error:
+        if type(error) is not StorageError:
+            raise
+        finishing = _stranded(directory)
+        if finishing is None:
+            raise
+        raise StorageError(f"{finishing}. Until then {directory} does not open: {error}") from error
+
+
+def _stranded(directory: Path) -> str | None:
+    """How to finish a renewal stopped while it wrote over the identity in `directory`, if any.
+
+    **Decided by what `directory` holds.** A renewal writes over the identity's own four files only
+    once the renewed identity is whole in `<dir>.renewing` and a copy of the identity it renewed
+    from whole in `<dir>.retired`, so what a crash or a power loss while it writes leaves there is
+    each file as either of the two has it, whole or cut short, and a file cut short among them,
+    `_written_over`. Only then is the renewed identity named, as the identity to put in place: the
+    gate hands it over only once its record is saved, and with the copy beside it the next renewal
+    gives up the certificate the copy holds. A copy is what `_copy_beside` takes for this renewed
+    identity's, and **without a copy nothing is named**: that is a copy given up by hand since,
+    and what is left cannot tie the four files to this renewal, since `gate.key` and
+    `authority.pem` are the same for every identity of a database and a certificate cut short can
+    begin any certificate the authority issues. The renewal that left it either stopped there, or
+    put it in place and could not take `<dir>.renewing` away, and a file in place was cut short
+    later, so the message calls it a renewed identity an earlier renewal was given and left there,
+    which is true either way.
+    **Nothing here asks the gate**, since nothing opens, so the renewed identity is put in place
+    only unless it was given up since, which the message names the command to ask: `revoke
+    --directory` gives a renewed identity up before it removes its files, and a crash between the
+    two, or a revocation answered `not verified`, leaves them.
+
+    **Anything else names nothing**: an identity in `directory` that is neither, as pairing again
+    leaves it, whose only key copying over it would destroy for an identity that may have been taken
+    away by then; four whole files there, whichever identity each is from, which failed to open for
+    some other reason, a password among them, that finishing would not mend; a renewed identity
+    nothing could present, `_Kept.found`; a renewed certificate that has expired by this machine's
+    clock, `_expired`, which nothing here can ask the gate about, since nothing opens; and a file
+    there or beside it that will not read, which nothing can compare. A link at either name is
+    refused rather than read through, as a renewal refuses it.
+
+    **What fails while it looks names nothing**, and the error being raised is raised as it came:
+    the `StorageError` of a file that will not read or of a link, and an `OSError`, a `ValueError`
+    or an `UnsupportedAlgorithm` from whatever else reads the disk or a certificate here.
+    """
+    try:
+        staging, retired = _beside(directory, "renewing"), _beside(directory, "retired")
+        renewed = _kept_in(staging)
+        if renewed is None or renewed.found is None or _expired(renewed):
+            return None
+        copy = _copy_beside(retired, renewed)
+        if copy is None:
+            return None
+        live = _files(directory)
+        if len(live) < len(credentials_module.FILES) or not _written_over(
+            live, renewed.files, copy.files, renewed.found.client_key
+        ):
+            return None
+    except (StorageError, OSError, ValueError, UnsupportedAlgorithm):
+        return None
+
+    finishing = _finishing(
+        directory, staging, retired, renewed=renewed.key, former=None, copied=True
+    )
+    return (
+        f"{staging} holds a renewed identity, {renewed.subject}, which an earlier renewal was "
+        f"given and left there, while {directory} holds parts of it or of the identity it renewed "
+        "from, and neither whole. Unless it was given up since, which "
+        f"`pykeepassgate whoami --directory {staging}` asks the gate, put it in place rather than "
+        f"pairing again. To do that, {finishing}"
+    )
+
+
+def _written_over(
+    live: dict[str, bytes], fresh: dict[str, bytes], kept: dict[str, bytes], client_key: str
+) -> bool:
+    """Whether `live` is what writing `fresh` over an identity can leave part way, and not whole.
+
+    Each file is truncated and then written, so a crash or a power loss leaves each of the four as
+    it was, which is as the copy `kept` has it, or as `fresh` has it, whole or cut short, empty
+    among it; and a write back of `kept`, which follows a write over that failed, leaves a file cut
+    short from `kept` as well. `kept` carries `client_key` where the answer corrected the key, so
+    `client.json` as it was is compared under that key, as `_holds` compares it. **A file of the
+    four is cut short**, since four whole files open, whichever identity each is from, or fail to
+    for some other reason, a password among them, that finishing would not mend.
+
+    **This takes in more than a renewal leaves**, four empty files beside both copies among it, and
+    a write over and a write back that each cut a different file short. That costs nothing: what
+    passes is named for the advice it leads to, to copy `fresh` over `live`, and every byte `live`
+    then loses is in `fresh` or in `kept` already.
+    """
+    if live == fresh:
+        return False
+
+    restored = credentials_module.carrying(live, client_key)
+    if restored == kept:
+        return False
+
+    cut = any(
+        len(live[name]) < len(whole[name]) and whole[name].startswith(live[name])
+        for name in credentials_module.FILES
+        for whole in (fresh, kept)
+    )
+    return cut and all(
+        fresh[name].startswith(live[name])
+        or kept[name].startswith(live[name])
+        or restored[name] == kept[name]
+        for name in credentials_module.FILES
     )
 
 
@@ -2467,6 +3064,7 @@ def _put_in_place(
     fresh: dict[str, bytes],
     stored: str,
     corrected: bool,
+    former: str,
 ) -> None:
     """Store the renewed identity and a copy of the old identity, put it in place, and tidy up.
 
@@ -2479,17 +3077,16 @@ def _put_in_place(
     flush after them has put the renewed identity in place: those four names were there already,
     and each file is flushed as it is written.
 
-    **The renewed identity first**, since it is admitted and nothing else holds its key: until it
-    is whole in `staging`, a crash, a power loss or a failure of that write loses it, and the gate
-    admits a certificate nobody holds, which the message for a failed write names by its
-    admission key. **The copy first where the answer `corrected` the key**, `kept` already under
-    the answer's key: from the moment the renewed identity is stored until it is put in place, a
-    copy of this client's certificate under the renewed identity's key stands beside it, which is
-    what tells a later renewal the renewed identity is this client's where the key `stored` for
-    this client was wrong. A copy that cannot be made still leaves the renewed identity stored,
-    but under `stored`, the key of the identity still in place: with no copy beside them, a key
-    they share is all that ties the two together. Once it is in place, the next renewal corrects
-    the key.
+    **The renewed identity first**, since it is admitted and nothing else holds its key: until it is
+    whole in `staging`, a crash, a power loss or a failure of that write loses it, and the gate
+    admits a certificate nobody holds, which the message for a failed write names by its admission
+    key. **The copy first where the answer's key corrects the key `stored`**, `corrected`, `kept`
+    already under the answer's key: from the moment the renewed identity is stored until it is put
+    in place, a copy of this client's certificate under the renewed identity's key stands beside it,
+    which is what tells a later renewal the renewed identity is this client's where the key `stored`
+    for this client was wrong. A copy that cannot be made still leaves the renewed identity stored,
+    but under `stored`, the key of the identity still in place: with no copy beside them, a key they
+    share is all that ties the two together. Once it is in place, the next renewal corrects the key.
 
     **What each of the three writes leaves is judged by whether its four files were written**,
     `Prepared._written`, never by whether the write raised: four files written and a directory
@@ -2502,8 +3099,13 @@ def _put_in_place(
     own in `staging`, which loses the renewed identity where that happens before it is in place.
     No order of writes avoids that without a flush that works.
 
+    The messages name the renewed certificate, and the certificate it renewed from, which `held`
+    holds, by their admission keys, `former` for the second, as the clients page shows them.
     Every handle is closed before anything is taken away, which Windows needs.
     """
+    renewed = credentials_module.admission_key_of(
+        x509.load_pem_x509_certificate(fresh[credentials_module.IDENTITY_FILE])
+    )
 
     def close() -> None:
         for each in (renewing, keeping, live):
@@ -2521,7 +3123,12 @@ def _put_in_place(
             if not isinstance(error, Exception):
                 raise error
             finishing = _finishing(
-                directory, staging, retired, offered=True, held=True, copied=keeping._written
+                directory,
+                staging,
+                retired,
+                renewed=renewed,
+                former=former,
+                copied=keeping._written,
             )
             raise StorageError(
                 f"the renewed identity is whole in {staging} and the gate admits it, and it could "
@@ -2539,8 +3146,9 @@ def _put_in_place(
                 retired.rmdir()
         if not isinstance(error, Exception):
             raise error
-        # Named by its admission key, which the clients page shows on every row, and by both
-        # errors where the copy, written first under a corrected key, could not be made either.
+        # Named by its admission key, which the tooltip of its row on the clients page shows, and
+        # by both errors where the copy, written first under a corrected key, could not be made
+        # either.
         before = (
             ""
             if copying is None
@@ -2549,11 +3157,9 @@ def _put_in_place(
         )
         raise StorageError(
             "the renewed certificate could not be stored, and the gate admits it all the same: "
-            f"{error}.{before} Nothing here holds its key: have the operator take it away alone, "
-            "with Take certificate away in the menu of its row on the KPG tab's clients page, "
-            "which is the first row of this client there and shows the admission key "
-            f"{credentials_module.admission_key_in(fresh)}. The identity it renewed from is "
-            f"still in {directory} and still admitted"
+            f"{error}.{before} Nothing here holds its key: have the operator take it away alone. "
+            + _taking_away(renewed, row=_OWN_ROW)
+            + f". The identity it renewed from is still in {directory} and still admitted"
         ) from error
 
     def put_back(error: BaseException) -> NoReturn:
@@ -2566,17 +3172,10 @@ def _put_in_place(
         # failed before changing a byte leave it as it was, under the key stored before.
         now: dict[str, bytes] | None
         try:
-            now = _held(directory)
+            now = _files(directory)
         except StorageError:
             now = None
         restored = now == kept
-
-        if restored:
-            # Back in place under the answer's key, so the copy is no kept identity, and a later
-            # renewal that found it would otherwise give up this client's own certificate.
-            with contextlib.suppress(StorageError):
-                credentials_module.forget(retired)
-
         if not isinstance(error, Exception):
             raise error
 
@@ -2594,8 +3193,16 @@ def _put_in_place(
                 "admitted"
             )
         whole = restored or now == held
+        # The copy stays, put back or not, which is what a renewal stopped before the write over
+        # leaves: the next renewal refuses to start over the renewed identity, and forgets the
+        # copy without asking once the renewed identity is given up instead.
         finishing = _finishing(
-            directory, staging, retired, offered=whole, held=whole, copied=not restored
+            directory,
+            staging,
+            retired,
+            renewed=renewed,
+            former=former if whole else None,
+            copied=True,
         )
         raise StorageError(
             f"the renewed identity is whole in {staging} and the gate admits it, and it could not "
@@ -2604,9 +3211,11 @@ def _put_in_place(
 
     def tidy() -> None:
         close()
-        # A copy now, of what is in place. A copy left behind is recognized as a copy and
-        # forgotten by the next renewal, so failing to take it away is no reason to report a
-        # renewal as failed.
+        # A copy now, of what is in place. A copy left behind whole, or its `identity.pem` alone,
+        # is recognized as a copy and forgotten by the next renewal, and what else a removal
+        # stopped part way leaves of it holds no certificate, since `forget` takes `identity.pem`
+        # first, and is written over by the next renewal: failing to take it away is no reason to
+        # report a renewal as failed.
         with contextlib.suppress(StorageError):
             credentials_module.forget(staging)
 

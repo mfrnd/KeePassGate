@@ -142,16 +142,22 @@ pykeepassgate renew --lifetime 30
 pykeepassgate revoke
 ```
 
-`renew` asks the operator for a new certificate in place of the one this client holds, which they
-approve on screen as they did the pairing, so it waits while they read: six minutes, as pairing
-does, or longer when `--connection-timeout` says so. It stores the new identity where the old one
-was, by writing it whole beside the old one first and then writing the four files over, leaving
-anything else in the directory alone, and then gives the old certificate up by presenting it.
-`--lifetime` is a proposal, and the new `expires` is what the operator picked. When giving the old
-one up does not happen, the renewal has still worked: the old identity is kept beside the new one
-in a directory ending `.retired`, `renew` says so and exits 1, and `revoke --directory` on that
-directory gives it up. A later `renew` gives it up first itself, and forgets it once the gate takes
-it back, already refuses it or it has expired.
+`renew` asks the operator for a new certificate in place of the certificate this client holds, which
+they approve on screen as they did the pairing, so it waits while they read: six minutes, as pairing
+does, or `--connection-timeout` where that is longer. It stores the new identity where the old
+identity was, by writing it whole beside the old identity first and then writing the four files
+over, leaving anything else in the directory alone, and then gives the old certificate up by
+presenting it. A crash while it writes them over can leave a file cut short, and where the identity
+then does not open, a command that reads it fails naming the directory ending `.renewing`, where the
+new identity is whole, and how to put it in place unless it was given up since, wherever its
+certificate has not expired and every file left is as that directory or the directory ending
+`.retired` holds it, whole or cut short, with a file of them cut short, which takes in whatever such
+a crash leaves. `--lifetime` is a proposal, and the new `expires` is what the operator picked. When
+giving the old certificate up does not happen, the renewal has still worked: the old identity is
+kept beside the new identity in a directory ending `.retired`, `renew` states so and exits 1, and
+`revoke --directory` on that directory gives it up. A later `renew` gives it up first itself, and
+forgets it once the gate takes it back, already refuses it or it has expired, and only while the
+gate admits this client.
 
 `revoke` asks the gate to take away the certificate this client presents, that certificate and
 no other, so a certificate renewed from it stays admitted. Once the gate answers that this is

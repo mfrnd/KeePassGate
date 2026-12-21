@@ -267,7 +267,11 @@ def test_identity_says_what_is_stored_and_nothing_it_holds(
     assert shown["admissionKey"] == admission_key(client_certificate)
     assert shown["clientKey"] != shown["admissionKey"]
     assert shown["profiles"] == ["reader"]
-    assert shown["expires"] == bundle["expires"]
+    # The certificate's own expiry, which the fixture stores apart from the moment `client.json`
+    # holds, so a document read off `client.json` would fail here.
+    expires = client_certificate.certificate.not_valid_after_utc
+    assert shown["expires"] == f"{expires:%Y-%m-%dT%H:%M:%SZ}"
+    assert shown["expires"] != bundle["expires"]
     assert shown["keyEncrypted"] is False
     assert shown["directory"] == str(kept)
     assert set(shown) == {
@@ -284,16 +288,20 @@ def test_identity_says_what_is_stored_and_nothing_it_holds(
     }
 
 
-def test_identity_leaves_an_expiry_it_cannot_read_to_the_gate(
-    kept: Path, capsys: pytest.CaptureFixture[str]
+def test_identity_reads_the_expiry_off_the_certificate_whatever_client_json_stores(
+    kept: Path, client_certificate: Issued, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    # A moment `client.json` holds that does not read was answered with `null`, left to the gate,
+    # which judges by the certificate, and so does this now.
     stored = kept / "client.json"
     contents = json.loads(stored.read_text("utf-8"))
     stored.write_text(json.dumps(contents | {"expires": "whenever"}), "utf-8")
 
     assert cli.main(["identity", "--directory", str(kept), "-o", "json"]) == 0
 
-    assert printed(capsys)["expired"] is None
+    shown = printed(capsys)
+    expires = client_certificate.certificate.not_valid_after_utc
+    assert (shown["expires"], shown["expired"]) == (f"{expires:%Y-%m-%dT%H:%M:%SZ}", False)
 
 
 def test_pairing_says_what_was_approved_and_where_it_was_stored(

@@ -10,7 +10,7 @@ import re
 import socket
 import ssl
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -401,16 +401,26 @@ def test_every_setting_is_passed_by_name(made: Callable[..., Any], positional: l
     ] == positional
 
 
+def clock_at(monkeypatch: pytest.MonkeyPatch, moment: datetime) -> None:
+    """Set this machine's clock, as this client reads it, to `moment`, the gate's left as it is."""
+    monkeypatch.setattr(transport, "now", lambda: moment)
+
+
+def expiry_of(stored: credentials_module.Credentials) -> datetime:
+    """When the certificate `stored` presents expires, read off the certificate itself."""
+    return credentials_module.certificate_in(stored.identity).not_valid_after_utc
+
+
 def test_a_certificate_that_has_expired_is_named_as_expired_before_anything_is_dialed(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The gate refuses one as it refuses a stranger, so the `401` would read as a missing record
-    # while the record is there. What is stored says when it expires, which says it by name.
-    stored = credentials_module.save(
-        tmp_path / "kept", gate.port, {**bundle, "expires": "2001-02-03T04:05:06Z"}
-    )
+    # while the record is there. The certificate gives the moment it expires, which names it.
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    expires = expiry_of(stored)
+    clock_at(monkeypatch, expires + timedelta(days=1))
 
-    expired = r"expired at 2001-02-03T04:05:06Z.*pair again"
+    expired = rf"expired at {expires:%Y-%m-%dT%H:%M:%SZ}.*pair again"
     with pytest.raises(NotAdmitted, match=expired) as refused:
         GateClient(stored, connection_timeout=PEER_TIMEOUT).status()
 
@@ -421,19 +431,16 @@ def test_a_certificate_that_has_expired_is_named_as_expired_before_anything_is_d
 
 
 def test_a_certificate_expired_only_by_a_clock_ahead_of_the_gate_s_is_still_offered(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The gate judges by its own clock, and serves, and renews, a certificate it holds current: a
     # minute past by this machine's clock may be a minute before by the gate's.
     gate.version = None
     status = {"ok": True, "database": "abcdef01", "version": __version__, "revision": ""}
     gate.handler = lambda path, body, client: (200, json.dumps(status))
-    moment = datetime.now(UTC) - timedelta(minutes=1)
-    stored = credentials_module.save(
-        tmp_path / "kept", gate.port, {**bundle, "expires": f"{moment:%Y-%m-%dT%H:%M:%SZ}"}
-    )
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    clock_at(monkeypatch, expiry_of(stored) + timedelta(minutes=1))
 
-    assert stored.expired, "identity still says so"
     assert GateClient(stored, connection_timeout=PEER_TIMEOUT).status().ok
     assert gate.names != [], "the gate was asked"
 
@@ -466,7 +473,12 @@ def test_the_leeway_is_the_five_minutes_the_documents_promise() -> None:
     ids=["a minute inside it", "a minute beyond it"],
 )
 def test_a_certificate_is_offered_until_the_leeway_has_passed_and_not_after(
-    past: timedelta, dialed: bool, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+    past: timedelta,
+    dialed: bool,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    gate: FakeGate,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Either side of the leeway, rather than a minute past and a quarter of a century: a leeway
     # widened by mistake dials with a certificate the gate refuses as a stranger, and a leeway
@@ -474,10 +486,8 @@ def test_a_certificate_is_offered_until_the_leeway_has_passed_and_not_after(
     gate.version = None
     status = {"ok": True, "database": "abcdef01", "version": __version__, "revision": ""}
     gate.handler = lambda path, body, client: (200, json.dumps(status))
-    moment = datetime.now(UTC) - client_module.CLOCK_LEEWAY - past
-    stored = credentials_module.save(
-        tmp_path / "kept", gate.port, {**bundle, "expires": f"{moment:%Y-%m-%dT%H:%M:%SZ}"}
-    )
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    clock_at(monkeypatch, expiry_of(stored) + client_module.CLOCK_LEEWAY + past)
 
     if dialed:
         assert GateClient(stored, connection_timeout=PEER_TIMEOUT).status().ok
@@ -490,11 +500,18 @@ def test_a_certificate_is_offered_until_the_leeway_has_passed_and_not_after(
     assert gate.names == [], "nothing was dialed to learn it"
 
 
-@pytest.mark.parametrize("expires", ["", "whenever", "2001-02-03"], ids=["none", "a word", "a day"])
-def test_an_expiry_this_client_cannot_read_leaves_the_gate_to_say(
+@pytest.mark.parametrize(
+    "expires",
+    ["", "whenever", "2001-02-03", "2001-02-03T04:05:06Z"],
+    ids=["none", "a word", "a day", "a moment past"],
+)
+def test_the_expiry_client_json_stores_refuses_nothing(
     expires: str, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
-    # Refusing on a guess would refuse for nothing: the gate decides, as it always did.
+    # Judged by the certificate, as the gate judges it, so what `client.json` stores, read or
+    # not, past or not, changes nothing: a crash while a renewal writes the four files over can
+    # leave the renewed certificate beside the `client.json` it renewed from, and refusing by that
+    # refused a certificate the gate admits.
     stored = credentials_module.save(tmp_path / "kept", gate.port, {**bundle, "expires": expires})
     gate.handler = lambda path, body, client: (200, "{}")
 
