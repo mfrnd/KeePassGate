@@ -381,7 +381,7 @@ holds, explicitly, the question of which store to keep over thirty-two keys and 
 after it, and both part by part over two, three, eight and thirty-two keys.
 
 **It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
-KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
+KPG tab's buffer over a store of a hundred writes and writes it at the dialog's OK through the real
 writer, then saves and reopens the file: the ledger names every summary entry replaced, the summary
 entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger, a ledger
 deleted for good that the seal's row takes as the plugin's own, a compaction never saved, and a name

@@ -7525,7 +7525,7 @@ state of the store that left it out. The audit holds a `compacted` line with the
 ledger took, `named`, the statements it carries, `carried`, and those it took out of the summary
 entry, `moved`. *Held by* `StorePanelTests`,
 `CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`. **Over real databases**
-`CompactInRealDatabaseTests` compacts a store of a thousand writes at OK through the real writer,
+`CompactInRealDatabaseTests` compacts a store of a hundred writes at OK through the real writer,
 saved and reopened, the ledger naming every summary entry replaced, and holds the seal's ledger and
 a ledger deleted for good, which the seal's row takes as the plugin's own;
 `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it back;
