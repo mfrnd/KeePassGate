@@ -14,6 +14,7 @@ from __future__ import annotations
 import _thread
 import base64
 import datetime as dt
+import gc
 import inspect
 import json
 import math
@@ -22,6 +23,7 @@ import secrets
 import socket
 import threading
 import time
+import weakref
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -1499,6 +1501,61 @@ class TestTheCallbackBeforeAWait:
 
         assert self._sent(gate, "/pair/hello") == 1
         assert waited == []
+
+    @pytest.mark.parametrize("waiting", ["pair", "a hello", "a held approval"])
+    def test_a_refusal_the_callback_hands_back_is_let_go_with_what_waited(
+        self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float],
+        waiting: str,
+    ) -> None:
+        # The frames that wait a refusal out each hold it, the callback's own among them, so the
+        # refusal raised again through them may not keep them in its traceback: with the cyclic
+        # collector off, dropping it is all it takes to free it, and the `Pairing` that waited.
+        if waiting == "a held approval":
+            until = dt.datetime.now(dt.UTC) + dt.timedelta(minutes=5)
+            held_until = until.strftime("%Y-%m-%dT%H:%M:%SZ")
+            pairing_gate.request_refusals = [(503, {"error": "busy", "heldUntil": held_until})]
+        else:
+            pairing_gate.hello_refusals = [(503, "busy")] * 5
+
+        def raising(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            raise error
+
+        exchange = (
+            Pairing(
+                gate.port,
+                INVITATION,
+                connection_timeout=PEER_TIMEOUT,
+                retry_busy_timeout=300.0,
+                on_wait=raising,
+            )
+            if waiting == "a hello"
+            else None
+        )
+        held: list[weakref.ref[object]] = [] if exchange is None else [weakref.ref(exchange)]
+        gc.collect()
+        gc.disable()
+        try:
+            try:
+                if exchange is not None:
+                    exchange.hello()
+                else:
+                    api.pair(
+                        port=gate.port,
+                        invitation=INVITATION,
+                        name="agent-invented",
+                        directory=tmp_path / "kept",
+                        connection_timeout=PEER_TIMEOUT,
+                        # The held approval is waited out with no budget given.
+                        retry_busy_timeout=300.0 if waiting == "pair" else None,
+                        on_wait=raising,
+                    )
+            except GateBusy as raised:
+                held.append(weakref.ref(raised))
+            del exchange
+            assert len(held) == (2 if waiting == "a hello" else 1)
+            assert [each() for each in held] == [None] * len(held)
+        finally:
+            gc.enable()
 
     def test_a_callback_handing_back_a_coroutine_ends_the_pairing_in_place_of_the_wait(
         self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]

@@ -1438,24 +1438,29 @@ nothing is slept, nothing more is asked, and the exception reaches the caller as
 for the one case below where a renewal has renewed already. An exception the callback raises
 directly has the refusal as its `__context__`, unless it is the refusal itself; an exception raised
 inside an `except` of the callback's own has the exception that `except` caught instead, with the
-refusal further down the chain. **Inside a create that may have reached the gate**, what the
-callback raises ends the call as well, in a try's own waits too, and is never taken for a failure
-of the gate's and sent again, and the `CreateUncertain` the call would end with is in its chain all
-the same: the refusal the callback was handed, where that is the `CreateUncertain`, and otherwise
-in the refusal's place, with the refusal as its `__cause__`. A callback that raises the refusal it
-was handed ends such a call with that `CreateUncertain`. Only an `Exception` is treated so, and
-Ctrl+C and `sys.exit` go through as they are. A pairing ended that way keeps nothing and leaves the
-invitation good, and a renewal ended while an approval is held leaves the identity as it was.
-Neither loses the approval: the gate keeps it until `held_until`, and the same request asked again
-before then is written without the dialog. **A renewal is not ended by an `Exception` raised while
-the certificate it replaced is given up**, since it has renewed already: what the callback raised
-there, or the `TypeError` below, stops only giving it up, and `renew` returns the `Renewal` with it
-as `stopped_by`, the refusal it was called for as `unrevoked`, the client the new identity and the
-old identity kept at `<dir>.retired` for the next renewal to give up first. Only an `Exception` is
-carried that way, and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. That next
-renewal, ended while it presents the identity kept there, stops before anything is asked for it,
-with what the callback raised or with that `TypeError`, and leaves that identity where it was.
-`None`, the default, calls nothing, and every wait is made as it was without it.
+refusal further down the chain. The refusal raised again keeps the traceback it came with, without
+the callback's frame or the frames between the callback and the wait, since each of them holds the
+refusal and would otherwise stay alive with it until Python's cyclic garbage collector ran, and the
+client with them. A traceback the callback gives it, as `error.with_traceback(tb)` does, is not
+kept either: the refusal reaches the caller with the traceback it came with. **Inside a create
+that may have reached the gate**, what the callback raises ends the call as well, in a try's own
+waits too, and is never taken for a failure of the gate's and sent again, and the `CreateUncertain`
+the call would end with is in its chain all the same: the refusal the callback was handed, where
+that is the `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its
+`__cause__`. A callback that raises the refusal it was handed ends such a call with that
+`CreateUncertain`. Only an `Exception` is treated so, and Ctrl+C and `sys.exit` go through as they
+are. A pairing ended that way keeps nothing and leaves the invitation good, and a renewal ended
+while an approval is held leaves the identity as it was. Neither loses the approval: the gate keeps
+it until `held_until`, and the same request asked again before then is written without the dialog.
+**A renewal is not ended by an `Exception` raised while the certificate it replaced is given up**,
+since it has renewed already: what the callback raised there, or the `TypeError` below, stops only
+giving it up, and `renew` returns the `Renewal` with it as `stopped_by`, the refusal it was called
+for as `unrevoked`, the client the new identity and the old identity kept at `<dir>.retired` for the
+next renewal to give up first. Only an `Exception` is carried that way, and a `KeyboardInterrupt` or
+a `SystemExit` leaves `renew` as it came. That next renewal, ended while it presents the identity
+kept there, stops before anything is asked for it, with what the callback raised or with that
+`TypeError`, and leaves that identity where it was. `None`, the default, calls nothing, and every
+wait is made as it was without it.
 
 ```python
 import sys

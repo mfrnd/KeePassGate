@@ -3237,6 +3237,37 @@ def recorded(
     return refusals, presenting
 
 
+def test_a_refusal_to_give_up_what_an_earlier_renewal_kept_is_let_go_with_the_error_naming_it(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The refusal carries a traceback whose frames lead back, through their callers, to the frame
+    # raising the `StorageError` that names it, so that frame may not hold the refusal in turn:
+    # with the cyclic collector off, dropping the error is all it takes to free the refusal, the
+    # client that presented the identity kept, and the client renewing.
+    renewing.revocation = (500, json.dumps({"error": "not saved"}))
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    client = GateClient(stored, connection_timeout=PEER_TIMEOUT)
+    client.renew()
+    refusals, presenting = recorded(monkeypatch)
+    gc.collect()
+    gc.disable()
+    try:
+        try:
+            client.renew()
+        except StorageError as refused:
+            message = str(refused)
+            held: list[weakref.ref[object]] = [
+                weakref.ref(refused), *refusals, *presenting, weakref.ref(client)
+            ]
+        del client
+        assert "giving it up did not happen now either" in message
+        assert len(held) == 4
+        assert [each() for each in held] == [None] * 4
+    finally:
+        gc.enable()
+
+
 class HeldOpen(PermissionError):
     """Windows refusing to remove a file held open, of a class of the tests' own.
 
@@ -3286,6 +3317,51 @@ def test_a_kept_identity_that_would_not_all_go_is_let_go_with_the_error_naming_i
         assert "could not be removed" in message
         assert len(held) == 4
         assert [each() for each in held] == [None] * 4
+    finally:
+        gc.enable()
+
+
+class Interrupted(KeyboardInterrupt):
+    """A press of Ctrl+C, of a class of the tests' own for the reason `HeldOpen` is."""
+
+
+@pytest.mark.parametrize(
+    "stopping",
+    ["kept.renewing", "kept.retired", "kept"],
+    ids=["storing the renewed identity", "copying the old identity", "writing the identity over"],
+)
+def test_an_interrupt_while_a_renewal_writes_is_let_go_with_the_client_renewing(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch, stopping: str,
+) -> None:
+    # What is no `Exception` is raised as it came by the frame it was handed to, and its traceback
+    # holds that frame, so that frame may not hold it in turn: with the cyclic collector off,
+    # dropping it is all it takes to free it and the client renewing, whose frames hold the files
+    # of both identities.
+    where = tmp_path / "kept"
+    client = GateClient(
+        credentials_module.save(where, gate.port, bundle), connection_timeout=PEER_TIMEOUT
+    )
+    write = credentials_module.Prepared.write
+    left = [1]
+
+    def interrupted(self: credentials_module.Prepared, contents: dict[str, bytes]) -> None:
+        if self.directory == tmp_path / stopping and left[0] > 0:
+            left[0] -= 1
+            raise Interrupted
+        write(self, contents)
+
+    monkeypatch.setattr(credentials_module.Prepared, "write", interrupted)
+    gc.collect()
+    gc.disable()
+    try:
+        try:
+            client.renew()
+        except Interrupted as stopped:
+            held: list[weakref.ref[object]] = [weakref.ref(stopped), weakref.ref(client)]
+        del client
+        assert left == [0]
+        assert [each() for each in held] == [None, None]
     finally:
         gc.enable()
 

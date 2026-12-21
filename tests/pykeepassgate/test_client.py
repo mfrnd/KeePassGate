@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import dataclasses
+import gc
 import inspect
 import json
 import math
 import re
 import socket
 import ssl
+import weakref
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -1397,6 +1399,43 @@ class TestTheCallbackBeforeAWait:
         assert len(gate.requests) == 1
         assert waited == []
 
+    @pytest.mark.parametrize("raising", ["the refusal it was handed", "an exception of its own"])
+    def test_what_the_callback_raises_is_let_go_with_the_client_that_waited(
+        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float],
+        raising: str,
+    ) -> None:
+        # The frames that wait a refusal out each hold it, the callback's own among them, so the
+        # refusal raised again through them may not keep them in its traceback: with the cyclic
+        # collector off, dropping what the call raised is all it takes to free it, the refusal
+        # and the client.
+        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+        self._refusing(gate, ["busy"] * 5, {})
+
+        def stopping(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if raising == "the refusal it was handed":
+                raise error
+
+            raise GaveUp("waited long enough")
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=300.0, on_wait=stopping
+        )
+        gc.collect()
+        gc.disable()
+        try:
+            try:
+                client.entry("ab" * 16)
+            except GateBusy as raised:
+                held: list[weakref.ref[object]] = [weakref.ref(raised), weakref.ref(client)]
+            except GaveUp as raised:
+                assert isinstance(raised.__context__, GateBusy)
+                held = [weakref.ref(raised), weakref.ref(raised.__context__), weakref.ref(client)]
+            del client
+            assert len(held) == (2 if raising == "the refusal it was handed" else 3)
+            assert [each() for each in held] == [None] * len(held)
+        finally:
+            gc.enable()
+
     def test_a_callback_that_returns_changes_nothing_about_the_waiting(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
@@ -2621,3 +2660,86 @@ class TestSendingACreateAgain:
 
         assert raised.value is interrupt
         assert len(gate.requests) == (2 if inside else 1)
+
+    @pytest.mark.parametrize(
+        ("ending", "outcome"),
+        [
+            pytest.param(ending, outcome, id=ending)
+            for ending, outcome in [
+                ("made after a wait", ("made", 1)),
+                ("refused as it came", ("RouteRefused", 1)),
+                ("uncertain", ("CreateUncertain", 1)),
+                ("stopped inside a try", ("GaveUp", 1)),
+                ("stopped between tries", ("GaveUp", 0)),
+                ("handed back inside a try", ("CreateUncertain", 1)),
+                ("handed back between tries", ("CreateUncertain", 0)),
+            ]
+        ],
+    )
+    def test_what_a_create_met_is_let_go_however_the_call_ends(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        monkeypatch: pytest.MonkeyPatch, ending: str, outcome: tuple[str, int],
+    ) -> None:
+        # Each refusal and each failure a create meets carries a traceback leading back to the
+        # frame that sends it again, so nothing that frame keeps across its tries may hold a
+        # refusal or a failure in turn, and a refusal the callback hands back may not keep the
+        # frames of the wait, which hold it: with the cyclic collector off, dropping what the call
+        # raised is all it takes to free it, the gate's refusals, and the client with what the
+        # entry was made with.
+        self._making(gate)
+        gate.lose_answers = 1
+        if ending == "refused as it came":
+            gate.lose_answers = 0
+            gate.handler = lambda path, body, client: (500, json.dumps({"error": "not saved"}))
+        elif ending == "uncertain":
+            self._then(gate, (404, json.dumps({"error": "not found"})))
+        elif ending.endswith("between tries"):
+            gate.lose_answers = 100
+        else:
+            self._then(gate, (503, json.dumps({"error": "busy"})))
+
+        refusals: list[weakref.ref[object]] = []
+        refuse = client_module._refuse_create
+
+        def recording(reply: transport.Response) -> None:
+            try:
+                refuse(reply)
+            except GateError as refusal:
+                refusals.append(weakref.ref(refusal))
+                raise
+
+        def stopping(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            if ending.endswith("inside a try") and not isinstance(error, GateBusy):
+                return
+
+            if ending.startswith("stopped"):
+                # Made here, since an exception the test held would hold its traceback in turn.
+                raise GaveUp("a deadline of the program's")
+
+            if ending.startswith("handed back"):
+                raise error
+
+        monkeypatch.setattr(client_module, "_refuse_create", recording)
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=10 if ending.endswith("inside a try") else None,
+            on_wait=stopping,
+        )
+        gc.collect()
+        gc.disable()
+        try:
+            held: list[weakref.ref[object]] = [weakref.ref(client)]
+            try:
+                client.create_entry(title="an invented entry", password="an invented password")
+            except (RouteRefused, CreateUncertain, GaveUp) as raised:
+                ended = type(raised).__name__
+                held.append(weakref.ref(raised))
+            else:
+                ended = "made"
+            del client
+            assert (ended, len(refusals)) == outcome
+            held += refusals
+            assert [each() for each in held] == [None] * len(held)
+        finally:
+            gc.enable()

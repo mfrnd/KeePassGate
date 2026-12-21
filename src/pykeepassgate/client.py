@@ -149,6 +149,14 @@ class Renewal:
     back. `unrevoked` beside it is the refusal that wait was for, a `GateBusy`, a `DatabaseLocked`
     or an `AuthorityUndecided`, which leaves the old certificate admitted, and `retired` is where
     the old identity is kept, as after any other refusal.
+
+    **`unrevoked` and `stopped_by` carry their tracebacks**, which lead back through the frames
+    that gave the old certificate up to the frame of `renew`, which holds the files of both
+    identities, keys and all, and on to the frame that called it. A program that keeps either, in
+    a log record for instance, keeps those files and the client that presented the old certificate
+    alive for as long as it does. And a program done with them drops them, and the `Renewal`,
+    before the frame that called `renew` ends: held there as it ends, they keep that frame alive
+    until the cyclic collector runs, and the files and the client with it.
     """
 
     credentials: credentials_module.Credentials
@@ -888,13 +896,19 @@ class GateClient:
         )
         self._confirm(kept, _RENEWED_FROM)
         unrevoked, _ = _revoked(giving_up, stopped, carry=False)
-        if unrevoked is not None:
-            # Not called admitted: a revocation answered `not verified` is refused already.
-            raise StorageError(
-                f"{retired} holds the identity an earlier renewal renewed from, and giving it up "
-                f"did not happen now either: {unrevoked}. Give it up first, with "
-                f"`pykeepassgate revoke --directory {retired}`"
-            )
+        try:
+            if unrevoked is not None:
+                # Not called admitted: a revocation answered `not verified` is refused already.
+                raise StorageError(
+                    f"{retired} holds the identity an earlier renewal renewed from, and giving it "
+                    f"up did not happen now either: {unrevoked}. Give it up first, with "
+                    f"`pykeepassgate revoke --directory {retired}`"
+                )
+        finally:
+            # Its traceback leads back to this frame through the frames that gave it up, so held
+            # here as the `StorageError` leaves, it would keep this frame alive until the cyclic
+            # collector ran, and with it the client presenting the identity kept.
+            del unrevoked
 
         credentials_module.forget(retired)
 
@@ -1982,68 +1996,91 @@ class GateClient:
         )
         reached = False
         deadline: float | None = None
-        while True:
-            sent = _Sent()
-            try:
-                reply = self._exchange("POST", path, body, refusing, retry=retry, sent=sent)
-                if reply.status != 409:
-                    return made(_object(reply))
-            except Exception as failure:
-                if stopped and stopped[-1][1] is failure:
-                    # What `on_wait` raised inside a try's own wait, which ends the call whatever
-                    # it is: as it came where nothing may have been made, and otherwise carrying
-                    # the `CreateUncertain` the call would have raised, or as that, where the
-                    # callback raised the refusal it was handed and so has nothing to keep.
-                    refusal = stopped[-1][0]
-                    if reached and failure is refusal:
-                        raise CreateUncertain(create_key, uuid) from refusal
-
-                    if reached:
-                        _beneath(failure, refusal, CreateUncertain(create_key, uuid))
-
-                    raise
-
-                answered = bool(refused) and failure is refused[-1]
-                landed = (sent.written and not answered) or (answered and _may_have_landed(failure))
-                if landed and not reached:
-                    reached = True
-                    deadline = None if budget is None else transport.clock() + budget
-                    retry.until = deadline
-
-                if not reached:
-                    raise
-
+        try:
+            while True:
+                sent = _Sent()
                 try:
-                    raise CreateUncertain(create_key, uuid) from failure
-                except CreateUncertain as uncertain:
-                    asked = failure.retry_after if isinstance(failure, GateUnavailable) else None
-                    delay = (
-                        asked if asked is not None and asked > 0 else transport.FALLBACK_RETRY_AFTER
+                    reply = self._exchange("POST", path, body, refusing, retry=retry, sent=sent)
+                    if reply.status != 409:
+                        return made(_object(reply))
+                except Exception as failure:
+                    if stopped and stopped[-1][1] is failure:
+                        # What `on_wait` raised inside a try's own wait, which ends the call
+                        # whatever it is: as it came where nothing may have been made, and
+                        # otherwise carrying the `CreateUncertain` the call would have raised, or as
+                        # that, where the callback raised the refusal it was handed and so has
+                        # nothing to keep.
+                        refusal = stopped[-1][0]
+                        try:
+                            if reached and failure is refusal:
+                                raise CreateUncertain(create_key, uuid) from refusal
+
+                            if reached:
+                                _beneath(failure, refusal, CreateUncertain(create_key, uuid))
+
+                            raise
+                        finally:
+                            # Its traceback leads back to this frame, as what the lists hold does.
+                            del refusal
+
+                    answered = bool(refused) and failure is refused[-1]
+                    landed = (sent.written and not answered) or (
+                        answered and _may_have_landed(failure)
                     )
-                    if (
-                        deadline is None
-                        or _lasting(failure)
-                        or transport.clock() + delay > deadline
-                    ):
+                    if landed and not reached:
+                        reached = True
+                        deadline = None if budget is None else transport.clock() + budget
+                        retry.until = deadline
+
+                    if not reached:
                         raise
 
-                    before = retry.before(uncertain)
-                    if before is not None:
-                        before(delay)
+                    try:
+                        raise CreateUncertain(create_key, uuid) from failure
+                    except CreateUncertain as uncertain:
+                        asked = (
+                            failure.retry_after if isinstance(failure, GateUnavailable) else None
+                        )
+                        delay = (
+                            asked
+                            if asked is not None and asked > 0
+                            else transport.FALLBACK_RETRY_AFTER
+                        )
+                        if (
+                            deadline is None
+                            or _lasting(failure)
+                            or transport.clock() + delay > deadline
+                        ):
+                            raise
 
-                    transport.pause(delay)
-                    if transport.clock() > deadline:
-                        raise
+                        before = retry.before(uncertain)
+                        try:
+                            if before is not None:
+                                before(delay)
+                        finally:
+                            # It holds `uncertain`, whose traceback holds this frame.
+                            del before
 
-                continue
+                        transport.pause(delay)
+                        if transport.clock() > deadline:
+                            raise
 
-            # The one `409` `_refuse_create` lets through. After a try that may have reached the
-            # gate, it is that try having made the entry, under the identifier the key gives;
-            # before, it is the identifier taken by something nobody here knows of.
-            if reached:
-                return uuid
+                    continue
 
-            raise UuidTaken(uuid)
+                # The one `409` `_refuse_create` lets through. After a try that may have reached the
+                # gate, it is that try having made the entry, under the identifier the key gives;
+                # before, it is the identifier taken by something nobody here knows of.
+                if reached:
+                    return uuid
+
+                raise UuidTaken(uuid)
+        finally:
+            # What either list holds carries a traceback whose frames lead back to this frame,
+            # so held here as the call ends, however it ends, it would keep this frame alive
+            # until the cyclic collector ran, and with it the client and what the entry was
+            # made with, its password among it.
+            refused.clear()
+            stopped.clear()
 
     def _request(
         self,
@@ -3121,7 +3158,13 @@ def _put_in_place(
                 with contextlib.suppress(OSError):
                     retired.rmdir()
             if not isinstance(error, Exception):
-                raise error
+                try:
+                    raise error
+                finally:
+                    # Its traceback holds this frame, so held here as it leaves, it would keep this
+                    # frame alive until the cyclic collector ran, and the renewal's frames with it,
+                    # which hold the files of both identities, keys and all.
+                    del error
             finishing = _finishing(
                 directory,
                 staging,
@@ -3145,7 +3188,11 @@ def _put_in_place(
             with contextlib.suppress(OSError):
                 retired.rmdir()
         if not isinstance(error, Exception):
-            raise error
+            try:
+                raise error
+            finally:
+                # Unbound as it leaves, for the reason above.
+                del error
         # Named by its admission key, which the tooltip of its row on the clients page shows, and
         # by both errors where the copy, written first under a corrected key, could not be made
         # either.
@@ -3177,7 +3224,11 @@ def _put_in_place(
             now = None
         restored = now == kept
         if not isinstance(error, Exception):
-            raise error
+            try:
+                raise error
+            finally:
+                # Unbound as it leaves, as `stop` unbinds it.
+                del error
 
         if restored:
             where = f"The identity it renewed from is back in {directory} and still admitted"
