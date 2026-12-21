@@ -544,6 +544,12 @@ namespace KeePassGate.Ui
         private readonly int _wrap;
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
 
+        /// <summary>
+        /// How far the countdown stands ahead of the stopwatch: none, unless a test moved it on,
+        /// <see cref="TickASecondOn"/>.
+        /// </summary>
+        private TimeSpan _ahead;
+
         private PairingDecision _decision = PairingDecision.TimedOut;
 
         /// <summary>Whether the answer above is one that was given, or the one it started at.</summary>
@@ -1755,9 +1761,23 @@ namespace KeePassGate.Ui
             return _profiles.Checked.ToArray();
         }
 
+        /// <summary>
+        /// Moves the countdown a second on, and ticks it now rather than when its timer comes
+        /// round.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test of what a tick does does not wait a second for it. The timer
+        /// still ticks as ever, counting from a second further on.
+        /// </remarks>
+        internal void TickASecondOn()
+        {
+            _ahead += TimeSpan.FromSeconds(1);
+            OnTick(this, EventArgs.Empty);
+        }
+
         private void OnTick(object sender, EventArgs e)
         {
-            var left = _allowed - _elapsed.Elapsed;
+            var left = _allowed - _elapsed.Elapsed - _ahead;
             if (left <= TimeSpan.Zero)
             {
                 Finish(PairingDecision.TimedOut);

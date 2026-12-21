@@ -1006,12 +1006,22 @@ namespace KeePassGate.Tests
                 var request = new PairingRequest(
                     authority.DatabaseId, "Invented Vault", "abcdef01", "agent-fictitious", profiles, "127.0.0.1:60001",
                     null, null, null, null, () => authority.Asked(profiles));
-                using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromSeconds(2)))
+                // Three seconds, run out by three ticks of the seam. The dialog's own timer ticks a
+                // second after the dialog is made, whenever the loop next runs, and showing the
+                // dialog runs the loop: that took up to 0.8 s in a fresh test process, with every
+                // core busy or not, so a dialog given no time at all came within 0.2 s of its timer
+                // closing it before the change below was made. Three seconds leave 2.2 s.
+                using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromSeconds(3)))
                 {
                     ShownOffScreen(dialog);
                     authority.Forget("ops");
                     dialog.Watch();
                     Assert.That(Button(dialog, GateTab.ApprovalRefreshName).Enabled, Is.True, "a change waits");
+
+                    for (var tick = 0; tick < 3 && dialog.Visible; tick++)
+                    {
+                        dialog.TickASecondOn();
+                    }
 
                     Assert.That(PumpUntil(() => !dialog.Visible, TimeSpan.FromSeconds(10)), Is.True, "the countdown closed it");
                     Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
@@ -3187,18 +3197,22 @@ namespace KeePassGate.Tests
             NextTick(dialog, countdownName);
         }
 
-        /// <summary>Runs the loop until the dialog's countdown has ticked, and the tick's work after it.</summary>
+        /// <summary>
+        /// Ticks the dialog's countdown a second on, at once rather than when its timer comes
+        /// round, and runs the loop for the tick's work after it.
+        /// </summary>
         internal static void NextTick(Form dialog, string countdownName)
         {
             var countdown = ControlTree.FindByName<Label>(dialog, countdownName);
             Assert.That(countdown, Is.Not.Null, "no countdown called " + countdownName);
             var words = countdown.Text;
-            var until = DateTime.UtcNow + TimeSpan.FromSeconds(3);
-            while (countdown.Text == words && DateTime.UtcNow < until)
+            if (dialog is PairingApprovalForm pairing)
             {
-                Application.DoEvents();
-                Application.RaiseIdle(EventArgs.Empty);
-                Thread.Sleep(5);
+                pairing.TickASecondOn();
+            }
+            else
+            {
+                ((RenewalApprovalForm)dialog).TickASecondOn();
             }
 
             Assert.That(countdown.Text, Is.Not.EqualTo(words), "the countdown never ticked");
@@ -3206,13 +3220,25 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The parts of a table that paint while this runs, by name and clip: the view the rows
-        /// scroll in and every row.
+        /// The parts of a table that paint something while this runs, by name and clip: the view
+        /// the rows scroll in and every row.
         /// </summary>
+        /// <remarks>
+        /// **A paint with an empty clip is not counted**, for the reason <see cref="PaintLog"/>
+        /// gives: the system can draw the view's scroll bar again where a real pointer rests on it,
+        /// a while after a step, and the view is then painted with an empty clip, which draws no
+        /// pixel. On a hosted runner it landed among ticks that come at once, by the seam.
+        /// </remarks>
         internal static IReadOnlyList<string> PaintedWhile(Control list, Action run)
         {
             var painted = new List<string>();
-            PaintEventHandler log = (sender, e) => painted.Add(((Control)sender).Name + " " + e.ClipRectangle);
+            PaintEventHandler log = (sender, e) =>
+            {
+                if (!e.ClipRectangle.IsEmpty)
+                {
+                    painted.Add(((Control)sender).Name + " " + e.ClipRectangle);
+                }
+            };
             var parts = new[] { ProfileRows.View(list) }.Concat(ProfileRows.Of(list)).ToList();
             parts.ForEach(part => part.Paint += log);
             try

@@ -347,14 +347,31 @@ namespace KeePassGate.Tests
             // press on the close box. Reading that as a refusal would spend the invitation of an
             // operator who was never at the screen, which is the one thing a timeout exists not to
             // do.
-            using (var dialog = New(TimeSpan.Zero, "ops"))
+            //
+            // **On the dialog's own timer, and with time to count down.** The tests of what a tick
+            // does move the countdown on by `TickASecondOn`, which moves it whatever the stopwatch
+            // reads, and a dialog given no time at all closes at its first tick whatever it counts,
+            // so this is where the time left is seen to fall with the clock: a countdown that
+            // stopped reading its stopwatch never closes here. The clock below starts before the
+            // dialog is made, so it reads at least what the dialog's stopwatch reads, and holds the
+            // close to no earlier than the time allowed.
+            var allowed = TimeSpan.FromSeconds(1.5);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            using (var dialog = New(allowed, "ops"))
             {
                 var closed = false;
-                dialog.FormClosed += delegate { closed = true; };
+                var closedAt = TimeSpan.Zero;
+                dialog.FormClosed += delegate
+                {
+                    closed = true;
+                    closedAt = clock.Elapsed;
+                };
                 Windowed(dialog);
 
                 Assert.That(PumpUntil(() => closed, TimeSpan.FromSeconds(10)), Is.True,
                     "the countdown closes the dialog it is counting down");
+                Assert.That(closedAt, Is.GreaterThanOrEqualTo(allowed),
+                    "and not before its time has run out");
                 Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
             }
         }
