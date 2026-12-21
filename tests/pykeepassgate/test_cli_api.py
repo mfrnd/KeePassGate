@@ -784,30 +784,14 @@ def test_a_name_given_twice_across_the_two_forms_is_refused_before_anything_is_r
     assert "'a' twice" in capsys.readouterr().err
 
 
-def test_a_password_is_read_rather_than_argued(
-    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # An argument is in the process list, where anything running as this user can read it.
-    sent: list[dict[str, Any]] = []
-
-    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        if body:
-            sent.append(json.loads(body))
-        return 200, json.dumps({"uuid": UUID})
-
-    gate.handler = answer
-    monkeypatch.setattr("sys.stdin", _Line("not-a-real-password\n"))
-
-    assert cli.main(["add", "--title", "x", "--password", "--directory", str(kept)]) == 0
-    assert sent[-1]["Password"] == "not-a-real-password"
-
-
 def test_a_password_keeps_the_spaces_around_it(
     gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Only the line's own ending is taken off. The invitation is stripped, being one spelling of
-    # thirty-two bytes, and a password is whatever was typed, spaces included: trimmed, it is
-    # stored as something that no longer matches what the service holds, and nothing says why.
+    # Read rather than argued, since an argument is in the process list, where anything running as
+    # this user can read it. Only the line's own ending is taken off. The invitation is stripped,
+    # being one spelling of thirty-two bytes, and a password is whatever was typed, spaces
+    # included: trimmed, it is stored as something that no longer matches what the service holds,
+    # and nothing explains why.
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:

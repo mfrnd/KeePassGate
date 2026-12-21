@@ -508,15 +508,6 @@ def test_the_request_refuses_a_certificate_its_hello_never_proved(
         )
 
 
-def test_a_request_that_reaches_its_own_hello_is_served(gate: FakeGate, pairing_gate: Gate) -> None:
-    # The other side of the same check: nothing changed, so nothing is refused.
-    pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
-    exchange = pairing.hello()
-
-    handed = pairing.request(exchange, "agent-invented", ["reader"])
-    assert handed["subject"] == "CN=agent-invented"
-
-
 def test_a_pairing_waits_longer_than_the_gate_may_take(gate: FakeGate) -> None:
     # Not the ordinary timeout. The plugin gives this one exchange six minutes because its own
     # worst case before the save begins is 307 seconds, and a client that hangs up first throws

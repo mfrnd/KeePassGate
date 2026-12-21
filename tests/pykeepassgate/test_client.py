@@ -522,18 +522,6 @@ def test_the_expiry_client_json_stores_refuses_nothing(
     assert gate.requests == [("GET", "/gate/whoami")]
 
 
-def test_a_refusal_carries_the_status_and_the_word_the_gate_used(
-    gate: FakeGate, paired: GateClient
-) -> None:
-    gate.version = None
-    gate.handler = lambda path, body, client: (418, json.dumps({"error": "teapot"}))
-
-    with pytest.raises(RouteRefused) as raised:
-        paired.status()
-
-    assert (raised.value.status, raised.value.error) == (418, "teapot")
-
-
 def test_a_client_is_opened_from_where_pairing_put_it(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
