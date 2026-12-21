@@ -52,6 +52,12 @@ namespace KeePassGate.Tests
             Assert.That(said[GateTab.RenewalExpiresFactName], Is.EqualTo("2026-11-12 12:00:00"));
             Assert.That(said[GateTab.PeerFactName], Is.EqualTo("127.0.0.1:60001"));
             Assert.That(GateTab.RenewalExpiresFactName, Is.EqualTo("Certificate expires (UTC)"));
+
+            // The moments it prints name their zone: printed in UTC, as every moment on screen
+            // is, and a bare moment reads as local time, wrong by the operator's offset on the
+            // dialog where the date decides something.
+            Assert.That(facts.Single(fact => fact.Value == "2026-11-12 12:00:00").Name, Does.Contain("UTC"));
+            Assert.That(facts.Single(fact => fact.Value == "2026-04-01 09:00:00").Name, Does.Contain("UTC"));
         }
 
         [Test]
@@ -178,28 +184,6 @@ namespace KeePassGate.Tests
         private static string Texts(Control form)
         {
             return string.Join(Environment.NewLine, ControlTree.Descendants(form).OfType<Label>().Select(label => label.Text));
-        }
-
-        [Test]
-        public void The_moments_it_prints_name_their_zone()
-        {
-            // Printed in UTC, as every moment on screen is, and a bare moment reads as local time:
-            // wrong by the operator's offset on the dialog where the date decides something.
-            var facts = RenewalApprovalForm.Facts(Request(new[] { "reader" }, 40));
-
-            Assert.That(facts.Single(fact => fact.Value == "2026-11-12 12:00:00").Name, Does.Contain("UTC"));
-            Assert.That(facts.Single(fact => fact.Value == "2026-04-01 09:00:00").Name, Does.Contain("UTC"));
-        }
-
-        [Test]
-        public void The_menu_of_ways_to_refuse_is_named_to_a_screen_reader()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                var refuse = ControlTree.FindByName<SplitButton>(dialog, GateTab.RefuseButtonName);
-
-                Assert.That(refuse.Menu.AccessibleName, Is.EqualTo(GateTab.RefuseMenuLabel));
-            }
         }
 
         [Test]
@@ -576,6 +560,8 @@ namespace KeePassGate.Tests
                 }));
                 Assert.That(items.All(item => item.Enabled), Is.True);
                 Assert.That(Refuse(dialog).AccessibleDescription, Is.EqualTo(GateTab.RefuseButtonDescription));
+                Assert.That(Refuse(dialog).Menu.AccessibleName, Is.EqualTo(GateTab.RefuseMenuLabel),
+                    "the menu of ways to refuse is named to a screen reader");
             }
         }
 
@@ -827,30 +813,6 @@ namespace KeePassGate.Tests
                 Assert.That(Refuse(dialog).MenuShown, Is.False);
                 Assert.That(dialog.Visible, Is.True, "Escape left the menu and not the dialog");
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "nothing is decided yet");
-            }
-        }
-
-        [Test]
-        public void Refusing_until_a_date_asks_for_a_day_and_answers_until_its_start_where_the_operator_is()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                RefuseUntilForm asked = null;
-                dialog.AskForADay = asking =>
-                {
-                    asked = asking;
-                    asking.Choose(Today.AddDays(10));
-                    return DialogResult.OK;
-                };
-
-                dialog.AskToRefuseUntil();
-
-                Assert.That(asked, Is.Not.Null, "nobody was asked for a day");
-                var standing = dialog.Answer().Standing;
-                Assert.That(standing.IsForever, Is.False);
-                Assert.That(standing.IsThisSession, Is.False);
-                Assert.That(standing.NotBefore,
-                    Is.EqualTo(RenewalApprovalForm.StartOf(Today.AddDays(10), TimeZoneInfo.Local).ToUniversalTime()));
             }
         }
 

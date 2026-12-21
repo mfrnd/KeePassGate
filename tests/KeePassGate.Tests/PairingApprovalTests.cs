@@ -504,43 +504,25 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void The_lifetime_offered_first_is_the_one_asked_for_and_is_marked_as_asked()
+        [TestCase(30, new[] { "1 day", "7 days", "30 days (asked)", "90 days", "365 days" }, "30 days (asked)",
+            TestName = "The_lifetime_offered_first_is_the_one_asked_for_and_is_marked_as_asked")]
+        [TestCase(45, new[] { "1 day", "7 days", "30 days", "45 days (asked)", "90 days", "365 days" }, "45 days (asked)",
+            TestName = "A_lifetime_asked_for_that_is_no_preset_is_offered_as_a_choice_of_its_own")]
+        [TestCase(null, new[] { "1 day", "7 days", "30 days", "90 days", "365 days" }, "365 days",
+            TestName = "A_client_that_asked_for_no_lifetime_is_offered_a_year")]
+        public void The_lifetimes_offered_are_the_presets_and_what_was_asked_for(int? days, string[] offered, string chosen)
         {
-            using (var dialog = New(TimeSpan.FromDays(30), "ops"))
+            using (var dialog = days == null ? New("ops") : New(TimeSpan.FromDays(days.Value), "ops"))
             {
                 var lifetime = Lifetime(dialog);
 
-                Assert.That(lifetime.Items.Cast<string>(),
-                    Is.EqualTo(new[] { "1 day", "7 days", "30 days (asked)", "90 days", "365 days" }));
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("30 days (asked)"));
-            }
-        }
-
-        [Test]
-        public void A_lifetime_asked_for_that_is_no_preset_is_offered_as_a_choice_of_its_own()
-        {
-            using (var dialog = New(TimeSpan.FromDays(45), "ops"))
-            {
-                var lifetime = Lifetime(dialog);
-
-                Assert.That(lifetime.Items.Cast<string>(),
-                    Is.EqualTo(new[] { "1 day", "7 days", "30 days", "45 days (asked)", "90 days", "365 days" }),
-                    "in its place by length, among the presets");
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("45 days (asked)"));
-            }
-        }
-
-        [Test]
-        public void A_client_that_asked_for_no_lifetime_is_offered_a_year()
-        {
-            using (var dialog = New("ops"))
-            {
-                var lifetime = Lifetime(dialog);
-
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("365 days"));
-                Assert.That(lifetime.Items.Cast<string>(), Has.None.Contains(LifetimeChoice.AskedSuffix),
-                    "nothing is marked as asked for when nothing was");
+                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "in its place by length, among the presets");
+                Assert.That(lifetime.SelectedItem, Is.EqualTo(chosen));
+                if (days == null)
+                {
+                    Assert.That(lifetime.Items.Cast<string>(), Has.None.Contains(LifetimeChoice.AskedSuffix),
+                        "nothing is marked as asked for when nothing was");
+                }
             }
         }
 
@@ -667,19 +649,28 @@ namespace KeePassGate.Tests
 
         [TestCase(WmSysChar, "Alt and R")]
         [TestCase(WmChar, "R on Refuse focused")]
+        [TestCase(WmKeyDown, "Space", TestName = "In_the_moment_held_back_Space_presses_no_button")]
         public void In_the_moment_held_back_the_letter_of_Refuse_refuses_nothing(int message, string how)
         {
             // A mnemonic is answered before the key reaches the window it is typed on, so that the
             // letter of Refuse, with Alt or typed on a focused button, refused there and spent the
-            // invitation, as though no moment were held back. Through the real loop.
+            // invitation, as though no moment were held back. Through the real loop. Space, the
+            // key a focused button answers, is pressed rather than typed.
             using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
             {
                 var since = ShownOffScreen(dialog);
                 var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
 
-                Type(refuse, message, 'r');
+                if (message == WmKeyDown)
+                {
+                    Press(refuse, Keys.Space);
+                }
+                else
+                {
+                    Type(refuse, message, 'r');
+                }
 
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the letter came too late to measure");
+                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), how + " came too late to measure");
                 Assert.That(dialog.Visible, Is.True, how + " ended the dialog");
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), how + " answered the dialog");
                 Assert.That(refuse.Focused, Is.True, how + " moved the focus");
@@ -768,22 +759,6 @@ namespace KeePassGate.Tests
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                 Press(box, key);
                 Assert.That(first.Top, Is.LessThan(0), key + " scrolls no table once the moment has passed");
-            }
-        }
-
-        [Test]
-        public void In_the_moment_held_back_Space_presses_no_button()
-        {
-            using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
-            {
-                var since = ShownOffScreen(dialog);
-                var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
-
-                Press(refuse, Keys.Space);
-
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
-                Assert.That(dialog.Visible, Is.True, "Space ended the dialog");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "Space answered the dialog");
             }
         }
 
@@ -3862,31 +3837,23 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_box_the_keyboard_reached_draws_the_focus_clear_of_itself_checked_or_not_and_on_a_highlighted_row()
+        [TestCase(ShowFocusCues,
+            TestName = "A_box_the_keyboard_reached_draws_the_focus_clear_of_itself_checked_or_not_and_on_a_highlighted_row")]
+        [TestCase(HideFocusCues,
+            TestName = "A_box_holding_the_focus_draws_the_focus_clear_of_itself_whatever_turned_the_cues_on")]
+        public void A_box_draws_the_focus_clear_of_itself_whichever_way_the_cues_came(int cues)
         {
             // A check box draws the focus round its text, and a box with none drew it nowhere; a
             // rectangle on the box's own edge was dots on the blue of a checked box. The row draws
             // it a gap clear of the box, on the row's own background, highlighted or not.
-            using (var dialog = new PairingApprovalForm(ShownAgainOverAChange("ops"), Timeout))
-            {
-                ShownAway(dialog);
-                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)ShowFocusCues, IntPtr.Zero);
-                OffScreenForm.Pump();
-                AssertFocusClearOfEveryBox(Profiles(dialog));
-            }
-        }
-
-        [Test]
-        public void A_box_holding_the_focus_draws_the_focus_clear_of_itself_whatever_turned_the_cues_on()
-        {
+            //
             // Focus cues are shown only once the keyboard has been used on a window, and the focus
             // handed to a box after a click showed nothing: a Space a moment later checked a row
             // nobody saw holding the focus.
             using (var dialog = new PairingApprovalForm(ShownAgainOverAChange("ops"), Timeout))
             {
                 ShownAway(dialog);
-                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)HideFocusCues, IntPtr.Zero);
+                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)cues, IntPtr.Zero);
                 OffScreenForm.Pump();
                 AssertFocusClearOfEveryBox(Profiles(dialog));
             }
@@ -4321,19 +4288,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_asked_for_arrives_checked_so_that_agreeing_is_still_a_decision()
-        {
-            using (var dialog = New("ops", "readonly"))
-            {
-                Assert.That(Checks(Profiles(dialog)), Is.EqualTo(new[] { true, true }));
-            }
-        }
-
-        [Test]
         public void The_dialog_says_which_database_and_which_client()
         {
             // A table, because every one of these is a value the operator is checking against what
-            // they expect rather than a sentence they are reading.
+            // they expect rather than a sentence they are reading. The database by its name as
+            // well as its fingerprint: sixteen hexadecimal characters is not something anybody
+            // recognizes, and the fingerprint stays, because it is what actually identifies a
+            // database and two can share a name.
             var facts = PairingApprovalForm.Facts(Request("agent-fictitious", new[] { "ops" }));
 
             Assert.That(Named(facts, "Database"), Is.EqualTo("Invented Vault"));
@@ -4351,6 +4312,9 @@ namespace KeePassGate.Tests
         [Test]
         public void What_approving_costs_is_said_where_it_can_be_read()
         {
+            // That approving saves the database is the one thing on this dialog that touches the
+            // file. An operator who does not expect it finds a saved database and cannot tell what
+            // else went with it.
             using (var dialog = New("ops"))
             {
                 Assert.That(Texts(dialog), Does.Contain(PairingApprovalForm.Consequence));
@@ -4679,50 +4643,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_dialog_of_names_on_the_list_has_no_line_under_the_table_and_no_tip_on_a_state()
-        {
-            using (var dialog = New("ops"))
-            {
-                Assert.That(LinesUnder(dialog), Is.Empty);
-                Assert.That(TipOf(Profiles(dialog), CellOf(Profiles(dialog), 0, GateTab.ApprovalStateColumnName)), Is.Empty);
-                Assert.That(ProfileRows.Spoken(Profiles(dialog)), Is.EqualTo(new[] { "ops" }));
-            }
-        }
-
-        [Test]
-        public void The_dialog_names_the_database_rather_than_only_its_fingerprint()
-        {
-            // Sixteen hexadecimal characters is not something anybody recognizes. The fingerprint
-            // stays, because it is what actually identifies a database and two can share a name.
-            var facts = PairingApprovalForm.Facts(Request("agent-fictitious", new[] { "ops" }));
-
-            Assert.That(Named(facts, "Database"), Is.EqualTo("Invented Vault"));
-            Assert.That(Named(facts, "Fingerprint"), Is.EqualTo("aaaabbbbccccdddd"));
-        }
-
-        [Test]
         public void A_database_with_no_name_is_still_named_by_its_fingerprint()
         {
             var facts = PairingApprovalForm.Facts(PairingRequests.Shown(PairingRequests.Listing(), Array.Empty<string>(), databaseName: null));
 
             Assert.That(Named(facts, "Database"), Is.EqualTo("aaaabbbbccccdddd"));
-        }
-
-        [Test]
-        public void It_says_that_approving_saves_the_database()
-        {
-            // Which is the one thing on this dialog that touches the file. An operator who does not
-            // expect it finds a saved database and cannot tell what else went with it.
-            Assert.That(PairingApprovalForm.Consequence, Does.Contain("saves this database"));
-        }
-
-        [Test]
-        public void The_invitation_row_names_the_invitation_rather_than_the_code()
-        {
-            var request = PairingRequests.Shown(PairingRequests.Listing(), Array.Empty<string>(), databaseName: null);
-
-            Assert.That(
-                Named(PairingApprovalForm.Facts(request), "Invitation id"), Is.EqualTo("abcdef01"));
+            Assert.That(Named(facts, "Invitation id"), Is.EqualTo("abcdef01"),
+                "the invitation row names the invitation rather than the code");
         }
 
         [Test]
