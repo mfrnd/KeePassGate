@@ -988,10 +988,15 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                var before = _authority.Admitted;
+
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(status));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was renewed");
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null,
+                    "and no answer stands");
                 Assert.That(
                     _audit.Entries.Select(entry => entry.Decision),
                     Is.EqualTo(timedOut ? new[] { AuditEntry.Unanswered } : Array.Empty<string>()));

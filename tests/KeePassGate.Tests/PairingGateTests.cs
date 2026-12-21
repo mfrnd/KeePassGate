@@ -379,11 +379,19 @@ namespace KeePassGate.Tests
         [Test]
         public void The_operator_is_told_where_the_request_came_from()
         {
-            var client = NewClient();
-            client.Hello();
-            client.Request("agent-fictitious");
+            // The address the dialog shows is the socket's own, which only a test over a real
+            // connection can see.
+            var operatorAt = FakePairingApproval.Approving("ops");
 
-            Assert.That(_operator.Asked, Is.EqualTo(1));
+            using (var listener = Listening(operatorAt))
+            {
+                var client = new PairingClient(listener.Port, _invitation.Text);
+                Assume.That(client.Hello().ServerProved, Is.True);
+                client.Request("agent-fictitious", "ops");
+
+                Assert.That(operatorAt.Asked, Is.EqualTo(1));
+                Assert.That(operatorAt.LastRequest.Peer, Does.StartWith("127.0.0.1:"));
+            }
         }
 
         [Test]
