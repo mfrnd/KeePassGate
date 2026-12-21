@@ -415,13 +415,16 @@ def dial_limit(dial: Dial) -> Dial:
 #: wait" into a timeout or an exit code of its own. An exception it raises directly has the refusal
 #: as its `__context__`, unless it is the refusal itself; an exception raised inside an `except` of
 #: the callback's own has the exception that `except` caught instead, with the refusal further down
-#: the chain. **Inside a create that may have reached the gate**, what it raises ends the call too,
-#: and is never taken for a failure of the gate's and sent again, and a `CreateUncertain` carrying
-#: the create key and the identifier is in its chain all the same: the refusal it was handed, where
-#: that is the `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its
-#: `__cause__`. A callback that raises the refusal it was handed ends such a call with that
-#: `CreateUncertain`. Only an `Exception` is treated so: Ctrl+C and `sys.exit` go through as they
-#: are.
+#: the chain. The refusal raised again keeps the traceback it came with, without the callback's
+#: frame or the frames between the callback and the wait, which each hold it and would otherwise
+#: stay alive with it until the cyclic collector ran, and a traceback the callback gives it, as
+#: `error.with_traceback(tb)` does, is not kept either. **Inside a create that may have reached the
+#: gate**, what it raises ends the call too, and is never taken for a failure of the gate's and sent
+#: again, and a `CreateUncertain` carrying the create key and the identifier is in its chain all the
+#: same: the refusal it was handed, where that is the `CreateUncertain`, and otherwise in the
+#: refusal's place, with the refusal as its `__cause__`. A callback that raises the refusal it was
+#: handed ends such a call with that `CreateUncertain`. Only an `Exception` is treated so: Ctrl+C
+#: and `sys.exit` go through as they are.
 OnWait = Callable[[GateUnavailable | CreateUncertain, float], object]
 
 
@@ -687,7 +690,23 @@ class Retry:
             return None
 
         def before(delay: float) -> None:
-            refuse_deferred(on_wait(refusal, delay))
+            nonlocal refusal
+            came = refusal.__traceback__
+            try:
+                refuse_deferred(on_wait(refusal, delay))
+            except (GateUnavailable, CreateUncertain) as raised:
+                if raised is not refusal:
+                    raise
+
+                # Handed back, it is raised again with the traceback it came with, which leaves
+                # out the frames it was raised through, the callback's own among them. Each holds
+                # it, so kept in its traceback they would keep it alive until the cyclic collector
+                # ran, and every frame it leads back to with it, a client and what it was sending
+                # among them. Emptied here as well, since the waits that called this function stay
+                # in that traceback, and hold the function.
+                del refusal
+                raised.__traceback__ = came
+                raise
 
         return before
 
@@ -704,29 +723,34 @@ class Retry:
         delay or reach for a response that is no longer in hand.
         """
         before = self.before(refusal)
+        try:
+            if isinstance(refusal, GateBusy) and refusal.held_until is not None:
+                delay = (
+                    refusal.retry_after
+                    if refusal.retry_after is not None and refusal.retry_after > 0
+                    else FALLBACK_RETRY_AFTER
+                )
+                if (refusal.held_until - now()).total_seconds() >= delay and self.held.wait(
+                    refusal.retry_after, before, self.until
+                ):
+                    return True
 
-        if isinstance(refusal, GateBusy) and refusal.held_until is not None:
-            delay = (
-                refusal.retry_after
-                if refusal.retry_after is not None and refusal.retry_after > 0
-                else FALLBACK_RETRY_AFTER
-            )
-            if (refusal.held_until - now()).total_seconds() >= delay and self.held.wait(
-                refusal.retry_after, before, self.until
-            ):
-                return True
+                budget = self.busy
+            elif isinstance(refusal, GateBusy):
+                budget = self.busy
+            elif isinstance(refusal, DatabaseLocked):
+                budget = self.locked
+            elif isinstance(refusal, AuthorityUndecided):
+                budget = self.undecided
+            else:
+                return False
 
-            budget = self.busy
-        elif isinstance(refusal, GateBusy):
-            budget = self.busy
-        elif isinstance(refusal, DatabaseLocked):
-            budget = self.locked
-        elif isinstance(refusal, AuthorityUndecided):
-            budget = self.undecided
-        else:
-            return False
-
-        return budget.wait(refusal.retry_after, before, self.until)
+            return budget.wait(refusal.retry_after, before, self.until)
+        finally:
+            # A refusal `on_wait` hands back keeps this frame in its traceback as it leaves, so held
+            # here as well, it would keep this frame alive until the cyclic collector ran.
+            # codeql[py/unnecessary-delete] a refusal handed back keeps this frame in its traceback
+            del refusal
 
 
 class Keep(enum.Enum):
