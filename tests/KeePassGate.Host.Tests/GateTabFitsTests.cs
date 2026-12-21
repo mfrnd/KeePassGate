@@ -977,6 +977,42 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void The_invitation_box_takes_what_its_row_leaves_and_never_less_than_a_whole_code()
+        {
+            // Two rules of the box's width that no page the dialog gives puts to the test. In
+            // Consolas a whole code is wider than half of every such page, so a box given half its
+            // row comes out a whole code wide there and passes, and a box that may be narrower than
+            // a whole code is never asked to be. So the page is made wider and narrower than the
+            // dialog's: wider, the button and the icon take no more of it and the box takes all the
+            // page gained; narrower than a whole code, the box keeps the whole code and the row
+            // runs past the page, where the fit tests see it, rather than the box cutting it off.
+            var area = _page.DisplayRectangle.Size;
+            using (var panel = NewPanel(true, true))
+            {
+                var box = ControlTree.FindByName<TextBox>(panel, GateTab.InvitationBoxName);
+                Assert.That(box, Is.Not.Null);
+
+                var wide = BoxWidthAt(panel, box, new Size(area.Width + 200, area.Height));
+                var wider = BoxWidthAt(panel, box, new Size(area.Width + 400, area.Height));
+                TestContext.Out.WriteLine("the box is " + wide + " on a page 200 wider and " + wider + " on a page 400 wider");
+                Assert.That(wider - wide, Is.EqualTo(200),
+                    "the invitation box took " + (wider - wide) + " of the 200 a wider page gained");
+
+                LayOut(panel, new Size(area.Width / 2, area.Height));
+                AssertShowsWholeCode(panel, "on a page half as wide as the dialog's");
+            }
+        }
+
+        /// <summary>How wide the invitation box is on the panel laid out in this area.</summary>
+        private static int BoxWidthAt(Control panel, TextBox box, Size area)
+        {
+            LayOut(panel, area);
+            Show(box);
+            panel.PerformLayout();
+            return box.Width;
+        }
+
+        [Test]
         [TestCase(1.00f)]
         [TestCase(1.25f)]
         [TestCase(1.50f)]
