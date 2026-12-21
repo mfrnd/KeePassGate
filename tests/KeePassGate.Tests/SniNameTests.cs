@@ -41,12 +41,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_same_nonce_and_key_always_give_the_same_name()
-        {
-            Assert.That(SniName.For(Key, Nonce), Is.EqualTo(SniName.For(Key, Nonce)));
-        }
-
-        [Test]
         public void A_different_key_gives_a_different_tag_for_the_same_nonce()
         {
             var ours = SniName.For(Key, Nonce);

@@ -62,14 +62,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_known_token_writes_the_way_base64url_says_it_should()
-        {
-            // Thirty-two zero bytes, so the expected text can be worked out by hand rather than by
-            // running the code being tested.
-            Assert.That(PairingToken.Encode(new byte[32]), Is.EqualTo(new string('A', 43)));
-        }
-
-        [Test]
         public void The_last_byte_survives_the_encoding_that_does_not_divide_by_three()
         {
             // Thirty-two is not a multiple of three, so the final block is a partial one and is

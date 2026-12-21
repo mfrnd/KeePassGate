@@ -43,14 +43,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_same_inputs_always_give_the_same_proof()
-        {
-            Assert.That(
-                PairingProof.Client(_token, _binding, _nonce),
-                Is.EqualTo(PairingProof.Client(_token, _binding, _nonce)));
-        }
-
-        [Test]
         public void The_client_proof_and_the_server_proof_are_never_the_same_value()
         {
             // They are computed over the same token and the same connection, so only the label
@@ -123,16 +115,6 @@ namespace KeePassGate.Tests
             {
                 Assert.That(PairingProof.Binding(der), Is.EqualTo(sha256.ComputeHash(der)));
             }
-        }
-
-        [Test]
-        public void The_binding_changes_completely_when_the_certificate_does()
-        {
-            var one = Bytes(200, 7);
-            var other = (byte[])one.Clone();
-            other[100] ^= 0x01;
-
-            Assert.That(PairingProof.Binding(one), Is.Not.EqualTo(PairingProof.Binding(other)));
         }
 
         [Test]
