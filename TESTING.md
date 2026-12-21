@@ -1019,6 +1019,23 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   text that was read.
 - A unit test that touches anything the whole process shares carries `[NonParallelizable]`, on the
   test or on its fixture, with the reason beside it. The next section says what counts.
+- **A near copy is a row of its neighbor's table.** A case that differs from the tests beside it
+  only in its input and its answer is a row of their `TestCase` table, or of the `parametrize`
+  beside it, under a `TestName` or an `id` that keeps its own sentence. A merge drops nothing:
+  every row keeps its input, its answer and its name.
+- **What is costly to build is built once a fixture.** An authority, a key, a database or an
+  application domain that a fixture's tests only read is made in `OneTimeSetUp`, or by a fixture
+  scoped to the module, and a test that changes what it was given takes a copy of its own, as
+  `TestAuthority.Afresh` hands out.
+- **Time goes through a seam, never a real wait.** A countdown, a bound or a held back moment is
+  moved by an internal member the test calls, `TickASecondOn`, `EndHeldBack` or `Elapsed`, and a
+  single test for each timer still runs it on the real clock, so the seam cannot hide a timer
+  that never runs.
+- **A guard is an `Assert`.** `Assume` makes a test inconclusive, and the gate lists an
+  inconclusive test without refusing it, so a precondition the test sets up itself is asserted.
+  `Assume` and `Assert.Ignore` are for what the machine may lack.
+- **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
+  for each value and measures nothing more.
 
 ## What runs at the same time
 
