@@ -944,7 +944,7 @@ namespace KeePassGate.Bridge
                 // The document is parsed here, once for each change of what stands, and never at a
                 // connection: a connection is held to the standing authority's entry and version.
                 var problems = new List<string>();
-                var material = standing.Count == 0 ? null : StoreAuthorities.Material(standing[0], problems);
+                var material = standing.Count == 0 ? null : ReadAuthority(standing[0], problems);
                 if (material == null)
                 {
                     var word = StoreWords.Answered(reading.State);
@@ -1161,7 +1161,7 @@ namespace KeePassGate.Bridge
                 {
                     var id = record.Form.Member(StoreKinds.Id);
                     shorts.Add(AuthorityShown.Of(id));
-                    using (var material = StoreAuthorities.Material(record, new List<string>()))
+                    using (var material = ReadAuthority(record, new List<string>()))
                     {
                         if (material == null)
                         {
@@ -1319,6 +1319,14 @@ namespace KeePassGate.Bridge
         /// </summary>
         internal Func<CertifiedKey, CertifiedKey> MintResponder { get; set; } =
             authority => new AuthorityIssuer().IssueResponder(authority);
+
+        /// <summary>
+        /// Reads the document of an authority that stands, answering its material, or null with
+        /// what was wrong in the list given. Every document this class reads is read here, and it
+        /// is settable so that a test can count them, which nothing a database stores can show.
+        /// </summary>
+        internal Func<FoundRecord, List<string>, AuthorityMaterial> ReadAuthority { get; set; } =
+            StoreAuthorities.Material;
 
         /// <summary>
         /// A responder for this database, minted while the authority is still available.

@@ -40,6 +40,9 @@ namespace KeePassGate.Host.Tests
         private RecordingLog _log;
         private OpenDatabaseTargets _targets;
 
+        /// <summary>How many authority documents <see cref="_targets"/> has read.</summary>
+        private int _reads;
+
         [SetUp]
         public void SetUp()
         {
@@ -48,6 +51,14 @@ namespace KeePassGate.Host.Tests
             _open = new List<PwDatabase> { _first.Database, _second.Database };
             _log = new RecordingLog();
             _targets = new OpenDatabaseTargets(delegate { return _open; }, _log);
+
+            _reads = 0;
+            var read = _targets.ReadAuthority;
+            _targets.ReadAuthority = (record, problems) =>
+            {
+                _reads++;
+                return read(record, problems);
+            };
         }
 
         [TearDown]
@@ -463,6 +474,23 @@ namespace KeePassGate.Host.Tests
             var twice = _targets.Current()[0];
 
             Assert.That(twice, Is.SameAs(once));
+        }
+
+        [Test]
+        public void A_whole_authority_is_read_once_for_each_change_of_what_stands()
+        {
+            // Reading the document is two PKCS#12 loads with their key derivations, in a hold of
+            // KeePass's thread, so a connection is held to the entry and the version that stand
+            // instead of reading it again.
+            CreateAuthorityIn(_first);
+            _targets.Refresh();
+            _targets.Refresh();
+            Assert.That(_reads, Is.EqualTo(1), "read for the first reading, and not for the next");
+
+            ServiceFor(_first).Recreate();
+            _targets.Refresh();
+            _targets.Refresh();
+            Assert.That(_reads, Is.EqualTo(2), "and read again once another authority stands");
         }
 
         [Test]
