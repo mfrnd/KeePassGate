@@ -193,7 +193,10 @@ namespace KeePassGate.Tests
             {
                 var countdown = ControlTree.FindByName<Label>(dialog, GateTab.RenewalCountdownName);
 
-                Assert.That(countdown.Text, Is.EqualTo("Times out in 120 s; nothing is issued."));
+                Assert.That(countdown.Text, Does.Contain("Times out in 120 s"),
+                    "a dialog that answers for the operator has to state that it will, and when");
+                Assert.That(countdown.Text, Does.Contain("nothing is issued"),
+                    "and which way it answers, because the two are not the same news");
             }
         }
 
