@@ -824,8 +824,8 @@ cannot, an RSA authority among them, with Bouncy Castle directly. `tests/Shared/
 hands a certificate the plugin issued to Windows: without its key, to read, or with a key file, for
 a test whose client is `SslStream`. A test that asks what Windows makes of a PKCS#12, one the plugin
 wrote, one Windows wrote or one crafted for it, loads it itself under `EphemeralKeySet`, and
-`PairingClient` loads the identity a pairing hands over with a key file, under the lock
-`Certificates` takes. No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
+`PairingClient` loads the identity a pairing hands over with a key file, as `Certificates` does.
+No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
 key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` holds
 a replica still running 0.1.0 to signing with the key Windows loads from what this release stores.
 The authorities Windows did write are kept for what that makes them, a database written before,
@@ -1040,18 +1040,21 @@ is shared by the whole process or the whole account:
   on a desktop of its own takes no turn with a run on the visible desktop or on any other. A run
   that cannot read its desktop's name takes the visible desktop's lock;
 - a static the plugin lends out for a while and takes back;
-- the account's key directories: a certificate loaded with its key and without `EphemeralKeySet`
-  writes that key there, which `Certificates.WithKeyFile` does for a test whose client is
-  `SslStream`, and `PairingClient` does with the identity a pairing hands over, so a test asserting
-  that none appeared is marked and the writers are not. Another test process writes there too, and
-  no mark reaches it, so `PrivateKeyFiles.Lock` is held by a test while it watches and by a helper
-  while it loads. The lock is a name in its own logon session, so a run on the desktop and a run
-  over a remote shell still write beside each other, and a test that tells its own keys by the key
-  in each file, read as the file appears, `PrivateKeyFiles.AssertNoneWritten`, needs no lock and
-  keeps the mark: a file another fixture writes and deletes before it can be read clears nothing,
-  and a full tier writes them throughout;
 - a timing written tight enough that a loaded machine misses it, which is better widened than
   marked.
+
+**The account's key directories are shared as widely, and a test watching them is marked.** A
+certificate loaded with its key and without `EphemeralKeySet` writes that key there, which
+`Certificates.WithKeyFile` does for a test whose client is `SslStream`, and `PairingClient` does
+with the identity a pairing hands over, and so does every other test run on the account, in any
+logon session. A test asserting that no key reached the disk asks
+`PrivateKeyFiles.AssertNoneWritten`, which counts a file only when the key in it is a key the test
+made, read once the file has lived 50 ms, so a file written beside the test and read acquits it,
+and nothing needs a lock. A file that goes before it can be read clears nothing, though, so the
+attempt is made again, and the fixtures of the same tier write and delete such files throughout:
+unmarked, the key tests failed on every attempt in a full unit tier. A run in another logon session
+is held off by no mark, and fails such a test only by writing and deleting keys that fast in every
+attempt of it.
 
 **No test outside the end to end tier reads or moves the real pointer, takes the foreground or
 synthesizes input**, so that the unit tier and the host tier pass on a desktop of their own, where

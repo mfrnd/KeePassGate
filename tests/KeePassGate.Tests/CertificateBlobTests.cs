@@ -165,9 +165,9 @@ namespace KeePassGate.Tests
             // pair to the last load is inside the window now.
             //
             // **Only a key minted here counts**, because the directories are not ours. They belong
-            // to the whole account, and the lock other test processes take is a name in their own
-            // logon session, so a run on the desktop failed while a run over a remote shell wrote
-            // keys beside it, with three key files of the other run's for evidence: three attempts
+            // to the whole account, and a lock between test runs reached only its own logon
+            // session, so a run on the desktop failed while a run over a remote shell wrote keys
+            // beside it, with three key files of the other run's for evidence: three attempts
             // and a quiet moment after them did not tell the two apart, since the other run wrote
             // in the attempts and not in the moment. A key file is the code's own when the key in
             // it is among the keys minted here, which nothing else can hold, so no lock is needed.
