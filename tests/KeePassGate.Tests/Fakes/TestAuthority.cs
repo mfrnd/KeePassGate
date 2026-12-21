@@ -525,24 +525,6 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Lifts every standing answer about a client's renewals, as the clients page's Allow
-        /// renewal does at OK, answering whether one stood.
-        /// </summary>
-        public bool LiftRenewalRefusal(string clientKey)
-        {
-            using (var reading = _store.Read())
-            {
-                var standing = StoredRenewals.Of(reading.InForce, clientKey);
-                if (standing.Standing.Count == 0 && standing.Lost.Count == 0)
-                {
-                    return false;
-                }
-
-                return Write(RenewalActs.Lift(reading, clientKey, standing.Standing, standing.Lost)) == null;
-            }
-        }
-
-        /// <summary>
         /// A client's giving up of its own certificate, written into this fake's store by the
         /// product's own act, with its audit line written as the writer writes it: whenever the
         /// record is left in force, saved and verified or not verified, and never otherwise.
@@ -680,24 +662,6 @@ namespace KeePassGate.Tests.Fakes
             var certificate = new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles, lifetime).WithKeyFile();
             _issued.Add(certificate);
             return certificate;
-        }
-
-        /// <summary>
-        /// A client certificate that ended days ago, from an authority of its own made a week ago,
-        /// for the caller to dispose.
-        /// </summary>
-        /// <remarks>
-        /// The one way to hold a certificate that has expired at the real moment rather than at a
-        /// moment a test passes in: nothing can be issued from before its authority began, so the
-        /// authority has to be older than the certificate. Whose authority it is does not matter
-        /// to anything that reads a record's dates.
-        /// </remarks>
-        public static X509Certificate2 IssueExpiredClient(string subject, params string[] profiles)
-        {
-            var then = DateTimeOffset.UtcNow.AddDays(-7);
-            var issuer = new AuthorityIssuer(() => then);
-
-            return issuer.IssueClient(issuer.CreateAuthority(), subject, profiles, TimeSpan.FromDays(1)).Read();
         }
 
         /// <summary>
