@@ -28,7 +28,10 @@ namespace KeePassGate.Tests
     /// and cannot be turned off again, so turning them on here would change every window every
     /// later test in this process creates, and which order the tests ran in would decide what they
     /// measured. A domain of its own has its own copy of Windows Forms, and its windows are
-    /// registered under names of their own, so its theme stays in it.
+    /// registered under names of their own, so its theme stays in it. A domain for the fixture
+    /// rather than a domain a case, since every case turns visual styles on and builds a dialog
+    /// and a store of its own: what a case finds in the domain is what it would have found in a
+    /// domain of its own.
     ///
     /// **Shown, so it runs alone and holds the desktop**: a window shown takes the activation
     /// from whatever held it, in this process or another test process on the same screen.
@@ -39,6 +42,34 @@ namespace KeePassGate.Tests
     [Desktop]
     public sealed class ChooserListsFitTests
     {
+        /// <summary>
+        /// The domain the fixture's dialogs are shown in, made once for the fixture.
+        /// </summary>
+        private static AppDomain _domain;
+
+        /// <summary>The object that shows them, made in that domain.</summary>
+        private static ThemedChooser _chooser;
+
+        [OneTimeSetUp]
+        public static void MakeTheDomain()
+        {
+            var setup = new AppDomainSetup
+            {
+                ApplicationBase = AppDomain.CurrentDomain.BaseDirectory,
+                ConfigurationFile = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile
+            };
+
+            _domain = AppDomain.CreateDomain("themed chooser", null, setup);
+            _chooser = (ThemedChooser)_domain.CreateInstanceAndUnwrap(
+                typeof(ThemedChooser).Assembly.FullName, typeof(ThemedChooser).FullName);
+        }
+
+        [OneTimeTearDown]
+        public static void UnloadTheDomain()
+        {
+            AppDomain.Unload(_domain);
+        }
+
         [Test]
         [TestCase(2, 2, 1.00f)]
         [TestCase(2, 2, 1.50f)]
@@ -70,24 +101,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static IReadOnlyList<ListFit> Themed(int authorities, int clients, float scaling)
         {
-            var setup = new AppDomainSetup
-            {
-                ApplicationBase = AppDomain.CurrentDomain.BaseDirectory,
-                ConfigurationFile = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile
-            };
-
-            var domain = AppDomain.CreateDomain("themed chooser", null, setup);
-            try
-            {
-                var chooser = (ThemedChooser)domain.CreateInstanceAndUnwrap(
-                    typeof(ThemedChooser).Assembly.FullName, typeof(ThemedChooser).FullName);
-
-                return chooser.Measure(authorities, clients, scaling);
-            }
-            finally
-            {
-                AppDomain.Unload(domain);
-            }
+            return _chooser.Measure(authorities, clients, scaling);
         }
     }
 
@@ -124,6 +138,19 @@ namespace KeePassGate.Tests
 
         /// <summary>`WS_VSCROLL`, the style a list carries while its vertical scroll bar is shown.</summary>
         private const int VerticalScrollBar = 0x00200000;
+
+        /// <summary>
+        /// No lease, so that the object lives as long as its domain, which the fixture unloads.
+        /// </summary>
+        /// <remarks>
+        /// The default lease lets a remote object go once five minutes have passed since it was
+        /// made and two since it was last called, and the fixture holds this object for all of
+        /// its cases.
+        /// </remarks>
+        public override object InitializeLifetimeService()
+        {
+            return null;
+        }
 
         public ListFit[] Measure(int authorities, int clients, float scaling)
         {
