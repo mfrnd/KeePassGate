@@ -663,20 +663,20 @@ stays marked, the client is answered by the rule, and the operator's next save w
 `NodeDialogOkBesideSaveTests` holds the same order over the real writer in the host tier.
 
 **A Database Maintenance press beside a write of the plugin's own**, in
-`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
-`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`, a session
-each: under a key derivation made to take seconds, the window is opened from KeePass's Tools menu
-and each of its buttons pressed with the pointer before the write, inside the write's save once
-its transaction file is seen, and the moment that file is gone. Delete under entry history is
-given a number of days that takes a band of history items of its own off every entry, Delete
-under deleted objects clears whatever the writes before it left, and a key deleted on the Plugin
-Data page makes Close the press. Every write lands and is answered as landed; the file the save
-left and the file the operator's next save left hold it, with the store whole; what a press took
-away reaches the file by a save or by the mark KeePass sets as the window closes; a Delete pressed
-inside the save is in the file that save left; a Close pressed inside the save closes the window
-once the save has returned; an admitted reader is served throughout, and KeePass exits cleanly.
-`MaintenancePressInsideASaveTests` holds the same presses at every point the save pumps, in the
-host tier.
+`LiveMaintenanceInsideASaveTests`: under a key derivation made to take seconds, the window is
+opened from KeePass's Tools menu and each of its buttons pressed with the pointer before a
+renewal, inside the renewal's save once its transaction file is seen, and the moment that file is
+gone. Delete under entry history is given a number of days that takes a band of history items of
+its own off every entry, Delete under deleted objects clears whatever the writes before it left,
+and a key deleted on the Plugin Data page makes Close the press. Every renewal lands and is
+answered as landed; the file the save left and the file the operator's next save left hold it,
+with the store whole; what a press took away reaches the file by a save or by the mark KeePass
+sets as the window closes; a Delete pressed inside the save is in the file that save left; a Close
+pressed inside the save closes the window once the save has returned; an admitted reader is served
+throughout, and KeePass exits cleanly. `MaintenancePressInsideASaveTests` holds the same presses
+at every point the save pumps, in the host tier, for a pairing, a certificate given up and a
+standing answer to a renewal as well: what differs between the writes is the writer's, and what
+KeePass's pointer and pump do with a press inside a save is the same whichever write it is for.
 
 **The rows of a seeded store**, in `LiveRuleSeededStatesTests`: copies of the file each change a
 rule and are merged before KeePass starts, so that a group's rule for a profile stands in several
