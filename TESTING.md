@@ -1045,7 +1045,11 @@ is shared by the whole process or the whole account:
   `SslStream`, and `PairingClient` does with the identity a pairing hands over, so a test asserting
   that none appeared is marked and the writers are not. Another test process writes there too, and
   no mark reaches it, so `PrivateKeyFiles.Lock` is held by a test while it watches and by a helper
-  while it loads;
+  while it loads. The lock is a name in its own logon session, so a run on the desktop and a run
+  over a remote shell still write beside each other, and a test that tells its own keys by the key
+  in each file, read as the file appears, `PrivateKeyFiles.AssertNoneWritten`, needs no lock and
+  keeps the mark: a file another fixture writes and deletes before it can be read clears nothing,
+  and a full tier writes them throughout;
 - a timing written tight enough that a loaded machine misses it, which is better widened than
   marked.
 

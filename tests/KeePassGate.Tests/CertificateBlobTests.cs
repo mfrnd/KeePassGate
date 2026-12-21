@@ -152,16 +152,6 @@ namespace KeePassGate.Tests
         [NonParallelizable]
         public void No_key_reaches_the_disk_from_minting_one_to_loading_it_back()
         {
-            // Locked against every other test process this account runs, so that a key one of
-            // them writes never lands inside this window: `PrivateKeyFiles.Lock` says why.
-            using (PrivateKeyFiles.Lock())
-            {
-                No_key_reaches_the_disk_from_minting_one_to_loading_it_back_while_locked();
-            }
-        }
-
-        private void No_key_reaches_the_disk_from_minting_one_to_loading_it_back_while_locked()
-        {
             // Measured: importing a PKCS#12 without EphemeralKeySet writes a key file into the
             // user's profile, which would put a key outside the database that is meant to be the
             // only place it lives. No key this plugin holds is handed to Windows at all now, and
@@ -174,62 +164,62 @@ namespace KeePassGate.Tests
             // generating the key pair, and giving each leaf its key. Every step from the first key
             // pair to the last load is inside the window now.
             //
-            // **Asked more than once, because the directories are not ours.** They belong to the
-            // whole logon session, so a key any other process writes inside the window, the other
-            // test assembly `dotnet test` runs beside this one among them, reads exactly like a
-            // regression. A path that writes a key writes one every time, so one attempt that sees
-            // nothing acquits it, and only every attempt seeing something accuses it. A quiet
-            // moment afterwards then tells a machine writing keys throughout from the code under
-            // test, and says so rather than guessing. Each attempt mints keys of its own, so none
-            // of them reuses a key an earlier one already put somewhere.
-            var seen = new System.Collections.Generic.List<string>();
-
-            for (var attempt = 0; attempt < KeyAttempts; attempt++)
+            // **Only a key minted here counts**, because the directories are not ours. They belong
+            // to the whole account, and the lock other test processes take is a name in their own
+            // logon session, so a run on the desktop failed while a run over a remote shell wrote
+            // keys beside it, with three key files of the other run's for evidence: three attempts
+            // and a quiet moment after them did not tell the two apart, since the other run wrote
+            // in the attempts and not in the moment. A key file is the code's own when the key in
+            // it is among the keys minted here, which nothing else can hold, so no lock is needed.
+            // The test is still marked, because a file another fixture of the run writes and
+            // deletes before it can be read clears nothing, and a full tier writes them
+            // throughout. Each file is read as it appears, since a certificate dropped on the way
+            // takes its key file with it when it is finalized, and a verdict taken afterwards
+            // would acquit it.
+            PrivateKeyFiles.AssertNoneWritten(() =>
             {
-                var appeared = KeysAppearingFromMintingToLoading();
-                if (appeared.Length == 0)
+                var issuer = new AuthorityIssuer();
+                var authority = issuer.CreateAuthority();
+                var host = issuer.IssueHost(authority);
+                var client = issuer.IssueClient(authority, "agent-fictitious", new[] { "ops" });
+                using (var reading = new AuthorityMaterial(authority, host, new byte[AuthorityMaterial.SniKeyLength]))
                 {
-                    return;
+                    Assert.That(CertificateBlob.Load(CertificateBlob.Save(reading.HostKey)), Is.Not.Null);
                 }
 
-                seen.AddRange(appeared);
-            }
-
-            var idle = PrivateKeyFiles.Names();
-            System.Threading.Thread.Sleep(KeyQuietWindow);
-            if (PrivateKeyFiles.Appeared(idle).Length > 0)
-            {
-                Assert.Inconclusive(
-                    "something else on this machine is writing private keys throughout, so this run " +
-                    "cannot tell whether minting and loading wrote one");
-            }
-
-            Assert.Fail("a private key reached the disk on every attempt: " + string.Join(", ", seen));
+                return new[] { authority, host, client }.Select(PublicKey);
+            });
         }
 
-        /// <summary>How many attempts in a row have to write a key before the code is accused.</summary>
-        private const int KeyAttempts = 3;
-
-        /// <summary>How long nothing is done while the key directories are watched for anybody else.</summary>
-        private static readonly TimeSpan KeyQuietWindow = TimeSpan.FromMilliseconds(250);
-
-        /// <summary>
-        /// The key files that appeared from minting an authority, a host and a client under it, to
-        /// holding them as the plugin does and loading the stored host back.
-        /// </summary>
-        private static string[] KeysAppearingFromMintingToLoading()
+        [Test]
+        public void A_key_file_written_while_the_disk_is_watched_is_found_by_the_key_in_it()
         {
-            var before = PrivateKeyFiles.Names();
-
-            var issuer = new AuthorityIssuer();
-            var authority = issuer.CreateAuthority();
-            var host = issuer.IssueHost(authority);
-            issuer.IssueClient(authority, "agent-fictitious", new[] { "ops" });
-            using (var reading = new AuthorityMaterial(authority, host, new byte[AuthorityMaterial.SniKeyLength]))
+            // The watch above acquits whatever it cannot find, so what it finds a key by is held
+            // to every run: the coordinates of the public key, in the clear in the file the
+            // software key storage provider writes, which is a measurement of somebody else's
+            // format rather than anything documented.
+            X509Certificate2 loaded = null;
+            try
             {
-                Assert.That(CertificateBlob.Load(CertificateBlob.Save(reading.HostKey)), Is.Not.Null);
-                return PrivateKeyFiles.Appeared(before);
+                var written = PrivateKeyFiles.WrittenDuring(() =>
+                {
+                    var key = new AuthorityIssuer().CreateAuthority();
+                    loaded = key.WithKeyFile();
+                    return new[] { PublicKey(key) };
+                });
+
+                Assert.That(written.Holding, Is.Not.Empty,
+                    "a certificate loaded with its key file left no file found by its key");
             }
+            finally
+            {
+                loaded?.Reset();
+            }
+        }
+
+        private static ECPublicKeyParameters PublicKey(CertifiedKey key)
+        {
+            return (ECPublicKeyParameters)key.Certificate.GetPublicKey();
         }
 
         [Test]
