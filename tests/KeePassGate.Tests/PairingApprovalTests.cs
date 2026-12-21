@@ -1938,9 +1938,7 @@ namespace KeePassGate.Tests
                 var height = dialog.Size;
                 foreach (var text in texts)
                 {
-                    var show = typeof(PairingApprovalForm).GetMethod("ShowStatus", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Assert.That(show, Is.Not.Null, "the dialog states nothing beside Refresh");
-                    show.Invoke(dialog, new object[] { text });
+                    dialog.ShowStatus(text);
                     var cut = TextRenderer.MeasureText(text, words.Font, Size.Empty, TextFormatFlags.NoPadding).Width > words.ClientSize.Width;
                     Assert.That(FormTip(dialog, words), Is.EqualTo(cut ? Tooltips.Wrapped(text) : string.Empty), text + " at " + scaling);
                     var designed = Math.Abs(scaling - 1.00f) < 0.001f;
@@ -2163,9 +2161,7 @@ namespace KeePassGate.Tests
                 // words beside Refresh stay as given.
                 if (words != null)
                 {
-                    var show = typeof(PairingApprovalForm).GetMethod("ShowStatus", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Assert.That(show, Is.Not.Null, "the dialog states nothing beside Refresh");
-                    show.Invoke(dialog, new object[] { words });
+                    ((PairingApprovalForm)dialog).ShowStatus(words);
                 }
 
                 foreach (var countdown in ControlTree.Descendants(dialog).OfType<Label>().Where(label => label.Name.EndsWith("Countdown", StringComparison.Ordinal)))
@@ -2202,9 +2198,7 @@ namespace KeePassGate.Tests
         /// <summary>The tooltips of a dialog's own controls, as against its table's.</summary>
         private static ToolTip DialogTips(Form dialog)
         {
-            var field = typeof(PairingApprovalForm).GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "the dialog keeps no tooltips");
-            return (ToolTip)field.GetValue(dialog);
+            return ((PairingApprovalForm)dialog).Tips;
         }
 
         /// <summary>The text of a window, as the window answers it.</summary>
@@ -2241,9 +2235,7 @@ namespace KeePassGate.Tests
         /// <summary>The tooltip the dialog gives a control of its own, empty for none.</summary>
         private static string FormTip(Form dialog, Control control)
         {
-            var field = typeof(PairingApprovalForm).GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "the dialog keeps no tooltips");
-            return ((ToolTip)field.GetValue(dialog)).GetToolTip(control);
+            return DialogTips(dialog).GetToolTip(control);
         }
 
         /// <summary>

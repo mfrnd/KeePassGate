@@ -1003,6 +1003,15 @@ namespace KeePassGate.Ui
             _clock.Start();
         }
 
+        /// <summary>The tips of Refresh and of the words beside it.</summary>
+        /// <remarks>
+        /// Internal so that a test can read the tip a control of the dialog shows.
+        /// </remarks>
+        internal ToolTip Tips
+        {
+            get { return _tips; }
+        }
+
         /// <summary>
         /// Shows each row as this request has it, in place: its cells, the tip of its state, the
         /// text its box is read out by, and the highlight where its state changed. A row's check is
@@ -1307,7 +1316,11 @@ namespace KeePassGate.Ui
         /// hides them where they state nothing, since an empty text is read by UI automation by
         /// the name of the text before it. Their place keeps its size whatever they state.
         /// </summary>
-        private void ShowStatus(string words)
+        /// <remarks>
+        /// Internal so that a test can state each of the words in turn without making the change
+        /// each of them states.
+        /// </remarks>
+        internal void ShowStatus(string words)
         {
             _change.Text = words;
             _change.Visible = words.Length > 0;

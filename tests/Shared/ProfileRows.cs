@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Forms;
 using KeePassGate.Ui;
 using NUnit.Framework;
@@ -74,9 +73,8 @@ namespace KeePassGate.Testing
         /// <summary>The table's tooltips, which are a component rather than a control.</summary>
         public static ToolTip Tips(Control table)
         {
-            var field = table.GetType().GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "the table keeps no tooltips");
-            return (ToolTip)field.GetValue(table);
+            Assert.That(table, Is.InstanceOf<ProfileTable>(), "the table keeps no tooltips");
+            return ((ProfileTable)table).Tips;
         }
 
         /// <summary>The panel the rows scroll in, which is the parent of every row.</summary>
