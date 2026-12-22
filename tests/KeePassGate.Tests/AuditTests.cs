@@ -233,10 +233,8 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for the audit to write what it was handed before it reads the
-        /// file: a minute, since below normal priority on a host whose cores other programs keep
-        /// busy, a single call that touches the file can wait longer than ten seconds,
-        /// `FINDINGS.md` section 26, and a wait that ends as it should costs a passing test
-        /// nothing.
+        /// file: a minute, since a wait that ends as it should costs a passing test nothing, and a
+        /// shorter wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
@@ -1249,100 +1247,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_writer_logs_at_normal_priority_and_waits_for_work_below_it()
-        {
-            // A monitor lends no priority to the thread holding it, so the writer takes what
-            // KeePass's thread and the connections take, the queue's lock and the log's, at normal
-            // priority, and is below normal only where it holds no lock of the plugin's: waiting
-            // for work, and touching the file. A refused write is reported to the log, which is
-            // where a test sees the first, and a writer with nothing left to write is the second.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var log = new Fakes.HeldLog();
-            var audit = Opened(path, log);
-
-            try
-            {
-                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                {
-                    audit.Record(Entry("readEntry", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer reported the refused write");
-                }
-            }
-            finally
-            {
-                log.Release.Set();
-            }
-
-            Assert.That(log.ReportedAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the log was told at normal priority");
-
-            Written(audit);
-            var below = System.Threading.SpinWait.SpinUntil(
-                () => log.Reporter.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
-            Assert.That(below, Is.True, "and the writer, with nothing left to write, waits below normal");
-        }
-
-        [Test]
-        public void The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it()
-        {
-            // It waits below normal and raises itself as it wakes, before it shapes the line it was
-            // woken for, since a defect there reaches the incidents, whose lock KeePass's thread
-            // takes. What a line is made of is read as the line is shaped, so a list of profiles
-            // notes the priority it was read at, on a pass that began with a wait: the first line
-            // is written, and the writer seen waiting, before the second is handed over.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var audit = Opened(path, null);
-            var first = new WatchedList();
-            var second = new WatchedList();
-
-            audit.Record(WatchedEntry(first));
-            Written(audit);
-            var waiting = System.Threading.SpinWait.SpinUntil(
-                () => first.Reader.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
-            Assume.That(waiting, Is.True, "the writer, with nothing left to write, waits below normal");
-
-            audit.Record(WatchedEntry(second));
-            Written(audit);
-
-            Assert.That(second.Reader, Is.SameAs(first.Reader), "the same writer shaped both");
-            Assert.That(second.ReadAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "raised as it woke");
-        }
-
-        [Test]
-        public void Closing_raises_the_writer_to_normal_priority()
-        {
-            // The exit waits for the writer, so a writer ready below normal on a busy host is not
-            // left there once the audit is closed. The writer is held inside the log at its first
-            // refused write, and lowered there by the test, as it would be inside a file call.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var log = new Fakes.HeldLog();
-            var audit = Opened(path, log);
-            System.Threading.ThreadPriority raised;
-
-            try
-            {
-                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                {
-                    audit.Record(Entry("readEntry", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
-                }
-
-                log.Reporter.Priority = System.Threading.ThreadPriority.BelowNormal;
-                audit.Close();
-                raised = log.Reporter.Priority;
-            }
-            finally
-            {
-                log.Release.Set();
-            }
-
-            Assert.That(raised, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the close raised the writer");
-            Assert.That(audit.Drain(WriterWait), Is.True, "and the writer, let go, ends");
-        }
-
-        [Test]
         public void Lines_reach_the_file_in_the_order_they_were_handed_over_whichever_thread_handed_them_over()
         {
             // A pairing's line is handed over on KeePass's thread as the record lands, and the
@@ -1625,33 +1529,20 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// A list of profile names that notes the thread first reading it, and that thread's
-        /// priority then, which is the writer's as it shapes the line the list belongs to.
+        /// A list of profile names that runs an action as it is first read, on the thread reading
+        /// it, which is the writer's as it shapes the line the list belongs to: how a test holds
+        /// the writer or touches the file inside a pass.
         /// </summary>
         private sealed class WatchedList : System.Collections.Generic.IReadOnlyList<string>
         {
             private readonly string[] _names = { "staff" };
             private readonly Action _read;
+            private bool _noted;
 
-            public WatchedList()
-                : this(null)
-            {
-            }
-
-            /// <summary>
-            /// The same, running <paramref name="read"/> as it is first read, on the thread reading
-            /// it, which is how a test holds the writer or touches the file inside a pass.
-            /// </summary>
             public WatchedList(Action read)
             {
                 _read = read;
             }
-
-            /// <summary>The thread that first read the list, once a thread has.</summary>
-            public System.Threading.Thread Reader { get; private set; }
-
-            /// <summary>The priority that thread ran at as it first read the list.</summary>
-            public System.Threading.ThreadPriority ReadAt { get; private set; }
 
             public int Count
             {
@@ -1680,11 +1571,10 @@ namespace KeePassGate.Tests
 
             private void Note()
             {
-                if (Reader == null)
+                if (!_noted)
                 {
-                    Reader = System.Threading.Thread.CurrentThread;
-                    ReadAt = Reader.Priority;
-                    _read?.Invoke();
+                    _noted = true;
+                    _read();
                 }
             }
         }

@@ -24,12 +24,6 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public ManualResetEventSlim Release { get; } = new ManualResetEventSlim(false);
 
-        /// <summary>The thread that reported the first error, once it has.</summary>
-        public Thread Reporter { get; private set; }
-
-        /// <summary>The priority that thread ran at as it reported the first error.</summary>
-        public ThreadPriority ReportedAt { get; private set; }
-
         /// <summary>Every error reported so far, in the order each was reported.</summary>
         public IReadOnlyList<string> Errors
         {
@@ -59,8 +53,6 @@ namespace KeePassGate.Tests.Fakes
 
             if (Interlocked.Increment(ref _errors) == 1)
             {
-                Reporter = Thread.CurrentThread;
-                ReportedAt = Reporter.Priority;
                 Reporting.Set();
                 Release.Wait(TimeSpan.FromMinutes(2));
             }

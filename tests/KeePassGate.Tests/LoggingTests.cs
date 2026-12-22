@@ -606,33 +606,6 @@ namespace KeePassGate.Tests
             Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO after the wait"), "logged after the wait");
         }
 
-        [Test]
-        public void The_writer_writes_and_waits_for_work_at_normal_priority()
-        {
-            // Unlike the audit's writer, `LineWriter`: the log's never lowers itself, so on a busy
-            // host it is not left behind other programs at every file call, and the exit's wait is
-            // never spent on a writer the scheduler has not run. It reports to the trace at normal
-            // priority, writes the lines the file takes after that, and waits for more, all
-            // without leaving it.
-            var path = Paths.Join(_directory, "gate.log");
-            var log = Opened(path);
-            System.Threading.Thread writer;
-
-            using (var held = Fakes.HeldTrace.Stalled(log, path))
-            {
-                writer = held.Reporter;
-                Assert.That(held.ReportedAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the trace was told at normal priority");
-                held.Release.Set();
-            }
-
-            log.Info("written once the file answers");
-            Written(log);
-            Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO written once the file answers"));
-            var lowered = System.Threading.SpinWait.SpinUntil(
-                () => writer.Priority != System.Threading.ThreadPriority.Normal, TimeSpan.FromMilliseconds(500));
-            Assert.That(lowered, Is.False, "and the writer, with nothing left to write, waits at normal priority");
-        }
-
         /// <summary>What the file holds, read sharing writing so that the log's writer is not refused.</summary>
         private static string Shared(string path)
         {

@@ -167,12 +167,6 @@ namespace KeePassGate.Diagnostics
         /// line still queued when the process ends is lost, however the process ends, closed or
         /// crashed, which `docs/getting-started.md` states.
         ///
-        /// **The writer runs at normal priority throughout**, waiting for work and touching the
-        /// file alike, where the audit's lowers itself for both: `LineWriter.WriteInTurn` explains
-        /// why the log's has no reason to, and what lowering itself cost it on a busy host. So the
-        /// exit's wait for it is never spent on a writer the scheduler has not run, whatever the
-        /// audit's wait left of it.
-        ///
         /// **The writer is a root**, in the sense `GateIncidents` means: its thread has nothing
         /// above it, and an exception escaping it ends the process. It is safe the way the accept
         /// thread is, `DESIGN.md` §141: what it writes goes through
@@ -190,8 +184,7 @@ namespace KeePassGate.Diagnostics
 
             if (_filePath != null)
             {
-                _lines = new LineWriter<LogLine>(
-                    "KeePassGate log", QueueBound, WriteLines, Count, false);
+                _lines = new LineWriter<LogLine>("KeePassGate log", QueueBound, WriteLines, Count);
             }
 
             if (refused != null)
@@ -349,9 +342,7 @@ namespace KeePassGate.Diagnostics
         ///
         /// **Total, by what it calls**, because its thread is a root: every call that touches the
         /// file is filtered by `Expected.OfStorage`, and what is formatted inside the filter is a
-        /// moment that was already formatted once inside the catch of <see cref="Write"/>. All of
-        /// it runs at normal priority, the calls that touch the file as well as the reports to the
-        /// trace, whose lock every thread logging a line takes too: see the constructor.
+        /// moment that was already formatted once inside the catch of <see cref="Write"/>.
         /// </remarks>
         private void WriteLines(IReadOnlyList<LogLine> lines)
         {

@@ -2329,21 +2329,65 @@ connection waiting for room go, so that the unload waits for no connection and n
 waits on a writer that is ending, and its line is counted and stated in the log the same way, in
 the same single statement.
 
-**The writer waits for work and touches the file below normal priority**, so that waking it, or
-the disk answering it, seldom takes the processor from the connection that handed it a line.
-Windows raises a thread a wait released, and at normal priority that put the writer above that
-connection: on a host with no idle core the writer could run at once and append before the
-connection sent its answer, so a request handing over two lines could wait for two appends where a
-request handing over a single line waited for a single append. Lines queued before the writer takes
-them share an append, below, so what makes that difference is the writer running between two
-hand-offs, which takes the first line alone. Below normal, the raise usually brings the writer no
+**The writer runs at normal priority throughout, and Windows never raises it above that**, the
+operator's ruling of 2026-12-22: as it starts, it turns off for its own thread the raise Windows
+gives a thread whose wait ends, `SetThreadPriorityBoost`. That holds with the process in the
+foreground too: measured with a program of its own holding the foreground on the same two busy cores
+as below, a thread woken for lines handed over fifty a second reached each line within 0.1
+milliseconds at the 99th percentile with the raise, ahead of the thread that handed it over, and a
+median of 22.7 and 22.8 milliseconds after it with the raise turned off, 33.4 and 34.0 at the 99th
+percentile. Windows raises a thread a wait released, and with that raise a writer at normal priority
+outranked the connection that handed it a line: on a host with no idle core the writer could run at
+once and append before the connection sent its answer, so a request handing over two lines could
+wait for two appends where a request handing over a single line waited for a single append. Lines
+queued before the writer takes them share an append, below, so what makes that difference is the
+writer running between two hand-offs, which takes the first line alone. Without the raise, a woken
+writer waits for a processor as any thread at normal priority does, and the connection runs on until
+it waits or its time slice ends. **That is not a guarantee**: a time slice can end between a
+hand-off and its answer, and on a host with no idle core the scheduler can then run the writer
+between the two. The plugin does not control that; what the connection's own thread runs differs by
+the hand-off alone.
+
+**It used to wait for work and touch the file below normal priority, and that could stop every
+managed thread in KeePass for seconds at a time**, which is what the ruling reverses. Below normal
+was how the raise above was kept off the connection: the raise brought a writer below normal no
 higher than the connection, and Windows hands the processor to a thread made ready only when it
-outranks the thread running. **That is not a guarantee**: Windows can add a raise of its own for a
-thread of the foreground process whose wait ends, which can lift the writer above a connection
-running at its base priority, and any connection's time slice can end between its hand-off and its
-answer. So on a host with no idle core the scheduler can still run the writer between a hand-off
-and its answer, and the plugin does not control that; what the connection's own thread runs differs
-by the hand-off alone.
+outranks the thread running. What that missed is the garbage collector. A collection stops every
+managed thread, and waits for each to reach a point where it may stop, and on a host whose cores
+other programs keep busy at normal priority a thread below normal that is ready to run runs only
+when the balance set manager raises it, about four seconds later. So a writer below normal that
+Windows took the processor from inside managed code could hold every collection that came meanwhile,
+and with it every managed thread of KeePass: KeePass's own, which runs its window, and every
+connection. Lowering itself is managed code, and Windows takes the processor from a thread as it
+lowers itself below a thread that is ready, so every lowering was such a moment. No lock of the
+plugin's takes part, so the paragraph below about locks was right and beside the point, and the
+concession this section made, that the runtime's own locks are not the plugin's to control, was
+this, unmeasured. Measured with a program of its own on the same two cores, kept busy the same way,
+for a minute a run: a thread waking every fifty milliseconds to allocate and lowering itself below
+normal after each saw every managed thread of its process stopped five and six times a run, for 2.1
+to 9.4 seconds, each stop a single collection; a thread living below normal and allocating as it
+woke stopped them once a run, for 2.3 and 2.4 seconds, and a thread below normal that only woke and
+touched memory it already held, once in a run, for 7.3 seconds. A thread at normal priority with the
+raise turned off, waking for lines handed over fifty a second, stopped nothing in two runs, its
+process's longest gap 17 milliseconds where below normal it was 0.2 and 3.1 seconds; the hand-off
+took a median of 0.021 milliseconds, against 0.005 below normal and 0.024 with the raise, and the
+thread reached each line within 4 to 5 milliseconds at the 99th percentile and 34 at most, where
+below normal the 99th percentile was 4.7 seconds. Under the probe above, with the plugin's own audit
+below normal, the probe's sampler, above normal, stopped for 4.3 seconds as the build that writes in
+passes wrote a pass of about 400 lines at twenty lines a second, its connections and its main thread
+stopping with it, and for 2.0 seconds as the build before passes caught up after five a second.
+Neither stop counted a collection, so what stopped them there is not traced, and no stop came in any
+run with the writer at normal priority. At normal priority with the raise turned off, the same
+probe, over eight runs from twenty lines a second to two hundred and a burst of a thousand handed
+over at once, queued at most 11 lines, held no call into `Record` longer than 1.3 milliseconds, had
+every line in the file as the load ended, and never left its sampler waiting longer than 111
+milliseconds. A call took a median of 0.021 to 0.024 milliseconds where the writer waited for each
+line, at twenty and fifty a second, against 1.267 to 1.510 for the same build with the raise left on
+and 0.006 to 0.009 below normal, and 0.003 and 0.004 where it was mostly busy, at two hundred a
+second and in a burst, under 0.05 at the 99th percentile, where the build with the raise took a
+median of 0.006 at two hundred a second and 4.1 at the 99th percentile: with the raise, the woken
+writer ran ahead of the call and appended before it returned, and without it, what is left fits
+Windows readying a thread at the connection's own priority. `FINDINGS.md` section 26 has the runs.
 
 **Below normal, the writer can fall far behind, and this paragraph claimed it could not.** The claim
 rested on two things: Windows' balance set manager raises a thread that has been ready for about
@@ -2367,7 +2411,7 @@ not traced. Two busy threads were enough, where the log's measurement below used
 section 26 has the runs.
 
 **So each pass of the writer takes every line waiting and writes them with a single roll and a
-single append**, the operator's ruling of 2026-12-21, which leaves the priorities as they are. The
+single append**, the operator's ruling of 2026-12-21, which left the priorities as they were. The
 cadence above points to a wait per file call and not per byte, so a writer that has fallen behind
 should pay it twice a pass rather than twice a line. The lines a pass takes stay in the queue until
 the append has returned and count against the bound meanwhile, so the thousand is every line handed
@@ -2386,48 +2430,38 @@ line is never joined onto what was left, and wherever the file cannot be read to
 gives an append-only file an empty line there. The first pass after the audit opens does the same
 where the file can be read, since a KeePass that ended in the middle of an append leaves part of a
 line as well, and not where it cannot, which would give an append-only file an empty line at every
-start. Every other pass reads none of what the file holds, since each call that touches it can wait
-seconds for the scheduler. The plugin's log writes in passes too, through the same `LineWriter`.
-What passes do to the measurement above is for a measurement of its own.
+start. Every other pass reads none of what the file holds, since each call that touches it costs the
+writer a wait for the disk and, on a busy host, another for the scheduler. The plugin's log writes
+in passes too, through the same `LineWriter`. Below normal, passes made the longest hold of the
+measurement above five to seven times shorter and did not end it, `FINDINGS.md` section 26.
 
-**And the writer never holds a lock of the plugin's while it runs below normal priority**, because a
-monitor lends no priority to the thread holding it. A writer below normal preempted inside the
-queue's lock held KeePass's thread, recording a landed pairing or the settings dialog's OK, and
+**And the writer takes every lock it shares at the priority of the threads it shares it with**,
+because a monitor lends no priority to the thread holding it. A writer below normal preempted inside
+the queue's lock held KeePass's thread, recording a landed pairing or the settings dialog's OK, and
 every connection behind it, until Windows ran the writer again, which on a host with no idle core
 could be the four seconds the balance set manager waits. KeePass's own thread waits for nothing
-here, and that is not conceded. So the writer runs at normal priority except where it holds no lock
-of the plugin's: waiting for work, on an event, and the roll and the append. It raises itself back
-to normal as it wakes and as each file call returns, so the queue's lock, where it takes the lines
-of a pass, removes the lines written and wakes whoever waits for room, and the locks of the log and
-the incidents, which KeePass's thread and the connections take as well, are only ever taken at
-normal priority. Recording a line and closing the audit set the event under the queue's lock, so a
-writer woken while that lock is still held waits for it at normal priority, and nothing sets the
-event once the writer has ended, which is when the writer, its only waiter, releases it. No wake is
-lost: a line queued after the writer found the queue empty sets the event, which stays set until
-the writer waits on it, and the close sets it too. **The runtime's and the process's own locks are
-not the plugin's to control**, as the scheduler is not: below normal, the roll and the append
-allocate and call into Windows, which takes the runtime's allocator lock and the process heap's
-lock and, the first time a call runs, the runtime's locks for loading and initializing code, and
-none of those lends priority either.
-
-**Once the audit is closed, the writer runs at normal priority to its end**, because the exit waits
-for it. Ready below normal on a host with no idle core and other programs busy at normal priority,
-a writer woken for the close or coming back from the disk could wait about four seconds to run,
-past the exit's two: a line KeePass's thread records as it closes, a dialog taken away unanswered,
-was lost on storage that answers, and with nothing queued the exit waited out its whole two
-seconds. So closing the audit raises the writer to normal under the queue's lock while it has not
-ended, and the writer lowers itself no more once it reads that the audit is closing, reading that
-again after each lowering, so that a close whose raise came just before the lowering still leaves
-it at normal.
+here, and that is not conceded. So while the writer still lowered itself, it did so only where it
+held no lock of the plugin's, waiting for work and the roll and the append, which kept its locks and
+missed the collector, above. At normal priority, the queue's lock, where it takes the lines of a
+pass, removes the lines written and wakes whoever waits for room, and the locks of the log and the
+incidents, which KeePass's thread and the connections take as well, are taken at the priority those
+threads run at. Recording a line and closing the audit set the event under the queue's lock, so
+nothing sets the event once the writer has ended, which is when the writer, its only waiter,
+releases it. No wake is lost: a line queued after the writer found the queue empty sets the event,
+which stays set until the writer waits on it, and the close sets it too. **Closing the audit no
+longer raises the writer**, which it did so that a writer below normal, woken for the close or
+coming back from the disk, was not left about four seconds from running, past the exit's two: a line
+KeePass's thread recorded as it closed was lost on storage that answers. At normal priority, a woken
+writer waits for a processor no longer than any thread at that priority does.
 
 **The cost is accepted**: an answer can reach its client a few milliseconds before its line is in
-the file, and a process that ends in between, by a crash or past the exit's two seconds, loses the
-line. On storage that answers, that is the few lines the writer had not reached. **On storage that
-has stopped answering, it is the whole queue**: up to the bound's thousand lines, each of them
-already answered, and whatever KeePass's own thread queued past the bound, while a line still
-waiting for room is lost with an answer that never went out. Keeping the connection's write in place
-was refused, and so was making the line's write a condition of the answer, since either puts the
-disk back on every answer.
+the file, or a few tens of milliseconds where other programs keep the processors busy, and a process
+that ends in between, by a crash or past the exit's two seconds, loses the line. On storage that
+answers, that is the few lines the writer had not reached. **On storage that has stopped answering,
+it is the whole queue**: up to the bound's thousand lines, each of them already answered, and
+whatever KeePass's own thread queued past the bound, while a line still waiting for room is lost
+with an answer that never went out. Keeping the connection's write in place was refused, and so was
+making the line's write a condition of the answer, since either puts the disk back on every answer.
 
 **Storage that does not answer is waited for in memory, and past a bound by the connections**, the
 operator's ruling of 2026-12-20, because locking clients out is better than losing audit lines. A
@@ -2437,17 +2471,16 @@ queue behind the lines it is writing, up to a thousand with those lines counted 
 limit on the wait, and is then queued, so no line is ever dropped for the bound; the turn charged
 with nothing written, below, waits for room the same way and queues nothing. On storage that
 answers, the writer keeps the queue near empty, so the bound is met once the storage has stopped
-answering, or where other programs keep the cores busy enough that the writer, below normal
-priority, falls behind, above. Every line held to it is a line already answered that a crash would
-lose: the bound is what that cost is counted in. A thousand is the burst a single client is allowed
-at once, so a client spending its whole burst against a writer that has stopped meets the bound and
-goes no further, and a thousand lines are well under a megabyte. **KeePass's own thread waits for
-nothing**, and nor does a thread holding it still for a read: what either records is queued past
-the bound at once, since a window waiting on the file is what handing lines over took away. That
-covers a pairing's, a renewal's and a client's own revocation's line as each lands, the operator's
-revocation at OK and a dialog taken away unanswered, and the audit asks
-`ControlUiThread.MayNotWait`, below. A pairing's line is queued that way before its client holds
-its certificate, so it still comes before that client's first request.
+answering, or for as long as a burst outruns the writer. Every line held to it is a line already
+answered that a crash would lose: the bound is what that cost is counted in. A thousand is the burst
+a single client is allowed at once, so a client spending its whole burst against a writer that has
+stopped meets the bound and goes no further, and a thousand lines are well under a megabyte.
+**KeePass's own thread waits for nothing**, and nor does a thread holding it still for a read: what
+either records is queued past the bound at once, since a window waiting on the file is what handing
+lines over took away. That covers a pairing's, a renewal's and a client's own revocation's line as
+each lands, the operator's revocation at OK and a dialog taken away unanswered, and the audit asks
+`ControlUiThread.MayNotWait`, below. A pairing's line is queued that way before its client holds its
+certificate, so it still comes before that client's first request.
 
 **What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
@@ -2536,25 +2569,29 @@ waits for it, as above, and a crash, another plugin's among them, does not, wher
 the file before the thread that logged it went on. The trace had it.
 
 **The log's writer runs at normal priority throughout**, waiting for work and touching the file
-alike, which is the reverse of the audit's writer, above. The audit's lowers itself so that what a
-connection's own thread runs does not differ by how many lines it handed over, because the audit's
-lines differ by what the rules decided. The log's lines do not. Every connection logs a line as it
-is served or turned away, whatever it asks, and beyond that what a request logs differs by what it
-sent, by the state of the database or of KeePass, or by the client's own standing, such as the
-certificate it presented or the answer to a pairing or a renewal it asked for, but never by a
-decision of the rules: a node the rules refuse and a node that is not there log the same, which is
-nothing either way. So lowering the log's writer buys nothing, and on a busy host it cost the log
-its file. Measured with the log in a program of its own and four threads busy at normal priority in
-another, both held to the same two of the host's twelve cores, and the queue sampled once a second
-straight after a line was handed over: a writer lowering itself for each file call fell behind in
-stretches, catching up, or nearly, within a few seconds between them. Handed five lines a second, it
-wrote four of the first 236 and held 232 at the 47th second, and in a run of 120 seconds 164 lines
-were still queued at the end; handed fifty a second, it wrote four lines while its queue grew from
-108 to 1904 over 36 seconds, so a longer stretch reaches the bound and drops lines while the storage
-answers. At normal priority, under the same conditions, the writer described here kept up: no sample
-found more in its queue than the line just handed over, at five a second over 60 seconds or at fifty
-over 90, and every line was in the file. And since the writer is never below normal, the exit's wait
-for it is never spent on a writer the scheduler has not run, whatever the audit's wait left of it.
+alike, as the audit's does, above, and it never lowered itself, where the audit's did until that was
+reversed. The audit's lowered itself so that what a connection's own thread runs did not differ by
+how many lines it handed over, because the audit's lines differ by what the rules decided. The log's
+lines do not. Every connection logs a line as it is served or turned away, whatever it asks, and
+beyond that what a request logs differs by what it sent, by the state of the database or of KeePass,
+or by the client's own standing, such as the certificate it presented or the answer to a pairing or
+a renewal it asked for, but never by a decision of the rules: a node the rules refuse and a node
+that is not there log the same, which is nothing either way. So lowering the log's writer bought
+nothing, and on a busy host it cost the log its file. Measured with the log in a program of its own
+and four threads busy at normal priority in another, both held to the same two of the host's twelve
+cores, and the queue sampled once a second straight after a line was handed over: a writer lowering
+itself for each file call fell behind in stretches, catching up, or nearly, within a few seconds
+between them. Handed five lines a second, it wrote four of the first 236 and held 232 at the 47th
+second, and in a run of 120 seconds 164 lines were still queued at the end; handed fifty a second,
+it wrote four lines while its queue grew from 108 to 1904 over 36 seconds, so a longer stretch
+reaches the bound and drops lines while the storage answers. At normal priority, under the same
+conditions, the writer described here kept up: no sample found more in its queue than the line just
+handed over, at five a second over 60 seconds or at fifty over 90, and every line was in the file.
+And since the writer is never below normal, the exit's wait for it is never spent on a writer the
+scheduler has not run, whatever the audit's wait left of it. **Windows' raise is turned off for the
+log's writer as well**, since a single `LineWriter` serves both: no line of the log differs by a
+decision of the rules, so there the raise cost nothing but an append ahead of an answer now and then
+on a busy host.
 
 Three things are settled about it. It defaults to this user's own application data rather than
 beside the `.kdbx`, because a database is often on a share or in a cloud folder and a record of
@@ -2687,32 +2724,32 @@ nothing map the database by asking, one identifier at a time, which is what `lis
 to withhold. The audit says which it was.
 
 **Nor is it told by the pace of the answer, so two cases answered alike are paced alike**, the
-operator's ruling of 2026-12-19. A change of a protected string its caller may not set or take
-away and a change naming a string the entry does not hold are both `404 no field`, so that a
-caller cannot tell which of an entry's custom names hold secrets, and only the refusal writes a
-line beside the request's decision. The five standard names are on every entry KeePass or the gate
-makes, and `API.md` §410 concedes what a condition tells about them. Every line waits for its turn
-once a client has spent its burst, so the protected name was answered a turn later than the absent
-name, and the difference the answer withholds was there in the time it took. So where the gate
-answers two cases alike to withhold a difference the caller has no other way to learn, and writes a
-line for only the first, the second is charged the turn that line would take. `AccessCheck.Reaches`,
-asked not to write, asks the question the refusal asks, of the same profiles, and keeps the turn
-with the request's lines where the refusal's line would be kept, so it is paid where those lines
-take their turns, on the caller's own connection once KeePass's thread is free, and only where the
-audit keeps lines, as a line is. A turn is charged only where the rules would refuse a protected
-value on that entry, and it spends the allowance inside the burst as well, so such a change counts
-as two of the thousand, as the refusal does. **Nothing is written for it**, because a line for a
-refusal that was never made would be untrue, and the pace itself, a thousand lines at once and ten
-a second after that, is unchanged. **Paced alike now runs alike but for a hand-off**, which
-reverses a concession made here the same day: the refusal's own line was appended to the file
-before its answer, a fraction of a millisecond inside the burst as well as past it, and the answer
-to a name that is not there made no such append. Every line now goes to the audit's own writer,
-above, so what the refusal's connection runs beyond the absent name's is the hand-off of its line,
-and the disk is paid by no answer: the writer waits below normal priority so that waking it
-seldom puts its append ahead of the answer, though on a host with no idle core the scheduler can,
+operator's ruling of 2026-12-19. A change of a protected string its caller may not set or take away
+and a change naming a string the entry does not hold are both `404 no field`, so that a
+caller cannot tell which of an entry's custom names hold secrets, and only the refusal writes a line
+beside the request's decision. The five standard names are on every entry KeePass or the gate makes,
+and `API.md` §410 concedes what a condition tells about them. Every line waits for its turn once a
+client has spent its burst, so the protected name was answered a turn later than the absent name,
+and the difference the answer withholds was there in the time it took. So where the gate answers two
+cases alike to withhold a difference the caller has no other way to learn, and writes a line for
+only the first, the second is charged the turn that line would take. `AccessCheck.Reaches`, asked
+not to write, asks the question the refusal asks, of the same profiles, and keeps the turn with the
+request's lines where the refusal's line would be kept, so it is paid where those lines take their
+turns, on the caller's own connection once KeePass's thread is free, and only where the audit keeps
+lines, as a line is. A turn is charged only where the rules would refuse a protected value on that
+entry, and it spends the allowance inside the burst as well, so such a change counts as two of the
+thousand, as the refusal does. **Nothing is written for it**, because a line for a refusal that was
+never made would be untrue, and the pace itself, a thousand lines at once and ten a second after
+that, is unchanged. **Paced alike now runs alike but for a hand-off**, which reverses a concession
+made here the same day: the refusal's own line was appended to the file before its answer, a
+fraction of a millisecond inside the burst as well as past it, and the answer to a name that is not
+there made no such append. Every line now goes to the audit's own writer, above, so what the
+refusal's connection runs beyond the absent name's is the hand-off of its line, and the disk is paid
+by no answer: waking the writer never raises it above the connection that woke it, so its append
+seldom comes ahead of the answer, though on a host with no idle core the scheduler can put it there,
 which is its part and not the plugin's, as above. **A full queue holds the two alike as well**: the
-absent name's charge waits for room as the refusal's line does, `IGateAudit.WaitForRoom`, and
-queues nothing.
+absent name's charge waits for room as the refusal's line does, `IGateAudit.WaitForRoom`, and queues
+nothing.
 
 **The other writes that ask the switch need nothing of the kind.** A protected value refused on
 `createEntry`, `createField` or `updateEntry` is answered as a node out of reach is, with a line

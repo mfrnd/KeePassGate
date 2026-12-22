@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using KeePassGate.Diagnostics;
+using KeePassGate.Testing;
 using NUnit.Framework;
 
 namespace KeePassGate.Tests
@@ -15,10 +16,8 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for the writer, or for a thread handing it a line, before it gives
-        /// up on either: a minute, since below normal priority on a host whose cores other programs
-        /// keep busy, a single call that touches the file can wait longer than ten seconds,
-        /// `FINDINGS.md` section 26, and a wait that ends as it should costs a passing test
-        /// nothing.
+        /// up on either: a minute, since a wait that ends as it should costs a passing test
+        /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
@@ -32,10 +31,10 @@ namespace KeePassGate.Tests
         [Test]
         public void Lines_handed_over_while_the_writer_is_held_inside_a_write_reach_its_next_write_together()
         {
-            // Below normal on a host whose cores other programs keep busy, each call that touches
-            // the file can wait seconds for the scheduler, so written a line at a time, a writer
-            // behind by many lines fell further behind with every line. Every line queued while a
-            // pass is written goes to the owner in the pass after it, once.
+            // On a host whose cores other programs keep busy, each call that touches the file can
+            // wait for the scheduler, so a writer writing a line at a time pays that wait for every
+            // line. Every line queued while a pass is written goes to the owner in the pass after
+            // it, once.
             using (var owner = new HeldOwner())
             using (var writer = owner.Writer(10, null))
             {
@@ -227,13 +226,56 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void The_writer_runs_at_normal_priority_and_is_never_raised_above_it()
+        {
+            // Below normal, a writer could hold every garbage collection, and every managed thread
+            // with it, for as long as Windows left it waiting, and raised as its wait ends, it ran
+            // ahead of the connection that woke it: `LineWriter.WriteInTurn`. So it writes at
+            // normal priority with that raise turned off, on its first pass and on a pass it woke
+            // for, and waits for work at normal priority between them.
+            using (var owner = new HeldOwner())
+            using (var writer = owner.Writer(10, null))
+            {
+                writer.Hand("a", true);
+                owner.Entered();
+                owner.Release();
+                Assert.That(writer.Drain(WriterWait), Is.True, "the writer wrote its first pass");
+
+                var left = SpinWait.SpinUntil(
+                    () => owner.WritingThread.Priority != ThreadPriority.Normal, TimeSpan.FromMilliseconds(500));
+                Assert.That(left, Is.False, "and waits for work at normal priority");
+
+                writer.Hand("b", true);
+                Assert.That(writer.Drain(WriterWait), Is.True, "the writer woke for the second");
+                Assert.That(owner.Ran, Is.EqualTo(new[] { "Normal, not raised", "Normal, not raised" }));
+            }
+        }
+
         /// <summary>
-        /// The owner of a writer, which notes the lines of every pass it is handed and holds each
-        /// of its first passes until the test lets it go.
+        /// Whether Windows raises the calling thread as a wait of its ends, as Windows answers for
+        /// the thread, or that it did not answer.
+        /// </summary>
+        private static string Raised()
+        {
+            bool disabled;
+            if (!TestNativeMethods.GetThreadPriorityBoost(TestNativeMethods.GetCurrentThread(), out disabled))
+            {
+                return "unanswered";
+            }
+
+            return disabled ? "not raised" : "raised";
+        }
+
+        /// <summary>
+        /// The owner of a writer, which notes the lines of every pass it is handed, and the
+        /// priority it was written at, and holds each of its first passes until the test lets it
+        /// go.
         /// </summary>
         private sealed class HeldOwner : IDisposable
         {
             private readonly List<string[]> _passes = new List<string[]>();
+            private readonly List<string> _ran = new List<string>();
             private readonly SemaphoreSlim _entered = new SemaphoreSlim(0);
             private readonly SemaphoreSlim _released = new SemaphoreSlim(0);
             private readonly int _held;
@@ -264,14 +306,31 @@ namespace KeePassGate.Tests
             }
 
             /// <summary>
+            /// For each pass so far, the priority the writer ran at as it wrote it, and whether
+            /// Windows raised it as its waits ended.
+            /// </summary>
+            public IReadOnlyList<string> Ran
+            {
+                get
+                {
+                    lock (_passes)
+                    {
+                        return _ran.ToArray();
+                    }
+                }
+            }
+
+            /// <summary>The writer's thread, once it has written its first pass.</summary>
+            public Thread WritingThread { get; private set; }
+
+            /// <summary>
             /// A writer of this owner's, with this bound, that drops and counts with
             /// <paramref name="dropped"/>, or lets a caller that may not wait past the bound where
-            /// that is null. It runs at normal priority throughout, as the log's does.
+            /// that is null.
             /// </summary>
             public LineWriter<string> Writer(int bound, Action<string, string> dropped)
             {
-                _writer = new LineWriter<string>(
-                    "KeePassGate test writer", bound, Write, dropped, false);
+                _writer = new LineWriter<string>("KeePassGate test writer", bound, Write, dropped);
                 return _writer;
             }
 
@@ -312,10 +371,16 @@ namespace KeePassGate.Tests
             private void Write(IReadOnlyList<string> lines)
             {
                 bool held;
+                var ran = Thread.CurrentThread.Priority + ", " + Raised();
                 lock (_passes)
                 {
                     _passes.Add(lines.ToArray());
+                    _ran.Add(ran);
                     held = _passes.Count <= _held;
+                    if (_passes.Count == 1)
+                    {
+                        WritingThread = Thread.CurrentThread;
+                    }
                 }
 
                 if (held)

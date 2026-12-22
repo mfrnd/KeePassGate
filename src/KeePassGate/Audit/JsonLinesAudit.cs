@@ -89,8 +89,7 @@ namespace KeePassGate.Audit
         /// **A line waits for room rather than being dropped**, the operator's ruling of
         /// 2026-12-20, because locking clients out is better than losing audit lines. On storage
         /// that answers, the writer keeps the queue near empty, so the bound is met once the
-        /// storage has stopped answering, or where other programs keep the cores busy enough that
-        /// the writer, below normal priority, falls behind, `LineWriter.WriteInTurn`. Every line
+        /// storage has stopped answering, or for as long as a burst outruns the writer. Every line
         /// held to it is a line already answered that a crash would lose: the bound is what that
         /// cost is counted in. A thousand is the burst a single client is allowed at once,
         /// `DecisionPace.Burst`, so a client spending its whole burst against a writer that has
@@ -244,10 +243,10 @@ namespace KeePassGate.Audit
         /// unreachable audit path held KeePass's window for every line written there.
         ///
         /// **The cost is accepted**: an answer can reach its client a few milliseconds before its
-        /// line is in the file, or far longer where other programs keep the processor busy, and a
-        /// process that ends in between loses the line. An ordinary exit waits for the writer,
-        /// <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and a line still queued
-        /// when the process ends is lost, which `docs/audit.md` states.
+        /// line is in the file, or a few tens of milliseconds where other programs keep the
+        /// processor busy, and a process that ends in between loses the line. An ordinary exit
+        /// waits for the writer, <see cref="Drain"/>, for `PluginFiles.ExitWait` at most, and a
+        /// line still queued when the process ends is lost, which `docs/audit.md` states.
         ///
         /// **Past <see cref="QueueBound"/>, a line recorded on a connection waits for room**, with
         /// no limit on the wait, and is then queued: no line is dropped for the bound. A line
@@ -320,9 +319,7 @@ namespace KeePassGate.Audit
         /// For the plugin stopping, which is KeePass exiting and also a load the plugin refused,
         /// after which KeePass carries on: a writer left waiting there would wait for the rest of
         /// the session for lines that never come. Every connection waiting for room is let go as
-        /// well, its line lost, so that nothing waits on a writer that is ending. **It raises the
-        /// writer to normal priority**, where the writer stays until it ends, because the exit
-        /// waits for it: see `LineWriter.WriteInTurn`.
+        /// well, its line lost, so that nothing waits on a writer that is ending.
         /// </remarks>
         internal void Close()
         {
@@ -369,12 +366,11 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// **A single roll and a single append for the whole pass**, however many lines it
         /// carries, with a single look for the directory beside them, since each touches the file
-        /// system below normal priority and on a busy host each such call can wait seconds for the
-        /// scheduler, `LineWriter.WriteInTurn`. A line that cannot be
-        /// shaped is counted and left out, and the others are written. An append the file refuses
-        /// costs every line of the pass, counted in <see cref="Lost"/> and reported as a single
-        /// failure. The roll comes before the append, so the file can pass <see cref="RollAt"/> by
-        /// the lines of a pass before it is set aside.
+        /// system and costs the writer a wait for the disk before it goes on,
+        /// `LineWriter.WriteInTurn`. A line that cannot be shaped is counted and left out, and the
+        /// others are written. An append the file refuses costs every line of the pass, counted in
+        /// <see cref="Lost"/> and reported as a single failure. The roll comes before the append,
+        /// so the file can pass <see cref="RollAt"/> by the lines of a pass before it is set aside.
         ///
         /// **An append that fails part way can leave the start of its text in the file**, which a
         /// share can do, so lines counted in <see cref="Lost"/> can be in the file, whole or
@@ -387,10 +383,7 @@ namespace KeePassGate.Audit
         /// **Total, since the writer's thread is a root**, `LineWriter.WriteInTurn`: the shaping
         /// catches everything for the reason it gives, every file call is filtered by
         /// `Expected.OfStorage`, and the log and the incidents are total. Anything added here has
-        /// to keep that true. The roll and the append touch the file below normal priority,
-        /// `LineWriter.Unhurried`, and what reports them runs at normal priority once each call
-        /// has returned, since the log's and the incidents' locks are taken by KeePass's thread
-        /// and the connections as well.
+        /// to keep that true.
         /// </remarks>
         private void Write(IReadOnlyList<AuditEntry> entries)
         {
@@ -437,12 +430,11 @@ namespace KeePassGate.Audit
                 return;
             }
 
-            // Made at normal priority, before either file call.
             var whole = text.ToString();
 
             try
             {
-                _lines.Unhurried(Roll);
+                Roll();
 
                 if (_rollReported)
                 {
@@ -468,21 +460,18 @@ namespace KeePassGate.Audit
 
             try
             {
-                _lines.Unhurried(() =>
+                var directory = IoPath.GetDirectoryName(_path);
+                if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
                 {
-                    var directory = IoPath.GetDirectoryName(_path);
-                    if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-                    {
-                        Directory.CreateDirectory(directory);
-                    }
+                    Directory.CreateDirectory(directory);
+                }
 
-                    // After an append that failed, or that never came since the audit opened,
-                    // either of which can have left part of a line in the file: see the remarks.
-                    var torn = _reported
-                        ? PluginFiles.EndsInsideLine(_path, true)
-                        : !_appended && PluginFiles.EndsInsideLine(_path, false);
-                    Append(torn ? Environment.NewLine + whole : whole);
-                });
+                // After an append that failed, or that never came since the audit opened, either
+                // of which can have left part of a line in the file: see the remarks.
+                var torn = _reported
+                    ? PluginFiles.EndsInsideLine(_path, true)
+                    : !_appended && PluginFiles.EndsInsideLine(_path, false);
+                Append(torn ? Environment.NewLine + whole : whole);
             }
             catch (Exception error) when (Expected.OfStorage(error))
             {

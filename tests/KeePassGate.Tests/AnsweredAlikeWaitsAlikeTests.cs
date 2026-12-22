@@ -80,9 +80,8 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// How long a test waits for the audit's writer, or for a request held behind it: a
-        /// minute, since below normal priority on a host whose cores other programs keep busy, a
-        /// single call that touches the file can wait longer than ten seconds, `FINDINGS.md`
-        /// section 26, and a wait that ends as it should costs a passing test nothing.
+        /// minute, since a wait that ends as it should costs a passing test nothing, and a shorter
+        /// wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 

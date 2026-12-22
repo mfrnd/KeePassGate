@@ -23,10 +23,8 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for a writer, or for a thread handing it a line, before it gives
-        /// up on either: a minute, since below normal priority on a host whose cores other
-        /// programs keep busy, a single call that touches the file can wait longer than ten
-        /// seconds, `FINDINGS.md` section 26, and a wait that ends as it should costs a passing
-        /// test nothing.
+        /// up on either: a minute, since a wait that ends as it should costs a passing test
+        /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
@@ -169,67 +167,6 @@ namespace KeePassGate.Tests
                 audit.Drain(WriterWait);
                 log.Dispose();
                 log.Drain(WriterWait);
-            }
-        }
-
-        [Test]
-        [NonParallelizable]
-        public void A_wait_the_audit_spends_whole_leaves_the_log_s_writer_at_normal_priority()
-        {
-            // The audit's writer is held inside its report of a refused write, so its turn takes
-            // the whole of the exit's wait and the log is never waited for. The log's writer is
-            // then still at normal priority, as it always is, rather than left to wait below it
-            // on a busy host, and a line logged after the wait is written. Alone, because the
-            // trace the log's writer is found through belongs to the process.
-            var auditPath = Paths.Join(_directory, "audit.jsonl");
-            var logPath = Paths.Join(_directory, "plugin.log");
-            using (var release = new ManualResetEventSlim(false))
-            {
-                var reporting = new HoldingLog(release);
-                var audit = new JsonLinesAudit(auditPath, reporting);
-                // codeql[cs/missed-using-statement] disposed in the exit's order, after the audit, and drained once disposed, which no `using` can do
-                var log = new TraceGateLog(logPath);
-
-                try
-                {
-                    Thread writer;
-                    using (var held = Fakes.HeldTrace.Stalled(log, logPath))
-                    {
-                        writer = held.Reporter;
-                        held.Release.Set();
-                    }
-
-                    Assert.That(log.Drain(WriterWait), Is.True, "the log wrote what it held");
-
-                    using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                    {
-                        audit.Record(Entry("readEntry"));
-                        Assert.That(reporting.Holding.Wait(WriterWait), Is.True, "the audit's writer is held");
-                    }
-
-                    audit.Close();
-                    Assert.That(
-                        PluginFiles.WaitForQueuedLines(TimeSpan.FromMilliseconds(300), audit.Drain, log.Drain),
-                        Is.False,
-                        "the audit's turn took the whole wait");
-
-                    var lowered = SpinWait.SpinUntil(
-                        () => writer.Priority != ThreadPriority.Normal, TimeSpan.FromMilliseconds(500));
-                    Assert.That(lowered, Is.False, "the log's writer waits for work at normal priority");
-
-                    log.Info("logged after the wait");
-                    Assert.That(log.Drain(WriterWait), Is.True, "the log's writer is still running");
-                    Assert.That(File.ReadAllText(logPath), Does.Contain("logged after the wait"));
-                }
-                finally
-                {
-                    // Whatever the test came to, as above.
-                    release.Set();
-                    audit.Close();
-                    audit.Drain(WriterWait);
-                    log.Dispose();
-                    log.Drain(WriterWait);
-                }
             }
         }
 

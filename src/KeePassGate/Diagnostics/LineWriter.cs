@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using KeePassGate.Ui;
 
 namespace KeePassGate.Diagnostics
 {
@@ -39,7 +40,8 @@ namespace KeePassGate.Diagnostics
     /// owner decides what a line is, how it reaches its file and what becomes of a line the writer
     /// did not take; this holds what has to be right about a thread that writes for as long as its
     /// owner lives: the order, the bound, the wake, the priority the thread runs at, and the close
-    /// and the wait for it.
+    /// and the wait for it. The priority is the same for both, normal throughout and never raised
+    /// by Windows above it: see <see cref="WriteInTurn"/>.
     ///
     /// **It lives as long as its owner**, started as the owner opens, rather than started whenever
     /// a line found it idle, as the audit's and the log's were while KeePass's thread alone handed
@@ -52,13 +54,11 @@ namespace KeePassGate.Diagnostics
     /// the queue's lock, so each thread's own lines keep their order.
     ///
     /// **Up to a bound**, which counts the lines the writer is writing until they are written, and
-    /// what happens there is the first of two things the owners differ in. A caller that may wait
-    /// waits for room, which only the audit's callers do. A caller that may not wait is queued past
-    /// the bound at once, where the writer was made to let it, which is the audit's, or is dropped
-    /// and counted, where the writer was made to drop, which is the log's: see <see cref="Hand"/>.
-    /// The queue is made with room for the bound, so that a line added below it never grows the
-    /// queue. **The other is the priority the writer runs at**: the audit's lowers itself to wait
-    /// for work and to touch the file, and the log's never does, see <see cref="WriteInTurn"/>.
+    /// what happens there is what the owners differ in. A caller that may wait waits for room,
+    /// which only the audit's callers do. A caller that may not wait is queued past the bound at
+    /// once, where the writer was made to let it, which is the audit's, or is dropped and counted,
+    /// where the writer was made to drop, which is the log's: see <see cref="Hand"/>. The queue is
+    /// made with room for the bound, so that a line added below it never grows the queue.
     /// </remarks>
     /// <typeparam name="T">A line, as its owner hands it over and writes it.</typeparam>
     internal sealed class LineWriter<T> : IDisposable
@@ -74,17 +74,13 @@ namespace KeePassGate.Diagnostics
         // The lines handed over and not yet written, the lines the writer is writing at their
         // head, and where the writer has got to, all under the queue's lock: the line queued last,
         // held only until the writer takes it, whether a line has been dropped since the writer
-        // last had nothing left to write, whether it has been told to end, whether it runs at
-        // normal priority for good, and whether it has ended. Whether it runs at normal priority
-        // for good is set as the writer is made, where it never lowers itself, is written under
-        // the lock by the close, and is read by the writer outside it as well, `Lower`, which
-        // takes no lock.
+        // last had nothing left to write, whether it has been told to end, and whether it has
+        // ended.
         private readonly object _queueLock = new object();
         private readonly Queue<T> _queued;
         private T _last;
         private bool _dropping;
         private bool _closing;
-        private bool _hurried;
         private bool _ended;
 
         // Set under the queue's lock once a line is queued or the writer is told to end, so that
@@ -92,12 +88,9 @@ namespace KeePassGate.Diagnostics
         // the writer as it ends, once nothing can set it again.
         private readonly AutoResetEvent _work = new AutoResetEvent(false);
 
-        // The writer's own thread, which the close raises to normal priority, `WriteInTurn`.
-        private readonly Thread _writer;
-
         /// <summary>
-        /// The writer of a queue that lets a caller that may not wait go past its bound, lowering
-        /// itself below normal priority to wait for work and to touch the file, and starts it.
+        /// The writer of a queue that lets a caller that may not wait go past its bound, and
+        /// starts it.
         /// </summary>
         /// <param name="name">What the writer's thread is called.</param>
         /// <param name="bound">
@@ -105,7 +98,7 @@ namespace KeePassGate.Diagnostics
         /// </param>
         /// <param name="write">Writes the lines of a pass, as the constructor below states.</param>
         internal LineWriter(string name, int bound, Action<IReadOnlyList<T>> write)
-            : this(name, bound, write, null, true)
+            : this(name, bound, write, null)
         {
         }
 
@@ -116,8 +109,7 @@ namespace KeePassGate.Diagnostics
         /// Made last by its owner, once everything <paramref name="write"/> reads is set. A
         /// background thread, so that storage that does not answer never keeps KeePass's process
         /// alive: an exit waits for it no longer than `PluginFiles.ExitWait`. At normal priority,
-        /// which a writer that lowers itself leaves only while it holds no lock of the plugin's,
-        /// for the reason <see cref="WriteInTurn"/> gives.
+        /// which it never leaves, for the reason <see cref="WriteInTurn"/> gives.
         /// </remarks>
         /// <param name="name">What the writer's thread is called.</param>
         /// <param name="bound">
@@ -129,9 +121,8 @@ namespace KeePassGate.Diagnostics
         /// <paramref name="bound"/>, in the order they were queued, on the writer's thread, at
         /// normal priority, and throws nothing: the writer's thread is a root, see
         /// <see cref="WriteInTurn"/>. The list is the writer's own and is read only during the
-        /// call. Where the writer lowers itself, it touches its file through
-        /// <see cref="Unhurried"/>, the same few times a pass however many lines the pass carries,
-        /// since each such call can wait for the scheduler however little it writes.
+        /// call. It touches its file the same few times a pass however many lines the pass carries,
+        /// since each file call costs however little it writes.
         /// </param>
         /// <param name="dropped">
         /// Counts a line dropped at the bound, the second, on the line queued last, the first,
@@ -141,29 +132,17 @@ namespace KeePassGate.Diagnostics
         /// writer has taken that line, and is final by then: only the line queued last is written
         /// to, and only until the writer takes it.
         /// </param>
-        /// <param name="lowers">
-        /// Whether the writer lowers itself below normal priority to wait for work and to touch
-        /// the file, as the audit's does, or runs at normal priority throughout, as the log's
-        /// does: see <see cref="WriteInTurn"/>.
-        /// </param>
-        internal LineWriter(
-            string name,
-            int bound,
-            Action<IReadOnlyList<T>> write,
-            Action<T, T> dropped,
-            bool lowers)
+        internal LineWriter(string name, int bound, Action<IReadOnlyList<T>> write, Action<T, T> dropped)
         {
             _bound = bound;
             _write = write;
             _dropped = dropped;
-            _hurried = !lowers;
             _queued = new Queue<T>(bound);
-            _writer = new Thread(WriteInTurn)
+            new Thread(WriteInTurn)
             {
                 IsBackground = true,
                 Name = name,
-            };
-            _writer.Start();
+            }.Start();
         }
 
         /// <summary>
@@ -222,10 +201,9 @@ namespace KeePassGate.Diagnostics
                 _last = line;
 
                 // Under the lock, so that no line sets the event once the writer has ended and
-                // released it. A writer it wakes takes this lock at normal priority, so a lock
-                // still held here is waited for there and never held below normal. A line queued
-                // after the writer last looked is found when it next looks, which is at once where
-                // it is waiting, since this leaves the event set until it wakes.
+                // released it. A line queued after the writer last looked is found when it next
+                // looks, which is at once where it is waiting, since this leaves the event set
+                // until it wakes.
                 _work.Set();
                 return Handed.Queued;
             }
@@ -276,16 +254,13 @@ namespace KeePassGate.Diagnostics
         /// For the plugin stopping, which is KeePass exiting and also a load the plugin refused,
         /// after which KeePass carries on: a writer left waiting there would wait for the rest of
         /// the session for lines that never come. Every caller waiting for room is let go as well,
-        /// its line not queued, so that nothing waits on a writer that is ending. **It raises the
-        /// writer to normal priority**, where the writer stays until it ends, because the exit
-        /// waits for it: see <see cref="WriteInTurn"/>.
+        /// its line not queued, so that nothing waits on a writer that is ending.
         /// </remarks>
         internal void Close()
         {
             lock (_queueLock)
             {
                 _closing = true;
-                Raise();
                 if (!_ended)
                 {
                     _work.Set();
@@ -294,22 +269,6 @@ namespace KeePassGate.Diagnostics
                 // Every caller waiting for room, which waits on the queue's lock rather than on the
                 // writer's event.
                 Monitor.PulseAll(_queueLock);
-            }
-        }
-
-        /// <summary>
-        /// Records that the writer runs at normal priority for good, and raises it there unless it
-        /// has ended. Called under the queue's lock.
-        /// </summary>
-        private void Raise()
-        {
-            _hurried = true;
-            if (!_ended)
-            {
-                // Alive, since it ends only under this lock. The barrier keeps the write above
-                // ahead of the raise, for the writer's own reading after it lowers itself.
-                Thread.MemoryBarrier();
-                _writer.Priority = ThreadPriority.Normal;
             }
         }
 
@@ -369,98 +328,70 @@ namespace KeePassGate.Diagnostics
         /// to append, however many lines the pass carries. The lines taken stay at the head of the
         /// queue until the write returns, so they count against the bound while they are written,
         /// and are removed as the next pass begins, waking whoever waits for room where that makes
-        /// some. The cost this takes away is a cost per file call: below normal on a host whose
-        /// cores other programs keep busy at normal priority, a writer that had fallen behind wrote
-        /// about a line every ten seconds a line at a time, which matches the wait of two lowered
-        /// file calls a line, `DESIGN.md` §120. **The bound is also the cap on a pass**, for three
-        /// reasons. The owner builds a pass's text whole, for a single write, so a cap in lines
-        /// bounds the memory that text takes as well. The owner sets the file aside before a pass,
-        /// so a file can pass its size for that by a pass's lines, and a pass bounded in lines
-        /// keeps that bounded. And a smaller cap would bring back a pass for every so many lines,
-        /// the very cost a pass carrying everything takes away. The only lines left past the cap
-        /// are those a caller that may not wait put past the bound, which the next pass takes.
+        /// some. The cost this takes away is a cost per file call: a call that waits for the disk
+        /// gives up the processor, and on a host whose cores other programs keep busy the writer
+        /// waits for the scheduler again before it goes on, however little the call wrote. Below
+        /// normal priority, where that wait was about four seconds, a writer that had fallen behind
+        /// wrote about a line every ten seconds a line at a time, `DESIGN.md` §120. **The bound is
+        /// also the cap on a pass**, for three reasons. The owner builds a pass's text whole, for a
+        /// single write, so a cap in lines bounds the memory that text takes as well. The owner
+        /// sets the file aside before a pass, so a file can pass its size for that by a pass's
+        /// lines, and a pass bounded in lines keeps that bounded. And a smaller cap would bring
+        /// back a pass for every so many lines, the very cost a pass carrying everything takes
+        /// away. The only lines left past the cap are those a caller that may not wait put past the
+        /// bound, which the next pass takes.
         ///
-        /// **A writer that lowers itself, which is the audit's, waits for work below normal
-        /// priority**, so that waking it seldom takes the processor from the thread that woke it,
-        /// and it touches the file below normal priority too, so that the disk's answer seldom does
-        /// either. Windows raises a thread a wait released, and at normal priority that put the
-        /// writer above the connection that handed it a line: on a host with no idle core the
-        /// writer could run at once and append before the connection sent its answer, so a request
-        /// handing over two lines could wait for two appends where a request handing over a single
-        /// line waited for a single append. Lines queued before the writer takes them share an
-        /// append, so what makes the difference is the writer running between two hand-offs, which
-        /// takes the first line alone. Below normal, the raise usually brings the writer no higher
-        /// than that connection, and Windows hands the processor to a thread made ready only when
-        /// it outranks the thread running. **That is not a guarantee.** Windows can add a raise of
-        /// its own for a thread of the foreground process whose wait ends, which can lift the
-        /// writer above a connection running at its base priority, and any connection's time slice
-        /// can end between its hand-off and its answer. So on a host with no idle core the
-        /// scheduler can still run the writer between a hand-off and its answer, and the plugin
-        /// does not control that; what it controls is the connection's own thread, whose work
-        /// differs by the hand-off alone.
+        /// **It runs at normal priority throughout, and Windows never raises it above that**: as it
+        /// starts, the writer turns off, for its own thread, the raise Windows gives a thread whose
+        /// wait ends, `NativeMethods.SetThreadPriorityBoost`. That covers the raise Windows gives a
+        /// thread of the process in the foreground as well, as measured in a program of its own
+        /// holding the foreground, `DESIGN.md` §120. A thread's own handle carries every
+        /// right that call needs, so its answer is not read; a writer left with the raise would
+        /// now and then cost a connection an append on a busy host, below, and stop nothing.
         ///
-        /// **Below normal, the writer can fall far behind.** Windows' balance set manager raises a
-        /// thread that has been ready for about four seconds without running to the top of the
-        /// dynamic range for a time slice, which bounds how long a single call waits and not how
-        /// far the writer falls behind: where other programs keep the cores busy at normal
-        /// priority, each file call below normal can wait that long, and a connection waiting for
-        /// room at the bound leaves the processor to those programs rather than to the writer.
-        /// Hence a pass carrying every line waiting, above. `DESIGN.md` §120 has the measurement.
+        /// **Never below normal, because a thread below normal can stop the whole of KeePass.** A
+        /// garbage collection stops every managed thread, and waits for each to reach a point where
+        /// it may stop. Below normal on a host whose cores other programs keep busy at normal
+        /// priority, a thread made ready runs again only when Windows' balance set manager raises
+        /// it, about four seconds later, so a writer below normal that Windows took the processor
+        /// from inside managed code can hold every collection that comes meanwhile, and with it
+        /// every managed thread of the process, which in KeePass is KeePass's own and every
+        /// connection, for up to that long. Lowering itself is managed code, and the processor is
+        /// taken from a thread at the moment it lowers itself below a thread that is ready, so every
+        /// lowering is such a moment. No lock of the plugin's takes part, and nothing the plugin
+        /// holds lends priority to the thread a collection waits for. Measured with a program of
+        /// its own, `DESIGN.md` §120; the stop seen with the plugin's own audit below normal was
+        /// not traced to a collection.
         ///
-        /// **A writer that does not lower itself, which is the log's, runs at normal priority
-        /// throughout.** What the lowering buys is a connection's own work that does not differ by
-        /// how many lines it handed over, and no line a request hands the log differs by a decision
-        /// of the rules, so there it buys nothing. What it costs there is the log falling behind on
-        /// a busy host: below normal, a file call let other programs busy at normal priority take
-        /// the processor, and the writer went for tens of seconds writing next to nothing, since
-        /// the log's callers never wait for room and so never leave the processor to it.
-        /// `DESIGN.md` §120 has the measurement.
+        /// **Never above normal, because a writer raised above the connection that woke it runs
+        /// ahead of it.** Windows raises a thread a wait released, and with that raise a writer at
+        /// normal priority outranked the connection that handed it a line: on a host with no idle
+        /// core the writer ran at once and appended before the connection sent its answer, so a
+        /// request handing over two lines waited for two appends where a request handing over a
+        /// single line waited for a single append. Lines queued before the writer takes them share
+        /// an append, so what makes the difference is the writer running between two hand-offs,
+        /// which takes the first line alone. Without the raise, a woken writer waits for a
+        /// processor as any thread at normal priority does, and the connection runs on until it
+        /// waits or its time slice ends. **That is not a guarantee**: a time slice can end between
+        /// a hand-off and its answer, and on a host with no idle core the scheduler can then run
+        /// the writer between the two. The plugin does not control that; what it controls is the
+        /// connection's own thread, whose work differs by the hand-off alone.
+        /// `The_writer_runs_at_normal_priority_and_is_never_raised_above_it` pins what a test can
+        /// see.
         ///
-        /// **A writer that lowers itself never holds a lock of the plugin's while below normal.** A
-        /// monitor lends no priority to the thread holding it, so a writer below normal that was
-        /// preempted inside the queue's lock held KeePass's thread in <see cref="Hand"/>, and every
-        /// connection behind it, until Windows ran the writer again, which on a host with no idle
-        /// core could be the four seconds the balance set manager waits. So the writer runs at
-        /// normal priority except in two places that hold no lock of the plugin's: waiting for
-        /// work, on an event, and the calls that touch the file, <see cref="Unhurried"/>. It raises
-        /// itself back to normal as it wakes and as the file call returns, so the queue's lock,
-        /// where it takes the lines of a pass, removes the lines written and wakes whoever waits
-        /// for room, and the locks its owner's reports take, the log's queue, the trace's and the
-        /// incidents', which KeePass's thread and the connections take as well, are only ever
-        /// taken at normal priority.
-        /// <see cref="Hand"/> and <see cref="Close"/> set the event under the queue's lock, so a
-        /// writer woken while that lock is still held waits for it at normal priority, and nothing
-        /// can set the event once the writer has ended and released it.
-        /// `The_writer_logs_at_normal_priority_and_waits_for_work_below_it` and
-        /// `The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it` pin what a
-        /// test can see. No wake is lost: a line queued after the writer found the queue empty sets
-        /// the event, which stays set until the writer waits on it, and the close sets it as well,
-        /// so a writer told to end finds that out at once.
-        ///
-        /// **The runtime's and the process's own locks are not the plugin's to control**, as the
-        /// scheduler is not. Below normal, the calls that touch the file allocate and call into
-        /// Windows, which takes the runtime's allocator lock and the process heap's lock and, the
-        /// first time a call runs, the runtime's locks for loading and initializing code, and none
-        /// of those lends priority either.
-        ///
-        /// **Once it is closed, it runs at normal priority to its end**, because the exit waits for
-        /// it, for `PluginFiles.ExitWait` at most. Ready below normal on a host with no idle core
-        /// and other programs busy at normal priority, a writer woken for the close or coming back
-        /// from the disk could wait about four seconds to run: a line KeePass's thread recorded as
-        /// it closed was lost on storage that answers, and with nothing queued the exit waited out
-        /// its two seconds. So <see cref="Close"/> raises it under the queue's lock while it has
-        /// not ended, and <see cref="Lower"/> lowers it no more once it has been raised for good.
-        /// `Closing_raises_the_writer_to_normal_priority` pins the raise. The log's writer, which
-        /// the exit waits for without closing it, is never below normal to begin with, and
-        /// `The_writer_writes_and_waits_for_work_at_normal_priority` pins that.
+        /// <see cref="Hand"/> and <see cref="Close"/> set the event under the queue's lock, so
+        /// nothing can set it once the writer has ended and released it. No wake is lost: a line
+        /// queued after the writer found the queue empty sets the event, which stays set until the
+        /// writer waits on it, and the close sets it as well, so a writer told to end finds that
+        /// out at once.
         ///
         /// **It is a root**, in the sense `GateIncidents` means: its thread has nothing above it,
         /// and an exception escaping it ends the process. It is safe the way the accept thread is,
         /// `DESIGN.md` §141: what it calls is total or filtered, the queue's lock, the event and
-        /// the running thread's own priority set to a defined level throwing nothing, the queue
-        /// read and emptied of a pass under its lock, where nothing else changes it and the lines
-        /// removed are lines the pass took, a pass that never grows past the room it was made
-        /// with, and the owner's write, which is total by what its owner keeps true of it.
+        /// the raise turned off for its own thread throwing nothing, the queue read and emptied of
+        /// a pass under its lock, where nothing else changes it and the lines removed are lines the
+        /// pass took, a pass that never grows past the room it was made with, and the owner's
+        /// write, which is total by what its owner keeps true of it.
         ///
         /// **What waits for storage that does not answer is the queue, and past its bound the
         /// callers that may wait.** A write takes as long as the storage makes it take, and every
@@ -470,13 +401,13 @@ namespace KeePassGate.Diagnostics
         /// </remarks>
         private void WriteInTurn()
         {
+            NativeMethods.SetThreadPriorityBoost(NativeMethods.GetCurrentThread(), true);
+
             // The lines of the pass under way, which only this thread touches, made with room for
             // the cap so that a pass never grows it.
             var pass = new List<T>(_bound);
             while (true)
             {
-                // At normal priority, as every pass begins: the queue's lock is taken by KeePass's
-                // thread and by every connection.
                 lock (_queueLock)
                 {
                     if (pass.Count > 0)
@@ -515,11 +446,8 @@ namespace KeePassGate.Diagnostics
                     continue;
                 }
 
-                // Holding no lock of the plugin's, below normal while it waits unless it runs at
-                // normal priority for good, and back to normal as it wakes.
-                Lower();
+                // Holding no lock of the plugin's.
                 _work.WaitOne();
-                _writer.Priority = ThreadPriority.Normal;
             }
         }
 
@@ -573,57 +501,6 @@ namespace KeePassGate.Diagnostics
             if (full && _queued.Count < _bound)
             {
                 Monitor.PulseAll(_queueLock);
-            }
-        }
-
-        /// <summary>
-        /// Runs a call that touches the file below normal priority, unless the writer runs at
-        /// normal priority for good, and comes back to normal whatever it threw.
-        /// </summary>
-        /// <remarks>
-        /// The owner's write calls it, where the writer lowers itself, on the writer's thread,
-        /// around the calls that touch its file and take no lock of the plugin's: an exception they
-        /// throw is judged by the owner's filter before this comes back to normal, so the filter
-        /// has to take no lock either. What they take of the runtime's and of Windows' own is not
-        /// the plugin's to control: see <see cref="WriteInTurn"/>.
-        /// </remarks>
-        internal void Unhurried(Action touch)
-        {
-            Lower();
-            try
-            {
-                touch();
-            }
-            finally
-            {
-                _writer.Priority = ThreadPriority.Normal;
-            }
-        }
-
-        /// <summary>
-        /// Lowers the writer below normal priority, unless it runs at normal priority for good,
-        /// which a writer that does not lower itself does from the start.
-        /// </summary>
-        /// <remarks>
-        /// The writer's own call, before it waits for work and before a file call. Read again after
-        /// the lowering, behind a barrier, so that a raise for good that came just before the
-        /// lowering is still found and the lowering taken back: <see cref="Close"/> writes that the
-        /// writer runs at normal priority for good before it raises it, and the two changes to the
-        /// writer's priority are made in turn, so where the lowering comes after the raise, the
-        /// reading after the lowering comes after that write and finds it.
-        /// </remarks>
-        private void Lower()
-        {
-            if (Volatile.Read(ref _hurried))
-            {
-                return;
-            }
-
-            _writer.Priority = ThreadPriority.BelowNormal;
-            Thread.MemoryBarrier();
-            if (Volatile.Read(ref _hurried))
-            {
-                _writer.Priority = ThreadPriority.Normal;
             }
         }
     }

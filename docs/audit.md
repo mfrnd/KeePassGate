@@ -239,26 +239,26 @@ still leaves the line in the file, and for every decision about a program's requ
 the file in the order they were handed over, so a pairing's line always comes before anything the
 program it admitted asked for. Beyond what can stop any line being written, below, a line is lost
 only if KeePass ends before the writer reaches it, and a program can have its answer a few
-milliseconds before that, or far longer on a computer whose processors other programs keep busy.
-Closing KeePass waits two seconds at most for that writer, which on storage that answers is far more
-than it needs, so the lines written as KeePass closes reach the file; on storage that does not
-answer, KeePass closes after those two seconds with the lines still waiting lost.
+milliseconds before that, or a few tens of milliseconds on a computer whose processors other
+programs keep busy. Closing KeePass waits two seconds at most for that writer, which on storage that
+answers is far more than it needs, so the lines written as KeePass closes reach the file; on storage
+that does not answer, KeePass closes after those two seconds with the lines still waiting lost.
 
 **On storage that does not answer, the lines wait in memory, up to a thousand, and then the programs
-wait.** A thousand lines are well under a megabyte, and on storage that answers the writer usually
-keeps far fewer waiting, though on a computer whose processors other programs keep busy it can fall
-behind far enough to fill them. Past a thousand, a request's line waits for room before it is
-queued, and the request's answer waits with it, so no line is ever dropped. A change naming a
-string the entry does not hold waits there as well, as the change of a protected value refused
-does, so the two are still answered alike. KeePass itself never waits: what it records goes past
-the thousand at once. A request waiting there keeps its connection, and the gate serves only so
-many connections at once, so storage that stays stalled long enough ends with every program locked
-out until the storage answers again. Each further connection is then refused, even where the
-plugin's log is on the same stalled storage, since nothing waits for the log. The log's file has
-the refusal once its storage answers, unless so much was logged meanwhile that the log dropped the
-refusal's line, which the file then counts among the lines missing. That is deliberate: locking
-programs out is better than losing their lines. **What a crash costs then is the lines waiting**:
-up to those thousand, each about a request already answered, and anything KeePass queued past them.
+wait.** A thousand lines are well under a megabyte, and on storage that answers the writer keeps a
+dozen waiting at most, as measured on a computer whose processors other programs kept busy. Past a
+thousand, a request's line waits for room before it is queued, and the request's answer waits with
+it, so no line is ever dropped. A change naming a string the entry does not hold waits there as
+well, as the change of a protected value refused does, so the two are still answered alike. KeePass
+itself never waits: what it records goes past the thousand at once. A request waiting there keeps
+its connection, and the gate serves only so many connections at once, so storage that stays stalled
+long enough ends with every program locked out until the storage answers again. Each further
+connection is then refused, even where the plugin's log is on the same stalled storage, since
+nothing waits for the log. The log's file has the refusal once its storage answers, unless so much
+was logged meanwhile that the log dropped the refusal's line, which the file then counts among the
+lines missing. That is deliberate: locking programs out is better than losing their lines. **What a
+crash costs then is the lines waiting**: up to those thousand, each about a request already
+answered, and anything KeePass queued past them.
 
 ## Sealing the store again
 
