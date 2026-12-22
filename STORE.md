@@ -935,11 +935,17 @@ out reading such a record as no record, under which a store whose only carrier o
 damaged would hold no key and start again (§632). It rules out serving an authority filed under
 an `id` that is not its certificate's, which no admission's `issuer` could be held to (§615).
 The document is read from the version's own content where a gate builds what it serves with,
-and is kept nowhere as text between two holds (§632). *Held by* `StoreAuthoritiesTests`: an
-authority whose `id` is not the digest of its certificate, whose host does not chain, whose key
-is not its certificate's, or which lacks a member, is damaged, gives its key, is not served,
-and is retired by Recreate; and by `StoreRecordTests` against the measured code for the
-content's text, its check and its identifier.
+once for each change of what stands, whole or damaged alike: what a damaged document was found
+to be is held to the store's state and to the very objects of its version, as what a whole
+document was built into is, and goes at a lock, an unlock or a close, so no connection has it
+read again. It is kept nowhere as text between two holds (§632). *Held by*
+`StoreAuthoritiesTests`: an authority whose `id` is not the digest of its certificate, whose host
+does not chain, whose key is not its certificate's, or which lacks a member, is damaged, gives
+its key, is not served, and is retired by Recreate; by `StoreRecordTests` against the measured
+code for the content's text, its check and its identifier; and by `OpenDatabaseTargetsTests`: a
+whole and a damaged document are each read once for each change of what stands, and again after
+a lock, an unlock, a close and a database no longer open, and a damaged document once whatever
+a connection names and again after a change of the store's state alone.
 
 **A retirement** is a record of kind `retired` with the member `authority`, the `id` of the
 authority it retires. It is final: nothing takes a retirement back. A retirement written by

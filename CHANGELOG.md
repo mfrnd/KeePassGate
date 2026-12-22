@@ -250,6 +250,16 @@ none, since it releases both.
 
 ### Fixed
 
+- **An open database whose authority does not read no longer holds KeePass up at every
+  connection.** Where the parts of the authority's record read but do not fit together, a key that
+  is not its certificate's, a host certificate from another authority or a gate key of the wrong
+  length, the gate read the whole record again for every connection that named any server at all,
+  before comparing the name, with KeePass's thread held: about 6 ms each for a record damaged by
+  hand and about 124 ms for a file crafted to the reader's limits, from any program able to reach
+  the gate's port, with nothing logged, and the clients of every other open database waited behind
+  it. What the record was found to be is now remembered until the record or the store holding it
+  changes, or the database is locked, unlocked or closed, so it is read once for each change, as a
+  whole authority always was, and is still not served. Every earlier release has the fault.
 - **The gate goes on refusing connections past its ceiling, and answering the connections it
   serves, while the plugin's log is on storage that does not answer.** Each line of the log was
   written in place by the thread that logged it, under a lock of the log's, and the log is beside

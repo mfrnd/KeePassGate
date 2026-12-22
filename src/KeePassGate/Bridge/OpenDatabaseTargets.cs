@@ -28,7 +28,8 @@ namespace KeePassGate.Bridge
     /// compared by the store's state and the entries and versions of the authorities standing,
     /// `Signature`, rather than by parsing them. Nothing is written anywhere by a rebuild, now that
     /// the TLS is managed code, so this is only about not parsing a PKCS#12 and a pair of
-    /// certificates on every connection.
+    /// certificates on every connection. A document that does not read is held to its signature
+    /// the same way, with nothing cached, so it is parsed once for each change too, `MaterialOf`.
     /// </remarks>
     public sealed class OpenDatabaseTargets : IGateTargets, ILockableTargets, IDisposable
     {
@@ -899,10 +900,18 @@ namespace KeePassGate.Bridge
             // database keeps for as long as it is open, `STORE.md` §620: which authorities stand
             // under the key that stands decides what is served, and the entry is held to that and
             // to the state, by the very objects of each standing authority's version.
-            var readings = ReadingsOf(database);
+            var holder = ReadingsOf(database);
+            var readings = holder.Readings;
             var reading = readings.Now(database, root);
             var signature = new Signature(reading);
             Split(database, reading);
+
+            // What a document that did not read was found to be is held to the signature it was
+            // read under, and let go of here once anything else stands, as the entry is below.
+            if (holder.Unreadable != null && !holder.Unreadable.Same(signature))
+            {
+                holder.Unreadable = null;
+            }
 
             CachedTarget cached;
             CachedTarget before = null;
@@ -941,10 +950,12 @@ namespace KeePassGate.Bridge
                     return undecided;
                 }
 
-                // The document is parsed here, once for each change of what stands, and never at a
-                // connection: a connection is held to the standing authority's entry and version.
+                // The document is parsed here, once for each change of what stands, whether it
+                // reads or not, and never at a connection: a connection is held to the standing
+                // authority's entry and version, by the entry made below where the document reads
+                // and by what the readings remember of it where it does not, `MaterialOf`.
                 var problems = new List<string>();
-                var material = standing.Count == 0 ? null : StoreAuthorities.Material(standing[0], problems);
+                var material = standing.Count == 0 ? null : MaterialOf(holder, signature, standing[0], problems);
                 if (material == null)
                 {
                     var word = StoreWords.Answered(reading.State);
@@ -984,6 +995,56 @@ namespace KeePassGate.Bridge
                     remembered.Dispose();
                 }
             }
+        }
+
+        /// <summary>
+        /// The material of the single authority standing, read from its document, or null with what
+        /// was wrong in <paramref name="problems"/>; null with nothing there, and nothing read,
+        /// where the document did not read under this very signature already. Called with the lock
+        /// held.
+        /// </summary>
+        /// <remarks>
+        /// **A document that did not read was read again at every connection**, since no entry is
+        /// made for it to be held to: two PKCS#12 loads with their key derivations, in a hold of
+        /// KeePass's thread, for every ClientHello carrying any server name at all, about 6 ms for
+        /// a document damaged by hand and about 124 ms for a file crafted to the reader's limits,
+        /// with nothing logged.
+        ///
+        /// **So what it was found to be is remembered** by the database's readings, with the
+        /// signature it was read under, and let go of with them, at a lock, an unlock, a close, a
+        /// database no longer open and the plugin's unload, and once anything else stands,
+        /// `TargetFor`. Not in the cache: a lock and a database no longer open take every entry
+        /// there for a database that was served, and log it so, and a lock finds a database the
+        /// gate never served by the path its readings keep.
+        ///
+        /// **It can only refuse.** The same signature is the same objects, so the same text, and
+        /// the reading is of those bytes alone, by Bouncy Castle and by Windows parsing a
+        /// certificate, with no clock: a document that did not read under it would not read again.
+        /// A reading that throws remembers nothing, and is logged where it was.
+        ///
+        /// **What was wrong is not kept, since no line of the log could name it.** A reading that
+        /// finds the signature remembered follows a reading under that very signature, which either
+        /// cached an entry, answered before this is asked, or left none; and both lines that name
+        /// the problems need an entry of another signature, whose reading let the signature go
+        /// first. It keeps no copy of the text and nothing parsed out of it: only the version's
+        /// objects, which the database holds for as long as they stand.
+        /// </remarks>
+        private AuthorityMaterial MaterialOf(
+            HeldReadings holder, Signature signature, FoundRecord standing, List<string> problems)
+        {
+            // Of this very signature, since `TargetFor` lets any other go.
+            if (holder.Unreadable != null)
+            {
+                return null;
+            }
+
+            var material = ReadAuthority(standing, problems);
+            if (material == null)
+            {
+                holder.Unreadable = signature;
+            }
+
+            return material;
         }
 
         /// <summary>
@@ -1161,7 +1222,7 @@ namespace KeePassGate.Bridge
                 {
                     var id = record.Form.Member(StoreKinds.Id);
                     shorts.Add(AuthorityShown.Of(id));
-                    using (var material = StoreAuthorities.Material(record, new List<string>()))
+                    using (var material = ReadAuthority(record, new List<string>()))
                     {
                         if (material == null)
                         {
@@ -1221,10 +1282,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// The readings of this database's store, kept for as long as it is open, so that the
+        /// The readings of this database's store, held for as long as it is open, so that the
         /// checked forms outlast a change of what is served. Called with the lock held.
         /// </summary>
-        private StoreReadings ReadingsOf(PwDatabase database)
+        private HeldReadings ReadingsOf(PwDatabase database)
         {
             HeldReadings held;
             if (!_readings.TryGetValue(database, out held))
@@ -1239,12 +1300,13 @@ namespace KeePassGate.Bridge
                 held.Path = path;
             }
 
-            return held.Readings;
+            return held;
         }
 
         /// <summary>
-        /// Lets go of the readings of every database that matches, their keys overwritten: at a
-        /// lock, a close, and a database no longer open. Called with the lock held.
+        /// Lets go of the readings of every database that matches, their keys overwritten, and of
+        /// what each remembers of a document that did not read: at a lock, an unlock, a close, a
+        /// database no longer open and the unload. Called with the lock held.
         /// </summary>
         /// <remarks>
         /// A connection still holding a target of such a database reads afresh from then on, and
@@ -1260,7 +1322,10 @@ namespace KeePassGate.Bridge
             }
         }
 
-        /// <summary>A database's readings, with the path it was last read at, which is how a lock finds them.</summary>
+        /// <summary>
+        /// A database's readings, with the path it was last read at, which is how a lock finds
+        /// them, and what its standing authority's document was found to be where it did not read.
+        /// </summary>
         private sealed class HeldReadings
         {
             public HeldReadings(StoreReadings readings)
@@ -1271,15 +1336,23 @@ namespace KeePassGate.Bridge
             public StoreReadings Readings { get; private set; }
 
             public string Path { get; set; }
+
+            /// <summary>
+            /// The signature under which the document of the single authority standing did not
+            /// read, or null: <see cref="MaterialOf"/>.
+            /// </summary>
+            public Signature Unreadable { get; set; }
         }
 
         /// <summary>
-        /// What a cached entry is held to, `STORE.md` §620: the store's state, and each standing
-        /// authority by its entry and by the very objects of its version.
+        /// What a cached entry is held to, and a document that did not read, `STORE.md` §620: the
+        /// store's state, and each standing authority by its entry and by the very objects of its
+        /// version.
         /// </summary>
         /// <remarks>
         /// The same objects are the same text, so an entry whose authorities and state are the
-        /// same is handed out as it is, with nothing parsed; any other is made again.
+        /// same is handed out as it is, and a document that did not read under them is not read
+        /// again, with nothing parsed; any other is made, or read, again.
         /// </remarks>
         private sealed class Signature
         {
@@ -1319,6 +1392,14 @@ namespace KeePassGate.Bridge
         /// </summary>
         internal Func<CertifiedKey, CertifiedKey> MintResponder { get; set; } =
             authority => new AuthorityIssuer().IssueResponder(authority);
+
+        /// <summary>
+        /// Reads the document of an authority that stands, answering its material, or null with
+        /// what was wrong in the list given. Every document this class reads is read here, and it
+        /// is settable so that a test can count them, which nothing a database stores can show.
+        /// </summary>
+        internal Func<FoundRecord, List<string>, AuthorityMaterial> ReadAuthority { get; set; } =
+            StoreAuthorities.Material;
 
         /// <summary>
         /// A responder for this database, minted while the authority is still available.

@@ -40,6 +40,9 @@ namespace KeePassGate.Host.Tests
         private RecordingLog _log;
         private OpenDatabaseTargets _targets;
 
+        /// <summary>How many authority documents <see cref="_targets"/> has read.</summary>
+        private int _reads;
+
         [SetUp]
         public void SetUp()
         {
@@ -48,6 +51,14 @@ namespace KeePassGate.Host.Tests
             _open = new List<PwDatabase> { _first.Database, _second.Database };
             _log = new RecordingLog();
             _targets = new OpenDatabaseTargets(delegate { return _open; }, _log);
+
+            _reads = 0;
+            var read = _targets.ReadAuthority;
+            _targets.ReadAuthority = (record, problems) =>
+            {
+                _reads++;
+                return read(record, problems);
+            };
         }
 
         [TearDown]
@@ -168,14 +179,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _first.Database }));
 
-            foreach (var entry in _first.Database.RootGroup.GetEntries(true).Where(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"))
-            {
-                foreach (var name in entry.Strings.GetKeys().Where(name => name.StartsWith("KPG.", StringComparison.Ordinal)).ToList())
-                {
-                    var value = entry.Strings.Get(name);
-                    entry.Strings.Set(name, new KeePassLib.Security.ProtectedString(value.IsProtected, value.ReadString()));
-                }
-            }
+            AuthoritiesInNewObjects(_first.Database);
 
             Assert.That(_targets.Unasked(), Is.Empty, "the same authorities, asked about already");
             Assert.That(_log.Warnings.Count(line => line.Contains("until the operator keeps an authority")), Is.EqualTo(1),
@@ -184,6 +188,22 @@ namespace KeePassGate.Host.Tests
             StoreSeeds.Beside(store);
 
             Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _first.Database }), "another set is asked about");
+        }
+
+        /// <summary>
+        /// Every string of the store on each authority's entry put in a new object holding the
+        /// same text, as KeePass's Synchronize hands a database the text of its store.
+        /// </summary>
+        private static void AuthoritiesInNewObjects(PwDatabase database)
+        {
+            foreach (var entry in database.RootGroup.GetEntries(true).Where(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"))
+            {
+                foreach (var name in entry.Strings.GetKeys().Where(name => name.StartsWith("KPG.", StringComparison.Ordinal)).ToList())
+                {
+                    var value = entry.Strings.Get(name);
+                    entry.Strings.Set(name, new KeePassLib.Security.ProtectedString(value.IsProtected, value.ReadString()));
+                }
+            }
         }
 
         [Test]
@@ -463,6 +483,209 @@ namespace KeePassGate.Host.Tests
             var twice = _targets.Current()[0];
 
             Assert.That(twice, Is.SameAs(once));
+        }
+
+        [Test]
+        public void A_whole_authority_is_read_once_for_each_change_of_what_stands()
+        {
+            // Reading the document is two PKCS#12 loads with their key derivations, in a hold of
+            // KeePass's thread, so a connection is held to the entry and the version that stand
+            // instead of reading it again.
+            CreateAuthorityIn(_first);
+            _targets.Refresh();
+            _targets.Refresh();
+            Assert.That(_reads, Is.EqualTo(1), "read for the first reading, and not for the next");
+
+            ServiceFor(_first).Recreate();
+            _targets.Refresh();
+            _targets.Refresh();
+            Assert.That(_reads, Is.EqualTo(2), "and read again once another authority stands");
+        }
+
+        [Test]
+        public void A_damaged_authority_is_read_once_for_each_change_of_what_stands_whatever_a_connection_names()
+        {
+            // Every open database is read for a connection before the name it carries is compared,
+            // so any name reaches this, and a document that did not read was read again for each
+            // connection: milliseconds of KeePass's thread at every ClientHello, and some hundred
+            // for a crafted file, from a peer that needs no secret, with nothing logged.
+            StoreSeeds.Damaged(new KdbxStore(_first.Database, GateVersion.Current, null));
+            var resolver = new GateResolver(_targets, NullGateLog.Instance);
+
+            var outcomes = new List<GateOutcome>();
+            for (var connection = 0; connection < 3; connection++)
+            {
+                using (var resolution = resolver.Resolve(Stranger))
+                {
+                    outcomes.Add(resolution.Outcome);
+                }
+            }
+
+            Assert.That(outcomes, Has.All.EqualTo(GateOutcome.NoMatch));
+            Assert.That(_reads, Is.EqualTo(1), "read for the first connection, and not for the next");
+
+            // The same text in new objects is another version, as after a synchronize.
+            AuthoritiesInNewObjects(_first.Database);
+            resolver.Resolve(Stranger).Dispose();
+            resolver.Resolve(Stranger).Dispose();
+            Assert.That(_reads, Is.EqualTo(2), "and read again, once, for another version");
+        }
+
+        [Test]
+        public void A_damaged_authority_put_right_is_served_at_the_next_reading()
+        {
+            // What was found of the damaged authority answers for its version alone, so Recreate,
+            // which is how an operator puts it right, is served at once.
+            StoreSeeds.Damaged(new KdbxStore(_first.Database, GateVersion.Current, null));
+            Assert.That(_targets.Current(), Is.Empty, "a damaged authority is not served");
+            Assert.That(_targets.Current(), Is.Empty, "nor at the next reading");
+
+            var recreated = ServiceFor(_first).Recreate();
+            Assert.That(recreated.Succeeded, Is.True, recreated.Message);
+
+            Assert.That(_targets.Current().Select(target => target.DatabaseId), Is.EqualTo(new[] { DigestOf(_first) }));
+        }
+
+        [TestCase("whole")]
+        [TestCase("damaged")]
+        public void An_authority_is_read_again_after_a_lock_an_unlock_a_close_and_a_database_no_longer_open(string document)
+        {
+            // The database is left open and listed throughout, so that the very objects still stand
+            // after each and only what was remembered could spare a read. KeePass closes a database
+            // before it announces a lock or a close, and opens it from the file again, which makes
+            // new objects whatever is remembered.
+            if (document == "whole")
+            {
+                CreateAuthorityIn(_first);
+            }
+            else
+            {
+                StoreSeeds.Damaged(new KdbxStore(_first.Database, GateVersion.Current, null));
+            }
+
+            var reads = new List<int>();
+
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            _targets.Lock(_first.Path);
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            // An unlock reads every open database at once.
+            _targets.Unlock(_first.Path);
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            _targets.Forget(_first.Path);
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            _open.Remove(_first.Database);
+            _targets.Refresh();
+            _open.Add(_first.Database);
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            Assert.That(reads, Is.EqualTo(new[] { 1, 2, 3, 4, 5 }), "read once more after each, and only once");
+        }
+
+        [Test]
+        public void A_damaged_authority_is_read_again_once_when_the_store_s_state_alone_changes()
+        {
+            // Reading the document asks nothing of the store's state, and the state is part of the
+            // signature all the same, as it is of the entry a whole authority is served from: a
+            // change of state alone costs a read, and costs it once, at a change a merge or the
+            // operator makes and no connection can.
+            var store = new KdbxStore(_first.Database, GateVersion.Current, NullGateLog.Instance);
+            StoreSeeds.Damaged(store);
+            StoreVersion standing;
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                standing = reading.Answering.Single().Form.Version;
+            }
+
+            var reads = new List<int>();
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                Assert.That(reading.Answering.Single().Form.Version.Same(standing), Is.True, "the very version still stands");
+            }
+
+            _targets.Refresh();
+            _targets.Refresh();
+            reads.Add(_reads);
+
+            Assert.That(reads, Is.EqualTo(new[] { 1, 2 }), "read again for the new state, and once");
+        }
+
+        [Test]
+        public void A_database_served_and_then_damaged_is_named_once_and_read_no_more()
+        {
+            // As synchronizes can leave it: retired by another copy's answer, with an authority
+            // that does not read standing in its place.
+            CreateAuthorityIn(_first);
+            Assert.That(_targets.Current(), Has.Count.EqualTo(1));
+            var store = new KdbxStore(_first.Database, GateVersion.Current, null);
+            StoreSeeds.Retire(store, DigestOf(_first));
+            StoreSeeds.Damaged(store);
+            var before = _reads;
+
+            for (var connection = 0; connection < 3; connection++)
+            {
+                Assert.That(_targets.Current(), Is.Empty);
+            }
+
+            Assert.That(_reads - before, Is.EqualTo(1), "the damaged authority is read once");
+            Assert.That(_log.Warnings, Has.Count.EqualTo(1), "and the log names it once: " + string.Join("\n", _log.Warnings));
+        }
+
+        [Test]
+        public void A_whole_authority_beside_a_damaged_authority_is_served_at_every_connection_and_each_is_read_once()
+        {
+            CreateAuthorityIn(_first);
+            StoreSeeds.Damaged(new KdbxStore(_second.Database, GateVersion.Current, null));
+            var name = NameOf(_targets.Current().Single());
+            var resolver = new GateResolver(_targets, NullGateLog.Instance);
+
+            var served = new List<string>();
+            for (var connection = 0; connection < 3; connection++)
+            {
+                using (var resolution = resolver.Resolve(name))
+                {
+                    served.Add(resolution.IsResolved ? resolution.Target.DatabaseId : resolution.Outcome.ToString());
+                }
+            }
+
+            Assert.That(served, Is.EqualTo(Enumerable.Repeat(DigestOf(_first), 3)), "the whole authority is served each time");
+            Assert.That(_reads, Is.EqualTo(2), "and each document read once");
+        }
+
+        /// <summary>A server name no open database answers to, as any peer may send.</summary>
+        private const string Stranger = "stranger.kpg";
+
+        /// <summary>The server name a client of this target sends.</summary>
+        private static string NameOf(IGateTarget target)
+        {
+            var key = target.GateKey;
+            try
+            {
+                return SniName.For(key);
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
         }
 
         [Test]
