@@ -186,6 +186,13 @@ namespace KeePassGate.Ui
             get { return _order.Where(row => row.Box != null && row.Box.Checked).Select(row => row.Profile).ToList(); }
         }
 
+        /// <summary>The tips of every cell and box.</summary>
+        /// <remarks>Internal so that a test can read the tip a cell or a box shows.</remarks>
+        internal ToolTip Tips
+        {
+            get { return _tips; }
+        }
+
         /// <summary>Adds a row for a profile, with a box checked or not, or with no box, and empty cells.</summary>
         internal void Add(string profile, bool boxed, bool isChecked)
         {

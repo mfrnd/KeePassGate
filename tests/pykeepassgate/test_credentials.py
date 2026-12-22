@@ -432,22 +432,43 @@ def test_a_directory_that_cannot_be_flushed_is_refused_in_this_librarys_terms(
         credentials.save(tmp_path / "kept", 45678, bundle)
 
 
-@pytest.mark.parametrize("missing", ["identity", "authority", "gateKey"])
-def test_a_bundle_missing_a_secret_is_refused_rather_than_half_written(
-    tmp_path: Path, bundle: dict[str, Any], missing: str
+#: What a member of a damaged bundle is given to mean that it is taken out rather than replaced.
+ABSENT = object()
+
+
+@pytest.mark.parametrize(
+    ("member", "value", "refusal"),
+    [
+        ("identity", ABSENT, "identity"),
+        ("authority", ABSENT, "authority"),
+        ("gateKey", ABSENT, "gateKey"),
+        ("identity", "not base64 at all", "not base64"),
+        # `CA.md` §204, and `AuthorityMaterial.SniKeyLength` refusing anything else on the other
+        # side. A short one names every connection this client makes, and fails much later as a
+        # handshake nobody can account for.
+        ("gateKey", base64.b64encode(bytes(1)).decode(), "32 bytes, not 1"),
+        # `list("reader")` is six profiles, and `identity` would show the operator all six as
+        # though somebody had approved them.
+        ("profiles", "reader", "not a list of names"),
+    ],
+    ids=[
+        "a bundle missing a secret is refused rather than half written, identity",
+        "a bundle missing a secret is refused rather than half written, authority",
+        "a bundle missing a secret is refused rather than half written, gateKey",
+        "a bundle whose identity is not base64 is refused",
+        "a gate key of the wrong length is refused",
+        "profiles that are not a list are refused",
+    ],
+)
+def test_a_bundle_with_a_damaged_member_is_refused(
+    tmp_path: Path, bundle: dict[str, Any], member: str, value: object, refusal: str
 ) -> None:
-    del bundle[missing]
+    if value is ABSENT:
+        del bundle[member]
+    else:
+        bundle[member] = value
 
-    with pytest.raises(ProtocolError, match=missing):
-        credentials.save(tmp_path / "kept", 45678, bundle)
-
-
-def test_a_bundle_whose_identity_is_not_base64_is_refused(
-    tmp_path: Path, bundle: dict[str, Any]
-) -> None:
-    bundle["identity"] = "not base64 at all"
-
-    with pytest.raises(ProtocolError, match="not base64"):
+    with pytest.raises(ProtocolError, match=refusal):
         credentials.save(tmp_path / "kept", 45678, bundle)
 
 
@@ -566,25 +587,6 @@ def test_a_first_pairing_that_is_refused_leaves_no_orphaned_key(
         credentials.save(where, 45678, broken)
 
     assert not where.exists() or list(where.iterdir()) == []
-
-
-def test_a_gate_key_of_the_wrong_length_is_refused(tmp_path: Path, bundle: dict[str, Any]) -> None:
-    # `CA.md` §204, and `AuthorityMaterial.SniKeyLength` refusing anything else on the other side. A
-    # short one names every connection this client makes, and fails much later as a handshake
-    # nobody can account for.
-    bundle["gateKey"] = base64.b64encode(bytes(1)).decode()
-
-    with pytest.raises(ProtocolError, match="32 bytes, not 1"):
-        credentials.save(tmp_path / "kept", 45678, bundle)
-
-
-def test_profiles_that_are_not_a_list_are_refused(tmp_path: Path, bundle: dict[str, Any]) -> None:
-    # `list("reader")` is six profiles, and `identity` would show the operator all six as though
-    # somebody had approved them.
-    bundle["profiles"] = "reader"
-
-    with pytest.raises(ProtocolError, match="not a list of names"):
-        credentials.save(tmp_path / "kept", 45678, bundle)
 
 
 def test_a_null_where_text_was_expected_is_stored_as_nothing(

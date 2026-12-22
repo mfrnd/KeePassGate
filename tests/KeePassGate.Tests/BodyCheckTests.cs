@@ -16,6 +16,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class BodyCheckTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private Fakes.TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = Fakes.TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         [Test]
         public void A_body_that_is_what_the_document_declared_passes()
         {
@@ -689,13 +707,13 @@ namespace KeePassGate.Tests
         /// would have to be authorized before its body was read, which is the right order and a
         /// different test's subject.
         /// </summary>
-        private static string Validate(string schema, JsonBody body)
+        private string Validate(string schema, JsonBody body)
         {
             return ValidateText(schema, body == null ? "not an object" : Rewrite(body));
         }
 
         /// <summary>The same, for a body written out as the bytes a connection delivers.</summary>
-        private static string ValidateText(string schema, string text)
+        private string ValidateText(string schema, string text)
         {
             var document = SpecDocument.Parse(
                 "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{" +
@@ -726,7 +744,7 @@ namespace KeePassGate.Tests
                    "\"profiles\":{\"type\":\"array\",\"maxItems\":3,\"items\":{\"type\":\"string\"}}}}";
         }
 
-        private static GateContext Context(string text)
+        private GateContext Context(string text)
         {
             var head = new HttpRequestHead(
                 "POST",
@@ -755,10 +773,9 @@ namespace KeePassGate.Tests
             return Bodies.Of(members.ToArray());
         }
 
-        private static ClientIdentity Paired()
+        private ClientIdentity Paired()
         {
-            using (var authority = Fakes.TestAuthority.New())
-            using (var client = authority.IssueClient("agent-fictitious"))
+            using (var client = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("db", client, CertificateDigest.ClientKeyOf(client), Array.Empty<string>());
             }

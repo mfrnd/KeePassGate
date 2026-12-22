@@ -397,16 +397,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_read_before_a_close_that_throws_is_counted_the_same_way()
-        {
-            _targets.Throws = new InvalidOperationException("the targets fell over");
-
-            Assert.DoesNotThrow(() => _events.RaiseClosing());
-            Assert.That(_incidents.Count, Is.EqualTo(1));
-            Assert.That(_log.Surprises, Is.Not.Empty);
-        }
-
-        [Test]
         public void Nothing_happens_after_the_watch_is_released()
         {
             _watch.Dispose();
@@ -420,27 +410,31 @@ namespace KeePassGate.Tests
             Assert.That(_targets.Unlocked, Is.Empty);
         }
 
-        [Test]
-        public void A_target_that_throws_never_reaches_KeePass()
+        // This runs on KeePass's own thread, from KeePass's own event.
+        [TestCase("closed", TestName = "A_target_that_throws_never_reaches_KeePass")]
+        [TestCase("closing", TestName = "A_read_before_a_close_that_throws_is_counted_the_same_way")]
+        // The other half of the same rule. Both handlers run on KeePass's thread, so both catch
+        // everything, and a count nobody can see is not a report.
+        [TestCase("opened", TestName = "An_unlock_that_throws_is_counted_the_same_way")]
+        public void A_target_that_throws_at_any_event_is_counted_and_never_reaches_KeePass(string raised)
         {
-            // This runs on KeePass's own thread, from KeePass's own event.
             _targets.Throws = new InvalidOperationException("the targets fell over");
+            Action raise;
+            switch (raised)
+            {
+                case "closing":
+                    raise = () => _events.RaiseClosing();
+                    break;
+                case "closed":
+                    raise = () => _events.RaiseClosed("C:\\invented\\one.kdbx", true);
+                    break;
+                default:
+                    raise = () => _events.RaiseOpened("C:\\invented\\one.kdbx");
+                    break;
+            }
 
-            Assert.DoesNotThrow(() => _events.RaiseClosed("C:\\invented\\one.kdbx", true));
-            Assert.That(_incidents.Count, Is.EqualTo(1),
-                "a catch-all, so it is counted rather than only logged");
-            Assert.That(_log.Surprises, Is.Not.Empty);
-        }
-
-        [Test]
-        public void An_unlock_that_throws_is_counted_the_same_way()
-        {
-            // The other half of the same rule. Both handlers run on KeePass's thread, so both
-            // catch everything, and a count nobody can see is not a report.
-            _targets.Throws = new InvalidOperationException("the targets fell over");
-
-            Assert.DoesNotThrow(() => _events.RaiseOpened("C:\\invented\\one.kdbx"));
-            Assert.That(_incidents.Count, Is.EqualTo(1));
+            Assert.DoesNotThrow(() => raise());
+            Assert.That(_incidents.Count, Is.EqualTo(1), "a catch-all, so it is counted rather than only logged");
             Assert.That(_log.Surprises, Is.Not.Empty);
         }
 

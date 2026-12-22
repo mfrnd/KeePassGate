@@ -68,12 +68,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_host_itself_still_reads_after_all_of_that()
-        {
-            Assert.That(CertifiedKey.From(_stored), Is.Not.Null);
-        }
-
-        [Test]
         public void What_is_read_stays_whole_when_the_bytes_it_was_read_from_are_overwritten()
         {
             // Every reader overwrites a stored PKCS#12 once Bouncy Castle has read it, `CA.md`

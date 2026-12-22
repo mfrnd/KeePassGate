@@ -197,13 +197,10 @@ namespace KeePassGate.Testing
             // would leave one behind for good, in a repository whose whole point is that no key
             // this plugin handles reaches the disk. Nothing here needs it, because the certificate
             // is used for one client handshake and then dropped.
-            using (PrivateKeyFiles.Lock())
-            {
-                Identity = new X509Certificate2(
-                    Convert.FromBase64String(identity),
-                    (string)null,
-                    X509KeyStorageFlags.Exportable);
-            }
+            Identity = new X509Certificate2(
+                Convert.FromBase64String(identity),
+                (string)null,
+                X509KeyStorageFlags.Exportable);
 
             Authority = new X509Certificate2(authority);
             GateKey = gateKey;

@@ -19,6 +19,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class AuthorityDescriptionTests
     {
+        /// <summary>
+        /// The authority the client certificates here are issued by, made once for the fixture,
+        /// since a test reads only the certificates it issues: the database's own authority is
+        /// the authority each test creates.
+        /// </summary>
+        private TestAuthority _issuer;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _issuer = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _issuer.Dispose();
+        }
+
         /// <summary>These records, listed in full. A test that means the other case says so.</summary>
         private static AdmissionListing Listed(params AdmissionRecord[] records)
         {
@@ -379,26 +398,25 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_admitted_client_about_to_expire_is_mentioned()
+        // A client that expires simply stops being admitted one morning, which is exactly the sort
+        // of failure a tab should see coming.
+        [TestCase(-10, "One client expires within 10 days.", TestName = "An_admitted_client_about_to_expire_is_mentioned")]
+        [TestCase(1, "One client has expired", TestName = "An_admitted_client_that_has_expired_is_mentioned")]
+        public void An_admitted_client_near_or_past_its_end_is_mentioned(int daysFromTheEnd, string mentioned)
         {
-            // A client that expires simply stops being admitted one morning, which is exactly the
-            // sort of failure a tab should see coming.
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
-                var almostExpired = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
-                    .AddDays(-10);
+                var then = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
+                    .AddDays(daysFromTheEnd);
 
                 using (var reading = _service.Read())
                 {
-                    var text = string.Join(" ",
-                        AuthorityDescription.Of(reading, Listed(record), null, almostExpired).Details);
+                    var text = string.Join(" ", AuthorityDescription.Of(reading, Listed(record), null, then).Details);
 
-                    Assert.That(text, Does.Contain("One client expires within 10 days."));
+                    Assert.That(text, Does.Contain(mentioned));
                 }
             }
         }
@@ -414,8 +432,7 @@ namespace KeePassGate.Tests
             // A fixed thirty days warned about a week-long certificate from the moment it was
             // issued. The five minutes the issuer backdates by count as part of the life, which
             // moves each uncapped third by a hundred seconds.
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious", TimeSpan.FromDays(days)))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", TimeSpan.FromDays(days)))
             {
                 var warning = AuthorityDescription.ClientWarning(certificate);
                 var expected = TimeSpan.FromHours(hours);
@@ -431,8 +448,7 @@ namespace KeePassGate.Tests
         {
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious", TimeSpan.FromDays(days)))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", TimeSpan.FromDays(days)))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
                 var end = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);
@@ -451,8 +467,7 @@ namespace KeePassGate.Tests
         {
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious", TimeSpan.FromDays(7)))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", TimeSpan.FromDays(7)))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
 
@@ -468,9 +483,8 @@ namespace KeePassGate.Tests
         {
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var day = authority.IssueClient("agent-fictitious", TimeSpan.FromDays(1)))
-            using (var week = authority.IssueClient("agent-invented", TimeSpan.FromDays(7)))
+            using (var day = _issuer.IssueClientToRead("agent-fictitious", TimeSpan.FromDays(1)))
+            using (var week = _issuer.IssueClientToRead("agent-invented", TimeSpan.FromDays(7)))
             {
                 var records = new[]
                 {
@@ -507,9 +521,8 @@ namespace KeePassGate.Tests
             // while the renewed certificate had a year left.
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var older = authority.IssueClient("agent-renewing", TimeSpan.FromDays(7)))
-            using (var renewed = authority.IssueClient("agent-renewing", TimeSpan.FromDays(365)))
+            using (var older = _issuer.IssueClientToRead("agent-renewing", TimeSpan.FromDays(7)))
+            using (var renewed = _issuer.IssueClientToRead("agent-renewing", TimeSpan.FromDays(365)))
             {
                 var paired = AdmissionRecord.For(older, DateTimeOffset.UtcNow.AddDays(-1), null, InventedIssuer.Id);
                 var records = new[]
@@ -540,9 +553,8 @@ namespace KeePassGate.Tests
             // ending first was hidden behind the one ending last.
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var shorter = authority.IssueClient("agent", TimeSpan.FromDays(7)))
-            using (var longer = authority.IssueClient("agent", TimeSpan.FromDays(365)))
+            using (var shorter = _issuer.IssueClientToRead("agent", TimeSpan.FromDays(7)))
+            using (var longer = _issuer.IssueClientToRead("agent", TimeSpan.FromDays(365)))
             {
                 var records = new[]
                 {
@@ -576,8 +588,7 @@ namespace KeePassGate.Tests
             // admitted either.
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
                 var almostExpired = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
@@ -607,8 +618,7 @@ namespace KeePassGate.Tests
             // while this page told the operator to expect it to expire.
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
                 var almostExpired = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
@@ -635,33 +645,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_admitted_client_that_has_expired_is_mentioned()
-        {
-            _service.Create();
-
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
-            {
-                var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
-                var afterwards = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
-                    .AddDays(1);
-
-                using (var reading = _service.Read())
-                {
-                    var text = string.Join(" ", AuthorityDescription.Of(reading, Listed(record), null, afterwards).Details);
-
-                    Assert.That(text, Does.Contain("One client has expired"));
-                }
-            }
-        }
-
-        [Test]
         public void A_client_with_plenty_of_time_left_is_not_mentioned()
         {
             _service.Create();
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious"))
             {
                 var record = AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, null, InventedIssuer.Id);
 

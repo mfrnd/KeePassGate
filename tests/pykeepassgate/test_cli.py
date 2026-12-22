@@ -1067,22 +1067,31 @@ def test_identity_takes_no_option_about_a_connection_it_never_makes(
     assert raised.value.code == 2
 
 
-@pytest.mark.parametrize("profile", ["../escaped", "a/b", "", "work."])
-def test_a_profile_that_is_a_path_is_an_argument_error(
-    profile: str, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(
+    "command",
+    [
+        # `pair --profile ../escaped` stored the identity beside the profiles directory and
+        # reported it, exit 0, and `identity --profile /tmp` looked for one there. A path is
+        # `--directory`.
+        ["identity", "--profile", "../escaped"],
+        ["identity", "--profile", "a/b"],
+        ["identity", "--profile", ""],
+        ["identity", "--profile", "work."],
+        ["pair", "--name", "agent", "--profile", "work.retired"],
+    ],
+    ids=[
+        "a profile that is a path is an argument error, ../escaped",
+        "a profile that is a path is an argument error, a/b",
+        "a profile that is a path is an argument error, empty",
+        "a profile that is a path is an argument error, work.",
+        "a profile holding a dot is an argument error",
+    ],
+)
+def test_a_profile_that_is_no_name_is_an_argument_error(
+    command: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # `pair --profile ../escaped` stored the identity beside the profiles directory and said so,
-    # exit 0, and `identity --profile /tmp` looked for one there. A path is `--directory`.
     with pytest.raises(SystemExit) as raised:
-        cli.main(["identity", "--profile", profile])
-
-    assert raised.value.code == 2
-    assert "not a profile's name" in capsys.readouterr().err
-
-
-def test_a_profile_holding_a_dot_is_an_argument_error(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit) as raised:
-        cli.main(["pair", "--name", "agent", "--profile", "work.retired"])
+        cli.main(command)
 
     assert raised.value.code == 2
     assert "not a profile's name" in capsys.readouterr().err

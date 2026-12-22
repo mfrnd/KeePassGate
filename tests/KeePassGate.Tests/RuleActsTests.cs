@@ -975,17 +975,20 @@ namespace KeePassGate.Tests
         {
             foreach (var recorded in Alphabet)
             {
+                // The store holds what is recorded and nothing the presses choose, so it is put
+                // together once for each mask recorded and copied for every press.
+                var start = Store();
+                Put(start, RowOf(N, "pf"), "off:" + recorded);
+                Put(start, RowOf(N, "pg"), "row:R");
+                Put(start, SwitchOf(N), "sw:deny");
+                Put(start, SwitchOf(N), "sw:inherit pf=" + (recorded.Length == 0 ? "C" : recorded));
                 foreach (var arriving in Alphabet)
                 {
                     foreach (var atTheBox in Alphabet)
                     {
                         foreach (var now in new[] { "RUA", "RU", "A", string.Empty })
                         {
-                            var store = Store();
-                            Put(store, RowOf(N, "pf"), "off:" + recorded);
-                            Put(store, RowOf(N, "pg"), "row:R");
-                            Put(store, SwitchOf(N), "sw:deny");
-                            Put(store, SwitchOf(N), "sw:inherit pf=" + (recorded.Length == 0 ? "C" : recorded));
+                            var store = start.Copy();
                             var shown = Shown(store);
                             var where = recorded + " under " + arriving + ", the box shown " + atTheBox + ", arriving now " + now;
 

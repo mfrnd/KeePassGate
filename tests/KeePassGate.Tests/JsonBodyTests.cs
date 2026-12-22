@@ -208,6 +208,10 @@ namespace KeePassGate.Tests
         [TestCase("{\"a\":true}")]
         [TestCase("{\"a\":false}")]
         [TestCase("{\"a\":null}")]
+        // The next two are two different refusals, and the difference is worth knowing. One level
+        // of nesting is parsed and then refused by the value check, because a member's value here
+        // is a string or an array of strings. Only the second level is refused by the reader's own
+        // depth limit, which is what keeps a deep body from ever becoming a tree.
         [TestCase("{\"a\":{\"b\":\"c\"}}")]
         [TestCase("{\"a\":[[\"b\"]]}")]
         [TestCase("{\"a\":[1]}")]
@@ -331,17 +335,6 @@ namespace KeePassGate.Tests
             // The same grammar as a raw line feed, below, and the two other controls XML keeps.
             Assert.That(JsonBody.Read("{\"a\":\"one\ttwo\"}").Text("a"), Is.EqualTo("one\ttwo"));
             Assert.That(JsonBody.Read("{\"a\":\"one\rtwo\"}").Text("a"), Is.EqualTo("one\rtwo"));
-        }
-
-        [Test]
-        public void Something_nested_is_refused()
-        {
-            // Two different refusals, and the difference is worth knowing. One level of nesting is
-            // parsed and then refused by the value check, because a member's value here is a
-            // string or an array of strings. Only the second level is refused by the reader's own
-            // depth limit, which is what keeps a deep body from ever becoming a tree.
-            Assert.That(JsonBody.Read("{\"a\":{\"b\":\"c\"}}"), Is.Null);
-            Assert.That(JsonBody.Read("{\"a\":[[\"b\"]]}"), Is.Null);
         }
 
         /// <summary>The name the map tests below allow a map under, and the only name.</summary>

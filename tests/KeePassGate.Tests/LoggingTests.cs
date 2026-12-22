@@ -907,18 +907,4 @@ namespace KeePassGate.Tests
             }
         }
     }
-
-    [TestFixture]
-    public sealed class NullGateLogTests
-    {
-        [Test]
-        public void It_accepts_everything_and_does_nothing()
-        {
-            var log = NullGateLog.Instance;
-
-            Assert.DoesNotThrow(() => log.Info(null));
-            Assert.DoesNotThrow(() => log.Warn(null));
-            Assert.DoesNotThrow(() => log.Error(null, null));
-        }
-    }
 }

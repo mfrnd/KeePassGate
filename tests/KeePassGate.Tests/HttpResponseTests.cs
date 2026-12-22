@@ -110,25 +110,16 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void Nothing_but_a_refusal_worth_retrying_names_a_word_in_the_field()
+        [TestCase("KPG-Unavailable", "busy", TestName = "Nothing_but_a_refusal_worth_retrying_names_a_word_in_the_field")]
+        // `Retry-After` is also allowed on a `3xx` and on `429`, neither of which this gate sends,
+        // and on nothing else. A refusal a client cannot fix by waiting must not read as one it
+        // can.
+        [TestCase("Retry-After", "no", TestName = "Nothing_else_is_told_to_come_back_later")]
+        public void No_answer_but_a_503_carries_a_field_about_coming_back(string field, string word)
         {
             foreach (var status in new[] { 200, 400, 401, 404, 409, 500, 504 })
             {
-                Assert.That(Write(status, HttpResponse.ErrorBody("busy"), false),
-                    Does.Not.Contain("KPG-Unavailable"), "status " + status);
-            }
-        }
-
-        [Test]
-        public void Nothing_else_is_told_to_come_back_later()
-        {
-            // `Retry-After` is also allowed on a `3xx` and on `429`, neither of which this gate
-            // sends, and on nothing else. A refusal a client cannot fix by waiting must not read
-            // as one it can.
-            foreach (var status in new[] { 200, 400, 401, 404, 409, 500, 504 })
-            {
-                Assert.That(Write(status, HttpResponse.ErrorBody("no"), false), Does.Not.Contain("Retry-After"),
+                Assert.That(Write(status, HttpResponse.ErrorBody(word), false), Does.Not.Contain(field),
                     "status " + status);
             }
         }

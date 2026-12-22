@@ -87,6 +87,24 @@ namespace KeePassGate.Tests
         private string _group;
         private string _entry;
 
+        /// <summary>
+        /// The authority every request's certificate is issued by, made once for the fixture: a
+        /// request needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         [SetUp]
         public void SetUp()
         {
@@ -1616,32 +1634,22 @@ namespace KeePassGate.Tests
             Assert.That(Get("/entries/" + _entry).Json, Does.Contain("\"protected\":[\"PIN\"]"));
         }
 
-        [Test]
-        public void A_protected_field_is_kept_from_a_strip_when_any_profile_could_put_back_an_unprotected_value()
+        // S123, under the operator's ruling R10, each profile asked on its own. `tidier` may create
+        // and strip and not reach protected values, so it could put its own value where the
+        // credential was; `maker` reaching protected values changes nothing about that. Asked of
+        // all the profiles at once, this strip went through.
+        [TestCase("CRSL", "CRLP",
+            TestName = "A_protected_field_is_kept_from_a_strip_when_any_profile_could_put_back_an_unprotected_value")]
+        // The other direction: `tidier` may strip and not create, and `maker` could put an
+        // unprotected value back.
+        [TestCase("RSL", "CRL",
+            TestName = "A_protected_field_is_kept_from_a_strip_when_another_profile_could_put_back_an_unprotected_value")]
+        public void A_protected_field_is_kept_from_a_strip_while_a_profile_could_put_back_an_unprotected_value(
+            string tidier, string maker)
         {
-            // S123, under the operator's ruling R10, each profile asked on its own. `tidier` may
-            // create and strip and not reach protected values, so it could put its own value where
-            // the credential was; `maker` reaching protected values changes nothing about that.
-            // Asked of all the profiles at once, this strip went through.
             _profiles = new[] { "tidier", "maker" };
             _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
-            _vault.Granting(_group, Rules.Granting(("tidier", "CRSL"), ("maker", "CRLP")));
-
-            var stripped = Send("DELETE", "/entries/" + _entry + "/fields/PIN", null);
-
-            Assert.That(stripped.Status, Is.EqualTo(404));
-            Assert.That(stripped.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
-            Assert.That(_vault.Field(_entry, "PIN"), Is.EqualTo("not-a-real-secret"));
-        }
-
-        [Test]
-        public void A_protected_field_is_kept_from_a_strip_when_another_profile_could_put_back_an_unprotected_value()
-        {
-            // The other direction: `tidier` may strip and not create, and `maker` could put an
-            // unprotected value back.
-            _profiles = new[] { "tidier", "maker" };
-            _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
-            _vault.Granting(_group, Rules.Granting(("tidier", "RSL"), ("maker", "CRL")));
+            _vault.Granting(_group, Rules.Granting(("tidier", tidier), ("maker", maker)));
 
             var stripped = Send("DELETE", "/entries/" + _entry + "/fields/PIN", null);
 
@@ -4946,8 +4954,7 @@ namespace KeePassGate.Tests
 
         private ClientIdentity Paired()
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired(
                     "d1e2f3", certificate, _clientKey ?? CertificateDigest.ClientKeyOf(certificate), _profiles, _removed);

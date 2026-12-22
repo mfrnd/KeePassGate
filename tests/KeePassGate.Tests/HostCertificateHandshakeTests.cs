@@ -9,6 +9,7 @@ using KeePassGate.Authority;
 using KeePassGate.Gate;
 using KeePassGate.Transport;
 using NUnit.Framework;
+using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Security;
 using Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Tls.Crypto.Impl.BC;
@@ -55,16 +56,6 @@ namespace KeePassGate.Tests
         [NonParallelizable]
         public void Serving_writes_no_key_anywhere()
         {
-            // Locked against every other test process this account runs, so that a key one of
-            // them writes never lands inside this window: `PrivateKeyFiles.Lock` says why.
-            using (PrivateKeyFiles.Lock())
-            {
-                Serving_writes_no_key_anywhere_while_locked();
-            }
-        }
-
-        private void Serving_writes_no_key_anywhere_while_locked()
-        {
             // The point of the whole exercise. SChannel refuses a key that is not in the user's
             // profile, so serving with it meant writing the host key to the disk for as long as a
             // database was open. This asserts that nothing does.
@@ -74,50 +65,18 @@ namespace KeePassGate.Tests
             // `CertificateBlobTests.No_key_reaches_the_disk_from_minting_one_to_loading_it_back`,
             // which takes its baseline before any of it happens.
             //
-            // **Asked more than once, because the directories are not ours.** They belong to the
-            // whole logon session, so a key any other process writes inside the window, the other
-            // test assembly `dotnet test` runs beside this one among them, reads exactly like a
-            // regression. A server that writes a key writes one every time it serves, so one
-            // handshake that sees nothing acquits it, and only every handshake seeing something
-            // accuses it. A quiet moment afterwards then tells a machine writing keys throughout
-            // from the server, and says so rather than guessing. Each attempt serves a host
-            // certificate of its own, so none of them is a second handshake with a key the first
-            // one already put somewhere.
-            var seen = new System.Collections.Generic.List<string>();
-
-            for (var attempt = 0; attempt < KeyAttempts; attempt++)
+            // **Only the host's key counts**, because the directories are not ours. They belong to
+            // the whole account, and a run in another logon session writes beside this one with no
+            // lock between them, so a key file is the server's own only when the key in it is the
+            // host key served here, which nothing else holds. Each attempt serves a host
+            // certificate of its own.
+            PrivateKeyFiles.AssertNoneWritten(() =>
             {
                 var host = Stored(_issuer.IssueHost(_authorityKey));
-
-                var before = PrivateKeyFiles.Names();
                 Assert.That(Handshake(host), Is.EqualTo("ok"));
-
-                var appeared = PrivateKeyFiles.Appeared(before);
-                if (appeared.Length == 0)
-                {
-                    return;
-                }
-
-                seen.AddRange(appeared);
-            }
-
-            var idle = PrivateKeyFiles.Names();
-            Thread.Sleep(KeyQuietWindow);
-            if (PrivateKeyFiles.Appeared(idle).Length > 0)
-            {
-                Assert.Inconclusive(
-                    "something else on this machine is writing private keys throughout, so this run " +
-                    "cannot tell whether serving wrote one");
-            }
-
-            Assert.Fail("a private key reached the disk on every attempt: " + string.Join(", ", seen));
+                return new[] { (ECPublicKeyParameters)host.Certificate.GetPublicKey() };
+            });
         }
-
-        /// <summary>How many handshakes in a row have to write a key before the server is accused.</summary>
-        private const int KeyAttempts = 3;
-
-        /// <summary>How long nothing is done while the key directories are watched for anybody else.</summary>
-        private static readonly TimeSpan KeyQuietWindow = TimeSpan.FromMilliseconds(250);
 
         [Test]
         public void The_same_certificate_is_still_refused_by_SChannel()

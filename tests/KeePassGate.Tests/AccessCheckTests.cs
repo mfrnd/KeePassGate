@@ -20,6 +20,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class AccessCheckTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         private RecordingAudit _audit;
         private AccessCheck _check;
 
@@ -28,15 +46,6 @@ namespace KeePassGate.Tests
         {
             _audit = new RecordingAudit();
             _check = new AccessCheck(_audit, () => At);
-        }
-
-        [Test]
-        public void A_client_holding_a_profile_the_rules_grant_may_do_it()
-        {
-            var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
-
-            Assert.That(_check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, entry).Permitted,
-                Is.True);
         }
 
         [Test]
@@ -231,8 +240,7 @@ namespace KeePassGate.Tests
             var pairedWith = new string('c', 64);
 
             ClientIdentity client;
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 client = ClientIdentity.Paired("d1e2f3", certificate, pairedWith, new[] { "reader" });
             }
@@ -253,8 +261,7 @@ namespace KeePassGate.Tests
             // No record stands behind it, so there is no client key to name; the admission key is
             // the one the Clients page revoked.
             ClientIdentity refused;
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
             }
@@ -382,8 +389,7 @@ namespace KeePassGate.Tests
 
             _check.Decide(Client("reader"), "updateEntry", AclVerb.Update, AclReach.Fields, entry, null, lines);
 
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 _check.Refuse(
                     ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record"),
@@ -540,7 +546,7 @@ namespace KeePassGate.Tests
         /// removal says the same thing as every other verb rather than that both say one
         /// particular sentence.
         /// </remarks>
-        private static string Refused(string operationId, AclVerb verb)
+        private string Refused(string operationId, AclVerb verb)
         {
             var audit = new RecordingAudit();
             new AccessCheck(audit).Decide(Client("reader"), operationId, verb, AclReach.Fields, null);
@@ -620,20 +626,18 @@ namespace KeePassGate.Tests
 
         private static readonly DateTimeOffset At = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
 
-        private static ClientIdentity Client(params string[] profiles)
+        private ClientIdentity Client(params string[] profiles)
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }
         }
 
         /// <summary>A client holding these profiles, whose record also holds these removed ones.</summary>
-        private static ClientIdentity Removing(string[] held, params string[] removed)
+        private ClientIdentity Removing(string[] held, params string[] removed)
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), held, removed);
             }

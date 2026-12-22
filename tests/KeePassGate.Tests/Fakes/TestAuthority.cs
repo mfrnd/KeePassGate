@@ -27,7 +27,7 @@ namespace KeePassGate.Tests.Fakes
         private readonly CertifiedKey _authorityKey;
         private readonly X509Certificate2 _authority;
         private readonly X509Certificate2 _host;
-        private readonly CertifiedKey _hostKey;
+        private CertifiedKey _hostKey;
         private readonly byte[] _gateKey;
         private readonly List<X509Certificate2> _issued = new List<X509Certificate2>();
         private readonly MemoryStore _store = new MemoryStore();
@@ -54,6 +54,14 @@ namespace KeePassGate.Tests.Fakes
             get { return _store; }
         }
 
+        /// <summary>
+        /// A new authority, its host certificate and its gate key, over a store of its own.
+        /// </summary>
+        /// <remarks>
+        /// Several certificates and keys at a time, so a fixture mints it once, in
+        /// `[OneTimeSetUp]`: a test that only issues clients or asks through it shares it, and a
+        /// test that changes what the authority holds or answers takes <see cref="Afresh"/>.
+        /// </remarks>
         public static TestAuthority New()
         {
             var issuer = new AuthorityIssuer();
@@ -70,6 +78,21 @@ namespace KeePassGate.Tests.Fakes
             }
 
             return new TestAuthority(authority, host, gateKey);
+        }
+
+        /// <summary>
+        /// An authority over this authority's keys with a store and a state of its own, as this
+        /// authority was when it was minted: for each test of a fixture that mints its keys once,
+        /// where a test writes into its authority's store or sets what it answers.
+        /// </summary>
+        /// <remarks>
+        /// Making the keys is most of what <see cref="New"/> costs, and nothing a test does changes
+        /// them. Every copy names the same database, so a test asking about two databases mints
+        /// the second.
+        /// </remarks>
+        public TestAuthority Afresh()
+        {
+            return new TestAuthority(_authorityKey, _hostKey, (byte[])_gateKey.Clone());
         }
 
         public string DatabaseId
@@ -135,9 +158,18 @@ namespace KeePassGate.Tests.Fakes
             get { return (byte[])_gateKey.Clone(); }
         }
 
+        /// <summary>
+        /// The host key the gate serves with: the key minted with the authority, unless a test set
+        /// another, for a test of host material that cannot be served.
+        /// </summary>
+        /// <remarks>
+        /// Set rather than given to a new authority, since the store holds the material it was
+        /// seeded with, and material that cannot be served cannot be seeded either.
+        /// </remarks>
         public CertifiedKey Host
         {
             get { return _hostKey; }
+            set { _hostKey = value; }
         }
 
         /// <summary>The same certificate as Windows sees it, for tests that compare what was sent.</summary>
@@ -525,24 +557,6 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Lifts every standing answer about a client's renewals, as the clients page's Allow
-        /// renewal does at OK, answering whether one stood.
-        /// </summary>
-        public bool LiftRenewalRefusal(string clientKey)
-        {
-            using (var reading = _store.Read())
-            {
-                var standing = StoredRenewals.Of(reading.InForce, clientKey);
-                if (standing.Standing.Count == 0 && standing.Lost.Count == 0)
-                {
-                    return false;
-                }
-
-                return Write(RenewalActs.Lift(reading, clientKey, standing.Standing, standing.Lost)) == null;
-            }
-        }
-
-        /// <summary>
         /// A client's giving up of its own certificate, written into this fake's store by the
         /// product's own act, with its audit line written as the writer writes it: whenever the
         /// record is left in force, saved and verified or not verified, and never otherwise.
@@ -637,6 +651,17 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
+        /// The same, as Windows reads the certificate without its key, for a test that never
+        /// presents it over TLS: <see cref="IssueClientToRead(string, string[])"/> has the reason.
+        /// </summary>
+        public X509Certificate2 IssueAdmittedClientToRead(params string[] profiles)
+        {
+            var certificate = IssueClientToRead("agent-fictitious", profiles);
+            Admit(certificate, profiles);
+            return certificate;
+        }
+
+        /// <summary>
         /// The same, as the certificate and key Bouncy Castle holds, for a client that is not
         /// SChannel.
         /// </summary>
@@ -660,6 +685,26 @@ namespace KeePassGate.Tests.Fakes
             return new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles);
         }
 
+        /// <summary>
+        /// A client certificate this authority issued, as Windows reads it without its key, for a
+        /// test that only reads it: its bytes, its subject, its dates. For the caller to dispose.
+        /// </summary>
+        /// <remarks>
+        /// Several times cheaper than <see cref="IssueClient(string, string[])"/>, which writes the
+        /// key to a file under a lock every test of the process takes in turn. A test that presents
+        /// the certificate over TLS needs that key file; a test that never does takes this.
+        /// </remarks>
+        public X509Certificate2 IssueClientToRead(string subject, params string[] profiles)
+        {
+            return IssueClientToRead(subject, Lifetime.Unasked, profiles);
+        }
+
+        /// <summary>The same, lasting as long as the caller asks.</summary>
+        public X509Certificate2 IssueClientToRead(string subject, TimeSpan lifetime, params string[] profiles)
+        {
+            return new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles, lifetime).Read();
+        }
+
         /// <summary>A name this database will answer to, fresh each time.</summary>
         public string NewName()
         {
@@ -680,24 +725,6 @@ namespace KeePassGate.Tests.Fakes
             var certificate = new AuthorityIssuer().IssueClient(_authorityKey, subject, profiles, lifetime).WithKeyFile();
             _issued.Add(certificate);
             return certificate;
-        }
-
-        /// <summary>
-        /// A client certificate that ended days ago, from an authority of its own made a week ago,
-        /// for the caller to dispose.
-        /// </summary>
-        /// <remarks>
-        /// The one way to hold a certificate that has expired at the real moment rather than at a
-        /// moment a test passes in: nothing can be issued from before its authority began, so the
-        /// authority has to be older than the certificate. Whose authority it is does not matter
-        /// to anything that reads a record's dates.
-        /// </remarks>
-        public static X509Certificate2 IssueExpiredClient(string subject, params string[] profiles)
-        {
-            var then = DateTimeOffset.UtcNow.AddDays(-7);
-            var issuer = new AuthorityIssuer(() => then);
-
-            return issuer.IssueClient(issuer.CreateAuthority(), subject, profiles, TimeSpan.FromDays(1)).Read();
         }
 
         /// <summary>

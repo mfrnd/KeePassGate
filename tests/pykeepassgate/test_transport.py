@@ -98,13 +98,17 @@ def _peer(host: Issued, sends: Sequence[bytes], hold: bool = False) -> Iterator[
 
 
 class TestResponse:
-    def test_a_body_that_is_not_json_is_a_refusal_rather_than_a_crash(self) -> None:
-        with pytest.raises(ProtocolError, match="not JSON"):
-            transport.Response(200, "not json").json()
-
-    def test_json_that_is_not_an_object_is_refused_too(self) -> None:
-        with pytest.raises(ProtocolError, match="not an object"):
-            transport.Response(200, "[1, 2]").json()
+    @pytest.mark.parametrize(
+        ("body", "refusal"),
+        [("not json", "not JSON"), ("[1, 2]", "not an object")],
+        ids=[
+            "a body that is not json is a refusal rather than a crash",
+            "json that is not an object is refused too",
+        ],
+    )
+    def test_a_body_that_is_no_json_object_is_refused(self, body: str, refusal: str) -> None:
+        with pytest.raises(ProtocolError, match=refusal):
+            transport.Response(200, body).json()
 
     def test_a_body_nested_past_the_decoder_s_stack_is_refused_as_one_that_will_not_read(
         self,
@@ -175,21 +179,26 @@ class TestParsing:
         assert reply.status == 200
         assert reply.body == '{"ok":1}\n'
 
-    def test_a_connection_closed_without_an_answer_says_so(self) -> None:
-        with pytest.raises(TransportError, match="without an answer"):
-            transport._parse(b"")
-
-    def test_something_that_is_not_a_status_line_is_refused(self) -> None:
-        with pytest.raises(ProtocolError, match="status line"):
-            transport._parse(b"hello there\r\n\r\n")
-
-    def test_a_status_that_is_not_a_number_is_refused(self) -> None:
-        with pytest.raises(ProtocolError, match="not a status"):
-            transport._parse(b"HTTP/1.1 fine OK\r\n\r\n")
-
-    def test_an_answer_with_no_header_block_is_refused(self) -> None:
-        with pytest.raises(ProtocolError, match="header block"):
-            transport._parse(b"HTTP/1.1 200 OK\r\n")
+    @pytest.mark.parametrize(
+        ("raw", "kind", "refusal"),
+        [
+            (b"", TransportError, "without an answer"),
+            (b"hello there\r\n\r\n", ProtocolError, "status line"),
+            (b"HTTP/1.1 fine OK\r\n\r\n", ProtocolError, "not a status"),
+            (b"HTTP/1.1 200 OK\r\n", ProtocolError, "header block"),
+        ],
+        ids=[
+            "a connection closed without an answer says so",
+            "something that is not a status line is refused",
+            "a status that is not a number is refused",
+            "an answer with no header block is refused",
+        ],
+    )
+    def test_an_answer_that_is_no_http_response_is_refused(
+        self, raw: bytes, kind: type[Exception], refusal: str
+    ) -> None:
+        with pytest.raises(kind, match=refusal):
+            transport._parse(raw)
 
     def test_a_body_that_is_not_utf_8_is_refused_rather_than_patched(self) -> None:
         # Decoded leniently, it was a value holding U+FFFD where the byte was, handed over as
@@ -897,21 +906,36 @@ class TestWhatThisClientWillNotSend:
             connection.send("GET", beyond)
 
     @pytest.mark.parametrize(
-        "path",
-        ["/a\x01b", "/a\x7fb", '/a"b', "/a#b", "/a<b", "/a{b", "/a|b", "/a\\b", "/a b", "/a?b c"],
+        ("path", "refusal"),
+        [
+            # Each of the first ten was sent and came back as the gate's `400`, which spent a
+            # connection to be told.
+            ("/a\x01b", "request line cannot"),
+            ("/a\x7fb", "request line cannot"),
+            ('/a"b', "request line cannot"),
+            ("/a#b", "request line cannot"),
+            ("/a<b", "request line cannot"),
+            ("/a{b", "request line cannot"),
+            ("/a|b", "request line cannot"),
+            ("/a\\b", "request line cannot"),
+            ("/a b", "request line cannot"),
+            ("/a?b c", "request line cannot"),
+            ("/a%zz", "does not begin an escape"),
+            ("/a%4", "does not begin an escape"),
+            ("/a%", "does not begin an escape"),
+        ],
         ids=[
             "a control", "DEL", "a quote", "a hash", "an angle", "a brace", "a bar", "a backslash",
             "a space", "a space in the query",
+            "a percent that begins no escape, before no hex digit",
+            "a percent that begins no escape, before one hex digit",
+            "a percent that begins no escape, at the end",
         ],
     )
-    def test_a_path_holding_what_rfc_3986_does_not_allow_is_refused(self, path: str) -> None:
-        # Each was sent and came back as the gate's `400`, which spent a connection to be told.
-        with pytest.raises(ProtocolError, match="request line cannot"):
-            transport._check("GET", path)
-
-    @pytest.mark.parametrize("path", ["/a%zz", "/a%4", "/a%"])
-    def test_a_percent_that_begins_no_escape_is_refused(self, path: str) -> None:
-        with pytest.raises(ProtocolError, match="does not begin an escape"):
+    def test_a_path_holding_what_rfc_3986_does_not_allow_is_refused(
+        self, path: str, refusal: str
+    ) -> None:
+        with pytest.raises(ProtocolError, match=refusal):
             transport._check("GET", path)
 
     @pytest.mark.parametrize(
@@ -1428,37 +1452,65 @@ class TestTheThreeBudgets:
         monkeypatch.setattr(transport, "pause", recorded.append)
         return recorded
 
-    def test_a_busy_gate_spends_the_busy_budget(self, waited: list[float]) -> None:
-        retry = transport.Retry(busy=10.0)
+    @pytest.mark.parametrize(
+        ("budgets", "asked", "pauses"),
+        [
+            (
+                lambda: transport.Retry(busy=10.0),
+                [
+                    (GateBusy("busy", 3.0), True),
+                    (DatabaseLocked("locked", 3.0), False),
+                    (AuthorityUndecided("undecided", 3.0), False),
+                ],
+                [3.0],
+            ),
+            (
+                lambda: transport.Retry(locked=10.0),
+                [
+                    (DatabaseLocked("locked", 4.0), True),
+                    (GateBusy("busy", 4.0), False),
+                    (AuthorityUndecided("undecided", 4.0), False),
+                ],
+                [4.0],
+            ),
+            (
+                lambda: transport.Retry(undecided=10.0),
+                [
+                    (AuthorityUndecided("undecided", 5.0), True),
+                    (GateBusy("busy", 5.0), False),
+                    (DatabaseLocked("locked", 5.0), False),
+                ],
+                [5.0],
+            ),
+            (
+                transport.Retry,
+                [
+                    (GateBusy("busy", 1.0), False),
+                    (DatabaseLocked("locked", 1.0), False),
+                    (AuthorityUndecided("undecided", 1.0), False),
+                ],
+                [],
+            ),
+        ],
+        ids=[
+            "a busy gate spends the busy budget",
+            "a locked database spends the locked one",
+            "an undecided database spends the undecided one",
+            "none is spent by default",
+        ],
+    )
+    def test_each_refusal_spends_its_own_budget(
+        self,
+        waited: list[float],
+        budgets: Callable[[], transport.Retry],
+        asked: list[tuple[GateUnavailable, bool]],
+        pauses: list[float],
+    ) -> None:
+        retry = budgets()
 
-        assert retry.waited(GateBusy("busy", 3.0)) is True
-        assert retry.waited(DatabaseLocked("locked", 3.0)) is False
-        assert retry.waited(AuthorityUndecided("undecided", 3.0)) is False
-        assert waited == [3.0]
-
-    def test_a_locked_database_spends_the_locked_one(self, waited: list[float]) -> None:
-        retry = transport.Retry(locked=10.0)
-
-        assert retry.waited(DatabaseLocked("locked", 4.0)) is True
-        assert retry.waited(GateBusy("busy", 4.0)) is False
-        assert retry.waited(AuthorityUndecided("undecided", 4.0)) is False
-        assert waited == [4.0]
-
-    def test_an_undecided_database_spends_the_undecided_one(self, waited: list[float]) -> None:
-        retry = transport.Retry(undecided=10.0)
-
-        assert retry.waited(AuthorityUndecided("undecided", 5.0)) is True
-        assert retry.waited(GateBusy("busy", 5.0)) is False
-        assert retry.waited(DatabaseLocked("locked", 5.0)) is False
-        assert waited == [5.0]
-
-    def test_none_is_spent_by_default(self, waited: list[float]) -> None:
-        retry = transport.Retry()
-
-        assert retry.waited(GateBusy("busy", 1.0)) is False
-        assert retry.waited(DatabaseLocked("locked", 1.0)) is False
-        assert retry.waited(AuthorityUndecided("undecided", 1.0)) is False
-        assert waited == []
+        for refusal, spends in asked:
+            assert retry.waited(refusal) is spends, refusal
+        assert waited == pauses
 
     def test_a_word_none_of_them_names_spends_nothing(self, waited: list[float]) -> None:
         retry = transport.Retry(busy=10.0, locked=10.0, undecided=10.0)
@@ -1945,8 +1997,9 @@ class TestASettingThatCannotWork:
 
     @pytest.mark.parametrize("limit", [1.5, math.nan, True, False, "4096", None, 0, -4096])
     def test_a_limit_that_is_not_a_whole_number_of_kilobytes_from_1(self, limit: Any) -> None:
-        # A NaN limit compares false with every length, so it bounded nothing at all, and `True`
-        # is 1 to Python and a limit nobody meant.
+        # A NaN limit compares false with every length, so it bounded nothing at all, `True` is 1
+        # to Python and a limit nobody meant, and text from a configuration file is no number
+        # until somebody has converted it.
         with pytest.raises(ValueError, match="max_response_kilobytes"):
             transport.response_limit(limit)
 

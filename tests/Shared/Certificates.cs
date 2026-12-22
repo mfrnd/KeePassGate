@@ -28,17 +28,14 @@ namespace KeePassGate.Testing
         /// present and what the plugin never makes. For the caller to dispose.
         /// </summary>
         /// <remarks>
-        /// The key is written under the profile for as long as the certificate is held, so the load
-        /// takes <see cref="PrivateKeyFiles.Lock"/>, and a test watching for key files never sees
-        /// one appear from here.
+        /// The key is written under the profile for as long as the certificate is held, and a test
+        /// watching for key files tells it from a key of its own by the key in the file,
+        /// <see cref="PrivateKeyFiles.AssertNoneWritten"/>.
         /// </remarks>
         public static X509Certificate2 WithKeyFile(this CertifiedKey certified)
         {
             var pkcs12 = certified.ToPkcs12();
-            using (PrivateKeyFiles.Lock())
-            {
-                return new X509Certificate2(pkcs12, (string)null, X509KeyStorageFlags.Exportable);
-            }
+            return new X509Certificate2(pkcs12, (string)null, X509KeyStorageFlags.Exportable);
         }
     }
 }

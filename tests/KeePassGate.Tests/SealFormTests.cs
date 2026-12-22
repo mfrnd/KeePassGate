@@ -146,6 +146,74 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_single_deletion_record_of_a_version_has_the_row_that_counts_it()
+        {
+            // `STORE.md` §625, with a single version trimmed: its deletion record is counted on a
+            // row of its own under the ledger's, as two or more are.
+            var store = new ComposedStore(One);
+            var row = StoreComposer.RowObject(Node, "ops");
+            var trimmed = StoreComposer.RuleVersion(One, row, "row:R");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RU");
+            store.Deleted.Add(trimmed.Identifier);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RU"));
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { trimmed.Hex }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
+
+                Assert.That(
+                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
+                    Is.EqualTo(new[]
+                    {
+                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
+                        "Ledger of replaced entries | 1 deletion record of a version | 1 rule grants nothing until set again",
+                        "Rule of a profile | Banking, ops | an empty rule",
+                    }));
+            }
+        }
+
+        [Test]
+        public void A_rule_only_some_of_whose_lost_versions_were_deleted_is_counted_among_the_rules_that_grant_nothing()
+        {
+            // `STORE.md` §617 and §625: a version of the row the lost ledger named is deleted with
+            // a deletion record, and another version of the same row is present with a record and
+            // an item that differ. The rule is lost by both, and a single deletion record telling
+            // of it is enough for it to be counted.
+            var store = new ComposedStore(One);
+            var row = StoreComposer.RowObject(Node, "ops");
+            var trimmed = StoreComposer.RuleVersion(One, row, "row:R");
+            var differing = StoreComposer.RuleVersion(One, row, "row:RU");
+            store.Deleted.Add(trimmed.Identifier);
+            store.Add(differing);
+            store.Restate(StoreComposer.RuleVersionItem(differing, row, "row:RUD"));
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { trimmed.Hex }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assert.That(
+                    losses.Lost.Single().Lost, Is.EquivalentTo(new[] { trimmed.Hex, differing.Hex }),
+                    "the rule is lost by the version deleted and by the version that differs");
+                var rows = SealRows.Of(losses, Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
+
+                Assert.That(
+                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
+                    Is.EqualTo(new[]
+                    {
+                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
+                        "Ledger of replaced entries | 1 deletion record of a version | 1 rule grants nothing until set again",
+                        "Rule of a profile | Banking, ops | an empty rule",
+                    }));
+            }
+        }
+
+        [Test]
         public void The_row_of_a_ledger_lost_counts_each_number_in_any_count()
         {
             Assert.That(SealRows.VersionsLine(1), Is.EqualTo("1 deletion record of a version"));

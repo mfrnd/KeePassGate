@@ -15,6 +15,7 @@ using KeePassGate.Tests.Fakes;
 using KeePassGate.Transport;
 using KeePassGate.Vault;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 
 namespace KeePassGate.Tests
 {
@@ -25,6 +26,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class RenewalHandlerTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here write into its
+        /// store or set what it answers.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         private const string Peer = "127.0.0.1:60123";
 
         private TestAuthority _authority;
@@ -41,7 +61,7 @@ namespace KeePassGate.Tests
         {
             _options = new PairingOptions();
             _audit = new RecordingAudit();
-            _authority = TestAuthority.New();
+            _authority = _minted.Afresh();
             _log = new RecordingGateLog();
             _incidents = new GateIncidents(_log);
             _now = DateTimeOffset.UtcNow;
@@ -60,7 +80,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
@@ -90,7 +110,7 @@ namespace KeePassGate.Tests
             // The client is handed the key its records name it by, which the renewal copied from
             // the record that asked: the key it paired under, and no key made from the certificate
             // it renews into.
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
                 Assert.That(context.Status, Is.EqualTo(200), context.Json);
@@ -120,7 +140,7 @@ namespace KeePassGate.Tests
             // its client key. The renewal copies that key into the new record and hands it over,
             // which is the key a client paired before the label stored, and what a client that
             // stores the answer's key in place of its own relies on.
-            using (var old = _authority.IssueClient("agent-fictitious", "reader"))
+            using (var old = _authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var carried = CertificateDigest.Of(old);
                 StoreSeeds.Admit(
@@ -148,7 +168,7 @@ namespace KeePassGate.Tests
             var operatorAt = FakeRenewalApproval.Approving();
             string paired;
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 paired = CertificateDigest.ClientKeyOf(old);
                 var first = Renew(operatorAt, old, "{}");
@@ -185,19 +205,22 @@ namespace KeePassGate.Tests
                 "while each line names the certificate that asked");
         }
 
-        [Test]
-        public void An_approved_renewal_takes_the_client_s_turn_for_the_line_the_writer_wrote()
+        [TestCase(true, 200, TestName = "An_approved_renewal_takes_the_client_s_turn_for_the_line_the_writer_wrote")]
+        [TestCase(false, 503, TestName = "A_renewal_whose_dialog_a_lock_took_away_takes_the_client_s_turn_for_its_line")]
+        public void A_renewal_takes_the_client_s_turn_for_the_line_written_on_KeePass_s_thread(bool approved, int status)
         {
             // The writer records an approved renewal's line from KeePass's own thread, which must
             // not wait, so the handler takes the client's turn for it on the client's own
-            // connection. Nothing else paces it.
+            // connection. Nothing else paces it. The screen records the line of a dialog a lock
+            // took away from that thread too, and the turn is taken as it is for an approved
+            // renewal's.
             var waits = new List<TimeSpan>();
             var admissions = new AdmissionAudit(_audit, null, new DecisionPace(() => TimeSpan.Zero, waits.Add));
             var handler = new RenewalHandler(
-                FakeRenewalApproval.Approving(), _options, new AuthorityIssuer(), () => _now, _session, admissions,
-                _log, _held);
+                approved ? FakeRenewalApproval.Approving() : new FakeRenewalApproval(RenewalApproval.Locked()),
+                _options, new AuthorityIssuer(), () => _now, _session, admissions, _log, _held);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var client = Paired(old);
                 for (var i = 0; i < DecisionPace.Burst; i++)
@@ -210,7 +233,7 @@ namespace KeePassGate.Tests
                 var context = Context(client, "{}");
                 Router(handler).Handle(context);
 
-                Assert.That(context.Status, Is.EqualTo(200), context.Json);
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(waits, Has.Count.EqualTo(1));
             }
         }
@@ -220,7 +243,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader", "ops", "retired"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader", "ops", "retired"))
             {
                 _authority.KnownProfiles = new[] { "reader", "ops" };
 
@@ -244,7 +267,7 @@ namespace KeePassGate.Tests
             var options = new PairingOptions();
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.KnownProfiles = new[] { "reader" };
 
@@ -265,7 +288,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(
                 request => RenewalApproval.Approved(new[] { "reader", "admin", "retired", "reader" }));
 
-            using (var old = _authority.IssueAdmittedClient("reader", "retired"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader", "retired"))
             {
                 _authority.KnownProfiles = new[] { "reader", "admin" };
 
@@ -288,7 +311,7 @@ namespace KeePassGate.Tests
             // as it is.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader", "ops"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader", "ops"))
             {
                 var before = _authority.Admitted;
                 operatorAt.Meanwhile = () => _authority.Forget("ops");
@@ -324,7 +347,7 @@ namespace KeePassGate.Tests
             // list is not the list the dialog showed, and the operator is asked again.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader", "ops"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader", "ops"))
             {
                 var before = _authority.Admitted;
                 _authority.Forget("ops");
@@ -356,7 +379,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(
                 request => RenewalApproval.Approved(request.Profiles, TimeSpan.FromDays(7)));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{\"lifetime\":\"P90D\"}");
 
@@ -375,7 +398,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused());
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
@@ -394,7 +417,7 @@ namespace KeePassGate.Tests
             var day = _now.AddDays(3);
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Until(day)));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
 
@@ -416,7 +439,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever()));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
 
@@ -434,8 +457,8 @@ namespace KeePassGate.Tests
         {
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.ThisSession()));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            using (var other = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            using (var other = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
                 Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null,
@@ -458,7 +481,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.ThisSession()));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
 
@@ -480,7 +503,7 @@ namespace KeePassGate.Tests
             // lift nothing the gate reads.
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.ThisSession()));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
 
@@ -522,7 +545,7 @@ namespace KeePassGate.Tests
             // would leave the client to find out after KeePass next starts.
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.ThisSession()));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
                 StoreSeeds.Refuse(_authority.Store, CertificateDigest.ClientKeyOf(old), RenewalRefusal.Forever());
@@ -545,7 +568,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(standing));
             var router = Router(Handler(operatorAt));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 GateContext second = null;
                 operatorAt.Meanwhile = () =>
@@ -581,7 +604,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever()));
             var router = Router(Handler(operatorAt));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 GateContext second = null;
                 _authority.WhileRefusing = () =>
@@ -609,7 +632,7 @@ namespace KeePassGate.Tests
             // for the screen and raised the dialog the operator had just answered.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var first = Renew(operatorAt, old, "{}");
                 Assume.That(first.Status, Is.EqualTo(200), first.Json);
@@ -644,7 +667,7 @@ namespace KeePassGate.Tests
             // earlier certificate's, and the other way round: the answer is about the client.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var first = Renew(operatorAt, old, "{}");
                 Assume.That(first.Status, Is.EqualTo(200), first.Json);
@@ -670,7 +693,7 @@ namespace KeePassGate.Tests
             // `STORE.md` §618: an answer the dialog gives names in `after` the standing versions the
             // reading before the dialog held. One a merge brought in while it stood is named by
             // nothing, stands beside the new version, and the stricter is the answer.
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 var day = _now.AddDays(3);
@@ -706,7 +729,7 @@ namespace KeePassGate.Tests
             // form is no answer the plugin gave, so either refuses forever, and the log names it.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 if (how == "lost")
@@ -742,7 +765,7 @@ namespace KeePassGate.Tests
                 ? HttpResponse.ErrorBody("forever")
                 : "{\"error\":\"too early\",\"notBefore\":\"" + Moments.Wire(refusal.NotBefore.Value) + "\"}";
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 _authority.BeforeWrite = () =>
@@ -773,8 +796,8 @@ namespace KeePassGate.Tests
             var operatorAt = FakeRenewalApproval.Approving();
             var router = Router(Handler(operatorAt));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            using (var other = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            using (var other = _authority.IssueAdmittedClientToRead("reader"))
             {
                 GateContext second = null;
                 operatorAt.Meanwhile = () =>
@@ -799,7 +822,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused());
             var router = Router(Handler(operatorAt));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 router.Handle(Context(old, "{}"));
                 var again = Context(old, "{}");
@@ -818,7 +841,7 @@ namespace KeePassGate.Tests
             // never admitted sends it off to pair again for nothing.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.AdmissionThrows = new KeePassGate.Diagnostics.VaultUnsettled("the admission records could not be listed");
 
@@ -864,7 +887,7 @@ namespace KeePassGate.Tests
                     break;
             }
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 var context = Renew(operatorAt, old, "{}");
@@ -901,7 +924,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever()));
             _authority.RefuseRenewalLeaves = VaultWrite.Unverified("the file on disk does not hold what KeePass wrote to it");
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 var context = Renew(operatorAt, old, "{}");
@@ -944,7 +967,7 @@ namespace KeePassGate.Tests
 
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(standing));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
                 Assert.That(operatorAt.Told, Is.Empty);
@@ -957,15 +980,26 @@ namespace KeePassGate.Tests
         [TestCase("unavailable", 503, "busy")]
         public void A_renewal_nobody_decided_changes_nothing(string outcome, int status, string error)
         {
+            // A renewal nobody answered is written down, and a renewal nobody could be asked about
+            // is not: a screen that was not there is not an answer.
+            var timedOut = outcome == "timed out";
             var operatorAt = new FakeRenewalApproval(
-                outcome == "timed out" ? RenewalApproval.TimedOut() : RenewalApproval.Unavailable("no screen"));
+                timedOut ? RenewalApproval.TimedOut() : RenewalApproval.Unavailable("no screen"));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                var before = _authority.Admitted;
+
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(status));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was renewed");
+                Assert.That(_authority.StandingRefusal(CertificateDigest.ClientKeyOf(old)), Is.Null,
+                    "and no answer stands");
+                Assert.That(
+                    _audit.Entries.Select(entry => entry.Decision),
+                    Is.EqualTo(timedOut ? new[] { AuditEntry.Unanswered } : Array.Empty<string>()));
             }
         }
 
@@ -979,7 +1013,7 @@ namespace KeePassGate.Tests
                 .SetValue(answer, (PairingDecision)int.MaxValue);
             var operatorAt = new FakeRenewalApproval(answer);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
@@ -998,7 +1032,7 @@ namespace KeePassGate.Tests
             var operatorAt = FakeRenewalApproval.Approving();
             _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
@@ -1008,37 +1042,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void One_opened_while_the_operator_was_deciding_is_found_before_anything_is_issued()
-        {
-            var operatorAt = FakeRenewalApproval.Approving();
-            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var before = _authority.Admitted;
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503));
-                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was written");
-                Assert.That(_audit.Entries, Is.Empty, "an approval that renewed nothing is not written down");
-            }
-        }
-
-        [Test]
         public void A_busy_that_outlasts_the_retry_window_holds_the_approval_for_the_next_request()
         {
             // The approval is kept across requests, held for the pairing budget, so a client that
             // waits out the busy and asks again is written without the dialog: the operator is
-            // asked once, and counted here so that a change either way is seen.
+            // asked once, and counted here so that a change either way is seen. The busy outlasts
+            // the window the request waits for it to clear, which is shortened here.
+            _options.ApprovalSettle = TimeSpan.FromMilliseconds(200);
             var operatorAt = FakeRenewalApproval.Approving();
             operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                // Opened while the operator was deciding, the wizard is found before anything is
+                // issued: nothing is written, and the line the retry writes is the only line.
+                var before = _authority.Admitted;
                 var busy = Renew(operatorAt, old, "{}");
                 Assert.That(busy.Status, Is.EqualTo(503));
                 Assert.That(busy.Json, Does.Contain("heldUntil"));
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
+                Assert.That(_authority.Admitted, Is.SameAs(before), "nothing was written");
+                Assert.That(_audit.Entries, Is.Empty, "an approval that renewed nothing is not written down");
 
                 operatorAt.Meanwhile = null;
                 _authority.AdmissionBlocked = null;
@@ -1061,7 +1085,7 @@ namespace KeePassGate.Tests
             // be told.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 operatorAt.Meanwhile = by == "by the client"
                     ? (Action)(() => Assume.That(_authority.GiveUp(CertificateDigest.Of(old), null).Ok, Is.True))
@@ -1088,7 +1112,7 @@ namespace KeePassGate.Tests
             // its own lock, which is the lock the revocation is written under.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.BeforeWrite = () => Assume.That(_authority.Revoke(old), Is.True);
 
@@ -1101,62 +1125,65 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_store_that_comes_to_hold_the_gate_back_while_the_dialog_stands_lets_the_approval_go()
+        [TestCaseSource(nameof(HeldBackWhileTheDialogStands))]
+        public void A_store_that_comes_to_hold_the_gate_back_while_the_dialog_stands_lets_the_approval_go(
+            string word, IResolveConstraint[] logged)
         {
             // Answered the store's word once the dialog is answered and before anything is issued.
             // The word ends by an act of the operator's, after which the operator is asked again,
             // so the approval is not kept for a retry.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
-                operatorAt.Meanwhile = () => _authority.Unavailable = "stopped";
+                operatorAt.Meanwhile = () => _authority.Unavailable = word;
 
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("stopped")));
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(
-                    _log.Warnings.Select(entry => entry.Message),
-                    Has.Some.Contains("the plugin's store holds the gate back").And.Contains("stopped"));
+                foreach (var line in logged)
+                {
+                    Assert.That(_log.Warnings.Select(entry => entry.Message), line);
+                }
             }
         }
 
-        [Test]
-        public void A_second_authority_arriving_while_the_dialog_stands_lets_the_approval_go()
+        /// <summary>
+        /// A word a store comes to hold the gate back with while the dialog stands, and what the
+        /// log carries.
+        /// </summary>
+        private static IEnumerable<TestCaseData> HeldBackWhileTheDialogStands()
         {
+            yield return new TestCaseData(
+                    "stopped",
+                    new IResolveConstraint[]
+                    {
+                        Has.Some.Contains("the plugin's store holds the gate back").And.Contains("stopped")
+                    })
+                .SetName("{m}");
+
             // The same for several authorities standing, which serve nothing until the operator
             // keeps an authority, and which the log names as such.
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                operatorAt.Meanwhile = () => _authority.Unavailable = "undecided";
-
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("undecided")));
-                Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("several authorities stand"));
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.None.Contains("holds the gate back"));
-            }
+            yield return new TestCaseData(
+                    "undecided",
+                    new IResolveConstraint[]
+                    {
+                        Has.Some.Contains("several authorities stand"), Has.None.Contains("holds the gate back")
+                    })
+                .SetName("A_second_authority_arriving_while_the_dialog_stands_lets_the_approval_go");
         }
 
-        [TestCase("split")]
-        [TestCase("outdated")]
-        [TestCase("stopped")]
-        [TestCase("lost")]
-        [TestCase("frozen")]
-        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(string word)
+        [TestCaseSource(nameof(HeldBackAtTheWrite))]
+        public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(
+            string word, IResolveConstraint[] logged)
         {
             // Asked again in the write's own turn, `STORE.md` §627, as for a pairing, `frozen`
             // among them for a store that came to have no room while the dialog stood.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.AdmitAnswers = AdmissionWrite.Unavailable(word);
 
@@ -1165,7 +1192,26 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(_held.Count, Is.Zero, "the approval is let go");
+                foreach (var line in logged)
+                {
+                    Assert.That(_log.Warnings.Select(entry => entry.Message), line);
+                }
             }
+        }
+
+        /// <summary>
+        /// Each word a store can hold the gate back with at the write, and what the log carries.
+        /// </summary>
+        private static IEnumerable<TestCaseData> HeldBackAtTheWrite()
+        {
+            foreach (var word in new[] { "split", "outdated", "stopped", "lost", "frozen" })
+            {
+                yield return new TestCaseData(word, Array.Empty<IResolveConstraint>()).SetName("{m}(\"" + word + "\")");
+            }
+
+            yield return new TestCaseData(
+                    "undecided", new IResolveConstraint[] { Has.Some.Contains("several authorities stand") })
+                .SetName("Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go");
         }
 
         [Test]
@@ -1175,7 +1221,7 @@ namespace KeePassGate.Tests
             // operator is asked, and nothing is written.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.IsFrozen = true;
 
@@ -1189,24 +1235,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go()
-        {
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                _authority.AdmitAnswers = AdmissionWrite.Unavailable("undecided");
-
-                var context = Renew(operatorAt, old, "{}");
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("undecided")));
-                Assert.That(_held.Count, Is.Zero, "the approval is let go");
-                Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("several authorities stand"));
-            }
-        }
-
-        [Test]
         public void An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go()
         {
             // The write's plan leaves the admission out before anything is asked or spent, and the
@@ -1214,7 +1242,7 @@ namespace KeePassGate.Tests
             // under it can be written, so a `503` would invite a retry that cannot work.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.BeforeWrite = () => _authority.Retired = true;
 
@@ -1233,7 +1261,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
                 var first = Renew(operatorAt, old, "{}");
@@ -1263,7 +1291,7 @@ namespace KeePassGate.Tests
             // which used to be written without asking whether one now stood.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = CertificateDigest.ClientKeyOf(old);
                 _authority.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
@@ -1295,7 +1323,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
                 Assume.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(503));
@@ -1320,7 +1348,7 @@ namespace KeePassGate.Tests
             // certificates are issued, each on an approval of its own.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var first = Renew(operatorAt, old, "{}");
                 Assume.That(first.Status, Is.EqualTo(200), first.Json);
@@ -1376,7 +1404,7 @@ namespace KeePassGate.Tests
 
             var refusing = new FakeRenewalApproval(standing == null ? RenewalApproval.Refused() : RenewalApproval.Refused(standing));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var first = Renew(approving, old, "{}");
                 Assume.That(first.Status, Is.EqualTo(200), first.Json);
@@ -1415,7 +1443,7 @@ namespace KeePassGate.Tests
             // the operator again rather than written on the approval given before the refusal.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var client = CertificateDigest.ClientKeyOf(old);
                 var first = Renew(operatorAt, old, "{}");
@@ -1449,8 +1477,8 @@ namespace KeePassGate.Tests
             var approving = FakeRenewalApproval.Approving();
             var refusing = new FakeRenewalApproval(RenewalApproval.Refused());
 
-            using (var other = _authority.IssueAdmittedClient("reader"))
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var other = _authority.IssueAdmittedClientToRead("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 HeldFor(approving, other, "{}");
 
@@ -1472,7 +1500,7 @@ namespace KeePassGate.Tests
             // Two certificates are issued from the same certificate, each on an approval of its own.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 HeldFor(operatorAt, old, "{}");
 
@@ -1529,69 +1557,53 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing()
+        [TestCase("a lock", 503, "locked",
+            TestName = "A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing")]
+        [TestCase("a setting aside", 401, "unpaired",
+            TestName = "An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing")]
+        public void What_lets_the_approval_go_while_it_settles_ends_the_wait_and_writes_nothing(
+            string how, int status, string error)
         {
             // KeePass busy as the operator answers, then a lock: the approval is let go, and the
             // wait ends at once rather than writing into the database a quick unlock opens again,
             // after the unlock has closed the connection that would have carried the answer.
             //
+            // Or the authority set aside by the OK of a start of the store, a Recreate or a
+            // Delete, which lets go of the approval: the wait ends at once, and the renewal is
+            // answered as a renewal under an authority set aside is, `401 unpaired`, rather than
+            // `503 busy`, which would invite a retry that cannot be written.
+            //
             // The settle is longer than the operator's two seconds because what is tested is the
-            // lock ending the wait, and a loaded machine starting the lock's thread late would
-            // otherwise end it first. The wait ends at the lock, so a longer one costs nothing.
+            // approval let go ending the wait, and a loaded machine starting that thread late
+            // would otherwise end it first. The wait ends there, so a longer settle costs nothing.
             _options.ApprovalSettle = TimeSpan.FromSeconds(30);
             var operatorAt = FakeRenewalApproval.Approving();
-            System.Threading.Tasks.Task locking = null;
+            System.Threading.Tasks.Task lettingGo = null;
             operatorAt.Meanwhile = () =>
             {
                 _authority.AdmissionBlocked = "KeePass is saving";
-                locking = System.Threading.Tasks.Task.Run(() =>
+                lettingGo = System.Threading.Tasks.Task.Run(() =>
                 {
                     System.Threading.Thread.Sleep(300);
-                    ((IApprovalScreen)_held).Locked();
-                    _authority.AdmissionBlocked = null;
+                    if (how == "a lock")
+                    {
+                        ((IApprovalScreen)_held).Locked();
+                        _authority.AdmissionBlocked = null;
+                    }
+                    else
+                    {
+                        _held.SetAside(new[] { _authority.DatabaseId });
+                    }
                 });
             };
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
-                locking.Wait();
+                lettingGo.Wait();
 
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
-                Assert.That(_authority.Admitted, Is.Null);
-            }
-        }
-
-        [Test]
-        public void An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing()
-        {
-            // KeePass busy as the operator answers, then the authority set aside by the OK of a
-            // start of the store, a Recreate or a Delete, which lets go of the approval: the wait
-            // ends at once, and the renewal is answered as a renewal under an authority set aside
-            // is, `401 unpaired`, rather than `503 busy`, which would invite a retry that cannot
-            // be written. The settle is long for the reason the lock test above gives.
-            _options.ApprovalSettle = TimeSpan.FromSeconds(30);
-            var operatorAt = FakeRenewalApproval.Approving();
-            System.Threading.Tasks.Task settingAside = null;
-            operatorAt.Meanwhile = () =>
-            {
-                _authority.AdmissionBlocked = "KeePass is saving";
-                settingAside = System.Threading.Tasks.Task.Run(() =>
-                {
-                    System.Threading.Thread.Sleep(300);
-                    _held.SetAside(new[] { _authority.DatabaseId });
-                });
-            };
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var context = Renew(operatorAt, old, "{}");
-                settingAside.Wait();
-
-                Assert.That(context.Status, Is.EqualTo(401), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
                 Assert.That(_authority.Admitted, Is.Null);
             }
         }
@@ -1625,7 +1637,7 @@ namespace KeePassGate.Tests
                 _authority.AdmissionBlocked = "the database is not open";
             };
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var before = _authority.Admitted;
                 var context = Renew(operatorAt, old, "{}");
@@ -1665,7 +1677,7 @@ namespace KeePassGate.Tests
                 clears.Start();
             };
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
@@ -1680,19 +1692,20 @@ namespace KeePassGate.Tests
             var operatorAt = FakeRenewalApproval.Approving();
             _authority.AdmitAnswers = AdmissionWrite.Failed("the save did not land");
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, "{}");
 
                 Assert.That(context.Status, Is.EqualTo(500));
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("not recorded")));
+                Assert.That(_audit.Entries, Is.Empty, "an approval that admitted nobody is not written down");
             }
         }
 
         [Test]
         public void An_approved_renewal_is_written_down_with_the_key_that_asked_and_the_one_issued()
         {
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
 
@@ -1719,7 +1732,7 @@ namespace KeePassGate.Tests
             // the handler writes no second line of its own.
             _authority.WhenLanded = () => { throw new NullReferenceException("a listener's defect"); };
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.Throws<NullReferenceException>(() => Renew(FakeRenewalApproval.Approving(), old, "{}"));
 
@@ -1741,7 +1754,7 @@ namespace KeePassGate.Tests
                 : answer == "forever" ? RenewalRefusal.Forever()
                 : RenewalRefusal.Until(_now.AddDays(3));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Renew(new FakeRenewalApproval(RenewalApproval.Refused(standing)), old, "{}");
 
@@ -1761,7 +1774,7 @@ namespace KeePassGate.Tests
             // plugin's memory and the other in the database, and the line says which it was.
             var standing = answer == "forever" ? RenewalRefusal.Forever() : RenewalRefusal.ThisSession();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(standing));
                 Renew(operatorAt, old, "{}");
@@ -1773,21 +1786,9 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_nobody_answered_is_written_down_and_one_nobody_could_be_asked_about_is_not()
-        {
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                Renew(new FakeRenewalApproval(RenewalApproval.TimedOut()), old, "{}");
-                Renew(new FakeRenewalApproval(RenewalApproval.Unavailable("no screen")), old, "{}");
-
-                Assert.That(_audit.Entries.Single().Decision, Is.EqualTo(AuditEntry.Unanswered));
-            }
-        }
-
-        [Test]
         public void A_lock_that_took_the_question_away_changes_nothing_and_says_the_database_is_locked()
         {
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var before = _authority.Admitted;
                 var context = Renew(new FakeRenewalApproval(RenewalApproval.Locked()), old, "{}");
@@ -1841,7 +1842,7 @@ namespace KeePassGate.Tests
             var handler = new RenewalHandler(
                 prompt, _options, new AuthorityIssuer(), () => _now, _session, admissions, _log, _held);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var client = Paired(old);
                 var context = Context(client, "{}");
@@ -1860,44 +1861,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_whose_dialog_a_lock_took_away_takes_the_client_s_turn_for_its_line()
-        {
-            // The screen records that line from KeePass's own thread, which must not wait, so the
-            // handler takes the client's turn for it on the client's own connection, as it does for
-            // an approved renewal's.
-            var waits = new List<TimeSpan>();
-            var admissions = new AdmissionAudit(_audit, null, new DecisionPace(() => TimeSpan.Zero, waits.Add));
-            var handler = new RenewalHandler(
-                new FakeRenewalApproval(RenewalApproval.Locked()), _options, new AuthorityIssuer(), () => _now,
-                _session, admissions, _log, _held);
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var client = Paired(old);
-                for (var i = 0; i < DecisionPace.Burst; i++)
-                {
-                    admissions.TakeTurn(client.ClientKey);
-                }
-
-                Assume.That(waits, Is.Empty, "the burst itself is never held back");
-
-                var context = Context(client, "{}");
-                Router(handler).Handle(context);
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(waits, Has.Count.EqualTo(1));
-            }
-        }
-
-        [Test]
         public void A_renewal_a_lock_kept_off_the_screen_is_not_written_down_as_unanswered()
         {
-            // S081, as pairing has it: never shown, so nobody was asked.
-            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, _log);
+            // S081, as pairing has it: never shown, so nobody was asked. The screen and the
+            // handler write to the same audit, since the screen writes the line of a dialog it
+            // takes away.
+            var audit = new AdmissionAudit(_audit);
+            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, null, audit, _log);
             var handler = new RenewalHandler(
-                prompt, _options, new AuthorityIssuer(), () => _now, _session, new AdmissionAudit(_audit), _log, _held);
+                prompt, _options, new AuthorityIssuer(), () => _now, _session, audit, _log, _held);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Context(old, "{}");
                 Router(handler).Handle(context);
@@ -1911,25 +1885,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_approval_that_admitted_nobody_is_not_written_down()
-        {
-            _authority.AdmitAnswers = AdmissionWrite.Failed("the save did not land");
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                Assert.That(Renew(FakeRenewalApproval.Approving(), old, "{}").Status, Is.EqualTo(500));
-                Assert.That(_audit.Entries, Is.Empty);
-            }
-        }
-
-        [Test]
         public void A_record_whose_subject_is_not_a_name_this_authority_issues_asks_nobody()
         {
             // Only a hand at the file writes one, and the renewal would issue a certificate under
             // a name nothing else accepts: an internal error, before anybody is asked.
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueClient("agent-fictitious", "reader"))
+            using (var old = _authority.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var named = AdmissionRecord.For(old, _now, new[] { "reader" }, _authority.DatabaseId);
                 Assume.That(named.Subject, Is.EqualTo("CN=agent-fictitious"));
@@ -1956,7 +1918,7 @@ namespace KeePassGate.Tests
             var operatorAt = new FakeRenewalApproval(
                 RenewalApproval.Approved(new[] { "reader" }, TimeSpan.FromDays(400)));
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 Assert.That(() => Renew(operatorAt, old, "{}"), Throws.InstanceOf<ArgumentOutOfRangeException>());
                 Assert.That(_audit.Entries, Is.Empty);
@@ -1969,9 +1931,10 @@ namespace KeePassGate.Tests
             var aCenturyOn = new AuthorityIssuer(
                 () => DateTimeOffset.UtcNow + AuthorityIssuer.AuthorityLifetime + TimeSpan.FromDays(1));
             var handler = new RenewalHandler(
-                FakeRenewalApproval.Approving(), new PairingOptions(), aCenturyOn, () => _now, _session, null, _log);
+                FakeRenewalApproval.Approving(), new PairingOptions(), aCenturyOn, () => _now, _session,
+                new AdmissionAudit(_audit), _log);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Context(old, "{}");
                 Router(handler).Handle(context);
@@ -1994,7 +1957,7 @@ namespace KeePassGate.Tests
                 operatorAt, _options, new AuthorityIssuer(() => issuing), () => _now, _session,
                 new AdmissionAudit(_audit), _log, _held);
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var failed = Context(old, "{}");
                 Router(handler).Handle(failed);
@@ -2015,7 +1978,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var client = Paired(old);
                 _authority.Revoke(old);
@@ -2037,7 +2000,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Renew(operatorAt, old, body);
 
@@ -2051,7 +2014,7 @@ namespace KeePassGate.Tests
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Context(Paired(old), "{\"lifetime\":\"P0D\"}");
                 Handler(operatorAt).Renew(context);
@@ -2064,7 +2027,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_build_that_renews_nothing_answers_as_a_route_it_does_not_serve()
         {
-            using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var context = Context(Paired(old), "{}");
                 GateOperations.Router("9.9.9").Handle(context);

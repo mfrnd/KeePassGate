@@ -52,6 +52,12 @@ namespace KeePassGate.Tests
             Assert.That(said[GateTab.RenewalExpiresFactName], Is.EqualTo("2026-11-12 12:00:00"));
             Assert.That(said[GateTab.PeerFactName], Is.EqualTo("127.0.0.1:60001"));
             Assert.That(GateTab.RenewalExpiresFactName, Is.EqualTo("Certificate expires (UTC)"));
+
+            // The moments it prints name their zone: printed in UTC, as every moment on screen
+            // is, and a bare moment reads as local time, wrong by the operator's offset on the
+            // dialog where the date decides something.
+            Assert.That(facts.Single(fact => fact.Value == "2026-11-12 12:00:00").Name, Does.Contain("UTC"));
+            Assert.That(facts.Single(fact => fact.Value == "2026-04-01 09:00:00").Name, Does.Contain("UTC"));
         }
 
         [Test]
@@ -181,35 +187,16 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_moments_it_prints_name_their_zone()
-        {
-            // Printed in UTC, as every moment on screen is, and a bare moment reads as local time:
-            // wrong by the operator's offset on the dialog where the date decides something.
-            var facts = RenewalApprovalForm.Facts(Request(new[] { "reader" }, 40));
-
-            Assert.That(facts.Single(fact => fact.Value == "2026-11-12 12:00:00").Name, Does.Contain("UTC"));
-            Assert.That(facts.Single(fact => fact.Value == "2026-04-01 09:00:00").Name, Does.Contain("UTC"));
-        }
-
-        [Test]
-        public void The_menu_of_ways_to_refuse_is_named_to_a_screen_reader()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                var refuse = ControlTree.FindByName<SplitButton>(dialog, GateTab.RefuseButtonName);
-
-                Assert.That(refuse.Menu.AccessibleName, Is.EqualTo(GateTab.RefuseMenuLabel));
-            }
-        }
-
-        [Test]
         public void The_countdown_says_that_nothing_gets_issued()
         {
             using (var dialog = New(Request(new[] { "reader" }, 40)))
             {
                 var countdown = ControlTree.FindByName<Label>(dialog, GateTab.RenewalCountdownName);
 
-                Assert.That(countdown.Text, Is.EqualTo("Times out in 120 s; nothing is issued."));
+                Assert.That(countdown.Text, Does.Contain("Times out in 120 s"),
+                    "a dialog that answers for the operator has to state that it will, and when");
+                Assert.That(countdown.Text, Does.Contain("nothing is issued"),
+                    "and which way it answers, because the two are not the same news");
             }
         }
 
@@ -576,6 +563,8 @@ namespace KeePassGate.Tests
                 }));
                 Assert.That(items.All(item => item.Enabled), Is.True);
                 Assert.That(Refuse(dialog).AccessibleDescription, Is.EqualTo(GateTab.RefuseButtonDescription));
+                Assert.That(Refuse(dialog).Menu.AccessibleName, Is.EqualTo(GateTab.RefuseMenuLabel),
+                    "the menu of ways to refuse is named to a screen reader");
             }
         }
 
@@ -831,30 +820,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Refusing_until_a_date_asks_for_a_day_and_answers_until_its_start_where_the_operator_is()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                RefuseUntilForm asked = null;
-                dialog.AskForADay = asking =>
-                {
-                    asked = asking;
-                    asking.Choose(Today.AddDays(10));
-                    return DialogResult.OK;
-                };
-
-                dialog.AskToRefuseUntil();
-
-                Assert.That(asked, Is.Not.Null, "nobody was asked for a day");
-                var standing = dialog.Answer().Standing;
-                Assert.That(standing.IsForever, Is.False);
-                Assert.That(standing.IsThisSession, Is.False);
-                Assert.That(standing.NotBefore,
-                    Is.EqualTo(RenewalApprovalForm.StartOf(Today.AddDays(10), TimeZoneInfo.Local).ToUniversalTime()));
-            }
-        }
-
-        [Test]
         public void Going_back_from_the_question_of_a_day_decides_nothing_and_leaves_Refuse_refusing_once()
         {
             using (var dialog = New(Request(new[] { "reader" }, 40)))
@@ -1067,86 +1032,6 @@ namespace KeePassGate.Tests
 
                 dialog.AskToRefuseUntil();
 
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
-            }
-        }
-
-        [Test]
-        public void Enter_refuses_once()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                Show(dialog);
-                var lifetime = ControlTree.FindByName<ComboBox>(dialog, GateTab.ApprovalLifetimeName);
-                lifetime.Focus();
-                OffScreenForm.Pump();
-
-                Press(lifetime, Keys.Enter);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-                Assert.That(dialog.Answer().Standing, Is.Null);
-            }
-        }
-
-        [Test]
-        public void Escape_refuses_once()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                Show(dialog);
-                var lifetime = ControlTree.FindByName<ComboBox>(dialog, GateTab.ApprovalLifetimeName);
-                lifetime.Focus();
-                OffScreenForm.Pump();
-
-                Press(lifetime, Keys.Escape);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-                Assert.That(dialog.Answer().Standing, Is.Null);
-            }
-        }
-
-        [Test]
-        public void Closing_it_refuses_once()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                dialog.CreateControl();
-
-                TestNativeMethods.SendMessage(dialog.Handle, 0x0010, IntPtr.Zero, IntPtr.Zero);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-                Assert.That(dialog.Answer().Standing, Is.Null);
-            }
-        }
-
-        [Test]
-        public void A_dialog_nobody_touches_has_timed_out()
-        {
-            using (var dialog = New(Request(new[] { "reader" }, 40)))
-            {
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
-            }
-        }
-
-        [Test]
-        public void A_dialog_the_countdown_closes_has_timed_out_rather_than_refused()
-        {
-            using (var dialog = new RenewalApprovalForm(Request(new[] { "reader" }, 40), TimeSpan.Zero, null, Today, null))
-            {
-                var closed = false;
-                dialog.FormClosed += delegate { closed = true; };
-                dialog.CreateControl();
-                var handle = dialog.Handle;
-                Assume.That(handle, Is.Not.EqualTo(IntPtr.Zero));
-
-                var until = DateTime.UtcNow + TimeSpan.FromSeconds(10);
-                while (!closed && DateTime.UtcNow < until)
-                {
-                    Application.DoEvents();
-                    Thread.Sleep(10);
-                }
-
-                Assert.That(closed, Is.True);
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
             }
         }

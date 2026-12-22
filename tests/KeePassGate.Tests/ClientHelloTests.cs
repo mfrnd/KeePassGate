@@ -54,41 +54,21 @@ namespace KeePassGate.Tests
             Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
         }
 
-        [Test]
-        public void Anything_that_is_not_a_handshake_record_is_refused()
+        [TestCase(0x17, 0x01, null, null, TestName = "Anything_that_is_not_a_handshake_record_is_refused")]
+        [TestCase(0x16, 0x02, null, null, TestName = "Anything_that_is_not_a_client_hello_is_refused")]
+        [TestCase(0x16, 0x01, 4096, null, TestName = "A_record_length_that_claims_more_than_is_there_is_refused")]
+        [TestCase(0x16, 0x01, null, 4096, TestName = "A_message_length_that_claims_more_than_is_there_is_refused")]
+        public void A_hello_framed_as_something_else_is_refused(
+            byte contentType, byte messageType, int? recordLength, int? messageLength)
         {
-            var hello = new ClientHelloBuilder { ContentType = 0x17 }.AddServerName(Name).Build();
+            var hello = new ClientHelloBuilder
+            {
+                ContentType = contentType,
+                MessageType = messageType,
+                RecordLengthOverride = recordLength,
+                MessageLengthOverride = messageLength,
+            }.AddServerName(Name).Build();
 
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void Anything_that_is_not_a_client_hello_is_refused()
-        {
-            var hello = new ClientHelloBuilder { MessageType = 0x02 }.AddServerName(Name).Build();
-
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void A_record_length_that_claims_more_than_is_there_is_refused()
-        {
-            var builder = new ClientHelloBuilder();
-            builder.AddServerName(Name);
-            builder.RecordLengthOverride = 4096;
-
-            var hello = builder.Build();
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void A_message_length_that_claims_more_than_is_there_is_refused()
-        {
-            var builder = new ClientHelloBuilder();
-            builder.AddServerName(Name);
-            builder.MessageLengthOverride = 4096;
-
-            var hello = builder.Build();
             Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
         }
 
@@ -125,29 +105,14 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_name_carrying_bytes_a_host_name_cannot_have_is_refused()
+        // Nothing downstream, including a log line, should ever be handed arbitrary bytes.
+        [TestCase("evil\r\nname.kpg", TestName = "A_name_carrying_bytes_a_host_name_cannot_have_is_refused")]
+        [TestCase("abc\0def.kpg", TestName = "A_name_with_a_null_byte_in_it_is_refused")]
+        [TestCase("", TestName = "An_empty_name_is_refused")]
+        public void A_name_holding_what_a_host_name_cannot_is_refused(string name)
         {
-            // Nothing downstream, including a log line, should ever be handed arbitrary bytes.
-            var hostile = Encoding.ASCII.GetBytes("evil\r\nname.kpg");
+            var hostile = Encoding.ASCII.GetBytes(name);
             var hello = new ClientHelloBuilder().AddServerNameBytes(hostile, 0x00).Build();
-
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void A_name_with_a_null_byte_in_it_is_refused()
-        {
-            var hostile = Encoding.ASCII.GetBytes("abc\0def.kpg");
-            var hello = new ClientHelloBuilder().AddServerNameBytes(hostile, 0x00).Build();
-
-            Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
-        }
-
-        [Test]
-        public void An_empty_name_is_refused()
-        {
-            var hello = new ClientHelloBuilder().AddServerNameBytes(Array.Empty<byte>(), 0x00).Build();
 
             Assert.That(ClientHello.ReadServerName(hello, 0, hello.Length), Is.Null);
         }

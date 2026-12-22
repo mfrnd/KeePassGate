@@ -94,12 +94,33 @@ namespace KeePassGate.Tests
         private const string Refused = "refused by the rules";
 
         private FakeVault _vault;
+        private TestAuthority _shared;
+        private X509Certificate2 _sharedCertificate;
         private TestAuthority _authority;
         private X509Certificate2 _certificate;
         private RecordingAudit _audit;
         private SpecRouter _router;
         private string _group;
         private string _entry;
+
+        /// <summary>
+        /// A single authority for every case that leaves it as it found it, since minting an
+        /// authority for each case would be most of what this fixture spends. A test that changes
+        /// what the authority holds or answers takes an authority of its own, `Own`.
+        /// </summary>
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _shared = TestAuthority.New();
+            _sharedCertificate = _shared.IssueAdmittedClient("agent");
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _sharedCertificate.Dispose();
+            _shared.Dispose();
+        }
 
         [SetUp]
         public void SetUp()
@@ -112,8 +133,8 @@ namespace KeePassGate.Tests
                 _vault.CreateAttachment(_entry, "notes.txt", Encoding.UTF8.GetBytes("invented"), VaultAskings.Free).Ok,
                 Is.True);
 
-            _authority = TestAuthority.New();
-            _certificate = _authority.IssueAdmittedClient("agent");
+            _authority = _shared;
+            _certificate = _sharedCertificate;
             _audit = new RecordingAudit();
             _router = GateOperations.Router("9.9.9", null, new AccessCheck(_audit));
         }
@@ -121,8 +142,21 @@ namespace KeePassGate.Tests
         [TearDown]
         public void TearDown()
         {
-            _certificate.Dispose();
-            _authority.Dispose();
+            if (_authority != _shared)
+            {
+                _certificate.Dispose();
+                _authority.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// An authority and an admitted client of this test's own, for a test that revokes the
+        /// client, takes its profile away or has the authority throw.
+        /// </summary>
+        private void Own()
+        {
+            _authority = TestAuthority.New();
+            _certificate = _authority.IssueAdmittedClient("agent");
         }
 
         [TestCaseSource(nameof(Paths))]
@@ -530,6 +564,7 @@ namespace KeePassGate.Tests
             // The identity is as old as the connection's first read, and the operator revoked
             // the client after it. The request is decided about the client as the database holds
             // it inside the hold, which is not at all.
+            Own();
             var client = Connected();
             Assume.That(_authority.Revoke(_certificate), Is.True);
 
@@ -547,6 +582,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_profile_taken_off_the_list_since_the_connection_grants_nothing()
         {
+            Own();
             var client = Connected();
             _authority.Forget("agent");
 
@@ -563,6 +599,7 @@ namespace KeePassGate.Tests
         {
             // The other direction, which is what shows the answer is about the client read
             // inside the hold and not only refused more often.
+            Own();
             _authority.Forget("agent");
             var client = Connected();
             Assume.That(client.Profiles, Is.Empty);
@@ -574,30 +611,21 @@ namespace KeePassGate.Tests
             Assert.That(_audit.Entries.Single().Permitted, Is.True);
         }
 
-        [Test]
-        public void A_database_that_shut_since_the_connection_is_locked_and_leaves_no_line()
+        [TestCase("locked", TestName = "A_database_that_shut_since_the_connection_is_locked_and_leaves_no_line")]
+        [TestCase("busy", TestName = "Records_that_cannot_be_read_just_now_answer_busy")]
+        public void Records_that_cannot_be_read_since_the_connection_are_answered_503_and_leave_no_line(string word)
         {
+            Own();
             var client = Connected();
-            _authority.AdmissionThrows = new DatabaseShut("the database closed under this connection");
+            _authority.AdmissionThrows = word == "locked"
+                ? new DatabaseShut("the database closed under this connection")
+                : new VaultUnsettled("the records could not be listed just now");
 
             var context = Asked("GET", "/entries/{entry}", null, client);
 
             Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody("locked")));
-            Assert.That(_audit.Entries, Is.Empty, "a lock is not a decision");
-        }
-
-        [Test]
-        public void Records_that_cannot_be_read_just_now_answer_busy()
-        {
-            var client = Connected();
-            _authority.AdmissionThrows = new VaultUnsettled("the records could not be listed just now");
-
-            var context = Asked("GET", "/entries/{entry}", null, client);
-
-            Assert.That(context.Status, Is.EqualTo(503));
-            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody("busy")));
-            Assert.That(_audit.Entries, Is.Empty);
+            Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody(word)));
+            Assert.That(_audit.Entries, Is.Empty, "a database answered " + word + " is not a decision");
         }
 
         /// <summary>

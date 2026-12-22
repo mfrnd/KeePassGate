@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Acl;
@@ -127,8 +126,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assume.That(panel.Picking, Is.True);
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 var list = open.Items.OfType<ToolStripControlHost>().Select(host => host.Control)
                     .Single(control => control.Name == name);
 
@@ -188,9 +186,11 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assert.That(list.TopIndex, Is.GreaterThan(0), "the wheel scrolls the list");
 
+                // A notch to a message costs about 0.4 s a turn and 26 turns to reach the end, so a
+                // turn here is as many notches as there are names, in a single message.
                 for (var turn = 0; turn < names.Length && !list.ClientRectangle.Contains(list.GetItemRectangle(names.Length - 1)); turn++)
                 {
-                    TestNativeMethods.PostMessage(list.Handle, WheelMessage, (IntPtr)(-120 << 16), IntPtr.Zero);
+                    TestNativeMethods.PostMessage(list.Handle, WheelMessage, (IntPtr)((-120 * names.Length) << 16), IntPtr.Zero);
                     OffScreenForm.Pump();
                 }
 
@@ -247,8 +247,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assume.That(panel.Picking, Is.True);
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 var list = (ListBox)open.Items.OfType<ToolStripControlHost>().Select(host => host.Control)
                     .Single(control => control.Name == GrantTab.ProfilePickerName);
                 try
@@ -389,8 +388,7 @@ namespace KeePassGate.Tests
                 PressKey(grid, Keys.F2);
                 Assert.That(panel.Picking, Is.True, "F2 opened nothing, so nothing below is measured");
 
-                var open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                var open = Open(panel);
                 PressKey(open, Keys.Down);
                 PressKey(open, Keys.Enter);
 
@@ -402,8 +400,7 @@ namespace KeePassGate.Tests
                 // while it is open; Escape leaves it, and the dialog has its keys back.
                 if (panel.Picking)
                 {
-                    var rules = (ToolStripDropDown)typeof(GrantPanel)
-                        .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                    var rules = Open(panel);
                     PressKey(rules, Keys.Escape);
                     PumpUntil(() => !panel.Picking, TimeSpan.FromSeconds(2));
                 }
@@ -485,8 +482,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
                 Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
 
-                open = (ToolStripDropDown)typeof(GrantPanel)
-                    .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                open = Open(panel);
 
                 form.Close();
             }
@@ -922,8 +918,7 @@ namespace KeePassGate.Tests
                     OffScreenForm.Pump();
                     Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
 
-                    var open = (ToolStripDropDown)typeof(GrantPanel)
-                        .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+                    var open = Open(panel);
                     var thrown = false;
                     open.Disposed += (sender, e) =>
                     {
@@ -1198,8 +1193,7 @@ namespace KeePassGate.Tests
         /// <summary>The picker that is open.</summary>
         private static ToolStripDropDown Open(GrantPanel panel)
         {
-            var open = (ToolStripDropDown)typeof(GrantPanel)
-                .GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
+            var open = panel.ShowingPicker;
             Assert.That(open, Is.Not.Null, "no picker is open");
             return open;
         }

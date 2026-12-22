@@ -188,6 +188,19 @@ namespace KeePassGate.Transport
             get { return _running; }
         }
 
+        /// <summary>The socket the accept loop accepts on, or null while none is bound.</summary>
+        /// <remarks>Internal so that a test can end the accept loop from outside.</remarks>
+        internal TcpListener Underneath
+        {
+            get { return _listener; }
+        }
+
+        /// <summary>How many conversations hold a slot, as the ceiling counts them.</summary>
+        internal int Conversations
+        {
+            get { return Volatile.Read(ref _conversations); }
+        }
+
         /// <summary>Why the port was not taken, or null while it was.</summary>
         public string Refusal { get; private set; }
 
@@ -448,6 +461,22 @@ namespace KeePassGate.Transport
             }
 
             return closing.Length;
+        }
+
+        /// <summary>
+        /// Runs the accept loop on the calling thread over the socket given, as though
+        /// <see cref="Start"/> had bound it.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test decides what the loop meets first, rather than the scheduler:
+        /// the thread `Start` makes may or may not have reached its accept by the time a test does
+        /// anything to the socket underneath.
+        /// </remarks>
+        internal void AcceptOver(TcpListener underneath)
+        {
+            _listener = underneath;
+            _running = true;
+            Accept();
         }
 
         private void Accept()

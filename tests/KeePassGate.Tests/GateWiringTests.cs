@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Acl;
@@ -27,6 +26,25 @@ namespace KeePassGate.Tests
     [Apartment(ApartmentState.STA)]
     public sealed class GateWiringTests
     {
+        /// <summary>
+        /// The authority the client certificates here are issued by, made once for the fixture,
+        /// since a test reads only the certificates it issues: the database's own authority is
+        /// the authority each test creates.
+        /// </summary>
+        private TestAuthority _issuer;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _issuer = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _issuer.Dispose();
+        }
+
         private FakeWindowEventSource _windows;
         private RecordingGateLog _log;
         private TabPageInjector _injector;
@@ -145,13 +163,7 @@ namespace KeePassGate.Tests
                 _database.MarkThrows = new InvalidOperationException("invented for the test");
 
                 form.DialogResult = DialogResult.OK;
-                typeof(Form).GetMethod(
-                        "OnFormClosed",
-                        BindingFlags.NonPublic | BindingFlags.Instance,
-                        null,
-                        new[] { typeof(FormClosedEventArgs) },
-                        null)
-                    .Invoke(form, new object[] { new FormClosedEventArgs(CloseReason.UserClosing) });
+                form.RaiseClosed();
 
                 Assert.That(incidents.Count, Is.EqualTo(1), "the failure was not counted");
                 Assert.That(incidents.Recent.Single(), Does.Contain("did not run to its end"));
@@ -195,8 +207,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(_log);
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var client = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var admission = Admit(client);
                 var factory = new AuthorityPanelFactory(
@@ -555,9 +566,8 @@ namespace KeePassGate.Tests
                 databaseId = reading.Material.AuthorityDigest;
             }
 
-            using (var issuer = TestAuthority.New())
-            using (var paired = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var client = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var paired = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 // A client that renewed: each line names a certificate and the client the
                 // revocation ended, whose key is neither certificate's own.
@@ -595,9 +605,8 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var first = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var renewed = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var first = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var renewed = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var pairing = Admit(first);
                 var client = pairing.ClientKey;
@@ -631,10 +640,9 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var admitted = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var elsewhere = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var twice = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var admitted = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var elsewhere = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var twice = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var admission = Admit(admitted);
                 var client = admission.ClientKey;
@@ -665,8 +673,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(_log);
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var admission = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
@@ -707,9 +714,8 @@ namespace KeePassGate.Tests
             var session = new SessionRefusals();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var revoked = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var refused = issuer.IssueClient("agent-invented", "reader"))
+            using (var revoked = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var refused = _issuer.IssueClientToRead("agent-invented", "reader"))
             {
                 var admission = Admit(revoked);
                 var other = Admit(refused).ClientKey;
@@ -751,9 +757,8 @@ namespace KeePassGate.Tests
                 databaseId = reading.Material.AuthorityDigest;
             }
 
-            using (var issuer = TestAuthority.New())
-            using (var paired = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var renewed = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var paired = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var renewed = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var first = Admit(paired);
                 var second = Admit(renewed, first);
@@ -784,8 +789,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(_log);
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
@@ -816,9 +820,8 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var paired = issuer.IssueClient("agent-fictitious", "reader"))
-            using (var renewed = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var paired = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var renewed = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var first = Admit(paired);
                 var second = Admit(renewed, first);
@@ -851,8 +854,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var key = CertificateDigest.Of(certificate);
                 var members = AdmissionRecord.For(
@@ -886,8 +888,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
@@ -922,8 +923,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var certificate = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var certificate = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var key = Admit(certificate).AdmissionKey;
                 var factory = new AuthorityPanelFactory(
@@ -964,8 +964,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var client = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var admission = Admit(client);
                 StoreSeeds.Beside(_database.Store);
@@ -1063,8 +1062,7 @@ namespace KeePassGate.Tests
             var session = new SessionRefusals();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var client = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var admission = Admit(client);
                 var key = admission.ClientKey;
@@ -1106,8 +1104,7 @@ namespace KeePassGate.Tests
             // still offered, lifts nothing of the store and states why under the list.
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var issuer = TestAuthority.New())
-            using (var client = issuer.IssueClient("agent-fictitious", "reader"))
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var key = Admit(client).ClientKey;
                 StoreSeeds.Refuse(_database.Store, key, RenewalRefusal.Forever());

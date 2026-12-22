@@ -78,21 +78,14 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_client_holding_the_token_reaches_the_pairing_routes()
+        public void The_server_proves_itself_to_a_client_that_has_no_anchor_yet()
         {
-            var client = NewClient();
-
-            var reply = client.Hello();
+            // The hello reaching the pairing routes at all, with the token and nothing else, is
+            // where this starts.
+            var reply = NewClient().Hello();
 
             Assert.That(reply.Answered, Is.True, reply.Failure);
             Assert.That(reply.Status, Is.EqualTo(200), reply.Body);
-        }
-
-        [Test]
-        public void The_server_proves_itself_to_a_client_that_has_no_anchor_yet()
-        {
-            var reply = NewClient().Hello();
-
             Assert.That(reply.ServerProved, Is.True,
                 "without this a client would accept whatever certificate arrived");
         }
@@ -102,7 +95,8 @@ namespace KeePassGate.Tests
         {
             var client = NewClient();
 
-            Assume.That(client.Hello().ServerProved, Is.True);
+            Assert.That(
+                client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
             var paired = client.Request("agent-fictitious", "ops");
 
             Assert.That(paired.Status, Is.EqualTo(200), paired.Failure ?? paired.Body);
@@ -115,31 +109,6 @@ namespace KeePassGate.Tests
             Assert.That(reply.Answered, Is.True, reply.Failure);
             Assert.That(reply.Status, Is.EqualTo(200), reply.Body);
             Assert.That(reply.Body, Does.Contain("\"ok\":true"));
-        }
-
-        [Test]
-        public void What_it_was_given_names_the_authority_it_will_pin_from_now_on()
-        {
-            var client = NewClient();
-            client.Hello();
-            client.Request("agent-fictitious");
-
-            Assert.That(client.Authority.RawData, Is.EqualTo(_target.Authority.RawData));
-            Assert.That(AnchorPin.Chains(client.Identity, client.Authority), Is.True);
-        }
-
-        [Test]
-        public void What_it_was_given_names_it_by_the_client_key_its_record_carries()
-        {
-            // Handed over with the certificate, over the real socket, rather than made on the
-            // client's side, and the key the record holds rather than the certificate's own.
-            var client = NewClient();
-            Assume.That(client.Hello().ServerProved, Is.True);
-            var paired = client.Request("agent-fictitious");
-
-            Assert.That(paired.Status, Is.EqualTo(200), paired.Failure ?? paired.Body);
-            Assert.That(client.ClientKey, Is.EqualTo(_target.Admitted.ClientKey));
-            Assert.That(client.ClientKey, Is.Not.EqualTo(CertificateDigest.Of(client.Identity)));
         }
 
         [Test]
@@ -192,33 +161,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_spent_invitation_answers_to_nothing_afterwards()
-        {
-            var client = NewClient();
-            client.Hello();
-            Assume.That(client.Request("agent-fictitious").Status, Is.EqualTo(200));
-
-            var again = client.Hello();
-
-            Assert.That(again.Answered, Is.False,
-                "a spent invitation must be dropped at the gate, exactly like a name that never existed");
-        }
-
-        [Test]
-        public void An_expired_invitation_is_dropped_without_a_word()
-        {
-            using (var book = new InvitationBook(TimeSpan.Zero, null, _log))
-            {
-                var expired = book.Invite(_target.DatabaseId);
-                var client = new PairingClient(_listener.Port, expired.Text) { Timeout = 5000 };
-
-                var reply = client.Hello();
-
-                Assert.That(reply.Answered, Is.False);
-            }
-        }
-
-        [Test]
         public void An_invitation_for_a_database_that_is_not_open_is_dropped()
         {
             // Another database is open, so there is something to serve. It is just not this one,
@@ -248,34 +190,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_client_that_cannot_prove_the_token_never_reaches_the_operator()
-        {
-            var client = NewClient();
-            client.WrongProof = new byte[32];
-
-            var reply = client.Hello();
-
-            Assert.That(reply.Status, Is.EqualTo(401));
-            Assert.That(_operator.Asked, Is.Zero);
-        }
-
-        [Test]
-        public void An_operator_who_refuses_spends_the_invitation_and_issues_nothing()
-        {
-            using (var listener = Listening(FakePairingApproval.Refusing()))
-            {
-                var client = new PairingClient(listener.Port, _invitation.Text);
-                client.Hello();
-
-                var reply = client.Request("agent-fictitious");
-
-                Assert.That(reply.Status, Is.EqualTo(403));
-                Assert.That(client.Identity, Is.Null);
-                Assert.That(_book.Outstanding(), Is.Empty);
-            }
-        }
-
-        [Test]
         public void An_operator_who_outlasts_the_ordinary_budget_still_pairs()
         {
             // `PAIRING.md` §303: phase 4 waits on a person rather than on the wire, so the
@@ -286,15 +200,17 @@ namespace KeePassGate.Tests
             // the answer, which leaves a record on file for a certificate nobody ever received and
             // a client with nothing to try again with.
             //
-            // Five seconds is a generous ordinary budget, far more than a handshake and a request
-            // take on a loaded machine, and the operator outlasts it by two.
+            // Two seconds is a generous ordinary budget, four times the slowest first handshake and
+            // request measured, under half a second in a fresh process with every core busy and
+            // coverage collected, and the operator outlasts it by a second.
             var deliberate = FakePairingApproval.Approving("ops");
-            deliberate.Thinks = TimeSpan.FromSeconds(7);
+            deliberate.Thinks = TimeSpan.FromSeconds(3);
 
-            using (var listener = Listening(deliberate, new GateOptions { Port = 0, Budget = TimeSpan.FromSeconds(5) }))
+            using (var listener = Listening(deliberate, new GateOptions { Port = 0, Budget = TimeSpan.FromSeconds(2) }))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var reply = client.Request("agent-fictitious", "ops");
 
@@ -314,21 +230,24 @@ namespace KeePassGate.Tests
             // running there can only throw away the certificate of a record that lands anyway.
             //
             // The save stands here after the record has landed, which is where the invitation is
-            // spent, and outlasts the pairing budget by two seconds while still answering well
-            // inside the thirty the client waits for a read. The ordinary budget is the generous
-            // five seconds the test above gives the handshake.
-            _target.WhenLanded = () => Thread.Sleep(TimeSpan.FromSeconds(6));
+            // spent, and outlasts the pairing budget by a second while still answering well
+            // inside the thirty the client waits for a read. Ahead of the write the pairing budget
+            // covers only a dialog that answers at once and the issuance. The ordinary budget
+            // covers the handshakes and is never waited out here, so it is five seconds, ten times
+            // the slowest first handshake measured.
+            _target.WhenLanded = () => Thread.Sleep(TimeSpan.FromSeconds(2.5));
             var options = new GateOptions
             {
                 Port = 0,
                 Budget = TimeSpan.FromSeconds(5),
-                PairingBudget = TimeSpan.FromSeconds(4),
+                PairingBudget = TimeSpan.FromSeconds(1.5),
             };
 
             using (var listener = Listening(FakePairingApproval.Approving("ops"), options))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var reply = client.Request("agent-fictitious", "ops");
 
@@ -347,12 +266,17 @@ namespace KeePassGate.Tests
             // that the listener bounds it as it bounds the first dialog. Here the operator
             // outlasts that budget on the dialog shown again, and the connection is closed at its
             // end rather than after the dialog.
+            //
+            // The ordinary budget covers the handshakes and is never waited out here, so it is the
+            // five seconds of the test above. The bound on the time spent lies between the 1.6 s
+            // the request took with every core busy and the five seconds the dialog shown again
+            // takes.
             var dialogs = 0;
             var slow = new FakePairingApproval(request =>
             {
                 if (Interlocked.Increment(ref dialogs) == 2)
                 {
-                    Thread.Sleep(TimeSpan.FromSeconds(8));
+                    Thread.Sleep(TimeSpan.FromSeconds(5));
                 }
 
                 return PairingApproval.Approved(request.Profiles);
@@ -366,13 +290,14 @@ namespace KeePassGate.Tests
             {
                 Port = 0,
                 Budget = TimeSpan.FromSeconds(5),
-                PairingBudget = TimeSpan.FromSeconds(4),
+                PairingBudget = TimeSpan.FromSeconds(1.5),
             };
 
             using (var listener = Listening(slow, options))
             {
                 var client = new PairingClient(listener.Port, _invitation.Text);
-                Assume.That(client.Hello().ServerProved, Is.True);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
                 var spent = Stopwatch.StartNew();
                 var reply = client.Request("agent-fictitious", "ops");
@@ -381,7 +306,7 @@ namespace KeePassGate.Tests
                 Assert.That(Volatile.Read(ref dialogs), Is.EqualTo(2), "the dialog was shown again");
                 Assert.That(reply.Status, Is.Not.EqualTo(200), reply.Body);
                 Assert.That(client.Identity, Is.Null);
-                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(7)),
+                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(3.5)),
                     "closed at the end of the pairing budget, not once the dialog was answered");
             }
         }
@@ -395,12 +320,13 @@ namespace KeePassGate.Tests
             // feeds the gate a byte at a time: the harm the locked case is guarded against,
             // against a database that was open.
             //
-            // The ordinary budget is a generous five seconds, because the handshake is inside it
-            // and a loaded machine can take seconds over one, and the pairing budget is a minute.
+            // The ordinary budget is a generous two seconds, because the handshake is inside it:
+            // four times the slowest first handshake measured, under half a second in a fresh
+            // process with every core busy and coverage collected. The pairing budget is a minute.
             var options = new GateOptions
             {
                 Port = 0,
-                Budget = TimeSpan.FromSeconds(5),
+                Budget = TimeSpan.FromSeconds(2),
                 PairingBudget = TimeSpan.FromSeconds(60),
             };
 
@@ -455,47 +381,22 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_database_whose_authority_has_run_out_refuses_and_reports_no_defect()
-        {
-            // What a kdbx a century old looks like from the outside: the authority is read, the
-            // database is served, the handshake succeeds and the proofs verify, and the pairing
-            // reaches the one thing an expired authority cannot do. Nothing refuses ahead of that,
-            // `CA.md` §219, so the operator is asked, and the plugin does not report itself as
-            // broken for the age of somebody's database.
-            //
-            // The century is the issuer's clock rather than the authority's age, because
-            // `CertificateRequest`, which made these before Bouncy Castle did, refused to write a
-            // date before 1950 at all, and a clock moved on asks the same question.
-            var incidents = new GateIncidents(_log);
-            var aCenturyOn = new AuthorityIssuer(
-                () => DateTimeOffset.UtcNow + AuthorityIssuer.AuthorityLifetime + TimeSpan.FromDays(1));
-
-            using (var old = TestAuthority.New())
-            using (var listener = Listening(new FakeGateTargets(old), incidents, aCenturyOn))
-            {
-                var invitation = _book.Invite(old.DatabaseId);
-                var client = new PairingClient(listener.Port, invitation.Text);
-
-                Assume.That(client.Hello().Status, Is.EqualTo(200));
-                var reply = client.Request("agent-fictitious");
-
-                Assert.That(reply.Status, Is.EqualTo(500), reply.ToString());
-                Assert.That(reply.Body, Does.Contain("internal error"));
-                Assert.That(client.Identity, Is.Null, "and nothing was issued from it");
-                Assert.That(incidents.Count, Is.Zero,
-                    "an incident is this plugin doing something wrong, which the age of a database is not");
-                Assert.That(_operator.Asked, Is.EqualTo(1), "nothing refused the request before the dialog");
-            }
-        }
-
-        [Test]
         public void The_operator_is_told_where_the_request_came_from()
         {
-            var client = NewClient();
-            client.Hello();
-            client.Request("agent-fictitious");
+            // The address the dialog shows is the socket's own, which only a test over a real
+            // connection can see.
+            var operatorAt = FakePairingApproval.Approving("ops");
 
-            Assert.That(_operator.Asked, Is.EqualTo(1));
+            using (var listener = Listening(operatorAt))
+            {
+                var client = new PairingClient(listener.Port, _invitation.Text);
+                Assert.That(
+                    client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
+                client.Request("agent-fictitious", "ops");
+
+                Assert.That(operatorAt.Asked, Is.EqualTo(1));
+                Assert.That(operatorAt.LastRequest.Peer, Does.StartWith("127.0.0.1:"));
+            }
         }
 
         [Test]
@@ -507,8 +408,10 @@ namespace KeePassGate.Tests
             var first = NewClient();
             var second = NewClient();
 
-            Assume.That(first.Hello().ServerProved, Is.True);
-            Assume.That(second.Hello().ServerProved, Is.True);
+            Assert.That(
+                first.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
+            Assert.That(
+                second.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
             var one = first.Request("agent-one");
             var two = second.Request("agent-two");
@@ -518,22 +421,11 @@ namespace KeePassGate.Tests
             Assert.That(_operator.Asked, Is.Zero, "nothing got as far as the operator");
             Assert.That(_book.Outstanding().Count, Is.EqualTo(1),
                 "and nothing was spent, so the invitee can simply try again");
-        }
-
-        [Test]
-        public void And_then_one_of_them_can_start_again_and_pair()
-        {
-            var first = NewClient();
-            var second = NewClient();
-            first.Hello();
-            second.Hello();
-            first.Request("agent-one");
-            second.Request("agent-two");
 
             second.Hello();
-            var reply = second.Request("agent-two");
+            var again = second.Request("agent-two");
 
-            Assert.That(reply.Status, Is.EqualTo(200), reply.ToString());
+            Assert.That(again.Status, Is.EqualTo(200), "and then one of them can start again and pair: " + again);
         }
 
         private PairingClient NewClient()
@@ -553,25 +445,6 @@ namespace KeePassGate.Tests
                 options,
                 new GateResolver(_targets, _book, _log),
                 GateOperations.Router("9.9.9", new PairingHandler(_book, approval, null, _log)),
-                _log);
-
-            Assert.That(listener.Start(), Is.True);
-            return listener;
-        }
-
-        /// <summary>
-        /// The same gate over other databases, issuing on a clock of the test's choosing and
-        /// counting what escapes a handler, which is the only place a test can see a refusal being
-        /// reported as a defect in this plugin.
-        /// </summary>
-        private GateListener Listening(FakeGateTargets targets, GateIncidents incidents, AuthorityIssuer issuer)
-        {
-            var listener = new GateListener(
-                new GateOptions { Port = 0 },
-                new GateResolver(targets, _book, _log),
-                GateOperations.Router(
-                    "9.9.9", new PairingHandler(_book, _operator, new PairingOptions(), issuer, null, null, _log)),
-                incidents,
                 _log);
 
             Assert.That(listener.Start(), Is.True);

@@ -784,30 +784,14 @@ def test_a_name_given_twice_across_the_two_forms_is_refused_before_anything_is_r
     assert "'a' twice" in capsys.readouterr().err
 
 
-def test_a_password_is_read_rather_than_argued(
-    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # An argument is in the process list, where anything running as this user can read it.
-    sent: list[dict[str, Any]] = []
-
-    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
-        if body:
-            sent.append(json.loads(body))
-        return 200, json.dumps({"uuid": UUID})
-
-    gate.handler = answer
-    monkeypatch.setattr("sys.stdin", _Line("not-a-real-password\n"))
-
-    assert cli.main(["add", "--title", "x", "--password", "--directory", str(kept)]) == 0
-    assert sent[-1]["Password"] == "not-a-real-password"
-
-
 def test_a_password_keeps_the_spaces_around_it(
     gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Only the line's own ending is taken off. The invitation is stripped, being one spelling of
-    # thirty-two bytes, and a password is whatever was typed, spaces included: trimmed, it is
-    # stored as something that no longer matches what the service holds, and nothing says why.
+    # Read rather than argued, since an argument is in the process list, where anything running as
+    # this user can read it. Only the line's own ending is taken off. The invitation is stripped,
+    # being one spelling of thirty-two bytes, and a password is whatever was typed, spaces
+    # included: trimmed, it is stored as something that no longer matches what the service holds,
+    # and nothing explains why.
     sent: list[dict[str, Any]] = []
 
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
@@ -1424,23 +1408,17 @@ def test_a_part_the_entry_does_not_carry_fails_as_any_refusal_does(
     assert capsys.readouterr().err.startswith(named)
 
 
-def test_a_command_dials_the_host_it_was_given(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    # `--host` is the local end of a tunnel, and `localhost` is this gate's own socket by another
-    # name, so the request arriving is what says the option reached the socket rather than being
-    # dropped on the way down.
-    answering(gate, {"groups": []})
-
-    assert cli.main(["groups", "--host", "localhost", "--directory", str(kept)]) == 0
-    assert gate.requests == [("GET", "/groups")]
-
-
 def test_a_command_that_dials_nowhere_says_where_it_tried(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    refused_dials: list[tuple[str, int]],
 ) -> None:
+    # `--host` is the local end of a tunnel, so the address dialed is what shows the option
+    # reached the socket rather than being dropped on the way down.
     assert cli.main(["groups", "--host", "127.0.0.2", "--directory", str(kept)]) == cli.FAILED
     assert "127.0.0.2" in capsys.readouterr().err
+    assert refused_dials == [("127.0.0.2", gate.port)]
 
 
 def test_identity_is_not_offered_a_host_because_it_opens_nothing(kept: Path) -> None:
@@ -1723,65 +1701,33 @@ def test_a_command_with_an_answer_of_a_bounded_shape_refuses_a_response_limit(
     assert gate.names == []
 
 
-@pytest.mark.parametrize("given", ["0", "-5", "4MiB", "1.5"])
-def test_a_limit_that_is_not_a_whole_number_of_kilobytes_from_1_is_refused_as_an_argument(
-    given: str, kept: Path, gate: FakeGate
-) -> None:
-    # Exit code 2, which the module reserves for arguments that are wrong, and nothing dialed.
-    with pytest.raises(SystemExit) as raised:
-        cli.main(["groups", "--directory", str(kept), "--max-response-kilobytes", given])
-
-    assert raised.value.code == 2
-    assert gate.requests == []
-
-
 @pytest.mark.parametrize(
-    ("option", "given"),
+    "command",
     [
-        ("--connection-timeout", "0"),
-        ("--connection-timeout", "-1"),
-        ("--connection-timeout", "nan"),
-        ("--connection-timeout", "inf"),
-        ("--connection-timeout", "soon"),
-        ("--retry-busy-timeout", "-1"),
-        ("--retry-busy-timeout", "nan"),
-        ("--retry-locked-timeout", "inf"),
-        ("--retry-undecided-timeout", "-0.5"),
+        ["groups", "--max-response-kilobytes", "4MiB"],
+        ["groups", "--max-response-kilobytes", "1.5"],
+        ["groups", "--connection-timeout", "soon"],
+        ["pair", "--port", "port", "--name", "agent-invented", "--invitation", "x"],
+    ],
+    ids=[
+        "a limit that is no number",
+        "a limit that is not a whole number of kilobytes",
+        "a timeout that is not a number of seconds",
+        "a port tcp does not have",
     ],
 )
-def test_a_timeout_that_is_not_a_number_of_seconds_is_refused_as_an_argument(
-    option: str, given: str, kept: Path, gate: FakeGate
+def test_text_an_option_cannot_convert_is_refused_as_an_argument(
+    command: list[str], kept: Path, gate: FakeGate
 ) -> None:
-    # Exit code 2 and nothing dialed. Passed on, a zero socket timeout dialed non-blocking and
-    # was reported as nothing listening, exit 1; a negative, NaN or infinite one left `main` as a
-    # traceback; and a NaN budget, which no delay is ever larger than, never ran out.
+    # Exit code 2, which the module reserves for arguments that are wrong, and nothing dialed.
+    # Each range a number is held to is held at its edges by `REFUSED_BY_BOTH` below, asked of
+    # the parser `main` asks first; text a converter cannot convert, a decimal where a whole
+    # number goes among it, is what reaches each converter's own refusal of it.
     with pytest.raises(SystemExit) as raised:
-        cli.main(["groups", "--directory", str(kept), option, given])
+        cli.main([*command, "--directory", str(kept)])
 
     assert raised.value.code == 2
     assert gate.requests == []
-
-
-@pytest.mark.parametrize("given", ["0", "-1", "65536", "70000", "port"])
-def test_a_port_tcp_does_not_have_is_refused_as_an_argument(given: str, tmp_path: Path) -> None:
-    # Rather than dialed, and reported as nothing listening there, exit 1, which a script cannot
-    # tell from a gate that is not running.
-    with pytest.raises(SystemExit) as raised:
-        cli.main(
-            [
-                "pair",
-                "--port",
-                given,
-                "--name",
-                "agent-invented",
-                "--invitation",
-                "x",
-                "--directory",
-                str(tmp_path / "kept"),
-            ]
-        )
-
-    assert raised.value.code == 2
 
 
 def test_the_edges_of_every_numeric_option_are_accepted() -> None:
@@ -1818,10 +1764,16 @@ def test_the_edges_of_every_numeric_option_are_accepted() -> None:
     assert limited.max_response_kilobytes == 1
 
 
-#: Every number the command line refuses as an argument, by the option that refuses it.
+#: Every number the command line refuses as an argument, by the option that refuses it. Passed on,
+#: a port TCP does not have was reported as nothing listening there, exit 1, which a script cannot
+#: tell from a gate that is not running; a zero socket timeout dialed non-blocking and was reported
+#: the same way; a negative, NaN or infinite timeout left `main` as a traceback; and a NaN budget,
+#: which no delay is ever larger than, never ran out.
 REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--port", "0"),
+    ("--port", "-1"),
     ("--port", "65536"),
+    ("--port", "70000"),
     ("--connection-timeout", "0"),
     ("--connection-timeout", "-1"),
     ("--connection-timeout", "nan"),
@@ -1829,6 +1781,7 @@ REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--retry-busy-timeout", "-1"),
     ("--retry-busy-timeout", "nan"),
     ("--retry-locked-timeout", "inf"),
+    ("--retry-undecided-timeout", "-0.5"),
     ("--retry-undecided-timeout", "nan"),
     ("--max-response-kilobytes", "0"),
     ("--max-response-kilobytes", "-5"),

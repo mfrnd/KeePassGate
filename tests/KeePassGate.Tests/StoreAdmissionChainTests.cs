@@ -23,7 +23,9 @@ namespace KeePassGate.Tests
     ///
     /// **Every composed store is read twice**: with each statement an item restates restated by
     /// that item, and with each such statement carried by a ledger of replaced entries alone in
-    /// the item's place, `STORE.md` §611 and §648, which answers every rule the same.
+    /// the item's place, `STORE.md` §611 and §648, which answers every rule the same. A store
+    /// that holds no such statement is the same store under both readings, so its tests are
+    /// <see cref="NothingALedgerCarries"/>, which runs once.
     /// </remarks>
     [TestFixture(false)]
     [TestFixture(true)]
@@ -47,8 +49,17 @@ namespace KeePassGate.Tests
         private static int _serialEnd;
 
         /// <summary>
-        /// The template, issued once for both readings of the fixture, so that a reading set up
-        /// while the other runs changes no certificate under it.
+        /// The chain as long as a summary entry holds: for each certificate between the first and
+        /// the last, the item of a statement taking it away, naming the next and holding the
+        /// certificate before. Composed once, for both readings of the fixture and for both stores
+        /// of the test, each of which takes the items into a list of its own.
+        /// </summary>
+        private static readonly Lazy<IReadOnlyList<string>> LongChain = new Lazy<IReadOnlyList<string>>(
+            () => Enumerable.Range(1, StoreFormat.MaxItems - 2).Select(at => ItemOf(Statement(at, new[] { at + 1 }, at - 1))).ToList());
+
+        /// <summary>
+        /// The template, issued once for both readings of the fixture and for the fixture read
+        /// once, so that a fixture set up while another runs changes no certificate under it.
         /// </summary>
         [OneTimeSetUp]
         public static void Issue()
@@ -149,74 +160,6 @@ namespace KeePassGate.Tests
                 "the chain goes back through the statement's own origin to the certificate first taken away");
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(bool betweenFirst)
-        {
-            // A client paired, renewed twice, and then the first two certificates taken away, by
-            // the product's own act through a store that writes: the newest certificate is named
-            // by each statement on its way back to the pairing, whichever certificate went first.
-            var store = new MemoryStore();
-            StoreSeeds.Authority(store);
-            var paired = Admit(store, null);
-            var between = Admit(store, paired);
-            var newest = Admit(store, between);
-
-            foreach (var taken in betweenFirst ? new[] { between, paired } : new[] { paired, between })
-            {
-                StoreSeeds.TakeAway(store, taken.AdmissionKey);
-            }
-
-            using (var reading = store.Read())
-            {
-                Assert.That(StoreAdmissions.Admitted(reading, newest.AdmissionKey), Is.Not.Null, "the certificate neither act was about");
-                Assert.That(StoreAdmissions.Admitted(reading, between.AdmissionKey), Is.Null);
-                Assert.That(StoreAdmissions.Admitted(reading, paired.AdmissionKey), Is.Null);
-            }
-        }
-
-        [Test]
-        public void A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away()
-        {
-            // A client paired, renewed to a certificate whose record does not read, renewed onward
-            // from it twice, and gave the first of those up. The certificate whose record does not
-            // read admitted nobody, so taking it away ends nothing renewed from it: its statement
-            // holds the origin its record names and names nothing, and what was renewed onward
-            // stays refused.
-            var store = new MemoryStore();
-            StoreSeeds.Authority(store);
-            var paired = Admit(store, null);
-            var unread = Unread(store, paired);
-            var between = Admit(store, unread);
-            var onward = Admit(store, between);
-            StoreSeeds.TakeAway(store, between.AdmissionKey);
-            using (var reading = store.Read())
-            {
-                Assume.That(StoreAdmissions.Admitted(reading, onward.AdmissionKey), Is.Null, "renewed from a certificate that admits nobody");
-            }
-
-            StoreSeeds.TakeAway(store, unread.AdmissionKey);
-
-            using (var reading = store.Read())
-            {
-                Assert.That(StoreAdmissions.Admitted(reading, onward.AdmissionKey), Is.Null);
-                Assert.That(StoreAdmissions.Admitted(reading, paired.AdmissionKey), Is.Not.Null, "the certificate it was renewed from");
-            }
-        }
-
-        [Test]
-        public void A_renewal_from_a_certificate_only_a_deletion_record_tells_of_is_not_admitted()
-        {
-            var store = new Chained(_byLedger);
-            store.Add(Admission(1, from: 0));
-            store.TakeAway(0, Array.Empty<int>(), null, "a deletion record");
-
-            var reading = store.Read();
-
-            Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)), "the renewal's `from` tells which certificate");
-            Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null, "a statement whose content is nowhere names no renewal");
-        }
-
         [Test]
         public void A_deletion_record_of_a_record_an_item_restates_changes_nothing()
         {
@@ -227,19 +170,6 @@ namespace KeePassGate.Tests
             store.Deleting(record.Identifier);
 
             Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Not.Null);
-        }
-
-        [Test]
-        public void An_admission_whose_certificate_of_origin_is_nowhere_is_not_admitted()
-        {
-            var store = new Chained(_byLedger);
-            store.Add(Admission(1, from: 9));
-
-            Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null, "neither admitted nor taken away");
-
-            store.Add(Admission(9));
-
-            Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Not.Null, "its origin admitted");
         }
 
         [Test]
@@ -336,28 +266,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_from_a_certificate_several_admissions_name_and_that_was_not_taken_away_is_not_admitted_in_every_order()
-        {
-            var records = new List<StoreComposer.Composed>
-            {
-                Admission(0),
-                Admission(0, client: 8),
-                Admission(1, from: 0),
-            };
-
-            foreach (var order in Orders(records))
-            {
-                var store = new Chained(_byLedger);
-                foreach (var record in order)
-                {
-                    store.Add(record);
-                }
-
-                Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null, "its origin is admitted by none of them");
-            }
-        }
-
-        [Test]
         public void A_renewal_from_a_certificate_several_admissions_name_that_was_taken_away_is_answered_by_the_statements()
         {
             var store = new Chained(_byLedger);
@@ -372,57 +280,6 @@ namespace KeePassGate.Tests
             store.Drop(second);
 
             Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Not.Null, "and after it");
-        }
-
-        [Test]
-        public void A_chain_of_admissions_several_times_longer_than_the_ceiling_on_items_is_answered_without_recursion()
-        {
-            // Each renewal a client makes and keeps adds a step, and a store holds far more
-            // admissions than a summary entry holds items. Followed by a recursion, a chain this
-            // long ends the process rather than failing the test.
-            var length = 3 * StoreFormat.MaxItems;
-            var store = new Chained(_byLedger);
-            store.Add(Admission(0));
-            for (var at = 1; at <= length; at++)
-            {
-                store.Add(Admission(at, from: at - 1));
-            }
-
-            var reading = store.Read();
-
-            Assert.That(StoreAdmissions.Admitted(reading, Key(length)), Is.Not.Null);
-
-            store.Add(Admission(0, client: 8));
-
-            Assert.That(StoreAdmissions.Admitted(store.Read(), Key(length)), Is.Null, "its first certificate listed twice ends every step after it");
-        }
-
-        [Test]
-        public void A_renewal_from_a_certificate_admitted_under_another_authority_is_not_admitted()
-        {
-            // The single admission of the origin names an authority that is not served, so the
-            // origin is admitted by nothing the gate serves.
-            var store = new Chained(_byLedger);
-            store.Add(Admission(0, issuer: Hex('b')));
-            store.Add(Admission(1, from: 0));
-
-            Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null);
-        }
-
-        [Test]
-        public void A_renewal_from_a_certificate_whose_client_was_revoked_is_not_admitted()
-        {
-            // The origin admitted under a client key of its own, which a revocation names: the
-            // renewal's own client key is not revoked, and its origin admits nobody all the same.
-            var store = new Chained(_byLedger);
-            store.Add(Admission(0, client: 8));
-            store.Add(Admission(1, from: 0));
-            store.Revoke(8);
-
-            var reading = store.Read();
-
-            Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-            Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null);
         }
 
         [Test]
@@ -441,10 +298,18 @@ namespace KeePassGate.Tests
                 store.Add(Admission(length + 1, from: length));
             }
 
+            var chain = LongChain.Value;
             for (var at = 1; at <= length; at++)
             {
-                named.TakeAway(at, new[] { at + 1 }, at - 1, "an item");
-                broken.TakeAway(at, at == length / 2 ? Array.Empty<int>() : new[] { at + 1 }, at - 1, "an item");
+                named.RestatingItem(chain[at - 1]);
+                if (at == length / 2)
+                {
+                    broken.TakeAway(at, Array.Empty<int>(), at - 1, "an item");
+                }
+                else
+                {
+                    broken.RestatingItem(chain[at - 1]);
+                }
             }
 
             var reading = named.Read();
@@ -454,24 +319,6 @@ namespace KeePassGate.Tests
 
             Assert.That(StoreAdmissions.Admitted(reading, Key(length + 1)), Is.Not.Null, "each statement names the next");
             Assert.That(StoreAdmissions.Admitted(brokenReading, Key(length + 1)), Is.Null, "a statement in the middle names none");
-        }
-
-        [Test]
-        public void A_statement_whose_renewed_is_absent_names_no_renewal()
-        {
-            // An item alone, restating a record of kind `withdrawn` that holds no `renewed`, which
-            // the form lets it leave out.
-            var store = new Chained(_byLedger);
-            store.Add(Admission(1, from: 0));
-            var record = StoreComposer.Record(One, "withdrawn", "certificate:" + Key(0), StoreComposer.Content(("certificate", Key(0))));
-            store.RestatingItem(StoreComposer.Item(
-                ("certificate", Key(0)), ("id", KeePassGate.Hex.Of(record.Identifier)), ("kind", "withdrawn")));
-
-            var reading = store.Read();
-
-            Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-            Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)));
-            Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null);
         }
 
         [TestCase("nowhere")]
@@ -508,6 +355,197 @@ namespace KeePassGate.Tests
             Assert.That(listing.StandingOf(listing.Records.Single(record => record.AdmissionKey == Key(2))),
                 Is.EqualTo(AdmissionStanding.Uncounted));
             Assert.That(StoreAdmissions.Admitted(reading, Key(2)), Is.Null, "as the gate reads it");
+        }
+
+        /// <summary>
+        /// The tests neither reading of the fixture changes: those over a store the product's own
+        /// acts write, and those over a composed store holding no statement an item restates with
+        /// a `renewed`, which is all a ledger carries. A second reading would repeat the first
+        /// exactly, so each runs once.
+        /// </summary>
+        [TestFixture]
+        public sealed class NothingALedgerCarries
+        {
+            [OneTimeSetUp]
+            public static void Issued()
+            {
+                Issue();
+            }
+
+            [TestCase(true)]
+            [TestCase(false)]
+            public void Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(bool betweenFirst)
+            {
+                // A client paired, renewed twice, and then the first two certificates taken away,
+                // by the product's own act through a store that writes: the newest certificate is
+                // named by each statement on its way back to the pairing, whichever certificate
+                // went first.
+                var store = new MemoryStore();
+                StoreSeeds.Authority(store);
+                var paired = Admit(store, null);
+                var between = Admit(store, paired);
+                var newest = Admit(store, between);
+
+                foreach (var taken in betweenFirst ? new[] { between, paired } : new[] { paired, between })
+                {
+                    StoreSeeds.TakeAway(store, taken.AdmissionKey);
+                }
+
+                using (var reading = store.Read())
+                {
+                    Assert.That(StoreAdmissions.Admitted(reading, newest.AdmissionKey), Is.Not.Null, "the certificate neither act was about");
+                    Assert.That(StoreAdmissions.Admitted(reading, between.AdmissionKey), Is.Null);
+                    Assert.That(StoreAdmissions.Admitted(reading, paired.AdmissionKey), Is.Null);
+                }
+            }
+
+            [Test]
+            public void A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away()
+            {
+                // A client paired, renewed to a certificate whose record does not read, renewed
+                // onward from it twice, and gave the first of those up. The certificate whose
+                // record does not read admitted nobody, so taking it away ends nothing renewed from
+                // it: its statement holds the origin its record names and names nothing, and what
+                // was renewed onward stays refused.
+                var store = new MemoryStore();
+                StoreSeeds.Authority(store);
+                var paired = Admit(store, null);
+                var unread = Unread(store, paired);
+                var between = Admit(store, unread);
+                var onward = Admit(store, between);
+                StoreSeeds.TakeAway(store, between.AdmissionKey);
+                using (var reading = store.Read())
+                {
+                    Assume.That(StoreAdmissions.Admitted(reading, onward.AdmissionKey), Is.Null, "renewed from a certificate that admits nobody");
+                }
+
+                StoreSeeds.TakeAway(store, unread.AdmissionKey);
+
+                using (var reading = store.Read())
+                {
+                    Assert.That(StoreAdmissions.Admitted(reading, onward.AdmissionKey), Is.Null);
+                    Assert.That(StoreAdmissions.Admitted(reading, paired.AdmissionKey), Is.Not.Null, "the certificate it was renewed from");
+                }
+            }
+
+            [Test]
+            public void A_renewal_from_a_certificate_only_a_deletion_record_tells_of_is_not_admitted()
+            {
+                var store = new Chained(false);
+                store.Add(Admission(1, from: 0));
+                store.TakeAway(0, Array.Empty<int>(), null, "a deletion record");
+
+                var reading = store.Read();
+
+                Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)), "the renewal's `from` tells which certificate");
+                Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null, "a statement whose content is nowhere names no renewal");
+            }
+
+            [Test]
+            public void An_admission_whose_certificate_of_origin_is_nowhere_is_not_admitted()
+            {
+                var store = new Chained(false);
+                store.Add(Admission(1, from: 9));
+
+                Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null, "neither admitted nor taken away");
+
+                store.Add(Admission(9));
+
+                Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Not.Null, "its origin admitted");
+            }
+
+            [Test]
+            public void A_renewal_from_a_certificate_several_admissions_name_and_that_was_not_taken_away_is_not_admitted_in_every_order()
+            {
+                var records = new List<StoreComposer.Composed>
+                {
+                    Admission(0),
+                    Admission(0, client: 8),
+                    Admission(1, from: 0),
+                };
+
+                foreach (var order in Orders(records))
+                {
+                    var store = new Chained(false);
+                    foreach (var record in order)
+                    {
+                        store.Add(record);
+                    }
+
+                    Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null, "its origin is admitted by none of them");
+                }
+            }
+
+            [Test]
+            public void A_chain_of_admissions_several_times_longer_than_the_ceiling_on_items_is_answered_without_recursion()
+            {
+                // Each renewal a client makes and keeps adds a step, and a store holds far more
+                // admissions than a summary entry holds items. Followed by a recursion, a chain
+                // this long ends the process rather than failing the test.
+                var length = 3 * StoreFormat.MaxItems;
+                var store = new Chained(false);
+                store.Add(Admission(0));
+                for (var at = 1; at <= length; at++)
+                {
+                    store.Add(Admission(at, from: at - 1));
+                }
+
+                var reading = store.Read();
+
+                Assert.That(StoreAdmissions.Admitted(reading, Key(length)), Is.Not.Null);
+
+                store.Add(Admission(0, client: 8));
+
+                Assert.That(StoreAdmissions.Admitted(store.Read(), Key(length)), Is.Null, "its first certificate listed twice ends every step after it");
+            }
+
+            [Test]
+            public void A_renewal_from_a_certificate_admitted_under_another_authority_is_not_admitted()
+            {
+                // The single admission of the origin names an authority that is not served, so the
+                // origin is admitted by nothing the gate serves.
+                var store = new Chained(false);
+                store.Add(Admission(0, issuer: Hex('b')));
+                store.Add(Admission(1, from: 0));
+
+                Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null);
+            }
+
+            [Test]
+            public void A_renewal_from_a_certificate_whose_client_was_revoked_is_not_admitted()
+            {
+                // The origin admitted under a client key of its own, which a revocation names: the
+                // renewal's own client key is not revoked, and its origin admits nobody all the
+                // same.
+                var store = new Chained(false);
+                store.Add(Admission(0, client: 8));
+                store.Add(Admission(1, from: 0));
+                store.Revoke(8);
+
+                var reading = store.Read();
+
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null);
+            }
+
+            [Test]
+            public void A_statement_whose_renewed_is_absent_names_no_renewal()
+            {
+                // An item alone, restating a record of kind `withdrawn` that holds no `renewed`,
+                // which the form lets it leave out. A ledger carries only a statement holding a
+                // `renewed`, so this store reads the same under both readings.
+                var store = new Chained(false);
+                store.Add(Admission(1, from: 0));
+                var record = StoreComposer.Record(One, "withdrawn", "certificate:" + Key(0), StoreComposer.Content(("certificate", Key(0))));
+                store.RestatingItem(StoreComposer.Item(
+                    ("certificate", Key(0)), ("id", KeePassGate.Hex.Of(record.Identifier)), ("kind", "withdrawn")));
+
+                var reading = store.Read();
+
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)));
+                Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null);
+            }
         }
 
         /// <summary>

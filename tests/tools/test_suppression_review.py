@@ -501,6 +501,12 @@ def _history(root: Path) -> Path:
     return root
 
 
+@pytest.fixture(scope="module")
+def history(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """`_history`, made once for every test here that reads it, since none of them changes it."""
+    return _history(tmp_path_factory.mktemp("history") / "repository")
+
+
 def _analysis(folder: Path, *results: tuple[str, int, bool]) -> Path:
     folder.mkdir()
     runs = [{"tool": {"driver": {"name": "CodeQL", "rules": []}}, "results": [
@@ -512,10 +518,9 @@ def _analysis(folder: Path, *results: tuple[str, int, bool]) -> Path:
     return folder
 
 
-def test_gather_finds_what_a_commit_adds_and_removes(tmp_path: Path) -> None:
-    root = _history(tmp_path / "repository")
+def test_gather_finds_what_a_commit_adds_and_removes(history: Path) -> None:
     findings = [_finding("cs/b", 5)]
-    found, placed = review.gather(root, findings, "HEAD^1")
+    found, placed = review.gather(history, findings, "HEAD^1")
     assert [(m.rule, m.line) for m in found.added] == [("cs/b", 4)]
     assert [(m.rule, m.line) for m in found.removed] == [("cs/a", 3)]
     assert found.stale == [] and found.unaccounted == []
@@ -524,27 +529,25 @@ def test_gather_finds_what_a_commit_adds_and_removes(tmp_path: Path) -> None:
 
 
 def test_on_master_the_review_writes_the_run_summary_and_passes(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path, history: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
-    root = _history(tmp_path / "repository")
     analyzed = _analysis(tmp_path / "analyzed", ("cs/b", 5, True), ("cs/c", 2, True))
     written = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(written))
-    assert review.main(["--analyzed", str(analyzed), "--root", str(root)]) == 0
+    assert review.main(["--analyzed", str(analyzed), "--root", str(history)]) == 0
     printed = capsys.readouterr().out
     assert "::warning file=A.cs,line=2,title=unaccounted suppression::" in printed
     assert "**Suppressed in total: 2**" in written.read_text(encoding="utf-8")
 
 
 def test_on_a_pull_request_the_review_posts_its_notes(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path, history: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str], waits: list[float]) -> None:
-    root = _history(tmp_path / "repository")
     analyzed = _analysis(tmp_path / "analyzed", ("cs/b", 5, True))
     github = FakeGitHub(files=[{"filename": "A.cs", "status": "modified"}])
     monkeypatch.setattr(review, "GitHub", lambda repository, token: github)
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
-    arguments = ["--analyzed", str(analyzed), "--root", str(root), "--repository", "o/r",
+    arguments = ["--analyzed", str(analyzed), "--root", str(history), "--repository", "o/r",
                  "--pull-request", "5", "--commit", "abc"]
     assert review.main(arguments) == 0
     assert [(t["start"], t["line"], t["side"]) for t in github.reviews[0]["threads"]] == [
@@ -554,9 +557,8 @@ def test_on_a_pull_request_the_review_posts_its_notes(
 
 
 def test_a_pull_request_that_cannot_be_written_to_fails_the_review(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path, history: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
-    root = _history(tmp_path / "repository")
     analyzed = _analysis(tmp_path / "analyzed", ("cs/b", 5, True))
 
     class Refusing(FakeGitHub):
@@ -566,7 +568,7 @@ def test_a_pull_request_that_cannot_be_written_to_fails_the_review(
 
     refusing = Refusing(files=[{"filename": "A.cs", "status": "modified"}])
     monkeypatch.setattr(review, "GitHub", lambda repository, token: refusing)
-    arguments = ["--analyzed", str(analyzed), "--root", str(root), "--repository", "o/r",
+    arguments = ["--analyzed", str(analyzed), "--root", str(history), "--repository", "o/r",
                  "--pull-request", "5", "--commit", "abc"]
     assert review.main(arguments) == 1
     assert ("::error::the review could not be written to the pull request (403: Resource not "
@@ -650,26 +652,26 @@ def test_a_pending_review_an_earlier_run_left_is_deleted_before_the_new_one(
     assert waits == [GAP] * 3
 
 
-def test_an_opening_answered_502_is_read_back_and_not_opened_again(waits: list[float]) -> None:
-    github = Fumbling(opening=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(3), "s") == 3
-    assert [len(r["threads"]) for r in github.reviews] == [3]
-    assert waits == [GAP] * 3
-
-
-def test_an_opening_5xx_that_opened_nothing_is_tried_again_after_a_wait(
+@pytest.mark.parametrize(("fumbling", "notes", "waited"), [
+    (lambda: Fumbling(opening=[SERVER], made=True), 3, [GAP] * 3),
+    (lambda: Fumbling(opening=[SERVER]), 2, [60.0, GAP, GAP]),
+    (lambda: Fumbling(adding=[SERVER], made=True), 3, [GAP] * 3),
+    (lambda: Fumbling(submitting=[SERVER], made=True), 2, [GAP, GAP]),
+    (lambda: Fumbling(submitting=[SERVER]), 2, [GAP, GAP, 60.0]),
+], ids=[
+    "an opening answered 502 is read back and not opened again",
+    "an opening 5xx that opened nothing is tried again after a wait",
+    "a thread answered 502 is read back and not added again",
+    "a submission answered 502 is read back rather than sent again",
+    "a submission a 5xx left pending is sent again after a wait",
+])
+def test_a_step_answered_with_a_5xx_is_carried_out_once(
+        fumbling: Callable[[], Fumbling], notes: int, waited: list[float],
         waits: list[float]) -> None:
-    github = Fumbling(opening=[SERVER])
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [len(r["threads"]) for r in github.reviews] == [2]
-    assert waits == [60.0, GAP, GAP]
-
-
-def test_a_thread_answered_502_is_read_back_and_not_added_again(waits: list[float]) -> None:
-    github = Fumbling(adding=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(3), "s") == 3
-    assert [len(r["threads"]) for r in github.reviews] == [3]
-    assert waits == [GAP] * 3
+    github = fumbling()
+    assert review.post(github, 5, "abc", _notes(notes), "s") == notes
+    assert [(r["state"], len(r["threads"])) for r in github.reviews] == [("COMMENTED", notes)]
+    assert waits == waited
 
 
 def test_a_twin_in_the_review_does_not_pass_for_one_a_5xx_left_unmade(waits: list[float]) -> None:
@@ -678,21 +680,6 @@ def test_a_twin_in_the_review_does_not_pass_for_one_a_5xx_left_unmade(waits: lis
     assert review.post(github, 5, "abc", [*_notes(2), twin], "s") == 3
     assert [t["line"] for t in github.reviews[0]["threads"]] == [1, 2, 99]
     assert waits == [GAP, GAP, 60.0, GAP]
-
-
-def test_a_submission_answered_502_is_read_back_rather_than_sent_again(
-        waits: list[float]) -> None:
-    github = Fumbling(submitting=[SERVER], made=True)
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [r["state"] for r in github.reviews] == ["COMMENTED"]
-    assert waits == [GAP, GAP]
-
-
-def test_a_submission_a_5xx_left_pending_is_sent_again_after_a_wait(waits: list[float]) -> None:
-    github = Fumbling(submitting=[SERVER])
-    assert review.post(github, 5, "abc", _notes(2), "s") == 2
-    assert [r["state"] for r in github.reviews] == ["COMMENTED"]
-    assert waits == [GAP, GAP, 60.0]
 
 
 def test_a_refusal_for_rate_is_waited_out_as_long_as_github_asks(waits: list[float]) -> None:
@@ -1145,11 +1132,10 @@ def test_a_last_line_with_no_newline_is_a_line_like_any_other(tmp_path: Path) ->
     assert [(n.kind, n.line, n.span) for n in placed] == [("added", 3, (1, 4))]
 
 
-def test_github_s_own_patch_is_where_its_threads_go(tmp_path: Path) -> None:
-    root = _history(tmp_path / "repository")
+def test_github_s_own_patch_is_where_its_threads_go(history: Path) -> None:
     patch = ("@@ -3,2 +3,3 @@\n-    // codeql[cs/a] why\n     void M() { }\n"
              "+    // codeql[cs/b] the new one\n+    void N() { }\n")
-    _, placed = _gathered(root, _finding("cs/b", 5),
+    _, placed = _gathered(history, _finding("cs/b", 5),
                               files=[review.Changed("A.cs", "A.cs", "modified", patch)])
     assert [(n.kind, n.line, n.span) for n in placed] == [("added", 4, (3, 5)),
                                                           ("removed", 3, (3, 4))]

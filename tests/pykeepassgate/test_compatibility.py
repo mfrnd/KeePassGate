@@ -309,21 +309,23 @@ def test_pairing_through_the_library_keeps_nothing_from_a_gate_it_does_not_work_
     assert list((tmp_path / "kept").iterdir()) == [], "the files opening created are taken away"
 
 
-def test_a_hello_without_a_version_is_from_a_gate_older_than_this_client(
-    gate: FakeGate, pairing_gate: Gate
+@pytest.mark.parametrize(
+    ("version", "kind", "refusal"),
+    [
+        (None, IncompatibleGate, "the gate reports no version"),
+        (2, ProtocolError, "version that is not text"),
+    ],
+    ids=[
+        "a hello without a version is from a gate older than this client",
+        "a hello whose version is not text is a protocol error",
+    ],
+)
+def test_a_hello_whose_version_is_no_text_is_refused(
+    gate: FakeGate, pairing_gate: Gate, version: object, kind: type[Exception], refusal: str
 ) -> None:
-    pairing_gate.version = None
+    pairing_gate.version = version
 
-    with pytest.raises(IncompatibleGate, match="the gate reports no version"):
-        Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT).hello()
-
-
-def test_a_hello_whose_version_is_not_text_is_a_protocol_error(
-    gate: FakeGate, pairing_gate: Gate
-) -> None:
-    pairing_gate.version = 2
-
-    with pytest.raises(ProtocolError, match="version that is not text"):
+    with pytest.raises(kind, match=refusal):
         Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT).hello()
 
 

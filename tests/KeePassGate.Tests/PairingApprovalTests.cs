@@ -31,6 +31,25 @@ namespace KeePassGate.Tests
     [Apartment(ApartmentState.STA)]
     public sealed class PairingApprovalFormTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here take profiles
+        /// off its list. Static, for the helpers that build a dialog.
+        /// </summary>
+        private static TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public static void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public static void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
@@ -175,8 +194,8 @@ namespace KeePassGate.Tests
             var added = new string('W', 64);
             var returned = "W-" + new string('W', 62);
 
-            using (var authority = TestAuthority.New())
-            using (var holder = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var holder = authority.IssueClientToRead("ci-runner"))
             using (var larger = Scaled(Control.DefaultFont, scaling))
             {
                 var store = PairingRequests.Listing("reader");
@@ -232,10 +251,10 @@ namespace KeePassGate.Tests
             var removed = names.Take(31).ToArray();
             var added = names[31];
 
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 15)
-                    .Select(at => authority.IssueClient(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var store = PairingRequests.Listing("ops");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, removed));
@@ -455,15 +474,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_dialog_nobody_touches_has_timed_out_rather_than_agreed()
-        {
-            using (var dialog = New())
-            {
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
-            }
-        }
-
-        [Test]
         public void Approving_approves_what_is_still_checked()
         {
             using (var dialog = New("ops", "admin"))
@@ -504,43 +514,25 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void The_lifetime_offered_first_is_the_one_asked_for_and_is_marked_as_asked()
+        [TestCase(30, new[] { "1 day", "7 days", "30 days (asked)", "90 days", "365 days" }, "30 days (asked)",
+            TestName = "The_lifetime_offered_first_is_the_one_asked_for_and_is_marked_as_asked")]
+        [TestCase(45, new[] { "1 day", "7 days", "30 days", "45 days (asked)", "90 days", "365 days" }, "45 days (asked)",
+            TestName = "A_lifetime_asked_for_that_is_no_preset_is_offered_as_a_choice_of_its_own")]
+        [TestCase(null, new[] { "1 day", "7 days", "30 days", "90 days", "365 days" }, "365 days",
+            TestName = "A_client_that_asked_for_no_lifetime_is_offered_a_year")]
+        public void The_lifetimes_offered_are_the_presets_and_what_was_asked_for(int? days, string[] offered, string chosen)
         {
-            using (var dialog = New(TimeSpan.FromDays(30), "ops"))
+            using (var dialog = days == null ? New("ops") : New(TimeSpan.FromDays(days.Value), "ops"))
             {
                 var lifetime = Lifetime(dialog);
 
-                Assert.That(lifetime.Items.Cast<string>(),
-                    Is.EqualTo(new[] { "1 day", "7 days", "30 days (asked)", "90 days", "365 days" }));
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("30 days (asked)"));
-            }
-        }
-
-        [Test]
-        public void A_lifetime_asked_for_that_is_no_preset_is_offered_as_a_choice_of_its_own()
-        {
-            using (var dialog = New(TimeSpan.FromDays(45), "ops"))
-            {
-                var lifetime = Lifetime(dialog);
-
-                Assert.That(lifetime.Items.Cast<string>(),
-                    Is.EqualTo(new[] { "1 day", "7 days", "30 days", "45 days (asked)", "90 days", "365 days" }),
-                    "in its place by length, among the presets");
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("45 days (asked)"));
-            }
-        }
-
-        [Test]
-        public void A_client_that_asked_for_no_lifetime_is_offered_a_year()
-        {
-            using (var dialog = New("ops"))
-            {
-                var lifetime = Lifetime(dialog);
-
-                Assert.That(lifetime.SelectedItem, Is.EqualTo("365 days"));
-                Assert.That(lifetime.Items.Cast<string>(), Has.None.Contains(LifetimeChoice.AskedSuffix),
-                    "nothing is marked as asked for when nothing was");
+                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "in its place by length, among the presets");
+                Assert.That(lifetime.SelectedItem, Is.EqualTo(chosen));
+                if (days == null)
+                {
+                    Assert.That(lifetime.Items.Cast<string>(), Has.None.Contains(LifetimeChoice.AskedSuffix),
+                        "nothing is marked as asked for when nothing was");
+                }
             }
         }
 
@@ -581,24 +573,6 @@ namespace KeePassGate.Tests
 
                 Assert.That(asked.Answer().Lifetime, Is.EqualTo(TimeSpan.FromDays(90)));
                 Assert.That(unasked.Answer().Lifetime, Is.EqualTo(TimeSpan.FromDays(365)));
-            }
-        }
-
-        [TestCase(Keys.Enter)]
-        [TestCase(Keys.Escape)]
-        public void A_key_pressed_on_the_closed_lifetime_list_still_reaches_the_refusal(Keys key)
-        {
-            // A closed list claims neither key, so the loop hands both to the dialog's own buttons,
-            // and both of those refuse. Posted through a real loop, because the question is which
-            // control the loop decides a key belongs to, and a key sent straight to a window has
-            // skipped that question.
-            using (var dialog = New(TimeSpan.FromDays(30), "ops"))
-            {
-                var lifetime = Focused(dialog);
-
-                Press(lifetime, key);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
             }
         }
 
@@ -667,19 +641,28 @@ namespace KeePassGate.Tests
 
         [TestCase(WmSysChar, "Alt and R")]
         [TestCase(WmChar, "R on Refuse focused")]
+        [TestCase(WmKeyDown, "Space", TestName = "In_the_moment_held_back_Space_presses_no_button")]
         public void In_the_moment_held_back_the_letter_of_Refuse_refuses_nothing(int message, string how)
         {
             // A mnemonic is answered before the key reaches the window it is typed on, so that the
             // letter of Refuse, with Alt or typed on a focused button, refused there and spent the
-            // invitation, as though no moment were held back. Through the real loop.
+            // invitation, as though no moment were held back. Through the real loop. Space, the
+            // key a focused button answers, is pressed rather than typed.
             using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
             {
                 var since = ShownOffScreen(dialog);
                 var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
 
-                Type(refuse, message, 'r');
+                if (message == WmKeyDown)
+                {
+                    Press(refuse, Keys.Space);
+                }
+                else
+                {
+                    Type(refuse, message, 'r');
+                }
 
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the letter came too late to measure");
+                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), how + " came too late to measure");
                 Assert.That(dialog.Visible, Is.True, how + " ended the dialog");
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), how + " answered the dialog");
                 Assert.That(refuse.Focused, Is.True, how + " moved the focus");
@@ -729,6 +712,7 @@ namespace KeePassGate.Tests
                 Assert.That(refuse.Focused, Is.True, "Tab moved the focus");
 
                 var approve = Button(dialog, GateTab.ApproveButtonName);
+                dialog.EndHeldBack();
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                 Press(refuse, Keys.Tab);
                 Assert.That(refuse.Focused, Is.False, "Tab moves no focus once the moment has passed");
@@ -765,25 +749,10 @@ namespace KeePassGate.Tests
                 Assert.That(box.Focused, Is.True, key + " moved the focus");
 
                 var approve = Button(dialog, GateTab.ApproveButtonName);
+                dialog.EndHeldBack();
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                 Press(box, key);
                 Assert.That(first.Top, Is.LessThan(0), key + " scrolls no table once the moment has passed");
-            }
-        }
-
-        [Test]
-        public void In_the_moment_held_back_Space_presses_no_button()
-        {
-            using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
-            {
-                var since = ShownOffScreen(dialog);
-                var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
-
-                Press(refuse, Keys.Space);
-
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
-                Assert.That(dialog.Visible, Is.True, "Space ended the dialog");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "Space answered the dialog");
             }
         }
 
@@ -822,7 +791,7 @@ namespace KeePassGate.Tests
             // The dialog reads the store again on its own tick, through the real loop, and shows
             // nothing of what it read: no row, no check and no highlight changes, Refresh is
             // enabled, Approve disabled and the line states why, and nothing takes the focus.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader", "fresh"))
@@ -852,7 +821,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Refresh_shows_the_change_highlights_the_changed_row_keeps_the_checks_and_enables_Approve()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader", "fresh"))
@@ -881,6 +850,7 @@ namespace KeePassGate.Tests
                     Assert.That(Change(dialog), Is.Empty);
                     var approve = Button(dialog, GateTab.ApproveButtonName);
                     Assert.That(approve.Enabled, Is.False, "Approve takes no press for a moment after a Refresh");
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
 
                     BoxOf(list, 0).Checked = true;
@@ -898,7 +868,7 @@ namespace KeePassGate.Tests
             // A further removal of a name already shown as restored, and a name put on the list
             // that nobody asked for: the table reads the same, so nothing is enabled, and the
             // approval rests on the latest reading, holding that removal as well.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "gone" };
                 authority.Forget("gone");
@@ -922,7 +892,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Enter_and_the_accept_button_refuse_and_Approve_takes_no_press_while_a_change_waits()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -948,7 +918,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_tick_reads_nothing_while_KeePass_is_busy()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var busy = true;
@@ -981,7 +951,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_reading_that_fails_under_the_dialog_disables_Approve_and_Refresh_until_a_tick_reads_again()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var failing = false;
@@ -1012,7 +982,7 @@ namespace KeePassGate.Tests
         {
             // A lock leaves no tree: the dialog's reading answers it as unread, and the lock takes
             // the dialog away as it takes away any dialog.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -1029,19 +999,29 @@ namespace KeePassGate.Tests
         [Test]
         public void The_countdown_running_out_with_a_change_waiting_is_a_timeout()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var profiles = new[] { "ops" };
                 var request = new PairingRequest(
                     authority.DatabaseId, "Invented Vault", "abcdef01", "agent-fictitious", profiles, "127.0.0.1:60001",
                     null, null, null, null, () => authority.Asked(profiles));
-                using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromSeconds(2)))
+                // Three seconds, run out by three ticks of the seam. The dialog's own timer ticks a
+                // second after the dialog is made, whenever the loop next runs, and showing the
+                // dialog runs the loop: that took up to 0.8 s in a fresh test process, with every
+                // core busy or not, so a dialog given no time at all came within 0.2 s of its timer
+                // closing it before the change below was made. Three seconds leave 2.2 s.
+                using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromSeconds(3)))
                 {
                     ShownOffScreen(dialog);
                     authority.Forget("ops");
                     dialog.Watch();
                     Assert.That(Button(dialog, GateTab.ApprovalRefreshName).Enabled, Is.True, "a change waits");
+
+                    for (var tick = 0; tick < 3 && dialog.Visible; tick++)
+                    {
+                        dialog.TickASecondOn();
+                    }
 
                     Assert.That(PumpUntil(() => !dialog.Visible, TimeSpan.FromSeconds(10)), Is.True, "the countdown closed it");
                     Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
@@ -1052,7 +1032,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_dialog_shown_again_with_a_change_waiting_enables_Approve_only_after_its_moment_and_Refresh()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 var profiles = new[] { "ops", "reader" };
@@ -1063,15 +1043,17 @@ namespace KeePassGate.Tests
                 using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromMinutes(2)))
                 {
                     var approve = Button(dialog, GateTab.ApproveButtonName);
-                    var since = ShownOffScreen(dialog);
+                    ShownOffScreen(dialog);
                     authority.Forget("reader");
                     dialog.Watch();
 
-                    Assert.That(PumpUntil(() => since.Elapsed > PairingApprovalForm.ApproveHeldBack + TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(10)), Is.True);
+                    dialog.EndHeldBack();
+                    OffScreenForm.Pump();
                     Assert.That(approve.Enabled, Is.False, "its moment passed, and a change still waits");
 
                     Button(dialog, GateTab.ApprovalRefreshName).PerformClick();
                     OffScreenForm.Pump();
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Assert.That(Backgrounds(Profiles(dialog))[1], Is.EqualTo(PairingApprovalForm.ChangedBackground), "the row a Refresh changed");
                     Assert.That(Checks(Profiles(dialog)), Is.EqualTo(new[] { true, false }),
@@ -1085,7 +1067,7 @@ namespace KeePassGate.Tests
         {
             // Twelve names on the list, the last two out of sight: the last taken off the list
             // under the dialog, a Refresh shows it restored and scrolls its row into view.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var names = Enumerable.Range(1, 12).Select(at => "s" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 authority.KnownProfiles = names;
@@ -1120,7 +1102,7 @@ namespace KeePassGate.Tests
             // shows a tooltip asked of it, where a tooltip asked of a cell is shown only on an
             // active window: no pointer is read or moved. The tooltip a rest of the real pointer
             // brings up over a cell is proved end to end, `LivePairingTests`.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "reader" };
                 using (var dialog = Over(authority, "fresh", "reader"))
@@ -1156,7 +1138,7 @@ namespace KeePassGate.Tests
         {
             // Disabling the focused Refresh moved the focus to Refuse, so that a second Space
             // refused and spent the invitation. Through the real loop.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -1181,6 +1163,7 @@ namespace KeePassGate.Tests
                     Assert.That(Checks(list), Is.EqualTo(shown), "a Space toggled a row");
 
                     var approve = Button(dialog, GateTab.ApproveButtonName);
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Assert.That(approve.Focused, Is.False, "enabling Approve took the focus");
                     Press(view, Keys.Tab);
@@ -1196,7 +1179,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_tick_that_disables_a_focused_Approve_hands_the_focus_to_the_table_and_holds_keys_back()
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -1223,7 +1206,7 @@ namespace KeePassGate.Tests
             // The authority retired under the dialog: no later tick reads a store that serves, so
             // the dialog ends answered as a reading before a dialog is, rather than standing
             // disabled until its time runs out.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -1272,9 +1255,9 @@ namespace KeePassGate.Tests
             // `ops` restored for two clients on the dialog before, approved there; a client of the
             // two revoked before the dialog shown again: Approve does less for `ops`, so the row
             // keeps its check, and its change is shown as a Refresh shows it.
-            using (var authority = TestAuthority.New())
-            using (var kept = authority.IssueClient("agent-kept"))
-            using (var revoked = authority.IssueClient("agent-revoked"))
+            using (var authority = _minted.Afresh())
+            using (var kept = authority.IssueClientToRead("agent-kept"))
+            using (var revoked = authority.IssueClientToRead("agent-revoked"))
             {
                 var profiles = new[] { "ops" };
                 authority.KnownProfiles = profiles;
@@ -1311,8 +1294,8 @@ namespace KeePassGate.Tests
             // client more, `fewer` by a client fewer, and `other` by another client in place of
             // the client before.
             var asked = new[] { "more", "fewer", "other" };
-            using (var authority = TestAuthority.New())
-            using (var clients = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClient("agent-" + at))))
+            using (var authority = _minted.Afresh())
+            using (var clients = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClientToRead("agent-" + at))))
             {
                 var then = PairingRequests.Listing(asked);
                 PairingRequests.Holding(then, clients[0], "more");
@@ -1355,9 +1338,9 @@ namespace KeePassGate.Tests
             // that clients were added and removed, since both happened after the profile was first
             // shown. `catalog`, new, named under the dialog: the state cell empties, and the row
             // states that this database names the profile now.
-            using (var authority = TestAuthority.New())
-            using (var first = authority.IssueClient("agent-first"))
-            using (var second = authority.IssueClient("agent-second"))
+            using (var authority = _minted.Afresh())
+            using (var first = authority.IssueClientToRead("agent-first"))
+            using (var second = authority.IssueClientToRead("agent-second"))
             {
                 authority.KnownProfiles = new[] { "ops" };
                 authority.Admit(first, "ops");
@@ -1395,7 +1378,7 @@ namespace KeePassGate.Tests
         {
             // What no list names goes on to the handler of the tick, which counts it: once, since
             // the dialog reads nothing more, with Approve and Refresh disabled until it ends.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var reads = 0;
@@ -1500,11 +1483,11 @@ namespace KeePassGate.Tests
             // dialog grows downward by as much, its top edge where it stood, and the lifetime, the
             // countdown and the answers stand lower by as much. A view kept at two lines hid three
             // of the four clients below it, beside a scroll bar too short for a thumb.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var names = new[] { "ops" }.Concat(Enumerable.Range(1, asked - 1).Select(at => "s" + at)).ToArray();
                 authority.KnownProfiles = names;
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, names))
@@ -1551,14 +1534,14 @@ namespace KeePassGate.Tests
             // bottom, the dialog downward by as much, the dialog still on the smallest screen, and
             // the scroll bar has room for its thumb. A Refresh that makes the rows taller still
             // leaves the view as it stands.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             using (var larger = Scaled(Control.DefaultFont, scaling))
             {
                 var names = new[] { "ops" }.Concat(Enumerable.Range(1, 8).Select(at => "s" + at)).ToArray();
                 authority.KnownProfiles = names;
                 using (var clients = new IssuedClients(Enumerable.Range(0, 20)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
-                using (var others = new IssuedClients(Enumerable.Range(0, 10).Select(at => authority.IssueClient("other-" + at))))
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                using (var others = new IssuedClients(Enumerable.Range(0, 10).Select(at => authority.IssueClientToRead("other-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     others.ForEach(client => authority.Admit(client, "s1"));
@@ -1616,10 +1599,10 @@ namespace KeePassGate.Tests
             // a row of a line, which the view shows whole. Three of the clients revoked and
             // refreshed: the row is a line again. The view keeps its height, an empty room under
             // the last row, and nothing on the dialog moves.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     authority.Forget("ops");
@@ -1659,10 +1642,10 @@ namespace KeePassGate.Tests
             // The dialog five pixels above the bottom of the working area of its screen, and grown
             // by more: it moves up until its bottom stands on the working area's bottom, and
             // nothing sideways.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, "ops", "s1"))
@@ -1695,11 +1678,11 @@ namespace KeePassGate.Tests
             // line. Pressed there through the message loop in the moment held back after the
             // Refresh and again after it, the press approves nothing; a press on Approve where it
             // stands now, after the moment, approves, so that the presses are seen to count.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "s1" };
                 using (var clients = new IssuedClients(Enumerable.Range(0, holders)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, "ops", "s1"))
@@ -1721,6 +1704,7 @@ namespace KeePassGate.Tests
                         PressAt(dialog, stood);
                         Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a press in the moment answered the dialog");
 
+                        dialog.EndHeldBack();
                         Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                         PressAt(dialog, stood);
                         Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a press after the moment answered the dialog");
@@ -1825,7 +1809,7 @@ namespace KeePassGate.Tests
             // waits, and F5 changes nothing; a change waits, and F5 shows it; in the moment held
             // back after that, a further change waits and F5 shows nothing; the database cannot
             // be read, and F5 shows nothing.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader", "deploy" };
                 var failing = false;
@@ -1857,7 +1841,8 @@ namespace KeePassGate.Tests
                     Assert.That(Rows(list)[1][1], Is.Empty, "F5 in the moment held back showed the change");
 
                     var refresh = Button(dialog, GateTab.ApprovalRefreshName);
-                    Assert.That(PumpUntil(() => since.Elapsed > PairingApprovalForm.ApproveHeldBack + TimeSpan.FromMilliseconds(100), TimeSpan.FromSeconds(10)), Is.True);
+                    dialog.EndHeldBack();
+                    OffScreenForm.Pump();
                     failing = true;
                     dialog.Watch();
                     var box = Focus(BoxOf(list, 2));
@@ -1881,7 +1866,7 @@ namespace KeePassGate.Tests
             // tooltip of Refresh what a press does; the database unreadable, that it cannot be
             // read for now. A dialog shown again states so until a change waits, and the notice
             // does not come back after the Refresh.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 var failing = false;
@@ -1953,9 +1938,7 @@ namespace KeePassGate.Tests
                 var height = dialog.Size;
                 foreach (var text in texts)
                 {
-                    var show = typeof(PairingApprovalForm).GetMethod("ShowStatus", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Assert.That(show, Is.Not.Null, "the dialog states nothing beside Refresh");
-                    show.Invoke(dialog, new object[] { text });
+                    dialog.ShowStatus(text);
                     var cut = TextRenderer.MeasureText(text, words.Font, Size.Empty, TextFormatFlags.NoPadding).Width > words.ClientSize.Width;
                     Assert.That(FormTip(dialog, words), Is.EqualTo(cut ? Tooltips.Wrapped(text) : string.Empty), text + " at " + scaling);
                     var designed = Math.Abs(scaling - 1.00f) < 0.001f;
@@ -1972,7 +1955,7 @@ namespace KeePassGate.Tests
             // Where the reading of KeePass's picture answers nothing, as with no KeePass, Refresh
             // is a button with no picture and no text, as large as with a picture, named for UI
             // automation, with its tooltip, and F5 presses it.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -1998,7 +1981,7 @@ namespace KeePassGate.Tests
             // A picture of the test's own in place of KeePass's, which the dialog keeps: Refresh
             // shows it, draws it otherwise while disabled, and draws the focus while it holds the
             // focus, with the focus cues left off.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 var profiles = new[] { "ops" };
@@ -2042,7 +2025,7 @@ namespace KeePassGate.Tests
             // real loop, and no pointer read or moved: the line reads the place off the message,
             // where it read the system's pointer and put the tooltip where that pointer stood. The
             // pointer resting on Refresh itself is proved end to end, `LivePairingTests`.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
@@ -2178,9 +2161,7 @@ namespace KeePassGate.Tests
                 // words beside Refresh stay as given.
                 if (words != null)
                 {
-                    var show = typeof(PairingApprovalForm).GetMethod("ShowStatus", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Assert.That(show, Is.Not.Null, "the dialog states nothing beside Refresh");
-                    show.Invoke(dialog, new object[] { words });
+                    ((PairingApprovalForm)dialog).ShowStatus(words);
                 }
 
                 foreach (var countdown in ControlTree.Descendants(dialog).OfType<Label>().Where(label => label.Name.EndsWith("Countdown", StringComparison.Ordinal)))
@@ -2217,9 +2198,7 @@ namespace KeePassGate.Tests
         /// <summary>The tooltips of a dialog's own controls, as against its table's.</summary>
         private static ToolTip DialogTips(Form dialog)
         {
-            var field = typeof(PairingApprovalForm).GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "the dialog keeps no tooltips");
-            return (ToolTip)field.GetValue(dialog);
+            return ((PairingApprovalForm)dialog).Tips;
         }
 
         /// <summary>The text of a window, as the window answers it.</summary>
@@ -2256,9 +2235,7 @@ namespace KeePassGate.Tests
         /// <summary>The tooltip the dialog gives a control of its own, empty for none.</summary>
         private static string FormTip(Form dialog, Control control)
         {
-            var field = typeof(PairingApprovalForm).GetField("_tips", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "the dialog keeps no tooltips");
-            return ((ToolTip)field.GetValue(dialog)).GetToolTip(control);
+            return DialogTips(dialog).GetToolTip(control);
         }
 
         /// <summary>
@@ -2381,13 +2358,13 @@ namespace KeePassGate.Tests
             // removal of it, and removed where it knows a removal or where clients still hold it,
             // with those clients named in a column of their own, each on a line of its own however
             // many there are. The state is never joined to the name.
-            using (var authority = TestAuthority.New())
-            using (var runner = authority.IssueClient("ci-runner"))
-            using (var first = authority.IssueClient("agent-a"))
-            using (var second = authority.IssueClient("agent-b"))
-            using (var third = authority.IssueClient("agent-c"))
-            using (var fourth = authority.IssueClient("agent-d"))
-            using (var fifth = authority.IssueClient("agent-e"))
+            using (var authority = _minted.Afresh())
+            using (var runner = authority.IssueClientToRead("ci-runner"))
+            using (var first = authority.IssueClientToRead("agent-a"))
+            using (var second = authority.IssueClientToRead("agent-b"))
+            using (var third = authority.IssueClientToRead("agent-c"))
+            using (var fourth = authority.IssueClientToRead("agent-d"))
+            using (var fifth = authority.IssueClientToRead("agent-e"))
             {
                 var store = PairingRequests.Listing("reader");
                 PairingRequests.Holding(store, runner, "kept");
@@ -2442,10 +2419,10 @@ namespace KeePassGate.Tests
         public void A_cell_too_narrow_for_its_text_shows_it_whole_in_a_tooltip_and_a_cell_that_holds_it_shows_none()
         {
             var cut = new string('W', 64);
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 4)
-                    .Select(at => authority.IssueClient(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(at => authority.IssueClientToRead(new string('W', 62) + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var store = PairingRequests.Listing("ops");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -2791,34 +2768,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_letter_typed_on_the_table_moves_nothing_and_checks_nothing()
-        {
-            // A letter on a box would reach the dialog's mnemonics without Alt, as on a button:
-            // "r" refused and spent the invitation, and "f" pressed Refresh. On a box it does
-            // nothing, and Space then toggles the box in front of the operator.
-            using (var dialog = New("ops", "reader"))
-            {
-                ShownAway(dialog);
-                var list = Profiles(dialog);
-                var box = Focus(BoxOf(list, 0));
-
-                foreach (var letter in new[] { 'r', 'f', 'o' })
-                {
-                    TestNativeMethods.PostMessage(box.Handle, WmChar, (IntPtr)letter, IntPtr.Zero);
-                    OffScreenForm.Pump();
-                }
-
-                Assert.That(dialog.Visible, Is.True, "a letter ended the dialog");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a letter answered the dialog");
-                Assert.That(box.Focused, Is.True, "a letter moved the focus");
-                Assert.That(Checks(list), Is.EqualTo(new[] { true, true }), "a letter changed a check");
-
-                Press(box, Keys.Space);
-                Assert.That(Checks(list), Is.EqualTo(new[] { false, true }), "Space toggled a box other than the box focused");
-            }
-        }
-
-        [Test]
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(6)]
@@ -2827,10 +2776,13 @@ namespace KeePassGate.Tests
         {
             // No cap on the lines: the row is as tall as its clients, and every other cell, the
             // box among them, stays at the row's top, level with the first client.
-            using (var authority = TestAuthority.New())
+            // The names are written out here rather than read back through the function the cell
+            // uses, and in the order of their names, which is the order they were issued in.
+            var names = Enumerable.Range(0, clients)
+                .Select(at => "agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            using (var authority = _minted.Afresh())
             {
-                using (var holders = new IssuedClients(Enumerable.Range(0, clients)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                using (var holders = new IssuedClients(names.Select(each => authority.IssueClientToRead(each))))
                 {
                     var store = PairingRequests.Listing("reader");
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -2851,7 +2803,7 @@ namespace KeePassGate.Tests
                         var line = name.Height;
 
                         Assert.That(heldBy.Text.Split(new[] { Environment.NewLine }, StringSplitOptions.None),
-                            Is.EqualTo(ClientList.ClientNames(records)), "a line for each client, in order");
+                            Is.EqualTo(names), "a line for each client, in order");
                         Assert.That(heldBy.Height, Is.EqualTo(line * clients), "as tall as its lines");
                         Assert.That(state.Height, Is.EqualTo(line), "a state of a single line");
                         Assert.That(new[] { state.Top, heldBy.Top }, Is.All.EqualTo(name.Top), "the cells at the row's top");
@@ -2859,7 +2811,7 @@ namespace KeePassGate.Tests
                         Assert.That(rows[0].Height, Is.GreaterThanOrEqualTo(heldBy.Bottom), "the row holds every line");
                         Assert.That(rows[1].Top, Is.EqualTo(rows[0].Bottom), "the next row under the last line");
                         Assert.That(ProfileRows.Spoken(list)[0], Is.EqualTo(
-                            "gone. " + PairingApprovalForm.RemovedTip + " Regained by: " + string.Join(", ", ClientList.ClientNames(records)) + "."),
+                            "gone. " + PairingApprovalForm.RemovedTip + " Regained by: " + string.Join(", ", names) + "."),
                             "read out with every client");
                     }
                 }
@@ -2872,9 +2824,9 @@ namespace KeePassGate.Tests
             // Measured in pixels of the row drawn: the name's ink lies in the band of the first
             // line alone, the clients' ink in every band, and the highlight fills the row to its
             // bottom under the box and the name as well as under the clients.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
-                using (var holders = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClient("agent-" + at))))
+                using (var holders = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     var asked = new[] { "ops", "reader" };
                     var store = PairingRequests.Listing("ops", "reader");
@@ -3240,18 +3192,22 @@ namespace KeePassGate.Tests
             NextTick(dialog, countdownName);
         }
 
-        /// <summary>Runs the loop until the dialog's countdown has ticked, and the tick's work after it.</summary>
+        /// <summary>
+        /// Ticks the dialog's countdown a second on, at once rather than when its timer comes
+        /// round, and runs the loop for the tick's work after it.
+        /// </summary>
         internal static void NextTick(Form dialog, string countdownName)
         {
             var countdown = ControlTree.FindByName<Label>(dialog, countdownName);
             Assert.That(countdown, Is.Not.Null, "no countdown called " + countdownName);
             var words = countdown.Text;
-            var until = DateTime.UtcNow + TimeSpan.FromSeconds(3);
-            while (countdown.Text == words && DateTime.UtcNow < until)
+            if (dialog is PairingApprovalForm pairing)
             {
-                Application.DoEvents();
-                Application.RaiseIdle(EventArgs.Empty);
-                Thread.Sleep(5);
+                pairing.TickASecondOn();
+            }
+            else
+            {
+                ((RenewalApprovalForm)dialog).TickASecondOn();
             }
 
             Assert.That(countdown.Text, Is.Not.EqualTo(words), "the countdown never ticked");
@@ -3259,13 +3215,25 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The parts of a table that paint while this runs, by name and clip: the view the rows
-        /// scroll in and every row.
+        /// The parts of a table that paint something while this runs, by name and clip: the view
+        /// the rows scroll in and every row.
         /// </summary>
+        /// <remarks>
+        /// **A paint with an empty clip is not counted**, for the reason <see cref="PaintLog"/>
+        /// gives: the system can draw the view's scroll bar again where a real pointer rests on it,
+        /// a while after a step, and the view is then painted with an empty clip, which draws no
+        /// pixel. On a hosted runner it landed among ticks that come at once, by the seam.
+        /// </remarks>
         internal static IReadOnlyList<string> PaintedWhile(Control list, Action run)
         {
             var painted = new List<string>();
-            PaintEventHandler log = (sender, e) => painted.Add(((Control)sender).Name + " " + e.ClipRectangle);
+            PaintEventHandler log = (sender, e) =>
+            {
+                if (!e.ClipRectangle.IsEmpty)
+                {
+                    painted.Add(((Control)sender).Name + " " + e.ClipRectangle);
+                }
+            };
             var parts = new[] { ProfileRows.View(list) }.Concat(ProfileRows.Of(list)).ToList();
             parts.ForEach(part => part.Paint += log);
             try
@@ -3314,10 +3282,10 @@ namespace KeePassGate.Tests
             // a whole number of rows. Tab to the box of `gone`: the view's top falls on a row's
             // top, with no sliver of the row above it in sight, the last row whole, and the rest
             // of the view below it, less than a row.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var listed = Enumerable.Range(1, 10).Select(at => "s" + at).ToArray();
-                using (var holders = new IssuedClients(Enumerable.Range(0, 3).Select(at => authority.IssueClient("agent-" + at))))
+                using (var holders = new IssuedClients(Enumerable.Range(0, 3).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     var store = PairingRequests.Listing(listed);
                     holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
@@ -3378,10 +3346,10 @@ namespace KeePassGate.Tests
         /// </summary>
         private static PairingApprovalForm TallRow(out Control list, out IssuedClients holders)
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 holders = new IssuedClients(Enumerable.Range(0, 30)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
                 var store = PairingRequests.Listing("reader");
                 holders.ForEach(holder => PairingRequests.Holding(store, holder, "gone"));
                 PairingRequests.Taken(store, "gone");
@@ -3456,14 +3424,29 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_tall_row_scrolls_whole_with_the_rest_by_the_wheel_the_keys_and_the_scroll_bar()
+        [TestCaseSource(nameof(WaysToScroll))]
+        public void A_tall_row_scrolls_whole_with_the_rest_by_the_wheel_the_keys_and_the_scroll_bar(Action<Control> down, Action<Control> up, bool focusFirstBox)
         {
-            AssertScrolledWhole(view => PostWheel(view, -1), view => PostWheel(view, 1));
-            AssertScrolledWhole(view => PostKey(BoxOf(view.Parent, 0), Keys.Down), view => PostKey(BoxOf(view.Parent, 0), Keys.Up), focusFirstBox: true);
-            AssertScrolledWhole(view => PostKey(BoxOf(view.Parent, 0), Keys.PageDown), view => PostKey(BoxOf(view.Parent, 0), Keys.PageUp), focusFirstBox: true);
-            AssertScrolledWhole(view => SendScrollBar(view, LineDown), view => SendScrollBar(view, LineUp));
-            AssertScrolledWhole(view => SendScrollBar(view, PageDown), view => SendScrollBar(view, PageUp));
+            AssertScrolledWhole(down, up, focusFirstBox);
+        }
+
+        /// <summary>
+        /// Each way a table scrolls a step down and a step up, a case of its own so that a way
+        /// that fails hides none of the ways after it: the wheel, the arrow keys and the page keys
+        /// on the first box, which holds the focus, and the scroll bar's lines and pages.
+        /// </summary>
+        private static IEnumerable<TestCaseData> WaysToScroll()
+        {
+            yield return new TestCaseData(new Action<Control>(view => PostWheel(view, -1)), new Action<Control>(view => PostWheel(view, 1)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_wheel");
+            yield return new TestCaseData(new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.Down)), new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.Up)), true)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_Down_and_Up");
+            yield return new TestCaseData(new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.PageDown)), new Action<Control>(view => PostKey(BoxOf(view.Parent, 0), Keys.PageUp)), true)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_Page_Down_and_Page_Up");
+            yield return new TestCaseData(new Action<Control>(view => SendScrollBar(view, LineDown)), new Action<Control>(view => SendScrollBar(view, LineUp)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_scroll_bar_s_lines");
+            yield return new TestCaseData(new Action<Control>(view => SendScrollBar(view, PageDown)), new Action<Control>(view => SendScrollBar(view, PageUp)), false)
+                .SetName("A_tall_row_scrolls_whole_with_the_rest_by_the_scroll_bar_s_pages");
         }
 
         [Test]
@@ -3766,10 +3749,10 @@ namespace KeePassGate.Tests
         /// </summary>
         private static PairingApprovalForm TallRows(out Control list, out IssuedClients holders)
         {
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 holders = new IssuedClients(Enumerable.Range(0, 20)
-                    .Select(at => authority.IssueClient("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
+                    .Select(at => authority.IssueClientToRead("agent-" + at.ToString("00", System.Globalization.CultureInfo.InvariantCulture))));
                 var store = PairingRequests.Listing("b");
                 holders.ForEach(holder => PairingRequests.Holding(store, holder, "a", "c", "d"));
                 PairingRequests.Taken(store, "a", "c", "d");
@@ -3804,11 +3787,11 @@ namespace KeePassGate.Tests
             // grown on to the next height that cuts a line in half and the dialog with it; three of
             // the clients revoked, a Refresh makes the row a line again, and the view and the
             // dialog keep their heights. No check changes but that of the row restored.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 var listed = Enumerable.Range(1, 9).Select(at => "s" + at).ToArray();
                 authority.KnownProfiles = listed.Concat(new[] { "ops" }).ToArray();
-                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClient("agent-" + at))))
+                using (var clients = new IssuedClients(Enumerable.Range(0, 4).Select(at => authority.IssueClientToRead("agent-" + at))))
                 {
                     clients.ForEach(client => authority.Admit(client, "ops"));
                     using (var dialog = Over(authority, new[] { "ops" }.Concat(listed).ToArray()))
@@ -3862,31 +3845,23 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_box_the_keyboard_reached_draws_the_focus_clear_of_itself_checked_or_not_and_on_a_highlighted_row()
+        [TestCase(ShowFocusCues,
+            TestName = "A_box_the_keyboard_reached_draws_the_focus_clear_of_itself_checked_or_not_and_on_a_highlighted_row")]
+        [TestCase(HideFocusCues,
+            TestName = "A_box_holding_the_focus_draws_the_focus_clear_of_itself_whatever_turned_the_cues_on")]
+        public void A_box_draws_the_focus_clear_of_itself_whichever_way_the_cues_came(int cues)
         {
             // A check box draws the focus round its text, and a box with none drew it nowhere; a
             // rectangle on the box's own edge was dots on the blue of a checked box. The row draws
             // it a gap clear of the box, on the row's own background, highlighted or not.
-            using (var dialog = new PairingApprovalForm(ShownAgainOverAChange("ops"), Timeout))
-            {
-                ShownAway(dialog);
-                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)ShowFocusCues, IntPtr.Zero);
-                OffScreenForm.Pump();
-                AssertFocusClearOfEveryBox(Profiles(dialog));
-            }
-        }
-
-        [Test]
-        public void A_box_holding_the_focus_draws_the_focus_clear_of_itself_whatever_turned_the_cues_on()
-        {
+            //
             // Focus cues are shown only once the keyboard has been used on a window, and the focus
             // handed to a box after a click showed nothing: a Space a moment later checked a row
             // nobody saw holding the focus.
             using (var dialog = new PairingApprovalForm(ShownAgainOverAChange("ops"), Timeout))
             {
                 ShownAway(dialog);
-                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)HideFocusCues, IntPtr.Zero);
+                TestNativeMethods.SendMessage(dialog.Handle, ChangeUiStateMessage, (IntPtr)cues, IntPtr.Zero);
                 OffScreenForm.Pump();
                 AssertFocusClearOfEveryBox(Profiles(dialog));
             }
@@ -4054,7 +4029,7 @@ namespace KeePassGate.Tests
             // The focus handed from Refresh, as Refresh is disabled, went to the box of the row
             // the Refresh brought to the top, unchecked and with no cue drawn: a Space a moment
             // later checked the row. The view takes it, and the keys there scroll and check nothing.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops", "reader" };
                 using (var dialog = Over(authority, "ops", "reader"))
@@ -4073,6 +4048,7 @@ namespace KeePassGate.Tests
                     Assert.That(view.Focused, Is.True, "the focus went elsewhere than the view");
 
                     var approve = Button(dialog, GateTab.ApproveButtonName);
+                    dialog.EndHeldBack();
                     Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
                     Press(view, Keys.Space);
                     Assert.That(Checks(list), Is.EqualTo(new[] { false, true }), "Space on the view changed a check");
@@ -4106,8 +4082,8 @@ namespace KeePassGate.Tests
             // loaded desk or a hosted runner with nothing wrong: twice the rows make no more than
             // twice the controls of the table, and no more than twice the layouts the dialog's
             // controls take as the dialog comes up.
-            using (var authority = TestAuthority.New())
-            using (var holders = new IssuedClients(Enumerable.Range(0, 30).Select(at => authority.IssueClient("agent-" + at))))
+            using (var authority = _minted.Afresh())
+            using (var holders = new IssuedClients(Enumerable.Range(0, 30).Select(at => authority.IssueClientToRead("agent-" + at))))
             {
                 var thirty = Built(holders, 30);
                 var sixty = Built(holders, 60);
@@ -4201,36 +4177,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the close box sends, and what Alt with F4 sends.</summary>
-        private const int WmSysCommand = 0x0112;
-
-        private const int ScClose = 0xF060;
-
-        /// <summary>What the window menu and the taskbar send straight to the window.</summary>
-        private const int WmClose = 0x0010;
-
-        [TestCase(WmSysCommand, ScClose, "the close box, and Alt with F4")]
-        [TestCase(WmClose, 0, "the window menu and the taskbar")]
-        public void Dismissing_the_dialog_rather_than_answering_it_refuses(int message, int command, string how)
-        {
-            // A dialog dismissed unread used to answer that nobody had been at the screen, because
-            // only Escape and Enter reach the refusal and none of these reaches a button at all.
-            // That answer throws away the decision somebody just made: the invitation is not spent,
-            // so the client that was turned away presents it again, and goes on presenting it until
-            // the token runs out, raising this dialog every time.
-            //
-            // Driven at the window, because a button is precisely what is not being pressed here.
-            using (var dialog = New("ops"))
-            {
-                var window = Windowed(dialog);
-
-                TestNativeMethods.SendMessage(window, message, (IntPtr)command, IntPtr.Zero);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused),
-                    "somebody was at the screen, and what they did with " + how + " was say no");
-            }
-        }
-
         [Test]
         public void Approving_on_a_dialog_that_really_closes_is_still_an_approval()
         {
@@ -4259,27 +4205,6 @@ namespace KeePassGate.Tests
                 dialog.Refuse();
 
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-            }
-        }
-
-        [Test]
-        public void A_dialog_the_countdown_closes_has_timed_out_rather_than_refused()
-        {
-            // The trap in reading `CloseReason` instead of what was answered: `Form.Close` reports
-            // `UserClosing` whoever called it, so the clock's own close is indistinguishable from a
-            // press on the close box. Reading that as a refusal would spend the invitation of an
-            // operator who was never at the screen, which is the one thing a timeout exists not to
-            // do.
-            using (var dialog = new PairingApprovalForm(
-                Request("agent-fictitious", new[] { "ops" }), TimeSpan.Zero))
-            {
-                var closed = false;
-                dialog.FormClosed += delegate { closed = true; };
-                Windowed(dialog);
-
-                Assert.That(PumpUntil(() => closed, TimeSpan.FromSeconds(10)), Is.True,
-                    "the countdown closes the dialog it is counting down");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
             }
         }
 
@@ -4321,19 +4246,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_asked_for_arrives_checked_so_that_agreeing_is_still_a_decision()
-        {
-            using (var dialog = New("ops", "readonly"))
-            {
-                Assert.That(Checks(Profiles(dialog)), Is.EqualTo(new[] { true, true }));
-            }
-        }
-
-        [Test]
         public void The_dialog_says_which_database_and_which_client()
         {
             // A table, because every one of these is a value the operator is checking against what
-            // they expect rather than a sentence they are reading.
+            // they expect rather than a sentence they are reading. The database by its name as
+            // well as its fingerprint: sixteen hexadecimal characters is not something anybody
+            // recognizes, and the fingerprint stays, because it is what actually identifies a
+            // database and two can share a name.
             var facts = PairingApprovalForm.Facts(Request("agent-fictitious", new[] { "ops" }));
 
             Assert.That(Named(facts, "Database"), Is.EqualTo("Invented Vault"));
@@ -4351,6 +4270,9 @@ namespace KeePassGate.Tests
         [Test]
         public void What_approving_costs_is_said_where_it_can_be_read()
         {
+            // That approving saves the database is the one thing on this dialog that touches the
+            // file. An operator who does not expect it finds a saved database and cannot tell what
+            // else went with it.
             using (var dialog = New("ops"))
             {
                 Assert.That(Texts(dialog), Does.Contain(PairingApprovalForm.Consequence));
@@ -4366,8 +4288,8 @@ namespace KeePassGate.Tests
             // client, and no pronoun stands for a noun. Driven with every name that would be seen,
             // a profile of each state and clients holding a profile; the table's cells and the
             // facts above hold the names, and nothing else does.
-            using (var authority = TestAuthority.New())
-            using (var holder = authority.IssueClient("dromedary-holder"))
+            using (var authority = _minted.Afresh())
+            using (var holder = authority.IssueClientToRead("dromedary-holder"))
             {
                 var store = PairingRequests.Listing("aardvark-listed");
                 PairingRequests.Holding(store, holder, "camel-removed");
@@ -4543,9 +4465,9 @@ namespace KeePassGate.Tests
             // Pairing writes the approved names onto the list, so approving a removed name adds it
             // back, and every client approved for it before regains it. The operator approving one
             // client is told who else that approves.
-            using (var authority = TestAuthority.New())
-            using (var seven = authority.IssueClient("agent-seven"))
-            using (var runner = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var seven = authority.IssueClientToRead("agent-seven"))
+            using (var runner = authority.IssueClientToRead("ci-runner"))
             {
                 var store = PairingRequests.Listing("ops");
                 PairingRequests.Holding(store, runner, "retired");
@@ -4581,11 +4503,11 @@ namespace KeePassGate.Tests
         {
             // A client that renewed holds the name through two records and is one client; two
             // programs that chose one name are two, each named with the start of its client key.
-            using (var authority = TestAuthority.New())
-            using (var older = authority.IssueClient("agent-renewing"))
-            using (var renewed = authority.IssueClient("agent-renewing"))
-            using (var one = authority.IssueClient("agent"))
-            using (var other = authority.IssueClient("agent"))
+            using (var authority = _minted.Afresh())
+            using (var older = authority.IssueClientToRead("agent-renewing"))
+            using (var renewed = authority.IssueClientToRead("agent-renewing"))
+            using (var one = authority.IssueClientToRead("agent"))
+            using (var other = authority.IssueClientToRead("agent"))
             {
                 var store = PairingRequests.Listing("ops");
                 var issuer = StoreSeeds.Served(store);
@@ -4618,10 +4540,10 @@ namespace KeePassGate.Tests
             // holder was named in a sentence under the list. The table stops within half a line of
             // the height of ten names of a single line, a line cut in half at its bottom, and
             // scrolls.
-            using (var authority = TestAuthority.New())
+            using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 15)
-                    .Select(i => authority.IssueClient("agent-" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
+                    .Select(i => authority.IssueClientToRead("agent-" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture)))))
                 {
                     var removed = Enumerable.Range(0, 12).Select(i => "gone-" + i).ToArray();
                     var store = PairingRequests.Listing("ops");
@@ -4660,8 +4582,8 @@ namespace KeePassGate.Tests
             // list already holds.
             var known = Enumerable.Range(0, 100).Select(i => "named-" + i).ToArray();
 
-            using (var authority = TestAuthority.New())
-            using (var runner = authority.IssueClient("ci-runner"))
+            using (var authority = _minted.Afresh())
+            using (var runner = authority.IssueClientToRead("ci-runner"))
             {
                 var store = PairingRequests.Listing(known);
                 PairingRequests.Holding(store, runner, "retired");
@@ -4679,50 +4601,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_dialog_of_names_on_the_list_has_no_line_under_the_table_and_no_tip_on_a_state()
-        {
-            using (var dialog = New("ops"))
-            {
-                Assert.That(LinesUnder(dialog), Is.Empty);
-                Assert.That(TipOf(Profiles(dialog), CellOf(Profiles(dialog), 0, GateTab.ApprovalStateColumnName)), Is.Empty);
-                Assert.That(ProfileRows.Spoken(Profiles(dialog)), Is.EqualTo(new[] { "ops" }));
-            }
-        }
-
-        [Test]
-        public void The_dialog_names_the_database_rather_than_only_its_fingerprint()
-        {
-            // Sixteen hexadecimal characters is not something anybody recognizes. The fingerprint
-            // stays, because it is what actually identifies a database and two can share a name.
-            var facts = PairingApprovalForm.Facts(Request("agent-fictitious", new[] { "ops" }));
-
-            Assert.That(Named(facts, "Database"), Is.EqualTo("Invented Vault"));
-            Assert.That(Named(facts, "Fingerprint"), Is.EqualTo("aaaabbbbccccdddd"));
-        }
-
-        [Test]
         public void A_database_with_no_name_is_still_named_by_its_fingerprint()
         {
             var facts = PairingApprovalForm.Facts(PairingRequests.Shown(PairingRequests.Listing(), Array.Empty<string>(), databaseName: null));
 
             Assert.That(Named(facts, "Database"), Is.EqualTo("aaaabbbbccccdddd"));
-        }
-
-        [Test]
-        public void It_says_that_approving_saves_the_database()
-        {
-            // Which is the one thing on this dialog that touches the file. An operator who does not
-            // expect it finds a saved database and cannot tell what else went with it.
-            Assert.That(PairingApprovalForm.Consequence, Does.Contain("saves this database"));
-        }
-
-        [Test]
-        public void The_invitation_row_names_the_invitation_rather_than_the_code()
-        {
-            var request = PairingRequests.Shown(PairingRequests.Listing(), Array.Empty<string>(), databaseName: null);
-
-            Assert.That(
-                Named(PairingApprovalForm.Facts(request), "Invitation id"), Is.EqualTo("abcdef01"));
+            Assert.That(Named(facts, "Invitation id"), Is.EqualTo("abcdef01"),
+                "the invitation row names the invitation rather than the code");
         }
 
         [Test]

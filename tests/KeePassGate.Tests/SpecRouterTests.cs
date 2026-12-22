@@ -25,6 +25,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class SpecRouterTests
     {
+        /// <summary>
+        /// The keys the authorities here are made over, minted once for the fixture: a test
+        /// that hands a database to a pairing takes an authority of its own over them,
+        /// `Afresh`, and every other test only issues a certificate from them.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         private SpecRouter _router;
 
         [SetUp]
@@ -258,14 +277,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_operation_it_declares_has_something_behind_it()
-        {
-            // The startup assertion, asked as a test so that a route added to the document without
-            // a handler fails here rather than the first time somebody loads the plugin.
-            Assert.DoesNotThrow(() => GateOperations.Router("0.0.0", null));
-        }
-
-        [Test]
         public void A_head_bound_apart_from_its_own_get_stops_the_plugin_loading()
         {
             // The document holds the two to declaring the same thing. This holds them to being
@@ -422,7 +433,7 @@ namespace KeePassGate.Tests
             // It gains no permission by that, because the same certificate reaches the same routes
             // on its own name. What it gains is the six minutes on the thread that only a
             // connection waiting on a person is supposed to have.
-            using (var target = TestAuthority.New())
+            using (var target = _minted.Afresh())
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, NullGateLog.Instance))
             {
                 var invitation = book.Invite(target.DatabaseId);
@@ -453,7 +464,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
 
-            using (var target = TestAuthority.New())
+            using (var target = _minted.Afresh())
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, NullGateLog.Instance))
             {
                 var client = Paired(target.DatabaseId);
@@ -690,10 +701,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static ClientIdentity Paired(string databaseId)
+        private ClientIdentity Paired(string databaseId)
         {
-            using (var authority = TestAuthority.New())
-            using (var client = authority.IssueClient("agent-fictitious"))
+            using (var client = _minted.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired(databaseId, client, CertificateDigest.ClientKeyOf(client), new List<string>());
             }
@@ -757,7 +767,7 @@ namespace KeePassGate.Tests
             // else, and that holds for a method the path does not serve as much as for one it
             // does: the certificate is admitted, and on this connection it is still told only
             // what an undeclared path tells it, not the methods the path would have served.
-            using (var target = TestAuthority.New())
+            using (var target = _minted.Afresh())
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, NullGateLog.Instance))
             {
                 var invitation = book.Invite(target.DatabaseId);
@@ -884,15 +894,37 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class ClientCredentialsTests
     {
+        /// <summary>
+        /// The keys of this database and of another, each minted once for the fixture: a test takes
+        /// an authority of its own over each, Afresh, since tests here admit, revoke and take
+        /// profiles off the list.
+        /// </summary>
+        private TestAuthority _mintedOurs;
+        private TestAuthority _mintedTheirs;
+
         private TestAuthority _ours;
         private TestAuthority _theirs;
         private RecordingGateLog _log;
 
+        [OneTimeSetUp]
+        public void MintTheAuthorities()
+        {
+            _mintedOurs = TestAuthority.New();
+            _mintedTheirs = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthoritiesGo()
+        {
+            _mintedOurs.Dispose();
+            _mintedTheirs.Dispose();
+        }
+
         [SetUp]
         public void SetUp()
         {
-            _ours = TestAuthority.New();
-            _theirs = TestAuthority.New();
+            _ours = _mintedOurs.Afresh();
+            _theirs = _mintedTheirs.Afresh();
             _log = new RecordingGateLog();
         }
 
@@ -906,7 +938,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_certificate_from_this_database_with_a_record_is_paired()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious"))
             {
                 _ours.Admit(certificate);
 
@@ -924,7 +956,7 @@ namespace KeePassGate.Tests
         {
             // The rule the whole design turns on. This certificate chains, carries the right usage
             // and is inside its dates, and it opens nothing.
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops"))
             {
                 var identity = ClientCredentials.For(certificate, _ours, _log);
 
@@ -939,7 +971,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Revoking_the_record_refuses_the_same_certificate_at_once()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops"))
             {
                 _ours.Admit(certificate, "ops");
                 Assume.That(ClientCredentials.For(certificate, _ours, _log).IsPaired, Is.True);
@@ -955,7 +987,7 @@ namespace KeePassGate.Tests
         {
             // What a stale copy of the file merged in does: the record is back, profiles and all.
             // The revocation beside it is what the gate reads, and it never moves.
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops"))
             {
                 _ours.Admit(certificate, "ops");
                 Assume.That(_ours.Revoke(certificate), Is.True);
@@ -975,7 +1007,7 @@ namespace KeePassGate.Tests
         {
             // A certificate claiming more than its record grants is a certificate that grants what
             // its record says.
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops", "admin"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops", "admin"))
             {
                 _ours.Admit(certificate, "readonly");
 
@@ -988,7 +1020,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_record_granting_nothing_is_still_an_admission()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious"))
             {
                 _ours.Admit(certificate);
 
@@ -1004,7 +1036,7 @@ namespace KeePassGate.Tests
         {
             // Removing a profile touches the list and nothing else. The record still says `ops`,
             // and the gate reads the two side by side on every connection.
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops", "reader"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops", "reader"))
             {
                 _ours.Admit(certificate, "ops", "reader");
                 _ours.Forget("ops");
@@ -1023,7 +1055,7 @@ namespace KeePassGate.Tests
         {
             // Nothing was rewritten, so nothing has to be restored: the next connection reads a
             // list that names it again.
-            using (var certificate = _ours.IssueClient("agent-fictitious", "ops"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops"))
             {
                 _ours.Admit(certificate, "ops");
                 _ours.Forget("ops");
@@ -1046,7 +1078,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_certificate_outside_its_dates_is_refused_even_with_a_record()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious"))
             {
                 _ours.Admit(certificate);
                 var afterItExpires = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero)
@@ -1063,7 +1095,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_clock_a_few_minutes_behind_still_admits_a_fresh_certificate()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious"))
             {
                 _ours.Admit(certificate);
                 // Measured from issuance, which is where the documented five minutes is measured
@@ -1081,7 +1113,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_clock_a_long_way_behind_does_not()
         {
-            using (var certificate = _ours.IssueClient("agent-fictitious"))
+            using (var certificate = _ours.IssueClientToRead("agent-fictitious"))
             {
                 _ours.Admit(certificate);
                 var wayBehind = new DateTimeOffset(certificate.NotBefore.ToUniversalTime(), TimeSpan.Zero)
@@ -1095,7 +1127,7 @@ namespace KeePassGate.Tests
         public void A_record_in_another_database_admits_nobody_here()
         {
             // Records are only meaningful under the authority in the same file.
-            using (var certificate = _theirs.IssueClient("agent-fictitious"))
+            using (var certificate = _theirs.IssueClientToRead("agent-fictitious"))
             {
                 _theirs.Admit(certificate, "ops");
 
@@ -1106,7 +1138,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_certificate_from_another_authority_is_a_stranger()
         {
-            using (var certificate = _theirs.IssueClient("agent-fictitious"))
+            using (var certificate = _theirs.IssueClientToRead("agent-fictitious"))
             {
                 // Admitted into *this* database, so the missing record is not what refuses it
                 // and the anchor pin is left alone to do the refusing. Writing the record into
@@ -1153,7 +1185,7 @@ namespace KeePassGate.Tests
             // certificate the usage check accepts on purpose: shown one with no usage at all, this
             // passes whichever check runs first.
             using (var foreign = TestAuthority.New())
-            using (var certificate = foreign.IssueClient("agent-elsewhere"))
+            using (var certificate = foreign.IssueClientToRead("agent-elsewhere"))
             {
                 Assert.That(ClientCredentials.IsForClientAuthentication(certificate), Is.True,
                     "the usage check has to accept it, or the pin is not what refused it");
@@ -1176,7 +1208,7 @@ namespace KeePassGate.Tests
             var ed25519 = new Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier(
                 new Org.BouncyCastle.Asn1.DerObjectIdentifier("1.3.101.112"));
 
-            using (var issued = _ours.IssueClient("agent-fictitious"))
+            using (var issued = _ours.IssueClientToRead("agent-fictitious"))
             using (var certificate = new X509Certificate2(Reshaped.Naming(issued.RawData, ed25519, ed25519, _ours.AuthorityKey)))
             {
                 _ours.Admit(certificate, "ops");

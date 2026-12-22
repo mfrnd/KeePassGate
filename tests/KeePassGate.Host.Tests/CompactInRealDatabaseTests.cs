@@ -42,11 +42,16 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_compaction_at_OK_over_a_store_of_a_thousand_writes_names_every_summary_entry_replaced_and_is_kept_by_a_save()
+        public void A_compaction_at_OK_over_a_store_of_a_hundred_writes_names_every_summary_entry_replaced_and_is_kept_by_a_save()
         {
-            // A thousand writes of the plugin's own, each replacing the summary entry before it
-            // with a deletion record and naming every summary entry before it in `after`.
-            var revoked = Enumerable.Range(0, 1000).Select(Client).ToList();
+            // A hundred writes of the plugin's own, each replacing the summary entry before it
+            // with a deletion record and naming every summary entry before it in `after`. **A
+            // hundred, because no count the compaction reads is near it**: the store compacts by
+            // itself at `StoreRoom.Line` names and a ledger's string holds thousands of them,
+            // `StoreRecord.Lists`, so more writes show nothing more, and since each names every
+            // summary entry before it, their cost grows faster than their count. How a store's
+            // size costs is `StoreReadingCostTests`'s to measure.
+            var revoked = Enumerable.Range(0, 100).Select(Client).ToList();
             foreach (var client in revoked)
             {
                 StoreSeeds.Revoke(Seeds(), client);
@@ -58,7 +63,7 @@ namespace KeePassGate.Host.Tests
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 named = CompactActs.Names(reading.InForce).Count;
-                Assert.That(named, Is.GreaterThan(1000), "every summary entry ever written is named");
+                Assert.That(named, Is.GreaterThan(revoked.Count), "every summary entry ever written is named");
                 Assert.That(reading.InForce.Room.Named, Is.EqualTo(named));
             }
 

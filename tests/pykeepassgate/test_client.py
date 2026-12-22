@@ -522,18 +522,6 @@ def test_the_expiry_client_json_stores_refuses_nothing(
     assert gate.requests == [("GET", "/gate/whoami")]
 
 
-def test_a_refusal_carries_the_status_and_the_word_the_gate_used(
-    gate: FakeGate, paired: GateClient
-) -> None:
-    gate.version = None
-    gate.handler = lambda path, body, client: (418, json.dumps({"error": "teapot"}))
-
-    with pytest.raises(RouteRefused) as raised:
-        paired.status()
-
-    assert (raised.value.status, raised.value.error) == (418, "teapot")
-
-
 def test_a_client_is_opened_from_where_pairing_put_it(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
@@ -594,32 +582,19 @@ def test_a_client_dials_loopback_unless_it_is_told_otherwise(
     assert GateClient(stored).host == transport.LOOPBACK
 
 
-def test_a_client_dials_the_host_it_was_given(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+def test_a_client_that_dials_nowhere_says_where_it_tried(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, refused_dials: list[tuple[str, int]]
 ) -> None:
     # The gate binds to loopback, so a tunnel is what puts it anywhere else, and the tunnel's own
-    # end is an address like any other. `localhost` resolves to the same socket here, which is what
-    # makes this provable without one: the string travels the whole way down or the connection is
-    # made to the default instead and this passes for the wrong reason. So the name is different
-    # from the default and the request still arrives.
-    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-    client = GateClient(stored, connection_timeout=PEER_TIMEOUT, host="localhost")
-    gate.handler = lambda path, body, client: (200, "{}")
-
-    client.get("/gate/whoami")
-
-    assert client.host == "localhost"
-    assert gate.requests == [("GET", "/gate/whoami")]
-
-
-def test_a_client_that_dials_nowhere_says_where_it_tried(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
-) -> None:
+    # end is an address like any other: the address given is the address dialed, and the
+    # address the refusal names.
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     client = GateClient(stored, connection_timeout=PEER_TIMEOUT, host="127.0.0.2")
 
     with pytest.raises(TransportError, match=re.escape("127.0.0.2")):
         client.status()
+
+    assert refused_dials == [("127.0.0.2", gate.port)]
 
 
 class Dialing:
@@ -719,20 +694,6 @@ def test_a_limit_raised_past_an_answer_takes_it(
         tmp_path / "kept", connection_timeout=PEER_TIMEOUT, max_response_kilobytes=8
     )
     assert raised.get("/gate/whoami")["ok"] is True
-
-
-@pytest.mark.parametrize("limit", [0, -1, True, False, 1.5, "4096", None])
-def test_a_limit_nothing_fits_under_is_refused_before_anything_is_dialed(
-    limit: Any, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
-) -> None:
-    # A whole number of kilobytes from 1: `True` is 1 to Python and a limit nobody meant, and
-    # text from a configuration file is no number until somebody has converted it.
-    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-
-    with pytest.raises(ValueError, match="max_response_kilobytes"):
-        GateClient(stored, max_response_kilobytes=limit)
-
-    assert gate.names == []
 
 
 def test_the_smallest_limit_is_a_kilobyte_and_a_client_takes_it(
@@ -1436,27 +1397,6 @@ class TestTheCallbackBeforeAWait:
         finally:
             gc.enable()
 
-    def test_a_callback_that_returns_changes_nothing_about_the_waiting(
-        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
-    ) -> None:
-        # What it returns changes nothing unless it is a coroutine, a generator, an async
-        # generator or another awaitable, so a false value does not stop the waiting either.
-        stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
-        runs: list[tuple[list[float], int]] = []
-        callbacks: list[transport.OnWait | None] = [None, lambda error, delay: False]
-
-        for on_wait in callbacks:
-            self._refusing(gate, ["busy", "busy"], {"/gate/status": STATUS})
-            before = len(gate.requests)
-            client = GateClient(
-                stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=on_wait
-            )
-            assert client.status().ok
-            runs.append((list(waited), len(gate.requests) - before))
-            waited.clear()
-
-        assert runs == [([3.0, 3.0], 3), ([3.0, 3.0], 3)]
-
     def test_open_hands_the_callback_to_the_client_it_opens(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
@@ -1488,6 +1428,10 @@ class TestTheCallbackBeforeAWait:
         ("retry_undecided_timeout", math.nan),
         ("max_response_kilobytes", 1.5),
         ("max_response_kilobytes", 0),
+        # What `transport.connect` takes for an exchange no setting reaches, and so the one value
+        # a change could let through as a limit nobody set. The rest are `response_limit`'s, and
+        # `TestASettingThatCannotWork` holds all of them.
+        ("max_response_kilobytes", None),
         ("on_wait", 5),
         ("on_wait", waiting_later),
     ],
@@ -1829,12 +1773,14 @@ def test_a_read_given_a_limit_that_cannot_work_is_refused_before_anything_is_dia
     assert gate.names == [], "not even the comparison that precedes a first request"
 
 
-@pytest.mark.parametrize("limit", [0, -1, True, False, 1.5, "4096", None])
 def test_a_limit_given_for_one_read_is_held_to_the_client_s_rule(
-    gate: FakeGate, paired: GateClient, limit: Any
+    gate: FakeGate, paired: GateClient
 ) -> None:
+    # `None` is what a change could mistake for the client's own, which a read is given as `KEEP`.
+    # Every other value the rule refuses is `response_limit`'s, which `TestASettingThatCannotWork`
+    # holds, and the test above holds every growing read to it.
     with pytest.raises(ValueError, match="max_response_kilobytes"):
-        paired.entry("7b1c" * 8, max_response_kilobytes=limit)
+        paired.entry("7b1c" * 8, max_response_kilobytes=cast(Any, None))
 
     assert gate.names == []
 

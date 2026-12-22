@@ -24,6 +24,8 @@ namespace KeePassGate.Tests
     ///
     /// **In an application domain of its own**, as <see cref="ChooserListsFitTests"/> is and for
     /// its reason: visual styles are turned on for a whole domain and cannot be turned off again.
+    /// A domain for the fixture rather than a domain a case, since every case turns them on:
+    /// what a case finds in the domain is what it would have found in a domain of its own.
     /// **Shown, so it runs alone and holds the desktop.**
     /// </remarks>
     [TestFixture]
@@ -32,6 +34,34 @@ namespace KeePassGate.Tests
     [Desktop]
     public sealed class ThemedApprovalTests
     {
+        /// <summary>
+        /// The domain the fixture's dialogs are shown in, made once for the fixture.
+        /// </summary>
+        private static AppDomain _domain;
+
+        /// <summary>The object that shows them, made in that domain.</summary>
+        private static ThemedApprovals _approvals;
+
+        [OneTimeSetUp]
+        public static void MakeTheDomain()
+        {
+            var setup = new AppDomainSetup
+            {
+                ApplicationBase = AppDomain.CurrentDomain.BaseDirectory,
+                ConfigurationFile = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile
+            };
+
+            _domain = AppDomain.CreateDomain("themed approvals", null, setup);
+            _approvals = (ThemedApprovals)_domain.CreateInstanceAndUnwrap(
+                typeof(ThemedApprovals).Assembly.FullName, typeof(ThemedApprovals).FullName);
+        }
+
+        [OneTimeTearDown]
+        public static void UnloadTheDomain()
+        {
+            AppDomain.Unload(_domain);
+        }
+
         [Test]
         public void A_first_dialog_opens_with_every_profile_asked_for_checked()
         {
@@ -91,24 +121,7 @@ namespace KeePassGate.Tests
 
         private static T Themed<T>(Func<ThemedApprovals, T> look)
         {
-            var setup = new AppDomainSetup
-            {
-                ApplicationBase = AppDomain.CurrentDomain.BaseDirectory,
-                ConfigurationFile = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile
-            };
-
-            var domain = AppDomain.CreateDomain("themed approvals", null, setup);
-            try
-            {
-                var approvals = (ThemedApprovals)domain.CreateInstanceAndUnwrap(
-                    typeof(ThemedApprovals).Assembly.FullName, typeof(ThemedApprovals).FullName);
-
-                return look(approvals);
-            }
-            finally
-            {
-                AppDomain.Unload(domain);
-            }
+            return look(_approvals);
         }
     }
 
@@ -119,6 +132,19 @@ namespace KeePassGate.Tests
     internal sealed class ThemedApprovals : MarshalByRefObject
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(2);
+
+        /// <summary>
+        /// No lease, so that the object lives as long as its domain, which the fixture unloads.
+        /// </summary>
+        /// <remarks>
+        /// The default lease lets a remote object go once five minutes have passed since it was
+        /// made and two since it was last called, and the fixture holds this object for all of
+        /// its cases.
+        /// </remarks>
+        public override object InitializeLifetimeService()
+        {
+            return null;
+        }
 
         /// <summary>The checks a first dialog of three names on the list opens with.</summary>
         public bool[] FirstDialog()

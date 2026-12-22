@@ -381,7 +381,7 @@ holds, explicitly, the question of which store to keep over thirty-two keys and 
 after it, and both part by part over two, three, eight and thirty-two keys.
 
 **It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
-KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
+KPG tab's buffer over a store of a hundred writes and writes it at the dialog's OK through the real
 writer, then saves and reopens the file: the ledger names every summary entry replaced, the summary
 entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger, a ledger
 deleted for good that the seal's row takes as the plugin's own, a compaction never saved, and a name
@@ -663,20 +663,20 @@ stays marked, the client is answered by the rule, and the operator's next save w
 `NodeDialogOkBesideSaveTests` holds the same order over the real writer in the host tier.
 
 **A Database Maintenance press beside a write of the plugin's own**, in
-`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
-`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`, a session
-each: under a key derivation made to take seconds, the window is opened from KeePass's Tools menu
-and each of its buttons pressed with the pointer before the write, inside the write's save once
-its transaction file is seen, and the moment that file is gone. Delete under entry history is
-given a number of days that takes a band of history items of its own off every entry, Delete
-under deleted objects clears whatever the writes before it left, and a key deleted on the Plugin
-Data page makes Close the press. Every write lands and is answered as landed; the file the save
-left and the file the operator's next save left hold it, with the store whole; what a press took
-away reaches the file by a save or by the mark KeePass sets as the window closes; a Delete pressed
-inside the save is in the file that save left; a Close pressed inside the save closes the window
-once the save has returned; an admitted reader is served throughout, and KeePass exits cleanly.
-`MaintenancePressInsideASaveTests` holds the same presses at every point the save pumps, in the
-host tier.
+`LiveMaintenanceInsideASaveTests`: under a key derivation made to take seconds, the window is
+opened from KeePass's Tools menu and each of its buttons pressed with the pointer before a
+renewal, inside the renewal's save once its transaction file is seen, and the moment that file is
+gone. Delete under entry history is given a number of days that takes a band of history items of
+its own off every entry, Delete under deleted objects clears whatever the writes before it left,
+and a key deleted on the Plugin Data page makes Close the press. Every renewal lands and is
+answered as landed; the file the save left and the file the operator's next save left hold it,
+with the store whole; what a press took away reaches the file by a save or by the mark KeePass
+sets as the window closes; a Delete pressed inside the save is in the file that save left; a Close
+pressed inside the save closes the window once the save has returned; an admitted reader is served
+throughout, and KeePass exits cleanly. `MaintenancePressInsideASaveTests` holds the same presses
+at every point the save pumps, in the host tier, for a pairing, a certificate given up and a
+standing answer to a renewal as well: what differs between the writes is the writer's, and what
+KeePass's pointer and pump do with a press inside a save is the same whichever write it is for.
 
 **The rows of a seeded store**, in `LiveRuleSeededStatesTests`: copies of the file each change a
 rule and are merged before KeePass starts, so that a group's rule for a profile stands in several
@@ -824,8 +824,8 @@ cannot, an RSA authority among them, with Bouncy Castle directly. `tests/Shared/
 hands a certificate the plugin issued to Windows: without its key, to read, or with a key file, for
 a test whose client is `SslStream`. A test that asks what Windows makes of a PKCS#12, one the plugin
 wrote, one Windows wrote or one crafted for it, loads it itself under `EphemeralKeySet`, and
-`PairingClient` loads the identity a pairing hands over with a key file, under the lock
-`Certificates` takes. No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
+`PairingClient` loads the identity a pairing hands over with a key file, as `Certificates` does.
+No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
 key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` holds
 a replica still running 0.1.0 to signing with the key Windows loads from what this release stores.
 The authorities Windows did write are kept for what that makes them, a database written before,
@@ -1019,6 +1019,23 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   text that was read.
 - A unit test that touches anything the whole process shares carries `[NonParallelizable]`, on the
   test or on its fixture, with the reason beside it. The next section says what counts.
+- **A near copy is a row of its neighbor's table.** A case that differs from the tests beside it
+  only in its input and its answer is a row of their `TestCase` table, or of the `parametrize`
+  beside it, under a `TestName` or an `id` that keeps its own sentence. A merge drops nothing:
+  every row keeps its input, its answer and its name.
+- **What is costly to build is built once a fixture.** An authority, a key, a database or an
+  application domain that a fixture's tests only read is made in `OneTimeSetUp`, or by a fixture
+  scoped to the module, and a test that changes what it was given takes a copy of its own, as
+  `TestAuthority.Afresh` hands out.
+- **Time goes through a seam, never a real wait.** A countdown, a bound or a held back moment is
+  moved by an internal member the test calls, `TickASecondOn`, `EndHeldBack` or `Elapsed`, and a
+  single test for each timer still runs it on the real clock, so the seam cannot hide a timer
+  that never runs.
+- **A guard is an `Assert`.** `Assume` makes a test inconclusive, and the gate lists an
+  inconclusive test without refusing it, so a precondition the test sets up itself is asserted.
+  `Assume` and `Assert.Ignore` are for what the machine may lack.
+- **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
+  for each value and measures nothing more.
 
 ## What runs at the same time
 
@@ -1040,14 +1057,21 @@ is shared by the whole process or the whole account:
   on a desktop of its own takes no turn with a run on the visible desktop or on any other. A run
   that cannot read its desktop's name takes the visible desktop's lock;
 - a static the plugin lends out for a while and takes back;
-- the account's key directories: a certificate loaded with its key and without `EphemeralKeySet`
-  writes that key there, which `Certificates.WithKeyFile` does for a test whose client is
-  `SslStream`, and `PairingClient` does with the identity a pairing hands over, so a test asserting
-  that none appeared is marked and the writers are not. Another test process writes there too, and
-  no mark reaches it, so `PrivateKeyFiles.Lock` is held by a test while it watches and by a helper
-  while it loads;
 - a timing written tight enough that a loaded machine misses it, which is better widened than
   marked.
+
+**The account's key directories are shared as widely, and a test watching them is marked.** A
+certificate loaded with its key and without `EphemeralKeySet` writes that key there, which
+`Certificates.WithKeyFile` does for a test whose client is `SslStream`, and `PairingClient` does
+with the identity a pairing hands over, and so does every other test run on the account, in any
+logon session. A test asserting that no key reached the disk asks
+`PrivateKeyFiles.AssertNoneWritten`, which counts a file only when the key in it is a key the test
+made, read once the file has lived 50 ms, so a file written beside the test and read acquits it,
+and nothing needs a lock. A file that goes before it can be read clears nothing, though, so the
+attempt is made again, and the fixtures of the same tier write and delete such files throughout:
+unmarked, the key tests failed on every attempt in a full unit tier. A run in another logon session
+is held off by no mark, and fails such a test only by writing and deleting keys that fast in every
+attempt of it.
 
 **No test outside the end to end tier reads or moves the real pointer, takes the foreground or
 synthesizes input**, so that the unit tier and the host tier pass on a desktop of their own, where

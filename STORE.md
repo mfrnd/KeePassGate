@@ -1316,7 +1316,7 @@ by a record and by an item,
 `AdmissionActsTests.A_certificate_taken_away_names_nothing_a_deletion_record_alone_tells_of`,
 `AdmissionActsTests.A_certificate_whose_record_does_not_read_is_taken_away_with_the_origin_the_record_holds_and_naming_nothing`
 and
-`StoreAdmissionChainTests.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away`.
+`StoreAdmissionChainTests.NothingALedgerCarries.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away`.
 
 **Where the records of the certificate taken away hold other origins** (S29). A record holds a
 single `from`. The origins of a certificate are the `from` of each admission in force that
@@ -1426,7 +1426,7 @@ it arrived, and stays refused, with whatever was renewed onward from it, also on
 certificate between was given up there. And a deletion record vouches for nothing, since it
 holds no origin: a certificate that a deletion record alone tells of is named by no statement
 about its origin, and what was renewed from it stays refused. *Held by*
-`StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted`.
+`StoreAdmissionChainTests.NothingALedgerCarries.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted`.
 
 **Why an admission whose certificate of origin is nowhere does not count.** Every deletion of
 an admission by the plugin comes with a record that covers what was renewed from it: a
@@ -4053,9 +4053,8 @@ above. *Held by* `StoreWritesUnderDialogsTests`, `MaintenancePressInsideASaveTes
 `PairingInRealDatabaseTests.A_pairing_while_an_entry_dialog_holds_the_summary_entry_is_busy_and_spends_nothing`,
 `GiveUpInRealDatabaseTests` and `RenewalInRealDatabaseTests`, a refusal while an entry dialog
 holds the summary entry and a write under Database Maintenance among them; and in a real KeePass,
-with the pointer on each of the window's buttons before, inside and after the write's save, by
-`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
-`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`.
+with the pointer on each of the window's buttons before, inside and after a renewal's save, by
+`LiveMaintenanceInsideASaveTests`.
 
 **The write made as a node's dialog closes is asked the same** (§629; reasoning, and run in
 KeePass's window, §644 item 6). That write is made in the handler of the dialog's close, after
@@ -7525,7 +7524,7 @@ state of the store that left it out. The audit holds a `compacted` line with the
 ledger took, `named`, the statements it carries, `carried`, and those it took out of the summary
 entry, `moved`. *Held by* `StorePanelTests`,
 `CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`. **Over real databases**
-`CompactInRealDatabaseTests` compacts a store of a thousand writes at OK through the real writer,
+`CompactInRealDatabaseTests` compacts a store of a hundred writes at OK through the real writer,
 saved and reopened, the ledger naming every summary entry replaced, and holds the seal's ledger and
 a ledger deleted for good, which the seal's row takes as the plugin's own;
 `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it back;
@@ -7755,9 +7754,10 @@ that finds a measurement against a decision reports it and does not design aroun
     with a press of each of its buttons inside a save of the plugin's own: in the host tier through
     the window's own handlers at each point the save pumps (`MaintenancePressInsideASaveTests`),
     and in a real KeePass with the pointer on each button before, inside and after the save of a
-    pairing, a renewal, a certificate given up and a standing answer to a renewal
-    (`LiveMaintenanceInsideASaveTests`); every write landed and the store stayed whole (§626). Any
-    other window shown in a real KeePass over a write stays owed by the end to end tier.
+    pairing, a renewal, a certificate given up and a standing answer to a renewal; every write
+    landed and the store stayed whole (§626). The end to end tier keeps the renewal's session,
+    `LiveMaintenanceInsideASaveTests`, and the host tier every write. Any other window shown in a
+    real KeePass over a write stays owed by the end to end tier.
 15. **A second store key** (§649), of which nothing was run. The case to run first is a file
     from outside that holds a retirement carrying a key of its own and naming no authority of
     the database, a rule version under that key for a node with no rule, and a summary entry

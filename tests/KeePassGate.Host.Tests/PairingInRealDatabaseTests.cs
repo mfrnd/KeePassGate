@@ -1153,13 +1153,28 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        [Test]
-        public void A_pairing_whose_authority_is_recreated_before_its_write_is_told_its_invitation_is_gone()
+        // A Recreate landing while the operator reads the dialog retires the authority the
+        // invitation was made under. The write's plan leaves the admission out before anything is
+        // asked or spent, and the answer is the answer for that authority going: no retry under it
+        // can be written, so a `503` would invite a retry that cannot work.
+        [TestCase(Recreated, 409, "no invitation",
+            TestName = "A_pairing_whose_authority_is_recreated_before_its_write_is_told_its_invitation_is_gone")]
+
+        // Beside the case of a second authority arriving: the authority the invitation was made
+        // under is retired and two others stand, so the pairing is told as an invitation that
+        // went, and the invitation itself is not spent.
+        [TestCase(RetiredBesideOthers, 409, "no invitation",
+            TestName = "An_authority_retired_beside_several_others_while_the_dialog_stands_is_answered_no_invitation_with_nothing_spent")]
+
+        // A synchronize bringing a copy that made an authority of its own, while the operator
+        // reads the dialog: a connection to the database is answered `undecided` from then on, and
+        // so is the pairing at its write, with its invitation good once the operator keeps the
+        // authority it was made under.
+        [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided,
+            TestName = "A_second_authority_arriving_while_the_dialog_stands_is_answered_undecided_with_nothing_spent")]
+        public void An_authority_changed_while_the_dialog_stands_is_answered_as_its_write_would_be_with_nothing_spent(
+            string how, int status, string word)
         {
-            // A Recreate landing while the operator reads the dialog retires the authority the
-            // invitation was made under. The write's plan leaves the admission out before anything
-            // is asked or spent, and the answer is the answer for that authority going: no retry
-            // under it can be written, so a `503` would invite a retry that cannot work.
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
             using (var targets = Targets())
             {
@@ -1168,20 +1183,38 @@ namespace KeePassGate.Host.Tests
                 string before = null;
                 var operatorAt = new AgreeingAfter(() =>
                 {
-                    var recreated = DatabaseAuthority.Of(_database.Database, null).Recreate();
-                    Assume.That(recreated.Succeeded, Is.True, recreated.Message);
+                    if (how == Recreated)
+                    {
+                        var recreated = DatabaseAuthority.Of(_database.Database, null).Recreate();
+                        Assume.That(recreated.Succeeded, Is.True, recreated.Message);
+                    }
+                    else if (how == RetiredBesideOthers)
+                    {
+                        new StoredAdmissions(_database.Database).RetiredBesideOthers();
+                    }
+                    else
+                    {
+                        new StoredAdmissions(_database.Database).HoldBack(how);
+                    }
+
                     before = Snapshot();
                 });
 
                 var context = Pair(book, target, invitation, "agent-fictitious", new[] { "ops" }, operatorAt);
 
-                Assert.That(context.Status, Is.EqualTo(409), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(book.Outstanding().Count, Is.EqualTo(1), "the invitation is not spent");
                 Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
                 Assert.That(Snapshot(), Is.EqualTo(before));
             }
         }
+
+        /// <summary>The authority recreated, for the table above.</summary>
+        private const string Recreated = "recreated";
+
+        /// <summary>The authority retired beside several others, for the table above.</summary>
+        private const string RetiredBesideOthers = "retired beside others";
 
         [Test]
         public void An_approval_held_across_a_store_started_again_is_answered_no_invitation_with_nothing_written()
@@ -1352,63 +1385,6 @@ namespace KeePassGate.Host.Tests
                 Assert.That(result.IsUnserved, Is.True, result.Reason);
                 Assert.That(asked, Is.Zero, "the condition spends nothing");
                 Assert.That(lines, Is.Zero);
-                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
-                Assert.That(Snapshot(), Is.EqualTo(before));
-            }
-        }
-
-        [Test]
-        public void An_authority_retired_beside_several_others_while_the_dialog_stands_is_answered_no_invitation_with_nothing_spent()
-        {
-            // Beside the case of a second authority arriving: the authority the invitation was made
-            // under is retired and two others stand, so the pairing is told as an invitation that
-            // went, and the invitation itself is not spent.
-            using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
-            using (var targets = Targets())
-            {
-                var target = targets.Current().Single();
-                var invitation = book.Invite(target.DatabaseId);
-                string before = null;
-                var operatorAt = new AgreeingAfter(() =>
-                {
-                    new StoredAdmissions(_database.Database).RetiredBesideOthers();
-                    before = Snapshot();
-                });
-
-                var context = Pair(book, target, invitation, "agent-fictitious", new[] { "ops" }, operatorAt);
-
-                Assert.That(context.Status, Is.EqualTo(409), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
-                Assert.That(book.Outstanding().Count, Is.EqualTo(1), "the invitation is not spent");
-                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
-                Assert.That(Snapshot(), Is.EqualTo(before));
-            }
-        }
-
-        [Test]
-        public void A_second_authority_arriving_while_the_dialog_stands_is_answered_undecided_with_nothing_spent()
-        {
-            // A synchronize bringing a copy that made an authority of its own, while the operator
-            // reads the dialog: a connection to the database is answered `undecided` from then on,
-            // and so is the pairing at its write, with its invitation good once the operator keeps
-            // the authority it was made under.
-            using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
-            using (var targets = Targets())
-            {
-                var target = targets.Current().Single();
-                var invitation = book.Invite(target.DatabaseId);
-                string before = null;
-                var operatorAt = new AgreeingAfter(() =>
-                {
-                    new StoredAdmissions(_database.Database).HoldBack(HeldBackTarget.Undecided);
-                    before = Snapshot();
-                });
-
-                var context = Pair(book, target, invitation, "agent-fictitious", new[] { "ops" }, operatorAt);
-
-                Assert.That(context.Status, Is.EqualTo(503), context.Json);
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(HeldBackTarget.Undecided)));
-                Assert.That(book.Outstanding().Count, Is.EqualTo(1), "the invitation is not spent");
                 Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
                 Assert.That(Snapshot(), Is.EqualTo(before));
             }

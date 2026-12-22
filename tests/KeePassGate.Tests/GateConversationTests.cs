@@ -17,6 +17,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class GateConversationTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         private RecordingGateLog _log;
         private GateOptions _options;
 
@@ -303,35 +321,24 @@ namespace KeePassGate.Tests
             Assert.That(stream.Body, Does.Contain(HttpRequestReader.NotUtf8));
         }
 
-        [Test]
-        public void A_head_the_reader_refuses_is_answered_without_content()
+        // RFC 9112 section 6.3: a response to HEAD is terminated by the blank line and cannot carry
+        // content. A refusal is a response, so the reader has to carry the method it read before
+        // it refused. It took one and dropped it, which left every refused HEAD answered as though
+        // it were a GET.
+        [TestCase("HEAD /gate/status HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\nX-Thing: two\r\n\r\n", 400,
+            TestName = "A_head_the_reader_refuses_is_answered_without_content")]
+        // The method is settled as soon as it is read rather than once the whole line is believed,
+        // so the refusals that judge the target and the version carry it as well.
+        [TestCase("HEAD /gate/status HTTP/2.0\r\n\r\n", 505,
+            TestName = "A_head_refused_on_its_request_line_is_answered_without_content_too")]
+        public void A_head_refused_on_its_way_in_is_answered_without_content(string request, int status)
         {
-            // RFC 9112 section 6.3: a response to HEAD is terminated by the blank line and cannot
-            // carry content. A refusal is a response, so the reader has to carry the method it
-            // read before it refused. It took one and dropped it, which left every refused HEAD
-            // answered as though it were a GET.
-            var stream = new ConversationStream(
-                "HEAD /gate/status HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\nX-Thing: two\r\n\r\n");
+            var stream = new ConversationStream(request);
 
             GateConversation.Serve(
                 stream, Paired(), new SpyHandler(c => c.Respond(200, "{}")), _options, _log);
 
-            Assert.That(stream.Status, Is.EqualTo(400));
-            Assert.That(stream.Response, Does.Not.Contain("Content-Length"));
-            Assert.That(stream.Body, Is.Empty);
-        }
-
-        [Test]
-        public void A_head_refused_on_its_request_line_is_answered_without_content_too()
-        {
-            // The method is settled as soon as it is read rather than once the whole line is
-            // believed, so the refusals that judge the target and the version carry it as well.
-            var stream = new ConversationStream("HEAD /gate/status HTTP/2.0\r\n\r\n");
-
-            GateConversation.Serve(
-                stream, Paired(), new SpyHandler(c => c.Respond(200, "{}")), _options, _log);
-
-            Assert.That(stream.Status, Is.EqualTo(505));
+            Assert.That(stream.Status, Is.EqualTo(status));
             Assert.That(stream.Response, Does.Not.Contain("Content-Length"));
             Assert.That(stream.Body, Is.Empty);
         }
@@ -370,30 +377,20 @@ namespace KeePassGate.Tests
             Assert.That(refused.Body, Is.Empty);
         }
 
-        [Test]
-        public void A_head_a_locked_database_refuses_is_answered_without_content()
+        // The lock answers at an exit of its own, and the rule about content reaches that one for
+        // the same reason it reaches the others.
+        [TestCase("HEAD /gate/status HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\nX-Thing: two\r\n\r\n",
+            TestName = "A_head_a_locked_database_refuses_is_answered_without_content")]
+        // The other kind of result reaching the same exit. This head is well formed, so what the
+        // lock is answering carries a request rather than a refusal, and the method it names is
+        // the one `HttpReadResult.Read` copied off that request. A `Read` that carried anything
+        // else puts a body and a length back on this answer while the refusal above goes on
+        // passing, which is the only way the two could come apart.
+        [TestCase("HEAD /gate/status HTTP/1.1\r\nHost: gate\r\n\r\n",
+            TestName = "And_so_is_a_head_it_read_without_complaint")]
+        public void A_head_a_locked_database_answers_is_answered_without_content(string request)
         {
-            // The lock answers at an exit of its own, and the rule about content reaches that one
-            // for the same reason it reaches the others.
-            var stream = new ConversationStream(
-                "HEAD /gate/status HTTP/1.1\r\nHost: gate\r\nX-Thing: one\r\nX-Thing: two\r\n\r\n");
-
-            GateConversation.Locked(stream, _options, _log);
-
-            Assert.That(stream.Status, Is.EqualTo(503));
-            Assert.That(stream.Response, Does.Not.Contain("Content-Length"));
-            Assert.That(stream.Body, Is.Empty);
-        }
-
-        [Test]
-        public void And_so_is_a_head_it_read_without_complaint()
-        {
-            // The other kind of result reaching the same exit. This head is well formed, so what
-            // the lock is answering carries a request rather than a refusal, and the method it
-            // names is the one `HttpReadResult.Read` copied off that request. A `Read` that
-            // carried anything else puts a body and a length back on this answer while the
-            // refusal above goes on passing, which is the only way the two could come apart.
-            var stream = new ConversationStream("HEAD /gate/status HTTP/1.1\r\nHost: gate\r\n\r\n");
+            var stream = new ConversationStream(request);
 
             GateConversation.Locked(stream, _options, _log);
 
@@ -524,12 +521,11 @@ namespace KeePassGate.Tests
             Assert.That(stream.Status, Is.EqualTo(400));
         }
 
-        private static ClientIdentity Paired()
+        private ClientIdentity Paired()
         {
-            using (var authority = TestAuthority.New())
-            using (var client = authority.IssueClient("agent-fictitious"))
+            using (var client = _authority.IssueClientToRead("agent-fictitious"))
             {
-                return ClientIdentity.Paired(authority.DatabaseId, client, CertificateDigest.ClientKeyOf(client), new List<string>());
+                return ClientIdentity.Paired(_authority.DatabaseId, client, CertificateDigest.ClientKeyOf(client), new List<string>());
             }
         }
 

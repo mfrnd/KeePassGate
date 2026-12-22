@@ -37,6 +37,24 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class AnsweredAlikeWaitsAlikeTests
     {
+        /// <summary>
+        /// The authority each client here is issued by, made once for the fixture: a client
+        /// needs a certificate of its own, not an authority of its own.
+        /// </summary>
+        private TestAuthority _authority;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _authority = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _authority.Dispose();
+        }
+
         /// <summary>The reason the resolver gives when a rule holds the verb and not `P`.</summary>
         private const string NoProtectedReach = "a rule here does not reach protected values";
 
@@ -488,10 +506,9 @@ namespace KeePassGate.Tests
                 _audit.Entries.Skip(written).ToList());
         }
 
-        private static ClientIdentity Paired(string[] profiles)
+        private ClientIdentity Paired(string[] profiles)
         {
-            using (var authority = TestAuthority.New())
-            using (var certificate = authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 return ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles);
             }

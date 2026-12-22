@@ -46,6 +46,7 @@ namespace KeePassGate.Host.Tests
         private const int MinimumPageHeight = 200;
 
         private TemporaryDatabase _database;
+        private TemporaryDatabase _bare;
         private TemporaryDatabase _several;
         private TemporaryDatabase _damaged;
         private TemporaryDatabase _stopped;
@@ -92,6 +93,12 @@ namespace KeePassGate.Host.Tests
 
             _database.Dispose();
 
+            if (_bare != null)
+            {
+                _bare.Dispose();
+                _bare = null;
+            }
+
             if (_several != null)
             {
                 _several.Dispose();
@@ -112,52 +119,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_tab_KeePass_offers_is_the_size_the_panel_is_built_for()
-        {
-            // Printed rather than asserted exactly, so that a KeePass which changes its dialog
-            // says so in the output of the tests that follow rather than only in their failure.
-            TestContext.Out.WriteLine("KeePass tab page display area: " + _page.DisplayRectangle.Size);
-
-            Assert.That(_page.DisplayRectangle.Width, Is.GreaterThan(100));
-            Assert.That(_page.DisplayRectangle.Height, Is.GreaterThan(100));
-        }
-
-        [Test]
-        public void Everything_on_the_tab_fits_without_a_scroll_bar()
-        {
-            foreach (var state in States())
-            {
-                using (var panel = state.Panel)
-                {
-                    var area = _page.DisplayRectangle.Size;
-                    LayOut(panel, area);
-
-                    foreach (var column in Columns(panel))
-                    {
-                        // The page this stack sits on, brought to the front first. A page behind
-                        // another has invisible children, and measuring one would report that
-                        // everything on it fits because there is nothing on it.
-                        Show(column);
-
-                        var room = Room(column);
-                        var needed = Needed(column);
-
-                        TestContext.Out.WriteLine(
-                            state.Description + ", " + Where(column) + ": needs " + needed + " of " + room);
-
-                        Assert.That(needed.Width, Is.LessThanOrEqualTo(room.Width),
-                            state.Description + ", " + Where(column) + ", is " + needed.Width +
-                            " wide in " + room.Width + ".");
-                        Assert.That(needed.Height, Is.LessThanOrEqualTo(room.Height),
-                            state.Description + ", " + Where(column) + ", is " + needed.Height +
-                            " tall in " + room.Height +
-                            ". Shorten what is on the tab rather than scrolling it.");
-                    }
-                }
-            }
-        }
-
-        [Test]
+        [TestCase(1.00f, TestName = "Everything_on_the_tab_fits_without_a_scroll_bar")]
         [TestCase(1.25f)]
         [TestCase(1.50f)]
         [TestCase(2.00f)]
@@ -172,29 +134,40 @@ namespace KeePassGate.Host.Tests
             // What this test is for is the case where that stops being true: a control of ours
             // sized in pixels rather than in text, which then stays the same while everything
             // around it grows. `PairingApprovalForm` was exactly that.
-            using (var scaled = ScaledDialog(scaling))
+            //
+            // **At 1.00, the room KeePass's own dialog gives the page**, in the panel's own font,
+            // with nothing scaled: the tab as an unscaled display shows it.
+            using (var scaled = scaling > 1.00f ? ScaledDialog(scaling) : null)
             {
-                var area = PageOf(scaled.Dialog);
+                var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
 
                 TestContext.Out.WriteLine(
                     "at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) +
                     " the tab page is " + area);
 
-                Assert.That(area.Width, Is.GreaterThan(_page.DisplayRectangle.Width),
-                    "KeePass stopped scaling its dialog, so nothing below is measuring what it claims");
+                if (scaled != null)
+                {
+                    Assert.That(area.Width, Is.GreaterThan(_page.DisplayRectangle.Width),
+                        "KeePass stopped scaling its dialog, so nothing below is measuring what it claims");
+                }
 
                 // What `TabPageInjector` scales a page by as it attaches it: as much as KeePass
                 // scaled the dialog. Measured with it, because a tab measured without it is a tab no
                 // scaled display shows.
-                var scale = Spacing.ScaleOf(scaled.Dialog);
+                var scale = scaled == null ? new SizeF(1F, 1F) : Spacing.ScaleOf(scaled.Dialog);
 
                 foreach (var state in States())
                 {
                     using (var panel = state.Panel)
                     {
-                        panel.Scale(scale);
-                        panel.Font = scaled.Font;
+                        if (scaled != null)
+                        {
+                            panel.Scale(scale);
+                            panel.Font = scaled.Font;
+                        }
+
                         LayOut(panel, area);
+                        var font = scaled == null ? panel.Font : scaled.Font;
 
                         Assert.That(panel.Padding.Left, Is.EqualTo((int)Math.Round(Spacing.Gap * scale.Width)),
                             state.Description + " kept an unscaled inset at " +
@@ -204,7 +177,7 @@ namespace KeePassGate.Host.Tests
                         // measured below: at the size the panel was built at, it was measured
                         // smaller than any operator sees it (K087).
                         var box = ControlTree.FindByName<TextBox>(panel, GateTab.InvitationBoxName);
-                        Assert.That(box.Font.SizeInPoints, Is.EqualTo(scaled.Font.SizeInPoints).Within(0.01f),
+                        Assert.That(box.Font.SizeInPoints, Is.EqualTo(font.SizeInPoints).Within(0.01f),
                             state.Description + ": the invitation box kept the unscaled font at " +
                             scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling");
 
@@ -213,7 +186,7 @@ namespace KeePassGate.Host.Tests
                         var facts = ControlTree.FindByName<TableLayoutPanel>(panel, GateTab.FactsTableName);
                         foreach (Control fact in facts.Controls)
                         {
-                            Assert.That(fact.Font.SizeInPoints, Is.EqualTo(scaled.Font.SizeInPoints).Within(0.01f),
+                            Assert.That(fact.Font.SizeInPoints, Is.EqualTo(font.SizeInPoints).Within(0.01f),
                                 state.Description + ": the fact " + fact.Name + " kept the unscaled font at " +
                                 scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling");
                         }
@@ -227,7 +200,11 @@ namespace KeePassGate.Host.Tests
                 // reading, which a scaling of the controls already there never reaches.
                 using (var panel = NewPanel(true, false))
                 {
-                    panel.Scale(scale);
+                    if (scaled != null)
+                    {
+                        panel.Scale(scale);
+                    }
+
                     panel.DrawLongestFacts();
 
                     var facts = ControlTree.FindByName<TableLayoutPanel>(panel, GateTab.FactsTableName);
@@ -245,8 +222,12 @@ namespace KeePassGate.Host.Tests
                 using (var panel = NewPanel(false, false))
                 using (var born = new TextBox())
                 {
-                    panel.Scale(scale);
-                    panel.Font = scaled.Font;
+                    if (scaled != null)
+                    {
+                        panel.Scale(scale);
+                        panel.Font = scaled.Font;
+                    }
+
                     LayOut(panel, area);
                     Show(ControlTree.FindByName<Control>(panel, ProfileList.ControlName));
 
@@ -418,8 +399,11 @@ namespace KeePassGate.Host.Tests
                 {
                     using (var panel = state.Panel)
                     {
+                        // Scaled as `TabPageInjector` scales the page it attaches, which is the
+                        // page a scaled display shows.
                         if (scaled != null)
                         {
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
                             panel.Font = scaled.Font;
                         }
 
@@ -722,18 +706,21 @@ namespace KeePassGate.Host.Tests
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
                 var where = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
 
-                foreach (var crowded in new[] { false, true })
+                // **Each panel measured under both listings in turn**, rather than built again for
+                // the second: the list is filled with the listing it is measured under, which is
+                // the whole of what the page shows of it.
+                foreach (var state in States())
                 {
-                    foreach (var state in States())
+                    using (var panel = state.Panel)
                     {
-                        using (var panel = state.Panel)
+                        if (scaled != null)
                         {
-                            if (scaled != null)
-                            {
-                                panel.Scale(Spacing.ScaleOf(scaled.Dialog));
-                                panel.Font = scaled.Font;
-                            }
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
+                            panel.Font = scaled.Font;
+                        }
 
+                        foreach (var crowded in new[] { false, true })
+                        {
                             LayOut(panel, area);
 
                             var list = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
@@ -879,18 +866,21 @@ namespace KeePassGate.Host.Tests
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
                 var where = " at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " scaling";
 
-                foreach (var unreadable in new[] { false, true })
+                // **Each panel measured with the line and without it in turn**, rather than built
+                // again for the second: the list is filled with what it is measured under, in both
+                // groupings, which is the whole of what the page shows of it.
+                foreach (var state in States())
                 {
-                    foreach (var state in States())
+                    using (var panel = state.Panel)
                     {
-                        using (var panel = state.Panel)
+                        if (scaled != null)
                         {
-                            if (scaled != null)
-                            {
-                                panel.Scale(Spacing.ScaleOf(scaled.Dialog));
-                                panel.Font = scaled.Font;
-                            }
+                            panel.Scale(Spacing.ScaleOf(scaled.Dialog));
+                            panel.Font = scaled.Font;
+                        }
 
+                        foreach (var unreadable in new[] { false, true })
+                        {
                             LayOut(panel, area);
 
                             var list = ControlTree.FindByName<AssignmentList>(panel, AssignmentList.ControlName);
@@ -953,52 +943,25 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_invitation_box_takes_the_width_the_page_leaves()
-        {
-            // The row shares the page between a button, a box and an icon, and the box is the part
-            // that grows. A box that ends up a few characters wide still passes every other test
-            // here, because a narrow control fits: what it stops being is readable, and reading a
-            // code out of it is the whole reason it is on screen.
-            //
-            // This pins the arithmetic rather than the hazard. A page that has never been in front
-            // is sized differently by a real dialog than by a panel a test built and laid out, so
-            // the way this actually went wrong is only visible on the desktop, which is what
-            // `DocumentationScreenshots` walks into every time it runs.
-            foreach (var state in States())
-            {
-                using (var panel = state.Panel)
-                {
-                    LayOut(panel, _page.DisplayRectangle.Size);
-
-                    var box = ControlTree.FindByName<TextBox>(panel, GateTab.InvitationBoxName);
-                    Assert.That(box, Is.Not.Null);
-                    Show(box);
-
-                    var page = Page(box);
-                    Assert.That(page, Is.Not.Null);
-
-                    var room = page.ClientSize.Width - page.Padding.Horizontal;
-                    TestContext.Out.WriteLine(state.Description + ": the box has " + box.Width + " of " + room);
-
-                    Assert.That(box.Width, Is.GreaterThanOrEqualTo(room / 2),
-                        state.Description + ": the invitation box is " + box.Width +
-                        " wide on a page offering " + room + ".");
-                }
-            }
-        }
-
-        [Test]
         [TestCase(1.00f)]
         [TestCase(1.25f)]
         [TestCase(1.50f)]
         [TestCase(2.00f)]
         public void The_invitation_box_shows_the_whole_of_a_code(float scaling)
         {
-            // The hazard the test above leaves alone. A box wide enough to read out of still cut
-            // the last character off at 100 percent, which is what the row left it beside "Renew
-            // invite", and nothing here noticed: a narrower box fits the page as well as a wide
-            // one. So the edit control itself is asked, with a code in it, where it puts the last
-            // character, against the room it draws text in.
+            // The row shares the page between a button, a box and an icon, and the box is the part
+            // that grows. A box that ends up a few characters wide still passes every other test
+            // here, because a narrow control fits: what it stops being is readable, and reading a
+            // code out of it is the whole reason it is on screen. A box wide enough to read out of
+            // still cut the last character off at 100 percent, which is what the row left it
+            // beside "Renew invite", and nothing here noticed. So the edit control itself is asked,
+            // with a code in it, where it puts the last character, against the room it draws text
+            // in, which no box narrower than a whole code passes.
+            //
+            // A page that has never been in front is sized differently by a real dialog than by a
+            // panel a test built and laid out, so the way a box once came out too narrow is only
+            // visible on the desktop, which is what `DocumentationScreenshots` walks into every
+            // time it runs.
             using (var scaled = scaling > 1.00f ? ScaledDialog(scaling) : null)
             {
                 var area = scaled == null ? _page.DisplayRectangle.Size : PageOf(scaled.Dialog);
@@ -1021,6 +984,42 @@ namespace KeePassGate.Host.Tests
                     }
                 }
             }
+        }
+
+        [Test]
+        public void The_invitation_box_takes_what_its_row_leaves_and_never_less_than_a_whole_code()
+        {
+            // Two rules of the box's width that no page the dialog gives puts to the test. In
+            // Consolas a whole code is wider than half of every such page, so a box given half its
+            // row comes out a whole code wide there and passes, and a box that may be narrower than
+            // a whole code is never asked to be. So the page is made wider and narrower than the
+            // dialog's: wider, the button and the icon take no more of it and the box takes all the
+            // page gained; narrower than a whole code, the box keeps the whole code and the row
+            // runs past the page, where the fit tests see it, rather than the box cutting it off.
+            var area = _page.DisplayRectangle.Size;
+            using (var panel = NewPanel(true, true))
+            {
+                var box = ControlTree.FindByName<TextBox>(panel, GateTab.InvitationBoxName);
+                Assert.That(box, Is.Not.Null);
+
+                var wide = BoxWidthAt(panel, box, new Size(area.Width + 200, area.Height));
+                var wider = BoxWidthAt(panel, box, new Size(area.Width + 400, area.Height));
+                TestContext.Out.WriteLine("the box is " + wide + " on a page 200 wider and " + wider + " on a page 400 wider");
+                Assert.That(wider - wide, Is.EqualTo(200),
+                    "the invitation box took " + (wider - wide) + " of the 200 a wider page gained");
+
+                LayOut(panel, new Size(area.Width / 2, area.Height));
+                AssertShowsWholeCode(panel, "on a page half as wide as the dialog's");
+            }
+        }
+
+        /// <summary>How wide the invitation box is on the panel laid out in this area.</summary>
+        private static int BoxWidthAt(Control panel, TextBox box, Size area)
+        {
+            LayOut(panel, area);
+            Show(box);
+            panel.PerformLayout();
+            return box.Width;
         }
 
         [Test]
@@ -1104,6 +1103,9 @@ namespace KeePassGate.Host.Tests
         {
             foreach (var column in Columns(panel))
             {
+                // The page this stack sits on, brought to the front first. A page behind another
+                // page has invisible children, and measuring that page would report that
+                // everything on it fits because there is nothing on it.
                 Show(column);
 
                 var room = Room(column);
@@ -1417,7 +1419,8 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            var panel = new AuthorityPanel(Opened(_database), null, NullGateLog.Instance, book);
+            var database = withAuthority ? _database : Bare();
+            var panel = new AuthorityPanel(Opened(database), null, NullGateLog.Instance, book);
 
             if (withInvitation)
             {
@@ -1425,6 +1428,21 @@ namespace KeePassGate.Host.Tests
             }
 
             return panel;
+        }
+
+        /// <summary>
+        /// A database no authority is ever made in. A panel with an authority makes the
+        /// authority in <see cref="_database"/>, and a page brought forward reads again, so a
+        /// panel meant to have no authority over that database read the authority the next
+        /// panel made, from its first page switch on, and measured a tab with an authority under
+        /// the name of a tab with none.
+        /// </summary>
+        private TemporaryDatabase Bare()
+        {
+            // The last database first, for the reason `Undecided` gives.
+            _bare?.Dispose();
+            _bare = TemporaryDatabase.New();
+            return _bare;
         }
 
         /// <summary>

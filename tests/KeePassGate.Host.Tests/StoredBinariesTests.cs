@@ -636,7 +636,10 @@ namespace KeePassGate.Host.Tests
             Assert.That(counts.Sum(), Is.EqualTo(size));
             Assert.That(arrays.Distinct().Count(), Is.EqualTo(size == 0 ? 0 : 1), "more than a single copy was made");
 
-            foreach (var copy in arrays)
+            // Each array once, rather than once for every piece it was handed out with: every
+            // piece comes in the same copy, and checking the whole of it for each piece read the
+            // same 2 MiB more than forty times over at the largest size.
+            foreach (var copy in arrays.Distinct())
             {
                 Assert.That(copy, Is.Not.SameAs(held), "a piece came in KeePass's own buffer");
                 Assert.That(copy, Has.Length.EqualTo(size));

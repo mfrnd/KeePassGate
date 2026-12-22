@@ -972,9 +972,9 @@ namespace KeePassGate.Host.Tests
                     busy = true;
                     return _candidates[0];
                 },
+                Elapsed = () => waited,
                 After = (delay, work) =>
                 {
-                    Thread.Sleep(delay);
                     waited += delay;
 
                     // And is done with it a second after the bound has passed.
@@ -1225,17 +1225,18 @@ namespace KeePassGate.Host.Tests
             other.IsBackground = true;
             other.Start();
 
-            var tries = 0;
+            var waited = TimeSpan.Zero;
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
                 AskWhichToKeep = (choice, name) => _candidates[0],
+                Elapsed = () => waited,
                 After = (delay, work) =>
                 {
-                    Thread.Sleep(delay);
+                    waited += delay;
 
                     // Past the bound a refusal that does not end by itself is given.
-                    if (++tries * delay.TotalMilliseconds > AuthorityChooser.KeepTrying.TotalMilliseconds + 1000)
+                    if (waited > AuthorityChooser.KeepTrying + TimeSpan.FromSeconds(1))
                     {
                         release.Set();
                         other.Join(TimeSpan.FromSeconds(10));

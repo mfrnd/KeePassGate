@@ -11,16 +11,21 @@ namespace KeePassGate.Tests
     {
         private static readonly DateTimeOffset Now = new DateTimeOffset(2026, 6, 1, 12, 0, 0, TimeSpan.Zero);
 
+        /// <summary>
+        /// The authority each test's certificate is issued by, made once for the fixture: nothing
+        /// here changes what the authority holds, and a test needs a certificate of its own, not
+        /// an authority of its own.
+        /// </summary>
         private TestAuthority _authority;
 
-        [SetUp]
-        public void SetUp()
+        [OneTimeSetUp]
+        public void MintTheAuthority()
         {
             _authority = TestAuthority.New();
         }
 
-        [TearDown]
-        public void TearDown()
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
         {
             _authority.Dispose();
         }
@@ -28,7 +33,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_current_certificate_is_current()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 Assert.That(CertificateValidity.IsCurrent(certificate, DateTimeOffset.UtcNow), Is.True);
             }
@@ -37,7 +42,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_expired_certificate_is_not_and_gets_no_grace()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var afterTheEnd = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);
 
@@ -51,7 +56,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_certificate_from_the_near_future_is_allowed_for_a_clock_that_is_behind()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var beforeTheStart = new DateTimeOffset(certificate.NotBefore.ToUniversalTime(), TimeSpan.Zero);
 
@@ -77,7 +82,7 @@ namespace KeePassGate.Tests
             // The tab holds a date rather than the certificate it came from, so it asks the
             // overload. The two comparisons had drifted by one boundary: at exactly `notAfter` the
             // tab said expired while the gate was still serving.
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var notAfter = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);
 
@@ -97,7 +102,7 @@ namespace KeePassGate.Tests
         [Test]
         public void What_is_left_is_never_negative()
         {
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var afterTheEnd = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);
 
@@ -112,7 +117,7 @@ namespace KeePassGate.Tests
         {
             // The tab and the gate both ask this, and they used to disagree at the boundary: one
             // called a client expired at the instant the other was still serving it.
-            using (var certificate = _authority.IssueClient("agent-fictitious"))
+            using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var end = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);
 

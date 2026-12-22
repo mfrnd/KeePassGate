@@ -544,6 +544,12 @@ namespace KeePassGate.Ui
         private readonly int _wrap;
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
 
+        /// <summary>
+        /// How far the countdown stands ahead of the stopwatch: none, unless a test moved it on,
+        /// <see cref="TickASecondOn"/>.
+        /// </summary>
+        private TimeSpan _ahead;
+
         private PairingDecision _decision = PairingDecision.TimedOut;
 
         /// <summary>Whether the answer above is one that was given, or the one it started at.</summary>
@@ -997,6 +1003,15 @@ namespace KeePassGate.Ui
             _clock.Start();
         }
 
+        /// <summary>The tips of Refresh and of the words beside it.</summary>
+        /// <remarks>
+        /// Internal so that a test can read the tip a control of the dialog shows.
+        /// </remarks>
+        internal ToolTip Tips
+        {
+            get { return _tips; }
+        }
+
         /// <summary>
         /// Shows each row as this request has it, in place: its cells, the tip of its state, the
         /// text its box is read out by, and the highlight where its state changed. A row's check is
@@ -1301,7 +1316,11 @@ namespace KeePassGate.Ui
         /// hides them where they state nothing, since an empty text is read by UI automation by
         /// the name of the text before it. Their place keeps its size whatever they state.
         /// </summary>
-        private void ShowStatus(string words)
+        /// <remarks>
+        /// Internal so that a test can state each of the words in turn without making the change
+        /// each of them states.
+        /// </remarks>
+        internal void ShowStatus(string words)
         {
             _change.Text = words;
             _change.Visible = words.Length > 0;
@@ -1590,6 +1609,23 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
+        /// Ends a moment held back now, as its timer does once <see cref="ApproveHeldBack"/> has
+        /// passed, and does nothing while no moment is held back.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test of what follows the moment does not wait the moment out: the
+        /// timer still ends a moment no test ends, and a test of the moment's own length waits
+        /// for it.
+        /// </remarks>
+        internal void EndHeldBack()
+        {
+            if (_arming.Enabled)
+            {
+                Arm();
+            }
+        }
+
+        /// <summary>
         /// Every key pressed on the dialog goes nowhere while a press is held back,
         /// <see cref="Hold"/>, but Enter and Escape: asked here before the key reaches the window
         /// it is typed on, so that no letter, with Alt or without, presses a button by its
@@ -1738,9 +1774,23 @@ namespace KeePassGate.Ui
             return _profiles.Checked.ToArray();
         }
 
+        /// <summary>
+        /// Moves the countdown a second on, and ticks it now rather than when its timer comes
+        /// round.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test of what a tick does does not wait a second for it. The timer
+        /// still ticks as ever, counting from a second further on.
+        /// </remarks>
+        internal void TickASecondOn()
+        {
+            _ahead += TimeSpan.FromSeconds(1);
+            OnTick(this, EventArgs.Empty);
+        }
+
         private void OnTick(object sender, EventArgs e)
         {
-            var left = _allowed - _elapsed.Elapsed;
+            var left = _allowed - _elapsed.Elapsed - _ahead;
             if (left <= TimeSpan.Zero)
             {
                 Finish(PairingDecision.TimedOut);

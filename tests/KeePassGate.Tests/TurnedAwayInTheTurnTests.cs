@@ -29,6 +29,25 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class TurnedAwayInTheTurnTests
     {
+        /// <summary>
+        /// The keys each test's authority is made over, minted once for the fixture: a test
+        /// takes an authority of its own over them, `Afresh`, since tests here write into its
+        /// store or set what it answers.
+        /// </summary>
+        private TestAuthority _minted;
+
+        [OneTimeSetUp]
+        public void MintTheAuthority()
+        {
+            _minted = TestAuthority.New();
+        }
+
+        [OneTimeTearDown]
+        public void LetTheAuthorityGo()
+        {
+            _minted.Dispose();
+        }
+
         /// <summary>A change of every kind the rules govern: the method, the path and the body.</summary>
         private static readonly object[] Changes =
         {
@@ -68,8 +87,8 @@ namespace KeePassGate.Tests
                 _vault.CreateAttachment(_entry, "notes.txt", Encoding.UTF8.GetBytes("invented"), VaultAskings.Free).Ok,
                 Is.True);
 
-            _authority = TestAuthority.New();
-            _certificate = _authority.IssueAdmittedClient("agent");
+            _authority = _minted.Afresh();
+            _certificate = _authority.IssueAdmittedClientToRead("agent");
             _audit = new RecordingAudit();
             _router = GateOperations.Router("9.9.9", null, new AccessCheck(_audit));
         }

@@ -120,10 +120,22 @@ class TestTheKeyOnDisk:
         ).status()
         assert GateClient(stored, connection_timeout=PEER_TIMEOUT, key_password=PASSWORD).status()
 
-    def test_a_password_outside_ascii_opens_what_it_stored(
-        self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+    @pytest.mark.parametrize(
+        "typed",
+        [
+            "an invented ä password",
+            # 1023 bytes is what `cryptography` encrypts under and `ssl` opens with, and one more
+            # is refused where it is given rather than after a pairing has spent its invitation.
+            "é" * 511 + "x",
+        ],
+        ids=[
+            "a password outside ascii opens what it stored",
+            "the longest key password a key can be stored under is taken",
+        ],
+    )
+    def test_a_password_opens_what_it_stored(
+        self, typed: str, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
     ) -> None:
-        typed = "an invented ä password"
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle, key_password=typed)
         serving_status(gate)
 
@@ -233,18 +245,6 @@ def test_a_key_password_that_is_none_is_refused_where_it_is_given(
 
     assert not (tmp_path / "paired").exists()
     assert gate.names == []
-
-
-def test_the_longest_key_password_a_key_can_be_stored_under_is_taken(
-    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
-) -> None:
-    # 1023 bytes is what `cryptography` encrypts under and `ssl` opens with, and one more is
-    # refused where it is given rather than after a pairing has spent its invitation.
-    longest = "é" * 511 + "x"
-    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle, key_password=longest)
-    serving_status(gate)
-
-    assert GateClient(stored, connection_timeout=PEER_TIMEOUT, key_password=longest).status().ok
 
 
 @pytest.mark.parametrize(
