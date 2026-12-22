@@ -9,7 +9,8 @@ namespace KeePassGate.Diagnostics
     /// <summary>
     /// Where the plugin keeps a file it writes for itself: the one the environment names, or one
     /// in a directory of its own under this account's application data. And how such a file is
-    /// set aside once it has grown, and how long an exit waits for what is queued for it.
+    /// set aside once it has grown, whether it ends partway through a line after a write that
+    /// failed, and how long an exit waits for what is queued for it.
     /// </summary>
     /// <remarks>
     /// **One answer for every such file**, so that whoever has found one has found them all, and
@@ -136,6 +137,65 @@ namespace KeePassGate.Diagnostics
 
         /// <summary>`ERROR_ACCESS_DENIED`, which a refusing ACL and a reader holding a file both answer.</summary>
         private const int AccessDenied = 5;
+
+        /// <summary>
+        /// Whether the file at <paramref name="path"/> ends partway through a line, answering
+        /// <paramref name="unread"/> for a file that cannot be read to find out: asked by a writer
+        /// before its first append since it opened, and before the next after an append that
+        /// failed.
+        /// </summary>
+        /// <remarks>
+        /// **A single write that fails part way can leave the start of its text in the file**,
+        /// which a share can do and a disk that fills can too, and so can a process that ends in
+        /// the middle of one, and the next append would then join its first line onto what was
+        /// left, so that neither reads as a line. So each writer begins its first text, and its
+        /// next after a failure, with a line break where this holds. A file that is not there, is
+        /// empty or ends with a line break ends no line partway.
+        ///
+        /// **What a file that cannot be read is answered as is the caller's**, which is what an
+        /// append-only file answers. After an append that failed it is answered as a file that
+        /// does end partway, since a line break written where none was needed leaves an empty
+        /// line, and a line break left out where it was needed leaves a line nobody can read. As a
+        /// writer opens, nothing points to anything having been left, and an append-only file
+        /// would gain an empty line every time KeePass starts, so it is answered as a file that
+        /// does not. Shared for reading, writing and removal, so that it holds nothing off, and
+        /// total, since each writer's thread is a root: what it calls is filtered by
+        /// `Expected.OfStorage`.
+        /// </remarks>
+        /// <param name="path">The file the writer appends to.</param>
+        /// <param name="unread">What a file that cannot be read is answered as.</param>
+        public static bool EndsInsideLine(string path, bool unread)
+        {
+            try
+            {
+                using (var file = new FileStream(
+                           path,
+                           FileMode.Open,
+                           FileAccess.Read,
+                           FileShare.ReadWrite | FileShare.Delete))
+                {
+                    if (file.Length == 0)
+                    {
+                        return false;
+                    }
+
+                    file.Seek(-1, SeekOrigin.End);
+                    return file.ReadByte() != '\n';
+                }
+            }
+            catch (FileNotFoundException)
+            {
+                return false;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return false;
+            }
+            catch (Exception error) when (Expected.OfStorage(error))
+            {
+                return unread;
+            }
+        }
 
         /// <summary>
         /// How long KeePass's exit waits, at most, for what the audit and the log still have

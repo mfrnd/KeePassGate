@@ -21,6 +21,13 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class ExitWaitTests
     {
+        /// <summary>
+        /// How long a test waits for a writer, or for a thread handing it a line, before it gives
+        /// up on either: a minute, since a wait that ends as it should costs a passing test
+        /// nothing, and a shorter wait would fail a test on a host that is merely busy.
+        /// </summary>
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
+
         private string _directory;
 
         [SetUp]
@@ -69,7 +76,7 @@ namespace KeePassGate.Tests
                     using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                     {
                         audit.Record(Entry("readEntry"));
-                        Assert.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's writer is held");
+                        Assert.That(reporting.Holding.Wait(WriterWait), Is.True, "the audit's writer is held");
                     }
 
                     using (var held = Fakes.HeldTrace.Stalled(log, logPath))
@@ -82,7 +89,7 @@ namespace KeePassGate.Tests
                                 log.Info("stopped listening");
                             });
                             keePass.Start();
-                            Assert.That(keePass.Join(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread handed both over");
+                            Assert.That(keePass.Join(WriterWait), Is.True, "KeePass's thread handed both over");
 
                             // As `Terminate` waits: the audit's writer told to end first, and the
                             // log's waited for in its own turn.
@@ -101,7 +108,7 @@ namespace KeePassGate.Tests
                         }
                     }
 
-                    Assert.That(PluginFiles.WaitForQueuedLines(TimeSpan.FromSeconds(10), audit.Drain, log.Drain), Is.True,
+                    Assert.That(PluginFiles.WaitForQueuedLines(WriterWait, audit.Drain, log.Drain), Is.True,
                         "once the files answer, the same wait finds everything written");
                     Assert.That(File.ReadAllText(auditPath), Does.Contain("revokeCertificate"));
                     Assert.That(File.ReadAllText(logPath), Does.Contain("stopped listening"));
@@ -109,7 +116,7 @@ namespace KeePassGate.Tests
                     // The audit's writer has ended, and the log's has not: a line logged after the
                     // exit's wait is still written.
                     log.Info("logged after the wait");
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log's writer is still running");
+                    Assert.That(log.Drain(WriterWait), Is.True, "the log's writer is still running");
                     Assert.That(File.ReadAllText(logPath), Does.Contain("logged after the wait"));
                 }
                 finally
@@ -118,9 +125,9 @@ namespace KeePassGate.Tests
                     // the test's end has taken it away.
                     release.Set();
                     audit.Close();
-                    audit.Drain(TimeSpan.FromSeconds(10));
+                    audit.Drain(WriterWait);
                     log.Dispose();
-                    log.Drain(TimeSpan.FromSeconds(10));
+                    log.Drain(WriterWait);
                 }
             }
         }
@@ -157,70 +164,9 @@ namespace KeePassGate.Tests
             {
                 // Whatever the test came to, as above.
                 audit.Close();
-                audit.Drain(TimeSpan.FromSeconds(10));
+                audit.Drain(WriterWait);
                 log.Dispose();
-                log.Drain(TimeSpan.FromSeconds(10));
-            }
-        }
-
-        [Test]
-        [NonParallelizable]
-        public void A_wait_the_audit_spends_whole_leaves_the_log_s_writer_at_normal_priority()
-        {
-            // The audit's writer is held inside its report of a refused write, so its turn takes
-            // the whole of the exit's wait and the log is never waited for. The log's writer is
-            // then still at normal priority, as it always is, rather than left to wait below it
-            // on a busy host, and a line logged after the wait is written. Alone, because the
-            // trace the log's writer is found through belongs to the process.
-            var auditPath = Paths.Join(_directory, "audit.jsonl");
-            var logPath = Paths.Join(_directory, "plugin.log");
-            using (var release = new ManualResetEventSlim(false))
-            {
-                var reporting = new HoldingLog(release);
-                var audit = new JsonLinesAudit(auditPath, reporting);
-                // codeql[cs/missed-using-statement] disposed in the exit's order, after the audit, and drained once disposed, which no `using` can do
-                var log = new TraceGateLog(logPath);
-
-                try
-                {
-                    Thread writer;
-                    using (var held = Fakes.HeldTrace.Stalled(log, logPath))
-                    {
-                        writer = held.Reporter;
-                        held.Release.Set();
-                    }
-
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log wrote what it held");
-
-                    using (new FileStream(auditPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                    {
-                        audit.Record(Entry("readEntry"));
-                        Assert.That(reporting.Holding.Wait(TimeSpan.FromSeconds(10)), Is.True, "the audit's writer is held");
-                    }
-
-                    audit.Close();
-                    Assert.That(
-                        PluginFiles.WaitForQueuedLines(TimeSpan.FromMilliseconds(300), audit.Drain, log.Drain),
-                        Is.False,
-                        "the audit's turn took the whole wait");
-
-                    var lowered = SpinWait.SpinUntil(
-                        () => writer.Priority != ThreadPriority.Normal, TimeSpan.FromMilliseconds(500));
-                    Assert.That(lowered, Is.False, "the log's writer waits for work at normal priority");
-
-                    log.Info("logged after the wait");
-                    Assert.That(log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log's writer is still running");
-                    Assert.That(File.ReadAllText(logPath), Does.Contain("logged after the wait"));
-                }
-                finally
-                {
-                    // Whatever the test came to, as above.
-                    release.Set();
-                    audit.Close();
-                    audit.Drain(TimeSpan.FromSeconds(10));
-                    log.Dispose();
-                    log.Drain(TimeSpan.FromSeconds(10));
-                }
+                log.Drain(WriterWait);
             }
         }
 

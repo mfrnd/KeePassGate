@@ -58,10 +58,10 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         /// <remarks>
         /// The line refused is logged on a thread of its own, which ends with the test run however
-        /// the test ends, and the file is held only until the report is being held. Whoever wrote
-        /// the report is <see cref="Reporter"/>, which is the log's writer. A hold that no longer
-        /// comes, because the report it waits for was reworded or is made elsewhere, fails the
-        /// test rather than leaving it inconclusive, since every test using this is about the hold.
+        /// the test ends, and the file is held only until the report is being held, by the log's
+        /// writer, which wrote the report. A hold that no longer comes, because the report it waits
+        /// for was reworded or is made elsewhere, fails the test rather than leaving it
+        /// inconclusive, since every test using this is about the hold.
         /// </remarks>
         public static HeldTrace Stalled(IGateLog log, string path)
         {
@@ -73,7 +73,7 @@ namespace KeePassGate.Tests.Fakes
                 using (new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
                 {
                     new Thread(() => log.Info("refused while the file is held")) { IsBackground = true }.Start();
-                    Assert.That(held.Reporting.Wait(TimeSpan.FromSeconds(10)), Is.True,
+                    Assert.That(held.Reporting.Wait(TimeSpan.FromMinutes(1)), Is.True,
                         "the log is held inside its report of the refused write");
                 }
 
@@ -96,12 +96,6 @@ namespace KeePassGate.Tests.Fakes
         /// Lets the writer of the line held go, which goes by itself after half a minute.
         /// </summary>
         public ManualResetEventSlim Release { get; } = new ManualResetEventSlim(false);
-
-        /// <summary>The thread that wrote the line held, once it has.</summary>
-        public Thread Reporter { get; private set; }
-
-        /// <summary>The priority that thread ran at as it wrote the line.</summary>
-        public ThreadPriority ReportedAt { get; private set; }
 
         public override bool IsThreadSafe
         {
@@ -134,7 +128,7 @@ namespace KeePassGate.Tests.Fakes
                 Trace.Listeners.Remove(this);
                 Trace.UseGlobalLock = _globalLock;
                 Interlocked.CompareExchange(ref _held, Done, Waiting);
-                var left = SpinWait.SpinUntil(() => Volatile.Read(ref _held) == Done, TimeSpan.FromSeconds(10));
+                var left = SpinWait.SpinUntil(() => Volatile.Read(ref _held) == Done, TimeSpan.FromMinutes(1));
                 if (left)
                 {
                     Reporting.Dispose();
@@ -155,10 +149,8 @@ namespace KeePassGate.Tests.Fakes
 
             try
             {
-                Reporter = Thread.CurrentThread;
-                ReportedAt = Reporter.Priority;
                 Reporting.Set();
-                Release.Wait(TimeSpan.FromSeconds(30));
+                Release.Wait(TimeSpan.FromMinutes(2));
             }
             finally
             {

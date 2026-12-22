@@ -880,7 +880,7 @@ namespace KeePassGate.Host.Tests.Live
             // In the file before KeePass starts, which is when the audit's writer has written it,
             // and the writer ended, since nothing more is handed to this audit.
             audit.Close();
-            if (!audit.Drain(TimeSpan.FromSeconds(10)))
+            if (!audit.Drain(TimeSpan.FromMinutes(1)))
             {
                 throw new InvalidOperationException("the audit did not write the line seeded at " + AuditPath);
             }

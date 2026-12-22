@@ -233,9 +233,10 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for the audit to write what it was handed before it reads the
-        /// file.
+        /// file: a minute, since a wait that ends as it should costs a passing test nothing, and a
+        /// shorter wait would fail a test on a host that is merely busy.
         /// </summary>
-        private static readonly TimeSpan WriterWait = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
         private string _directory;
         private System.Collections.Generic.List<JsonLinesAudit> _opened;
@@ -293,18 +294,24 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// Holds the writer inside its first write, which the held file refuses, and fills the
-        /// queue behind it to the bound, so that the next line recorded on a thread that may wait
-        /// finds no room. Called with the file held.
+        /// queue behind it to the bound, which counts the line being written, so that the next line
+        /// recorded on a thread that may wait finds no room. Called with the file held.
         /// </summary>
         private static void Full(JsonLinesAudit audit, Fakes.HeldLog log)
         {
             audit.Record(Entry("listEntries", false));
             Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
-            for (var i = 0; i < JsonLinesAudit.QueueBound; i++)
+            for (var i = 0; i < Behind; i++)
             {
                 audit.Record(Entry("getEntry", true));
             }
         }
+
+        /// <summary>
+        /// How many lines <see cref="Full"/> queues behind the line being written, which counts
+        /// against the bound until it is written.
+        /// </summary>
+        private const int Behind = JsonLinesAudit.QueueBound - 1;
 
         /// <summary>
         /// A thread, not yet started, that ends with the test run however the test ends.
@@ -971,6 +978,231 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_line_that_cannot_be_shaped_leaves_the_rest_of_its_pass_to_be_written()
+        {
+            // The writer shapes every line of a pass and then appends the lines it could shape, at
+            // once. Here three wait behind a write the held file refuses, the second of them
+            // broken, and the file is let go only as that line is shaped: the other two still go
+            // into the file, in their order, since the append comes once the whole pass is shaped,
+            // and the broken line is counted where it always is. Written a line at a time, the
+            // first of the three met the file still held.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var incidents = new GateIncidents(NullGateLog.Instance);
+            var audit = Opened(path, log, incidents, null);
+            using (var held = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                var broken = new AuditEntry(
+                    DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "readEntry", "7b1c",
+                    "3a9f", false, AccessCheckReason, new UnreadableList(held.Dispose));
+                try
+                {
+                    audit.Record(Entry("listEntries", false));
+                    Assert.That(log.Reporting.Wait(WriterWait), Is.True,
+                        "the writer is held inside its first write");
+
+                    audit.Record(Entry("readEntry", true));
+                    audit.Record(broken);
+                    audit.Record(Entry("deleteEntry", true));
+                }
+                finally
+                {
+                    log.Release.Set();
+                }
+
+                Written(audit);
+            }
+
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Does.Contain("readEntry"));
+            Assert.That(lines[1], Does.Contain("deleteEntry"));
+            Assert.That(incidents.Count, Is.EqualTo(1),
+                "the broken line, counted on the window under Tools");
+            Assert.That(audit.Lost, Is.EqualTo(2),
+                "the first line, which the held file refused, and the broken line");
+        }
+
+        [Test]
+        public void An_append_the_file_refuses_costs_every_line_of_its_pass_and_is_reported_once()
+        {
+            // Three lines wait behind a first line whose shaping holds the writer. The file is
+            // taken as the first of the three is shaped, and let go once the refusal is reported,
+            // so the single append carrying all three is refused: all three are lost, and the
+            // failure is reported once. Written a line at a time, the second and the third found
+            // the file free. Once the file is free, the next line is written.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var log = new Fakes.HeldLog();
+            var audit = Opened(path, log);
+            // codeql[cs/missed-using-statement] opened by the writer's thread as it shapes a line, which no `using` can do
+            FileStream held = null;
+
+            using (var shaping = new System.Threading.ManualResetEventSlim(false))
+            using (var release = new System.Threading.ManualResetEventSlim(false))
+            {
+                try
+                {
+                    audit.Record(WatchedEntry(new WatchedList(() =>
+                    {
+                        shaping.Set();
+                        release.Wait(WriterWait);
+                    })));
+                    Assert.That(shaping.Wait(WriterWait), Is.True,
+                        "the writer is held shaping its first line");
+
+                    // codeql[cs/local-not-disposed] kept in `held`, which the `finally` disposes once the refusal is reported
+                    audit.Record(WatchedEntry(new WatchedList(() => held = new FileStream(
+                        path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))));
+                    audit.Record(Entry("updateEntry", true));
+                    audit.Record(Entry("deleteEntry", true));
+                    release.Set();
+
+                    Assert.That(log.Reporting.Wait(WriterWait), Is.True,
+                        "the append the held file refused is reported");
+                }
+                finally
+                {
+                    release.Set();
+                    held?.Dispose();
+                    log.Release.Set();
+                }
+            }
+
+            Written(audit);
+            Assert.That(audit.Lost, Is.EqualTo(3), "every line of the pass the file refused");
+            Assert.That(log.Errors.Count, Is.EqualTo(1), "reported once, as the failure began");
+            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(1),
+                "the first line, and no line of the pass");
+
+            audit.Record(Entry("listEntries", true));
+            Written(audit);
+            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(2),
+                "and the line after the failure");
+        }
+
+        [TestCase("{\"at\":\"2026-12-22T09:00:00.000Z\",\"databaseId\":\"d1e2")]
+        [TestCase("{\"at\":\"2026-12-22T09:00:00.000Z\"}\r\n")]
+        public void A_pass_after_an_append_that_failed_starts_on_a_line_of_its_own(string left)
+        {
+            // An append that fails part way, which a share can do, can leave the start of its text
+            // in the file. So the pass after it begins with a line break where the file ends
+            // partway through a line, and only there. What the failed append left is written here
+            // through the handle holding the file.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var audit = Opened(path, null);
+
+            using (var held = new FileStream(
+                       path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                audit.Record(Entry("readEntry", true));
+                Written(audit);
+                var bytes = Encoding.UTF8.GetBytes(left);
+                held.Write(bytes, 0, bytes.Length);
+            }
+
+            audit.Record(Entry("deleteEntry", true));
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
+                "what the failed append left");
+            Assert.That(lines[1], Does.StartWith("{\"at\":\"").And.Contain("deleteEntry"),
+                "and the pass after it, on a line of its own");
+            Assert.That(audit.Lost, Is.EqualTo(1), "the line the held file refused");
+        }
+
+        [Test]
+        public void A_pass_after_an_append_that_failed_starts_with_a_line_break_where_the_file_cannot_be_read()
+        {
+            // An append-only file cannot be read back, so whether the failed append left part of a
+            // line cannot be told, and the pass after it begins with a line break anyway: an empty
+            // line costs a reader less than a line joined onto part of another.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            File.WriteAllText(path, string.Empty);
+            FileAcls.Allow(path, FileAcls.AppendOnly);
+            var audit = Opened(path, null);
+
+            try
+            {
+                using (new FileStream(
+                           path, FileMode.Append, FileSystemRights.AppendData, FileShare.None, 4096,
+                           FileOptions.None))
+                {
+                    audit.Record(Entry("readEntry", true));
+                    Written(audit);
+                }
+
+                audit.Record(Entry("deleteEntry", true));
+                Written(audit);
+            }
+            finally
+            {
+                FileAcls.Allow(path, FileSystemRights.FullControl);
+            }
+
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.Empty, "the line break a file that cannot be read is given");
+            Assert.That(lines[1], Does.Contain("deleteEntry"));
+            Assert.That(audit.Lost, Is.EqualTo(1), "the line the held file refused");
+        }
+
+        [TestCase("{\"at\":\"2026-12-22T09:00:00.000Z\",\"databaseId\":\"d1e2")]
+        [TestCase("{\"at\":\"2026-12-22T09:00:00.000Z\"}\r\n")]
+        public void The_first_pass_since_the_audit_opened_starts_on_a_line_of_its_own(string left)
+        {
+            // A KeePass that ended in the middle of an append can have left the start of its text
+            // in the file, so the first pass of the next begins with a line break where the file
+            // ends partway through a line, and only there.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            File.WriteAllText(path, left);
+            var audit = Opened(path, null);
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')), "what the last session left");
+            Assert.That(lines[1], Does.StartWith("{\"at\":\"").And.Contain("readEntry"),
+                "and the first pass of this one, on a line of its own");
+            Assert.That(audit.Lost, Is.Zero);
+        }
+
+        [Test]
+        public void A_pass_after_an_append_that_landed_does_not_look_for_part_of_a_line()
+        {
+            // Each call that touches the file costs the writer a wait, so only the first pass since
+            // the audit opened and a pass after an append that failed look at how the file ends.
+            // Here part of a line is left after the first pass has landed, by a writer that is not
+            // the audit's, and the next pass goes on straight after it, as a pass that does not
+            // look writes.
+            Directory.CreateDirectory(_directory);
+            var path = Paths.Join(_directory, "audit.jsonl");
+            var audit = Opened(path, null);
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+            File.AppendAllText(path, "left by another writer");
+            audit.Record(Entry("deleteEntry", true));
+            Written(audit);
+            var lines = File.ReadAllLines(path);
+
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[1], Does.StartWith("left by another writer{\"at\":\"").And.Contain("deleteEntry"),
+                "the pass did not look at how the file ends");
+            Assert.That(audit.Lost, Is.Zero);
+        }
+
+        [Test]
         public void Recording_returns_while_the_writer_is_held_in_a_write_and_the_line_is_written_once_it_is_let_go()
         {
             // Every line goes to the audit's own writer, a connection's as well as KeePass's, so
@@ -1012,100 +1244,6 @@ namespace KeePassGate.Tests
             Assert.That(lines.Length, Is.EqualTo(1), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Does.Contain("deleteEntry"), "written once the writer was let go");
             Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused");
-        }
-
-        [Test]
-        public void The_writer_logs_at_normal_priority_and_waits_for_work_below_it()
-        {
-            // A monitor lends no priority to the thread holding it, so the writer takes what
-            // KeePass's thread and the connections take, the queue's lock and the log's, at normal
-            // priority, and is below normal only where it holds no lock of the plugin's: waiting
-            // for work, and touching the file. A refused write is reported to the log, which is
-            // where a test sees the first, and a writer with nothing left to write is the second.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var log = new Fakes.HeldLog();
-            var audit = Opened(path, log);
-
-            try
-            {
-                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                {
-                    audit.Record(Entry("readEntry", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer reported the refused write");
-                }
-            }
-            finally
-            {
-                log.Release.Set();
-            }
-
-            Assert.That(log.ReportedAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the log was told at normal priority");
-
-            Written(audit);
-            var below = System.Threading.SpinWait.SpinUntil(
-                () => log.Reporter.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
-            Assert.That(below, Is.True, "and the writer, with nothing left to write, waits below normal");
-        }
-
-        [Test]
-        public void The_writer_is_back_at_normal_priority_as_it_takes_the_line_that_woke_it()
-        {
-            // It waits below normal and raises itself as it wakes, before it shapes the line it was
-            // woken for, since a defect there reaches the incidents, whose lock KeePass's thread
-            // takes. What a line is made of is read as the line is shaped, so a list of profiles
-            // notes the priority it was read at, on a pass that began with a wait: the first line
-            // is written, and the writer seen waiting, before the second is handed over.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var audit = Opened(path, null);
-            var first = new WatchedList();
-            var second = new WatchedList();
-
-            audit.Record(WatchedEntry(first));
-            Written(audit);
-            var waiting = System.Threading.SpinWait.SpinUntil(
-                () => first.Reader.Priority == System.Threading.ThreadPriority.BelowNormal, WriterWait);
-            Assume.That(waiting, Is.True, "the writer, with nothing left to write, waits below normal");
-
-            audit.Record(WatchedEntry(second));
-            Written(audit);
-
-            Assert.That(second.Reader, Is.SameAs(first.Reader), "the same writer shaped both");
-            Assert.That(second.ReadAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "raised as it woke");
-        }
-
-        [Test]
-        public void Closing_raises_the_writer_to_normal_priority()
-        {
-            // The exit waits for the writer, so a writer ready below normal on a busy host is not
-            // left there once the audit is closed. The writer is held inside the log at its first
-            // refused write, and lowered there by the test, as it would be inside a file call.
-            Directory.CreateDirectory(_directory);
-            var path = Paths.Join(_directory, "audit.jsonl");
-            var log = new Fakes.HeldLog();
-            var audit = Opened(path, log);
-            System.Threading.ThreadPriority raised;
-
-            try
-            {
-                using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-                {
-                    audit.Record(Entry("readEntry", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
-                }
-
-                log.Reporter.Priority = System.Threading.ThreadPriority.BelowNormal;
-                audit.Close();
-                raised = log.Reporter.Priority;
-            }
-            finally
-            {
-                log.Release.Set();
-            }
-
-            Assert.That(raised, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the close raised the writer");
-            Assert.That(audit.Drain(WriterWait), Is.True, "and the writer, let go, ends");
         }
 
         [Test]
@@ -1231,7 +1369,7 @@ namespace KeePassGate.Tests
             Written(audit);
             var lines = File.ReadAllLines(path);
 
-            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound + 1), "every line queued, and the line that waited");
+            Assert.That(lines.Length, Is.EqualTo(Behind + 1), "every line queued, and the line that waited");
             Assert.That(lines[lines.Length - 1], Does.Contain("deleteEntry"), "after every line ahead of it");
             Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused, and no other");
         }
@@ -1271,7 +1409,7 @@ namespace KeePassGate.Tests
             Written(audit);
             var lines = File.ReadAllLines(path);
 
-            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound + 1), "every line queued, and the line past the bound");
+            Assert.That(lines.Length, Is.EqualTo(Behind + 1), "every line queued, and the line past the bound");
             Assert.That(lines[lines.Length - 1], Does.Contain("revokeCertificate"), "written in its turn");
             Assert.That(audit.Lost, Is.EqualTo(1), "the first line, which the held file refused, and no other");
         }
@@ -1318,13 +1456,12 @@ namespace KeePassGate.Tests
 
             Written(audit);
             var lines = File.ReadAllLines(path);
-            var bound = JsonLinesAudit.QueueBound;
 
-            Assert.That(lines.Length, Is.EqualTo(bound + 3), "every line queued, the pairing's and the request's two");
-            Assert.That(lines[bound], Does.Contain("\"operation\":\"pairRequest\""), "the pairing, queued while the request waited");
-            Assert.That(lines[bound + 1], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"permitted\""),
+            Assert.That(lines.Length, Is.EqualTo(Behind + 3), "every line queued, the pairing's and the request's two");
+            Assert.That(lines[Behind], Does.Contain("\"operation\":\"pairRequest\""), "the pairing, queued while the request waited");
+            Assert.That(lines[Behind + 1], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"permitted\""),
                 "then the request's decision");
-            Assert.That(lines[bound + 2], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"refused\""),
+            Assert.That(lines[Behind + 2], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"refused\""),
                 "and what was asked beside it");
         }
 
@@ -1371,7 +1508,7 @@ namespace KeePassGate.Tests
             var lines = File.ReadAllLines(path);
             var all = string.Join(Environment.NewLine, lines);
 
-            Assert.That(lines.Length, Is.EqualTo(JsonLinesAudit.QueueBound), "the lines queued before the close, and no other");
+            Assert.That(lines.Length, Is.EqualTo(Behind), "the lines queued before the close, and no other");
             Assert.That(all, Does.Not.Contain("deleteEntry").And.Not.Contain("updateEntry"));
             Assert.That(audit.Lost, Is.EqualTo(3), "and nothing more lost once the writer ended");
             Assert.That(System.Linq.Enumerable.Count(log.Errors, error => error.Contains("was closed")), Is.EqualTo(1),
@@ -1392,18 +1529,20 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// A list of profile names that notes the thread first reading it, and that thread's
-        /// priority then, which is the writer's as it shapes the line the list belongs to.
+        /// A list of profile names that runs an action as it is first read, on the thread reading
+        /// it, which is the writer's as it shapes the line the list belongs to: how a test holds
+        /// the writer or touches the file inside a pass.
         /// </summary>
         private sealed class WatchedList : System.Collections.Generic.IReadOnlyList<string>
         {
             private readonly string[] _names = { "staff" };
+            private readonly Action _read;
+            private bool _noted;
 
-            /// <summary>The thread that first read the list, once a thread has.</summary>
-            public System.Threading.Thread Reader { get; private set; }
-
-            /// <summary>The priority that thread ran at as it first read the list.</summary>
-            public System.Threading.ThreadPriority ReadAt { get; private set; }
+            public WatchedList(Action read)
+            {
+                _read = read;
+            }
 
             public int Count
             {
@@ -1432,10 +1571,10 @@ namespace KeePassGate.Tests
 
             private void Note()
             {
-                if (Reader == null)
+                if (!_noted)
                 {
-                    Reader = System.Threading.Thread.CurrentThread;
-                    ReadAt = Reader.Priority;
+                    _noted = true;
+                    _read();
                 }
             }
         }
@@ -1443,6 +1582,22 @@ namespace KeePassGate.Tests
         /// <summary>A list of profile names that a defect has left unreadable.</summary>
         private sealed class UnreadableList : System.Collections.Generic.IReadOnlyList<string>
         {
+            private readonly Action _read;
+
+            public UnreadableList()
+                : this(null)
+            {
+            }
+
+            /// <summary>
+            /// The same, running <paramref name="read"/> each time it is read, before it throws,
+            /// on the thread reading it.
+            /// </summary>
+            public UnreadableList(Action read)
+            {
+                _read = read;
+            }
+
             public int Count
             {
                 get { return 1; }
@@ -1450,17 +1605,23 @@ namespace KeePassGate.Tests
 
             public string this[int index]
             {
-                get { throw new NullReferenceException("a defect in what the line is made of"); }
+                get { throw Unreadable(); }
             }
 
             public System.Collections.Generic.IEnumerator<string> GetEnumerator()
             {
-                throw new NullReferenceException("a defect in what the line is made of");
+                throw Unreadable();
             }
 
             System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
             {
                 return GetEnumerator();
+            }
+
+            private Exception Unreadable()
+            {
+                _read?.Invoke();
+                return new NullReferenceException("a defect in what the line is made of");
             }
         }
 

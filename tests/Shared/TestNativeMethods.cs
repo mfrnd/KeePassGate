@@ -14,8 +14,9 @@ namespace KeePassGate.Testing
     /// do not offer or offer only as their own account of it: a key posted to a window's queue, the
     /// focus and the activation as Windows holds them, the windows of another process, a real
     /// pointer, where the shell drew a window's icon in the notification area, the desktop a thread
-    /// is on and the window station holding it, a desktop a test makes for itself, and the backup
-    /// and restore privileges enabled on a copy of the process's token.
+    /// is on and the window station holding it, a desktop a test makes for itself, whether Windows
+    /// raises a thread as a wait of its ends, and the backup and restore privileges enabled on a
+    /// copy of the process's token.
     ///
     /// **Each declaration is called once, by the method of its name in this class**, which is what
     /// every test calls, and is declared in the private class of the DLL it comes from. CodeQL
@@ -85,6 +86,18 @@ namespace KeePassGate.Testing
         {
             // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the tests
             return Kernel32.GetCurrentThreadId();
+        }
+
+        internal static IntPtr GetCurrentThread()
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the tests
+            return Kernel32.GetCurrentThread();
+        }
+
+        internal static bool GetThreadPriorityBoost(IntPtr thread, out bool disabled)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the tests
+            return Kernel32.GetThreadPriorityBoost(thread, out disabled);
         }
 
         internal static IntPtr GetFocus()
@@ -509,6 +522,15 @@ namespace KeePassGate.Testing
             [DllImport("kernel32.dll")]
             // codeql[cs/unmanaged-code] `ManagedThreadId` is the runtime's number, not the identifier Windows asks for
             internal static extern uint GetCurrentThreadId();
+
+            [DllImport("kernel32.dll")]
+            // codeql[cs/unmanaged-code] `Thread` has no handle Windows takes, and this one is the running thread's own
+            internal static extern IntPtr GetCurrentThread();
+
+            [DllImport("kernel32.dll")]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            // codeql[cs/unmanaged-code] `ProcessThread` finds a thread by reading every process on the machine
+            internal static extern bool GetThreadPriorityBoost(IntPtr thread, [MarshalAs(UnmanagedType.Bool)] out bool disabled);
 
             [DllImport("kernel32.dll", SetLastError = true)]
             [return: MarshalAs(UnmanagedType.Bool)]

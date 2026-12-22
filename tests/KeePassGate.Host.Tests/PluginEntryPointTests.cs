@@ -477,7 +477,7 @@ namespace KeePassGate.Host.Tests
             // Past `PluginFiles.ExitWait`, on a loaded host, the writer can still be ending, and a
             // line handed over before it has ended is still written: waited for here, so that the
             // line after it finds the writer gone.
-            Assert.That(audit.Drain(TimeSpan.FromSeconds(10)), Is.True, "the writer ended");
+            Assert.That(audit.Drain(TimeSpan.FromMinutes(1)), Is.True, "the writer ended");
             Assert.That(Holds(audit.Path, "\"operation\":\"readEntry\""), Is.True,
                 "the line handed over before the unload is in the file");
 

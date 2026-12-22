@@ -79,9 +79,10 @@ namespace KeePassGate.Tests
     {
         /// <summary>
         /// How long a test waits for the log's writer, or for a thread logging a line, before it
-        /// gives up on either.
+        /// gives up on either: a minute, since a wait that ends as it should costs a passing test
+        /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
-        private static readonly TimeSpan WriterWait = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
         private sealed class CapturingListener : TraceListener
         {
@@ -211,6 +212,12 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
+        /// How many lines the queue holds behind the line the log is held writing, which counts
+        /// against the bound until it is written.
+        /// </summary>
+        private const int Behind = TraceGateLog.QueueBound - 1;
+
+        /// <summary>
         /// Holds the log inside its report of a refused write, floods it with this many lines, and
         /// keeps the file refused while the writer goes through every line it queued, so that none
         /// of them reaches the file; then lets the file go.
@@ -222,23 +229,24 @@ namespace KeePassGate.Tests
             {
                 Assert.That(Flooded(log, lines), Is.True, "a line past the bound waited for room");
                 held.Release.Set();
-                Assert.That(log.Drain(TimeSpan.FromMinutes(2)), Is.True, "the writer went through the queue");
+                Assert.That(log.Drain(WriterWait), Is.True, "the writer went through the queue");
             }
         }
 
         /// <summary>
         /// The line counting this many lines dropped, more than one, from a flood by
-        /// <see cref="FloodClock"/> from <paramref name="start"/>, past a queue that held its
-        /// bound: stamped with the last line dropped, and naming the first.
+        /// <see cref="FloodClock"/> from <paramref name="start"/>, behind a line the log is held
+        /// writing and past a queue that held its bound: stamped with the last line dropped, and
+        /// naming the first.
         /// </summary>
         private static string Counted(int dropped, DateTime start)
         {
             return GateLogFormat.Line(
-                start.AddSeconds(TraceGateLog.QueueBound + dropped),
+                start.AddSeconds(Behind + dropped),
                 GateLogFormat.WarnLevel,
                 "the log file fell behind by more than its queue holds, so " +
                 dropped.ToString(System.Globalization.CultureInfo.InvariantCulture) + " lines logged from " +
-                Moments.Log(start.AddSeconds(TraceGateLog.QueueBound + 1)) + " on are not in it",
+                Moments.Log(start.AddSeconds(Behind + 1)) + " on are not in it",
                 null);
         }
 
@@ -366,21 +374,20 @@ namespace KeePassGate.Tests
 
             using (var held = Fakes.HeldTrace.Stalled(log, path))
             {
-                Assert.That(Flooded(log, TraceGateLog.QueueBound + dropped), Is.True, "a line past the bound waited for room");
+                Assert.That(Flooded(log, Behind + dropped), Is.True, "a line past the bound waited for room");
                 held.Release.Set();
             }
 
-            // Longer than the others: the writer opens the file once a line, for every line queued.
-            Assert.That(log.Drain(TimeSpan.FromMinutes(2)), Is.True, "the log did not write what it was handed");
+            Written(log);
             var lines = File.ReadAllLines(path);
-            Assert.That(lines.Length, Is.EqualTo(TraceGateLog.QueueBound + 2), "every line queued, and a line counting the rest");
+            Assert.That(lines.Length, Is.EqualTo(Behind + 2), "every line queued, and a line counting the rest");
             Assert.That(lines[0], Does.Contain("KPG WARN the log file is being written again, and 1 line"));
-            Assert.That(lines[TraceGateLog.QueueBound], Does.EndWith(
-                "KPG INFO line " + (TraceGateLog.QueueBound - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            Assert.That(lines[TraceGateLog.QueueBound + 1], Is.EqualTo(Counted(dropped, start)),
+            Assert.That(lines[Behind], Does.EndWith(
+                "KPG INFO line " + (Behind - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(lines[Behind + 1], Is.EqualTo(Counted(dropped, start)),
                 "stamped as the last line dropped, and naming the first");
 
-            var last = "KPG INFO line " + (TraceGateLog.QueueBound + dropped - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var last = "KPG INFO line " + (Behind + dropped - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             Assert.That(_listener.Lines.Count(l => l.EndsWith(last, StringComparison.Ordinal)), Is.EqualTo(1),
                 "a line dropped still reaches the trace");
             Assert.That(_listener.Lines.Count(l => l.Contains(DropReport)), Is.EqualTo(1),
@@ -399,16 +406,18 @@ namespace KeePassGate.Tests
             var log = Opened(path, FloodClock(start));
             const int dropped = 10;
 
-            RefusedThroughAFlood(log, path, TraceGateLog.QueueBound + dropped);
+            RefusedThroughAFlood(log, path, Behind + dropped);
             log.Info("after the stall");
             Written(log);
 
+            // Not written: the line held and every line queued behind it.
+            var refused = Behind + 1;
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Is.EqualTo(Counted(dropped, start)), "the count carried, first");
             Assert.That(lines[1], Does.EndWith(
                 "KPG WARN the log file is being written again, and " +
-                (TraceGateLog.QueueBound + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                refused.ToString(System.Globalization.CultureInfo.InvariantCulture) +
                 " lines written while it could not be are not in it"));
             Assert.That(lines[2], Does.EndWith("KPG INFO after the stall"));
         }
@@ -476,7 +485,7 @@ namespace KeePassGate.Tests
             var log = Opened(path, FloodClock(start));
             const int dropped = 10;
 
-            RefusedThroughAFlood(log, path, TraceGateLog.QueueBound + dropped);
+            RefusedThroughAFlood(log, path, Behind + dropped);
             log.Info("after the stall");
             Written(log);
 
@@ -498,12 +507,12 @@ namespace KeePassGate.Tests
             var path = Paths.Join(_directory, "gate.log");
             var log = Opened(path, FloodClock(new DateTime(2026, 12, 21, 9, 0, 0, DateTimeKind.Utc)));
 
-            RefusedThroughAFlood(log, path, TraceGateLog.QueueBound + 1);
+            RefusedThroughAFlood(log, path, Behind + 1);
             log.Info("between the runs");
             Written(log);
             Assert.That(_listener.Lines.Count(l => l.Contains(DropReport)), Is.EqualTo(1), "the first run");
 
-            RefusedThroughAFlood(log, path, TraceGateLog.QueueBound + 1);
+            RefusedThroughAFlood(log, path, Behind + 1);
             log.Info("after the runs");
             Written(log);
             Assert.That(_listener.Lines.Count(l => l.Contains(DropReport)), Is.EqualTo(2), "and the second");
@@ -597,33 +606,6 @@ namespace KeePassGate.Tests
             Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO after the wait"), "logged after the wait");
         }
 
-        [Test]
-        public void The_writer_writes_and_waits_for_work_at_normal_priority()
-        {
-            // Unlike the audit's writer, `LineWriter`: the log's never lowers itself, so on a busy
-            // host it is not left behind other programs at every file call, and the exit's wait is
-            // never spent on a writer the scheduler has not run. It reports to the trace at normal
-            // priority, writes the lines the file takes after that, and waits for more, all
-            // without leaving it.
-            var path = Paths.Join(_directory, "gate.log");
-            var log = Opened(path);
-            System.Threading.Thread writer;
-
-            using (var held = Fakes.HeldTrace.Stalled(log, path))
-            {
-                writer = held.Reporter;
-                Assert.That(held.ReportedAt, Is.EqualTo(System.Threading.ThreadPriority.Normal), "the trace was told at normal priority");
-                held.Release.Set();
-            }
-
-            log.Info("written once the file answers");
-            Written(log);
-            Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO written once the file answers"));
-            var lowered = System.Threading.SpinWait.SpinUntil(
-                () => writer.Priority != System.Threading.ThreadPriority.Normal, TimeSpan.FromMilliseconds(500));
-            Assert.That(lowered, Is.False, "and the writer, with nothing left to write, waits at normal priority");
-        }
-
         /// <summary>What the file holds, read sharing writing so that the log's writer is not refused.</summary>
         private static string Shared(string path)
         {
@@ -669,6 +651,135 @@ namespace KeePassGate.Tests
             Assert.That(lines[2], Does.Contain("KPG INFO after"));
             Assert.That(_listener.Lines.Count(l => l.Contains("log file not written")), Is.EqualTo(1),
                 "the trace is told once as the failure begins");
+        }
+
+        [TestCase("2026-12-22 09:00:00.000Z KPG INFO a line cut sho")]
+        [TestCase("2026-12-22 09:00:00.000Z KPG INFO a whole line\r\n")]
+        public void A_pass_after_a_write_that_failed_starts_on_a_line_of_its_own(string left)
+        {
+            // A single write that fails part way, which a share can do, can leave the start of its
+            // text in the file. So the pass after it begins with a line break where the file ends
+            // partway through a line, and only there. What the failed write left is written here
+            // through the handle holding the file.
+            var path = Paths.Join(_directory, "gate.log");
+            var log = Opened(path);
+
+            using (var held = new FileStream(
+                       path, FileMode.Create, FileAccess.ReadWrite, FileShare.Read))
+            {
+                log.Info("while held");
+                Written(log);
+                var bytes = new System.Text.UTF8Encoding(false).GetBytes(left);
+                held.Write(bytes, 0, bytes.Length);
+            }
+
+            log.Info("after");
+            Written(log);
+
+            var lines = File.ReadAllLines(path);
+            Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
+                "what the failed write left");
+            Assert.That(
+                lines[1], Does.Contain("KPG WARN the log file is being written again, and 1 line"),
+                "and the pass after it, on a line of its own");
+            Assert.That(lines[2], Does.EndWith("KPG INFO after"));
+        }
+
+        [TestCase("2026-12-22 09:00:00.000Z KPG INFO a line cut sho")]
+        [TestCase("2026-12-22 09:00:00.000Z KPG INFO a whole line\r\n")]
+        public void The_first_pass_since_the_log_opened_starts_on_a_line_of_its_own(string left)
+        {
+            // A KeePass that ended in the middle of a write can have left the start of its text in
+            // the file, so the first pass of the next begins with a line break where the file ends
+            // partway through a line, and only there.
+            var path = Paths.Join(_directory, "gate.log");
+            File.WriteAllText(path, left);
+            var log = Opened(path);
+
+            log.Info("first");
+            Written(log);
+
+            var lines = File.ReadAllLines(path);
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')), "what the last session left");
+            Assert.That(lines[1], Does.EndWith("KPG INFO first"),
+                "and the first pass of this one, on a line of its own");
+        }
+
+        [Test]
+        public void A_pass_after_a_write_that_failed_starts_with_a_line_break_where_the_file_cannot_be_read()
+        {
+            // Whether the failed write left part of a line cannot be told, so the pass after it
+            // begins with a line break anyway: an empty line costs a reader less than a line joined
+            // onto part of another. The file is first held so that the write fails, then held by a
+            // handle that shares it for writing and not for reading, which lets the log append and
+            // keeps the pass from reading how the file ends.
+            var path = Paths.Join(_directory, "gate.log");
+            File.WriteAllText(path, string.Empty);
+            var log = Opened(path);
+
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                log.Info("while held");
+                Written(log);
+            }
+
+            using (new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Write))
+            {
+                log.Info("after");
+                Written(log);
+            }
+
+            var lines = File.ReadAllLines(path);
+            Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[0], Is.Empty, "the line break a file that cannot be read is given");
+            Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and 1 line"));
+            Assert.That(lines[2], Does.EndWith("KPG INFO after"));
+        }
+
+        [Test]
+        public void The_first_pass_since_the_log_opened_adds_no_line_break_where_the_file_cannot_be_read()
+        {
+            // Nothing points to anything having been left as the log opens, and a file that
+            // cannot be read at every start would gain an empty line at every start. The file is
+            // held by a handle that shares it for writing and not for reading.
+            var path = Paths.Join(_directory, "gate.log");
+            File.WriteAllText(path, "2026-12-22 09:00:00.000Z KPG INFO a whole line\r\n");
+
+            using (new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Write))
+            {
+                var log = Opened(path);
+                log.Info("first");
+                Written(log);
+            }
+
+            var lines = File.ReadAllLines(path);
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[1], Does.EndWith("KPG INFO first"), "with no empty line before it");
+        }
+
+        [Test]
+        public void A_pass_after_a_write_that_landed_does_not_look_for_part_of_a_line()
+        {
+            // Each call that touches the file costs the writer a wait, so only the first pass since
+            // the log opened and a pass after a write that failed look at how the file ends. Here
+            // part of a line is left after the first pass has landed, by a writer that is not the
+            // log's, and the next pass goes on straight after it, as a pass that does not look
+            // writes.
+            var path = Paths.Join(_directory, "gate.log");
+            var log = Opened(path);
+
+            log.Info("first");
+            Written(log);
+            File.AppendAllText(path, "left by another writer");
+            log.Info("second");
+            Written(log);
+
+            var lines = File.ReadAllLines(path);
+            Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
+            Assert.That(lines[1], Does.StartWith("left by another writer").And.EndWith("KPG INFO second"),
+                "the pass did not look at how the file ends");
         }
 
         [Test]

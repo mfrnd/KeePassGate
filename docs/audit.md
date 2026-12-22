@@ -239,25 +239,26 @@ still leaves the line in the file, and for every decision about a program's requ
 the file in the order they were handed over, so a pairing's line always comes before anything the
 program it admitted asked for. Beyond what can stop any line being written, below, a line is lost
 only if KeePass ends before the writer reaches it, and a program can have its answer a few
-milliseconds before that. Closing KeePass waits two seconds at most for that writer, which on
-storage that answers is far more than it needs, so the lines written as KeePass closes reach the
-file; on storage that does not answer, KeePass closes after those two seconds with the lines still
-waiting lost.
+milliseconds before that, or a few tens of milliseconds on a computer whose processors other
+programs keep busy. Closing KeePass waits two seconds at most for that writer, which on storage that
+answers is far more than it needs, so the lines written as KeePass closes reach the file; on storage
+that does not answer, KeePass closes after those two seconds with the lines still waiting lost.
 
 **On storage that does not answer, the lines wait in memory, up to a thousand, and then the programs
-wait.** A thousand lines are well under a megabyte, and on storage that answers the writer keeps far
-fewer waiting. Past a thousand, a request's line waits for room before it is queued, and the
-request's answer waits with it, so no line is ever dropped. A change naming a string the entry does
-not hold waits there as well, as the change of a protected value refused does, so the two are still
-answered alike. KeePass itself never waits: what it records goes past the thousand at once. A
-request waiting there keeps its connection, and the gate serves only so many connections at once, so
-storage that stays stalled long enough ends with every program locked out until the storage answers
-again. Each further connection is then refused, even where the plugin's log is on the same stalled
-storage, since nothing waits for the log. The log's file has the refusal once its storage answers,
-unless so much was logged meanwhile that the log dropped the refusal's line, which the file then
-counts among the lines missing. That is deliberate: locking programs out is better than losing their
-lines. **What a crash costs then is the lines waiting**: up to those thousand, each about a request
-already answered, and anything KeePass queued past them.
+wait.** A thousand lines are well under a megabyte, and on storage that answers the writer keeps a
+dozen waiting at most, as measured on a computer whose processors other programs kept busy. Past a
+thousand, a request's line waits for room before it is queued, and the request's answer waits with
+it, so no line is ever dropped. A change naming a string the entry does not hold waits there as
+well, as the change of a protected value refused does, so the two are still answered alike. KeePass
+itself never waits: what it records goes past the thousand at once. A request waiting there keeps
+its connection, and the gate serves only so many connections at once, so storage that stays stalled
+long enough ends with every program locked out until the storage answers again. Each further
+connection is then refused, even where the plugin's log is on the same stalled storage, since
+nothing waits for the log. The log's file has the refusal once its storage answers, unless so much
+was logged meanwhile that the log dropped the refusal's line, which the file then counts among the
+lines missing. That is deliberate: locking programs out is better than losing their lines. **What a
+crash costs then is the lines waiting**: up to those thousand, each about a request already
+answered, and anything KeePass queued past them.
 
 ## Sealing the store again
 
@@ -333,9 +334,11 @@ record, and a second copy of that is what is worth stealing.
 
 ## How large it gets
 
-At eight megabytes the file is set aside as `audit.jsonl.1` and a new one is started. One previous
-file is kept, and the one before that is deleted. Anybody who needs more than the recent past is
-shipping the lines somewhere else, which is what a line per decision is for.
+At eight megabytes the file is set aside as `audit.jsonl.1` and a new file is started. The size is
+checked before the plugin writes the lines waiting, up to a thousand at once, so a file set aside
+can be larger by those lines, well under a megabyte. A single previous file is kept, and the file
+before that is deleted. Anybody who needs more than the recent past is shipping the lines somewhere
+else, which is what a line per decision is for.
 
 **A client cannot roll the file away quickly.** Every request the rules decide about writes a line,
 so a program sending requests as fast as it can would otherwise push everything before them out of
@@ -372,6 +375,16 @@ begins and the gate carries on answering, because a plugin that refused every re
 could not write a log would be a denial of service anybody could arrange. When a line can be written
 again the log states so, with how many decisions went unrecorded in between, and a later failure is
 reported in its turn.
+
+**A write that fails part way can leave some of what it was writing in the file**, which a share can
+do. Those lines are still counted among the decisions that went unrecorded, so a decision counted
+there can be in the file, whole or cut short, and the next write begins with a line break where the
+file ends partway through a line. Where the file cannot be read back, as an append-only file cannot,
+the plugin cannot tell whether anything was left, and begins with a line break anyway, so such a
+file can hold an empty line after a failure. **KeePass ending in the middle of a write can leave
+part of a line too**, so the first write after KeePass starts also begins with a line break where
+the file ends partway through a line, though not where the file cannot be read, since nothing then
+points to anything having been left.
 
 Not every failure lasts. A program that opens the file for reading without letting anybody else
 write to it stops every line for exactly as long as it holds the file, and most programs that

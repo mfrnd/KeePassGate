@@ -12,8 +12,8 @@ namespace KeePassGate.Ui
     /// What WinForms and .NET Framework leave unanswered: whether a window is enabled as Windows
     /// sees it, which window owns another, how a taskbar entry is flashed, how a window is kept out
     /// of screen captures, which windows a thread has open that no form stands for, where an edit
-    /// control draws its text, and how a file is renamed by what its access control lists allow and
-    /// nothing else.
+    /// control draws its text, how a file is renamed by what its access control lists allow and
+    /// nothing else, and how a thread is kept from the raise Windows gives it as a wait ends.
     ///
     /// **Each declaration is called once, by the method of its name in this class**, which is what
     /// the rest of the plugin calls. CodeQL reports every declaration of unmanaged code and every
@@ -70,6 +70,18 @@ namespace KeePassGate.Ui
         {
             // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
             return User32.EnumThreadWindows(thread, visit, IntPtr.Zero);
+        }
+
+        internal static IntPtr GetCurrentThread()
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            return Kernel32.GetCurrentThread();
+        }
+
+        internal static bool SetThreadPriorityBoost(IntPtr thread, bool disable)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            return Kernel32.SetThreadPriorityBoost(thread, disable);
         }
 
         internal static bool IsWindowVisible(IntPtr window)
@@ -231,6 +243,15 @@ namespace KeePassGate.Ui
             [return: MarshalAs(UnmanagedType.Bool)]
             // codeql[cs/unmanaged-code] `File.Move` opens for backup, so a privileged account passes the ACLs
             internal static extern bool SetFileInformationByHandle(SafeFileHandle file, int infoClass, IntPtr info, int size);
+
+            [DllImport("kernel32.dll")]
+            // codeql[cs/unmanaged-code] `Thread` has no handle Windows takes, and this one is the running thread's own
+            internal static extern IntPtr GetCurrentThread();
+
+            [DllImport("kernel32.dll")]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            // codeql[cs/unmanaged-code] `ProcessThread` finds a thread by reading every process on the machine
+            internal static extern bool SetThreadPriorityBoost(IntPtr thread, [MarshalAs(UnmanagedType.Bool)] bool disable);
         }
     }
 }
