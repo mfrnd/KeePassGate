@@ -30,6 +30,7 @@ namespace KeePassGate.Host.Tests
     /// test, which is exactly why it is worth pinning.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     [Apartment(ApartmentState.STA)]
     public sealed class GateTabFitsTests
     {

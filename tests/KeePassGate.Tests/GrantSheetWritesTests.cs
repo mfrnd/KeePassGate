@@ -31,6 +31,7 @@ namespace KeePassGate.Tests
     /// left because the tab had not held its version is told, as no press.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed class GrantSheetWritesTests
     {
         /// <summary>The node the tab is about, as the store names a node.</summary>

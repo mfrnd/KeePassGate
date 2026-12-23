@@ -34,6 +34,7 @@ namespace KeePassGate.Host.Tests
     /// `OverwriteExisting` where a time could decide.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     public sealed class MergeInRealDatabaseTests
     {
         private TemporaryDatabase _here;

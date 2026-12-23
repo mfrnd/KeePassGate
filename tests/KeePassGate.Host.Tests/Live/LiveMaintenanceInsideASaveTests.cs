@@ -49,6 +49,7 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
+    [Category(Batches.Second)]
     [Apartment(ApartmentState.STA)]
     [NonParallelizable]
     public sealed class LiveMaintenanceInsideASaveTests

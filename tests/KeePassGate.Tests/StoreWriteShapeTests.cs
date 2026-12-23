@@ -53,6 +53,7 @@ namespace KeePassGate.Tests
     /// renewed below the node acted on among them.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed partial class StoreWriteShapeTests
     {
         /// <summary>The kinds compared: every kind this build writes or the sequences add.</summary>

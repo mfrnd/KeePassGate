@@ -46,6 +46,7 @@ namespace KeePassGate.Host.Tests
     /// lands under it.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     [Apartment(ApartmentState.STA)]
     [NonParallelizable]
     public sealed class MaintenancePressInsideASaveTests

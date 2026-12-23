@@ -37,6 +37,7 @@ namespace KeePassGate.Tests
     /// `PendingDatabase` of their own.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     [Apartment(ApartmentState.STA)]
     public sealed class AuthorityPanelTests
     {

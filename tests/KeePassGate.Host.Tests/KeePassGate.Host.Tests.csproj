@@ -53,6 +53,7 @@
     <Compile Include="..\Shared\Minted.cs" Link="Shared\Minted.cs" />
     <Compile Include="..\Shared\CertificateUris.cs" Link="Shared\CertificateUris.cs" />
     <Compile Include="..\Shared\Rules.cs" Link="Shared\Rules.cs" />
+    <Compile Include="..\Shared\Batches.cs" Link="Shared\Batches.cs" />
     <Compile Include="..\Shared\Bodies.cs" Link="Shared\Bodies.cs" />
     <Compile Include="..\Shared\StoreComposer.cs" Link="Shared\StoreComposer.cs" />
     <Compile Include="..\Shared\StoreSeeds.cs" Link="Shared\StoreSeeds.cs" />

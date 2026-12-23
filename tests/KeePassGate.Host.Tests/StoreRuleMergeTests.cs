@@ -67,6 +67,7 @@ namespace KeePassGate.Host.Tests
     /// beside the version replacing it, `STORE.md` §627.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     public sealed class StoreRuleMergeTests
     {
         private static readonly string[] Two = { "pf", "pg" };

@@ -158,8 +158,9 @@ pairing to writing entries.
 
 ## For contributors
 
-**`build.ps1` is the gate.** CI runs the same script on every pull request, with one job per check
-it defines.
+**`build.ps1` is the gate.** CI runs the same script on every pull request, with a job for each
+check it defines, or several for a check that takes long, and a last job for the coverage they add
+up to.
 
 ```powershell
 .\build.ps1                 # prose, the client, the build, and every test that does not need KeePass

@@ -1129,21 +1129,58 @@ file before the tests that cover it should not fail a check about the whole. A r
 report fails rather than passing, because a check that is silently measuring nothing is worse than
 no check.
 
-**And a run measures only the reports it wrote.** `.cov` is emptied before the tiers run, and each
-report is read once, since the logger that writes a tier's results copies every attachment into a
-directory of its own. A report an earlier run left behind would count the lines that run reached as
-covered now, which can only overstate, and for as long as nothing emptied `.cov` that is what the
-figure did.
+**And `-Task Coverage` measures only the reports it wrote.** `.cov` is emptied before the tiers run,
+and each report is read once, since the logger that writes a tier's results copies every attachment
+into a directory of its own. A report an earlier run left behind would count the lines that run
+reached as covered now, which can only overstate, and for as long as nothing emptied `.cov` that is
+what the figure did.
+
+**In CI the tiers run once, and the floor is a job of its own.** The unit and host tiers write their
+reports wherever they run, so the jobs that run them hand the reports over, and a last job,
+`coverage floor`, brings them together under `.cov` and runs `.\build.ps1 -Task Floor`, which is the
+part of `-Task Coverage` after the tiers. A report that never arrived can only lower the figure. The
+task reads whatever reports are there, so run by hand it answers for every run since `.cov` was last
+emptied.
+
+## How CI splits the test tiers
+
+A run in CI takes as long as its longest job, so `build.ps1 -ListGates` has the unit, host and end
+to end tiers run in batches, each on a runner of its own with `-Batch`. A batch after the first is
+the fixtures in the category of its number, `Batches` in `tests/Shared`, and the first batch is
+every test in none of those. So a new fixture needs no category and runs in the first batch, and
+moving a category changes which runner a test runs on and nothing it is held to. A fixture carries
+at most a single category of these, since it runs in the batch of each it carries, and a nested
+fixture carries its own. Without `-Batch`, as in every run on a developer's machine, a tier runs
+whole.
+
+**The fixtures are chosen by time.** The longest fixtures of a tier, as many as take four fifths of
+its time, are dealt out, the longest first and each to the batch with the least so far, and the
+first batch starts with all the others, which are too many to mark and too short to matter. Every
+job that runs such a batch keeps NUnit's result file for two weeks, as an artifact named for its
+tier and batch, as `results-Host-2-windows-latest`, and the times to balance by are in it:
+
+- **In the host and end to end tiers, a fixture's own duration.** They run a test at a time, so the
+  durations add up to the run. A fixture run with several arguments counts by its instances, since
+  the element around them also spans what ran between them.
+- **In the unit tier, the durations of a fixture's tests, in two sums.** Its fixtures run beside
+  each other on a runner's four processors, and those with tests under `[NonParallelizable]` run
+  these alone once the others are done. So a batch takes at least the time of its longest parallel
+  fixture, or a quarter of all its parallel tests where that is more, and then the time of the tests
+  that run alone. It takes longer where the longest fixture waits for a processor before it starts.
+  A fixture's own duration is no measure here, since it counts the time its tests waited.
+
+No batch is shorter than its longest fixture, since a fixture runs whole: most of the end to end
+fixtures start a KeePass and then ask it many things.
 
 ## Before a commit
 
 There is CI, and `master` requires its `gate passed` check before a pull request merges into it, as
 `CLAUDE.md` explains. That check passes once every check `build.ps1 -ListGates` names has passed,
-the end to end tier among them, so the default `.\build.ps1` is what each commit is held to and not
-the whole gate. The default runs the prose checks, the client's checks beside the rest, the build,
-and both test tiers with the coverage floor, which is `-Task Coverage` on its own; `-Task All` adds
-the end to end tier. Nothing stops a push to a branch that skipped any of them: what is stopped is
-the merge.
+the end to end tier among them, and the coverage floor over their reports, so the default
+`.\build.ps1` is what each commit is held to and not the whole gate. The default runs the prose
+checks, the client's checks beside the rest, the build, and both test tiers with the coverage floor,
+which is `-Task Coverage` on its own; `-Task All` adds the end to end tier. Nothing stops a push to
+a branch that skipped any of them: what is stopped is the merge.
 
 **Every commit of a branch can be held to the gate in CI as well**, each on its own tree and all at
 once, by `.github/workflows/per-commit.yml`, which runs the default `.\build.ps1` at every commit

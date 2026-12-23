@@ -17,6 +17,7 @@ namespace KeePassGate.Tests
     /// read beside the store, written at OK held to their ground, and dropped at Cancel.
     /// </summary>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed class PendingRecordsTests
     {
         [Test]

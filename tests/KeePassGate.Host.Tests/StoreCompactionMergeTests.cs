@@ -30,6 +30,7 @@ namespace KeePassGate.Host.Tests
     /// new identifiers takes no record of the other and reads as it did.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     [Apartment(ApartmentState.STA)]
     public sealed partial class StoreCompactionMergeTests
     {
