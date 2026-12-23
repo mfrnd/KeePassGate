@@ -400,7 +400,8 @@ a variation selector or a Hangul filler among them, so a program holding `C` can
 field drawn exactly as `Password`, beside the real `Password` and holding what the program chose,
 for the operator to type a credential into or copy from. A name is not checked for looking like
 another in any other way: a letter from another script, or a space at the end, still makes a name
-of its own, which the entry's **Advanced** tab shows beside the others.
+of its own, which the entry's **Advanced** tab shows beside the others. A field's name holds no
+brace, as in KeePass's own dialog.
 
 **What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
 encrypted in memory, the password by default, and an operator can mark any field or unmark one. A

@@ -1476,6 +1476,9 @@ paths:
                     reach the entry is answered `404`, whatever the body names, since the rules
                     are asked before the body. Each field `createEntry` makes under `fields` is
                     held to all of this, as `NewEntry` describes, with the same answers.
+
+                    A name holding a brace is `400 malformed` too: KeePass reaches a field by its
+                    name between two braces, and its own dialog refuses a brace there.
                 value:
                   type: string
                   maxLength: 65536
@@ -2242,12 +2245,10 @@ components:
             The custom fields the entry is made with, keyed by name, at most 32. Each is made as
             `createField` makes a field, in the same write as the entry, so the entry is made with
             every field or with none. A name is held to what `createField` holds its `name` to,
-            and is `400 malformed` where that is, with the same answer: empty, longer than 512
-            characters, a name beginning `KPG.`, or a name the routes could not name again, each
-            as the `name` of `createField` describes. A name that is one of the five, or that the
-            database cannot tell from one of the five or from another name here, is `409`. A
-            protected value, marked or a name the database protects, needs `protected` beside
-            `create` in one rule, asked of this group.
+            with the same answers. A name that is one of the five, or that the database cannot tell
+            from one of the five or from another name here, is `409`. A protected value, marked or a
+            name the database protects, needs `protected` beside `create` in one rule, asked of this
+            group.
 
     # What `createField` takes beside the name, member for member, which `EmbeddedDocumentTests`
     # holds to agreeing with that operation's own body.

@@ -341,6 +341,26 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void KeePass_still_takes_no_brace_in_the_name_of_a_field()
+        {
+            // Why the gate takes none either: a field is reached by its name between two braces.
+            using (var form = new EditStringForm())
+            {
+                form.InitEx(new ProtectedStringDictionary(), null, ProtectedString.EmptyEx, null);
+                var judge = typeof(EditStringForm).GetMethod(
+                    "ValidateStringName", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(string) }, null);
+                Assert.That(judge, Is.Not.Null, "the dialog judges a name some other way");
+
+                foreach (var name in new[] { "an {invented", "an }invented" })
+                {
+                    Assert.That((bool)judge.Invoke(form, new object[] { name }), Is.False, name);
+                }
+
+                Assert.That((bool)judge.Invoke(form, new object[] { "an invented name" }), Is.True);
+            }
+        }
+
+        [Test]
         public void The_expiry_KeePass_gives_new_entries_is_still_a_number_of_days_and_off_until_switched_on()
         {
             // What a create asking for `auto` applies, read off the options where KeePass's own

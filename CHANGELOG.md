@@ -112,6 +112,7 @@ none, since it releases both.
   where it raised `RouteRefused` with `.status` `500`, since the write may have landed, and for a
   `201` that will not read, where it raised `ProtocolError`. `CreateUncertain` is a
   `TransportError`, which `except RouteRefused` and `except ProtocolError` do not catch.
+- **The name of a custom field holds no brace**, as in KeePass's own dialog: `400 malformed`.
 
 ### Breaking for operators
 

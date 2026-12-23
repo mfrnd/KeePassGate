@@ -471,8 +471,9 @@ namespace KeePassGate.Pipeline
         /// exception, so a caller that meant to store a secret stored it in clear and was told
         /// `201`. So is a name outside the lengths `createField` declares,
         /// <see cref="FieldName"/>, which the router has already held `createField`'s own name
-        /// to; a name of the plugin's store; and a name the routes could not name again,
-        /// <see cref="Unnameable"/>.
+        /// to; a name of the plugin's store; a name holding a brace, since KeePass reaches a field
+        /// by its name between two braces and its own dialog takes none there; and a name the
+        /// routes could not name again, <see cref="Unnameable"/>.
         ///
         /// **A name of the plugin's store is refused for what it is**, whatever the database
         /// holds. Every route answers a string of the store as a string the entry does not hold,
@@ -487,7 +488,8 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         private static bool Makes(IGateContext context, IVault vault, string name, string marker, out bool marked)
         {
-            if (!Marked(marker, out marked) || name == null || !BodyCheck.Fits(FieldName, name) || vault.Reserves(name))
+            if (!Marked(marker, out marked) || name == null || !BodyCheck.Fits(FieldName, name) || vault.Reserves(name)
+                || name.IndexOfAny(Braces) >= 0)
             {
                 context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
                 return false;
@@ -495,6 +497,9 @@ namespace KeePassGate.Pipeline
 
             return !Unnameable(context, name, FieldRouteCharacters);
         }
+
+        /// <summary>What no name of a custom field holds.</summary>
+        private static readonly char[] Braces = { '{', '}' };
 
         public static void UpdateEntry(IGateContext context)
         {
