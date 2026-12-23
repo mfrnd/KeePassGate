@@ -259,8 +259,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_selected_cell_takes_the_selection_s_colors_on_every_kind_of_row_and_the_bracket_its_text_color()
         {
-            var tints = RowTints.For(SystemInformation.HighContrast);
-            Assume.That(tints.Bound.IsEmpty, Is.False, "the colors of a display in its ordinary colors");
+            OrdinaryTheme.OrIgnore();
+            var tints = RowTints.For(false);
 
             // A limit group, an inherited rule in gray among its rows: the inherited row's name
             // selected, then the limit's permissions.
@@ -289,8 +289,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_box_in_the_mixed_mark_takes_its_color_on_its_own_line_and_not_against_the_table()
         {
-            var tints = RowTints.For(SystemInformation.HighContrast);
-            Assume.That(tints.Bound.IsEmpty, Is.False, "the colors of a display in its ordinary colors");
+            OrdinaryTheme.OrIgnore();
+            var tints = RowTints.For(false);
 
             using (var form = OffScreenForm.New())
             using (var panel = new GrantPanel(

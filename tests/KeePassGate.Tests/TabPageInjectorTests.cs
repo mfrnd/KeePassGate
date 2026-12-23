@@ -236,7 +236,7 @@ namespace KeePassGate.Tests
                 form.Font = twice;
 
                 var scale = Spacing.ScaleOf(form);
-                Assume.That(scale.Width, Is.GreaterThan(1.5F), "the dialog was not drawn larger");
+                Assert.That(scale.Width, Is.GreaterThan(1.5F), "the dialog was not drawn larger");
 
                 Assert.That(injector.Attach(form), Is.True);
 

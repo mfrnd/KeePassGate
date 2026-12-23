@@ -122,7 +122,11 @@ namespace KeePassGate.Tests
                 .ToList();
 
             var before = Handles();
-            Assume.That(GC.TryStartNoGCRegion(4 * 1024 * 1024), Is.True, "a region with no collection");
+            if (!GC.TryStartNoGCRegion(4 * 1024 * 1024))
+            {
+                Assert.Ignore("this machine has no memory to spare for a region with no collection");
+            }
+
             try
             {
                 foreach (var listener in refused)
@@ -1611,8 +1615,10 @@ namespace KeePassGate.Tests
             // English format refused an admitted client whose record's key began `aa`. So a
             // connection has to be served in the culture the listener was made in.
             var made = CultureInfo.GetCultureInfo("da-DK");
-            Assume.That(CultureInfo.CurrentCulture.Name, Is.Not.EqualTo(made.Name),
-                "a machine whose own format is Danish cannot tell the two apart");
+            if (CultureInfo.CurrentCulture.Name == made.Name)
+            {
+                Assert.Ignore("a machine whose own format is Danish cannot tell the two apart");
+            }
 
             var handler = new ThreadHandler();
             var thread = Thread.CurrentThread;

@@ -443,7 +443,7 @@ namespace KeePassGate.Host.Tests
                             release.Wait(TimeSpan.FromSeconds(30));
                         },
                         TimeSpan.FromSeconds(30)));
-                    Assume.That(entered.Wait(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread is busy");
+                    Assert.That(entered.Wait(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread is busy");
 
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     AclGrant beside;
