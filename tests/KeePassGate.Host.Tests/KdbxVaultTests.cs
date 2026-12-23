@@ -1861,6 +1861,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(_vault.CreateField(entry, "Invented", "a value", true, VaultAskings.Free).Ok, Is.True);
             Assert.That(_vault.CreateAttachment(entry, "note.txt", new byte[] { 1, 2, 3 }, VaultAskings.Free).Ok, Is.True);
 
+            // As the operator switched it on, so that a change of the title turns something.
+            Entry(entry).AutoType.Enabled = true;
+
             var before = Describe();
 
             // A writer whose save does nothing, so `Modified` stays true and every change below is
@@ -1980,7 +1983,8 @@ namespace KeePassGate.Host.Tests
                     .Append(' ').Append(entry.LocationChanged.Ticks)
                     .Append(' ').Append(entry.UsageCount)
                     .Append(' ').Append(entry.Expires)
-                    .Append(' ').Append(entry.ExpiryTime.Ticks).Append('\n');
+                    .Append(' ').Append(entry.ExpiryTime.Ticks)
+                    .Append(' ').Append(entry.AutoType.Enabled).Append('\n');
 
                 foreach (var pair in entry.Strings)
                 {

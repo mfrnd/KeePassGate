@@ -446,20 +446,47 @@ not the placeholders about the entry itself, such as `{USERNAME}`. In an `.rtf` 
 can differ from the address shown. So don't click a link in an attachment a program may have
 written.
 
-**Global auto-type chooses an entry by its title.** When the operator presses KeePass's global
-auto-type hot key, an entry matches if its title is contained in the title of the window in front,
-and when only one entry matches, KeePass types its user name and password into that window without
-asking. So a program with `U` on an entry can rename it after a window whose title the program
-chooses, such as a web page it serves, and the operator's next press of the hot key there types a
-password the rules never let it read. When KeePass is also set to match on an entry's URL, the URL
-can do the same. To see which entry is about to be typed, turn on **Always show global auto-type
-entry selection dialog** under **Tools**, **Options**, **Advanced**.
+**Global auto-type chooses an entry by its title, so the gate switches auto-type off where a program
+chose the title.** When the operator presses KeePass's global auto-type hot key, an entry matches if
+its title is contained in the title of the window in front, and when only one entry matches, KeePass
+types its user name and password into that window without asking. A program with `U` on an entry
+could rename it after a window of its own, such as a web page it serves, and be typed a password the
+rules never let it read. So auto-type is off for an entry a program makes, and goes off for an entry
+whose title or URL a program changes, since KeePass can be set to match on the URL as well. A new
+password, user name, note, custom field or attachment leaves it alone, so a program that rotates
+passwords does not get in the way.
 
-**A browser extension chooses an entry by its URL.** An extension that fills in passwords picks the
-entry for a page by the entry's URL, so a program that may change the URL also chooses the page the
-password is filled in on. For Kee, the field `KPRPC JSON` holds further addresses as well, and the
-setting for filling in and submitting without asking, read in KeePassRPC's public source and not
-tested.
+**Only the operator switches it on again.** KeePass shows the auto-type commands of such an entry in
+gray, its hot key passes the entry over, and neither gives a reason. The column **Auto-Type -
+Enabled** does, which **View**, **Configure Columns** adds to the entry list: it reads `No (entry)`
+where the entry's own switch is off. Look at the title and the URL first: a short or common title
+such as `Login` fits many windows, and a web page can have any title. Then open the entry with **Edit
+Entry**, go to **Auto-Type** and tick **Enable auto-type for this entry**. A double click in that
+column opens the entry there, and **Edit Entries** ticks it for all selected entries at once.
+It stays on until a program changes the title or the URL again. An entry a program made or renamed
+under an earlier release still has it on.
+
+**KeePass types without asking wherever a single entry matches**, and an entry with auto-type off no
+longer counts. So of two entries for one site, the second is typed at once after a program changed
+the first, where KeePass asked before. To see which entry is about to be typed, turn on **Always show
+global auto-type entry selection dialog** under **Tools**, **Options**, **Advanced**.
+
+**Titles can be left out of the choice altogether, with the windows of each entry named by hand.**
+Add them on the entry's **Auto-Type** tab, under **Use custom sequences for specific windows**, and
+switch off **An entry matches if its title is contained in the target window title**, also under
+**Tools**, **Options**, **Advanced**. The hot key then finds an entry only by those windows, so a
+title a program wrote no longer counts, whichever release it was written under. The options below
+it, for the URL, its host and the tags, are off by default. KeePass keeps these options in its own
+settings and not in the database, so set them on every computer the database is opened on. An entry
+with auto-type off is passed over all the same, its windows included, until it is switched on again.
+
+**A browser extension chooses an entry by its URL, and asks nothing about auto-type.** An extension
+that fills in passwords picks the entry for a page by the entry's URL, so a program that may change
+the URL also chooses the page the password is filled in on, and the gate does not prevent it. For
+Kee, the field `KPRPC JSON` holds further addresses as well, and the setting for filling in and
+submitting without asking. Kee sees only what is inside its Home group, so keep the entries a
+program may change outside that group: **Set as Kee Home group** is on the **Kee** tab of a group's
+dialog. That was read in KeePassRPC's public source and not tested.
 
 **A write verb can also push an entry's older versions out of its history.** Every change the gate
 makes to an entry first keeps the entry as it was, as an edit in KeePass does, and KeePass keeps

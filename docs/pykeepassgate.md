@@ -796,6 +796,11 @@ update leaves the expiry as it is. A moment is sent in UTC to the second, and on
 is refused with `ValueError` before anything is sent, because which instant it names would be a
 guess.
 
+**KeePass does not auto-type an entry a program made**, and stops where a program changes the title
+or the URL, until the operator switches auto-type on again for that entry, since KeePass picks the
+entry for a window by those two. A new password or user name changes nothing about it.
+[`access-control.md`](access-control.md) has what the operator does then.
+
 **Custom fields come with the entry**, as `fields`, each a `NewField` holding the value and whether
 it is protected, as `create_field` takes them, and at most 32 of them, which share the 1 MiB of the
 request. The entry is made with every field or with none, in one write, so a program making an entry

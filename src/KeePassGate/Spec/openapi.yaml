@@ -1142,6 +1142,9 @@ paths:
         make a new random key and create again. `NewEntry` describes the derivation, and
         `API.md` §413 why an identifier is derived rather than chosen. Without a key, a create
         sent again makes another entry.
+
+        **KeePass does not auto-type the new entry until the operator switches that on**, since it
+        picks the entry for a window by the title, which is the client's here, `DESIGN.md` §147.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1353,6 +1356,10 @@ paths:
         moment or, empty, takes it off, which is what a program that rotates an expired password
         needs to finish the job. A body naming none of them, or naming only what the entry already
         holds, writes nothing, as the description at the top says of every update.
+
+        A title or a URL that changes switches KeePass's auto-type off for the entry until the
+        operator switches it on again, since KeePass picks the entry for a window by them,
+        `DESIGN.md` §147. No other member does, a new password least of all.
       x-kpg-verb: update
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1472,7 +1479,8 @@ paths:
       description: |
         Refused when the name is already there, which is what makes this different from an update.
         A profile granted `update` and not `create` can change what an entry holds and cannot add
-        to it.
+        to it. A title or a URL the entry lacked switches auto-type off for the entry, as a new
+        title through `updateEntry` does.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1648,7 +1656,8 @@ paths:
         `NoField` describes. What it does not change is whether the field is protected: that is
         something the operator arranged, and writing a value is not the moment to decide it
         differently. A value the field already holds writes nothing, as the description at the top
-        explains for every update.
+        explains for every update. A title or a URL changed here switches auto-type off for the
+        entry as `updateEntry` does.
       x-kpg-verb: update
       parameters:
         - $ref: "#/components/parameters/EntryUuid"

@@ -1287,6 +1287,74 @@ the placeholders that act and depends on the computer; storing a text whose plac
 constant, since a client can store the constant; and a lookup of this computer's variables, since
 another computer may have others.
 
+### Which window KeePass types an entry into §147
+
+**KeePass picks the entry for a window by its title.** When the operator presses the global
+auto-type hot key, an entry matches by default where the title of the window in front holds the
+entry's title, with no window associated with the entry, and a single match is typed at once: the
+user name, a tab, the password and Enter. Auto-type is on for every entry until somebody switches it
+off. So a client allowed to update an entry and not to read its password could give the entry the
+title of a page of its own, and the operator's next press of the hot key there typed the password
+into that page. §146 is no help, since such a title is an ordinary text and nothing in it tells it
+from an honest one.
+
+**So a write that decides the window switches auto-type off for the entry**: a create, whose title
+is the client's, and a title or a URL that changes, the URL because an option of KeePass's matches
+by it as well. It is the entry's own switch, which wins over what the groups above are set to, so
+neither the hot key nor a command nor a trigger types the entry, and KeePass evaluates nothing of it
+for a window either. The operator switches it on again in KeePass's entry dialog. No route serves
+the switch or sets it, `API.md` §407.
+
+**The text typed is §146's, and leaves the switch alone.** A user name and a password are one line
+without a placeholder, and KeePass matches neither to a window by itself, so a new one goes into the
+window the last one went into. So a program that rotates a password costs the operator nothing, which
+is the point: a switch that went off at each rotation would be switched on again without a look at
+the entry. Notes, custom fields, attachments and what a group is called KeePass neither matches nor
+types by itself, and a title or a URL sent back as it was moves nothing.
+
+This is the change of its own the ruling of 2026-11-01 left the renaming to, which until then was a
+warning in the operator's pages.
+
+What is given up, and written down so that it is not rediscovered as a defect:
+
+- **KeePass does not tell the operator why.** Its commands for such an entry are gray and the hot
+  key passes it over, so `docs/access-control.md` explains it and names the column of the entry list
+  that shows which entries have auto-type off.
+- **An entry a client made or renamed before this keeps its switch as it is**, since nothing in the
+  file tells whose title it is.
+- **Once switched on again, an entry is typed by the title it has then**, until a client changes the
+  title or the URL once more.
+- **A title, a URL or a window of the operator's own that takes in another text moves with it.**
+  KeePass evaluates all three, so where the operator put `{USERNAME}` or a reference into one of
+  them, a client that may change what it takes in chooses the window, and the switch stays on, since
+  what changed is another field or another entry. It is the operator's to answer for, as every text
+  that draws on what a client wrote, §146.
+- **KeePass asks less often.** It types at once where a single entry matches the window and shows
+  its selection where several do, and an entry with its switch off does not match. So where two
+  entries of one site matched, a new URL on the first leaves the second to be typed without a
+  question. And a page can be named after an entry with nothing written at all, which no switch
+  here reaches. The option that always shows the selection answers both, and
+  `docs/access-control.md` gives it for them.
+- **A sequence of the operator's that names a custom field types what a client wrote there**, §146.
+- **A browser extension picks an entry by its URL and asks no such switch.**
+  `docs/access-control.md` warns of it.
+
+Refused as ways to do it:
+
+- **Refusing a new title to a client without `protected`.** It would change what `update` means for
+  every client, the honest ones first.
+- **Switching it off at every write**, for the rotation above.
+- **Asking first how KeePass is set**, whether it matches by URL or a group has auto-type off. Either
+  can change after the write, and nothing would look again.
+- **Switching off only the matching by title and URL**, which would leave the windows the operator
+  associated with the entry and the commands for it working. KeePass has options for that, for all
+  entries at once and in its own settings, and nothing for a single entry. A plugin can switch those
+  options off and on again around the matching of a marked entry, in the events KeePass raises
+  before and after it, and in a trial only the associated window still matched. That holds only
+  where this plugin is loaded: the same file opened without it has the renamed entry typed into the
+  client's window, while the entry's own switch is in the file and holds there too. It also needs a
+  mark on the entry and a way for the operator to take it off.
+
 ## 7. Spec-first routing §118
 
 The OpenAPI document is the routing table, and it ships as an embedded resource.
