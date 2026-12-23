@@ -30,6 +30,7 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
+    [Category(Batches.Third)]
     [Apartment(ApartmentState.STA)]
     [NonParallelizable]
     public sealed class LiveChooserOverTheMainWindowTests

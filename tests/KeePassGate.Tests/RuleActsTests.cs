@@ -22,6 +22,7 @@ namespace KeePassGate.Tests
     /// string of its entry. The stores an act is composed over are made by the tests' own composer.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed class RuleActsTests
     {
         private const string Root = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

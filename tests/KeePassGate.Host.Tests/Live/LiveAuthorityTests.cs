@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Automation;
 using KeePassGate.Store;
+using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
 
@@ -28,6 +29,7 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
+    [Category(Batches.Second)]
     [Apartment(ApartmentState.STA)]
     [NonParallelizable]
     public sealed class LiveAuthorityTests

@@ -49,6 +49,7 @@ namespace KeePassGate.Host.Tests
     /// closes the real one.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     [NonParallelizable]
     public sealed class ApprovalsUnderLoadTests
     {

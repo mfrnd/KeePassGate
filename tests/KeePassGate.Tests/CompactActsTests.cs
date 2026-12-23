@@ -18,6 +18,7 @@ namespace KeePassGate.Tests
     /// its write deletes and names, and where it is refused.
     /// </summary>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed class CompactActsTests
     {
         [Test]

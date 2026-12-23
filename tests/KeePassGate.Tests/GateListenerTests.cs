@@ -30,6 +30,7 @@ namespace KeePassGate.Tests
     /// and only then is there a handshake to have.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Second)]
     public sealed class GateListenerTests
     {
         private TestAuthority _first;

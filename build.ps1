@@ -40,6 +40,10 @@
     KeePass released after it. No default: left off, the tier runs in the KeePass it was built
     against.
 
+.PARAMETER Batch
+    With -Task Unit, -Task Host or -Task Live alone: the batch of the tier to run, counted from 1,
+    of those CI gives a runner each. No default: left off, the whole tier runs.
+
 .PARAMETER CoverageFloor
     The percentage of the plugin's own lines the tests may not fall below. Defaults to 80.
 
@@ -67,13 +71,17 @@ param(
     # build is against. No default, for the reason above: left off, both are the same KeePass.
     [string] $RunInKeePassDir,
 
+    # The batch of a tier to run, where the whole of it is not wanted. Left off, the tier runs
+    # whole.
+    [int] $Batch,
+
     # The percentage the plugin's own lines may not fall below. A parameter rather than a
     # constant so that finding out where the number sits costs nothing, and moving the floor is a
     # commit somebody has to write a reason into.
     [int] $CoverageFloor = 80,
 
-    # Print the tasks that are checks, one line for each runner CI gives one, and exit. This is
-    # what CI asks for.
+    # Print the tasks that are checks, a line for each job CI makes of each, and exit. This is what
+    # CI asks for.
     [switch] $ListGates
 )
 
@@ -135,6 +143,12 @@ if ($misplaced.Count -gt 0) {
     throw "runners names $($misplaced -join ', '), which is not a check."
 }
 
+# **How many batches CI runs a tier in**, each on a runner of its own, because a run takes as long
+# as its longest job. A tier that is not here runs whole, in a single job, as every tier does when
+# the script is run by hand. `Get-BatchFilter` tells the batches apart, and `TESTING.md` explains
+# which fixtures go where.
+$batches = @{ 'Unit' = 2; 'Host' = 3; 'Live' = 3 }
+
 if ($ListGates) {
     foreach ($gate in $gates) {
         $on = @('windows-latest')
@@ -143,7 +157,12 @@ if ($ListGates) {
         }
 
         foreach ($runner in $on) {
-            "$gate $runner"
+            if ($batches.ContainsKey($gate)) {
+                1..$batches[$gate] | ForEach-Object { "$gate $runner $_" }
+            }
+            else {
+                "$gate $runner"
+            }
         }
     }
 
@@ -491,9 +510,11 @@ function Invoke-Unit {
     if (Test-Path $trx) { Remove-Item $trx -Force }
     $outcomes = Reset-Outcomes 'unit'
     $settings = Get-OutcomeSettings $outcomes
+    $filter = Get-BatchFilter 'Unit'
 
     Invoke-Step 'unit tests' {
         dotnet test $unitTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
+            $filter `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
             --logger 'trx;LogFileName=unit.trx' `
             $settings
@@ -510,10 +531,11 @@ function Invoke-Host {
     if (Test-Path $trx) { Remove-Item $trx -Force }
     $outcomes = Reset-Outcomes 'host'
     $settings = Get-OutcomeSettings $outcomes
+    $filter = Get-BatchFilter 'Host' 'TestCategory!=Live'
 
     Invoke-Step 'host tests' {
         dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
-            --filter 'TestCategory!=Live' `
+            $filter `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
             --logger 'trx;LogFileName=host.trx' `
             $settings
@@ -640,6 +662,28 @@ function Assert-Outcomes {
     throw "The $Tier tests left $($refused.Count) inconclusive or failed in a teardown, which fails no run by itself. Assert.Ignore is for what the machine lacks."
 }
 
+# The filter option of a tier's run: the tier's own filter, narrowed to the batch asked for. A batch
+# after the first is the fixtures in the category of its number, `Batches` in the tests, and the
+# first is everything the others leave, so that together they are the tier however many there are.
+# Nothing at all where neither narrows anything, since an empty filter is an error.
+function Get-BatchFilter {
+    param([string] $Tier, [string] $Filter = '')
+
+    $terms = @($Filter | Where-Object { $_ })
+    if ($Batch -gt 1) {
+        $terms += "TestCategory=Batch$Batch"
+    }
+    elseif ($Batch -eq 1) {
+        for ($other = 2; $other -le $batches[$Tier]; $other++) {
+            $terms += "TestCategory!=Batch$other"
+        }
+    }
+
+    if ($terms.Count -gt 0) {
+        @('--filter', ($terms -join '&'))
+    }
+}
+
 # The run settings that have the NUnit adapter write its own result file into `Directory`,
 # which `dotnet test` takes after every option of its own.
 function Get-OutcomeSettings {
@@ -763,8 +807,9 @@ function Invoke-Test {
     }
 }
 
-# Prints what a failed end to end run leaves behind, because on a hosted runner the console is all
-# that is kept: the job uploads nothing, so `live.trx` and the plugin's log go with the machine.
+# Prints what a failed end to end run leaves behind, because on a hosted runner the console is where
+# a failure is read: the job keeps the tests' results and nothing of the plugin's log, which goes
+# with the machine.
 # Each failed test's name, message and stack, then the tail of every plugin log a session of this
 # run kept, which a session does when its fixture fails, and what any KeePass it had to end was
 # showing. Bounded, so a cascade reads as its first few failures and a count rather than a flood.
@@ -910,6 +955,7 @@ function Invoke-Live {
     if (Test-Path $trx) { Remove-Item $trx -Force }
     $outcomes = Reset-Outcomes 'live'
     $settings = Get-OutcomeSettings $outcomes
+    $filter = Get-BatchFilter 'Live' 'TestCategory=Live&TestCategory!=Screenshots'
     $started = Get-Date
 
     # The KeePass to run in arrives in the environment, as the directory of the pictures does,
@@ -920,7 +966,7 @@ function Invoke-Live {
     try {
         Invoke-Step 'end to end tests' {
             dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
-                --filter 'TestCategory=Live&TestCategory!=Screenshots' `
+                $filter `
                 --results-directory $results --logger 'trx;LogFileName=live.trx' `
                 $settings
         }
@@ -1806,6 +1852,12 @@ function Invoke-Clean {
 # the tests were built against and no other.
 if ($RunInKeePassDir -and $Task -ne 'Live') {
     throw "-RunInKeePassDir goes with -Task Live alone: it names the KeePass the end to end tier starts, and '$Task' takes none."
+}
+
+# Refused for the same reason: a task without batches would run whole, and a batch past the last
+# would run nothing.
+if ($PSBoundParameters.ContainsKey('Batch') -and ($Batch -lt 1 -or $Batch -gt $batches[$Task])) {
+    throw "'$Task' has no batch $Batch."
 }
 
 switch ($Task) {

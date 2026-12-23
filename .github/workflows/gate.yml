@@ -2,15 +2,15 @@
 # runner the script names for it.
 #
 # **The job list is not written here, and nor is where a job runs.** Both are `build.ps1
-# -ListGates`, read at run time, one line per check and runner, so a task added to the script, or a
-# runner added for one, is checked by CI without anybody editing this file, and there is no second
-# list that could disagree with the first. That is the whole design: the list is never written here,
-# however many checks the repository grows.
+# -ListGates`, read at run time, one line per check and runner, and per batch of a tier the script
+# splits, so a task added to the script, or a runner added for one, is checked by CI without anybody
+# editing this file, and there is no second list that could disagree with the first. That is the
+# whole design: the list is never written here, however many checks the repository grows.
 #
 # **The coverage floor is the exception, because it waits for the others.** The unit and host tiers
-# write a coverage report as they run, each on its own runner, and only together do the reports
-# answer for the plugin. So each such job hands its report over, and `coverage floor` brings them
-# together once every check has passed.
+# write a coverage report as they run, each batch on its own runner, and only together do the
+# reports answer for the plugin. So each such job hands its report over, and `coverage floor` brings
+# them together once every check has passed.
 #
 # **The actions are pinned by commit**, with the release each commit is beside it, because a tag is
 # whatever its maintainers move it to next, and what every run executes would then change with no
@@ -85,25 +85,25 @@ jobs:
           }
           Write-Host "gates: $($gates -join ', ')"
 
-          # One job per line, which is a check and the runner it runs on. A line that is not both
-          # is refused rather than guessed at, since a job with no runner fails in a way that names
-          # nothing about why.
+          # One job per line, which is a check, the runner it runs on, and the batch where the
+          # script runs the check in several. Any other line is refused rather than guessed at,
+          # since a job with no runner fails in a way that names nothing about why.
           #
           # Spelled out rather than handed to ConvertTo-Json, which renders a one element array as
           # a bare object. A branch with a single gate would then produce no matrix at all, and the
           # first branch in this repository has exactly one.
           $jobs = foreach ($line in $gates) {
-            $task, $runner, $rest = @($line -split ' ')
+            $task, $runner, $batch, $rest = @($line -split ' ')
             if (-not $task -or -not $runner -or $rest) {
-              throw "build.ps1 -ListGates said '$line', which is not a check and a runner."
+              throw "build.ps1 -ListGates answered '$line', which is not a check, a runner and at most a batch."
             }
-            '{"task":"' + $task + '","runner":"' + $runner + '"}'
+            '{"task":"' + $task + '","runner":"' + $runner + '","batch":"' + $batch + '"}'
           }
           $list = '[' + (@($jobs) -join ',') + ']'
           "list=$list" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
   gate:
-    name: ${{ matrix.task }} on ${{ matrix.runner }}
+    name: ${{ matrix.task }}${{ matrix.batch && format(' {0}', matrix.batch) }} on ${{ matrix.runner }}
     needs: gates
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -160,7 +160,7 @@ jobs:
 
       # A forward slash, which both PowerShells read as a separator on every system.
       - name: ${{ matrix.task }}
-        run: ./build.ps1 -Task ${{ matrix.task }}
+        run: ./build.ps1 -Task ${{ matrix.task }}${{ matrix.batch && format(' -Batch {0}', matrix.batch) }}
 
       # Where the check wrote a coverage report, which not every check does. The path is the
       # collector's own copy, a directory down; the test logger keeps another further in. `.cov` is
@@ -171,8 +171,22 @@ jobs:
         if: hashFiles('.cov/*/*.cobertura.xml') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.task }}-${{ matrix.runner }}
+          name: coverage-${{ matrix.task }}${{ matrix.batch && format('-{0}', matrix.batch) }}-${{ matrix.runner }}
           path: .cov/*/*.cobertura.xml
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      # What each test took and how it ended, kept a while so that the batches can be balanced by
+      # the times of the machines they run on, which `TESTING.md` explains. Nothing is judged by
+      # it, so a failure to keep it fails nothing.
+      - name: the tests' results, for the batches
+        if: always() && hashFiles('.tmp/*.outcomes/*.xml') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ matrix.task }}${{ matrix.batch && format('-{0}', matrix.batch) }}-${{ matrix.runner }}
+          path: .tmp/*.outcomes/*.xml
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

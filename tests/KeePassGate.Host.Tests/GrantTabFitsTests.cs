@@ -35,6 +35,7 @@ namespace KeePassGate.Host.Tests
     /// both are right.
     /// </remarks>
     [TestFixture]
+    [Category(Batches.Third)]
     [Apartment(ApartmentState.STA)]
     public sealed class GrantTabFitsTests
     {
