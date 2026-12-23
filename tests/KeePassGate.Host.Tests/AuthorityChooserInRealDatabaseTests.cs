@@ -1116,7 +1116,7 @@ namespace KeePassGate.Host.Tests
             // the question was put over a tree half merged, and the answer was written inside
             // the merge that could have been bringing another copy's.
             _writer.Merging = KeePassMerges.Watch();
-            Assume.That((object)_writer.Merging, Is.Not.Null, "this KeePass has no merge to look for");
+            Assert.That((object)_writer.Merging, Is.Not.Null, "this KeePass has no merge to look for");
             _answer = _candidates[0];
 
             var rounds = Merged(() => _chooser.AskAll());
@@ -1138,7 +1138,7 @@ namespace KeePassGate.Host.Tests
             // The chooser's retries are timer ticks, which a merge's pump delivers as it does a
             // round, and this write takes no turn that would keep it out.
             _writer.Merging = KeePassMerges.Watch();
-            Assume.That((object)_writer.Merging, Is.Not.Null, "this KeePass has no merge to look for");
+            Assert.That((object)_writer.Merging, Is.Not.Null, "this KeePass has no merge to look for");
 
             var answers = new List<AuthorityChange>();
             Merged(() => answers.Add(_writer.Keep(_database.Database, _candidates[0], _candidates)));
@@ -1188,7 +1188,7 @@ namespace KeePassGate.Host.Tests
 
             try
             {
-                Assume.That(held.Wait(TimeSpan.FromSeconds(10)), Is.True, "the other write has the lock");
+                Assert.That(held.Wait(TimeSpan.FromSeconds(10)), Is.True, "the other write has the lock");
 
                 var spent = System.Diagnostics.Stopwatch.StartNew();
                 var kept = writer.Keep(_database.Database, _candidates[0], _candidates);
@@ -1248,7 +1248,7 @@ namespace KeePassGate.Host.Tests
 
             try
             {
-                Assume.That(held.Wait(TimeSpan.FromSeconds(10)), Is.True, "the other write has the lock");
+                Assert.That(held.Wait(TimeSpan.FromSeconds(10)), Is.True, "the other write has the lock");
 
                 using (chooser)
                 {

@@ -9,7 +9,7 @@ namespace KeePassGate.Tests
 {
     /// <summary>
     /// A 100 ms timer on KeePass's thread, and how long it goes without a tick while eight threads
-    /// take turns on that thread for four seconds.
+    /// take turns on that thread, for four seconds and past them until enough turns were taken.
     /// </summary>
     /// <remarks>
     /// **What is measured is the longest stretch of the stream with no tick in it**, from the
@@ -30,7 +30,15 @@ namespace KeePassGate.Tests
     /// </remarks>
     internal static class TimerUnderTurns
     {
+        /// <summary>
+        /// The turns a stream has to pass for its stretch to answer for anything. The stream goes
+        /// on until it has, up to a minute, since how many turns four seconds hold is the
+        /// machine's doing.
+        /// </summary>
+        public const int Enough = 50;
+
         private static readonly TimeSpan Stream = TimeSpan.FromSeconds(4);
+        private static readonly TimeSpan LongestStream = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
         /// <summary>
@@ -69,6 +77,11 @@ namespace KeePassGate.Tests
                 }).ToList();
 
                 Thread.Sleep(Stream);
+                while (Volatile.Read(ref turns) <= Enough && clock.Elapsed < LongestStream)
+                {
+                    Thread.Sleep(50);
+                }
+
                 var ended = clock.Elapsed.TotalMilliseconds;
                 Volatile.Write(ref stop, 1);
                 takers.ForEach(taker => taker.Join(Patience));

@@ -2458,7 +2458,7 @@ namespace KeePassGate.Tests
             // `deploy` new before and new now, unchecked there by the operator: unchecked and not
             // highlighted, so that unchecked alone keeps meaning the operator's own choice.
             // `reader` on the list before and now, approved there: checked and not highlighted.
-            Assert.That(SystemInformation.HighContrast, Is.False, "the colors of the normal theme are measured");
+            OrdinaryTheme.OrIgnore();
             using (var dialog = new PairingApprovalForm(ShownAgainOverAChange("ops"), Timeout))
             {
                 ShownAway(dialog);
@@ -2824,6 +2824,7 @@ namespace KeePassGate.Tests
             // Measured in pixels of the row drawn: the name's ink lies in the band of the first
             // line alone, the clients' ink in every band, and the highlight fills the row to its
             // bottom under the box and the name as well as under the clients.
+            OrdinaryTheme.OrIgnore();
             using (var authority = _minted.Afresh())
             {
                 using (var holders = new IssuedClients(Enumerable.Range(0, 6).Select(at => authority.IssueClientToRead("agent-" + at))))
@@ -2836,7 +2837,6 @@ namespace KeePassGate.Tests
                     var request = PairingRequests.Shown(store, asked, earlier: PairingApproval.Approved(asked), before: before);
                     Assert.That(request.Returning("ops"), Has.Count.EqualTo(holders.Count), "every client regains the name");
 
-                    Assert.That(SystemInformation.HighContrast, Is.False, "the colors of the normal theme are measured");
                     using (var dialog = new PairingApprovalForm(request, Timeout))
                     {
                         ShownAway(dialog);
@@ -3370,7 +3370,7 @@ namespace KeePassGate.Tests
             var store = PairingRequests.Listing(asked);
             var before = PairingRequests.Read(store, asked);
             PairingRequests.Taken(store, "s1", "s2");
-            Assert.That(SystemInformation.HighContrast, Is.False, "the colors of the normal theme are measured");
+            OrdinaryTheme.OrIgnore();
             using (var dialog = new PairingApprovalForm(PairingRequests.Shown(store, asked, earlier: PairingApproval.Approved(asked), before: before), Timeout))
             {
                 ShownAway(dialog);

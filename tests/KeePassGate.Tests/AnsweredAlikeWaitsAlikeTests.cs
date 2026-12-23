@@ -309,7 +309,7 @@ namespace KeePassGate.Tests
                     {
                         audit.Record(new AuditEntry(
                             DateTimeOffset.UtcNow, "d1e2f3", "9f86d081", "c0ffee11", "listEntries", "7b1c", "3a9f", true, "why"));
-                        Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+                        Assert.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
 
                         refused = Send(method, Secret, "agent");
                         missing = Send(method, Missing, "agent");
@@ -547,7 +547,7 @@ namespace KeePassGate.Tests
                 if (!_log.Reporting.Wait(WriterWait))
                 {
                     Dispose();
-                    Assert.Inconclusive("the writer was not held inside its first write");
+                    Assert.Fail("the writer was not held inside its first write");
                 }
 
                 for (var i = 0; i < Behind; i++)

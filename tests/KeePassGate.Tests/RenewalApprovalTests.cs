@@ -447,9 +447,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_X_is_red_in_a_color_of_its_own_legible_on_the_table_and_on_a_highlight_and_the_text_color_under_high_contrast()
         {
+            OrdinaryTheme.OrIgnore();
             Assert.That(ProfileTable.CrossColor(false), Is.EqualTo(ProfileTable.CrossRed));
             Assert.That(ProfileTable.CrossColor(true), Is.EqualTo(SystemColors.WindowText), "the theme's text color under high contrast");
-            Assert.That(SystemInformation.HighContrast, Is.False, "the colors of the normal theme are measured");
             Assert.That(Contrast(ProfileTable.CrossRed, SystemColors.Window), Is.GreaterThanOrEqualTo(4.5), "against the table");
             Assert.That(Contrast(ProfileTable.CrossRed, PairingApprovalForm.ChangedBackground), Is.GreaterThanOrEqualTo(4.5), "against a highlight");
         }
@@ -763,7 +763,10 @@ namespace KeePassGate.Tests
             }
 
             var day = new DateTime(2026, 10, 25);
-            Assume.That(azores.IsAmbiguousTime(day), Is.True, "the zone's rule moved");
+            if (!azores.IsAmbiguousTime(day))
+            {
+                Assert.Ignore("this machine's Azores zone does not fall back on this day");
+            }
 
             Assert.That(RenewalApprovalForm.StartOf(day, azores), Is.EqualTo(new DateTimeOffset(2026, 10, 25, 0, 0, 0, TimeSpan.Zero)));
             Assert.That(RenewalApprovalForm.StartOf(day.AddDays(1), azores),

@@ -179,13 +179,20 @@ function Invoke-Step {
 
     # Set on the script scope rather than here, because a scriptblock runs in a child of the scope
     # it was written in and would never see a variable local to this function.
+    #
+    # **At the top of the repository, wherever the caller stands.** npm, git, uv and dotnet all read
+    # something of the working directory: which package to run, which repository to answer for,
+    # which files to check, which `global.json` names the SDK. Started from another repository a
+    # step would answer for that one, and pass.
     $before = $script:ErrorActionPreference
-    $script:ErrorActionPreference = 'Continue'
+    Push-Location -LiteralPath $root
     try {
+        $script:ErrorActionPreference = 'Continue'
         & $Body
     }
     finally {
         $script:ErrorActionPreference = $before
+        Pop-Location
     }
 
     if ($LASTEXITCODE -ne 0) {
@@ -205,7 +212,11 @@ function Resolve-KeePass {
         # the property swallows the argument after it, and the build fails on a reference path
         # that names neither. MSBuild adds the separator where it needs one. A drive's root keeps
         # it, having no space to quote and meaning the current directory on that drive without it.
-        $directory = $KeePassDir.TrimEnd('\', '/')
+        #
+        # Made whole first, since the steps run at the root and a path the caller wrote relative to
+        # another directory would name something else there.
+        $directory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($KeePassDir)
+        $directory = $directory.TrimEnd('\', '/')
         if ($directory.EndsWith(':')) {
             $directory += '\'
         }
@@ -349,20 +360,17 @@ function Invoke-Lint {
         & (Join-Path $root 'tools/Dashes.ps1') -Root $root
     }
 
-    # A decision is cited by number rather than by title, so that one grep finds the paragraph
-    # that settles something and every place leaning on it. This is what keeps those numbers
-    # unique, inside their own document's hundred, and pointing at something that exists.
     # **A file the repository ignores has no business being tracked.** One gets there by adding
     # with `-A` while the ignore rule was not there yet, or by forcing it, and from then on every
     # clone carries it and every checkout of an early commit puts it back. Asked of git rather
     # than of a list here, so the answer is whatever `.gitignore` currently says.
     Invoke-Step 'tracked but ignored' {
-        # The pathspec is what makes this the whole repository rather than whatever
-        # directory the caller stood in: git scopes a bare `ls-files` to the working
-        # directory, so from `src` this checked 112 files instead of 247 and said so
-        # in exactly the same words.
-        $stowaways = @(& git ls-files --cached --ignored --exclude-standard -- $root)
-        $global:LASTEXITCODE = 0
+        # An empty list is the answer of a repository with nothing to refuse, and of a git that
+        # failed, so the exit code is asked first.
+        $stowaways = @(& git ls-files --cached --ignored --exclude-standard)
+        if ($LASTEXITCODE -ne 0) {
+            throw 'git could not list the tracked files that .gitignore excludes.'
+        }
 
         if ($stowaways.Count -gt 0) {
             foreach ($file in $stowaways) {
@@ -375,6 +383,9 @@ function Invoke-Lint {
         Write-Host '  nothing tracked that .gitignore excludes.' -ForegroundColor DarkGray
     }
 
+    # A decision is cited by number rather than by title, so that one grep finds the paragraph
+    # that settles something and every place leaning on it. This is what keeps those numbers
+    # unique, inside their own document's hundred, and pointing at something that exists.
     Invoke-Step 'section anchors' {
         & (Join-Path $root 'tools/Anchors.ps1') -Root $root
     }
@@ -398,13 +409,7 @@ function Invoke-Lint {
             throw 'uv was not found. The suppression check is Python, managed with uv: https://docs.astral.sh/uv/'
         }
 
-        Push-Location $root
-        try {
-            uv run --locked --quiet python (Join-Path 'tools' 'suppressions.py')
-        }
-        finally {
-            Pop-Location
-        }
+        uv run --locked --quiet python (Join-Path 'tools' 'suppressions.py')
     }
 
     # What markdownlint does not do: follow what a document points at. A broken image is invisible
@@ -423,61 +428,50 @@ function Invoke-Client {
         throw 'uv was not found. PyKeePassGate is managed with uv: https://docs.astral.sh/uv/'
     }
 
-    # Every other task joins its paths against $root. These four are bare commands that read
-    # the working directory, and they fail in the direction that reports success: from a
-    # subdirectory `ruff check .` prints 'All checks passed!' having never opened
-    # tests/pykeepassgate, and .coverage lands somewhere .gitignore does not cover. CI always
-    # runs from the root, so nothing there would ever have shown it.
-    Push-Location $root
-    try {
-        # `--locked` rather than `--frozen`, and only here. `--frozen` uses the lockfile without
-        # checking it still agrees with pyproject.toml, so a dependency edited and never
-        # re-locked passes the whole gate green. Catching that is the one thing committing a
-        # lockfile is for. The three steps below stay `--frozen`: they should use the
-        # environment this one just settled, not re-resolve it.
-        Invoke-Step 'client environment' {
-            uv sync --locked --quiet
-        }
-
-        Invoke-Step 'client style' {
-            uv run --frozen ruff check .
-        }
-
-        Invoke-Step 'client types' {
-            uv run --frozen mypy
-        }
-
-        Invoke-Step 'client tests' {
-            uv run --frozen pytest --cov --cov-report=term-missing -q
-        }
-
-        # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
-        # then builds the wheel *from that sdist*, which is the step that catches a source
-        # distribution nobody can install: a packaging table that reads the working tree's layout
-        # and ships a different one passes every other check here. Into .tmp, which is ignored,
-        # because the artifacts are the gate's business and not the repository's.
-        #
-        # Built as the release builds it, with the hatchling `uv.lock` holds in `pyproject.toml`'s
-        # `build` group, exported with its hashes so that `uv build` refuses a backend matching
-        # none of them. The uv is this machine's own, and in CI the uv the lock holds.
-        #
-        # A part at a time, for the reason the helper above is joined that way: these go to `uv`,
-        # which reads a backslash on Linux as part of a name.
-        $staging = Join-Path $root '.tmp'
-        $constraints = Join-Path $staging 'build-constraints.txt'
-        $distribution = Join-Path $staging 'dist'
-        Invoke-Step 'client build constraints' {
-            uv export --frozen --only-group build --no-emit-project --format requirements.txt `
-                --quiet --output-file $constraints
-        }
-
-        Invoke-Step 'client package' {
-            if (Test-Path $distribution) { Remove-Item $distribution -Recurse -Force }
-            uv build --out-dir $distribution --build-constraints $constraints --require-hashes
-        }
+    # `--locked` rather than `--frozen`, and only here. `--frozen` uses the lockfile without
+    # checking it still agrees with pyproject.toml, so a dependency edited and never
+    # re-locked passes the whole gate green. Catching that is the one thing committing a
+    # lockfile is for. The three steps below stay `--frozen`: they should use the
+    # environment this one just settled, not re-resolve it.
+    Invoke-Step 'client environment' {
+        uv sync --locked --quiet
     }
-    finally {
-        Pop-Location
+
+    Invoke-Step 'client style' {
+        uv run --frozen ruff check .
+    }
+
+    Invoke-Step 'client types' {
+        uv run --frozen mypy
+    }
+
+    Invoke-Step 'client tests' {
+        uv run --frozen pytest --cov --cov-report=term-missing -q
+    }
+
+    # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
+    # then builds the wheel *from that sdist*, which is the step that catches a source
+    # distribution nobody can install: a packaging table that reads the working tree's layout
+    # and ships a different one passes every other check here. Into .tmp, which is ignored,
+    # because the artifacts are the gate's business and not the repository's.
+    #
+    # Built as the release builds it, with the hatchling `uv.lock` holds in `pyproject.toml`'s
+    # `build` group, exported with its hashes so that `uv build` refuses a backend matching
+    # none of them. The uv is this machine's own, and in CI the uv the lock holds.
+    #
+    # A part at a time, for the reason the helper above is joined that way: these go to `uv`,
+    # which reads a backslash on Linux as part of a name.
+    $staging = Join-Path $root '.tmp'
+    $constraints = Join-Path $staging 'build-constraints.txt'
+    $distribution = Join-Path $staging 'dist'
+    Invoke-Step 'client build constraints' {
+        uv export --frozen --only-group build --no-emit-project --format requirements.txt `
+            --quiet --output-file $constraints
+    }
+
+    Invoke-Step 'client package' {
+        if (Test-Path $distribution) { Remove-Item $distribution -Recurse -Force }
+        uv build --out-dir $distribution --build-constraints $constraints --require-hashes
     }
 }
 
@@ -486,14 +480,18 @@ function Invoke-Unit {
     $keePass = Resolve-KeePass
     $trx = Join-Path $coverageDir 'unit.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'unit'
+    $settings = Get-OutcomeSettings $outcomes
 
     Invoke-Step 'unit tests' {
         dotnet test $unitTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=unit.trx'
+            --logger 'trx;LogFileName=unit.trx' `
+            $settings
     }
 
     Assert-Executed $trx 'unit'
+    Assert-Outcomes $outcomes 'unit'
 }
 
 function Invoke-Host {
@@ -501,15 +499,19 @@ function Invoke-Host {
     $keePass = Resolve-KeePass
     $trx = Join-Path $coverageDir 'host.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'host'
+    $settings = Get-OutcomeSettings $outcomes
 
     Invoke-Step 'host tests' {
         dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             --filter 'TestCategory!=Live' `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=host.trx'
+            --logger 'trx;LogFileName=host.trx' `
+            $settings
     }
 
     Assert-Executed $trx 'host'
+    Assert-Outcomes $outcomes 'host'
 }
 
 # **A tier that ignores itself exits zero.** `Assert.Ignore` in a one time setup skips every test
@@ -519,12 +521,13 @@ function Invoke-Host {
 # there for an empty task list and not for this. So every tier writes a result file and is judged
 # on the count in it, which is read from the file because the console text is localized.
 #
-# **What did not run is counted from the total, and named.** The result file counts a test NUnit
-# ignored, found inconclusive, held explicit or let a failed assumption stop as neither not
-# executed nor inconclusive, and the console's summary leaves it out of its skipped count too,
-# so a test that stopped measuring passes with nothing but a line among thousands to show for it.
-# Each is listed here with its reason instead. Listed rather than refused, since some are meant:
-# a measurement held explicit, and a test that asks the machine for what it may not have.
+# **What did not run is counted from the total, and named.** This file, the trx, counts a test NUnit
+# ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
+# console's summary leaves it out of its skipped count too, so a test that stopped measuring would
+# have nothing but a line among thousands to show for it. Each is listed here with its reason
+# instead. Listed rather than refused, since some are meant: a measurement held explicit, and a
+# test that asks the machine for what it may not have, which `Assert.Ignore` answers. A test left
+# inconclusive is refused, by `Assert-Outcomes`.
 function Assert-Executed {
     param([string] $Trx, [string] $Tier, [string] $Meaning = 'A tier that ignored itself has not passed.')
 
@@ -559,6 +562,95 @@ function Assert-Executed {
     if ($results.Count -gt $shown) {
         Write-Host "    ... and $($results.Count - $shown) more, named in $Trx." -ForegroundColor Yellow
     }
+}
+
+# **A run can exit zero over a test that proved nothing.** Two outcomes NUnit records fail no run,
+# and both are refused here.
+#
+# **A test left inconclusive.** `Assume` stops a test whose precondition does not hold and leaves
+# it inconclusive, and nearly every precondition an `Assume` here guards is what the test set up
+# itself: an authority it created, a record it wrote, a dialog it opened. A precondition of that
+# kind that does not hold is a regression in the setup, and a tier that listed the test beside the
+# measurements held explicit would pass with it measuring nothing. `Assert.Inconclusive` is
+# refused alike, and so is either in the setup or the teardown of a fixture. A test that asks the
+# machine for what it may not have answers its absence with `Assert.Ignore`, which is listed above
+# and passes. `TESTING.md` holds the rule.
+#
+# **A fixture that failed as it was torn down.** By then its tests have their results, so NUnit
+# records the failure on the fixture and leaves every test passed, and `dotnet test` counts tests.
+# Only a failure of the teardown is read, by its `site`: a fixture whose test thread was ended on
+# purpose after its last test is recorded as failed as well, with no site.
+#
+# **Read from NUnit's own result file, since the trx counts neither.** The trx logger records an
+# inconclusive test, an ignored test and an explicit test all as `NotExecuted`, with nothing but
+# the message between them, a teardown that failed as a warning beside a run that passed, and a
+# teardown left inconclusive not at all. NUnit's file, which the adapter writes where
+# `NUnit.TestOutputXml` names, keeps them apart, and a tier that wrote no such file is refused.
+#
+# **What no file shows is a guard on another thread**, of which NUnit records nothing unless the
+# test passes the failure on, and a guard whose exception the test catches.
+function Assert-Outcomes {
+    param([string] $Directory, [string] $Tier)
+
+    $files = @(Get-ChildItem -LiteralPath $Directory -Filter '*.xml' -ErrorAction SilentlyContinue)
+    if ($files.Count -lt 1) {
+        throw "The $Tier tests wrote no NUnit result file under $Directory, so nothing tells a failed assumption from a test held back."
+    }
+
+    $refused = @()
+    foreach ($file in $files) {
+        # Loaded from the file and not from its text: NUnit writes UTF-8 with no mark of it, which
+        # `Get-Content` in Windows PowerShell reads in the machine's own code page.
+        $run = New-Object System.Xml.XmlDocument
+        $run.Load($file.FullName)
+        if ($run.DocumentElement.LocalName -ne 'test-run') {
+            throw "$($file.FullName) is not a result file of NUnit's, so nothing tells what the $Tier tests left."
+        }
+
+        $refused += @($run.SelectNodes(
+            "//test-case[@result='Inconclusive'] | " +
+            "//test-suite[@site='TearDown' and (@result='Inconclusive' or @result='Failed')]"))
+    }
+
+    if ($refused.Count -lt 1) {
+        return
+    }
+
+    $shown = 20
+    Write-Host "  $($refused.Count) inconclusive, or failed as a fixture was torn down:" -ForegroundColor Red
+    foreach ($node in ($refused | Select-Object -First $shown)) {
+        $reason = $node.SelectSingleNode('reason/message | failure/message')
+        $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
+        Write-Host "    $($node.GetAttribute('fullname')), $($node.GetAttribute('result').ToLowerInvariant())$why" -ForegroundColor Red
+    }
+
+    if ($refused.Count -gt $shown) {
+        Write-Host "    ... and $($refused.Count - $shown) more, named under $Directory." -ForegroundColor Red
+    }
+
+    throw "The $Tier tests left $($refused.Count) inconclusive or failed in a teardown, which fails no run by itself. Assert.Ignore is for what the machine lacks."
+}
+
+# The run settings that have the NUnit adapter write its own result file into `Directory`,
+# which `dotnet test` takes after every option of its own.
+function Get-OutcomeSettings {
+    param([string] $Directory)
+
+    @('--', "NUnit.TestOutputXml=$Directory", 'NUnit.OutputXmlFolderMode=AsSpecified')
+}
+
+# Where a tier's NUnit result file goes, emptied first, since a run that wrote no file of its own
+# would otherwise be judged by the file an earlier run left there.
+function Reset-Outcomes {
+    param([string] $Tier)
+
+    $directory = Join-Path $root ".tmp\$Tier.outcomes"
+    if (Test-Path -LiteralPath $directory) {
+        Remove-Item -LiteralPath $directory -Recurse -Force
+    }
+
+    New-Item -ItemType Directory -Force -Path $directory | Out-Null
+    $directory
 }
 
 # **Both tiers, because neither answers on its own.** A line the host tests reach and the unit
@@ -802,6 +894,8 @@ function Invoke-Live {
     $results = Join-Path $root '.tmp'
     $trx = Join-Path $results 'live.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'live'
+    $settings = Get-OutcomeSettings $outcomes
     $started = Get-Date
 
     # The KeePass to run in arrives in the environment, as the directory of the pictures does,
@@ -813,7 +907,8 @@ function Invoke-Live {
         Invoke-Step 'end to end tests' {
             dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
                 --filter 'TestCategory=Live&TestCategory!=Screenshots' `
-                --results-directory $results --logger 'trx;LogFileName=live.trx'
+                --results-directory $results --logger 'trx;LogFileName=live.trx' `
+                $settings
         }
     }
     finally {
@@ -821,6 +916,7 @@ function Invoke-Live {
     }
 
     Assert-Executed $trx 'end to end'
+    Assert-Outcomes $outcomes 'end to end'
     Assert-Unloaded $trx 'end to end'
 }
 
@@ -861,6 +957,8 @@ function Invoke-Screenshots {
     $results = Join-Path $root '.tmp'
     $trx = Join-Path $results 'screenshots.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'screenshots'
+    $settings = Get-OutcomeSettings $outcomes
 
     # The pictures are of the KeePass the build is against, so a KeePass to run in that the
     # session still holds from somewhere is taken away for as long as they are retaken.
@@ -871,7 +969,8 @@ function Invoke-Screenshots {
         Invoke-Step 'screenshots' {
             dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
                 --filter 'TestCategory=Screenshots' `
-                --results-directory $results --logger 'trx;LogFileName=screenshots.trx'
+                --results-directory $results --logger 'trx;LogFileName=screenshots.trx' `
+                $settings
         }
     }
     finally {
@@ -886,6 +985,7 @@ function Invoke-Screenshots {
     # fixture when the provided KeePass does not match what the tests were built against, which
     # `-KeePassDir` can produce without anything looking wrong.
     Assert-Executed $trx 'screenshot' 'No picture was retaken.'
+    Assert-Outcomes $outcomes 'screenshot'
 
     Write-Host "Images are in $images" -ForegroundColor Green
 }
@@ -1653,9 +1753,8 @@ function Invoke-Clean {
     }
 
     # And what the other tasks write beside the solution: `dist` is the package and its sums, and
-    # `.tmp` the package's staging, the client's `uv build` and the result files of the end to end
-    # and screenshot runs. A zip left in `dist` after a clean is a package of whichever commit last
-    # made one.
+    # `.tmp` the package's staging, the client's `uv build` and what the tests wrote about their
+    # results. A zip left in `dist` after a clean is a package of whichever commit last made one.
     foreach ($written in 'dist', '.tmp') {
         $path = Join-Path $root $written
         if (Test-Path $path) {

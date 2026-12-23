@@ -1031,9 +1031,19 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   moved by an internal member the test calls, `TickASecondOn`, `EndHeldBack` or `Elapsed`, and a
   single test for each timer still runs it on the real clock, so the seam cannot hide a timer
   that never runs.
-- **A guard is an `Assert`.** `Assume` makes a test inconclusive, and the gate lists an
-  inconclusive test without refusing it, so a precondition the test sets up itself is asserted.
-  `Assume` and `Assert.Ignore` are for what the machine may lack.
+- **A guard is an `Assert`, and an inconclusive test fails the gate.** `Assume` makes a test
+  inconclusive, and the gate refuses a tier in which NUnit left any test inconclusive, by `Assume`
+  or by `Assert.Inconclusive`, in the test or in its fixture's setup or teardown. So a precondition
+  the test sets up itself is asserted, and so is how fast the machine was, in a test that goes on
+  until it has measured enough. What the machine may lack is answered by `Assert.Ignore`, which the
+  gate lists with its reason and passes. A `[Theory]` is refused for a value its `Assume` leaves
+  out, so its values are written out as cases instead.
+- **A guard runs on the test's own thread.** NUnit records nothing of an assertion or an assumption
+  that fails on another thread, or whose exception the test catches, and the test passes. What
+  another thread found is handed back and asserted by the test.
+- **A teardown can fail the gate too.** NUnit records a failure in `OneTimeTearDown` on the fixture
+  and leaves its tests passed, which `dotnet test` reports as a run that passed, so the gate reads
+  the fixture's own result and refuses the tier.
 - **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
   for each value and measures nothing more.
 

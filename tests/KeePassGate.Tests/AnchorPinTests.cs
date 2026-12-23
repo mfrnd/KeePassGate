@@ -147,7 +147,7 @@ namespace KeePassGate.Tests
 
             using (var leaf = new X509Certificate2(longer))
             {
-                Assume.That(leaf.RawData, Is.EqualTo(longer), "Windows kept the bytes it was given");
+                Assert.That(leaf.RawData, Is.EqualTo(longer), "Windows kept the bytes it was given");
                 Assume.That(new BcCertificate(longer).IsSignatureValid(_oursKey.Certificate.GetPublicKey()), Is.True,
                     "and Bouncy Castle would call them signed");
 

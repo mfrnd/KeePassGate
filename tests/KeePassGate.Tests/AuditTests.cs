@@ -300,7 +300,7 @@ namespace KeePassGate.Tests
         private static void Full(JsonLinesAudit audit, Fakes.HeldLog log)
         {
             audit.Record(Entry("listEntries", false));
-            Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+            Assert.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
             for (var i = 0; i < Behind; i++)
             {
                 audit.Record(Entry("getEntry", true));
@@ -1223,7 +1223,7 @@ namespace KeePassGate.Tests
                 using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 {
                     audit.Record(Entry("readEntry", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+                    Assert.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
 
                     recording.Start();
                     returned = recording.Join(WriterWait);
@@ -1265,12 +1265,12 @@ namespace KeePassGate.Tests
                 using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 {
                     audit.Record(Entry("listEntries", false));
-                    Assume.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
+                    Assert.That(log.Reporting.Wait(WriterWait), Is.True, "the writer is held inside its first write");
 
                     var keePass = new System.Threading.Thread(
                         () => check.Admissions.Paired("d1e2f3", "abcdef01", "aaaa", "eeee"));
                     keePass.Start();
-                    Assume.That(keePass.Join(WriterWait), Is.True, "KeePass's thread handed its line over");
+                    Assert.That(keePass.Join(WriterWait), Is.True, "KeePass's thread handed its line over");
 
                     var request = new DecisionLines();
                     request.Decided(Entry("updateField", true), null);
