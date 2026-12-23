@@ -535,6 +535,9 @@ namespace KeePassGate.Pipeline
         /// handler asking of the strings its own operation takes, which `EveryWrittenTextTests`
         /// holds to the document. Nothing is looked up, so a value the entry holds already is
         /// refused like any other: `DESIGN.md` §146 has why.
+        ///
+        /// Logged as a change the vault refuses is, since the audit has the request as `permitted`,
+        /// and without the text, which can be a password.
         /// </remarks>
         private static bool Storable(IGateContext context, string text, WrittenTextKind kind)
         {
@@ -544,6 +547,7 @@ namespace KeePassGate.Pipeline
                 return true;
             }
 
+            ServedDatabase.LogOf(context).Warn("a change was refused: a text in it holds a " + refusal);
             context.Respond(400, HttpResponse.ErrorBody(refusal));
             return false;
         }

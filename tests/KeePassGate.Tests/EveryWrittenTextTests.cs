@@ -125,6 +125,7 @@ namespace KeePassGate.Tests
         }
 
         private FakeVault _vault;
+        private RecordingGateLog _log;
         private SpecRouter _router;
         private string _group;
         private string _entry;
@@ -133,6 +134,7 @@ namespace KeePassGate.Tests
         public void SetUp()
         {
             _vault = new FakeVault();
+            _log = new RecordingGateLog();
             _group = _vault.Add(_vault.RootAlias, "Fictitious");
             _entry = _vault.AddEntry(_group, "an invented service");
             foreach (var field in new[] { "UserName", "Password", "URL", "Notes", "Environment" })
@@ -173,6 +175,18 @@ namespace KeePassGate.Tests
 
             _vault.AnnouncedPlaceholders = Array.Empty<string>();
             Assert.That(Send(Texts[0], "an {invented}").Status, Is.EqualTo(VaultHandlers.Created));
+        }
+
+        [TestCase(Placeholder, "placeholder")]
+        [TestCase(Unfit, "control character")]
+        public void A_text_that_is_refused_is_a_warning_in_the_log_and_not_quoted_there(string text, string word)
+        {
+            // The audit has the request as `permitted`, so this line is all that shows a program
+            // that keeps trying.
+            Holds(Texts[0], text, word);
+
+            Assert.That(_log.Entries, Has.Count.EqualTo(1));
+            Assert.That(_log.Warnings.Single().Line, Does.EndWith("a change was refused: a text in it holds a " + word));
         }
 
         [TestCaseSource(nameof(Texts))]
@@ -344,7 +358,7 @@ namespace KeePassGate.Tests
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                 Bodies.LengthOf(body));
             var context = new GateContext(head, body, Paired());
-            new ServedDatabase(_vault).PutOn(context);
+            new ServedDatabase(_vault, null, _log).PutOn(context);
 
             _router.Handle(context);
 

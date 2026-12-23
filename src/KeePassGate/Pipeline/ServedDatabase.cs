@@ -46,7 +46,7 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>The same, with the plugin's log for what a route refuses itself.</summary>
-        /// <param name="log">Where a read's refusal is logged, or null for nowhere.</param>
+        /// <param name="log">Where what a route refuses itself is logged, or null for nowhere.</param>
         public ServedDatabase(IVault vault, IGateTarget target, IGateLog log)
         {
             if (vault == null && target == null)
@@ -76,7 +76,8 @@ namespace KeePassGate.Pipeline
         /// </summary>
         /// <remarks>
         /// A change is refused inside the vault, which logs it. A read is refused by the route
-        /// that serves it, and this is where that route names why.
+        /// that serves it, and so is a change for a text it carries, and this is where the route
+        /// names why.
         /// </remarks>
         public static IGateLog LogOf(IGateContext context)
         {
