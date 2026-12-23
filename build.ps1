@@ -486,14 +486,18 @@ function Invoke-Unit {
     $keePass = Resolve-KeePass
     $trx = Join-Path $coverageDir 'unit.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'unit'
+    $settings = Get-OutcomeSettings $outcomes
 
     Invoke-Step 'unit tests' {
         dotnet test $unitTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=unit.trx'
+            --logger 'trx;LogFileName=unit.trx' `
+            $settings
     }
 
     Assert-Executed $trx 'unit'
+    Assert-Outcomes $outcomes 'unit'
 }
 
 function Invoke-Host {
@@ -501,15 +505,19 @@ function Invoke-Host {
     $keePass = Resolve-KeePass
     $trx = Join-Path $coverageDir 'host.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'host'
+    $settings = Get-OutcomeSettings $outcomes
 
     Invoke-Step 'host tests' {
         dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             --filter 'TestCategory!=Live' `
             --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=host.trx'
+            --logger 'trx;LogFileName=host.trx' `
+            $settings
     }
 
     Assert-Executed $trx 'host'
+    Assert-Outcomes $outcomes 'host'
 }
 
 # **A tier that ignores itself exits zero.** `Assert.Ignore` in a one time setup skips every test
@@ -519,12 +527,13 @@ function Invoke-Host {
 # there for an empty task list and not for this. So every tier writes a result file and is judged
 # on the count in it, which is read from the file because the console text is localized.
 #
-# **What did not run is counted from the total, and named.** The result file counts a test NUnit
-# ignored, found inconclusive, held explicit or let a failed assumption stop as neither not
-# executed nor inconclusive, and the console's summary leaves it out of its skipped count too,
-# so a test that stopped measuring passes with nothing but a line among thousands to show for it.
-# Each is listed here with its reason instead. Listed rather than refused, since some are meant:
-# a measurement held explicit, and a test that asks the machine for what it may not have.
+# **What did not run is counted from the total, and named.** This file, the trx, counts a test NUnit
+# ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
+# console's summary leaves it out of its skipped count too, so a test that stopped measuring would
+# have nothing but a line among thousands to show for it. Each is listed here with its reason
+# instead. Listed rather than refused, since some are meant: a measurement held explicit, and a
+# test that asks the machine for what it may not have, which `Assert.Ignore` answers. A test left
+# inconclusive is refused, by `Assert-Outcomes`.
 function Assert-Executed {
     param([string] $Trx, [string] $Tier, [string] $Meaning = 'A tier that ignored itself has not passed.')
 
@@ -559,6 +568,95 @@ function Assert-Executed {
     if ($results.Count -gt $shown) {
         Write-Host "    ... and $($results.Count - $shown) more, named in $Trx." -ForegroundColor Yellow
     }
+}
+
+# **A run can exit zero over a test that proved nothing.** Two outcomes NUnit records fail no run,
+# and both are refused here.
+#
+# **A test left inconclusive.** `Assume` stops a test whose precondition does not hold and leaves
+# it inconclusive, and nearly every precondition an `Assume` here guards is what the test set up
+# itself: an authority it created, a record it wrote, a dialog it opened. A precondition of that
+# kind that does not hold is a regression in the setup, and a tier that listed the test beside the
+# measurements held explicit would pass with it measuring nothing. `Assert.Inconclusive` is
+# refused alike, and so is either in the setup or the teardown of a fixture. A test that asks the
+# machine for what it may not have answers its absence with `Assert.Ignore`, which is listed above
+# and passes. `TESTING.md` holds the rule.
+#
+# **A fixture that failed as it was torn down.** By then its tests have their results, so NUnit
+# records the failure on the fixture and leaves every test passed, and `dotnet test` counts tests.
+# Only a failure of the teardown is read, by its `site`: a fixture whose test thread was ended on
+# purpose after its last test is recorded as failed as well, with no site.
+#
+# **Read from NUnit's own result file, since the trx counts neither.** The trx logger records an
+# inconclusive test, an ignored test and an explicit test all as `NotExecuted`, with nothing but
+# the message between them, a teardown that failed as a warning beside a run that passed, and a
+# teardown left inconclusive not at all. NUnit's file, which the adapter writes where
+# `NUnit.TestOutputXml` names, keeps them apart, and a tier that wrote no such file is refused.
+#
+# **What no file shows is a guard on another thread**, of which NUnit records nothing unless the
+# test passes the failure on, and a guard whose exception the test catches.
+function Assert-Outcomes {
+    param([string] $Directory, [string] $Tier)
+
+    $files = @(Get-ChildItem -LiteralPath $Directory -Filter '*.xml' -ErrorAction SilentlyContinue)
+    if ($files.Count -lt 1) {
+        throw "The $Tier tests wrote no NUnit result file under $Directory, so nothing tells a failed assumption from a test held back."
+    }
+
+    $refused = @()
+    foreach ($file in $files) {
+        # Loaded from the file and not from its text: NUnit writes UTF-8 with no mark of it, which
+        # `Get-Content` in Windows PowerShell reads in the machine's own code page.
+        $run = New-Object System.Xml.XmlDocument
+        $run.Load($file.FullName)
+        if ($run.DocumentElement.LocalName -ne 'test-run') {
+            throw "$($file.FullName) is not a result file of NUnit's, so nothing tells what the $Tier tests left."
+        }
+
+        $refused += @($run.SelectNodes(
+            "//test-case[@result='Inconclusive'] | " +
+            "//test-suite[@site='TearDown' and (@result='Inconclusive' or @result='Failed')]"))
+    }
+
+    if ($refused.Count -lt 1) {
+        return
+    }
+
+    $shown = 20
+    Write-Host "  $($refused.Count) inconclusive, or failed as a fixture was torn down:" -ForegroundColor Red
+    foreach ($node in ($refused | Select-Object -First $shown)) {
+        $reason = $node.SelectSingleNode('reason/message | failure/message')
+        $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
+        Write-Host "    $($node.GetAttribute('fullname')), $($node.GetAttribute('result').ToLowerInvariant())$why" -ForegroundColor Red
+    }
+
+    if ($refused.Count -gt $shown) {
+        Write-Host "    ... and $($refused.Count - $shown) more, named under $Directory." -ForegroundColor Red
+    }
+
+    throw "The $Tier tests left $($refused.Count) inconclusive or failed in a teardown, which fails no run by itself. Assert.Ignore is for what the machine lacks."
+}
+
+# The run settings that have the NUnit adapter write its own result file into `Directory`,
+# which `dotnet test` takes after every option of its own.
+function Get-OutcomeSettings {
+    param([string] $Directory)
+
+    @('--', "NUnit.TestOutputXml=$Directory", 'NUnit.OutputXmlFolderMode=AsSpecified')
+}
+
+# Where a tier's NUnit result file goes, emptied first, since a run that wrote no file of its own
+# would otherwise be judged by the file an earlier run left there.
+function Reset-Outcomes {
+    param([string] $Tier)
+
+    $directory = Join-Path $root ".tmp\$Tier.outcomes"
+    if (Test-Path -LiteralPath $directory) {
+        Remove-Item -LiteralPath $directory -Recurse -Force
+    }
+
+    New-Item -ItemType Directory -Force -Path $directory | Out-Null
+    $directory
 }
 
 # **Both tiers, because neither answers on its own.** A line the host tests reach and the unit
@@ -802,6 +900,8 @@ function Invoke-Live {
     $results = Join-Path $root '.tmp'
     $trx = Join-Path $results 'live.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'live'
+    $settings = Get-OutcomeSettings $outcomes
     $started = Get-Date
 
     # The KeePass to run in arrives in the environment, as the directory of the pictures does,
@@ -813,7 +913,8 @@ function Invoke-Live {
         Invoke-Step 'end to end tests' {
             dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
                 --filter 'TestCategory=Live&TestCategory!=Screenshots' `
-                --results-directory $results --logger 'trx;LogFileName=live.trx'
+                --results-directory $results --logger 'trx;LogFileName=live.trx' `
+                $settings
         }
     }
     finally {
@@ -821,6 +922,7 @@ function Invoke-Live {
     }
 
     Assert-Executed $trx 'end to end'
+    Assert-Outcomes $outcomes 'end to end'
     Assert-Unloaded $trx 'end to end'
 }
 
@@ -861,6 +963,8 @@ function Invoke-Screenshots {
     $results = Join-Path $root '.tmp'
     $trx = Join-Path $results 'screenshots.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
+    $outcomes = Reset-Outcomes 'screenshots'
+    $settings = Get-OutcomeSettings $outcomes
 
     # The pictures are of the KeePass the build is against, so a KeePass to run in that the
     # session still holds from somewhere is taken away for as long as they are retaken.
@@ -871,7 +975,8 @@ function Invoke-Screenshots {
         Invoke-Step 'screenshots' {
             dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
                 --filter 'TestCategory=Screenshots' `
-                --results-directory $results --logger 'trx;LogFileName=screenshots.trx'
+                --results-directory $results --logger 'trx;LogFileName=screenshots.trx' `
+                $settings
         }
     }
     finally {
@@ -886,6 +991,7 @@ function Invoke-Screenshots {
     # fixture when the provided KeePass does not match what the tests were built against, which
     # `-KeePassDir` can produce without anything looking wrong.
     Assert-Executed $trx 'screenshot' 'No picture was retaken.'
+    Assert-Outcomes $outcomes 'screenshot'
 
     Write-Host "Images are in $images" -ForegroundColor Green
 }
@@ -1653,9 +1759,8 @@ function Invoke-Clean {
     }
 
     # And what the other tasks write beside the solution: `dist` is the package and its sums, and
-    # `.tmp` the package's staging, the client's `uv build` and the result files of the end to end
-    # and screenshot runs. A zip left in `dist` after a clean is a package of whichever commit last
-    # made one.
+    # `.tmp` the package's staging, the client's `uv build` and what the tests wrote about their
+    # results. A zip left in `dist` after a clean is a package of whichever commit last made one.
     foreach ($written in 'dist', '.tmp') {
         $path = Join-Path $root $written
         if (Test-Path $path) {
