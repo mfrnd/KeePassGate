@@ -7,6 +7,9 @@ using System.Windows.Forms;
 using KeePass.Forms;
 using KeePass.Plugins;
 using KeePass.UI;
+using KeePass.Util;
+using KeePassGate.Pipeline;
+using KeePassGate.Transport;
 using KeePassGate.Ui;
 using KeePassLib.Collections;
 using KeePassLib.Security;
@@ -338,6 +341,52 @@ namespace KeePassGate.Host.Tests
             Assert.That(field, Is.Not.Null,
                 "Without this the editor cannot tell which entry a dialog is about.");
             Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwEntry)));
+        }
+
+        [Test]
+        public void Four_fields_of_an_entry_and_the_name_of_a_group_are_still_typed_in_boxes_of_one_line()
+        {
+            // Which texts `WrittenText` holds to one line, and which it lets run over several. A
+            // KeePass whose password box took a line break would have an honest value refused.
+            using (var entry = new PwEntryForm())
+            using (var group = new GroupForm())
+            {
+                var lines = new[]
+                {
+                    KeePassDialogs.Field(entry, "m_tbTitle"),
+                    KeePassDialogs.Field(entry, "m_tbUserName"),
+                    KeePassDialogs.Field(entry, "m_tbPassword"),
+                    KeePassDialogs.Field(entry, "m_tbUrl"),
+                    KeePassDialogs.Field(group, "m_tbName"),
+                };
+                var notes = new[] { KeePassDialogs.Field(entry, "m_rtNotes"), KeePassDialogs.Field(group, "m_tbNotes") };
+
+                Assert.That(lines.Cast<TextBoxBase>().Select(box => box.Multiline), Is.All.False);
+                Assert.That(notes.Cast<TextBoxBase>().Select(box => box.Multiline), Is.All.True);
+            }
+        }
+
+        [Test]
+        public void Every_character_KeePass_presses_a_key_for_is_refused_in_one_line()
+        {
+            // KeePass types some characters of a value as keys rather than as text. A space is the
+            // ordinary case. The others the wire can carry are the four a line may not hold, and
+            // with a fifth a client could have KeePass press it.
+            var codes = typeof(AutoType).Assembly.GetType("KeePass.Util.SendInputExt.SiCodes", true);
+            var ask = codes.GetMethod("CharToVKey", new[] { typeof(char), typeof(bool) });
+            Assert.That(ask, Is.Not.Null, "the table KeePass turns characters into keys by has moved");
+
+            var pressed = Enumerable.Range(1, 0xFFFF)
+                .Select(code => (char)code)
+                .Where(character => !char.IsSurrogate(character) && JsonBody.IsUsable("a" + character))
+                .Where(character => (int)ask.Invoke(null, new object[] { character, true }) != 0)
+                .ToList();
+
+            Assert.That(pressed, Is.EquivalentTo(new[] { '\t', '\n', '\r', ' ', '\u007F' }));
+            Assert.That(
+                pressed.Where(character => character != ' ')
+                    .Select(character => WrittenText.Refusal("a" + character, WrittenTextKind.Line)),
+                Is.All.EqualTo(WrittenText.ControlCharacterError));
         }
 
         [Test]

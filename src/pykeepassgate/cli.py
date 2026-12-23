@@ -1552,9 +1552,9 @@ def _secret(prompt: str) -> str:
 
     **And input holding more than a line is refused**, rather than cut to its first line: a key
     in PEM piped in was stored as its `BEGIN` line, reported done, and found useless only when
-    something tried it. A value over several lines is a program's to send, which takes any
-    string. Asked by reading a character past the line, so a producer that never stops is
-    refused at once rather than read for good.
+    something tried it. A value over several lines is a program's to send. Asked by reading a
+    character past the line, so a producer that never stops is refused at once rather than read
+    for good.
     """
     if _console():
         try:

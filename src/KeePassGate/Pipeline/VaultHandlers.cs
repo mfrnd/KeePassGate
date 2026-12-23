@@ -197,8 +197,14 @@ namespace KeePassGate.Pipeline
             }
 
             var body = JsonBody.Read(context.Body);
-            Answer(context, vault.CreateGroup(
-                Captured(context, "uuid"), body.Text("Name"), body.Text("Notes"), Asking(context, false)));
+            var name = body.Text("Name");
+            var notes = body.Text("Notes");
+            if (!Storable(context, name, WrittenTextKind.Line) || !Storable(context, notes, WrittenTextKind.Lines))
+            {
+                return;
+            }
+
+            Answer(context, vault.CreateGroup(Captured(context, "uuid"), name, notes, Asking(context, false)));
         }
 
         public static void UpdateGroup(IGateContext context)
@@ -211,8 +217,14 @@ namespace KeePassGate.Pipeline
 
             var uuid = Captured(context, "uuid");
             var body = JsonBody.Read(context.Body);
+            var name = body.Text("Name");
+            var notes = body.Text("Notes");
+            if (!Storable(context, name, WrittenTextKind.Line) || !Storable(context, notes, WrittenTextKind.Lines))
+            {
+                return;
+            }
 
-            Answer(context, vault.UpdateGroup(uuid, body.Text("Name"), body.Text("Notes"), Asking(context, true)));
+            Answer(context, vault.UpdateGroup(uuid, name, notes, Asking(context, true)));
         }
 
         public static void DeleteGroup(IGateContext context)
@@ -387,6 +399,12 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            var standard = Standard(body);
+            if (!Storable(context, standard))
+            {
+                return;
+            }
+
             // Whether a protected value may be set is asked by the write, of the group it finds
             // and of what the database protects at that moment: `Asking` has the reason. A custom
             // field marked protected is a protected value, so the switch is asked of the group as
@@ -394,7 +412,7 @@ namespace KeePassGate.Pipeline
             // this makes: the entry holds no rule of its own, so the group's rules are its rules.
             Answer(context, vault.CreateEntry(
                 Captured(context, "uuid"),
-                Standard(body),
+                standard,
                 Asking(context, false, Setting(AclVerb.Create)),
                 expiry,
                 custom,
@@ -445,12 +463,13 @@ namespace KeePassGate.Pipeline
             foreach (var member in map)
             {
                 bool marked;
-                if (!Makes(context, vault, member.Key, member.Value.Text("protected"), out marked))
+                var value = member.Value.Text("value");
+                if (!Makes(context, vault, member.Key, value, member.Value.Text("protected"), out marked))
                 {
                     return false;
                 }
 
-                fields.Add(new VaultNewField(member.Key, member.Value.Text("value"), marked));
+                fields.Add(new VaultNewField(member.Key, value, marked));
             }
 
             custom = fields;
@@ -458,9 +477,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Whether a custom field may be made under this name and with this marker, and which of
-        /// the two markers it carries, or false once it is refused, in which case the refusal is
-        /// written: `400 malformed`, for the field `createField` makes and for each field
+        /// Whether a custom field may be made under this name, with this value and this marker, and
+        /// which of the two markers it carries, or false once it is refused, in which case the
+        /// refusal is written: a `400`, for the field `createField` makes and for each field
         /// `createEntry` makes under `fields` alike.
         /// </summary>
         /// <remarks>
@@ -473,7 +492,9 @@ namespace KeePassGate.Pipeline
         /// <see cref="FieldName"/>, which the router has already held `createField`'s own name
         /// to; a name of the plugin's store; a name holding a brace, since KeePass reaches a field
         /// by its name between two braces and its own dialog takes none there; and a name the
-        /// routes could not name again, <see cref="Unnameable"/>.
+        /// routes could not name again, <see cref="Unnameable"/>. The name and the value are then
+        /// held to what every text a client writes is held to,
+        /// <see cref="Storable(IGateContext, string, WrittenTextKind)"/>.
         ///
         /// **A name of the plugin's store is refused for what it is**, whatever the database
         /// holds. Every route answers a string of the store as a string the entry does not hold,
@@ -486,7 +507,8 @@ namespace KeePassGate.Pipeline
         /// reach the node is answered as a node that is not there whatever the body names, and
         /// the rules at the write are never asked about such a name, nor whether it is taken.
         /// </remarks>
-        private static bool Makes(IGateContext context, IVault vault, string name, string marker, out bool marked)
+        private static bool Makes(
+            IGateContext context, IVault vault, string name, string value, string marker, out bool marked)
         {
             if (!Marked(marker, out marked) || name == null || !BodyCheck.Fits(FieldName, name) || vault.Reserves(name)
                 || name.IndexOfAny(Braces) >= 0)
@@ -495,11 +517,42 @@ namespace KeePassGate.Pipeline
                 return false;
             }
 
-            return !Unnameable(context, name, FieldRouteCharacters);
+            return !Unnameable(context, name, FieldRouteCharacters)
+                   && Storable(context, name, WrittenTextKind.Line)
+                   && Storable(context, value, WrittenText.KindOf(name));
         }
 
         /// <summary>What no name of a custom field holds.</summary>
         private static readonly char[] Braces = { '{', '}' };
+
+        /// <summary>
+        /// Whether a text of the body may be stored, or false once it is refused, in which case the
+        /// refusal is written: a `400` with the word of <see cref="WrittenText"/>, `openapi.yaml`
+        /// §516. A text the body does not carry may be stored.
+        /// </summary>
+        /// <remarks>
+        /// **Every text a client writes comes through here before the vault is handed it**, each
+        /// handler asking of the strings its own operation takes, which `EveryWrittenTextTests`
+        /// holds to the document. Nothing is looked up, so a value the entry holds already is
+        /// refused like any other: `DESIGN.md` §146 has why.
+        /// </remarks>
+        private static bool Storable(IGateContext context, string text, WrittenTextKind kind)
+        {
+            var refusal = WrittenText.Refusal(text, kind);
+            if (refusal == null)
+            {
+                return true;
+            }
+
+            context.Respond(400, HttpResponse.ErrorBody(refusal));
+            return false;
+        }
+
+        /// <summary>The same of the strings of an entry a body names, each by the name it goes under.</summary>
+        private static bool Storable(IGateContext context, IReadOnlyDictionary<string, string> fields)
+        {
+            return fields.All(field => Storable(context, field.Value, WrittenText.KindOf(field.Key)));
+        }
 
         public static void UpdateEntry(IGateContext context)
         {
@@ -518,8 +571,14 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            var standard = Standard(body);
+            if (!Storable(context, standard))
+            {
+                return;
+            }
+
             Answer(context, vault.UpdateEntry(
-                Captured(context, "uuid"), Standard(body), Asking(context, true, Setting(AclVerb.Update)), expiry));
+                Captured(context, "uuid"), standard, Asking(context, true, Setting(AclVerb.Update)), expiry));
         }
 
         public static void DeleteEntry(IGateContext context)
@@ -684,10 +743,11 @@ namespace KeePassGate.Pipeline
             var body = JsonBody.Read(context.Body);
             var uuid = Captured(context, "uuid");
             var name = body == null ? null : body.Text("name");
+            var value = body == null ? null : body.Text("value");
 
             // Asked as each field `createEntry` makes is asked, with the same answer, `Makes`.
             bool marked;
-            if (!Makes(context, vault, name, body == null ? null : body.Text("protected"), out marked))
+            if (!Makes(context, vault, name, value, body == null ? null : body.Text("protected"), out marked))
             {
                 return;
             }
@@ -697,7 +757,7 @@ namespace KeePassGate.Pipeline
             // the name is the vault's to decide, where the value is stored, so that what the rules
             // are asked about and what is stored are one answer: `IVault.CreateField`.
             Answer(context, vault.CreateField(
-                uuid, name, body.Text("value"), marked, Asking(context, true, Setting(AclVerb.Create))));
+                uuid, name, value, marked, Asking(context, true, Setting(AclVerb.Create))));
         }
 
         public static void UpdateField(IGateContext context)
@@ -709,7 +769,15 @@ namespace KeePassGate.Pipeline
             }
 
             var body = JsonBody.Read(context.Body);
+            var name = Captured(context, "name");
             var written = body == null ? null : body.Text("value");
+
+            // Held to what the name in the path makes of it, since a user name written through this
+            // route is the user name `updateEntry` writes.
+            if (!Storable(context, written, WrittenText.KindOf(name)))
+            {
+                return;
+            }
 
             // Both halves of protected, which the vault finds: what the database decides about
             // the name and the flag this string carries. While only the flag was asked, this
@@ -717,7 +785,7 @@ namespace KeePassGate.Pipeline
             // so that a refusal reads as the field not being there, `VaultAsking.AllowsField`.
             Answer(context, vault.UpdateField(
                 Captured(context, "uuid"),
-                Captured(context, "name"),
+                name,
                 written,
                 Asking(context, true, field: Setting(AclVerb.Update))));
         }
@@ -930,7 +998,8 @@ namespace KeePassGate.Pipeline
             }
 
             var name = body.Text("name");
-            if (Unnameable(context, name, AttachmentRouteCharacters))
+            if (Unnameable(context, name, AttachmentRouteCharacters)
+                || !Storable(context, name, WrittenTextKind.Line))
             {
                 return;
             }

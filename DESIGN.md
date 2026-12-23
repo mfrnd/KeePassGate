@@ -1219,6 +1219,18 @@ the box on that node does not show it.
 and never by its title, because those reasons reach the audit log, §120, and a log is meant to be
 readable by somebody not entitled to know what the database holds.
 
+### What a text a client writes may hold §146
+
+**A title, a user name, a password, a URL and a group's name are one line**, as in KeePass's own
+dialogs. A line break there, or another character KeePass would press a key for, is
+`400 control character`: a user name of two lines moved the password typed after it into whatever
+had the focus by then. Notes and custom fields keep line breaks and tabs.
+
+**The answer never depends on what the database holds**, so a value that is there already is no
+exception: a client that may write it and not read it could send guesses and be told by the
+exception which was right. The handlers ask it rather than a schema, because what a text may hold
+follows from the name of its field, which can be in the path.
+
 ## 7. Spec-first routing §118
 
 The OpenAPI document is the routing table, and it ships as an embedded resource.

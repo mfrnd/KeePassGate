@@ -332,6 +332,13 @@ an entry that is there or with an entry it makes. This is worth more than it loo
 quietly replaces a password with a password somebody else chose has taken the account, and nothing
 in a log of "an entry was updated" states which happened.
 
+**What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
+encrypted in memory, the password by default, and an operator can mark any field or unmark one. A
+field nobody protected is not a secret here however secret it reads, so a program given `R` and not
+`P` will still be told what is in the notes if nothing protects them.
+
+## What a program may write
+
 **A write verb reaches further than the entry it is written on.** KeePass resolves what some
 fields hold rather than using them as they stand: a URL it is told to open, a value being copied, an
 auto-type sequence. A reference to another entry is resolved against the whole open database, which
@@ -339,6 +346,15 @@ knows nothing about these rules. So a program that may change one entry can put 
 another entry's password where the operator's own click resolves it. So give `U` and `C` as
 carefully as `R`, and treat a program holding a write verb on one entry as a program whose values
 are going to be read and acted on.
+
+**The gate refuses the characters KeePass would press keys for.** KeePass types a line break as
+Enter, a tab as Tab and one invisible character as Delete, so a user name holding a line break would
+move the password typed after it into whatever has the focus by then. A title, a user name, a
+password, a URL and a group's name are therefore one line each, as in KeePass's own dialogs, and
+hold none of the characters that embed, override or isolate a text direction either, which can make
+an address look like another. Notes and custom fields keep line breaks and tabs, so a value over
+several lines, such as a key in PEM, belongs there or in an attachment. The program is answered
+`control character`.
 
 **The gate stores a URL as it is written, whatever KeePass will make of it.** Opening an entry's
 URL is where KeePass does the most with what a program wrote. It resolves a reference in it, so the
@@ -402,11 +418,6 @@ for the operator to type a credential into or copy from. A name is not checked f
 another in any other way: a letter from another script, or a space at the end, still makes a name
 of its own, which the entry's **Advanced** tab shows beside the others. A field's name holds no
 brace, as in KeePass's own dialog.
-
-**What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
-encrypted in memory, the password by default, and an operator can mark any field or unmark one. A
-field nobody protected is not a secret here however secret it reads, so a program given `R` and not
-`P` will still be told what is in the notes if nothing protects them.
 
 **A removal can answer "busy" for a moment.** If the database has never had a recycle bin, the
 first removal makes one, and while the Database Settings dialog is open it holds its own copy of that

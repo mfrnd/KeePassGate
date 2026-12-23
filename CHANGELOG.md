@@ -112,6 +112,13 @@ none, since it releases both.
   where it raised `RouteRefused` with `.status` `500`, since the write may have landed, and for a
   `201` that will not read, where it raised `ProtocolError`. `CreateUncertain` is a
   `TransportError`, which `except RouteRefused` and `except ProtocolError` do not catch.
+- **A title, a user name, a password, a URL and the name of a group are one line**, and a line break
+  or a tab in any of them is `400 control character`, since KeePass types them as Enter and Tab. A
+  program that sends a password with the line break a file or a command ended it with takes that
+  off, and a value over several lines, such as a key in PEM, goes into a custom field, the notes or
+  an attachment. Those five, and the name of a field or an attachment, hold neither `U+2028` nor
+  `U+2029` nor a character that embeds, overrides or isolates a direction, and no text holds
+  `U+007F` to `U+009F`.
 - **The name of a custom field holds no brace**, as in KeePass's own dialog: `400 malformed`.
 
 ### Breaking for operators
