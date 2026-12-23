@@ -524,8 +524,8 @@ namespace KeePassGate.Host.Tests
                 using (var readings = new StoreReadings(database, watched, null))
                 {
                     Func<StoredRules> rules = () => readings.Rules(database, database.RootGroup);
-                    var until = DateTime.UtcNow.AddSeconds(2);
-                    while (DateTime.UtcNow < until)
+                    var race = new Race();
+                    while (race.GoesOn(Volatile.Read(ref round), walks))
                     {
                         // Anything leaving here fails the test by escaping, which is an assertion
                         // too: it would reach the catch-all on the connection thread as a defect.
@@ -543,8 +543,7 @@ namespace KeePassGate.Host.Tests
                     }
                 }
 
-                Assume.That(Volatile.Read(ref round), Is.GreaterThan(20), "KeePass's thread really was moving the tree");
-                Assume.That(walks, Is.GreaterThan(100), "and the walks really were being served beside it");
+                Race.AssertBothRan(Volatile.Read(ref round), walks);
                 Assert.That(watched.Holds, Is.EqualTo(2 * walks), "each walk was one hold, however many levels it climbed");
                 Assert.That(watched.Overlapped, Is.Zero, "and no walk ran while KeePass's thread was moving the tree");
                 Assert.That(passedTheSeal, Is.Zero, "the seal was found on every one of " + walks + " walks");

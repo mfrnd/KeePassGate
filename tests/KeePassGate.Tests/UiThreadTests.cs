@@ -310,7 +310,7 @@ namespace KeePassGate.Tests
                 var measured = TimerUnderTurns.Measure(
                     loop, () => ui.Value.Run(() => Spin(TimeSpan.FromMilliseconds(10)), Patience));
 
-                Assume.That(measured.Turns, Is.GreaterThan(50), "the work really was holding the thread");
+                Assert.That(measured.Turns, Is.GreaterThan(TimerUnderTurns.Enough), "the work really was holding the thread");
                 Assert.That(measured.Longest, Is.LessThan(measured.Stream / 2),
                     "the longest stretch with no tick, in milliseconds, against half the stream");
             }

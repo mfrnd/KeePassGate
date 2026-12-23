@@ -1553,8 +1553,8 @@ namespace KeePassGate.Host.Tests
                 var reads = 0;
                 var missed = 0;
                 var torn = 0;
-                var until = DateTime.UtcNow.AddSeconds(2);
-                while (DateTime.UtcNow < until)
+                var race = new Race();
+                while (race.GoesOn(Volatile.Read(ref ticks), reads))
                 {
                     // Anything leaving here fails the test by escaping, which is the first
                     // assertion: the collection exceptions are the ones that answered 500.
@@ -1572,8 +1572,7 @@ namespace KeePassGate.Host.Tests
                     reads++;
                 }
 
-                Assume.That(Volatile.Read(ref ticks), Is.GreaterThan(20), "KeePass's thread really was changing the tree");
-                Assume.That(reads, Is.GreaterThan(100), "and the reads really were being served beside it");
+                Race.AssertBothRan(Volatile.Read(ref ticks), reads);
                 Assert.That(missed, Is.Zero, "a group that was there was found every time, in " + reads + " reads");
                 Assert.That(torn, Is.Zero, "and every listing was one whole tree");
             }
