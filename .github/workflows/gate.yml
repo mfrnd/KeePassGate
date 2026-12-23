@@ -1,11 +1,16 @@
 # Runs the gate. Whatever `build.ps1` says its checks are, this runs each of them as a job, on the
 # runner the script names for it.
 #
-# **The job list is not written here, and nor is where a job runs.** Both are `build.ps1 -ListGates`,
-# read at run time, one line per check and runner, so a task added to the script, or a runner added
-# for one, is checked by CI without anybody editing this file, and there is no second list that
-# could disagree with the first. That is the whole design: the list is never written here, however
-# many checks the repository grows.
+# **The job list is not written here, and nor is where a job runs.** Both are `build.ps1
+# -ListGates`, read at run time, one line per check and runner, so a task added to the script, or a
+# runner added for one, is checked by CI without anybody editing this file, and there is no second
+# list that could disagree with the first. That is the whole design: the list is never written here,
+# however many checks the repository grows.
+#
+# **The coverage floor is the exception, because it waits for the others.** The unit and host tiers
+# write a coverage report as they run, each on its own runner, and only together do the reports
+# answer for the plugin. So each such job hands its report over, and `coverage floor` brings them
+# together once every check has passed.
 #
 # **The actions are pinned by commit**, with the release each commit is beside it, because a tag is
 # whatever its maintainers move it to next, and what every run executes would then change with no
@@ -157,18 +162,51 @@ jobs:
       - name: ${{ matrix.task }}
         run: ./build.ps1 -Task ${{ matrix.task }}
 
+      # Where the check wrote a coverage report, which not every check does. The path is the
+      # collector's own copy, a directory down; the test logger keeps another further in. `.cov` is
+      # hidden by its name, and hidden files are left out unless asked for. Kept for as long as
+      # somebody might run the failed jobs of a run again, since the floor then reads the reports
+      # of the jobs that passed the first time.
+      - name: the coverage report, for the floor
+        if: hashFiles('.cov/*/*.cobertura.xml') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.task }}-${{ matrix.runner }}
+          path: .cov/*/*.cobertura.xml
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
       # The end to end tier starts a real KeePass. One left running holds the job open until the
       # timeout, which costs minutes and says nothing. There is none to leave anywhere else.
       - name: leave nothing running
         if: always() && runner.os == 'Windows'
         run: Get-Process KeePass -ErrorAction SilentlyContinue | Stop-Process -Force
 
+  # The reports of every check that wrote any, brought together and held to the floor. A report that
+  # did not arrive can only lower the figure, and none at all is refused.
+  floor:
+    name: coverage floor
+    needs: gate
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: .cov
+
+      - shell: powershell
+        run: ./build.ps1 -Task Floor
+
   # Always run, because a job skipped after a failure above it reports as skipped, and a skipped
   # required check is one a merge does not wait on. Anything but success from every job is a
   # failure here, a cancellation and a skip included.
   passed:
     name: gate passed
-    needs: [gates, gate]
+    needs: [gates, gate, floor]
     if: always()
     runs-on: windows-latest
     timeout-minutes: 5
@@ -177,7 +215,8 @@ jobs:
         env:
           LISTED: ${{ needs.gates.result }}
           CHECKED: ${{ needs.gate.result }}
+          COVERED: ${{ needs.floor.result }}
         run: |
-          if ($env:LISTED -ne 'success' -or $env:CHECKED -ne 'success') {
-            throw "Listing the gates ended as $env:LISTED and running them as $env:CHECKED."
+          if ($env:LISTED -ne 'success' -or $env:CHECKED -ne 'success' -or $env:COVERED -ne 'success') {
+            throw "Listing the gates ended as $env:LISTED, running them as $env:CHECKED and the coverage floor as $env:COVERED."
           }

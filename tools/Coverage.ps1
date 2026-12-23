@@ -53,6 +53,10 @@ $files = @($distinct.Values)
 
 # One entry per source line, true once anything has reached it. A hashtable rather than a count,
 # because what is wanted is whether the line was reached at all, by either tier.
+#
+# **By its path inside the repository**, since a report holds the full path of the checkout it was
+# made in, and CI brings together reports made on several machines. Two paths to the same line
+# would count it twice, reached by a single tier each time.
 $reached = @{}
 foreach ($file in $files) {
     $xml = [xml] (Get-Content -Path $file.FullName -Raw)
@@ -62,8 +66,9 @@ foreach ($file in $files) {
         }
 
         foreach ($class in $package.classes.class) {
+            $source = $class.filename -replace '^.*[\\/](?=src[\\/]KeePassGate[\\/])', ''
             foreach ($line in $class.lines.line) {
-                $key = $class.filename + ':' + $line.number
+                $key = $source + ':' + $line.number
                 if (-not $reached.ContainsKey($key)) {
                     $reached[$key] = $false
                 }

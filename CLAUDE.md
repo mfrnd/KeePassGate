@@ -1426,11 +1426,12 @@ they end by naming the Tools menu item that shows the plugin loaded, since a plu
 not loaded looks exactly like a plugin loaded and doing nothing.
 
 **`build.ps1 -ListGates` is what CI asks for.** It answers one line per check and the runner CI
-gives it, and the workflow builds one job per line, so a task added to the script, or a runner
-added for one, is checked without anybody editing `.github/workflows/gate.yml`. Every check runs on
-Windows, and the client's on Linux as well, under PowerShell 7. The jobs are never written there
-and neither is where they run, so what changes in that file is the commit each action is pinned
-to, which its header says as well.
+gives it, and the workflow builds one job per line, so a task added to the script, or a runner added
+for one, is checked without anybody editing `.github/workflows/gate.yml`. Every check runs on
+Windows, and the client's on Linux as well, under PowerShell 7. The jobs are never written there and
+neither is where they run, but for the job `coverage floor`, which has to wait for the tiers'
+reports, so what changes in that file is the commit each action is pinned to, as its header
+explains.
 
 **Every commit of a branch can be gated on its own in CI too.** `.github/workflows/per-commit.yml`
 runs the default `.\build.ps1` at each commit after a base, a job for each commit and all at once,

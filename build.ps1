@@ -13,6 +13,7 @@
       Unit     run the tests that never load KeePass
       Host     run the tests that drive the real KeePass types in this process
       Coverage run both test tiers and hold what they reach above a floor
+      Floor    hold what the coverage reports already under .cov reach above that floor
       Test     lint, compile, and run every test that does not need a running KeePass (the default)
       Live     run the end to end tests, which start a throwaway KeePass on this desktop
       All      Test then Live
@@ -52,7 +53,7 @@
 
 [CmdletBinding()]
 param(
-    [ValidateSet('KeePass', 'Build', 'Lint', 'Client', 'Unit', 'Host', 'Coverage', 'Test', 'Live', 'All', 'Screenshots', 'Deploy', 'Package', 'Run', 'Clean')]
+    [ValidateSet('KeePass', 'Build', 'Lint', 'Client', 'Unit', 'Host', 'Coverage', 'Floor', 'Test', 'Live', 'All', 'Screenshots', 'Deploy', 'Package', 'Run', 'Clean')]
     [string] $Task = 'Test',
 
     [ValidateSet('Debug', 'Release')]
@@ -79,10 +80,15 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# Which tasks are not checks: a prerequisite, the two that only compose others, and the ones that
-# change something rather than judging it. Everything else is a check, which is the way round that
-# fails closed, because a task added and forgotten about is then checked rather than skipped.
-$notGates = @('KeePass', 'Test', 'All', 'Screenshots', 'Deploy', 'Package', 'Run', 'Clean')
+# Which tasks are not checks: a prerequisite, the three that only compose others, the ones that
+# change something rather than judging it, and `Floor`. Everything else is a check, which is the way
+# round that fails closed, because a task added and forgotten about is then checked rather than
+# skipped.
+#
+# `Floor` judges reports the unit and host tiers wrote, so it is a check that can only come after
+# them, and a line of `-ListGates` is a job that waits for no other. The workflow names it itself,
+# in a job that waits for all of them.
+$notGates = @('KeePass', 'Coverage', 'Floor', 'Test', 'All', 'Screenshots', 'Deploy', 'Package', 'Run', 'Clean')
 
 # **A PowerShell 7 on the machine can leave this one unable to find its own cmdlets.** `pwsh` puts
 # its module directories at the front of `PSModulePath` and a Windows PowerShell started from it
@@ -184,9 +190,13 @@ function Invoke-Step {
     # something of the working directory: which package to run, which repository to answer for,
     # which files to check, which `global.json` names the SDK. Started from another repository a
     # step would answer for that one, and pass.
+    #
+    # **From a clean exit code**, because a step that runs no program leaves the last program's
+    # behind it, and has none to read where it is the first thing the script does.
     $before = $script:ErrorActionPreference
     Push-Location -LiteralPath $root
     try {
+        $global:LASTEXITCODE = 0
         $script:ErrorActionPreference = 'Continue'
         & $Body
     }
@@ -234,7 +244,6 @@ function Resolve-KeePass {
     if (-not $script:keePassHome) {
         Invoke-Step 'keepass' {
             $script:keePassHome = Install-KeePass
-            $global:LASTEXITCODE = 0
         }
     }
 
@@ -655,8 +664,7 @@ function Reset-Outcomes {
 
 # **Both tiers, because neither answers on its own.** A line the host tests reach and the unit
 # tests do not is covered, and read apart the two say far less than they do together. This runs
-# them rather than reading whatever is lying in `.cov`, so the number is about this working tree,
-# and the gate can be asked for on its own, which is how CI asks for every other one.
+# them rather than reading whatever is lying in `.cov`, so the number is about this working tree.
 #
 # **Emptied first, because nothing else ever empties it.** `dotnet test` adds a directory of
 # reports beside whatever the results directory already holds, and `tools/Coverage.ps1` combines
@@ -670,6 +678,12 @@ function Invoke-Coverage {
 
     Invoke-Unit
     Invoke-Host
+    Invoke-Floor
+}
+
+# Apart from the tiers it judges, because CI runs those on machines of their own and brings the
+# reports they wrote together in `.cov`. A report that never arrived can only lower the figure.
+function Invoke-Floor {
     Invoke-Step 'coverage' {
         & (Join-Path $root 'tools/Coverage.ps1') -Reports $coverageDir -Floor $CoverageFloor
     }
@@ -1479,7 +1493,6 @@ function Invoke-Package {
         }
     }
 
-    $global:LASTEXITCODE = 0
     Invoke-Step 'build (Release, to package)' {
         dotnet build $pluginProject -c Release -p:KeePassDevDir=$keePass -p:ContinuousIntegrationBuild=true `
             --no-incremental --nologo
@@ -1803,6 +1816,7 @@ switch ($Task) {
     'Unit' { Invoke-Unit }
     'Host' { Invoke-Host }
     'Coverage' { Invoke-Coverage }
+    'Floor' { Invoke-Floor }
     'Test' { Invoke-Test }
     'Live' { Invoke-Live }
     'Screenshots' { Invoke-Screenshots }
