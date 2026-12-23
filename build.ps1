@@ -179,13 +179,20 @@ function Invoke-Step {
 
     # Set on the script scope rather than here, because a scriptblock runs in a child of the scope
     # it was written in and would never see a variable local to this function.
+    #
+    # **At the top of the repository, wherever the caller stands.** npm, git, uv and dotnet all read
+    # something of the working directory: which package to run, which repository to answer for,
+    # which files to check, which `global.json` names the SDK. Started from another repository a
+    # step would answer for that one, and pass.
     $before = $script:ErrorActionPreference
-    $script:ErrorActionPreference = 'Continue'
+    Push-Location -LiteralPath $root
     try {
+        $script:ErrorActionPreference = 'Continue'
         & $Body
     }
     finally {
         $script:ErrorActionPreference = $before
+        Pop-Location
     }
 
     if ($LASTEXITCODE -ne 0) {
@@ -205,7 +212,11 @@ function Resolve-KeePass {
         # the property swallows the argument after it, and the build fails on a reference path
         # that names neither. MSBuild adds the separator where it needs one. A drive's root keeps
         # it, having no space to quote and meaning the current directory on that drive without it.
-        $directory = $KeePassDir.TrimEnd('\', '/')
+        #
+        # Made whole first, since the steps run at the root and a path the caller wrote relative to
+        # another directory would name something else there.
+        $directory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($KeePassDir)
+        $directory = $directory.TrimEnd('\', '/')
         if ($directory.EndsWith(':')) {
             $directory += '\'
         }
@@ -349,20 +360,17 @@ function Invoke-Lint {
         & (Join-Path $root 'tools/Dashes.ps1') -Root $root
     }
 
-    # A decision is cited by number rather than by title, so that one grep finds the paragraph
-    # that settles something and every place leaning on it. This is what keeps those numbers
-    # unique, inside their own document's hundred, and pointing at something that exists.
     # **A file the repository ignores has no business being tracked.** One gets there by adding
     # with `-A` while the ignore rule was not there yet, or by forcing it, and from then on every
     # clone carries it and every checkout of an early commit puts it back. Asked of git rather
     # than of a list here, so the answer is whatever `.gitignore` currently says.
     Invoke-Step 'tracked but ignored' {
-        # The pathspec is what makes this the whole repository rather than whatever
-        # directory the caller stood in: git scopes a bare `ls-files` to the working
-        # directory, so from `src` this checked 112 files instead of 247 and said so
-        # in exactly the same words.
-        $stowaways = @(& git ls-files --cached --ignored --exclude-standard -- $root)
-        $global:LASTEXITCODE = 0
+        # An empty list is the answer of a repository with nothing to refuse, and of a git that
+        # failed, so the exit code is asked first.
+        $stowaways = @(& git ls-files --cached --ignored --exclude-standard)
+        if ($LASTEXITCODE -ne 0) {
+            throw 'git could not list the tracked files that .gitignore excludes.'
+        }
 
         if ($stowaways.Count -gt 0) {
             foreach ($file in $stowaways) {
@@ -375,6 +383,9 @@ function Invoke-Lint {
         Write-Host '  nothing tracked that .gitignore excludes.' -ForegroundColor DarkGray
     }
 
+    # A decision is cited by number rather than by title, so that one grep finds the paragraph
+    # that settles something and every place leaning on it. This is what keeps those numbers
+    # unique, inside their own document's hundred, and pointing at something that exists.
     Invoke-Step 'section anchors' {
         & (Join-Path $root 'tools/Anchors.ps1') -Root $root
     }
@@ -398,13 +409,7 @@ function Invoke-Lint {
             throw 'uv was not found. The suppression check is Python, managed with uv: https://docs.astral.sh/uv/'
         }
 
-        Push-Location $root
-        try {
-            uv run --locked --quiet python (Join-Path 'tools' 'suppressions.py')
-        }
-        finally {
-            Pop-Location
-        }
+        uv run --locked --quiet python (Join-Path 'tools' 'suppressions.py')
     }
 
     # What markdownlint does not do: follow what a document points at. A broken image is invisible
@@ -423,61 +428,50 @@ function Invoke-Client {
         throw 'uv was not found. PyKeePassGate is managed with uv: https://docs.astral.sh/uv/'
     }
 
-    # Every other task joins its paths against $root. These four are bare commands that read
-    # the working directory, and they fail in the direction that reports success: from a
-    # subdirectory `ruff check .` prints 'All checks passed!' having never opened
-    # tests/pykeepassgate, and .coverage lands somewhere .gitignore does not cover. CI always
-    # runs from the root, so nothing there would ever have shown it.
-    Push-Location $root
-    try {
-        # `--locked` rather than `--frozen`, and only here. `--frozen` uses the lockfile without
-        # checking it still agrees with pyproject.toml, so a dependency edited and never
-        # re-locked passes the whole gate green. Catching that is the one thing committing a
-        # lockfile is for. The three steps below stay `--frozen`: they should use the
-        # environment this one just settled, not re-resolve it.
-        Invoke-Step 'client environment' {
-            uv sync --locked --quiet
-        }
-
-        Invoke-Step 'client style' {
-            uv run --frozen ruff check .
-        }
-
-        Invoke-Step 'client types' {
-            uv run --frozen mypy
-        }
-
-        Invoke-Step 'client tests' {
-            uv run --frozen pytest --cov --cov-report=term-missing -q
-        }
-
-        # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
-        # then builds the wheel *from that sdist*, which is the step that catches a source
-        # distribution nobody can install: a packaging table that reads the working tree's layout
-        # and ships a different one passes every other check here. Into .tmp, which is ignored,
-        # because the artifacts are the gate's business and not the repository's.
-        #
-        # Built as the release builds it, with the hatchling `uv.lock` holds in `pyproject.toml`'s
-        # `build` group, exported with its hashes so that `uv build` refuses a backend matching
-        # none of them. The uv is this machine's own, and in CI the uv the lock holds.
-        #
-        # A part at a time, for the reason the helper above is joined that way: these go to `uv`,
-        # which reads a backslash on Linux as part of a name.
-        $staging = Join-Path $root '.tmp'
-        $constraints = Join-Path $staging 'build-constraints.txt'
-        $distribution = Join-Path $staging 'dist'
-        Invoke-Step 'client build constraints' {
-            uv export --frozen --only-group build --no-emit-project --format requirements.txt `
-                --quiet --output-file $constraints
-        }
-
-        Invoke-Step 'client package' {
-            if (Test-Path $distribution) { Remove-Item $distribution -Recurse -Force }
-            uv build --out-dir $distribution --build-constraints $constraints --require-hashes
-        }
+    # `--locked` rather than `--frozen`, and only here. `--frozen` uses the lockfile without
+    # checking it still agrees with pyproject.toml, so a dependency edited and never
+    # re-locked passes the whole gate green. Catching that is the one thing committing a
+    # lockfile is for. The three steps below stay `--frozen`: they should use the
+    # environment this one just settled, not re-resolve it.
+    Invoke-Step 'client environment' {
+        uv sync --locked --quiet
     }
-    finally {
-        Pop-Location
+
+    Invoke-Step 'client style' {
+        uv run --frozen ruff check .
+    }
+
+    Invoke-Step 'client types' {
+        uv run --frozen mypy
+    }
+
+    Invoke-Step 'client tests' {
+        uv run --frozen pytest --cov --cov-report=term-missing -q
+    }
+
+    # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
+    # then builds the wheel *from that sdist*, which is the step that catches a source
+    # distribution nobody can install: a packaging table that reads the working tree's layout
+    # and ships a different one passes every other check here. Into .tmp, which is ignored,
+    # because the artifacts are the gate's business and not the repository's.
+    #
+    # Built as the release builds it, with the hatchling `uv.lock` holds in `pyproject.toml`'s
+    # `build` group, exported with its hashes so that `uv build` refuses a backend matching
+    # none of them. The uv is this machine's own, and in CI the uv the lock holds.
+    #
+    # A part at a time, for the reason the helper above is joined that way: these go to `uv`,
+    # which reads a backslash on Linux as part of a name.
+    $staging = Join-Path $root '.tmp'
+    $constraints = Join-Path $staging 'build-constraints.txt'
+    $distribution = Join-Path $staging 'dist'
+    Invoke-Step 'client build constraints' {
+        uv export --frozen --only-group build --no-emit-project --format requirements.txt `
+            --quiet --output-file $constraints
+    }
+
+    Invoke-Step 'client package' {
+        if (Test-Path $distribution) { Remove-Item $distribution -Recurse -Force }
+        uv build --out-dir $distribution --build-constraints $constraints --require-hashes
     }
 }
 
