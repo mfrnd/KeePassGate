@@ -339,6 +339,22 @@ def test_every_placeholder_keepass_replaces_and_this_does_not_is_refused(placeho
         refs.resolve(Database([]), entry, "a" + value.lower() + "b")
 
 
+def test_the_plugin_refuses_to_store_the_placeholders_this_refuses_to_follow() -> None:
+    # The two lists are the same strings but for these: `{S:` is followed here, a new password is
+    # refused here by what both of its forms begin with, and the plugin makes the forms of a
+    # reference out of the letters. So a string lost from either list fails here.
+    path = REPOSITORY / "src" / "KeePassGate" / "Pipeline" / "Placeholders.cs"
+    if not path.exists():  # pragma: no cover, only outside the repository
+        pytest.skip(f"no list at {path} to hold this list to")
+
+    listed = set(re.findall(r'"([A-Z{][A-Z0-9_:}-]+)"', path.read_text("utf-8")))
+
+    assert listed ^ set(refs.REFUSED) == {
+        "{S:", "{NEWPASSWORD", "{NEWPASSWORD}", "{NEWPASSWORD:",
+        "{REF:", "".join(refs.WANTED) + "I", "".join(refs._SEARCHES) + "I",
+    }
+
+
 def test_a_placeholder_a_replacement_made_is_refused_for_what_it_is() -> None:
     # KeePass handles `{C:` before the entry's strings, so one an earlier replacement made is left
     # as text there: refused all the same, but not by saying KeePass replaces it.

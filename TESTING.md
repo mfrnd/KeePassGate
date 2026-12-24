@@ -924,6 +924,23 @@ ignore themselves, over a directory with no KeePass in it. What such a run is:
   provided the way any release is: by pinning it in `keepass.version` for one run of
   `.\build.ps1 -Task KeePass`, which `keepass.sha256` allows for every release it has a line for.
 
+## What to check about placeholders when KeePass moves
+
+The gate refuses a text holding a string KeePass would replace or act on, `DESIGN.md` §146, and
+those strings are a list in `Placeholders`. A placeholder that a new release brings is stored until
+the list has it, and no test fails. KeePass publishes the source of every release, so moving
+`keepass.version` includes comparing the new release with the pinned release in the four files that
+hold the whole of KeePass's search, all under `KeePass/Util`:
+
+- `Spr/SprEngine.cs` and `Spr/SprEngine.PickChars.cs`, for most of the strings
+- `EntryUtil.cs`, for new passwords, one-time passwords and the choice of a field
+- `AppLocator.cs`, for the browsers
+
+A string that is new there goes into `Placeholders`, as far as its parameters where it takes any,
+and into `REFUSED` in the reference client's `refs.py`, and a string that is gone comes off both:
+`test_refs.py` holds the two lists to each other. The files are read for what they do and nothing is
+copied out of them, since KeePass's license is not this repository's.
+
 ## What the client tier is for
 
 PyKeePassGate has four tiers of its own, and the first two draw the same line the C# ones do.

@@ -16,7 +16,8 @@ namespace KeePassGate.Pipeline
     /// to another entry, a comment or an environment variable.
     /// </summary>
     /// <remarks>
-    /// The search KeePass makes, made before the text is stored, `DESIGN.md` §146.
+    /// The search KeePass makes, made before the text is stored, `DESIGN.md` §146. `TESTING.md` has
+    /// what to compare when KeePass moves.
     /// </remarks>
     internal static class Placeholders
     {
