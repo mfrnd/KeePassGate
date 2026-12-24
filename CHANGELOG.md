@@ -130,7 +130,8 @@ none, since it releases both.
   off, and a value over several lines, such as a key in PEM, goes into a custom field, the notes or
   an attachment. Those five, and the name of a field or an attachment, hold neither `U+2028` nor
   `U+2029` nor a character that embeds, overrides or isolates a direction, and no text holds
-  `U+007F` to `U+009F`.
+  `U+007F` to `U+009F` or a character of Windows' symbol fonts, `U+F020` to `U+F0FF`, such as a
+  bullet copied out of Word.
 - **The name of a custom field holds no brace**, as in KeePass's own dialog: `400 malformed`.
 
 ### Breaking for operators

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace KeePassGate.Pipeline
 {
@@ -40,6 +42,25 @@ namespace KeePassGate.Pipeline
         /// </summary>
         private static readonly string[] OneLine = { "Title", "UserName", "Password", "URL" };
 
+        /// <summary>
+        /// What the pane under KeePass's entry list leaves out: the tags for bold, italic and
+        /// underlined text, and U+FFFD.
+        /// </summary>
+        private static readonly Regex LeftOut = new Regex("</?[biu]>|\uFFFD", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// The characters that pane may show as a brace, about 300: in the code page of Japanese or
+        /// of simplified or traditional Chinese each is two bytes, and the second is the byte of a
+        /// brace.
+        /// </summary>
+        private static readonly HashSet<char> ShownAsABrace = new HashSet<char>(
+            new[] { 932, 936, 950 }.Select(page => Encoding.GetEncoding(page)).SelectMany(page =>
+                Enumerable.Range(0x80, 0xFFFF - 0x7F).Select(code => (char)code).Where(character =>
+                {
+                    var bytes = page.GetBytes(new[] { character });
+                    return bytes.Length == 2 && bytes[1] == '{';
+                })));
+
         /// <summary>What the string of an entry under this name is.</summary>
         /// <remarks>
         /// Asked as KeePass's own dictionary of strings compares names, by the default comparer in
@@ -72,13 +93,33 @@ namespace KeePassGate.Pipeline
                 return ControlCharacterError;
             }
 
-            return Placeholders.In(text, announced) ? PlaceholderError : null;
+            return Placeholders.In(InThePane(text), announced) ? PlaceholderError : null;
+        }
+
+        /// <summary>A text as the pane under KeePass's entry list may show it.</summary>
+        /// <remarks>
+        /// A click on a link there has KeePass evaluate the link as the pane shows it,
+        /// `FINDINGS.md` section 27. A character that may be shown as a brace is taken for a brace
+        /// wherever it stands, and every other keeps its place, so what KeePass finds in the text
+        /// as it is stored is found in this as well, but for what `DESIGN.md` §146 gives up.
+        /// </remarks>
+        private static string InThePane(string text)
+        {
+            return new string(LeftOut.Replace(text, string.Empty)
+                .Select(character => ShownAsABrace.Contains(character) ? '{' : character)
+                .ToArray());
         }
 
         /// <summary>Whether a character may stand in a text over several lines.</summary>
+        /// <remarks>
+        /// U+F020 to U+F0FF are where Windows keeps the characters of a symbol font. That pane
+        /// shows each as an ASCII or Latin character and changes what follows it, so what it makes
+        /// of the text cannot be told.
+        /// </remarks>
         private static bool FitsLines(char character)
         {
-            return !char.IsControl(character) || character == '\n' || character == '\r' || character == '\t';
+            return (!char.IsControl(character) || character == '\n' || character == '\r' || character == '\t')
+                   && (character < '\uF020' || character > '\uF0FF');
         }
 
         /// <summary>Whether a character may stand in a text of one line.</summary>
@@ -89,7 +130,8 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         private static bool FitsALine(char character)
         {
-            return !char.IsControl(character)
+            return FitsLines(character)
+                   && !char.IsControl(character)
                    && character != '\u2028' && character != '\u2029'
                    && (character < '\u202A' || character > '\u202E')
                    && (character < '\u2066' || character > '\u2069');

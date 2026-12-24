@@ -357,8 +357,10 @@ entry or its name, a group's name and notes, the name of an attachment. The prog
 placeholders other plugins have announced to KeePass, and any name of three characters or more
 between two percent signs that looks like a variable's, such as `%API_KEY%`, since a computer the
 database is opened on may have it. It does not cover the placeholders of a plugin that announces
-none, nor those of another program that opens the database. Everything else is ordinary text and is
-stored: a brace, a percent sign, `${HOME}`, `{id}`, and a web address encoded in UTF-8.
+none, nor those of another program that opens the database. A link in the pane under KeePass's entry
+list is evaluated as it is shown there, which is not always as it is stored, so the gate searches
+the text as that pane may show it. Everything else is ordinary text and is stored: a brace, a
+percent sign, `${HOME}`, `{id}`, and a web address encoded in UTF-8.
 
 **An honest program is refused such a text as well, with no exemption:**
 
@@ -367,6 +369,8 @@ stored: a brace, a percent sign, `${HOME}`, `{id}`, and a web address encoded in
 - a path such as `%APPDATA%\Invented`, `LIKE '%name%'` in SQL, and a web address in an encoding
   older than UTF-8
 - `{s:` and `{c:`, as serialized PHP and short maps in YAML hold them
+- in Chinese, Japanese and Russian texts, a drive letter `C:` or `S:` directly behind certain
+  characters, because KeePass may show such a character as a brace; a space between them is enough
 - the field `KPRPC JSON`, in which the browser extension Kee keeps its older configuration of an
   entry through its KeePass plugin KeePassRPC, with `{USERNAME}` and `{PASSWORD}` in it; reading
   that field, and changing other fields of such an entry, is not affected
@@ -380,8 +384,9 @@ move the password typed after it into whatever has the focus by then. A title, a
 password, a URL and a group's name are therefore one line each, as in KeePass's own dialogs, and
 hold none of the characters that embed, override or isolate a text direction either, which can make
 an address look like another. Notes and custom fields keep line breaks and tabs, so a value over
-several lines, such as a key in PEM, belongs there or in an attachment. The program is answered
-`control character`.
+several lines, such as a key in PEM, belongs there or in an attachment. No text holds a character of
+Windows' symbol fonts, such as a bullet copied out of Word, since KeePass shows it as another
+character. The program is answered `control character`.
 
 **What the operator builds on a program's values is the operator's to answer for.** A text of the
 operator's own that takes in what a program may write puts the program's value beside something
@@ -416,6 +421,12 @@ name or password where the override names them. So don't open a URL a program ma
 pane under the entry list, makes a link of a web address in the notes, the title, the user name or
 a field of the entry's own, and clicking it hands it to the browser as opening the URL does, with
 nothing asked. So a link in an entry a program may have written is to be left alone as its URL is.
+
+**A link in an attachment can do what the gate refuses everywhere else.** What an attachment holds
+is not checked, and a click on a link in KeePass's own attachment editor or viewer evaluates the
+link's address, with the placeholders and the references to other entries in it, but not the
+placeholders about the entry itself, such as `{USERNAME}`. In an `.rtf` file that address can differ
+from the address shown. So don't click a link in an attachment a program may have written.
 
 **Global auto-type chooses an entry by its title.** When the operator presses KeePass's global
 auto-type hot key, an entry matches if its title is contained in the title of the window in front,

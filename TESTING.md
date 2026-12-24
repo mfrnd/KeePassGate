@@ -473,9 +473,9 @@ dotnet test tests\KeePassGate.Host.Tests --filter "FullyQualifiedName~ReferenceV
 
 **And it holds KeePass to leaving alone what a client may write**, `DESIGN.md` §146.
 `PlaceholdersAgainstKeePassTests` makes texts at random out of KeePass's placeholders and pieces of
-them and has KeePass evaluate those the plugin lets through, on their own and joined as KeePass
-joins them. Each has to come back as it went in. What the plugin refuses is not evaluated, since it
-can start a program or replace a password.
+them and has KeePass evaluate those the plugin lets through, on their own, joined as KeePass joins
+them and as its pane under the entry list shows them. Each has to come back as it went in. What the
+plugin refuses is not evaluated, since it can start a program or replace a password.
 
 **What it cannot do is show those dialogs.** `Show` throws inside the message pump outside a running
 KeePass, and WinForms answers with its unhandled-exception dialog, which blocks the run until

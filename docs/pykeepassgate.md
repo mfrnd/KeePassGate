@@ -877,9 +877,11 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   such as `{USERNAME}`, a reference to another entry, or a name between two percent signs that looks
   like an environment variable's, such as `%API_KEY%`. Everything else is ordinary text and is
   stored, `${HOME}`, `{id}` and a web address encoded in UTF-8 among it; an older encoding can be
-  refused. Of generated passwords of 20 characters about 1 in 650 is refused: generate another, or
-  leave `{` and `%` out of what is generated. A password somebody else chose goes into an
-  attachment, or the operator enters it in KeePass.
+  refused. In Chinese, Japanese and Russian texts a drive letter `C:` or `S:` directly behind
+  certain characters is refused too, because KeePass may show such a character as a brace; a space
+  between them is enough. Of generated passwords of 20 characters about 1 in 650 is refused:
+  generate another, or leave `{` and `%` out of what is generated. A password somebody else chose
+  goes into an attachment, or the operator enters it in KeePass.
   [What a program may write](access-control.md#what-a-program-may-write) lists what else an honest
   program is refused.
 - **`control character`**: the text holds a character it has no use for. A title, a user name, a
@@ -888,7 +890,8 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   leaves there, and none of the characters that embed, override or isolate a direction, which can
   come along when text is copied. Notes and custom fields take all of these, so a value over several
   lines, such as a key in PEM, goes there or into an attachment. No text holds a character from
-  `U+007F` to `U+009F`.
+  `U+007F` to `U+009F` or of a symbol font, `U+F020` to `U+F0FF`, such as a bullet copied out of
+  Word.
 
 The name of a field or an attachment takes none of these characters either, and a field's name no
 brace: the answer is `malformed` or `control character`. **What the entry already holds makes no

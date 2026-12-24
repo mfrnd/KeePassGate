@@ -1240,6 +1240,9 @@ evaluates it, so there was no moment to look first.
 - **A name between two percent signs is refused for its look**, such as `%API_KEY%`, since another
   computer may have a variable this computer lacks. An address encoded in UTF-8 is stored, and an
   older encoding can be refused.
+- The text is searched **as the pane under KeePass's entry list may show it**, since a link clicked
+  there is evaluated as it is shown: without some tags, and with a brace for each of some 300
+  characters, most of them Chinese or Japanese, `FINDINGS.md` section 27.
 - **Everything else is ordinary text**: a brace, a percent sign, `${HOME}`, `{id}`. Of random
   passwords of 20 characters about 1 in 650 is refused, and none without `{` and `%`.
 
@@ -1261,13 +1264,14 @@ follows from the name of its field, which can be in the path.
 - where a URL leads, §140
 - a placeholder of a later KeePass, until the list has it
 - the placeholders of other programs, and of a plugin that announces none
+- a placeholder a plugin announces with a tag or one of those 300 characters in its own name
 - a variable whose name does not look like `%API_KEY%`, such as Windows' own `OS`, or whose first
   two characters complete an encoded character that begins before it
 - what the operator builds on a client's values, the ruling of 2026-12-23: a URL or a field with
   placeholders in it, a URL override, a trigger or a reference is to take in only what clients
   trusted with the whole database write, since two harmless texts can make a placeholder together,
   `docs/access-control.md`
-- what an attachment holds
+- what an attachment holds, though KeePass evaluates a link clicked in it
 - what is in the database already, since nothing tells the operator's own texts from a client's
 - that a refusal can tell a client what another plugin announces
 

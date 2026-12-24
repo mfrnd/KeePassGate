@@ -197,6 +197,8 @@ namespace KeePassGate.Tests
             {
                 Holds(slot, text, several ? null : "control character");
             }
+
+            Holds(slot, "first\uF0B7second", "control character");
         }
 
         [TestCase("Title")]

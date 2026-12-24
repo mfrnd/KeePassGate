@@ -2825,14 +2825,20 @@ components:
         address encoded in UTF-8, `%20` or `%C3%A4`, has no part in such a name, and every other
         brace and percent sign is ordinary text.
 
+        The text is searched as KeePass may show it, since KeePass evaluates a link in the pane
+        under its entry list as it is shown there: without `U+FFFD`, without the tags `<b>`, `<i>`
+        and `<u>` and the tags that end them, and with a brace for each of some three hundred
+        characters, most of them Chinese or Japanese, that may be shown as a brace.
+
         `control character` is a character a `.kdbx` would hold and the text has no use for. A
         title, a user name, a password, a URL and the name of a group, a field or an attachment are
         one line: they hold no tab, line feed or carriage return, neither `U+2028` nor `U+2029`, and
         none of the characters that embed, override or isolate a direction, `U+202A` to `U+202E` and
         `U+2066` to `U+2069`. Notes and the values of custom fields may. No text holds a character
-        from `U+007F` to `U+009F`. In the name of a field or an attachment, the control characters
-        and the characters that embed, override or isolate a direction are `malformed`, as the
-        `name` of `createField` describes.
+        from `U+007F` to `U+009F`, or from `U+F020` to `U+F0FF`, where Windows keeps its symbol
+        fonts, such as a bullet copied out of Word: KeePass shows each as another character. In the
+        name of a field or an attachment, the control characters and the characters that embed,
+        override or isolate a direction are `malformed`, as the `name` of `createField` describes.
       content:
         application/json:
           schema:
