@@ -209,7 +209,8 @@ namespace KeePassGate.Tests
                 });
 
                 Assert.That(written.Holding, Is.Not.Empty,
-                    "a certificate loaded with its key file left no file found by its key");
+                    "a certificate loaded with its key file left no file found by its key, and went unread: " +
+                    string.Join(", ", written.Unread));
             }
             finally
             {

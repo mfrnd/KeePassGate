@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Security;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using KeePassGate.Authority;
@@ -263,20 +264,22 @@ namespace KeePassGate.Tests
             // The deadline is dropped where the first approval is handed to the writer. That write
             // finds the approval stale, and the dialog the request puts to the operator again takes
             // the deadline up again, to the end of the pairing budget counted from the request, so
-            // that the listener bounds it as it bounds the first dialog. Here the operator
-            // outlasts that budget on the dialog shown again, and the connection is closed at its
-            // end rather than after the dialog.
+            // that the listener bounds it as it bounds the first dialog. Here the dialog shown again
+            // stands until the client has its answer, so the connection has to be closed while the
+            // operator is still being asked.
             //
-            // The ordinary budget covers the handshakes and is never waited out here, so it is the
-            // five seconds of the test above. The bound on the time spent lies between the 1.6 s
-            // the request took with every core busy and the five seconds the dialog shown again
-            // takes.
+            // Judged by what came first and not by the clock, since a machine that stands still for
+            // seconds would break a bound on time. With nothing to bound it, the dialog is approved
+            // after twenty seconds, inside the thirty the client waits for a read and the ninety of
+            // the ordinary budget.
             var dialogs = 0;
+            var approved = false;
+            var answered = new TaskCompletionSource<bool>();
             var slow = new FakePairingApproval(request =>
             {
                 if (Interlocked.Increment(ref dialogs) == 2)
                 {
-                    Thread.Sleep(TimeSpan.FromSeconds(5));
+                    Volatile.Write(ref approved, !answered.Task.Wait(TimeSpan.FromSeconds(20)));
                 }
 
                 return PairingApproval.Approved(request.Profiles);
@@ -289,8 +292,7 @@ namespace KeePassGate.Tests
             var options = new GateOptions
             {
                 Port = 0,
-                Budget = TimeSpan.FromSeconds(5),
-                PairingBudget = TimeSpan.FromSeconds(1.5),
+                PairingBudget = TimeSpan.FromSeconds(4),
             };
 
             using (var listener = Listening(slow, options))
@@ -299,14 +301,13 @@ namespace KeePassGate.Tests
                 Assert.That(
                     client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
 
-                var spent = Stopwatch.StartNew();
                 var reply = client.Request("agent-fictitious", "ops");
-                spent.Stop();
+                answered.SetResult(true);
 
-                Assert.That(Volatile.Read(ref dialogs), Is.EqualTo(2), "the dialog was shown again");
+                Assert.That(() => Volatile.Read(ref dialogs), Is.EqualTo(2).After(5000, 10), "the dialog was shown again");
                 Assert.That(reply.Status, Is.Not.EqualTo(200), reply.Body);
                 Assert.That(client.Identity, Is.Null);
-                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(3.5)),
+                Assert.That(Volatile.Read(ref approved), Is.False,
                     "closed at the end of the pairing budget, not once the dialog was answered");
             }
         }

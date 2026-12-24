@@ -18,7 +18,7 @@ namespace KeePassGate.Testing
     /// counts failed while nothing was wrong. Watching only what appears leaves the far commoner
     /// case, something else tidying up its own key, unable to fail anything. And `Crypto\Keys` is
     /// CNG only: a regression that wrote through a legacy provider would land in `Crypto\RSA` and
-    /// go unseen, so both are watched.
+    /// go unseen, so the directory both are in is watched.
     ///
     /// **And only a key the test made counts**, because what appears is not the test's alone. A
     /// fixture whose client is `SslStream` loads a key that lands here, through
@@ -55,6 +55,8 @@ namespace KeePassGate.Testing
         /// exactly that, so it acquits nothing: a test is cleared by an attempt in which every file
         /// that appeared was read and none held its keys. Each attempt calls the window again, so a
         /// window making its keys makes new keys each time.
+        ///
+        /// **A key written once the window has answered is not seen**, by a thread it left running.
         /// </remarks>
         public static void AssertNoneWritten(Func<IEnumerable<ECPublicKeyParameters>> window)
         {
@@ -74,7 +76,7 @@ namespace KeePassGate.Testing
             }
 
             Assert.Fail(
-                "a key file appeared and went before it could be read, on every attempt: " +
+                "on every attempt a key file went before it could be read, or the watch lost track: " +
                 string.Join(", ", unread));
         }
 
@@ -113,96 +115,58 @@ namespace KeePassGate.Testing
         /// since no legacy provider holds a key on P-256, which every key here is.
         /// `CertificateBlobTests` holds every run to this measurement, by finding the key of
         /// a certificate Windows was handed with its key file.
+        ///
+        /// **The watch closes once it has caught up, and not after a time.** It reports files in the
+        /// order they appeared and reads each before it reports the next, so every file ahead keeps a
+        /// key waiting, for 50 ms at least and up to two seconds while its writer holds it. Once it
+        /// reports a marker made after the window, it has read every file made in the window.
         /// </remarks>
         public static Written WrittenDuring(Func<IEnumerable<ECPublicKeyParameters>> window)
         {
+            var crypto = Paths.Join(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Crypto");
+            var marker = Paths.Join(crypto, Marker + Guid.NewGuid().ToString("N"));
             var arrivals = new List<Arrival>();
-            var gate = new object();
-            var watching = true;
-            var reading = 0;
-            var watchers = new List<FileSystemWatcher>();
-            ECPublicKeyParameters[] keys;
 
-            try
+            Directory.CreateDirectory(crypto);
+            using (var caughtUp = new ManualResetEventSlim())
+            using (var watcher = new FileSystemWatcher(crypto)
             {
-                foreach (var watcher in Directories().Select(path => new FileSystemWatcher(path)
-                         {
-                             IncludeSubdirectories = true,
-                             NotifyFilter = NotifyFilters.FileName,
-                             InternalBufferSize = 64 * 1024,
-                         }))
-                {
-                    watcher.Created += (sender, e) =>
-                    {
-                        var arrival = new Arrival(e.FullPath);
-                        lock (gate)
-                        {
-                            if (!watching)
-                            {
-                                return;
-                            }
-
-                            // Recorded before it is read, so a file still being read when the
-                            // window closes counts as unread rather than as nothing.
-                            arrivals.Add(arrival);
-                            reading++;
-                        }
-
-                        var bytes = ReadAsWritten(e.FullPath);
-                        lock (gate)
-                        {
-                            arrival.Bytes = bytes;
-                            reading--;
-                            Monitor.PulseAll(gate);
-                        }
-                    };
-
-                    // A watch that lost events may have lost the very file, so the attempt is not
-                    // clean.
-                    watcher.Error += (sender, e) =>
-                    {
-                        lock (gate)
-                        {
-                            if (watching)
-                            {
-                                arrivals.Add(new Arrival(
-                                    "the watch lost events: " + e.GetException().Message));
-                            }
-                        }
-                    };
-
-                    watcher.EnableRaisingEvents = true;
-                    watchers.Add(watcher);
-                }
-
-                keys = window().ToArray();
-                Thread.Sleep(TimeSpan.FromMilliseconds(250));
-            }
-            finally
+                IncludeSubdirectories = true,
+                NotifyFilter = NotifyFilters.FileName,
+                InternalBufferSize = 64 * 1024,
+            })
             {
-                // codeql[cs/missed-using-statement] each in a list the `finally` disposes, which no `using` holds
-                foreach (var watcher in watchers)
+                watcher.Created += (sender, e) =>
                 {
-                    watcher.Dispose();
-                }
-            }
-
-            lock (gate)
-            {
-                watching = false;
-                var patience = System.Diagnostics.Stopwatch.StartNew();
-                while (reading > 0)
-                {
-                    var left = ReadPatience + Settle - patience.Elapsed;
-                    if (left <= TimeSpan.Zero)
+                    if (e.FullPath == marker)
                     {
-                        break;
+                        caughtUp.Set();
                     }
+                    else if (!caughtUp.IsSet && !Path.GetFileName(e.FullPath).StartsWith(Marker, StringComparison.Ordinal))
+                    {
+                        arrivals.Add(new Arrival(e.FullPath, ReadAsWritten(e.FullPath)));
+                    }
+                };
 
-                    Monitor.Wait(gate, left);
+                // A watch that lost events may have lost the very file, so the attempt is not clean.
+                watcher.Error += (sender, e) =>
+                {
+                    if (!caughtUp.IsSet)
+                    {
+                        arrivals.Add(new Arrival("the watch lost events: " + e.GetException().Message, null));
+                    }
+                };
+
+                watcher.EnableRaisingEvents = true;
+
+                var points = window().Select(Point).ToList();
+                File.Create(marker, 1, FileOptions.DeleteOnClose).Dispose();
+                if (!caughtUp.Wait(WatchPatience))
+                {
+                    return new Written(Array.Empty<string>(), new[] { "the watch did not catch up" });
                 }
 
-                var points = keys.Select(Point).ToList();
                 return new Written(
                     arrivals.Where(arrival => arrival.Bytes != null
                                               && points.Any(point => Contains(arrival.Bytes, point)))
@@ -213,9 +177,15 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// How long a file is waited for while its writer holds it. A read still going when the
-        /// window closes is waited for as long as it can last, this and a <see cref="Settle"/>.
+        /// What the name of every marker begins with, so that a test run passes over the markers of
+        /// another.
         /// </summary>
+        private const string Marker = "KeePassGate.Tests.";
+
+        /// <summary>How long the watch may take to catch up with the files ahead of the marker.</summary>
+        private static readonly TimeSpan WatchPatience = TimeSpan.FromSeconds(30);
+
+        /// <summary>How long a file is waited for while its writer holds it.</summary>
         private static readonly TimeSpan ReadPatience = TimeSpan.FromSeconds(2);
 
         /// <summary>
@@ -296,14 +266,15 @@ namespace KeePassGate.Testing
         /// <summary>A file the watch saw appear, and what it held when it could be read.</summary>
         private sealed class Arrival
         {
-            public Arrival(string path)
+            public Arrival(string path, byte[] bytes)
             {
                 Path = path;
+                Bytes = bytes;
             }
 
             public string Path { get; }
 
-            public byte[] Bytes { get; set; }
+            public byte[] Bytes { get; }
         }
 
         /// <summary>What appeared while a window ran.</summary>
@@ -319,22 +290,9 @@ namespace KeePassGate.Testing
             public string[] Holding { get; }
 
             /// <summary>
-            /// The files that went before they could be read, and any events the watch lost.
+            /// The files that went before they could be read, and whatever the watch lost track of.
             /// </summary>
             public string[] Unread { get; }
-        }
-
-        /// <summary>Where this account's private keys are written, those of the two that exist.</summary>
-        private static IEnumerable<string> Directories()
-        {
-            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-
-            foreach (var path in new[] { @"Microsoft\Crypto\Keys", @"Microsoft\Crypto\RSA" }
-                         .Select(directory => Paths.Join(appData, directory))
-                         .Where(Directory.Exists))
-            {
-                yield return path;
-            }
         }
     }
 }
