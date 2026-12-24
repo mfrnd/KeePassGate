@@ -244,10 +244,15 @@ is the threat this is actually built against: an automated client, including one
 can be talked into asking for more than it should, so what it may reach is decided here rather than
 there.
 
-**A URL a program wrote, opened by the operator.** The gate stores a URL as it is written, and
-KeePass's Open URL resolves references in it, replaces environment variables, starts programs and
-fills in override command lines. A link in an entry's notes or fields, clicked in KeePass's entry
-view, has its environment variables replaced the same way. So a program allowed to change one entry
-can reach further through the operator's click than its rules let it reach through the gate. This
-is conceded until one check can judge a URL with what the gate and KeePass both know, and
-[access-control.md](access-control.md) describes what to watch for.
+**A URL a program wrote, opened by the operator.** The gate refuses a text KeePass would evaluate,
+in a URL as anywhere else, and does not look at where a URL points: KeePass's Open URL starts
+whatever Windows has for it, a program on a network share included, and fills in override command
+lines. So a program allowed to change one entry can reach further through the operator's click than
+its rules let it reach through the gate. This is conceded until one check can judge a URL with what
+the gate and KeePass both know, and [access-control.md](access-control.md) describes what to watch
+for.
+
+**A text of the operator's own that takes in what a program wrote.** KeePass joins the two and
+evaluates the result, and no check of the program's value alone can judge that. A URL or a field
+with placeholders in it, a URL override, a trigger or a reference is to take in only what programs
+trusted with the whole database may write, which [access-control.md](access-control.md) sets out.

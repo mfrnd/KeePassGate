@@ -4,13 +4,15 @@ using NUnit.Framework;
 
 namespace KeePassGate.Tests
 {
-    /// <summary>Which characters a text a client writes may hold, in one line and over several.</summary>
+    /// <summary>What a text a client writes may hold, by what it is to KeePass.</summary>
     [TestFixture]
     public sealed class WrittenTextTests
     {
+        private static readonly string[] Announced = { "{Title}" };
+
         private static string Refusal(string text, WrittenTextKind kind)
         {
-            return WrittenText.Refusal(text, kind);
+            return WrittenText.Refusal(text, kind, Announced);
         }
 
         [Test]
@@ -37,6 +39,13 @@ namespace KeePassGate.Tests
         public void Characters_beyond_the_first_plane_fit_a_line()
         {
             Assert.That(Refusal("\uD83D\uDC68\u200D\uD83D\uDCBB Work", WrittenTextKind.Line), Is.Null, "two emoji joined");
+        }
+
+        [Test]
+        public void A_placeholder_is_refused_in_one_line_and_in_several()
+        {
+            Assert.That(Refusal("{TITLE}", WrittenTextKind.Line), Is.EqualTo(WrittenText.PlaceholderError));
+            Assert.That(Refusal("first\n{TITLE}", WrittenTextKind.Lines), Is.EqualTo(WrittenText.PlaceholderError));
         }
 
         [Test]

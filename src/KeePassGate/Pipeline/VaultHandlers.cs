@@ -527,7 +527,7 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Whether a text of the body may be stored, or false once it is refused, in which case the
-        /// refusal is written: a `400` with the word of <see cref="WrittenText"/>, `openapi.yaml`
+        /// refusal is written: a `400` with a word of <see cref="WrittenText"/>, `openapi.yaml`
         /// §516. A text the body does not carry may be stored.
         /// </summary>
         /// <remarks>
@@ -538,7 +538,7 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         private static bool Storable(IGateContext context, string text, WrittenTextKind kind)
         {
-            var refusal = WrittenText.Refusal(text, kind);
+            var refusal = WrittenText.Refusal(text, kind, ServedDatabase.Of(context).AnnouncedPlaceholders);
             if (refusal == null)
             {
                 return true;

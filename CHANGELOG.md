@@ -112,6 +112,18 @@ none, since it releases both.
   where it raised `RouteRefused` with `.status` `500`, since the write may have landed, and for a
   `201` that will not read, where it raised `ProtocolError`. `CreateUncertain` is a
   `TransportError`, which `except RouteRefused` and `except ProtocolError` do not catch.
+- **A text KeePass would evaluate is refused with `400 placeholder`**, wherever a client writes it:
+  a field of an entry or its name, a group's name and notes, the name of an attachment. KeePass
+  replaces placeholders such as `{USERNAME}`, references to other entries and environment variables
+  as the operator selects, copies, types, opens or prints an entry, whoever wrote them, and some
+  placeholders act. So through the operator's own click a client that may change a single entry
+  could reach what its rules keep from it, and every release before this stored such a text. A
+  reference to another entry or a template is now the operator's to put there, in KeePass, and a
+  program that writes back all it read of an entry names only what it changes. Of generated
+  passwords of 20 characters about 1 in 650 is refused: generate another, or leave `{` and `%` out
+  of what is generated. A password somebody else chose goes into an attachment, or the operator
+  enters it in KeePass. [What a program may write](docs/access-control.md#what-a-program-may-write)
+  lists what else an honest program is refused, and `openapi.yaml` has the rule, under `UnfitText`.
 - **A title, a user name, a password, a URL and the name of a group are one line**, and a line break
   or a tab in any of them is `400 control character`, since KeePass types them as Enter and Tab. A
   program that sends a password with the line break a file or a command ended it with takes that
@@ -123,6 +135,9 @@ none, since it releases both.
 
 ### Breaking for operators
 
+- **What is stored already is left as it is.** The gate now refuses the texts above where a program
+  writes them, and changes none that an earlier release stored. A copy of the database served by an
+  earlier release still takes them, and a synchronization brings them along.
 - **A client paired from this release on has a client key that differs from its certificate's
   admission key.** The tooltip on its row of the Clients page shows two different keys, where a
   client paired before shows the same key twice until it renews, and the audit file's `clientKey`

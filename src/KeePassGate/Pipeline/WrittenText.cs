@@ -18,8 +18,8 @@ namespace KeePassGate.Pipeline
     }
 
     /// <summary>
-    /// What a text a client writes may hold, so that the operator's KeePass shows it and types it
-    /// as it was written, `DESIGN.md` §146.
+    /// What a text a client writes may hold, so that the operator's KeePass shows, copies, types,
+    /// opens and prints it as it was written and does nothing else with it, `DESIGN.md` §146.
     /// </summary>
     /// <remarks>
     /// Joiners, selectors and direction marks are kept, in one line as in several, since some
@@ -28,7 +28,10 @@ namespace KeePassGate.Pipeline
     /// </remarks>
     internal static class WrittenText
     {
-        /// <summary>The word a `400` carries for a character the text may not hold, `openapi.yaml` §516.</summary>
+        /// <summary>The word a `400` carries for a text KeePass would evaluate, `openapi.yaml` §516.</summary>
+        public const string PlaceholderError = "placeholder";
+
+        /// <summary>The word a `400` carries for a character the text may not hold.</summary>
         public const string ControlCharacterError = "control character";
 
         /// <summary>
@@ -54,11 +57,22 @@ namespace KeePassGate.Pipeline
         /// The word this text is refused with, or null for a text that may be stored and for a
         /// text that is absent.
         /// </summary>
-        public static string Refusal(string text, WrittenTextKind kind)
+        /// <param name="announced">
+        /// The placeholders KeePass hands out itself, as <see cref="Placeholders.In"/> takes them.
+        /// </param>
+        public static string Refusal(string text, WrittenTextKind kind, IReadOnlyCollection<string> announced)
         {
-            return text == null || text.All(kind == WrittenTextKind.Lines ? (Func<char, bool>)FitsLines : FitsALine)
-                ? null
-                : ControlCharacterError;
+            if (text == null)
+            {
+                return null;
+            }
+
+            if (!text.All(kind == WrittenTextKind.Lines ? (Func<char, bool>)FitsLines : FitsALine))
+            {
+                return ControlCharacterError;
+            }
+
+            return Placeholders.In(text, announced) ? PlaceholderError : null;
         }
 
         /// <summary>Whether a character may stand in a text over several lines.</summary>

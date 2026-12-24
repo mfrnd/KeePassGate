@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KeePass.Util.Spr;
 using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassGate.Ui;
@@ -1982,6 +1983,38 @@ namespace KeePassGate.Bridge
         public bool Reserves(string field)
         {
             return StoreNodes.IsField(field);
+        }
+
+        /// <summary>
+        /// The names of `PwDefs.GetStandardFields` between braces, and a copy of what plugins add
+        /// to `SprEngine.FilterPlaceholderHints`.
+        /// </summary>
+        /// <remarks>
+        /// Plugins change that list on KeePass's thread, and nothing guards it, while this runs on
+        /// a connection's. So it is read by position, where walking it would throw: an entry added
+        /// or taken away meanwhile is copied or is not, for the single text asked about at that
+        /// moment.
+        /// </remarks>
+        public IReadOnlyCollection<string> AnnouncedPlaceholders
+        {
+            get
+            {
+                var placeholders = PwDefs.GetStandardFields().Select(field => "{" + field + "}").ToList();
+                var announced = SprEngine.FilterPlaceholderHints;
+                try
+                {
+                    for (var at = 0; at < announced.Count; at++)
+                    {
+                        placeholders.Add(announced[at]);
+                    }
+                }
+                catch (ArgumentOutOfRangeException)
+                {
+                    // Taken away between the count and the read, so what is copied is the list.
+                }
+
+                return placeholders;
+            }
         }
 
         /// <summary>

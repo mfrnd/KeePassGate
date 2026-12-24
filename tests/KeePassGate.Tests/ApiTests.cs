@@ -4446,23 +4446,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_URL_is_stored_as_written_whatever_KeePass_would_make_of_it()
+        public void A_URL_is_stored_as_written_whatever_Windows_would_start_for_it()
         {
-            // Every route that writes a URL stores it as it arrives. What KeePass's Open URL makes
-            // of a reference, a variable, a path or a command is the operator's to weigh, and
-            // docs/access-control.md is where the operator learns what that is.
+            // Every route that writes a URL stores it as it arrives, a command line, a path or a
+            // share as much as a web address. What KeePass's Open URL hands to Windows is the
+            // operator's to weigh, and docs/access-control.md is where the operator learns what
+            // that is. What KeePass would evaluate in a URL is refused, as in every other text,
+            // which `EveryWrittenTextTests` asks of each route.
             _vault.Granting(_group, AllButProtected);
-            var planted = "https://invented.example/?p={REF:P@I:0123456789ABCDEF}&t=%TEMP%";
+            const string Share = "\\\\invented.example\\share\\tool.exe";
 
             Assert.That(Send("POST", "/entries/" + _entry + "/fields",
                 Bodies.Of(("name", "URL"), ("value", "cmd://invented.example"))).Status, Is.EqualTo(201));
-            Assert.That(Send("PUT", "/entries/" + _entry + "/fields/URL",
-                Bodies.Of(("value", "\\\\invented.example\\share\\tool.exe"))).Status, Is.EqualTo(200));
-            Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("URL", planted))).Status, Is.EqualTo(200));
-            Assert.That(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("URL", planted))).Status,
+            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo("cmd://invented.example"));
+            Assert.That(Send("PUT", "/entries/" + _entry + "/fields/URL", Bodies.Of(("value", "C:\\invented\\tool.exe"))).Status,
+                Is.EqualTo(200));
+            Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("URL", Share))).Status, Is.EqualTo(200));
+            Assert.That(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("URL", Share))).Status,
                 Is.EqualTo(201));
 
-            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo(planted));
+            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo(Share));
         }
 
         [Test]

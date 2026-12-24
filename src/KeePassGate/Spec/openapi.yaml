@@ -116,6 +116,14 @@ info:
     here sees it, which is what a caller asking to store half a character gets everywhere else
     too, and written raw it is not UTF-8, which the transport refuses before a route is chosen.
 
+    **A text KeePass would evaluate is refused**, `400 placeholder`, wherever a client writes it,
+    and so is a character the text has no use for, `400 control character`, as `UnfitText`
+    describes. KeePass evaluates what a field holds as the operator uses the entry, whoever wrote
+    it: it replaces a placeholder such as `{USERNAME}`, a field reference and an environment
+    variable, and some placeholders act. The answer depends on the text and never on what the node
+    holds, so a text the operator wrote is refused when a client sends it back: an update writes
+    only what it names, and a client leaves out what it does not change.
+
     `x-kpg-unauthenticated` marks the two routes an invitee may reach before it has a certificate.
     Everything else needs one, by default rather than by remembering to say so.
 
@@ -2145,20 +2153,16 @@ components:
         Password:
           type: string
           maxLength: 65536
-        # Stored as written, as every value is. KeePass's Open URL action compiles the entry's URL
-        # first, which resolves a field reference such as `{REF:P@I:...}` against the whole open
-        # database, knowing nothing about these rules, and replaces `%NAME%` with an environment
-        # variable, and it starts a `cmd://` URL as a command line. The entry view makes a link of a
-        # web address in the notes, the title, the user name or a custom field as well, and a click
-        # opens it the same way, `%NAME%` replaced and nothing asked, though a brace ends such a
-        # link, so a reference never travels that way. What that means for an operator granting a
-        # write verb is in docs/access-control.md.
+        # What KeePass would evaluate in a URL is refused as in every other text, §516, and where
+        # the URL points is not looked at: KeePass's Open URL hands a path, a share or any scheme
+        # Windows has a program for to that program, and starts a `cmd://` URL as a command line.
+        # What that means for an operator granting a write verb is in docs/access-control.md.
         URL:
           type: string
           maxLength: 8192
           description: |
-            Stored as written. What KeePass makes of it when the operator opens it, a field
-            reference resolved or a command run, is not checked here.
+            Where it points is not checked: a path, a network share or a command line is stored as
+            it is written, whatever KeePass starts when the operator opens it.
         Notes:
           type: string
           maxLength: 65536
@@ -2206,7 +2210,7 @@ components:
         URL:
           type: string
           maxLength: 8192
-          description: Stored as written, as `EntryFields` describes.
+          description: As `EntryFields` describes.
         Notes:
           type: string
           maxLength: 65536
@@ -2802,14 +2806,24 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
 
-    # A word of its own beside `malformed`, because a client can act on it. It neither repeats the
-    # text nor names the member, for the reason `BodyCheck` gives. DESIGN.md §146 has why such a
+    # Two words of their own beside `malformed`, because a client can act on either. Neither repeats
+    # the text or names the member, for the reason `BodyCheck` gives. DESIGN.md §146 has why such a
     # text is refused, and why a value that is there already is no exception, §504. §516
     UnfitText:
       description: |
-        Either of two words, and the body names which.
+        Any of three words, and the body names which.
 
         `malformed` is what `Malformed` describes.
+
+        `placeholder` is a text KeePass would evaluate rather than keep: a placeholder of its own,
+        such as `{TITLE}` or `{URL:HOST}`, in any case; the beginning of a placeholder that takes
+        parameters, such as `{CMD:`, a field, `{S:`, or a comment, `{C:`, whether or not anything
+        closes it; a field reference as far as `{REF:P@I:`; or a placeholder another KeePass plugin
+        has announced to KeePass. So is a name between two percent signs that looks like an
+        environment variable's, such as `%API_KEY%`: an ASCII letter or an underscore, and two or
+        more ASCII letters, digits, underscores, hyphens or parentheses after it. A character of an
+        address encoded in UTF-8, `%20` or `%C3%A4`, has no part in such a name, and every other
+        brace and percent sign is ordinary text.
 
         `control character` is a character a `.kdbx` would hold and the text has no use for. A
         title, a user name, a password, a URL and the name of a group, a field or an attachment are

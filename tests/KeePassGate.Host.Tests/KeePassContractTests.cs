@@ -385,7 +385,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(pressed, Is.EquivalentTo(new[] { '\t', '\n', '\r', ' ', '\u007F' }));
             Assert.That(
                 pressed.Where(character => character != ' ')
-                    .Select(character => WrittenText.Refusal("a" + character, WrittenTextKind.Line)),
+                    .Select(character => WrittenText.Refusal("a" + character, WrittenTextKind.Line, Array.Empty<string>())),
                 Is.All.EqualTo(WrittenText.ControlCharacterError));
         }
 

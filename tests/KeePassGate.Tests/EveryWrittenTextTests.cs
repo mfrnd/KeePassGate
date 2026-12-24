@@ -17,19 +17,22 @@ namespace KeePassGate.Tests
 {
     /// <summary>
     /// Every text a client can have the database keep, sent through the real router: each is held
-    /// to the characters it may hold, on every operation that takes it.
+    /// to what KeePass would leave as it stands, on every operation that takes it.
     /// </summary>
     /// <remarks>
     /// **Held to the document**, so that a string added to an operation that creates or updates
     /// has to be put into one of the two lists here, and into this check with it, before the
-    /// fixture passes again. What the check answers for a text on its own is `WrittenTextTests`;
-    /// whether the handlers ask it of every string is this.
+    /// fixture passes again. What the check answers for a text on its own is `PlaceholdersTests`
+    /// and `WrittenTextTests`; whether the handlers ask it of every string is this.
     /// </remarks>
     [TestFixture]
     public sealed class EveryWrittenTextTests
     {
         /// <summary>A text refused wherever it is sent, for the character KeePass types as Delete.</summary>
         private const string Unfit = "an invented \u007F";
+
+        /// <summary>A text refused wherever it is sent, for the variable KeePass would replace.</summary>
+        private const string Placeholder = "an invented %INVENTED_TOKEN%";
 
         /// <summary>What a string is once it is stored, which decides what it may hold.</summary>
         public enum Kind
@@ -157,6 +160,22 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(Texts))]
+        public void A_placeholder_is_refused_in_every_text(Slot slot)
+        {
+            Holds(slot, Placeholder, "placeholder");
+        }
+
+        [Test]
+        public void A_placeholder_another_plugin_brings_is_refused_while_it_is_announced()
+        {
+            _vault.AnnouncedPlaceholders = new[] { "{INVENTED}" };
+            Assert.That(Send(Texts[0], "an {invented}").Json, Is.EqualTo(Error("placeholder")));
+
+            _vault.AnnouncedPlaceholders = Array.Empty<string>();
+            Assert.That(Send(Texts[0], "an {invented}").Status, Is.EqualTo(VaultHandlers.Created));
+        }
+
+        [TestCaseSource(nameof(Texts))]
         public void The_characters_of_a_text_are_held_to_what_it_is(Slot slot)
         {
             // The names of fields and attachments are `malformed` for what no route could name
@@ -217,7 +236,10 @@ namespace KeePassGate.Tests
                 var ordinary = Send(slot, "ordinary");
                 Assert.That(ordinary.Status, Is.EqualTo(404), slot + " " + ordinary.Json);
 
-                Assert.That(Send(slot, Unfit).Json, Is.EqualTo(ordinary.Json), slot.ToString());
+                foreach (var text in new[] { Unfit, Placeholder })
+                {
+                    Assert.That(Send(slot, text).Json, Is.EqualTo(ordinary.Json), slot.ToString());
+                }
             }
         }
 
@@ -238,6 +260,19 @@ namespace KeePassGate.Tests
                 Assert.That(same.Status, Is.EqualTo(400), mask);
                 Assert.That(same.Json, Is.EqualTo(other.Json), mask);
             }
+        }
+
+        [Test]
+        public void An_update_that_leaves_such_a_value_out_is_served()
+        {
+            // The operator's own reference in a field, and a program changing the field beside it.
+            const string Address = "https://{S:Environment}.service.invalid/";
+            _vault.Plant(_entry, "URL", Address);
+
+            var answer = Send("PUT", "/entries/" + _entry, Bodies.Of(("Password", "a new invented password")));
+
+            Assert.That(answer.Status, Is.EqualTo(200), answer.Json);
+            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo(Address));
         }
 
         /// <summary>

@@ -86,6 +86,16 @@ namespace KeePassGate.Vault
         bool Reserves(string field);
 
         /// <summary>
+        /// The placeholders KeePass hands out itself: those of the five fields every entry has, and
+        /// those other plugins have announced, as KeePass's list of them stands at this moment.
+        /// </summary>
+        /// <remarks>
+        /// A fact about the KeePass this runs in, which asks the database nothing. Read at each
+        /// write, since a plugin may load, go or rename its placeholder at any time.
+        /// </remarks>
+        IReadOnlyCollection<string> AnnouncedPlaceholders { get; }
+
+        /// <summary>
         /// What <paramref name="read"/> returned, with the database held still for the whole of it.
         /// </summary>
         /// <remarks>
