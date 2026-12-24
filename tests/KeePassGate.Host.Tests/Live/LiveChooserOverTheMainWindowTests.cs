@@ -86,13 +86,13 @@ namespace KeePassGate.Host.Tests.Live
                 NativeWindows.Titles(keePass.Process) + Environment.NewLine + driver.Diagnostics +
                 Environment.NewLine + keePass.ReadPluginLog());
 
-            _disabledWhenItCameUp = !TestNativeMethods.IsWindowEnabled(main);
+            _disabledWhenItCameUp = !TakesInput(main);
 
             var deadline = DateTime.UtcNow + SynchronizeTimeout;
             DateTime? saved = null;
             while (DateTime.UtcNow < deadline && (saved == null || DateTime.UtcNow < saved + AfterTheSave))
             {
-                if (TestNativeMethods.IsWindowEnabled(main))
+                if (TakesInput(main))
                 {
                     _seenEnabledUnderIt++;
                 }
@@ -125,6 +125,23 @@ namespace KeePassGate.Host.Tests.Live
             _pluginLog = keePass.ReadPluginLog();
             TestContext.Out.WriteLine("Plugin log:");
             TestContext.Out.WriteLine(_pluginLog);
+        }
+
+        /// <summary>
+        /// Whether the window is enabled at a moment at which its thread reads messages, which is
+        /// when input could reach it.
+        /// </summary>
+        /// <remarks>
+        /// KeePass enables the window and `WindowEnabling` disables it again inside that same call,
+        /// on the window's own thread. No click lands in between, but a look from this process can,
+        /// so a window found enabled is looked at again once that thread has answered a message,
+        /// which is what `Process.Responding` waits for.
+        /// </remarks>
+        private bool TakesInput(IntPtr window)
+        {
+            return TestNativeMethods.IsWindowEnabled(window)
+                   && _session.KeePass.Process.Responding
+                   && TestNativeMethods.IsWindowEnabled(window);
         }
 
         [OneTimeTearDown]
