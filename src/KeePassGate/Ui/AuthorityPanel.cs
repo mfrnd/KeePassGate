@@ -569,10 +569,10 @@ namespace KeePassGate.Ui
             {
                 if (!_prompt.Confirm(
                         "Recreate the authority",
-                        "Recreating the authority replaces it and revokes every client at once." +
-                        Environment.NewLine + Environment.NewLine +
-                        Cost(CountRecords()) + Environment.NewLine + Environment.NewLine +
-                        "Recreate it?"))
+                        Paragraphs(
+                            "Recreating the authority replaces it and revokes every client at once.",
+                            Cost(),
+                            "Recreate it?")))
                 {
                     return null;
                 }
@@ -604,12 +604,9 @@ namespace KeePassGate.Ui
                     return full;
                 }
 
-                var question = "Deleting the authority stops this database being served at all." +
-                               Environment.NewLine + Environment.NewLine +
-                               Cost(CountRecords()) + Environment.NewLine + Environment.NewLine +
-                               "Delete it?";
-
-                if (!_prompt.Confirm("Delete the authority", question))
+                if (!_prompt.Confirm(
+                        "Delete the authority",
+                        Paragraphs("Deleting the authority stops this database being served at all.", Cost(), "Delete it?")))
                 {
                     return null;
                 }
@@ -902,7 +899,6 @@ namespace KeePassGate.Ui
             Act(() =>
             {
                 int standing;
-                bool counted;
                 using (var reading = _database.Store.Read())
                 {
                     if (reading.State == StoreState.None || !reading.Judged)
@@ -911,10 +907,9 @@ namespace KeePassGate.Ui
                     }
 
                     standing = reading.Standing.Count;
-                    counted = reading.InForce != null;
                 }
 
-                if (!_prompt.Confirm(StartAgainTitle, StartAgainQuestion(counted ? Cost(CountRecords()) : null, standing)))
+                if (!_prompt.Confirm(StartAgainTitle, StartAgainQuestion(Cost(), standing)))
                 {
                     return null;
                 }
@@ -928,34 +923,31 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The question Start store again asks, `STORE.md` §632: what it does, what has to be
-        /// entered again, what the clients lose where the store can be counted, and how many store
-        /// keys it sets aside where several stand.
+        /// entered again, what the clients lose where any is counted, and how many store keys it
+        /// sets aside where several stand.
         /// </summary>
-        /// <param name="cost">The line counting the clients that would have to pair again, or null where the store cannot be counted.</param>
+        /// <param name="cost">The line counting the clients that would have to pair again, or null where none is counted.</param>
         /// <param name="standing">How many store keys stand.</param>
         public static string StartAgainQuestion(string cost, int standing)
         {
-            var lines = new List<string>
-            {
+            return Paragraphs(
                 "Starting the store again makes a new store under a new key and sets every earlier store of this " +
                 "database aside, for good, in this copy and in every copy that takes the file in. Nothing is " +
                 "carried over.",
                 "Every client has to be paired again. Every profile name, every rule, every revocation, every " +
                 "certificate taken away and every standing answer to a renewal has to be entered again, the rules " +
                 "that narrow among them. The entries of the earlier store stay in the database, passed over.",
-            };
-            if (cost != null)
-            {
-                lines.Add(cost);
-            }
+                cost,
+                standing > 1
+                    ? standing.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " store keys stand. All of them are set aside."
+                    : null,
+                "Start it again?");
+        }
 
-            if (standing > 1)
-            {
-                lines.Add(standing.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " store keys stand. All of them are set aside.");
-            }
-
-            lines.Add("Start it again?");
-            return string.Join(Environment.NewLine + Environment.NewLine, lines);
+        /// <summary>The paragraphs of a question, a null left out.</summary>
+        private static string Paragraphs(params string[] paragraphs)
+        {
+            return string.Join(Environment.NewLine + Environment.NewLine, paragraphs.Where(paragraph => paragraph != null));
         }
 
         /// <summary>
@@ -3081,11 +3073,17 @@ namespace KeePassGate.Ui
             CopyInvitation();
         }
 
-        private static string Cost(int records)
+        /// <summary>
+        /// The clients that would have to pair again, or null where none is counted: a damaged
+        /// authority and a stopped store admit no client, whatever admissions they hold, so that a
+        /// count of none is no statement that nothing is lost.
+        /// </summary>
+        private string Cost()
         {
+            var records = CountRecords();
             if (records <= 0)
             {
-                return "No client has been admitted yet, so nothing else is lost.";
+                return null;
             }
 
             return records == 1
