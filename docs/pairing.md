@@ -78,8 +78,8 @@ Tab has reached it.
 
 ![The approval dialog while a client waits](images/pairing-approval.png)
 
-The two gray bars cover the same kind of thing: the invitation's identifier and the address the
-program connected from are both different on every run.
+The gray block covers the invitation's identifier and the address the program connected from, which
+are different on every run.
 
 The table is what is being agreed to, and every row is worth checking against something
 already known:
