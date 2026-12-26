@@ -158,7 +158,8 @@ of its certificates that the gate lets in, and a client that holds no profile ha
 **Double-clicking a count opens the page at what it counts.** The count of profiles on a row of
 the Clients page opens it grouped by client, with that client's lines selected and in view, and
 the **Clients** count on the [Profiles page](access-control.md#naming-profiles) opens it grouped
-by profile, with that profile's lines selected.
+by profile, with that profile's lines selected. A client or a profile with no line there selects
+nothing, and a line under the list states that.
 
 **The page shows what OK would apply.** A client revoked or a certificate taken away on the
 Clients page, or a profile removed or added back on the Profiles page, is on this page at once,

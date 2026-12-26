@@ -123,6 +123,12 @@ namespace KeePassGate.Ui
         /// <summary>The same while something held in the dialog waits for OK, as `ClientList.EmptiedText`.</summary>
         public const string EmptiedText = "No client holds a profile once OK is pressed.";
 
+        /// <summary>The line where the page is opened at a client that has no line.</summary>
+        public const string ClientMissingText = "That client is not listed: no certificate of it gets in, or it holds no profile.";
+
+        /// <summary>The line where the page is opened at a profile that has no line.</summary>
+        public const string ProfileMissingText = "No admitted client holds that profile.";
+
         /// <summary>The heading of the clients' column.</summary>
         public const string ClientHeader = "Client";
 
@@ -390,7 +396,8 @@ namespace KeePassGate.Ui
         /// Groups by a column, the groups in their own order, and selects a group, brought into
         /// view: what a double-click on a count on the Clients or the Profiles page opens. Where the
         /// list already groups by that column, the order stays as the operator left it. A group
-        /// the list does not hold selects nothing.
+        /// the list does not hold selects nothing, and the line under the list tells that until
+        /// the list is drawn again.
         /// </summary>
         /// <param name="grouping">The column to group by.</param>
         /// <param name="key">The group: a client key, or a profile's name.</param>
@@ -411,6 +418,11 @@ namespace KeePassGate.Ui
             }
 
             Select(lines);
+            Tell();
+            if (lines.Count == 0 && _rows.Count > 0)
+            {
+                Tell(grouping == AssignmentGrouping.Client ? ClientMissingText : ProfileMissingText);
+            }
         }
 
         /// <summary>The lines selected, by their place in the list, in order.</summary>
@@ -644,7 +656,11 @@ namespace KeePassGate.Ui
         /// <summary>The one line under the grid, where there is something to state.</summary>
         private void Tell()
         {
-            var text = !_readable ? ClientList.UnreadableText : _rows.Count > 0 ? string.Empty : Waiting ? EmptiedText : EmptyText;
+            Tell(!_readable ? ClientList.UnreadableText : _rows.Count > 0 ? string.Empty : Waiting ? EmptiedText : EmptyText);
+        }
+
+        private void Tell(string text)
+        {
             _note.Text = text;
             _note.Visible = text.Length > 0;
         }
