@@ -251,7 +251,7 @@ namespace KeePassGate.Bridge
 
             foreach (var left in staged.Write.LeftOut)
             {
-                _log.Warn("an act on the plugin's store was left out, because what it was composed against went: " + left);
+                _log.Warn("an act on the plugin's store was left out: " + left);
             }
 
             // A compaction the write made first is the write's own, and nobody pressed it, so it
