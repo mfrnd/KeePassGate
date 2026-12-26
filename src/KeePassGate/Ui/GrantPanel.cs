@@ -1976,7 +1976,6 @@ namespace KeePassGate.Ui
             }
 
             var selected = (e.State & DataGridViewElementStates.Selected) != 0;
-            var rightToLeft = _grid.RightToLeft == RightToLeft.Yes;
 
             if (e.ColumnIndex == ProfileColumn && marks.Bound)
             {
@@ -1985,8 +1984,7 @@ namespace KeePassGate.Ui
                     e.Graphics,
                     e.CellBounds,
                     selected ? _grid.DefaultCellStyle.SelectionForeColor : _grid.DefaultCellStyle.ForeColor,
-                    _grid.Font,
-                    rightToLeft);
+                    _grid.Font);
                 e.Handled = true;
                 return;
             }
@@ -2000,8 +1998,7 @@ namespace KeePassGate.Ui
                     e.CellBounds,
                     e.CellStyle,
                     mask,
-                    selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor,
-                    rightToLeft);
+                    selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor);
                 e.Handled = true;
             }
         }

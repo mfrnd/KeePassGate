@@ -256,13 +256,10 @@ changed.", the tooltip of Refresh "Refresh shows the change. (F5)", "Refresh (F5
 is disabled, which the pointer resting on a disabled Refresh shows as well, since a disabled
 control is told of no pointer and the line above the table shows the tooltip in its place, under
 the place of the latest move the line was told of rather than where the system's pointer stands
-by the time the tooltip comes up. The
-words beside Refresh read left to right in a right to left window, as the plugin's tooltips do,
-since read right to left an English sentence takes its full stop at its start. **Refresh is a
-square button with KeePass's own picture for Synchronize and no text**, as tall as Refuse and
-Approve at every scaling, the picture in its middle, at the end of the line above the table, level
-with the table's edge, the right edge and in a right to left window the left, so that it takes no
-line of its own, and the line is as tall as Refresh; UI automation reads it as "Refresh". F5
+by the time the tooltip comes up. **Refresh is a square button with KeePass's own picture for
+Synchronize and no text**, as tall as Refuse and Approve at every scaling, the picture in its
+middle, at the end of the line above the table, level with the table's right edge, so that it takes
+no line of its own, and the line is as tall as Refresh; UI automation reads it as "Refresh". F5
 presses it wherever the focus is, which does nothing while nothing waits, and it comes before the
 table in the tab order. The picture is read from KeePass's own resources, `KeePassPictures`,
 scaled as KeePass scales its own pictures and copied for the dialog, which lets go of the copy;
