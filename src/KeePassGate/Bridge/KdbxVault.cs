@@ -406,7 +406,7 @@ namespace KeePassGate.Bridge
                 var parent = FindGroup(parentUuid);
                 if (parent == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 var refusal = Refusal(asking, new VaultFound(Describe(parent)));
@@ -442,7 +442,7 @@ namespace KeePassGate.Bridge
                 var group = FindGroup(uuid);
                 if (group == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -506,7 +506,7 @@ namespace KeePassGate.Bridge
                 var group = FindGroup(uuid);
                 if (group == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -651,7 +651,7 @@ namespace KeePassGate.Bridge
                 var group = FindGroup(root, groupUuid);
                 if (group == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 // Whether the database protects a name the body carries, asked here and of the
@@ -777,7 +777,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(uuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 // Both halves of every string the body names, the flag it carries and what the
@@ -903,7 +903,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(uuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -953,7 +953,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 // What the rules are asked about is what is stored: protected because the caller
@@ -1000,7 +1000,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 // Never a protected value under a name of the plugin's store, which is not there,
@@ -1066,7 +1066,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 // Never a protected value under a name of the store, as in `UpdateField`.
@@ -1129,7 +1129,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -1171,7 +1171,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -1227,7 +1227,7 @@ namespace KeePassGate.Bridge
                 var entry = FindEntry(entryUuid);
                 if (entry == null)
                 {
-                    return VaultWrite.Missing();
+                    return Gone(asking);
                 }
 
                 VaultTagging tagging;
@@ -1679,6 +1679,16 @@ namespace KeePassGate.Bridge
             {
                 return VaultWrite.Busy(error.Message);
             }
+        }
+
+        /// <summary>
+        /// The answer of a change whose node went while the change waited for its turn. The
+        /// question is asked of no node, so that the client is judged again and the line kept for
+        /// the request becomes the refusal of a node that is not there.
+        /// </summary>
+        private static VaultWrite Gone(VaultAsking asking)
+        {
+            return Refusal(asking, VaultFound.Nothing) ?? VaultWrite.Missing();
         }
 
         /// <summary>The same question for a change that deals in no tag, which a create is.</summary>

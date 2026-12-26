@@ -313,6 +313,10 @@ namespace KeePassGate.Host.Tests
             Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
             Assert.That(_entry.Strings.ReadSafe(Name), Is.EqualTo("kept in the open"));
             Assert.That(_entry.Binaries.Get("notes.txt").ReadData(), Is.EqualTo(new byte[] { 1, 2, 3 }));
+
+            var line = _lines.Recorded.Single();
+            Assert.That(line.Permitted, Is.False, "the line holds the refusal the client was given");
+            Assert.That(line.Requested, Is.EqualTo(Uuid(_entry)), "with the identifier asked for");
         }
 
         [Test]

@@ -1111,7 +1111,8 @@ namespace KeePassGate.Spec
             }
 
             var decision = _access.Decide(
-                client, operation.OperationId, operation.Verb, operation.Reach, node, null, lines);
+                client, operation.OperationId, operation.Verb, operation.Reach, node,
+                node == null ? Captured(context, "uuid") : null, lines);
 
             if (!decision.Permitted)
             {

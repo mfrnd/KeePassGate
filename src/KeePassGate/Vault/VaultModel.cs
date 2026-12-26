@@ -210,6 +210,16 @@ namespace KeePassGate.Vault
             Guarded = guarded;
         }
 
+        private VaultFound()
+        {
+        }
+
+        /// <summary>No node: what the change names went before its turn came.</summary>
+        public static VaultFound Nothing
+        {
+            get { return new VaultFound(); }
+        }
+
         /// <summary>
         /// The same group, as the group a new entry would be made in.
         /// </summary>
@@ -256,10 +266,10 @@ namespace KeePassGate.Vault
         /// </remarks>
         public bool Absent { get; private set; }
 
-        /// <summary>The node the rules are asked about.</summary>
+        /// <summary>The node the rules are asked about, or null where the change found none.</summary>
         public IAclNode Node
         {
-            get { return Entry != null ? Entry.Node : Group.Node; }
+            get { return Entry != null ? Entry.Node : Group == null ? null : Group.Node; }
         }
     }
 
