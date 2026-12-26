@@ -40,7 +40,6 @@ namespace KeePassGate
         private MainWindowDatabases _databases;
         private LockWatch _locks;
         private AuthorityChooser _chooser;
-        private SaveReports _saveReports;
         private SessionAnswerNotice _sessionAnswers;
         private WorkspaceLock _workspaceLock;
         private InvitationBook _invitations;
@@ -689,15 +688,6 @@ namespace KeePassGate
             // An exit takes every held approval with it, as a lock does.
             Attempt("failed to let go of the held approvals", _approvals.Clear);
 
-            Attempt("failed to release the save event", () =>
-            {
-                if (_saveReports != null)
-                {
-                    _saveReports.Dispose();
-                    _saveReports = null;
-                }
-            });
-
             Attempt("failed to stop telling the KPG tab of answers held in memory", () =>
             {
                 if (_sessionAnswers != null)
@@ -928,16 +918,18 @@ namespace KeePassGate
             // that keeps a write out of the middle of whatever KeePass is already doing, and it
             // is wired here because it is the one part of the writer that has to reach into
             // KeePass's own window.
-            //
-            // `WindowEnabling` is around the save rather than inside it because the save is
-            // KeePass's: `SaveDatabase` ends by assigning `Enabled = true` to the main window,
-            // which is harmless for KeePass, whose own saves never run inside a dialog it has
-            // registered, and is this plugin re-enabling the window behind an operator's open
-            // dialog.
+            var own = new OwnSave(
+                mainWindow,
+                // Around the save, since `SaveDatabase` ends by assigning `Enabled = true` to the
+                // main window. That is harmless for KeePass, whose own saves never run inside a
+                // dialog it has registered, and here it would re-enable the window behind an
+                // operator's open dialog.
+                database => WindowEnabling.Preserve(
+                    mainWindow, () => mainWindow.SaveDatabase(database, null)));
+
             var writer = new DatabaseWriter(
                 ui,
-                database => WindowEnabling.Preserve(
-                    mainWindow, () => mainWindow.SaveDatabase(database, null)),
+                own.Save,
                 () => Interrupting(mainWindow),
                 (database, lists) => Redrawn(mainWindow, database, lists),
                 _admissions.Raise,
@@ -945,6 +937,7 @@ namespace KeePassGate
                 _log);
 
             _writer = writer;
+            writer.Own = own;
 
             // The look for a merge that the queue takes before a turn, for the write that takes
             // no turn: the answer to which authority to keep, and the question that waits on it.
@@ -959,12 +952,7 @@ namespace KeePassGate
             writer.KeptAudit = (databaseId, kept) => access.Admissions.StoreKept(databaseId, kept.Key, kept.SetAside, kept.Clients);
             writer.AuthorityKeptAudit = access.Admissions.AuthorityKept;
 
-            // KeePass's word about each save, which the writer keeps for its own save alone, for a
-            // database closed inside it.
-            _saveReports = new SaveReports(mainWindow, writer, _incidents);
-            _saveReports.Start();
-
-            // And every answer held in memory told to the KPG tab, as the writer tells it of a
+            // Every answer held in memory told to the KPG tab, as the writer tells it of a
             // standing answer that lands: the clients page draws both, and nothing writes these.
             _sessionAnswers = new SessionAnswerNotice(
                 _sessionRefusals, mainWindow, _admissions.Raise, _incidents, _log);

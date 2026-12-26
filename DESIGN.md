@@ -1914,6 +1914,21 @@ So the rules here:
   group takes to write. So nothing is saved to a database the wizard is open on, which §124 lists
   with the other windows watched.
 
+  **A command of KeePass's own can run inside that save as well.** A menu that is open as a write
+  begins to save stays open, and the command chosen from it runs in the pump, though the window
+  behind it is disabled. Measured with 40,000 entries: an entry deleted that way was gone from
+  memory and still in the file, with the client answered `200` and nothing in the title bar to tell
+  the operator. No command is refused and no menu is looked for. `OwnSave` lowers the modified flag
+  as KeePass opens the file to write it, so the flag up again before the save has ended means that
+  something else changed the database. `UIStateUpdated`, which KeePass raises after its commands, is
+  where it is read, and the end of the save once more, for a trigger or another plugin that changes
+  the database after the file is written. Until the file is opened the flag stays up, since a
+  trigger on Saving database file can ask whether the database has unsaved changes, and a change
+  made that early is in the file. The write is answered by what its own save did, and the database
+  stays marked as unsaved for the other change. A write that has to be taken back out leaves the
+  mark up for it too. The flag is raised again as KeePass begins to close the database before the
+  file is written, so that its question about unsaved changes is asked there as always.
+
   **An approval dialog is a turn too**, and while it was posted it was delivered inside a save the
   same way: the dialog then held the save, the writer's lock and KeePass's interaction block for as
   long as the operator took, every other write was refused after its twenty seconds, and a
@@ -2272,9 +2287,9 @@ dialog by `NodeDialogOkBesideSaveTests`.
 either.** The renewal handler asks for it on the connection thread, a kind already listed, once
 the answer's write has returned, and `FreeMessage` posts it through `Unattended.Post` and shows
 it from a handler of `Application.Idle` run through `WindowHandlers` where KeePass is busy, as
-the message of rules an OK did not keep. **Of KeePass's save events, `FileSaved` alone is
-listened to**, for whether a save of the writer's own landed, `SaveReports`, a handler of
-KeePass's own events; nothing of the plugin's writes into a save it did not start.
+the message of rules an OK did not keep. **The events KeePass raises around a save of the plugin's
+own are listened to for that save alone**, `OwnSave`, whose handlers only read and set flags and
+have nothing in them that throws; nothing of the plugin's writes into a save it did not start.
 
 CodeQL reports each of these places but the places that throw again from inside the catch and
 `WindowHandlers`, which catches through a filter: its query accepts both. Each place it reports

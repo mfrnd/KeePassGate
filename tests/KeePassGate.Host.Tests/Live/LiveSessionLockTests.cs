@@ -249,11 +249,28 @@ namespace KeePassGate.Host.Tests.Live
         /// In KeePass's temporary directory where Transactional NTFS serves both that directory and
         /// the database, which is the case measured, and beside the database where it does not.
         /// </remarks>
-        private static bool Saving(ThrowawayKeePass keePass)
+        internal static bool Saving(ThrowawayKeePass keePass)
         {
-            return File.Exists(keePass.DatabasePath + TransactionSuffix) ||
-                   Directory.EnumerateFiles(
-                       keePass.TemporaryDirectory, TransactionPrefix + "*" + TransactionSuffix).Any();
+            return Written(keePass) != null;
+        }
+
+        /// <summary>How many bytes that file holds, or null while no save writes it.</summary>
+        internal static long? Written(ThrowawayKeePass keePass)
+        {
+            try
+            {
+                return new[] { keePass.DatabasePath + TransactionSuffix }
+                    .Concat(Directory.EnumerateFiles(
+                        keePass.TemporaryDirectory, TransactionPrefix + "*" + TransactionSuffix))
+                    .Where(File.Exists)
+                    .Select(path => (long?)new FileInfo(path).Length)
+                    .FirstOrDefault();
+            }
+            catch (FileNotFoundException)
+            {
+                // Moved over the database between the two calls, so the save is over.
+                return null;
+            }
         }
 
         private static string Moment(DateTime? at)

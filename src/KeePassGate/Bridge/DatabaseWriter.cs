@@ -101,21 +101,6 @@ namespace KeePassGate.Bridge
         /// </remarks>
         private int _saves;
 
-        /// <summary>The database this writer's own save is saving, on KeePass's thread, or null.</summary>
-        private PwDatabase _ownSave;
-
-        /// <summary>
-        /// Whether KeePass reported, through `FileSaved`, that a save of <see cref="_ownSave"/>
-        /// landed while this writer's last save ran.
-        /// </summary>
-        /// <remarks>
-        /// Asked only of a database that closed inside that save, where nothing else is left to
-        /// ask: <see cref="Concluded"/> explains why. Any save of the database counts, the save the
-        /// writer began and a save KeePass's close made of it on the operator's answer alike,
-        /// since either wrote what memory held.
-        /// </remarks>
-        private bool _ownSaveLanded;
-
         /// <summary>
         /// A writer that makes each change and its save in one call marshaled to the user
         /// interface thread.
@@ -309,41 +294,29 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>Saves through KeePass, counted so that its block is known for this writer's.</summary>
-        /// <remarks>
-        /// **And noted as this writer's**, so that KeePass's word about a save of that database,
-        /// <see cref="AfterSave"/>, is kept for the single ending the file cannot be asked about.
-        /// </remarks>
         private void Save(PwDatabase database)
         {
             Interlocked.Increment(ref _saves);
-            _ownSave = database;
-            _ownSaveLanded = false;
             try
             {
                 _save(database);
             }
             finally
             {
-                _ownSave = null;
                 Interlocked.Increment(ref _saves);
             }
         }
 
         /// <summary>
-        /// Keeps KeePass's word about a save of the database this writer's own save is saving.
-        /// KeePass's `FileSaved`, on its thread.
+        /// The account of this writer's last save, or null where a save is no more than the
+        /// modified flag tells, which is a test.
         /// </summary>
-        /// <remarks>
-        /// **What this writer keeps of KeePass's word** is whether a save of that database landed,
-        /// for the single ending the file cannot be asked about: <see cref="_ownSaveLanded"/>. A
-        /// save KeePass makes for anybody else is nothing of this writer's.
-        /// </remarks>
-        public void AfterSave(PwDatabase database, bool success)
+        public IOwnSave Own { get; set; }
+
+        /// <summary>Whether anything else changed the database while this writer's last save ran.</summary>
+        private bool ChangedInside
         {
-            if (success && database != null && ReferenceEquals(database, _ownSave))
-            {
-                _ownSaveLanded = true;
-            }
+            get { return Own != null && Own.Changed; }
         }
 
         /// <summary>Why this group cannot be changed right now, or null when it can.</summary>
@@ -1701,7 +1674,7 @@ namespace KeePassGate.Bridge
                            "change is not known", failed);
 
                 // **Never for a change that has to be proven**, whose certificate is not handed over.
-                if (landed != null && _ownSaveLanded && decided.Holds == null)
+                if (landed != null && Own != null && Own.Landed && decided.Holds == null)
                 {
                     landed();
                 }
@@ -1773,6 +1746,17 @@ namespace KeePassGate.Bridge
             // first, a defect there reached the connection thread with a client's revocation of
             // itself saved, verified and never written down. A listener's defect here leaves the
             // window as it was, which is a repaint an operator can ask for again.
+            //
+            // The mark before both, for the same reason.
+            if (ChangedInside)
+            {
+                // The file holds this change and may not hold the other, which the save had
+                // perhaps walked past. The client's answer is about its own change.
+                database.Modified = true;
+                _log.Warn("the database was changed in KeePass while the plugin saved it, so it is " +
+                          "marked as having unsaved changes");
+            }
+
             if (landed != null)
             {
                 landed();
@@ -1861,7 +1845,9 @@ namespace KeePassGate.Bridge
             {
                 change.Undo();
 
-                if (!wasModified)
+                // Another party's unsaved change keeps the flag up, whether it was there before
+                // this write or came in while its save ran.
+                if (!wasModified && !ChangedInside)
                 {
                     string what;
                     if (TheFileIsAsKeePassLeftIt(database, out what))
@@ -1872,17 +1858,12 @@ namespace KeePassGate.Bridge
                     {
                         LeftUnsaved(what, cause);
                     }
-
-                    // Drawn from the flag as it now stands, whichever branch set it. A save that
-                    // got as far as writing ended in `UpdateUIState` with the change still in,
-                    // and a window left showing that sends the operator looking for a change the
-                    // client was told did not happen, or saving to keep it. A save KeePass
-                    // abandoned before writing, at its own look at the file or at a cancel from a
-                    // `FileSavingPre` or `FileSaving` handler, returned without drawing at all,
-                    // and a flag left up then shows nothing to save over what may be the only
-                    // undamaged copy.
-                    Redraw(database, false);
                 }
+
+                // Drawn from the flag as it now stands, whichever branch set it: the window last
+                // drew itself inside the save, or not at all where KeePass abandoned the save
+                // before writing, and shows whichever state the database was in then.
+                Redraw(database, false);
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
