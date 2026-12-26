@@ -289,10 +289,11 @@ namespace KeePassGate.Bridge
                 }
                 finally
                 {
-                    // The hasher keeps the end of what it was fed in a block of its own until it
-                    // is started again, and letting go of it clears nothing but the digest: for
-                    // an attachment shorter than a block that is the whole attachment. Started
-                    // again whatever happened, a read that failed part way among it.
+                    // The hasher of an earlier build of .NET Framework 4.8, as 4.8.9032, keeps the
+                    // end of what it was fed in a block of its own until it is started again, and
+                    // letting go of it clears nothing but the digest: for an attachment shorter
+                    // than a block that is the whole attachment. Started again whatever happened,
+                    // a read that failed part way among it.
                     sha256.Initialize();
                 }
             }
