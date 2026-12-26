@@ -897,13 +897,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_profiles_handed_over_are_those_asked_for()
+        public void The_profiles_handed_over_are_those_asked_for_in_the_order_the_record_lists_them()
         {
             Hello(ClientProof());
 
             var context = Request("agent-fictitious", new[] { "reader", "ops" }, Approving("reader", "ops", "never-asked"));
 
-            Assert.That(JsonBody.Read(context.Json).Array("profiles"), Is.EquivalentTo(new[] { "ops", "reader" }), context.Json);
+            Assert.That(JsonBody.Read(context.Json).Array("profiles"), Is.EqualTo(new[] { "ops", "reader" }), context.Json);
         }
 
         /// <summary>How long a certificate was issued for, counted from now.</summary>

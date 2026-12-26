@@ -1295,7 +1295,7 @@ namespace KeePassGate.Pairing
 
                         json.WritePropertyName("profiles");
                         json.WriteStartArray();
-                        foreach (var profile in profiles)
+                        foreach (var profile in profiles.OrderBy(profile => profile, StringComparer.Ordinal))
                         {
                             json.WriteValue(profile);
                         }
