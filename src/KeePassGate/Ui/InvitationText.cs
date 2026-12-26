@@ -17,14 +17,6 @@ namespace KeePassGate.Ui
         /// could hand to anybody.
         /// </summary>
         /// <remarks>
-        /// **Including when one is in the book and this authority has expired**, which is a code
-        /// nobody can redeem and nothing can bring back: `PAIRING.md` §311 refuses the redemption,
-        /// and recreating the authority changes the digest the book answers on. The line over the
-        /// box used to give the authority's expiry as the reason, which is the sentence the notice
-        /// above the button is already showing whenever this state is reached, so the page stated
-        /// one thing twice on a tab that is 449 by 314. The reason belongs to the notice, because
-        /// that is the band that also names the remedy.
-        ///
         /// **In the box and not on that line**, the operator's ruling of 2026-11-09: a line over an
         /// empty box stating that it is empty spent a line of the page on what the box can show by
         /// itself. See `CodeBox`, which keeps it out of the box's text.

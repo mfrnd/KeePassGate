@@ -80,7 +80,7 @@ namespace KeePassGate.Ui
     /// **A decorator rather than a change to the pages**, so that nothing above this knows. Each
     /// page reads and writes exactly as it did, through the same seams; what it is holding is a
     /// buffer, and the dialog's result decides whether it is applied or dropped. Nothing on the tab
-    /// writes to a group or an entry, so the rules on nodes are read straight through.
+    /// changes the tree, so its groups and entries are read straight through.
     ///
     /// **Everything the tab writes is the plugin's store's**, `STORE.md` §615 to §618: the
     /// authority, the admissions, the revocations, the profile names and the lifts of a standing
@@ -131,7 +131,7 @@ namespace KeePassGate.Ui
             get { return _records; }
         }
 
-        /// <summary>The live tree, read through: nothing on the tab writes to it.</summary>
+        /// <summary>The live tree, read through: nothing on the tab changes a group or an entry of the operator's.</summary>
         public IRuledNodes Nodes
         {
             get { return _database.Nodes; }

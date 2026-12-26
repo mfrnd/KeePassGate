@@ -12,9 +12,9 @@ namespace KeePassGate.Ui
     /// the three dots on that choice promise: one more question before anything is decided.
     ///
     /// - **A calendar rather than a box to type into**, running from tomorrow to the day the
-    ///   certificate the client holds now ends. A day before tomorrow would ask nothing of
-    ///   anybody, and one after the certificate's end is a renewal that certificate can never ask
-    ///   for.
+    ///   certificate that asks ends. A day before tomorrow would ask nothing of anybody. The end
+    ///   is a choice: the answer refuses every certificate of the client, and a client holding a
+    ///   later one can ask again from that day on.
     /// - **A week from today is chosen as it opens**, or the last day there is when the certificate
     ///   ends sooner.
     /// - **Refuse is the accept button and Cancel the cancel button.** Enter refuses until the

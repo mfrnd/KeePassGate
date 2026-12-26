@@ -182,7 +182,7 @@ namespace KeePassGate.Ui
         public const string ProfilesPageName = "KpgProfilesPage";
 
         /// <summary>
-        /// The third subject: the names a rule can grant to and a client can be approved for. Its
+        /// The names a rule can grant to and a client can be approved for. Its
         /// own page because it is neither what this database can issue nor who holds what it
         /// issued, and because whether it names a profile decides whether every rule for that
         /// profile grants anything.

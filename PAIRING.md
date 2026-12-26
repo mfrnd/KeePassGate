@@ -321,7 +321,7 @@ through whichever certificate still holds it each of them regains the name. A cl
 while the name was off the list regains it only through its older certificate, until it gives that
 up, since the certificate it renewed to was recorded without the name. Each client is named once,
 by its client key, `CA.md` §223, however many of its certificates hold the name, and two clients
-that paired under one name are named apart, each with the start of its client key as the clients
+that paired under one name are named apart, each with the start of its client key as the Assignments
 page shows it. A name off the list that is none of those reads "adds the profile", and any rule
 already naming it applies at once, which a connection cannot count, since it does not walk the tree.
 
@@ -1318,7 +1318,7 @@ button. Pressing it refuses once, which keeps nothing, and so do Enter, Escape, 
 every other way of dismissing the dialog: a standing answer is given from the button's menu and from
 nothing else. The menu, opened by its arrow or by Alt and Down, offers refusing once, in this
 session, until a date, or forever, and until a date asks for a day from tomorrow to the day the
-certificate it holds now ends, both days where the operator is, so on that day itself the choice is
+certificate that asks ends, both days where the operator is, so on that day itself the choice is
 grayed out and states why. The answer stands until the chosen day begins where the operator is, its
 first midnight on a day the clocks fall back, and that moment is the `notBefore` a client is sent,
 in UTC. **A standing answer is about the client**, `STORE.md` §618: while one stands, every renewal

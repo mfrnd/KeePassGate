@@ -155,7 +155,7 @@ namespace KeePassGate.Ui
             "Removes the rule set at this node, or the rule of a copy on a row bound to other rows. On an "
             + AtMostWord + " row, lets the whole rule from above through.";
 
-        /// <summary>The word that starts the tooltip of a rule here over an inherited rule, and the end of it.</summary>
+        /// <summary>The end of the tooltip of a rule here over an inherited rule.</summary>
         public const string InheritedFrom = ", inherited from a group above.";
 
         public const string SealCheckBoxName = "KpgGrantSealCheckBox";
@@ -489,7 +489,7 @@ namespace KeePassGate.Ui
         /// <summary>Read only: a dialog with no node behind it.</summary>
         public const string NoNode = "This dialog is about no group or entry.";
 
-        /// <summary>Why nothing can be changed on that page, under the line above.</summary>
+        /// <summary>The answer to a rule chosen on a tab that takes no press.</summary>
         public const string NothingToChange = "Nothing here can be changed.";
 
         /// <summary>The word the State column shows for a row: its first state, or nothing.</summary>

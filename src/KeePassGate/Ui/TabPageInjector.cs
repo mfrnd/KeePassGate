@@ -385,8 +385,7 @@ namespace KeePassGate.Ui
         /// three KeePass dialogs this lands on brings one. So one is made here and given to the
         /// control, which makes every tab on that dialog a little taller: there is no way in
         /// WinForms to put a picture on one tab and leave the others as they were. KeePass's own
-        /// pages keep an image index of -1 and so stay wordless, which is the intended look rather
-        /// than an accident of ours.
+        /// pages keep an image index of -1 and so show no picture, as intended.
         ///
         /// Taken away again on detach, along with the list, so a dialog this plugin decorated is
         /// left exactly as it was found. A control that already has a list keeps it and is given
