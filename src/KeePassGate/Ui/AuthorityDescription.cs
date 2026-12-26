@@ -163,6 +163,12 @@ namespace KeePassGate.Ui
         /// <summary>The line under a store held back that only a store started again lifts here.</summary>
         public const string StartLine = AuthorityService.StartMakesRoom;
 
+        /// <summary>The line under a store a later release wrote into, on this page and on the Store page, `STORE.md` §652.</summary>
+        public const string UpdateLine = "Updating the plugin lifts this.";
+
+        /// <summary>The same where the page offers a start, for an operator staying on the older plugin.</summary>
+        public const string UpdateOrStartLine = UpdateLine + " Start store again is for staying on this version.";
+
         /// <summary>
         /// The line under a split store, which the question over KeePass's main window lifts by a
         /// store kept, `STORE.md` §649, and a store started again lifts here.
@@ -301,6 +307,10 @@ namespace KeePassGate.Ui
                 if (word == StoreWords.Split)
                 {
                     lines.Add(offersStart ? SplitLine : SplitAskLine);
+                }
+                else if (store.Later)
+                {
+                    lines.Add(offersStart ? UpdateOrStartLine : UpdateLine);
                 }
                 else if (offersStart)
                 {
@@ -735,7 +745,7 @@ namespace KeePassGate.Ui
             {
                 new AuthorityDescription(DamagedHeadline, null, damage, false, true, true) { CanStartAgain = true },
                 new AuthorityDescription(PresentHeadline, facts, present, false, true, true) { CanStartAgain = true },
-                new AuthorityDescription(HeldBackHeadline(StoreWords.Outdated), null, new[] { HeldBackLine(StoreWords.Outdated), ReasonLine(Thrown), StartLine }, false, false, false) { CanStartAgain = true },
+                new AuthorityDescription(HeldBackHeadline(StoreWords.Outdated), null, new[] { HeldBackLine(StoreWords.Outdated), ReasonLine(Thrown), UpdateOrStartLine }, false, false, false) { CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Stopped), null, new[] { HeldBackLine(StoreWords.Stopped), ReasonLine(Thrown), SealLine }, false, false, false) { CanSeal = true, CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Stopped), null, new[] { HeldBackLine(StoreWords.Stopped), ReasonLine(Thrown), UnsealableLine(Thrown, true) }, false, false, false) { CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Split), null, new[] { HeldBackLine(StoreWords.Split), ReasonLine(Thrown), SplitLine }, false, false, false) { CanStartAgain = true },

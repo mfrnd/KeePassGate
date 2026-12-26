@@ -41,6 +41,9 @@ namespace KeePassGate.Store
 
             public string Reason { get; private set; }
 
+            /// <summary>Whether a later release wrote what holds the store back, <see cref="StoreReading.Later"/>.</summary>
+            public bool Later { get; private set; }
+
             /// <summary>Every entry that is damage under the key that stands, in the order the entries were walked.</summary>
             public IReadOnlyList<StoreDamage> Damage { get; private set; } = Array.Empty<StoreDamage>();
 
@@ -308,7 +311,7 @@ namespace KeePassGate.Store
                 if (unknown != null)
                 {
                     return Outdated(
-                        "the store holds a record of a kind this plugin does not know: " + Short(unknown.Hex), inForce);
+                        "the store holds a record of a kind this plugin does not know: " + Short(unknown.Hex), true, inForce);
                 }
 
                 // A store of another format, above the plugin's or below it: the plugin reads the
@@ -316,10 +319,13 @@ namespace KeePassGate.Store
                 // `STORE.md` §651 and §652. A store that states no format is judged as it is.
                 if (inForce.Format > StoreFormat.Number || (inForce.Format > 0 && inForce.Format < StoreFormat.Number))
                 {
+                    var later = inForce.Format > StoreFormat.Number;
                     return Outdated(
                         "the store is of format " + inForce.Format.ToString(CultureInfo.InvariantCulture)
-                        + ", and this plugin reads format " + StoreFormat.Number.ToString(CultureInfo.InvariantCulture),
-                        inForce);
+                        + (inForce.Plugin == null ? string.Empty : ", written by version " + inForce.Plugin)
+                        + ", and this plugin, version " + GateVersion.Current
+                        + ", reads format " + StoreFormat.Number.ToString(CultureInfo.InvariantCulture),
+                        later, inForce);
                 }
 
                 if (inForce.HeadsInForce.Count == 0)
@@ -365,9 +371,9 @@ namespace KeePassGate.Store
             /// A store of a form the plugin does not read: answered under the authorities that
             /// stand, and nothing of it handed out as in force.
             /// </summary>
-            private static Judgment Outdated(string reason, StoreInForce inForce)
+            private static Judgment Outdated(string reason, bool later, StoreInForce inForce)
             {
-                return new Judgment(StoreState.Outdated, reason) { Answering = inForce.Authorities };
+                return new Judgment(StoreState.Outdated, reason) { Later = later, Answering = inForce.Authorities };
             }
 
             private static Judgment Stopped(string reason, StoreInForce inForce)

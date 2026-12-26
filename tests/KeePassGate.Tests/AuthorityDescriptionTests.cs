@@ -129,10 +129,11 @@ namespace KeePassGate.Tests
                 var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
 
                 // A split store is lifted by a store kept as well, `STORE.md` §649, which KeePass
-                // asks over its main window; an outdated store by a start alone.
+                // asks over its main window; a store a later release wrote into by an update first,
+                // `STORE.md` §652.
                 var wayOut = word == "split"
                     ? "KeePass asks which store to keep; Start store again is the other way out."
-                    : "Start store again is the way out.";
+                    : "Updating the plugin lifts this. Start store again is for staying on this version.";
                 Assert.That(page.CanStartAgain, Is.True);
                 Assert.That(page.Details, Is.EqualTo(new[] { AuthorityDescription.HeldBackLine(word), AsSentence(reading.Reason), wayOut }));
                 Assert.That(new[] { page.CanCreate, page.CanRecreate, page.CanDelete, page.CanSeal, page.CanInvite }, Is.All.False);
