@@ -1265,10 +1265,8 @@ def connect(
         # outlasted its ninety days, and unlocking mends; or a peer that will not speak TLS 1.3.
         #
         # The gate also drops a connection before any TLS when nothing it serves answers to the
-        # name it carries, and that ends the handshake here as an EOF. That is every such state:
-        # a database not open, or not unlocked since KeePass started; two copies of one open at
-        # once; and an authority recreated or deleted since this client paired, which takes away
-        # the key every name this client sends is built from, so pairing again is what mends it.
+        # name it carries, and that ends the handshake here as an EOF. The
+        # client's page lists the causes beside `TransportError`, and what mends each.
         #
         # And it closes a connection it has no room for, while it already serves the 32 it takes
         # at once, `GateOptions.MaxConnections`, which ends the handshake here as a reset:

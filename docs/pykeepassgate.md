@@ -1428,14 +1428,18 @@ is something other than the gate answering the port, another program serving TLS
 answers a client only under the authority that client paired with.
 
 `EOF occurred in violation of protocol` is the gate closing the connection before any certificate,
-because nothing it serves answers to the name this client sent. That covers every such state: the
-database is not open in KeePass, or has not been unlocked since KeePass started; two copies of it
-are open and the gate cannot tell them apart; or **the authority this client paired with has been
-recreated or deleted since**, which takes away the key every name this client sends is built from.
-Open or unlock the database, or close the copy; after a recreate or a delete, pair again. It can
-also be KeePass staying busy for more than ten seconds with something it does not pause in, such as
-deriving a key or merging: the gate then cannot read which databases are open. Asking again once
-KeePass is free mends that.
+because nothing it serves answers to the name this client sent. The usual causes:
+
+- the database is not open in KeePass, or has not been unlocked since KeePass started: open or
+  unlock it;
+- two copies of the database are open and the gate cannot tell them apart: close one;
+- **the authority this client paired with has been recreated or deleted since**, which takes away
+  the key every name this client sends is built from: pair again;
+- **while pairing, the gate no longer holds the invitation**: it ran out, was spent or withdrawn,
+  was mistyped, or KeePass was restarted since it was made. Ask the operator for another;
+- KeePass stayed busy for more than ten seconds with something it does not pause in, such as
+  deriving a key or merging, so that the gate could not read which databases are open: ask again
+  once KeePass is free.
 
 **A connection reset before any certificate**, `[WinError 10054]` or `[WinError 10053]` on Windows
 and `ECONNRESET` elsewhere, can be the gate already serving the 32 connections it takes at once: it
