@@ -2733,6 +2733,35 @@ def reads_held(patched: pytest.MonkeyPatch, locked: Path) -> None:
     patched.setattr(Path, "read_text", reading_text)
 
 
+@pytest.mark.parametrize("beside", [False, True])
+def test_a_file_held_open_right_after_the_write_is_named_with_the_renewal_that_landed(
+    paired: GateClient, renewing: Gate, beside: bool
+) -> None:
+    # The refusal of the file alone read as a renewal that failed, with the old certificate still
+    # admitted and nothing naming its copy.
+    where = paired.credentials.directory
+    retired = where.with_name("default.retired")
+    locked = (retired if beside else where) / credentials_module.DETAILS_FILE
+    put = client_module._put_in_place
+
+    def held_after(*args: Any) -> None:
+        put(*args)
+        reads_held(patched, locked)
+
+    with pytest.MonkeyPatch.context() as patched, pytest.raises(StorageError) as refused:
+        patched.setattr(client_module, "_put_in_place", held_after)
+        paired.renew()
+
+    message = str(refused.value)
+    assert message.startswith(f"the renewal is done and the renewed identity is in {where}")
+    assert str(locked) in message
+    assert f"is still admitted, and its identity is in {retired}" in message
+
+    renewal = GateClient.open(where, connection_timeout=PEER_TIMEOUT).renew()
+    assert renewal.unrevoked is None
+    assert not retired.exists()
+
+
 @pytest.mark.parametrize("damage", ["held", "cut short", "gone"])
 def test_a_copy_of_the_identity_in_place_is_not_given_up_while_that_identity_will_not_read(
     gate: FakeGate, paired: GateClient, renewing: Gate, bundle: dict[str, Any], damage: str

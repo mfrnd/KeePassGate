@@ -737,9 +737,17 @@ class GateClient:
                 bundle["clientKey"] != self._credentials.client_key,
                 self._presenting,
             )
-            old = credentials_module.load(retired)
-            renewed = credentials_module.load(directory)
-            self._become(renewed)
+            try:
+                old = credentials_module.load(retired)
+                renewed = credentials_module.load(directory)
+                self._become(renewed)
+            except StorageError as error:
+                raise StorageError(
+                    f"the renewal is done and the renewed identity is in {directory}, but it could "
+                    f"not be read back: {error}. Open {directory} again to go on. The certificate "
+                    f"it renewed from is still admitted, and its identity is in {retired}, which "
+                    "the next renewal gives up"
+                ) from error
         except BaseException:
             # This client goes on as the identity then in place. The renewed identity is in place
             # where Ctrl+C at the flush after its four files stopped the renewal: carrying on as the
