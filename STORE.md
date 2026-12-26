@@ -7718,11 +7718,12 @@ presses, its pages and the authority's own questions plan their writes at the li
 **Told and written down once the write stands**: the log names the compaction as made first by a
 write of the plugin's own, with the counts a pressed compaction names, and the audit holds a
 `compacted` line with `automatic` `true`, written by the writer as the write lands: after the line
-of the pairing, the renewal, the certificate given up or the standing answer it was made for, and
-at the KPG tab's OK before the lines the tab writes of what OK wrote, the revocations among them. A
-compaction pressed holds `automatic` `false`, and is written among those lines of the tab's.
-*Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`, `AuthorityPanelTests`,
-`GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
+of the pairing, the renewal, the certificate given up, the standing answer or the keep it was made
+for, at the KPG tab's OK before the lines the tab writes of what OK wrote, the revocations among
+them, and before the line of a program's change that records the recycle bin, which the router writes
+as it answers. A compaction pressed holds `automatic` `false`, and is written among those lines of
+the tab's. *Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`,
+`AuthorityPanelTests`, `GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
 `tests/Shared/StoreWriteAutoVectors.json`, each played at the sequence's own line, `autoLine`, with
 every step held to how many summary entries the write before it would name, `namedBefore`, and to
 whether it compacted first, `compactedFirst`. **Over real databases** `CompactInRealDatabaseTests`

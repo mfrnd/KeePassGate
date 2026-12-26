@@ -328,9 +328,10 @@ authority chosen with **Choose authority** on the Certificate Authority page int
 **A compaction of the store is written down as well**: a compaction pressed when the settings
 dialog's **OK** puts it into the database, and never on **Cancel**, and a compaction the plugin
 makes first, at the store's line, once the write it was made for stands. That line follows the line
-of the pairing, the renewal, the certificate given up or the standing answer it was made for, and at
-the settings dialog's **OK** it comes before the lines of what **OK** wrote, a revocation's among
-them. It changes nothing a client reaches; it is here so that an operator reading this file sees
+of the pairing, the renewal, the certificate given up, the standing answer or the keep it was made
+for. At the settings dialog's **OK** it comes before the lines of what **OK** wrote, a revocation's
+among them, and it comes before the line of a program's change that records the recycle bin. It
+changes nothing a client reaches; it is here so that an operator reading this file sees
 when the store got its room back. The line has `decision` `compacted`, `reason` `store compacted`,
 and `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt` as `null`; its `database` is
 the authority the store serves, or `null` where it serves none. Four members of its own follow:
