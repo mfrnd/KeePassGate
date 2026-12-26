@@ -688,7 +688,9 @@ namespace KeePassGate.Bridge
                 // private key, and the only other reaper is `DropClosed`, which runs inside
                 // `Current` and so never runs again for a database nobody will ask about.
                 held.AddRange(DropCached(path));
-                LetGoReadings((database, readings) => _paths.Equals(readings.Path, path));
+                // A database announced as opened is still open, and a connection that reached it
+                // before the announcement is reading through these.
+                LetGoReadings((database, readings) => !database.IsOpen && _paths.Equals(readings.Path, path));
 
                 // And whatever was kept in case this turned out to be a lock. This is the event
                 // that says it was not. It counts all the same, because it is kept only for a

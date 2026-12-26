@@ -105,6 +105,20 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_connection_that_came_before_KeePass_announced_the_open_is_served_on()
+        {
+            // KeePass puts a database into its document and asks questions of its own before it
+            // announces the open, and reads are served meanwhile. The announcement let go of what
+            // such a connection reads through, and it was answered `503 locked`.
+            var before = _targets.Current().Single();
+            Assume.That(before.Unavailable, Is.Null);
+
+            Assert.That(_targets.Unlock(_database.Path), Is.Empty);
+
+            Assert.That(before.Unavailable, Is.Null);
+        }
+
+        [Test]
         public void A_lock_of_a_database_nothing_was_served_for_is_logged_without_the_secrets_of_its_URL()
         {
             _targets.Lock("https://name:not-a-real-password@dav.invalid/folder/other.kdbx?token=not/a-real-token");
