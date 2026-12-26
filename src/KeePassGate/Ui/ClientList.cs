@@ -892,29 +892,6 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a sentence under the list calls the client of a row: its name, and the start of
-        /// its client key as well when another client listed here goes by the same name.
-        /// </summary>
-        private string Named(ClientListRow row)
-        {
-            if (row.Record == null)
-            {
-                return CertificateText(row);
-            }
-
-            var record = row.Record;
-            var name = Describe(record);
-            var listed = Clients;
-            var shared = listed.Any(other =>
-                string.Equals(Describe(other), name, StringComparison.Ordinal)
-                && !string.Equals(other.ClientKey, record.ClientKey, StringComparison.Ordinal));
-
-            return shared
-                ? name + " (" + ShortKeys(listed.Select(other => other.ClientKey))[record.ClientKey] + ")"
-                : name;
-        }
-
-        /// <summary>
         /// Show a listing, replacing whatever is there. Named so as not to overload `Control.Show`,
         /// which does something else entirely and would be reached by accident.
         /// </summary>
