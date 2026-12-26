@@ -227,6 +227,24 @@ class TestParsing:
         with pytest.raises(ProtocolError, match="not a content length"):
             transport._parse(raw)
 
+    @pytest.mark.parametrize(
+        ("head", "refusal"),
+        [
+            ("Content-Length: 1", "past its own content length"),
+            ("Content-Length: 2\r\nContent-Length: 2", "more than once"),
+            ("Content-Length : 2", "white space"),
+            ("X-Invented: a\r\n Content-Length: 2", "white space"),
+            ("Transfer-Encoding : chunked", "white space"),
+        ],
+        ids=["a longer body", "two lengths", "a spaced name", "a folded line", "a spaced coding"],
+    )
+    def test_an_answer_two_readers_could_frame_differently_is_refused(
+        self, head: str, refusal: str
+    ) -> None:
+        # The plugin writes none of these. The peer of a pairing is not verified yet, and could.
+        with pytest.raises(ProtocolError, match=refusal):
+            transport._parse(f"HTTP/1.1 200 OK\r\n{head}\r\n\r\n{{}}".encode())
+
 
 class TestParsingChunks:
     """A body in chunks is what its chunks hold, and nothing short of the grammar is read."""

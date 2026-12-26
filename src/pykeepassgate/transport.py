@@ -1471,12 +1471,19 @@ def _values(head: str, wanted: str) -> list[str]:
     """Every value of one header in an answer's head, in order, without the spaces around each.
 
     One reader for every header this client reads, so that what counts as present, and which of
-    several values is taken, cannot come to differ between them.
+    several values is taken, cannot come to differ between them. A line that begins with white
+    space, or has it before the colon, is refused, as RFC 9112 section 5.1 asks: one reader takes
+    such a line for a header and another does not.
     """
     values = []
     for line in head.split("\r\n")[1:]:
         name, colon, value = line.partition(":")
-        if colon and name.strip().lower() == wanted:
+        if line[:1].isspace() or name != name.rstrip():
+            raise ProtocolError(
+                "a header line of the answer begins with white space or has it before the colon"
+            )
+
+        if colon and name.lower() == wanted:
             values.append(value.strip(" \t"))
 
     return values
@@ -1509,14 +1516,17 @@ def _digits(value: str) -> int | None:
 
 
 def _declared_length(head: str) -> int | None:
-    """What the answer said its body would be, if it said."""
-    value = _header(head, "content-length")
-    if value is None:
+    """The length the answer gives its body, or `None`, refused where it is named twice."""
+    values = _values(head, "content-length")
+    if not values:
         return None
 
-    length = _digits(value)
+    if len(values) > 1:
+        raise ProtocolError("the answer names a Content-Length more than once")
+
+    length = _digits(values[0])
     if length is None:
-        raise ProtocolError(f"that is not a content length: {value!r}")
+        raise ProtocolError(f"that is not a content length: {values[0]!r}")
 
     return length
 
@@ -1779,6 +1789,9 @@ def _parse(raw: bytes) -> Response:
             raise TransportError(
                 f"the answer stopped {declared - len(body)} bytes short of its own content length"
             )
+
+        if declared is not None and len(body) > declared:
+            raise ProtocolError("the answer goes on past its own content length")
 
     # Strictly, because a body decoded leniently hands a value over with U+FFFD where its bytes
     # were, a password among them, as though it were the value stored: wrong data is worse than an
