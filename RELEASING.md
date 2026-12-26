@@ -66,14 +66,14 @@ fails at the step that needs it until it is done.
 **Run `release` by hand from the Actions page, on `master`.** It builds and checks everything a
 release would, makes the GitHub release as a draft under a tag nobody pushed, which a draft does
 not create, reads its files back and deletes it, and publishes the client to TestPyPI under a
-development version of its own, `0.1.0.dev` and the run's number with its attempt in the last two
-digits, `0.1.0.dev1201` for run 12, since a number taken there cannot be taken again either. **A
-rehearsal that failed is re-run whole**, with Re-run all jobs: re-running the failed jobs alone
-keeps the version the first attempt decided, which TestPyPI may hold already. What a release
-still does for the first time is the address it publishes to and nothing else, so rehearse after
-any change to the workflow and before the first release. That holds for a change Dependabot makes as
-well, which is why `dependabot-auto-merge.yml` leaves to a person an update to an action only the
-publishing jobs run.
+development version of its own: the version being released, `.dev`, the run's number and its
+attempt in two digits, so `<version>.dev1201` for run 12, since a number taken there cannot be
+taken again either. **A rehearsal that failed is re-run whole**, with Re-run all jobs: re-running
+the failed jobs alone keeps the version the first attempt decided, which TestPyPI may hold already.
+What a release still does for the first time is the address it publishes to and nothing else, so
+rehearse after any change to the workflow and before the first release. That holds for a change
+Dependabot makes as well, which is why `dependabot-auto-merge.yml` leaves to a person an update to
+an action only the publishing jobs run.
 
 A pull request that touches what a release is built from runs the same workflow as a check, which
 builds and checks everything and publishes nothing.
@@ -101,7 +101,7 @@ builds and checks everything and publishes nothing.
    previous release's tag:
 
    ```powershell
-   git diff v0.1.0..origin/master -- pyproject.toml
+   git diff "$(git describe --tags --abbrev=0 origin/master)..origin/master" -- pyproject.toml
    ```
 
    Nothing else ships: `uv.lock`, the development tools and the test projects' packages reach nobody
@@ -125,14 +125,14 @@ builds and checks everything and publishes nothing.
 
    ```powershell
    git fetch origin
-   git tag -a v0.1.0 -m "KeePassGate 0.1.0" origin/master
-   git push origin v0.1.0
+   git tag -a v<version> -m "KeePassGate <version>" origin/master
+   git push origin v<version>
    ```
 
 3. **Watch the run.** It refuses a patch whose heading names another half than the half it
    changed, and a commit the gate did not pass on, which `release gate` has already refused. A
    tag the workflow refuses has published nothing: delete it, locally and with
-   `git push origin :refs/tags/v0.1.0`, which only an administrator can, past the tag ruleset,
+   `git push origin :refs/tags/v<version>`, which only an administrator can, past the tag ruleset,
    and tag the right commit. A run that failed once the release was public is finished with Re-run
    failed jobs, which keeps the release and reads its files back again. A tag that published is
    never moved, and a release found wrong is followed by the next patch.
