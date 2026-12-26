@@ -1375,8 +1375,8 @@ namespace KeePassGate.Ui
         /// own key, each whole on a line.
         /// </summary>
         /// <remarks>
-        /// Broken into lines here, which `Tooltips.Laid` leaves as they are, because a key is
-        /// sixty-four characters with no space to fold at, and one folded onto a line of its own
+        /// Broken into lines here, the sentences folded, which `Tooltips.Laid` leaves as they are,
+        /// because a key is sixty-four characters with no space to fold at, and one folded onto a line of its own
         /// would leave its label behind.
         ///
         /// **The name first**, because the column cuts a long name and a cell with a tip of its own
@@ -1389,16 +1389,16 @@ namespace KeePassGate.Ui
             var lines = new List<string> { Describe(record) };
             if (standing == AdmissionStanding.Twice)
             {
-                lines.Add(ListedTwiceReason);
+                lines.Add(Tooltips.Folded(ListedTwiceReason));
             }
             else if (standing == AdmissionStanding.Uncounted)
             {
-                lines.Add(UncountedReason);
+                lines.Add(Tooltips.Folded(UncountedReason));
             }
 
             if (answer != null)
             {
-                lines.Add(answer);
+                lines.Add(Tooltips.Folded(answer));
             }
 
             lines.AddRange(profiles.Select(profile => "Profile " + profile));
@@ -1429,10 +1429,10 @@ namespace KeePassGate.Ui
         /// </summary>
         internal static string Unidentified(UnreadAdmission unread, string answer = null)
         {
-            var lines = new List<string> { UnreadReason };
+            var lines = new List<string> { Tooltips.Folded(UnreadReason) };
             if (answer != null)
             {
-                lines.Add(answer);
+                lines.Add(Tooltips.Folded(answer));
             }
 
             if (unread.ClientKey != null)
