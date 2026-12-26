@@ -300,7 +300,7 @@ namespace KeePassGate.Store
                 throw new InvalidOperationException("a kept form was asked about a key without its text");
             }
 
-            var checks = string.Equals(Hex.Of(Mac(key.Bytes, _text)), Check, StringComparison.Ordinal);
+            var checks = FixedTime.Equals(Hex.Of(Mac(key.Bytes, _text)), Check);
             found = new Under(checks, checks && Placed(key.Bytes, entry));
             _under.Add(key.Name, found);
             return found;
@@ -317,7 +317,7 @@ namespace KeePassGate.Store
             if (ReadsAsKind)
             {
                 var number = Tagged == null ? Number : StoreFormat.ProfileTag(key, Tagged);
-                return Same(StoreFormat.Identifier(key, Kind, Subject, number, Check), entry);
+                return FixedTime.Equals(StoreFormat.Identifier(key, Kind, Subject, number, Check), entry);
             }
 
             if (!Unknown)
@@ -907,22 +907,6 @@ namespace KeePassGate.Store
             {
                 return hmac.ComputeHash(text);
             }
-        }
-
-        private static bool Same(byte[] one, byte[] other)
-        {
-            if (one == null || other == null || one.Length != other.Length)
-            {
-                return false;
-            }
-
-            var differ = 0;
-            for (var index = 0; index < one.Length; index++)
-            {
-                differ |= one[index] ^ other[index];
-            }
-
-            return differ == 0;
         }
 
         /// <summary>What was answered for a key.</summary>
