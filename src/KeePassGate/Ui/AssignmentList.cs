@@ -392,11 +392,8 @@ namespace KeePassGate.Ui
         {
             if (grouping != _grouping)
             {
-                _grouping = grouping;
-                _reversed = false;
+                GroupBy(grouping);
             }
-
-            Redraw();
 
             var lines = new List<int>();
             for (var at = 0; at < _rows.Count; at++)
@@ -658,8 +655,7 @@ namespace KeePassGate.Ui
                 // **No line between the lines of a group**, so that the line drawn under each group
                 // is the only line across the list and a group reads as a block. The line between
                 // the two columns stays.
-                CellBorderStyle = DataGridViewCellBorderStyle.SingleVertical,
-                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
+                CellBorderStyle = DataGridViewCellBorderStyle.SingleVertical
             };
 
             // Both halves of a pair are as long as somebody made them, so the two share the width.

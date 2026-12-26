@@ -369,6 +369,30 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void Every_row_holds_a_line_of_the_font_the_dialog_scales_the_page_to()
+        {
+            var database = new FakeProfiles();
+            database.Add("reader");
+
+            using (var page = new ProfileList(database, null))
+            using (var scaled = new System.Drawing.Font(page.Font.FontFamily, 20))
+            {
+                page.CreateControl();
+                var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+                var born = grid.Rows[0].Height;
+
+                page.Font = scaled;
+                Assert.That(grid.Rows[0].Height, Is.GreaterThan(born));
+                Assert.That(grid.Rows[0].Height, Is.EqualTo(
+                    grid.Rows[0].GetPreferredHeight(0, DataGridViewAutoSizeRowMode.AllCells, true)), "the row cuts its text");
+
+                database.Add("writer");
+                page.Describe();
+                Assert.That(grid.Rows[1].Height, Is.EqualTo(grid.Rows[0].Height), "a row added since is as tall");
+            }
+        }
+
         /// <summary>The page's list, laid out, with a row current and scrolled to another.</summary>
         private static DataGridView ShownAt(ProfileList page, int current, int first)
         {

@@ -1209,12 +1209,7 @@ namespace KeePassGate.Ui
             var grid = new ListGrid(ListName, ListLabel, "a message to the clients list could not be handled")
             {
                 // Rows that tell a screen reader the standing answer about their certificate.
-                RowTemplate = new ClientRow(),
-
-                // **One row per certificate, a line tall**, as tall as the font makes a line at
-                // whatever size the dialog scales the page to. What the certificate was admitted to
-                // is a count, and the names are in the row's tooltip and on the Assignments page.
-                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
+                RowTemplate = new ClientRow()
             };
 
             // The name, which is as long as somebody made it, takes whatever the rest leave. The

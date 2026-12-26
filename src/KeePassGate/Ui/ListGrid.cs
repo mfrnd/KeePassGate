@@ -126,6 +126,9 @@ namespace KeePassGate.Ui
             var selected = new HashSet<object>(SelectedRows.Cast<DataGridViewRow>().Select(chosen => chosen.Tag));
 
             Rows.Clear();
+            Rows.Add();
+            RowTemplate.Height = LineHeight();
+            Rows.Clear();
             fill();
 
             if (Rows.Count == 0 || current == null)
@@ -157,6 +160,38 @@ namespace KeePassGate.Ui
             {
                 // A list that will not go back to its place holds the right rows all the same.
             }
+        }
+
+        /// <summary>
+        /// The height of a row: a line of text, or a button where a column holds buttons.
+        /// </summary>
+        /// <remarks>
+        /// **Every row is as tall as every other**, since nothing in the list wraps, so the height
+        /// is measured on a single row and not on each: a grid that sizes its rows itself measures
+        /// every row it is given and lays the list out again for each of them.
+        /// </remarks>
+        private int LineHeight()
+        {
+            return Rows[0].GetPreferredHeight(0, DataGridViewAutoSizeRowMode.AllCells, true);
+        }
+
+        /// <summary>Gives the rows the height the new font needs, as when a dialog scales its page.</summary>
+        protected override void OnFontChanged(EventArgs e)
+        {
+            WindowHandlers.Run(_what, () =>
+            {
+                base.OnFontChanged(e);
+                if (Rows.Count == 0)
+                {
+                    return;
+                }
+
+                var height = LineHeight();
+                foreach (DataGridViewRow row in Rows)
+                {
+                    row.Height = height;
+                }
+            });
         }
 
         /// <summary>The place of the row about this, or of the row now where it was.</summary>
