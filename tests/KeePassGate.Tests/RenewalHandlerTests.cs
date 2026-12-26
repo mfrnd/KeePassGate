@@ -1802,6 +1802,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_renewal_whose_dialog_a_lock_took_away_is_written_down_as_the_lock_takes_it()
         {
             // At KeePass's exit the close of every database takes the dialog away inside the press

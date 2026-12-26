@@ -705,6 +705,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_change_of_the_display_s_colors_reaches_every_row_and_the_box_of_a_tab_that_takes_no_press()
         {
             // A high contrast setting turned on or off while the dialog stands: the table takes the
@@ -1054,6 +1056,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void Nothing_is_written_at_a_press_and_OK_writes_once_as_the_dialog_closes()
         {
             var rules = new FakeNodeRules();
@@ -1090,6 +1094,8 @@ namespace KeePassGate.Tests
         [Test]
         [TestCase(DialogResult.Cancel)]
         [TestCase(DialogResult.None)]
+        [NonParallelizable]
+        [Desktop]
         public void Any_close_but_OK_writes_nothing(DialogResult result)
         {
             var rules = new FakeNodeRules();
@@ -1113,6 +1119,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void An_OK_with_nothing_changed_writes_nothing()
         {
             var rules = new FakeNodeRules();
@@ -1139,6 +1147,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void An_OK_once_the_tab_stopped_taking_presses_writes_nothing_and_tells_each_press_not_kept()
         {
             // A record landed while the dialog stood, and the reading made again gives a reason no
@@ -1183,6 +1193,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_refused_OK_is_told_once_the_dialog_has_closed_and_never_at_a_press()
         {
             var rules = new FakeNodeRules { Refusal = GrantTab.NotKept + "the TAN wizard dialog is open on this database" };
@@ -1214,6 +1226,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_tab_that_takes_no_press_watches_no_close()
         {
             var rules = new FakeNodeRules();
