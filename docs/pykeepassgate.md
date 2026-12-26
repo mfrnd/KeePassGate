@@ -722,8 +722,8 @@ platform. Input that does not decode is refused, exit 2,
 rather than stored as other text, and so is input that ends before a line, piped or typed: an
 empty value is an empty line, which a pipe sends as a line break and a person as Enter on its own.
 Input holding more than a line is refused too, exit 2 with nothing sent, rather than cut to its
-first: a value over several lines, such as a key in PEM, is a program's to send, which takes any
-string. **So a value piped in is read to the end of input**, and whatever sends it must close the
+first: [a value over several lines](#what-a-text-may-hold), such as a key in PEM, is a program's to
+send. **So a value piped in is read to the end of input**, and whatever sends it must close the
 pipe: a producer that sends its line and holds the pipe open holds the command with it. The same
 holds for every value read this way, an invitation and a field's value among them.
 
@@ -866,6 +866,37 @@ seconds, during which KeePass does not respond, and writes take their turn: one 
 than 20 seconds behind others is `GateBusy`.
 [`architecture.md`](architecture.md#how-one-request-is-decided) states what else a save carries with
 it.
+
+## What a text may hold
+
+**The gate refuses a text KeePass would do something with**, in every call that writes a text: a
+field of an entry or its name, a group's name and notes, the name of an attachment. The call raises
+`RouteRefused` with `.status` `400`, nothing is written, and `.error` names the reason:
+
+- **`placeholder`**: KeePass would evaluate the text rather than keep it. It holds a placeholder
+  such as `{USERNAME}`, a reference to another entry, or a name between two percent signs that looks
+  like an environment variable's, such as `%API_KEY%`. Everything else is ordinary text and is
+  stored, `${HOME}`, `{id}` and a web address encoded in UTF-8 among it; an older encoding can be
+  refused. In Chinese, Japanese and Russian texts a drive letter `C:` or `S:` directly behind
+  certain characters is refused too, because KeePass may show such a character as a brace; a space
+  between them is enough. Of generated passwords of 20 characters about 1 in 650 is refused:
+  generate another, or leave `{` and `%` out of what is generated. A password somebody else chose
+  goes into an attachment, or the operator enters it in KeePass.
+  [What a program may write](access-control.md#what-a-program-may-write) lists what else an honest
+  program is refused.
+- **`control character`**: the text holds a character it has no use for. A title, a user name, a
+  password, a URL and the name of a group are one line: no tab, no line break, none at the end
+  either, so take off the line break that reading a file or the output of another program often
+  leaves there, and none of the characters that embed, override or isolate a direction, which can
+  come along when text is copied. Notes and custom fields take all of these, so a value over several
+  lines, such as a key in PEM, goes there or into an attachment. No text holds a character from
+  `U+007F` to `U+009F` or of a symbol font, `U+F020` to `U+F0FF`, such as a bullet copied out of
+  Word.
+
+The name of a field or an attachment takes none of these characters either, and a field's name no
+brace: the answer is `malformed` or `control character`. **What the entry already holds makes no
+difference**: a program that reads an entry and writes all of it back is refused over a reference
+the operator put there, so give an update only what is to change.
 
 ## Fields and attachments
 
@@ -1265,7 +1296,7 @@ except api.RouteRefused:
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. Where the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
-| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#what-a-text-may-hold), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` alone: a value it will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.COMPILES` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |

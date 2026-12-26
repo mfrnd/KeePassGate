@@ -3455,6 +3455,31 @@ namespace KeePassGate.Tests
             Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nor was an entry made with it");
         }
 
+        [TestCase("{", TestName = "an opening brace")]
+        [TestCase("}", TestName = "a closing brace")]
+        [TestCase("a{b}c", TestName = "a pair of braces")]
+        public void The_name_of_a_field_holds_no_brace_and_the_name_of_an_attachment_may(string name)
+        {
+            // KeePass reaches a field by its name between two braces, so a brace in the name ends
+            // that early or begins it again, and KeePass's own dialog for a field takes none. No
+            // name of an attachment is ever written that way.
+            _vault.Granting(_group, AllButProtected);
+
+            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(("name", name), ("value", "invented")));
+            var made = MadeWith(name);
+            var attachment = Send("POST", "/entries/" + _entry + "/attachments", Bodies.Of(("name", name), ("content", "aW52ZW50ZWQ=")));
+
+            foreach (var answer in new[] { field, made })
+            {
+                Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
+                Assert.That(answer.Json, Does.Contain("malformed"));
+            }
+
+            Assert.That(_vault.Field(_entry, name), Is.Null);
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nor was an entry made with it");
+            Assert.That(attachment.Status, Is.EqualTo(VaultHandlers.Created), attachment.Json);
+        }
+
         [TestCase("Pass\\u200Bword", "Pass\u200Bword", TestName = "a zero-width space")]
         [TestCase("Pass\\u200Cword", "Pass\u200Cword", TestName = "a zero-width non-joiner")]
         [TestCase("Pass\\u200Dword", "Pass\u200Dword", TestName = "a zero-width joiner")]
@@ -4421,23 +4446,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_URL_is_stored_as_written_whatever_KeePass_would_make_of_it()
+        public void A_URL_is_stored_as_written_whatever_Windows_would_start_for_it()
         {
-            // Every route that writes a URL stores it as it arrives. What KeePass's Open URL makes
-            // of a reference, a variable, a path or a command is the operator's to weigh, and
-            // docs/access-control.md is where the operator learns what that is.
+            // Every route that writes a URL stores it as it arrives, a command line, a path or a
+            // share as much as a web address. What KeePass's Open URL hands to Windows is the
+            // operator's to weigh, and docs/access-control.md is where the operator learns what
+            // that is. What KeePass would evaluate in a URL is refused, as in every other text,
+            // which `EveryWrittenTextTests` asks of each route.
             _vault.Granting(_group, AllButProtected);
-            var planted = "https://invented.example/?p={REF:P@I:0123456789ABCDEF}&t=%TEMP%";
+            const string Share = "\\\\invented.example\\share\\tool.exe";
 
             Assert.That(Send("POST", "/entries/" + _entry + "/fields",
                 Bodies.Of(("name", "URL"), ("value", "cmd://invented.example"))).Status, Is.EqualTo(201));
-            Assert.That(Send("PUT", "/entries/" + _entry + "/fields/URL",
-                Bodies.Of(("value", "\\\\invented.example\\share\\tool.exe"))).Status, Is.EqualTo(200));
-            Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("URL", planted))).Status, Is.EqualTo(200));
-            Assert.That(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("URL", planted))).Status,
+            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo("cmd://invented.example"));
+            Assert.That(Send("PUT", "/entries/" + _entry + "/fields/URL", Bodies.Of(("value", "C:\\invented\\tool.exe"))).Status,
+                Is.EqualTo(200));
+            Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("URL", Share))).Status, Is.EqualTo(200));
+            Assert.That(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("URL", Share))).Status,
                 Is.EqualTo(201));
 
-            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo(planted));
+            Assert.That(_vault.Field(_entry, "URL"), Is.EqualTo(Share));
         }
 
         [Test]

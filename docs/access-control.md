@@ -1,5 +1,8 @@
 # Deciding what a profile reaches
 
+<!-- The field KeePassRPC keeps in an entry, named the way that plugin names it. -->
+<!-- cspell:ignore KPRPC -->
+
 A profile is a name the database keeps. On its own it grants nothing. The rules that give it
 meaning are set for groups and entries, on the **KPG** tab of the group and entry dialogs.
 
@@ -332,43 +335,114 @@ an entry that is there or with an entry it makes. This is worth more than it loo
 quietly replaces a password with a password somebody else chose has taken the account, and nothing
 in a log of "an entry was updated" states which happened.
 
-**A write verb reaches further than the entry it is written on.** KeePass resolves what some
-fields hold rather than using them as they stand: a URL it is told to open, a value being copied, an
-auto-type sequence. A reference to another entry is resolved against the whole open database, which
-knows nothing about these rules. So a program that may change one entry can put a reference to
-another entry's password where the operator's own click resolves it. So give `U` and `C` as
-carefully as `R`, and treat a program holding a write verb on one entry as a program whose values
-are going to be read and acted on.
+**What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
+encrypted in memory, the password by default, and an operator can mark any field or unmark one. A
+field nobody protected is not a secret here however secret it reads, so a program given `R` and not
+`P` will still be told what is in the notes if nothing protects them.
 
-**The gate stores a URL as it is written, whatever KeePass will make of it.** Opening an entry's
-URL is where KeePass does the most with what a program wrote. It resolves a reference in it, so the
-URL can carry another entry's password to the host it names. It replaces `%NAME%` with the value of
-an environment variable. It hands a path, a network share or any scheme Windows has a program for
-to that program. And with a URL override switched on, under **Tools**, **Options**,
-**Integration**, it puts the URL into a command line, with the entry's user name or password where
-the override names them. KeePass asks first only before it runs a command line, and that question
-can be switched off. So don't open a URL a program may have written.
+## What a program may write
+
+**A write verb reaches further than the entry it is written on.** KeePass evaluates what a field
+holds rather than using it as it stands, whoever wrote it. It replaces placeholders such as
+`{USERNAME}`, references to other entries and environment variables such as `%TEMP%`, and some
+placeholders act, to make a new password for instance, or to start a program, which KeePass asks
+about first while that question is switched on. It does so when an entry is selected, copied, typed,
+opened, printed or exported, and over the whole open database, without regard to these rules. So a
+program that may change one entry could have the operator's own click read, change or send away what
+the rules never let that program reach.
+
+**So the gate refuses a text KeePass would evaluate**, wherever a program writes it: a field of an
+entry or its name, a group's name and notes, the name of an attachment. The program is answered
+`placeholder` and nothing is stored. That covers KeePass's own placeholders and references, the
+placeholders other plugins have announced to KeePass, and any name of three characters or more
+between two percent signs that looks like a variable's, such as `%API_KEY%`, since a computer the
+database is opened on may have it. It does not cover the placeholders of a plugin that announces
+none, nor those of another program that opens the database. A link in the pane under KeePass's entry
+list is evaluated as it is shown there, which is not always as it is stored, so the gate searches
+the text as that pane may show it. Everything else is ordinary text and is stored: a brace, a
+percent sign, `${HOME}`, `{id}`, and a web address encoded in UTF-8.
+
+**An honest program is refused such a text as well, with no exemption:**
+
+- notes that describe placeholders, a text such as `${PASSWORD}` or `{{password}}` from a template,
+  and the route of an API such as `/entries/{uuid}`
+- a path such as `%APPDATA%\Invented`, `LIKE '%name%'` in SQL, and a web address in an encoding
+  older than UTF-8
+- `{s:` and `{c:`, as serialized PHP and short maps in YAML hold them
+- in Chinese, Japanese and Russian texts, a drive letter `C:` or `S:` directly behind certain
+  characters, because KeePass may show such a character as a brace; a space between them is enough
+- the field `KPRPC JSON`, in which the browser extension Kee keeps its older configuration of an
+  entry through its KeePass plugin KeePassRPC, with `{USERNAME}` and `{PASSWORD}` in it; reading
+  that field, and changing other fields of such an entry, is not affected
+- about 1 in 650 generated passwords of 20 characters, so the program generates another, or leaves
+  `{` and `%` out; a password somebody else chose goes into an attachment, or the operator enters it
+  in KeePass
+
+**It refuses the characters KeePass would press keys for as well.** KeePass types a line break as
+Enter, a tab as Tab and one invisible character as Delete, so a user name holding a line break would
+move the password typed after it into whatever has the focus by then. A title, a user name, a
+password, a URL and a group's name are therefore one line each, as in KeePass's own dialogs, and
+hold none of the characters that embed, override or isolate a text direction either, which can make
+an address look like another. Notes and custom fields keep line breaks and tabs, so a value over
+several lines, such as a key in PEM, belongs there or in an attachment. No text holds a character of
+Windows' symbol fonts, such as a bullet copied out of Word, since KeePass shows it as another
+character. The program is answered `control character`.
+
+**What the operator builds on a program's values is the operator's to answer for.** A text of the
+operator's own that takes in what a program may write puts the program's value beside something
+else, and two harmless pieces can make a placeholder together. That goes for a URL or a field with
+placeholders in it, a URL override, KeePass's ready-made overrides for `ssh` among them, a trigger,
+and a reference from another entry. So such a text is to take in only what is written by programs
+trusted with the whole database. That means every program with a rule granting `C` or `U` on the
+entry the value comes from, or on the group whose name or notes it takes in. The KPG tab there lists
+those rules, but not a program whose rule has been taken away since, and what that program wrote is
+still there. So give `U` and `C` as carefully as `R`. Three things are easy to miss:
+
+- **A reference that searches, such as `{REF:P@T:Bank}`, takes the first match in the whole
+  database**, so a program allowed to make or rename any entry in it can become what the reference
+  finds. A reference by identifier, which KeePass's own dialog proposes, always finds the same
+  entry.
+- **A reference by identifier that stands alone in its field joins nothing**, so what a program
+  wrote makes no placeholder there. What it brings is the program's all the same: in a URL it
+  decides where the URL leads, and in a title which window auto-type picks.
+- **An auto-type sequence naming whole fields is safe from placeholders**, since KeePass escapes
+  what it types, but a line break in a custom field it names is typed as Enter.
+
+**What is in the database already is not looked at**: the gate checks what a program sends, and
+nothing that was typed in KeePass or came with a merge.
+
+**The gate does not check where a URL points.** KeePass hands a path, a network share or any scheme
+Windows has a program for to that program, with nothing asked, and asks before it runs a command
+line, `cmd://`, only while that question is switched on. And with a URL override switched on, under
+**Tools**, **Options**, **Integration**, it puts the URL into a command line, with the entry's user
+name or password where the override names them. So don't open a URL a program may have written.
 
 **A link in an entry's notes is opened the same way, and by a single click.** The entry view, the
 pane under the entry list, makes a link of a web address in the notes, the title, the user name or
-a field of the entry's own, percent signs and all, and clicking it hands it to the browser as
-opening the URL does: `%NAME%` becomes the value of the environment variable of that name first,
-and nothing asks. A brace ends such a link, so a reference does not travel this way. So a program
-that may write an entry can put an address of its choosing there with a variable's name in it, and
-the operator's click sends the variable's value to that address. A percent sign is as ordinary in a
-note as a brace is, so the gate stores it as written, and a link in an entry a program may have
-written is to be left alone as its URL is.
+a field of the entry's own, and clicking it hands it to the browser as opening the URL does, with
+nothing asked. So a link in an entry a program may have written is to be left alone as its URL is.
+
+**A link in an attachment can do what the gate refuses everywhere else.** What an attachment holds
+is not checked, and a click on a link in KeePass's own attachment editor or viewer evaluates the
+link's address, with the placeholders and the references to other entries in it, but not the
+placeholders about the entry itself, such as `{USERNAME}`. In an `.rtf` file that address can differ
+from the address shown. So don't click a link in an attachment a program may have written.
 
 **Global auto-type chooses an entry by its title.** When the operator presses KeePass's global
 auto-type hot key, an entry matches if its title is contained in the title of the window in front,
 and when only one entry matches, KeePass types its user name and password into that window without
 asking. So a program with `U` on an entry can rename it after a window whose title the program
 chooses, such as a web page it serves, and the operator's next press of the hot key there types a
-password the rules never let it read. KeePass resolves a reference in what it types, so a reference
-in the user name types another entry's password as well. Where KeePass is also set to match on an
-entry's URL, the URL can do the same.
+password the rules never let it read. Where KeePass is also set to match on an entry's URL, the URL
+can do the same.
 To see which entry is about to be typed, turn on **Always show global auto-type entry selection
 dialog** under **Tools**, **Options**, **Advanced**.
+
+**A browser extension chooses an entry by its URL.** An extension that fills in passwords picks the
+entry for a page by the entry's URL, so a program that may change the URL also chooses the page the
+password is filled in on. For Kee, the field `KPRPC JSON` holds further addresses as well, and the
+setting for filling in and submitting without asking, read in KeePassRPC's public source and not
+tested.
 
 **A write verb can also push an entry's older versions out of its history.** Every change the gate
 makes to an entry first keeps the entry as it was, as an edit in KeePass does, and KeePass keeps
@@ -400,12 +474,8 @@ a variation selector or a Hangul filler among them, so a program holding `C` can
 field drawn exactly as `Password`, beside the real `Password` and holding what the program chose,
 for the operator to type a credential into or copy from. A name is not checked for looking like
 another in any other way: a letter from another script, or a space at the end, still makes a name
-of its own, which the entry's **Advanced** tab shows beside the others.
-
-**What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
-encrypted in memory, the password by default, and an operator can mark any field or unmark one. A
-field nobody protected is not a secret here however secret it reads, so a program given `R` and not
-`P` will still be told what is in the notes if nothing protects them.
+of its own, which the entry's **Advanced** tab shows beside the others. A field's name holds no
+brace, as in KeePass's own dialog.
 
 **A removal can answer "busy" for a moment.** If the database has never had a recycle bin, the
 first removal makes one, and while the Database Settings dialog is open it holds its own copy of that

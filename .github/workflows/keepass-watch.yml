@@ -71,6 +71,7 @@ jobs:
           1. Write $latest into \`keepass.version\`.
           2. Run \`.\\build.ps1 -Task KeePass\`. \`tools/KeePass.ps1\` refuses the version, since \`keepass.sha256\` has no line for it, prints the hash of the archive that arrived and keeps the archive.
           3. Check that hash against the hash KeePass publishes, and that the \`KeePass.exe\` inside the archive carries a valid Authenticode signature of KeePass's author, as the refusal shows how; nothing checks the signature after this. Then add the line to \`keepass.sha256\`.
-          4. Run the gate and the end to end tier against it, and open a pull request.
+          4. Compare the four source files in which KeePass replaces placeholders with those of the release that was pinned, and add what is new to the gate's list, as \`TESTING.md\` sets out under \"What to check about placeholders when KeePass moves\". The gate stores a placeholder that is not on it.
+          5. Run the gate and the end to end tier against it, and open a pull request.
 
           Opened by \`.github/workflows/keepass-watch.yml\`."

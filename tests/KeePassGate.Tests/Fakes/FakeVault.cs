@@ -259,6 +259,13 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
+        /// Those of the five fields every entry has, until a test sets another plugin's. Counted
+        /// nowhere, as the real answer asks the database nothing.
+        /// </summary>
+        public IReadOnlyCollection<string> AnnouncedPlaceholders { get; set; } =
+            new[] { "{Title}", "{UserName}", "{Password}", "{URL}", "{Notes}" };
+
+        /// <summary>
         /// Whether one of an entry's strings is protected, which is the name or the flag.
         /// </summary>
         /// <remarks>

@@ -956,7 +956,9 @@ route naming the entry or creating, `openapi.yaml` §515. The audit records whic
 overwrite a password, and one holding `create` without it may add a field but not a protected one.
 That half matters more than it first looks: reading a credential is the attack everybody pictures,
 and replacing one with a credential the caller already knows is the quieter one, invisible in a log
-that records only that an update happened.
+that records only that an update happened. **Nor may such a rule leave the overwriting to KeePass**:
+a URL can hold a text that makes KeePass replace the password as the operator opens it, so a text
+KeePass would evaluate is refused whatever the rule grants, §146.
 
 **What it is keyed on is the database's own mark, not on what reads like a secret.** A password
 somebody unprotected is not covered, and notes full of secrets that nobody protected are not covered
@@ -1218,6 +1220,66 @@ the box on that node does not show it.
 `AclResolver` returns why as well as whether, naming the node whose rule decided by its identifier
 and never by its title, because those reasons reach the audit log, §120, and a log is meant to be
 readable by somebody not entitled to know what the database holds.
+
+### What a text a client writes may hold §146
+
+**A text KeePass would evaluate is refused wherever a client writes it**, `400 placeholder`. KeePass
+replaces placeholders, references to other entries and environment variables in what a field holds,
+whoever wrote it, as the operator selects, copies, types, opens or prints an entry, over the whole
+open database and without regard to these rules. Some placeholders act. So a client allowed to
+change a single entry could have the operator's own click hand it another entry's password or start
+a program. This reverses storing every value as written and warning the operator: selecting an entry
+evaluates it, so there was no moment to look first.
+
+**The rule is the search KeePass makes, made before the text is stored**, `openapi.yaml` §516:
+
+- KeePass searches for fixed strings, and they are **a list in the plugin**, `Placeholders`, since
+  KeePass hands out only the names of the five standard fields and what other plugins announce,
+  which are read at each write. The beginning of a placeholder is enough, since KeePass joins some
+  texts before it searches them.
+- **A name between two percent signs is refused for its look**, such as `%API_KEY%`, since another
+  computer may have a variable this computer lacks. An address encoded in UTF-8 is stored, and an
+  older encoding can be refused.
+- The text is searched **as the pane under KeePass's entry list may show it**, since a link clicked
+  there is evaluated as it is shown: without some tags, and with a brace for each of some 300
+  characters, most of them Chinese or Japanese, `FINDINGS.md` section 27.
+- **Everything else is ordinary text**: a brace, a percent sign, `${HOME}`, `{id}`. Of random
+  passwords of 20 characters about 1 in 650 is refused, and none without `{` and `%`.
+
+It is kept this simple, the ruling of 2026-12-24, because granular rules are hard to maintain and to
+understand.
+
+**A title, a user name, a password, a URL and a group's name are one line**, as in KeePass's own
+dialogs. A line break there, or another character KeePass would press a key for, is
+`400 control character`: a user name of two lines moved the password typed after it into whatever
+had the focus by then. Notes and custom fields keep line breaks and tabs.
+
+**The answer never depends on what the database holds**, so a value that is there already is no
+exception: a client that may write it and not read it could send guesses and be told by the
+exception which was right. The handlers ask it rather than a schema, because what a text may hold
+follows from the name of its field, which can be in the path.
+
+**Given up**:
+
+- where a URL leads, §140
+- a placeholder of a later KeePass, until the list has it, `TESTING.md`
+- the placeholders of other programs, and of a plugin that announces none
+- a placeholder a plugin announces with a tag or one of those 300 characters in its own name
+- a variable whose name does not look like `%API_KEY%`, such as Windows' own `OS`, or whose first
+  two characters complete an encoded character that begins before it
+- what the operator builds on a client's values, the ruling of 2026-12-23: a URL or a field with
+  placeholders in it, a URL override, a trigger or a reference is to take in only what clients
+  trusted with the whole database write, since two harmless texts can make a placeholder together,
+  `docs/access-control.md`
+- what an attachment holds, though KeePass evaluates a link clicked in it
+- what is in the database already, since nothing tells the operator's own texts from a client's
+- that a refusal can tell a client what another plugin announces
+
+**Weighed and not taken**: refusing any name between braces, `${HOME}` among them; the strings in
+KeePass's program, which puts some together as it runs; KeePass's own evaluation, which passes over
+the placeholders that act and depends on the computer; storing a text whose placeholders reduce to a
+constant, since a client can store the constant; and a lookup of this computer's variables, since
+another computer may have others.
 
 ## 7. Spec-first routing §118
 
@@ -2971,30 +3033,31 @@ either.
 
 ### C9. A write verb reaches whatever KeePass does with a URL §140
 
-**The objection stands, and is accepted until one checker can answer it.** The gate stores a value
-as written and KeePass decides later what it means, and opening an entry's URL is where KeePass does
-the most with it, on the operator's double-click:
+**The objection stands for where a URL leads, and is accepted until one checker can answer it.** A
+URL holding a placeholder, a reference to another entry or an environment variable is refused as any
+other text KeePass would evaluate, §146, so a client that may change one entry can no longer have
+the operator's double-click send another entry's value to a host of the client's. What KeePass does
+with the URL as it stands is left:
 
-- it resolves a field reference against the whole open database, which knows nothing about these
-  rules, so a client holding `update` on one entry can store a URL that sends another entry's
-  password to the host it names;
-- it replaces `%NAME%` with the value of an environment variable;
-- it hands a path, a network share or any scheme Windows has a program for to that program;
+- it hands a path, a network share or any scheme Windows has a program for to that program, with
+  nothing asked;
+- it runs a `cmd://` URL as a command line, and asks first only while that question is switched on;
 - an enabled URL override puts the URL into a command line, with the entry's user name or password
   where its template names them.
 
-KeePass asks first only before it runs a command line, and that question can be switched off. An
-override that names a field needs no URL write at all: KeePass's built-in PuTTY template for `ssh`
-leaves `{USERNAME}` unquoted, so a user name a client wrote adds arguments to the program it starts.
+An override that names a field needs no URL write at all: KeePass's built-in PuTTY template for
+`ssh` leaves `{USERNAME}` unquoted, so a user name a client wrote adds arguments to the program it
+starts.
 
-Two refusals were tried. The first refused `{` and `cmd://` and was a deny-list that every reading of
-KeePass found short. An allow-list of plain `http` and `https` addresses followed, reading KeePass's
-overrides and environment to decide, and it still left open the field an override names. Which URL
-is safe depends on what KeePass is set to do as much as on what the URL holds, and on which client
-wrote it, so what is to answer this is **one URL checker given the context of the gate and of
-KeePass**, applying different controls by it. Until that exists, every URL is stored as written,
-`docs/access-control.md` warns the operator against opening one a program may have written, and
-nothing here claims more. A refusal for one more case is not the fix: it is the shape this replaced.
+Two refusals were tried. The first refused `{` and `cmd://` and was a deny-list that every reading
+of KeePass found short. An allow-list of plain `http` and `https` addresses followed, reading
+KeePass's overrides and environment to decide, and it still left open the field an override names.
+Which URL is safe depends on what KeePass is set to do as much as on what the URL holds, and on
+which client wrote it, so what is to answer this is **one URL checker given the context of the gate
+and of KeePass**, applying different controls by it. Until that exists, a URL is stored wherever it
+leads, `docs/access-control.md` warns the operator against opening a URL a program may have written,
+and nothing here claims more. A refusal for one more kind of address is not the fix: it is the shape
+this replaced.
 
 ### C10. A client that may write can grow an entry as far as it likes §142
 

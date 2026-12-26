@@ -471,6 +471,12 @@ $env:KPG_WRITE_REFERENCE_VECTORS = '1'
 dotnet test tests\KeePassGate.Host.Tests --filter "FullyQualifiedName~ReferenceVectorsTests"
 ```
 
+**And it holds KeePass to leaving alone what a client may write**, `DESIGN.md` §146.
+`PlaceholdersAgainstKeePassTests` makes texts at random out of KeePass's placeholders and pieces of
+them and has KeePass evaluate those the plugin lets through, on their own, joined as KeePass joins
+them and as its pane under the entry list shows them. Each has to come back as it went in. What the
+plugin refuses is not evaluated, since it can start a program or replace a password.
+
 **What it cannot do is show those dialogs.** `Show` throws inside the message pump outside a running
 KeePass, and WinForms answers with its unhandled-exception dialog, which blocks the run until
 something kills it. So `SnapshotHazardTests` measures the group dialog's custom data snapshot in two
@@ -917,6 +923,23 @@ ignore themselves, over a directory with no KeePass in it. What such a run is:
   so `build.ps1` refuses the parameter with any other task. A directory for an earlier release is
   provided the way any release is: by pinning it in `keepass.version` for one run of
   `.\build.ps1 -Task KeePass`, which `keepass.sha256` allows for every release it has a line for.
+
+## What to check about placeholders when KeePass moves
+
+The gate refuses a text holding a string KeePass would replace or act on, `DESIGN.md` §146, and
+those strings are a list in `Placeholders`. A placeholder that a new release brings is stored until
+the list has it, and no test fails. KeePass publishes the source of every release, so moving
+`keepass.version` includes comparing the new release with the pinned release in the four files that
+hold the whole of KeePass's search, all under `KeePass/Util`:
+
+- `Spr/SprEngine.cs` and `Spr/SprEngine.PickChars.cs`, for most of the strings
+- `EntryUtil.cs`, for new passwords, one-time passwords and the choice of a field
+- `AppLocator.cs`, for the browsers
+
+A string that is new there goes into `Placeholders`, as far as its parameters where it takes any,
+and into `REFUSED` in the reference client's `refs.py`, and a string that is gone comes off both:
+`test_refs.py` holds the two lists to each other. The files are read for what they do and nothing is
+copied out of them, since KeePass's license is not this repository's.
 
 ## What the client tier is for
 

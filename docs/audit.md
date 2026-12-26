@@ -88,9 +88,10 @@ answered and not what came of the request, so a request can be `permitted` here 
 answered with a refusal of its body, `404 no field` or `404 no attachment`, a conflict, `412`,
 `503 busy`, `503 locked` or a failure. None of those gets a line of its own: what the request came
 to is what the program was answered. Why a change was refused is in the plugin's log, a warning
-per refusal, a change's `412` included, which is where to look when a program's writes keep coming
-back `busy`: some of the reasons, a dialog left open or a database file changed on disk, clear only
-when somebody at the desk acts.
+per refusal, a change's `412` and a text refused as `placeholder` or `control character` included,
+while a body that is `malformed` leaves none. That is where to look when a program's writes keep
+coming back `busy`: some of the reasons, a dialog left open or a database file changed on disk,
+clear only when somebody at the desk acts.
 
 **`refused` can stand beside `busy` as well.** A read is decided while KeePass is held still for
 it, and a change is asked about the same way as it arrives, before it waits for its turn. When

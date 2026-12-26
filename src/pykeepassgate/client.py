@@ -1348,7 +1348,8 @@ class GateClient:
         is `RouteRefused` with `404`. A name that is one of the five standard fields, or that the
         database cannot tell from one of them or from another name in `fields`, is `409`, and a
         name `create_field` would refuse as malformed, a name beginning `KPG.` among them, is
-        `400`, the answer `create_field` gives it.
+        `400`, the answer `create_field` gives it. A text KeePass would evaluate is
+        `400 placeholder`, and a line break in a text of one line `400 control character`.
 
         **Every create carries a create key**, `create_key` or a key made fresh for this call by
         `new_create_key`: a random value made for this one create, sent with every try of it and
@@ -1570,7 +1571,7 @@ class GateClient:
         `update_group` says of a group.
 
         A name beginning `KPG.` is `RouteRefused` with `400 malformed`, as `create_entry` answers
-        it among its `fields`.
+        it among its `fields`, and a name or a value KeePass would evaluate `400 placeholder`.
         """
         body: dict[str, Any] = {"name": name, "value": value}
         if protected:

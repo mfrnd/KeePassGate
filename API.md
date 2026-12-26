@@ -157,6 +157,13 @@ username is what KeePass's own Add Entry dialog fills in, so if it is ever wante
 about what `createEntry` fills in rather than a value to read. And the recycle bin is out of reach,
 so naming it is all a route would do.
 
+**Writing a reference or a placeholder.** A text KeePass would evaluate is refused wherever a client
+writes it, `DESIGN.md` §146, so no route makes an entry that borrows its password from another
+entry. A field reference read is the text it is, `openapi.yaml` §512, and the reference client
+follows it under the caller's own rules. Written, KeePass would follow it under nobody's. So
+references are the operator's to make, in KeePass, and a client that sends back all it read of an
+entry is refused over a reference among it: an update writes only what it names.
+
 **Destroying what a removal keeps.** The recycle bin is out of reach, so an entry already in it is
 answered `404`, and no operation clears an entry's history: each keeps an overwritten or removed
 value recoverable, and making it unrecoverable is the operator's, in KeePass, as emptying the bin
