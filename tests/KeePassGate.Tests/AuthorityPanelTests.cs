@@ -2672,6 +2672,37 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_change_to_the_authority_withdraws_the_dialog_s_code_and_names_an_earlier_code_still_out()
+        {
+            // The gate resolves a code against the live database until OK, so the page follows the
+            // codes of the authority served and not of the authority the dialog holds.
+            var pending = new PendingDatabase(_database, null);
+
+            using (var book = new InvitationBook(_log))
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new PendingInvitations(book), null))
+            {
+                panel.CreateAuthority();
+                pending.Apply();
+                panel.Describe();
+                var digest = Digest();
+                panel.InviteClient();
+                Assume.That(book.For(digest), Is.Not.Empty);
+
+                panel.RecreateAuthority();
+
+                Assert.That(book.For(digest), Is.Empty, "the code made on this dialog still pairs");
+                Assert.That(TextBox(panel, GateTab.InvitationBoxName).Text, Is.Empty);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingAuthorityNotice));
+
+                book.Invite(digest);
+                panel.Describe();
+
+                Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Does.StartWith("Expires in"));
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingCodeOutNotice));
+            }
+        }
+
+        [Test]
         public void A_code_from_an_accepted_dialog_is_not_the_profile_edit_s_to_take_back()
         {
             // What the edit takes back is what Cancel would: the codes made on this dialog.
@@ -2713,8 +2744,8 @@ namespace KeePassGate.Tests
                 Assume.That(panel.ProfilesAreWaiting, Is.True);
                 Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.InviteNoticeName).Text,
-                    Is.EqualTo(GateTab.PendingProfilesCodeOutNotice));
-                Assert.That(GateTab.PendingProfilesCodeOutNotice, Does.Contain("still pairs"));
+                    Is.EqualTo(GateTab.PendingCodeOutNotice));
+                Assert.That(GateTab.PendingCodeOutNotice, Does.Contain("still pairs"));
 
                 // Brought up to date as the countdown is, since a code runs out on the clock and
                 // nothing redraws the tab for it.
