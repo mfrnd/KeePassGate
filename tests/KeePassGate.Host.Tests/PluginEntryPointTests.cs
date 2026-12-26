@@ -298,6 +298,20 @@ namespace KeePassGate.Host.Tests
             Assert.That(Logged(line), Is.True, "the log's writer outlived the unload");
         }
 
+        [Test]
+        public void A_defect_in_a_window_that_outlives_the_unload_is_recorded_and_ends_nothing()
+        {
+            // A dialog of the plugin's can still stand as KeePass unloads it, and what a handler of
+            // it throws would otherwise reach WinForms, which shows a dialog of its own.
+            Assert.That(_plugin.Initialize(new FakePluginHost()), Is.True);
+            _plugin.Terminate();
+
+            var defect = "a handler's defect after the unload " + Guid.NewGuid().ToString("N");
+            Assert.DoesNotThrow(() => WindowHandlers.Run(defect, () => { throw new InvalidOperationException(); }));
+
+            Assert.That(Logged(defect), Is.True);
+        }
+
         /// <summary>The plugin's log, as it holds it now.</summary>
         private IGateLog Log()
         {

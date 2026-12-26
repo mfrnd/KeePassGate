@@ -317,7 +317,7 @@ namespace KeePassGate
             // codeql[cs/catch-of-all-exceptions] the Tools menu item, a kind of catch-all DESIGN.md §141 lists
             catch (Exception error)
             {
-                _incidents.Record("the status window could not be shown", error);
+                Report("the status window could not be shown", error);
             }
         }
 
@@ -637,8 +637,9 @@ namespace KeePassGate
 
             Attempt("failed to stop", () =>
             {
+                // The place window handlers record a defect at stays: a dialog of the plugin's can
+                // outlive this call.
                 CaptureGuard.Wanted = () => false;
-                WindowHandlers.Incidents = null;
             });
 
             Attempt("failed to take the grant editor off the group and entry dialogs", () =>
@@ -798,9 +799,11 @@ namespace KeePassGate
             _incidents = null;
             _log = null;
 
-            // KeePass's own object, and holding it after an unload keeps this plugin's graph
-            // reachable from it for as long as the process lives.
+            // KeePass's own object, and the writer that reaches its window: holding either after an
+            // unload keeps this plugin's graph reachable for as long as the process lives. The
+            // settings stay for a window of the plugin's that outlives this call.
             _pluginHost = null;
+            _writer = null;
         }
 
         /// <summary>
