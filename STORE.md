@@ -5128,8 +5128,9 @@ entry of height 1 that names nothing and restates the keep records and the forma
 version record is written before the authority, where the measured write has it after the keep
 records; no identifier and no reading depends on the order of a write's records. The write is taken
 over a store in which keys are found and judged, whatever its state: whole, stopped, with or without
-room (§643), split within `StoreFormat.MaxKeys` and outdated; it is refused where no key is found,
-which Create starts, and past the ceiling on keys, where no key can be named. It goes into a group
+room (§643), split and outdated. It is refused where no key is found, which Create starts, and where
+`StoreFormat.MaxKeys` keys or more are found: past the ceiling no key can be named, and at it the
+new key would pass the ceiling, so that no key is judged. It goes into a group
 of the plugin's own made for it (§606). The write records the database's recycle bin under the new
 key in a version of its own, and makes it first where the bin is switched on and not there yet
 (§619).
@@ -5152,10 +5153,11 @@ class §639 accepts.
 
 **What the page offers** (S28, settled). **Start store again**, on the Certificate Authority page in
 the place of Create, wherever a key is found and judged and Create has nothing to do: a whole store
-with an authority standing or damaged, a stopped store with room or without, a split store within
-`StoreFormat.MaxKeys` and an outdated store; not where no key is found, which Create starts, nor
-where several authorities stand in a whole store, where the chooser takes Create's place, nor past
-the ceiling on keys, nor while nothing is written into the store in this session, nor a second time
+with an authority standing or damaged, a stopped store with room or without, a split store and an
+outdated store; not where no key is found, which Create starts, nor
+where several authorities stand in a whole store, where the chooser takes Create's place, nor where
+`StoreFormat.MaxKeys` keys or more are found, nor while nothing is written into the store in this
+session, nor a second time
 while a start waits for the dialog's OK. Its tooltip states what it does. Under a split or an
 outdated store, and under a stopped store the seal cannot lift, the page's last line names it as the
 way out. The press asks first in the form Delete asks, "No" the default, in the words of the warning

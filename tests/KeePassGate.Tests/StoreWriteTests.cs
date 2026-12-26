@@ -1829,6 +1829,41 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_start_is_offered_and_taken_where_its_key_is_the_last_within_the_ceiling_and_nowhere_past_it()
+        {
+            var store = new MemoryStore();
+            while (store.Read().Found.Count < StoreFormat.MaxKeys - 1)
+            {
+                var key = StoreFormat.NewKey();
+                store.Put(StoreComposer.Record(key, "authority", "authority:" + Hex('a'), StoreComposer.Content(("id", Hex('a')), ("storeKey", StoreComposer.HexOf(key)))));
+            }
+
+            var service = new AuthorityService(store, NullGateLog.Instance);
+            Assert.That(Offers(store), Is.True);
+            Assert.That(service.StartAgain().Succeeded, Is.True);
+            var reading = store.Read();
+            Assert.That(reading.Found, Has.Count.EqualTo(StoreFormat.MaxKeys));
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+
+            var writes = store.Writes;
+            Assert.That(Offers(store), Is.False, "another key would be past the ceiling");
+            var refused = service.StartAgain();
+            Assert.That(refused.Succeeded, Is.False);
+            Assert.That(refused.Message, Does.Contain("holds 32 store keys"));
+            Assert.That(store.Writes, Is.EqualTo(writes), "nothing written");
+        }
+
+        /// <summary>Whether the Certificate Authority page offers Start store again over this store.</summary>
+        private static bool Offers(MemoryStore store)
+        {
+            using (var reading = store.Read())
+            using (var authority = new AuthorityService(store, NullGateLog.Instance).Read())
+            {
+                return KeePassGate.Ui.AuthorityDescription.Of(authority, null, null, System.DateTimeOffset.UtcNow).Under(reading, null, null, null).CanStartAgain;
+            }
+        }
+
+        [Test]
         public void A_keep_is_written_first_over_a_split_store_and_deletes_nothing_under_the_keys_it_sets_aside()
         {
             // `STORE.md` §649: under Two a stop, under One a keep record and a summary entry; every

@@ -280,7 +280,7 @@ namespace KeePassGate.Ui
             var word = store == null ? null : StoreWords.Of(store.State);
             // A store started again sets aside whatever holds the gate back, wherever its keys
             // are judged, `STORE.md` §632.
-            var offersStart = unwritable == null && store != null && store.Judged && store.Found.Count > 0;
+            var offersStart = unwritable == null && store != null && StoreWrite.StartsOver(store);
             if (word == StoreWords.Stopped)
             {
                 var sealable = unwritable == null && unsealable == null;

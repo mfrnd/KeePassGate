@@ -834,13 +834,14 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Whether a store started again is written over this reading, `STORE.md` §632: keys are
-        /// found and judged, within `StoreFormat.MaxKeys`, the store whole, frozen, stopped, split
-        /// or outdated.
+        /// found and judged, fewer than `StoreFormat.MaxKeys`, since the start adds a key and past
+        /// the ceiling no key is judged, and the store is whole, frozen, stopped, split or outdated.
         /// </summary>
-        private static bool StartsOver(StoreReading reading)
+        internal static bool StartsOver(StoreReading reading)
         {
             return reading.Judged
                    && reading.Found.Count > 0
+                   && reading.Found.Count < StoreFormat.MaxKeys
                    && (reading.IsWhole
                        || reading.State == StoreState.Stopped
                        || reading.State == StoreState.Split
