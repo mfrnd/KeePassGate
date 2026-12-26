@@ -845,7 +845,7 @@ namespace KeePassGate.Bridge
         /// being served either, and a throw from here did: it left `Current` for every open
         /// database at once, so the resolver answered nothing to anybody, an unlock never got as
         /// far as closing its connections, and no responder was made for a healthy database. What
-        /// is named is what reading custom data and certificates raises, `Expected.OfCustomData`
+        /// is named is what reading the store and certificates raises, `Expected.OfCustomData`
         /// and `OfCryptography`; anything else is a defect, and travels.
         /// </remarks>
         private CachedTarget TargetOrNone(PwDatabase database)

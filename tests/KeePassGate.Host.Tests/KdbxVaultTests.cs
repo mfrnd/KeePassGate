@@ -1361,8 +1361,8 @@ namespace KeePassGate.Host.Tests
         public void A_deleted_group_goes_to_the_recycle_bin_too()
         {
             // The documents promise this without qualifying it to entries. What was being
-            // destroyed outright was the group's name, its notes and the `KPG` rule on it, which
-            // is the part an operator would most want back.
+            // destroyed outright was the group's name, its notes and the identifier its rule is
+            // found by, which is the part an operator would most want back.
             _database.Database.RecycleBinEnabled = true;
             var parent = Created(_vault.CreateGroup(_vault.RootAlias, "Holding", null));
             var group = Created(_vault.CreateGroup(parent, "Fictitious", null));
@@ -1803,7 +1803,7 @@ namespace KeePassGate.Host.Tests
         {
             // KeePass's own delete moves no modification time, of the node or of its parent, and a
             // merge reads that time as the newer edit: a parent stamped by its child's removal won
-            // the next synchronize whole, rules and all. The parent's tag hashes that time, so it
+            // the next synchronize whole. The parent's tag hashes that time, so it
             // changed as well, though the tag covers a group and not what is inside it. Each time
             // is put in the past first, so that a stamp is seen whatever the clock's resolution.
             _database.Database.RecycleBinEnabled = bin;

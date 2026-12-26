@@ -13,9 +13,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// The hazard that shaped the design: KeePass's group dialog copies a group's custom data when
-    /// it opens and writes the copy back on OK, so anything written to the live group while it is
-    /// open is destroyed by OK and survives Cancel.
+    /// The reason nothing of the plugin's is on a group: KeePass's group dialog copies a group's
+    /// custom data when it opens and writes the copy back on OK, so anything written to the live group
+    /// while it is open is destroyed by OK and survives Cancel.
     /// </summary>
     /// <remarks>
     /// Measured in two halves, because the dialog can be built outside a running KeePass but not
@@ -25,10 +25,6 @@ namespace KeePassGate.Host.Tests
     /// which is what leaves a write alone on Cancel. The second half is the behavior, reproduced
     /// with KeePass's own types, its own `CloneDeep` and a real `PwGroup`, so that only the timing
     /// is simulated.
-    ///
-    /// This is why an admission record is load bearing. A record lost this way makes its
-    /// certificate inert rather than invisible, which is the difference between a client that has
-    /// to pair again and a credential nobody can see or revoke.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -106,12 +102,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_database_settings_dialog_does_not_hold_one()
         {
-            // The KPG tab lives on that dialog, so this is the difference between its buttons being
-            // safe and being a way to lose an authority.
-            //
-            // It is a claim about custom data and about nothing else. That dialog does write other
-            // things back on OK, and one of them, the recycle bin choice, reaches this plugin:
-            // `RecycleBinDialogTests` measures that one and what the vault does about it.
+            // The KPG tab lives on that dialog, whose OK does write other things back. One of them,
+            // the recycle bin choice, reaches this plugin: `RecycleBinDialogTests` measures that
+            // one and what the vault does about it, and `StoreWritesUnderDialogsTests` that its OK
+            // leaves the plugin's entries alone.
             var settingsForm = typeof(Plugin).Assembly.GetType(
                 KeePassContract.DatabaseSettingsFormTypeName, false);
 
@@ -143,9 +137,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_authority_created_while_a_group_dialog_is_open_survives_its_OK()
         {
-            // This was the shape that made the admission record load bearing: the authority went
-            // in silently and came back reported as absent. It is kept in the plugin's store now,
-            // which that dialog does not copy.
+            // An authority is an entry of the plugin's store, which that dialog does not copy.
             var service = Service();
             var dialog = DialogOpensOn(_database.RootGroup);
 
@@ -190,10 +182,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_admission_written_while_the_dialog_is_open_survives_its_OK()
         {
-            // The case the design turned on, because pairing writes an admission at a moment
-            // nobody controls, and a dialog's OK puts back the custom data it copied. An admission
-            // is an entry of the plugin's store, which no group dialog holds a copy of, so the
-            // admission the operator approved is still there afterwards.
+            // Pairing writes an admission at a moment nobody controls. An admission is an entry of
+            // the plugin's store, which no group dialog holds a copy of, so the admission the
+            // operator approved is still there afterwards.
             var service = Service();
             service.Create();
 

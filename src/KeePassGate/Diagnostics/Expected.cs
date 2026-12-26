@@ -82,10 +82,10 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Reading or writing custom data, the database's own.
+        /// Reading or changing the database KeePass holds, the plugin's store in it included.
         /// </summary>
         /// <remarks>
-        /// `InvalidOperationException` is what an enumeration throws when its dictionary changes
+        /// `InvalidOperationException` is what an enumeration throws when what it walks changes
         /// underneath. A read holds KeePass's thread still now, so KeePass is no longer what
         /// changes one; the type stays named because a read that fails is a read to answer as
         /// failed rather than a defect to count, whatever made it fail.
@@ -126,7 +126,7 @@ namespace KeePassGate.Diagnostics
         /// with a warning of its own. What reaches its caller is what runs outside that catch: the
         /// `FileSavingPre`, `FileSaving` and `FileSaved` handlers of every other plugin loaded,
         /// and the window KeePass blocks and redraws on either side. So the list is a file's, a
-        /// window's and custom data's at once, because a handler refused access to a path, or one
+        /// window's and the database's at once, because a handler refused access to a path, or one
         /// whose window has gone, throws here exactly as a full disk does.
         ///
         /// **Nothing is decided by which of them it was.** Whether the file was written is the

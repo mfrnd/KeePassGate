@@ -1059,9 +1059,7 @@ namespace KeePassGate.Host.Tests.Live
         private const int ArrowInset = 6;
 
         /// <summary>
-        /// Escape rather than OK. KeePass writes back a snapshot of custom data on the group
-        /// dialog's OK, and while the settings dialog carries no such snapshot, a test that closes
-        /// dialogs with Cancel can never be the reason something was lost.
+        /// Escape rather than OK, so that nothing on the dialog is written.
         /// </summary>
         /// <remarks>
         /// Waits for the dialog to go before answering, rather than for a time. On a loaded machine

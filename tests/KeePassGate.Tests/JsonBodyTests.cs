@@ -157,10 +157,9 @@ namespace KeePassGate.Tests
             // body arrives as UTF-8 decoded strictly, and UTF-8 cannot carry an unpaired surrogate
             // at all; written as an escape it never reaches this policy either, because Json.NET
             // substitutes U+FFFD for one while it is reading, measured against the version this
-            // builds against. What can carry one is the reader's other caller: an access control
-            // document, a profile list or an authority read back out of a `.kdbx` this plugin did
-            // not write. Refusing there is the fail-closed direction, which is where the check
-            // earns its place.
+            // builds against. The reader's other caller can carry one: an authority read back out
+            // of a `.kdbx` this plugin did not write. Refusing there is the
+            // fail-closed direction, which is where the check earns its place.
             // Both ends of both halves of the surrogate range.
             foreach (var half in new[] { '\uD800', '\uDBFF', '\uDC00', '\uDFFF' })
             {

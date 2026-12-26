@@ -14,13 +14,14 @@ namespace KeePassGate
     {
         /// <summary>The dialog behind File, Database Settings.</summary>
         /// <remarks>
-        /// It holds no copy of any custom data, which is what makes the KPG tab's own buttons safe
-        /// there, and it does hold the recycle bin choice: the combo below is filled from
-        /// `RecycleBinUuid` when the dialog loads, and its OK writes the choice back, setting
-        /// `RecycleBinUuid` to `PwUuid.Zero` when the combo is on the item that names no group. A
-        /// database with no bin yet opens that dialog with the combo on exactly that item, so a
-        /// removal that makes the first bin underneath one is undone by its OK, leaving what the
-        /// removal moved in an ordinary group under the root. See <see cref="Bridge.GroupDialogs"/>.
+        /// It puts no entry back, which is what makes the KPG tab's own buttons safe there, since
+        /// the plugin's store is entries, `StoreWritesUnderDialogsTests`, and it does hold the
+        /// recycle bin choice: the combo below is filled from `RecycleBinUuid` when the dialog
+        /// loads, and its OK writes the choice back, setting `RecycleBinUuid` to `PwUuid.Zero` when
+        /// the combo is on the item that names no group. A database with no bin yet opens that
+        /// dialog with the combo on exactly that item, so a removal that makes the first bin
+        /// underneath one is undone by its OK, leaving what the removal moved in an ordinary group
+        /// under the root. See <see cref="Bridge.GroupDialogs"/>.
         /// </remarks>
         public const string DatabaseSettingsFormTypeName = "KeePass.Forms.DatabaseSettingsForm";
 
@@ -69,8 +70,8 @@ namespace KeePassGate
 
         /// <summary>
         /// The dialog behind Edit Group and Add Group. A write to the group one of these is open
-        /// on is refused, because it holds a copy of the group's properties and custom data and
-        /// puts it back on OK.
+        /// on is refused, because it holds a copy of the group's name and notes and puts it back on
+        /// OK.
         /// </summary>
         public const string GroupFormTypeName = "KeePass.Forms.GroupForm";
 

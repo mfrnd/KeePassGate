@@ -13,12 +13,11 @@ namespace KeePassGate.Bridge
     /// Which groups and entries have a KeePass dialog open on them right now.
     /// </summary>
     /// <remarks>
-    /// The gate against the trap that shaped this whole design. KeePass's group dialog copies a
-    /// group's properties and custom data when it opens and writes that copy back over the group
-    /// on OK, so a change made to that group while one is open is destroyed the moment the operator
-    /// presses OK, silently and completely. A write through the gate is refused while one is open
-    /// on the group it would change, rather than written into a group that is about to be
-    /// overwritten.
+    /// KeePass's group dialog copies a group's name, notes and other properties when it opens and
+    /// writes that copy back over the group on OK, so a change made to that group while one is open
+    /// is destroyed the moment the operator presses OK, silently and completely. A write through
+    /// the gate is refused while one is open on the group it would change, rather than written into
+    /// a group that is about to be overwritten.
     ///
     /// **The entry dialog does the same thing to an entry's strings**, which is what brought it in
     /// here when the API arrived. A field written through the gate while its entry is open on
@@ -40,11 +39,10 @@ namespace KeePassGate.Bridge
     /// holding an attachment of the name it is open on. OTP Generator Settings holds a copy of every
     /// string of an entry and nothing of which entry, so every entry of its database is refused.
     ///
-    /// **The database settings dialog is here for one thing only**, and it is not custom data:
-    /// that dialog copies nothing of the kind, which is what makes the KPG tab's own buttons safe
-    /// on it. What it does copy is the recycle bin choice, so a removal that makes a database its
-    /// first bin while one is open is undone by that dialog's OK. `BlockingRecycleBin` is that
-    /// question and nothing else asks it.
+    /// **The database settings dialog is here for one thing only.** It puts no entry back, which is
+    /// what makes the KPG tab's own buttons safe on it. It does copy the recycle bin
+    /// choice, so a removal that makes a database its first bin while one is open is undone by that
+    /// dialog's OK. `BlockingRecycleBin` is that question and nothing else asks it.
     ///
     /// **KeePass's progress window is here for a different reason**: it holds nothing, and says
     /// that KeePass is part way through an operation that pumps messages from inside the live tree.
@@ -265,9 +263,8 @@ namespace KeePassGate.Bridge
                 {
                     // Not watching, so an empty table means nothing was noticed rather than that
                     // nothing is open. Whichever it is, this cannot tell, and the whole reason this
-                    // class exists is that writing into a group a dialog is holding a stale copy of
-                    // destroys the record on OK without a word. Refusing costs a pairing attempt;
-                    // guessing costs a certificate nobody can revoke.
+                    // class exists is that a write into a group a dialog holds a copy of is undone
+                    // on OK without a word. Refusing costs a retry.
                     return "the group dialogs are not being watched";
                 }
 

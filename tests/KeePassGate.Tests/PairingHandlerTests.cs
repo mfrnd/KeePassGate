@@ -708,11 +708,10 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_group_dialog_open_on_the_database_refuses_before_anybody_is_disturbed()
+        public void A_write_that_is_blocked_refuses_before_anybody_is_disturbed()
         {
-            // The trap that shaped the design. A record written now is destroyed when that dialog
-            // is dismissed with OK, so the invitation is worth more unspent than the pairing is.
-            _target.AdmissionBlocked = "a group dialog is open on the group this would be written to";
+            // The invitation is worth more unspent than the pairing is.
+            _target.AdmissionBlocked = "the TAN wizard dialog is open on this database";
             Hello(ClientProof());
             var approval = Approving();
 
@@ -906,12 +905,12 @@ namespace KeePassGate.Tests
         [Test]
         public void The_client_is_never_told_what_is_open_on_the_operators_screen()
         {
-            _target.AdmissionBlocked = "a group dialog is open on the group this would be written to";
+            _target.AdmissionBlocked = "the TAN wizard dialog is open on this database";
             Hello(ClientProof());
 
             var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
 
-            Assert.That(context.Json, Does.Not.Contain("group"));
+            Assert.That(context.Json, Does.Not.Contain("wizard"));
             Assert.That(context.Json, Does.Not.Contain("dialog"));
         }
 

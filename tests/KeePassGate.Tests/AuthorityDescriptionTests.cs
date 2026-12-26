@@ -718,7 +718,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_listing_that_could_not_be_made_is_not_reported_as_damage()
         {
-            // The count and the records are two reads of the same dictionary. When the read that
+            // The count and the records are two reads of the same store. When the read that
             // produced the records fails, every stored record looks unreadable, and saying so
             // points the operator at Recreate, which destroys the authority and all of them.
             _service.Create();

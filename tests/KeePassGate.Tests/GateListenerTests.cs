@@ -1657,8 +1657,8 @@ namespace KeePassGate.Tests
             // plugin makes the listener on KeePass's thread, which runs in its translation's
             // culture. A new thread starts in the regional format's, and a tree sorted in either
             // culture and searched in the other misses keys that are there: a Danish KeePass on an
-            // English format refused an admitted client whose record's key began `aa`. So a
-            // connection has to be served in the culture the listener was made in.
+            // English format served an empty value for a field it listed. So a connection has to be
+            // served in the culture the listener was made in.
             var made = CultureInfo.GetCultureInfo("da-DK");
             if (CultureInfo.CurrentCulture.Name == made.Name)
             {

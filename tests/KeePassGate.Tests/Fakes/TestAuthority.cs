@@ -243,7 +243,7 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Set to refuse the write, which is how a test stands in for a group dialog being open.
+        /// Set to refuse the write, which is how a test stands in for a dialog that blocks it.
         /// </summary>
         public string AdmissionBlocked { get; set; }
 

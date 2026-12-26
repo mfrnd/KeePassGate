@@ -75,10 +75,8 @@ namespace KeePassGate.Transport
         /// format: KeePass.exe declares no target framework, and .NET Framework then lets no
         /// culture flow to a new thread or a pool item. Where the two collate differently, a tree
         /// KeePass's thread built is searched in the other's order, and a key that is there is not
-        /// found. A KeePass translated to Danish on an English format answered an admitted client
-        /// `401` because its record's key began `aa`, and served an empty value for a field it
-        /// listed; a KeePass translated to Lithuanian walked past a node's own seal to the grant
-        /// above it.
+        /// found. A KeePass translated to Danish on an English format served an empty value for a
+        /// field it listed, and answered `404` for an attachment it listed.
         ///
         /// **Taken once, when this is made, as `KeePassPaths` takes it**, because the plugin makes
         /// the listener on KeePass's thread and KeePass takes a new language only at a restart.

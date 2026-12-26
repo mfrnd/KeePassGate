@@ -23,15 +23,12 @@ namespace KeePassGate.Host.Tests
     /// two copies that admit different clients keep both, and a revocation is an entry the other
     /// copy does not hold, which a merge brings and never takes away, `STORE.md` §615. A rule is
     /// versions of the store, each an entry of its own naming the versions its writer read, so
-    /// rules changed apart meet at no more than either copy gave, §617. The
-    /// standing answers stay in `PwDatabase.CustomData`, the one dictionary KeePass merges key
-    /// by key: a group's custom data carries no per-item modification times, so
-    /// `PwGroup.AssignProperties` replaces the whole dictionary from whichever replica's group
-    /// was touched last.
+    /// rules changed apart meet at no more than either copy gave, §617. A
+    /// standing answer is an entry of the store as well, §618.
     ///
     /// These tests are the measurement. They drive `PwDatabase.MergeIn` with KeePass's own
-    /// `PwMergeMethod.Synchronize`, which is what `File > Synchronize` runs, and with
-    /// `OverwriteExisting` where a time could decide.
+    /// `PwMergeMethod.Synchronize`, which is what `File > Synchronize` runs, and with the other
+    /// methods where a time could decide.
     /// </remarks>
     [TestFixture]
     [Category(Batches.Third)]
@@ -644,12 +641,11 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_same_two_keys_on_the_root_group_do_not_both_survive()
+        public void A_merge_takes_a_group_s_custom_data_whole()
         {
-            // The counterfactual, so that the standing answers' tests above cannot pass for some
-            // reason other than the one they are about. These are two writes into a group's own
-            // dictionary, and the merge takes that one from whichever replica's group was touched
-            // last.
+            // The reason nothing of the plugin's is on a node, `CA.md` §204: a group's custom data
+            // carries no modification times, so the merge takes the whole of it from whichever
+            // replica's group was touched last.
             _here.Database.RootGroup.CustomData.Set("KPG.Here", "a value");
             _here.Database.RootGroup.Touch(true, false);
 

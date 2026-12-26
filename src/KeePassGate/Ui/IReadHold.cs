@@ -63,7 +63,7 @@ namespace KeePassGate.Ui
     /// A defect here rather than anything a caller or the operator did, so it is thrown as one, to
     /// be counted where the catch-alls count everything: waited out instead, it would hold
     /// KeePass's window for the length of the hold's limit and then fail anyway. Deliberately not
-    /// a `GateFailure`, which several filters take as an ordinary failure to read custom data.
+    /// a `GateFailure`, which several filters take as an ordinary failure to read the database.
     /// </remarks>
     [Serializable]
     public sealed class HoldMisused : Exception

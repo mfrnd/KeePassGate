@@ -627,8 +627,7 @@ is written and the token removed. The dialog closes, the stale copy is written b
 database's, the record is gone and the single-use token is alive again. The client already holds a
 working certificate. Nothing on screen says anything happened.
 
-That is a defect in the store rather than in this flow, restated against a dictionary that now
-holds a signing key.
+That was a defect in the store rather than in this flow.
 
 - **The admission record became load bearing**, checked on every connection, with profiles read from
   it rather than from the certificate's SAN. A lost record now makes the certificate inert and the

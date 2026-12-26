@@ -3300,7 +3300,7 @@ agent's view.
 **A removal stamps what KeePass's own delete stamps, and no more**: the access time and the use of
 the node removed, and no modification time, the node's or its parent's. A merge reads a modification
 time as the newer edit and takes a group whole by it, so a parent stamped by its child's removal won
-the next synchronize over a rule the operator had narrowed on it in another copy, and an entry
+the next synchronize over a name or notes the operator had given it in another copy, and an entry
 stamped on its way to the bin filed another copy's edit to it in its history. Nor does the first bin
 a removal makes stamp when the bin was last decided about, which a merge reads the same way: an
 agent's first removal outranked the operator turning the bin off on another copy, which is how an

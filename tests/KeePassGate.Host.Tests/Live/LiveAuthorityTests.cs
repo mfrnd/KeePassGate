@@ -22,10 +22,7 @@ namespace KeePassGate.Host.Tests.Live
     ///
     /// The settings dialog is closed with OK, which is the half of this test that matters most:
     /// the tab holds its changes until the dialog it is on is accepted, so Escape would leave
-    /// nothing behind to survive anything. KeePass writes back a snapshot of custom data when a
-    /// group dialog is dismissed with OK, and the host tests measure that the settings dialog
-    /// carries no such snapshot, so accepting here cannot destroy what accepting a group dialog
-    /// would.
+    /// nothing behind to survive anything.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]

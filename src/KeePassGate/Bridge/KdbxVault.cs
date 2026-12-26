@@ -563,14 +563,14 @@ namespace KeePassGate.Bridge
                     // The same rule entries have had all along, and the one `DESIGN.md` states
                     // without qualifying it to entries: a removal through the API is not
                     // destruction while the database keeps a bin. The group is empty by the time
-                    // this runs, so what was being destroyed was its name, its notes and the `KPG`
-                    // rule on it. That last one is the thing an operator would most want back.
+                    // this runs, so what the bin keeps is its name, its notes and its identifier,
+                    // which the plugin's store finds its rule by.
                     //
                     // Its use and its access time, as KeePass's own delete touches a node it bins,
                     // and not its modification time or its parent's. A merge takes a group whole
                     // from whichever copy's group was modified last, and a group keeps no history:
                     // a parent stamped here won the next synchronize over an edit made to it on
-                    // another copy, rules and all, and a child's removal changed the parent's tag.
+                    // another copy, and a child's removal changed the parent's tag.
                     // Not the access times above it either, which KeePass's `Touch(false)` walks,
                     // so that the undo puts back everything this moved.
                     return VaultChange.Made(

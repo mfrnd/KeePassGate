@@ -15,14 +15,13 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// The gate that keeps pairing away from a group KeePass is holding a copy of, measured against
+    /// The gate that keeps a write away from a group KeePass is holding a copy of, measured against
     /// the real dialog and the real window notifications.
     /// </summary>
     /// <remarks>
-    /// `SnapshotHazardTests` establishes that the hazard is real. This establishes that the plugin
-    /// notices it. The dialog is created and initialized but never shown, because what is being
-    /// asked is what the watcher can see from the notification, and a window on somebody's desktop
-    /// is not needed to answer it.
+    /// The dialog puts its copy of the group's name and notes back on OK. The dialog is created and
+    /// initialized but never shown, because what is being asked is what the watcher can see from
+    /// the notification, and a window on somebody's desktop is not needed to answer it.
     ///
     /// Note what is deliberately not counted: how many windows are open. The plugin's own approval
     /// dialog is a window, and it is certain to be open at exactly the moment this check runs.
