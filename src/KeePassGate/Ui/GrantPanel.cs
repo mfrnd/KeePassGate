@@ -74,11 +74,8 @@ namespace KeePassGate.Ui
         /// </summary>
         private int _band = Spacing.Gap;
 
-        /// <summary>
-        /// How many presses the sheet took, so that a failure after a press can tell whether the
-        /// press is on the sheet.
-        /// </summary>
-        private int _pressed;
+        /// <summary>Whether a record landed under an open picker, so that the picker's close reads again.</summary>
+        private bool _landed;
 
         /// <summary>The masks' own font, built again whenever the panel's changes.</summary>
         private Font _monospace;
@@ -155,7 +152,7 @@ namespace KeePassGate.Ui
 
             _monospace = MaskFont(Font);
             _refusedMask = new Font(_monospace, FontStyle.Strikeout);
-            _tips = new ToolTip { AutoPopDelay = 32000, InitialDelay = 300, ReshowDelay = 100 };
+            _tips = Tooltips.New();
 
             // **Both of these are as tall as what is in them.** They were written down as 32 and
             // 44 pixels, which is two guesses at how many lines a sentence takes at a font size
@@ -180,7 +177,7 @@ namespace KeePassGate.Ui
                 AutoSize = true,
                 Dock = DockStyle.Top,
                 Padding = new Padding(0, 0, 0, Spacing.Gap),
-                ForeColor = Color.Firebrick,
+                ForeColor = RowTints.Warning(SystemInformation.HighContrast),
 
                 // **Nothing at all when there is nothing to say.** Hidden rather than empty: a
                 // docked control that is not visible is left out of the layout entirely, so the
@@ -369,10 +366,18 @@ namespace KeePassGate.Ui
         /// </remarks>
         public string SetGrant(string profile, string mask)
         {
+            // Asked again as the choice is taken: a merge read since the list opened can have
+            // brought a second version of the rule, `STORE.md` §657.
+            var rows = _sheet.Rows.Where(row => string.Equals(row.Profile, profile, StringComparison.Ordinal)).ToList();
+            if (rows.Count > 0 && !rows.Any(row => row.TakesRule))
+            {
+                return GrantTab.SeveralVersions;
+            }
+
             var complaint = _sheet.Set(profile, mask);
             if (complaint == null)
             {
-                Pressed(profile);
+                Populate(profile);
             }
 
             return complaint;
@@ -387,7 +392,7 @@ namespace KeePassGate.Ui
         {
             if (!_populating && _sheet.PressBox())
             {
-                Pressed(null);
+                Populate();
             }
         }
 
@@ -398,10 +403,12 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// Asked when a record lands, which is when a pairing may have named a profile, and a
         /// write of the plugin's own may have brought versions of the node's rules. Public for the
-        /// reason `SetGrant` is.
+        /// reason `SetGrant` is. A picker keeps its rows until it closes, and the reading waits for
+        /// that.
         /// </remarks>
         public void Resync()
         {
+            _landed = Picking;
             if (Picking || _again == null)
             {
                 return;
@@ -415,13 +422,6 @@ namespace KeePassGate.Ui
 
             _sheet.Rebase(reading.Rule, reading.Above, reading.Names, reading.ReadOnlyReason);
             Populate();
-        }
-
-        /// <summary>A press the sheet took: counted, and the table drawn again on the profile pressed.</summary>
-        private void Pressed(string profile)
-        {
-            _pressed++;
-            Populate(profile);
         }
 
         /// <summary>
@@ -554,7 +554,7 @@ namespace KeePassGate.Ui
                 }
             });
 
-            Open(drop, list, MaskColumn, rowIndex, keys);
+            Open(drop, MaskColumn, rowIndex, keys);
         }
 
         /// <summary>
@@ -662,7 +662,7 @@ namespace KeePassGate.Ui
                 Later(Opened, () => OpenPicker(IndexOf(profile)));
             });
 
-            Open(drop, list, ProfileColumn, rowIndex, keys);
+            Open(drop, ProfileColumn, rowIndex, keys);
         }
 
         /// <summary>
@@ -1022,6 +1022,10 @@ namespace KeePassGate.Ui
             {
                 first = (char)('0' + (key - Keys.D0));
             }
+            else if (key >= Keys.NumPad0 && key <= Keys.NumPad9)
+            {
+                first = (char)('0' + (key - Keys.NumPad0));
+            }
             else
             {
                 return -1;
@@ -1349,8 +1353,9 @@ namespace KeePassGate.Ui
         /// every row on every edit and the rule picker opens on whichever row a profile just
         /// landed on.
         /// </remarks>
-        private void Open(Picker drop, Control inside, int column, int rowIndex, IDisposable keys)
+        private void Open(Picker drop, int column, int rowIndex, IDisposable keys)
         {
+            var shown = false;
             try
             {
                 Reveal(rowIndex);
@@ -1359,32 +1364,30 @@ namespace KeePassGate.Ui
                 if (cell.Height <= 0 || cell.Width <= 0)
                 {
                     // Nowhere to put it, which is a table with no room for a row at all rather
-                    // than a row that had to be scrolled to. Said and abandoned, because a
-                    // dropdown at the grid's origin is a dropdown about a row nobody can see.
+                    // than a row that had to be scrolled to. A dropdown at the grid's origin is a
+                    // dropdown about a row nobody can see.
                     _log.Warn("a grant picker had nowhere to open: row " + rowIndex
                         + " cannot be shown");
                     Warn(GrantTab.NoRoomForRow);
-                    Abandon(drop, keys);
                     return;
                 }
 
                 drop.Held = keys;
                 _open = drop;
                 drop.Show(_grid, new Point(cell.Left, cell.Bottom));
-
-                // So the keyboard reaches the list rather than the grid underneath.
-                inside.Select();
-                return;
+                shown = true;
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
                 _log.Warn("a grant picker could not be shown: " + error.Message);
-
-                // Inside the catch, not after it. This class may not let anything reach
-                // KeePass's message loop, and giving the dialog its keys back is itself a
-                // call on a form that may be going away. Nothing has been seen to throw here;
-                // the point is that the promise the class makes should not depend on that.
-                Abandon(drop, keys);
+            }
+            finally
+            {
+                // Whatever it threw: a picker not shown gives the dialog its keys back.
+                if (!shown)
+                {
+                    Abandon(drop, keys);
+                }
             }
         }
 
@@ -1509,21 +1512,23 @@ namespace KeePassGate.Ui
                 {
                     using (drop)
                     {
-                        var pressed = _pressed;
                         try
                         {
                             keys.Dispose();
                             work();
+                            if (_landed)
+                            {
+                                Resync();
+                            }
                         }
                         catch (Exception error) when (Expected.OfUserInterface(error))
                         {
                             // Named rather than swallowed whole, and reported on the tab, because
                             // an ordinary failure of the user interface is no defect for
                             // `WindowHandlers` to record, and the operator at this tab is the one
-                            // to tell. The sentence tells which happened: a choice the sheet took
-                            // before the redraw failed is written at OK.
+                            // to tell. A redraw that failed is told by `Populate` itself.
                             _log.Error("a grant picker could not be closed cleanly", error);
-                            Warn(_pressed > pressed ? GrantTab.ChoiceNotDrawn : GrantTab.ChoiceNotTaken);
+                            Warn(GrantTab.ChoiceNotTaken);
                         }
                     }
                 });
@@ -1639,8 +1644,9 @@ namespace KeePassGate.Ui
         /// **Guarded where it runs, and not only where it is posted.** Posted work runs later on
         /// KeePass's message loop, after the try around the post has long returned, and a failure
         /// of a kind the user interface throws gets a sentence on this tab there, while anything
-        /// else is a defect, which `WindowHandlers` records, since the work runs through it. Nothing has been seen to throw there; the point is that the
-        /// promise this class makes should not depend on that.
+        /// else is a defect, which `WindowHandlers` records, since the work runs through it. Nothing
+        /// has been seen to throw there; the point is that the promise this class makes should not
+        /// depend on that.
         /// </remarks>
         /// <param name="done">
         /// What the work does to a picker, "opened" or "closed", for the sentence a failure leaves:
@@ -1702,6 +1708,9 @@ namespace KeePassGate.Ui
 
                 SelectionMode = DataGridViewSelectionMode.CellSelect,
                 EditMode = DataGridViewEditMode.EditOnEnter,
+
+                // Tab goes on to the next control, not through every cell; the arrows reach each cell.
+                StandardTab = true,
                 BackgroundColor = SystemColors.Window,
                 BorderStyle = BorderStyle.FixedSingle,
             };
@@ -1788,7 +1797,7 @@ namespace KeePassGate.Ui
             {
                 Name = GrantTab.StateColumnName,
                 HeaderText = GrantTab.StateColumnHeader,
-                CellTemplate = new StateCell(),
+                CellTemplate = new SpokenCell(),
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
                 ReadOnly = true,
@@ -1908,10 +1917,9 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            // The heading is a bin rather than a word. What the column is for is one idea, and a
-            // picture carries it in the width the column already has; a word would be a word the
-            // column then has to be wide enough for, on a table whose other two are the ones with
-            // something to say. The words it holds are its name to a screen reader, and are never
+            // The heading is a bin rather than a word: a picture carries the column's one idea in
+            // the width the column already has, and a word would take its width from the columns
+            // that hold text. The words it holds are its name to a screen reader, and are never
             // drawn, bin or no bin.
             if (e.RowIndex < 0)
             {
@@ -1968,7 +1976,6 @@ namespace KeePassGate.Ui
             }
 
             var selected = (e.State & DataGridViewElementStates.Selected) != 0;
-            var rightToLeft = _grid.RightToLeft == RightToLeft.Yes;
 
             if (e.ColumnIndex == ProfileColumn && marks.Bound)
             {
@@ -1977,8 +1984,7 @@ namespace KeePassGate.Ui
                     e.Graphics,
                     e.CellBounds,
                     selected ? _grid.DefaultCellStyle.SelectionForeColor : _grid.DefaultCellStyle.ForeColor,
-                    _grid.Font,
-                    rightToLeft);
+                    _grid.Font);
                 e.Handled = true;
                 return;
             }
@@ -1992,8 +1998,7 @@ namespace KeePassGate.Ui
                     e.CellBounds,
                     e.CellStyle,
                     mask,
-                    selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor,
-                    rightToLeft);
+                    selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor);
                 e.Handled = true;
             }
         }
@@ -2055,7 +2060,7 @@ namespace KeePassGate.Ui
         {
             if (row != null && _sheet.Forget(row))
             {
-                Pressed(row.Profile);
+                Populate(row.Profile);
             }
         }
 
@@ -2188,6 +2193,7 @@ namespace KeePassGate.Ui
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
                 _log.Error("the grant table could not be drawn", error);
+                Warn(GrantTab.NotDrawn);
             }
             finally
             {
@@ -2219,7 +2225,7 @@ namespace KeePassGate.Ui
             added.Cells[MaskColumn].ToolTipText = Tooltips.Wrapped(maskTip);
 
             var stateTip = GrantTab.StateTip(row, editable);
-            var state = (StateCell)added.Cells[StateColumn];
+            var state = (SpokenCell)added.Cells[StateColumn];
             state.ToolTipText = Tooltips.Wrapped(stateTip);
             state.Description = stateTip;
 
@@ -2443,59 +2449,6 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// A State cell that tells UI automation what its word means.
-        /// </summary>
-        /// <remarks>
-        /// As the cell's description rather than its name, which UI automation builds from the
-        /// word a screen reader already reads: what the word means is something more about the
-        /// cell, in the words its tooltip uses, without the marks that keep a tooltip read left to
-        /// right.
-        /// </remarks>
-        private sealed class StateCell : DataGridViewTextBoxCell
-        {
-            public string Description { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (StateCell)base.Clone();
-                clone.Description = Description;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewCellAccessibleObject
-            {
-                private readonly StateCell _cell;
-
-                public Described(StateCell cell)
-                    : base(cell)
-                {
-                    _cell = cell;
-                }
-
-                public override string Description
-                {
-                    get { return string.IsNullOrEmpty(_cell.Description) ? base.Description : _cell.Description; }
-                }
-
-                /// <summary>
-                /// The same text as the cell's help, which is what UI automation reads as the help
-                /// text, through its bridge to the accessible object and through the table's own
-                /// provider alike; the description reaches UI automation only in the legacy pattern
-                /// of the accessible object, where nothing reads a help text.
-                /// </summary>
-                public override string Help
-                {
-                    get { return string.IsNullOrEmpty(_cell.Description) ? base.Help : _cell.Description; }
-                }
-            }
-        }
-
-        /// <summary>
         /// A line of the table that tells UI automation whether the line changed on the tab.
         /// </summary>
         /// <remarks>
@@ -2503,49 +2456,16 @@ namespace KeePassGate.Ui
         /// shows no word in its State cell, and a screen reader reading the row hears that the row
         /// waits for OK.
         /// </remarks>
-        private sealed class RuleRow : DataGridViewRow
+        private sealed class RuleRow : SpokenRow
         {
-            public string Description { get; set; }
-
             /// <summary>What the line draws beyond its texts, or null on the empty line.</summary>
             public GrantMarks Marks { get; set; }
 
             public override object Clone()
             {
                 var clone = (RuleRow)base.Clone();
-                clone.Description = Description;
                 clone.Marks = Marks;
                 return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewRowAccessibleObject
-            {
-                private readonly RuleRow _row;
-
-                public Described(RuleRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Description
-                {
-                    get { return _row.Description ?? base.Description; }
-                }
-
-                /// <summary>
-                /// The same text as the row's help, which UI automation reads, as the State
-                /// cell's is.
-                /// </summary>
-                public override string Help
-                {
-                    get { return _row.Description ?? base.Help; }
-                }
             }
         }
     }

@@ -145,7 +145,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(_loop, Is.Empty);
                 Assert.That(_incidents.Recent, Has.Exactly(1).StartsWith("OK on the plugin's window could not be carried out"));
-                Assert.That(window.IsDisposed, Is.False);
+                Assert.That(window.DialogResult, Is.EqualTo(DialogResult.None), "a result here ends the modal loop the plugin shows it in");
             }
         }
 

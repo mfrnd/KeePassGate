@@ -201,6 +201,29 @@ namespace KeePassGate.Tests
             });
         }
 
+        [TestCase(Keys.D3)]
+        [TestCase(Keys.NumPad3)]
+        public void A_digit_on_either_side_of_the_keyboard_moves_the_profile_picker_to_its_name(Keys digit)
+        {
+            using (var form = OffScreenForm.New())
+            using (var panel = new GrantPanel(GrantSheet.Of(NodeRule.None, null, new[] { "1st", "2nd", "3rd", "ops" }, null), GrantTab.GroupScope, null, null, null))
+            {
+                form.Controls.Add(panel);
+                form.Show();
+                OffScreenForm.Pump();
+                panel.Press(ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName).NewRowIndex, ProfileColumn);
+                OffScreenForm.Pump();
+
+                Assert.That(panel.Type(digit), Is.True, "nothing took the digit");
+                Assert.That(panel.Type(Keys.Enter), Is.True);
+                OffScreenForm.Pump();
+
+                Assert.That(panel.Lines, Has.Some.StartsWith("3rd "));
+                panel.ClosePicker();
+                OffScreenForm.Pump();
+            }
+        }
+
         [TestCase(3)]
         [TestCase(GrantTab.MostProfileRows)]
         public void A_profile_picker_of_as_many_names_as_fit_is_the_list_it_was(int count)
@@ -336,6 +359,37 @@ namespace KeePassGate.Tests
                 Assert.That(form.AcceptButton, Is.SameAs(accept));
                 Assert.That(form.CancelButton, Is.SameAs(cancel));
                 Assert.That(_loop, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void A_picker_whose_showing_throws_what_no_list_names_gives_the_dialog_its_buttons_back()
+        {
+            // The row is off the bottom of the table, so showing its picker scrolls the table,
+            // and the scrolling meets a defect.
+            Cramped((form, panel, grid) =>
+            {
+                var accept = new Button();
+                var cancel = new Button();
+                form.Controls.Add(accept);
+                form.Controls.Add(cancel);
+                form.AcceptButton = accept;
+                form.CancelButton = cancel;
+                IButtonControl during = accept;
+                ScrollEventHandler defect = (sender, e) =>
+                {
+                    during = form.AcceptButton;
+                    throw new NullReferenceException("a defect while a picker is shown");
+                };
+                grid.Scroll += defect;
+
+                Assert.That(() => panel.Press(MoreRulesThanFit - 1, MaskColumn), Throws.InstanceOf<NullReferenceException>());
+
+                grid.Scroll -= defect;
+                Assert.That(during, Is.Null, "the picker had not taken Enter, so nothing below is measured");
+                Assert.That(form.AcceptButton, Is.SameAs(accept));
+                Assert.That(form.CancelButton, Is.SameAs(cancel));
+                Assert.That(panel.Picking, Is.False);
             });
         }
 
@@ -871,6 +925,32 @@ namespace KeePassGate.Tests
             finally
             {
                 WindowHandlers.Incidents = null;
+            }
+        }
+
+        [Test]
+        public void A_record_that_lands_under_an_open_picker_is_read_once_the_picker_has_closed()
+        {
+            var sheet = Sheets.Of(Rules.Node(false, ("reader", "R"), ("ops", "R")), null);
+            var reading = new GrantReading(Rules.Node(false, ("reader", "R"), ("ops", "RL")), null, Sheets.Names, null);
+            using (var form = OffScreenForm.New())
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, () => reading, null))
+            {
+                panel.Dock = DockStyle.Fill;
+                form.Controls.Add(panel);
+                form.Show();
+                OffScreenForm.Pump();
+
+                panel.Press(1, MaskColumn);
+                OffScreenForm.Pump();
+                Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
+
+                panel.Resync();
+                Assert.That(panel.Lines, Does.Contain("ops .R......"), "the rows stay under the open picker");
+
+                panel.ClosePicker();
+                OffScreenForm.Pump();
+                Assert.That(panel.Lines, Does.Contain("ops .R...L.."));
             }
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Testing;
@@ -305,6 +306,113 @@ namespace KeePassGate.Tests
                 Assert.That(page.Remove(0), Does.Contain("3 rules"));
                 Assert.That(page.Shown, Is.Empty);
             }
+        }
+
+        [Test]
+        public void A_press_on_a_heading_leaves_every_row_on_the_profile_it_shows([Range(0, 2)] int heading)
+        {
+            // Mixed case and counts out of name order, so that a sort by any of the three columns
+            // would move the rows.
+            var database = new FakeProfiles();
+            foreach (var name in new[] { "Zulu", "alpha", "bravo" })
+            {
+                database.Add(name);
+            }
+
+            database.RuleCounts["alpha"] = 7;
+            database.RuleCounts["bravo"] = 2;
+            database.ClientCounts["alpha"] = 7;
+            database.ClientCounts["bravo"] = 2;
+
+            using (var page = new ProfileList(database, null))
+            {
+                var asked = new List<string>();
+                page.AssignmentsAsked += (sender, e) => asked.Add(e.Key);
+
+                var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+                GridPresses.Heading(grid, heading);
+
+                var last = grid.Rows.Count - 1;
+                var shown = (string)grid.Rows[last].Cells[0].Value;
+                GridPresses.CellTwice(grid, 2, last);
+                GridPresses.Cell(grid, grid.Columns[ProfileList.RemoveColumnName].Index, last);
+
+                Assert.That(asked, Is.EqualTo(new[] { shown }), "the double-click asks for the profile on its row");
+                Assert.That(database.Removed, Is.EqualTo(new[] { shown }), "the X removes the profile on its row");
+            }
+        }
+
+        [Test]
+        public void A_removal_leaves_the_list_where_it_was_scrolled_to()
+        {
+            var database = new FakeProfiles();
+            foreach (var number in Enumerable.Range(10, 40))
+            {
+                database.Add("profile-" + number);
+            }
+
+            using (var page = new ProfileList(database, null))
+            {
+                var grid = ShownAt(page, 20, 18);
+                page.Remove(20);
+
+                Assert.That(grid.FirstDisplayedScrollingRowIndex, Is.EqualTo(18), "the rows moved under the pointer");
+                Assert.That(grid.CurrentCell.RowIndex, Is.EqualTo(20));
+                Assert.That(grid.CurrentRow.Cells[0].Value, Is.EqualTo("profile-31"), "the row after the row that went");
+
+                database.Add("another");
+                page.Describe();
+
+                Assert.That(grid.CurrentRow.Cells[0].Value, Is.EqualTo("profile-31"), "a row added above moved the selection");
+                Assert.That(grid.SelectedRows.Cast<DataGridViewRow>(), Is.EqualTo(new[] { grid.CurrentRow }));
+                Assert.That(grid.FirstDisplayedScrollingRowIndex, Is.EqualTo(19), "and the rows in view");
+            }
+        }
+
+        [Test]
+        public void Tab_leaves_the_list_instead_of_going_through_its_cells()
+        {
+            using (var grid = new ListGrid("KpgTestList", "Test", "a test"))
+            {
+                Assert.That(grid.StandardTab, Is.True);
+            }
+        }
+
+        [Test]
+        public void Every_row_holds_a_line_of_the_font_the_dialog_scales_the_page_to()
+        {
+            var database = new FakeProfiles();
+            database.Add("reader");
+
+            using (var page = new ProfileList(database, null))
+            using (var scaled = new System.Drawing.Font(page.Font.FontFamily, 20))
+            {
+                page.CreateControl();
+                var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+                var born = grid.Rows[0].Height;
+
+                page.Font = scaled;
+                Assert.That(grid.Rows[0].Height, Is.GreaterThan(born));
+                Assert.That(grid.Rows[0].Height, Is.EqualTo(
+                    grid.Rows[0].GetPreferredHeight(0, DataGridViewAutoSizeRowMode.AllCells, true)), "the row cuts its text");
+
+                database.Add("writer");
+                page.Describe();
+                Assert.That(grid.Rows[1].Height, Is.EqualTo(grid.Rows[0].Height), "a row added since is as tall");
+            }
+        }
+
+        /// <summary>The page's list, laid out, with a row current and scrolled to another.</summary>
+        private static DataGridView ShownAt(ProfileList page, int current, int first)
+        {
+            page.Size = new System.Drawing.Size(PageWidth, PageHeight);
+            page.CreateControl();
+            page.PerformLayout();
+
+            var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+            grid.CurrentCell = grid.Rows[current].Cells[0];
+            grid.FirstDisplayedScrollingRowIndex = first;
+            return grid;
         }
 
         [Test]

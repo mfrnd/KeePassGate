@@ -119,15 +119,19 @@ namespace KeePassGate.Ui
         private string _judgedBy;
 
         /// <summary>
-        /// The digest of the authority the invitation band was last drawn against, or null for
-        /// none, kept so that the band can follow the clock without reading the database again.
+        /// The digest of the authority the gate resolves a code against, or null for none, kept so
+        /// that the invitation band can follow the clock without reading the database again. While
+        /// a change to the authority waits for OK it is the authority read before that change.
         /// </summary>
         private string _offered;
 
+        /// <summary>Whether the store as the dialog holds it has an authority to pair with.</summary>
+        private bool _authorityHeld;
+
         /// <summary>
-        /// Why the store keeps the invite button off, as the band over it states it, or null: a
-        /// full store, which the gate answers a pairing `frozen` over, and a compaction waiting
-        /// over a full store, `STORE.md` §643. Kept for the reason <see cref="_offered"/> is.
+        /// The line in the band while a full store keeps the invite button off, or null: the gate
+        /// answers a pairing `frozen` over it, `STORE.md` §643. Kept for the reason
+        /// <see cref="_offered"/> is.
         /// </summary>
         private string _storeNotice;
 
@@ -412,7 +416,7 @@ namespace KeePassGate.Ui
             _copy.Click += (sender, e) =>
                 WindowHandlers.Run("the invitation could not be copied", () => OnCopy(sender, e));
 
-            _tips = new ToolTip();
+            _tips = Tooltips.New();
             Tooltips.Set(_tips, _copy, GateTab.CopyButtonLabel);
             Tooltips.Set(_tips, _token, GateTab.InvitationBoxHelp);
             Tooltips.Set(_tips, _start, GateTab.StartAgainButtonHelp);
@@ -442,7 +446,7 @@ namespace KeePassGate.Ui
             // nothing to say, so the page is not permanently a line shorter for a state most
             // visits are never in.
             _notice = NewTextLabel(GateTab.InviteNoticeName, new Padding(0));
-            _notice.ForeColor = Color.Firebrick;
+            _notice.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             _notice.Visible = false;
             invitation.Controls.Add(_notice);
 
@@ -458,7 +462,7 @@ namespace KeePassGate.Ui
 
             // The names a rule can grant to, which is neither of the other two subjects: what this
             // database can issue, and who holds what it issued.
-            _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt);
+            _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt) { Saving = InASave };
             _tabs.TabPages[GateTab.ProfilesPageName].Controls.Add(_profiles);
 
             // The clients and the profiles read together, pair by pair, and a double-click on a
@@ -569,10 +573,10 @@ namespace KeePassGate.Ui
             {
                 if (!_prompt.Confirm(
                         "Recreate the authority",
-                        "Recreating the authority replaces it and revokes every client at once." +
-                        Environment.NewLine + Environment.NewLine +
-                        Cost(CountRecords()) + Environment.NewLine + Environment.NewLine +
-                        "Recreate it?"))
+                        Paragraphs(
+                            "Recreating the authority replaces it and revokes every client at once.",
+                            Cost(),
+                            "Recreate it?")))
                 {
                     return null;
                 }
@@ -604,12 +608,9 @@ namespace KeePassGate.Ui
                     return full;
                 }
 
-                var question = "Deleting the authority stops this database being served at all." +
-                               Environment.NewLine + Environment.NewLine +
-                               Cost(CountRecords()) + Environment.NewLine + Environment.NewLine +
-                               "Delete it?";
-
-                if (!_prompt.Confirm("Delete the authority", question))
+                if (!_prompt.Confirm(
+                        "Delete the authority",
+                        Paragraphs("Deleting the authority stops this database being served at all.", Cost(), "Delete it?")))
                 {
                     return null;
                 }
@@ -676,6 +677,12 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
+                var withheld = WithheldFirst();
+                if (withheld != null)
+                {
+                    return AuthorityChange.Refused("The store could not be kept: " + withheld);
+                }
+
                 StoreChoice choice;
                 using (var reading = _database.Store.Read())
                 {
@@ -700,6 +707,16 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
+        /// The reason the acts held withhold a keep and a seal, or null: asked before the question each
+        /// puts to the operator, so that no answer is asked for that OK could not write.
+        /// </summary>
+        private string WithheldFirst()
+        {
+            var pending = _database as IPendingChanges;
+            return pending == null ? null : pending.WithheldFirst;
+        }
+
+        /// <summary>
         /// Shows the store chooser and answers with the name of the key kept, or null. Settable for
         /// the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
@@ -716,13 +733,15 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
+                IReadOnlyList<StoreBin> bins;
                 IReadOnlyList<ReleaseBinRow> rows;
                 using (var reading = _database.Store.Read())
                 {
                     var names = (_database.Nodes == null ? Enumerable.Empty<IRuledNode>() : _database.Nodes.Held(reading))
                         .GroupBy(node => node.Id, StringComparer.Ordinal)
                         .ToDictionary(found => found.Key, found => found.First(), StringComparer.Ordinal);
-                    rows = BinActs.Releasable(reading)
+                    bins = BinActs.Releasable(reading);
+                    rows = bins
                         .Select(bin =>
                         {
                             IRuledNode node;
@@ -742,20 +761,16 @@ namespace KeePassGate.Ui
                     return null;
                 }
 
-                foreach (var group in chosen)
-                {
-                    var refused = Hold("a release of a former recycle bin", reading =>
-                    {
-                        var bin = BinActs.Releasable(reading).FirstOrDefault(found => string.Equals(found.Group, group, StringComparison.Ordinal));
-                        return bin == null ? null : BinActs.Release(reading, group, bin.Standing, bin.Lost);
-                    });
-                    if (refused != null)
-                    {
-                        return AuthorityChange.Refused("That recycle bin is still out of reach: " + refused + ".");
-                    }
-                }
-
-                return AuthorityChange.Done();
+                // Held together or not at all, each naming the versions the list was built from.
+                var refused = Hold(
+                    reading => bins.Where(bin => chosen.Contains(bin.Group, StringComparer.Ordinal))
+                        .Select(bin => BinActs.Release(reading, bin.Group, bin.Standing, bin.Lost))
+                        .ToList(),
+                    "a release of a former recycle bin",
+                    "a group chosen is no longer a former recycle bin");
+                return refused == null
+                    ? AuthorityChange.Done()
+                    : AuthorityChange.Refused("No recycle bin was released: " + refused + ".");
             });
         }
 
@@ -784,11 +799,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Shows what a stopped store lost, its reason, its rows and what the seal keeps, and
-        /// answers whether the operator pressed Seal again. Settable for the reason
-        /// <see cref="AskWhichToKeep"/> is.
+        /// Shows what a stopped store lost and what the seal keeps, and answers whether the operator
+        /// pressed Seal again. Settable for the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
-        internal Func<string, IReadOnlyList<SealRow>, string, bool> AskToSeal { get; set; }
+        internal Func<SealSummary, bool> AskToSeal { get; set; }
 
         /// <summary>
         /// Seals the stopped store again, `STORE.md` §625, once the operator has read what it lost
@@ -804,9 +818,13 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
-                string reason;
-                IReadOnlyList<SealRow> rows;
-                string kept;
+                var withheld = WithheldFirst();
+                if (withheld != null)
+                {
+                    return AuthorityChange.Refused("The store could not be sealed again: " + withheld);
+                }
+
+                SealSummary summary;
                 using (var reading = _database.Store.Read())
                 {
                     var losses = StoreLosses.Of(reading);
@@ -824,20 +842,6 @@ namespace KeePassGate.Ui
 
                     try
                     {
-                        // Asked before the dialog opens, as the page asked it at its last redraw:
-                        // a merge since can leave a seal OK could not write, and no dialog is
-                        // shown over it.
-                        string unsealed;
-                        using (var sealedStore = SealActs.Sealed(reading, act, out unsealed))
-                        {
-                            if (sealedStore == null)
-                            {
-                                return AuthorityChange.Refused("The store of this database cannot be sealed again, since " + unsealed + ".");
-                            }
-
-                            kept = SealRows.Kept(sealedStore);
-                        }
-
                         // Every node the tree holds, the recycle bin among them: a rule a store
                         // lost may be about a node removed into the bin, which the database holds.
                         var titles = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -852,21 +856,31 @@ namespace KeePassGate.Ui
                             names[record.ClientKey] = ClientList.Describe(record);
                         }
 
-                        var leftOut = act.LeftOut.Select(line => line.Substring(0, Math.Max(0, line.IndexOf(": ", StringComparison.Ordinal))));
-                        rows = SealRows.Of(
-                            losses,
-                            leftOut,
-                            node =>
+                        // Asked before the dialog opens, as the page asked it at its last redraw:
+                        // a merge since can leave a seal OK could not write, and no dialog is
+                        // shown over it.
+                        string unsealed;
+                        using (var sealedStore = SealActs.Sealed(reading, act, out unsealed))
+                        {
+                            if (sealedStore == null)
                             {
-                                string title;
-                                return titles.TryGetValue(node, out title) ? title : null;
-                            },
-                            client =>
-                            {
-                                string name;
-                                return names.TryGetValue(client, out name) ? name : null;
-                            });
-                        reason = losses.Reason;
+                                return AuthorityChange.Refused("The store of this database cannot be sealed again, since " + unsealed + ".");
+                            }
+
+                            summary = SealSummary.Of(
+                                losses,
+                                sealedStore,
+                                node =>
+                                {
+                                    string title;
+                                    return titles.TryGetValue(node, out title) ? title : null;
+                                },
+                                client =>
+                                {
+                                    string name;
+                                    return names.TryGetValue(client, out name) ? name : null;
+                                });
+                        }
                     }
                     finally
                     {
@@ -874,7 +888,7 @@ namespace KeePassGate.Ui
                     }
                 }
 
-                return AskToSeal(reason, rows, kept) ? _service.Seal() : null;
+                return AskToSeal(summary) ? _service.Seal() : null;
             });
         }
 
@@ -889,7 +903,6 @@ namespace KeePassGate.Ui
             Act(() =>
             {
                 int standing;
-                bool counted;
                 using (var reading = _database.Store.Read())
                 {
                     if (reading.State == StoreState.None || !reading.Judged)
@@ -898,10 +911,9 @@ namespace KeePassGate.Ui
                     }
 
                     standing = reading.Standing.Count;
-                    counted = reading.InForce != null;
                 }
 
-                if (!_prompt.Confirm(StartAgainTitle, StartAgainQuestion(counted ? Cost(CountRecords()) : null, standing)))
+                if (!_prompt.Confirm(StartAgainTitle, StartAgainQuestion(Cost(), standing)))
                 {
                     return null;
                 }
@@ -915,34 +927,33 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The question Start store again asks, `STORE.md` §632: what it does, what has to be
-        /// entered again, what the clients lose where the store can be counted, and how many store
-        /// keys it sets aside where several stand.
+        /// entered again, what the clients lose where any is counted, and how many store keys it
+        /// sets aside where several stand.
         /// </summary>
-        /// <param name="cost">The line counting the clients that would have to pair again, or null where the store cannot be counted.</param>
+        /// <param name="cost">The line counting the clients that would have to pair again, or null
+        /// where none is counted.</param>
         /// <param name="standing">How many store keys stand.</param>
         public static string StartAgainQuestion(string cost, int standing)
         {
-            var lines = new List<string>
-            {
+            return Paragraphs(
                 "Starting the store again makes a new store under a new key and sets every earlier store of this " +
-                "database aside, for good, in this copy and in every copy that takes the file in. Nothing is " +
-                "carried over.",
+                "database aside, in this copy and in every copy that takes the file in. Nothing is carried " +
+                "over. Choose store on the Store page can keep an earlier store again, unless that store is stopped, " +
+                "outdated or full.",
                 "Every client has to be paired again. Every profile name, every rule, every revocation, every " +
                 "certificate taken away and every standing answer to a renewal has to be entered again, the rules " +
                 "that narrow among them. The entries of the earlier store stay in the database, passed over.",
-            };
-            if (cost != null)
-            {
-                lines.Add(cost);
-            }
+                cost,
+                standing > 1
+                    ? standing.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " store keys stand. All of them are set aside."
+                    : null,
+                "Start it again?");
+        }
 
-            if (standing > 1)
-            {
-                lines.Add(standing.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " store keys stand. All of them are set aside.");
-            }
-
-            lines.Add("Start it again?");
-            return string.Join(Environment.NewLine + Environment.NewLine, lines);
+        /// <summary>The paragraphs of a question, a null left out.</summary>
+        private static string Paragraphs(params string[] paragraphs)
+        {
+            return string.Join(Environment.NewLine + Environment.NewLine, paragraphs.Where(paragraph => paragraph != null));
         }
 
         /// <summary>
@@ -1074,9 +1085,9 @@ namespace KeePassGate.Ui
             }
         }
 
-        private bool ShowSealForm(string reason, IReadOnlyList<SealRow> rows, string kept)
+        private bool ShowSealForm(SealSummary summary)
         {
-            using (var form = new SealForm(reason, rows, kept))
+            using (var form = new SealForm(summary))
             {
                 form.ShowDialog(FindForm());
                 return form.Sealed;
@@ -1088,6 +1099,29 @@ namespace KeePassGate.Ui
         /// from, or null for a tab with no audit behind it.
         /// </summary>
         public Func<string> AuditPath { get; set; }
+
+        /// <summary>Whether the gate is listening, or null where there is none to ask.</summary>
+        public Func<bool> Listening { get; set; }
+
+        /// <summary>
+        /// Whether a save of the plugin's own is running, `IWriterState.Saving`, or null where no
+        /// writer is behind the tab.
+        /// </summary>
+        /// <remarks>
+        /// KeePass handles messages during a save, so a press on this dialog can arrive inside a
+        /// save made for a client. A question or a dialog the press opened there would hold that
+        /// save, the client's answer and every other write until the operator answered, so the
+        /// press is refused.
+        /// </remarks>
+        public Func<bool> Saving { get; set; }
+
+        /// <summary>The line answering a press that arrived inside a save of the plugin's own.</summary>
+        internal const string SavingLine = "A client's change is being saved. Press again once it is.";
+
+        private bool InASave()
+        {
+            return Saving != null && Saving();
+        }
 
         private string ShowChooser(AuthorityChoice choice, string databaseName)
         {
@@ -1134,6 +1168,14 @@ namespace KeePassGate.Ui
             if (ProfilesAreWaiting)
             {
                 Said(InvitationText.ProfilesWaiting);
+                return;
+            }
+
+            // **Nor while the gate is not listening**, as where its port was taken: no program
+            // reaches it before KeePass starts again, and the code does not live that long.
+            if (Listening != null && !Listening())
+            {
+                Said(InvitationText.NotListening);
                 return;
             }
 
@@ -1349,10 +1391,6 @@ namespace KeePassGate.Ui
             {
                 using (var ground = CompactionGround(stored))
                 {
-                    // Choose store is hidden while a store started again or a seal waits: the
-                    // pages read the new store, and a keep would keep a store the start sets aside;
-                    // a seal and a keep are each written first, and neither behind the other,
-                    // `STORE.md` §625 and §649.
                     // The history limits read at every drawing, as the store is: as the dialog's
                     // Advanced tab shows them once its tabs have been switched, where its controls
                     // are found, and otherwise as the database holds them, `OnDialogTabChanged`.
@@ -1365,12 +1403,6 @@ namespace KeePassGate.Ui
                         unsealable,
                         !open ? null : shown != null ? shown.Items : _database.HistoryLimit,
                         !open ? null : shown != null ? shown.Size : _database.HistorySizeLimit);
-                    var pending = _database as IPendingChanges;
-                    if (pending != null && (pending.StartWaiting || pending.SealHeld))
-                    {
-                        page.CanChoose = false;
-                    }
-
                     _store.Show(page);
                 }
             }
@@ -1402,25 +1434,14 @@ namespace KeePassGate.Ui
             _assignments.SelectGroup(grouping, key);
         }
 
-        /// <summary>Whether the page of this name is the page showing.</summary>
+        /// <summary>
+        /// Whether the page of this name is the page showing: none is before the pages have a
+        /// window, while the panel is being built, when each page has just drawn itself.
+        /// </summary>
         private bool InFront(string name)
         {
             var page = _tabs.SelectedTab;
             return page != null && string.Equals(page.Name, name, StringComparison.Ordinal);
-        }
-
-        /// <summary>Whether the profiles page is the one showing.</summary>
-        /// <remarks>
-        /// False before the pages have a window, which is while the panel is being built: the page
-        /// has just drawn itself then, and nothing is in front of anybody yet.
-        /// </remarks>
-        private bool ProfilesInFront
-        {
-            get
-            {
-                var page = _tabs.SelectedTab;
-                return page != null && string.Equals(page.Name, GateTab.ProfilesPageName, StringComparison.Ordinal);
-            }
         }
 
         /// <summary>The first page, the invitation band and the buttons, from one reading.</summary>
@@ -1487,18 +1508,15 @@ namespace KeePassGate.Ui
                 _invite.Enabled = _invitations != null && description.CanInvite
                     && !AuthorityIsWaiting && !ProfilesAreWaiting && _storeNotice == null;
 
-                // A code that is no longer outstanding is a code that has been spent, has run out,
-                // or belonged to an authority that has since been deleted or replaced. In every one
-                // of those the box stops showing it: leaving it there put a code on screen beside a
-                // line saying there is none, and the one on screen was the one that no longer
-                // works, which is exactly the string somebody would copy and hand over.
-                //
-                // **Asked of the invitations rather than of the sentence.** Comparing the line
-                // against one of the things it can say missed the other two, and the case it missed
-                // by name was a deleted authority, where the box kept a code for something that no
-                // longer exists.
-                _offered = reading != null && reading.IsPresent ? reading.Material.AuthorityDigest : null;
-                WithdrawForProfiles();
+                // The codes the box and its line show are the codes of the authority the gate
+                // serves, which is not the authority a change waiting on this dialog leaves.
+                _authorityHeld = reading != null && reading.IsPresent;
+                if (!AuthorityIsWaiting)
+                {
+                    _offered = _authorityHeld ? reading.Material.AuthorityDigest : null;
+                }
+
+                WithdrawBeforeAChange();
                 ShowOutstanding(OutstandingCodes(DateTimeOffset.UtcNow));
             }
             catch (Exception error) when (Expected.OfCustomData(error)
@@ -1553,6 +1571,9 @@ namespace KeePassGate.Ui
                 var writable = _database == null || !_database.IsOpen || _database.Store.Unwritable == null;
                 _clients.Writable = writable;
                 _profiles.Writable = writable && admitted.Complete;
+                var pending = _database as IPendingChanges;
+                _clients.Waiting = pending != null && pending.Waiting;
+                _assignments.Waiting = _clients.Waiting;
                 var now = DateTimeOffset.UtcNow;
                 _clients.Fill(admitted, reaches, named, StandingAnswers(admitted, stored, now));
 
@@ -1567,9 +1588,9 @@ namespace KeePassGate.Ui
                 // The profiles page only while it is the page in front. It counts every rule in the
                 // tree and every record, which on a large database is the slowest thing on the tab,
                 // and like every page it is read again whenever it is brought forward. Drawn on
-                // every redraw, it was counted for each button on the other two pages and twice as
+                // every redraw, it was counted for each button on the other pages and twice as
                 // the dialog was built, once by its own constructor and once by this panel's.
-                if (ProfilesInFront)
+                if (InFront(GateTab.ProfilesPageName))
                 {
                     _profiles.Describe();
                 }
@@ -1587,14 +1608,14 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **One band, whichever reason applies**, because they answer one question and the page
-        /// is 449 by 314. Three kinds share it: an authority waiting for this dialog's OK, a store
-        /// the gate answers a pairing `frozen` over, full or waiting for a compaction at OK, and a
-        /// profile list waiting for OK. Each is shown, because a dead button with no sentence
+        /// is 449 by 314. Three kinds share it: an authority waiting for this dialog's OK, a full
+        /// store the gate answers a pairing `frozen` over, and a profile list waiting for OK. Each
+        /// is shown, because a dead button with no sentence
         /// anywhere on the tab about it leaves the operator nothing to act on.
         ///
         /// The authority comes first, because it is the one that stops a code resolving at all.
         ///
-        /// **A profile edit over a code still out is worded for that code.** The edit takes back
+        /// **A change waiting over a code still out is worded for that code.** The change takes back
         /// the code made on this dialog, and a code from an accepted dialog stays good, so whatever
         /// is still out is the second kind, and a program can pair with it before OK. Telling the
         /// operator to press OK and reopen the dialog to pair, over that code's countdown, denied
@@ -1602,8 +1623,13 @@ namespace KeePassGate.Ui
         /// </remarks>
         private string InviteNotice(bool codeOut)
         {
-            // Against what the dialog is holding, as `_offered` was read: a change that leaves an
-            // authority is one to pair with once OK has landed it, and a delete is not.
+            if (codeOut && _storeNotice == null && (AuthorityIsWaiting || ProfilesAreWaiting))
+            {
+                return GateTab.PendingCodeOutNotice;
+            }
+
+            // Against what the dialog is holding: a change that leaves an authority is one to pair
+            // with once OK has landed it, and a delete is not.
             if (AuthorityIsWaiting)
             {
                 // A seal changes no authority, and over a store with none it deletes none.
@@ -1615,10 +1641,10 @@ namespace KeePassGate.Ui
 
                 if (pending != null && pending.SealWaiting)
                 {
-                    return _offered == null ? GateTab.PendingSealNoAuthorityNotice : GateTab.PendingSealNotice;
+                    return _authorityHeld ? GateTab.PendingSealNotice : GateTab.PendingSealNoAuthorityNotice;
                 }
 
-                return _offered == null ? GateTab.PendingDeleteNotice : GateTab.PendingAuthorityNotice;
+                return _authorityHeld ? GateTab.PendingAuthorityNotice : GateTab.PendingDeleteNotice;
             }
 
             // Before a profile edit, since a full store stays full at OK.
@@ -1627,17 +1653,12 @@ namespace KeePassGate.Ui
                 return _storeNotice;
             }
 
-            if (!ProfilesAreWaiting)
-            {
-                return string.Empty;
-            }
-
-            return codeOut ? GateTab.PendingProfilesCodeOutNotice : GateTab.PendingProfilesNotice;
+            return ProfilesAreWaiting && _authorityHeld ? GateTab.PendingProfilesNotice : string.Empty;
         }
 
         /// <summary>Puts the band over the invite button up to date, and hides it when empty.</summary>
         /// <remarks>
-        /// Also from <see cref="ShowOutstanding"/>, because which sentence a profile edit gets
+        /// Also from <see cref="ShowOutstanding"/>, because which sentence a change waiting gets
         /// turns on whether a code is out, and that changes on the clock as well as on a redraw.
         /// </remarks>
         private void ShowNotice(bool codeOut)
@@ -1647,21 +1668,22 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Takes back the code made on this dialog while a profile edit waits for its OK, as
-        /// Cancel takes it back, and clears it from the box.
+        /// Takes back the code made on this dialog while a profile edit or a change to the authority
+        /// waits for its OK, as Cancel takes it back, and clears it from the box.
         /// </summary>
         /// <remarks>
         /// The operator's ruling of 2026-11-08, for the reason the invite button is dead while the
         /// edit waits: a client approved for a profile the operator is part way through removing
         /// is admitted to a name OK takes off the list, where it grants nothing. The dead button
         /// stopped a new code, and a code made before the edit stayed in the box, copyable and
-        /// good, under a band telling the operator to press OK and reopen the dialog to pair. A
-        /// code made on an earlier dialog that was accepted is not this dialog's to take back.
+        /// good, under a band telling the operator to press OK and reopen the dialog to pair. Over a
+        /// change to the authority it paired a client whose certificate the same OK ends. A code
+        /// made on an earlier dialog that was accepted is not this dialog's to take back.
         /// </remarks>
-        private void WithdrawForProfiles()
+        private void WithdrawBeforeAChange()
         {
             var made = _invitations as PendingInvitations;
-            if (made == null || !ProfilesAreWaiting)
+            if (made == null || !(ProfilesAreWaiting || AuthorityIsWaiting))
             {
                 return;
             }
@@ -1670,7 +1692,7 @@ namespace KeePassGate.Ui
             {
                 _token.Text = string.Empty;
                 _log.Info("the invitation made on the " + GateName.OnATab +
-                          " tab was withdrawn: a profile edit waits for the dialog's OK");
+                          " tab was withdrawn: a change waits for the dialog's OK");
             }
         }
 
@@ -2696,9 +2718,10 @@ namespace KeePassGate.Ui
         /// away in what the dialog holds of the plugin's memory. Both land when the dialog is
         /// accepted, and Cancel leaves the gate refusing as it did.
         ///
-        /// **Both, where both stand**, which only a merge bringing in another copy's answer does:
-        /// the gate asks the store's first and the session's after it, so lifting one alone would
-        /// leave the client refused by the other and the row red after the press. **A stored
+        /// **Both, where both stand**, as after a merge brings in another copy's answer, or a file
+        /// holding a stored answer is opened again: the gate asks the store's first and the
+        /// session's after it, so lifting one alone would leave the client refused by the other and
+        /// the row red after the press. **A stored
         /// answer that cannot be lifted lifts nothing**, where the store takes no write in the
         /// session among it, `STORE.md` §636, and the reason is the answer.
         ///
@@ -2731,12 +2754,9 @@ namespace KeePassGate.Ui
                 return error.Message;
             }
 
+            // With neither, the renewals are allowed already, as where the day an answer named has
+            // come since the page was drawn.
             var session = _sessionRefusals != null && _sessionRefusals.Answer(clientKey) != null;
-            if (!stored && !session)
-            {
-                return "no answer to its renewals stands";
-            }
-
             if (stored)
             {
                 // Nothing logged here: the lift waits for the dialog's OK, which logs what it
@@ -2843,11 +2863,10 @@ namespace KeePassGate.Ui
         /// whatever its record says. The clients page asked the first alone, and a record
         /// carrying this authority's own host certificate, or a certificate not valid yet, was
         /// listed as a client admitted until next year: a page promising access nobody has. Such
-        /// records arrive by a recreate or a delete landing while a pairing does, by a merge or a
-        /// partial restore carrying records past the authority that made sense of them, by a file
-        /// edited by hand, and, for the dates, by a clock that is wrong on one of two machines
-        /// sharing a file. The last date, the end, is the one the list shows, and it says
-        /// "expired" through `CertificateValidity` as the gate does.
+        /// records arrive by a merge or a partial restore carrying records past the authority that
+        /// made sense of them, by a file edited by hand, and, for the dates, by a clock that is
+        /// wrong on one of two machines sharing a file. The last date, the end, is the one the list
+        /// shows, and it reads "expired" through `CertificateValidity` as the gate does.
         ///
         /// **An absent, damaged or undecided authority makes every record a stranger**, and that
         /// is an answer rather than a gap: nothing is served for such a database at all, so no
@@ -3005,28 +3024,30 @@ namespace KeePassGate.Ui
         /// </summary>
         private string Hold(string what, Func<StoreReading, StoreAct> compose)
         {
+            return Hold(reading => new[] { compose(reading) }, what, "the store cannot take " + what);
+        }
+
+        /// <summary>The same of several acts, held together or not at all.</summary>
+        /// <param name="nothing">The reason nothing is held where an act composes to nothing.</param>
+        private string Hold(Func<StoreReading, IReadOnlyList<StoreAct>> compose, string what, string nothing)
+        {
             if (_database == null || !_database.IsOpen)
             {
                 return "the database is not open";
             }
 
-            StoreAct act;
+            IReadOnlyList<StoreAct> acts;
             try
             {
                 using (var reading = _database.Store.Read())
                 {
-                    act = compose(reading);
+                    acts = compose(reading);
                 }
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
                 _log.Error(what + " could not be composed", error);
                 return error.Message;
-            }
-
-            if (act == null)
-            {
-                return "the database holds no store to write " + what + " into";
             }
 
             // **On the tab the store is the dialog's buffer**, which holds the act and writes it at
@@ -3037,13 +3058,21 @@ namespace KeePassGate.Ui
             StoreWritten written = null;
             try
             {
-                written = _database.Store.Write(new[] { act });
+                if (acts.Contains(null))
+                {
+                    return nothing;
+                }
+
+                written = _database.Store.Write(acts);
             }
             finally
             {
                 if (written == null || !written.Taken || !written.Waits)
                 {
-                    act.Forget();
+                    foreach (var act in acts.Where(act => act != null))
+                    {
+                        act.Forget();
+                    }
                 }
             }
 
@@ -3063,11 +3092,17 @@ namespace KeePassGate.Ui
             CopyInvitation();
         }
 
-        private static string Cost(int records)
+        /// <summary>
+        /// The clients that would have to pair again, or null where none is counted: a damaged
+        /// authority and a stopped store admit no client, whatever admissions they hold, so that a
+        /// count of none is no statement that nothing is lost.
+        /// </summary>
+        private string Cost()
         {
+            var records = CountRecords();
             if (records <= 0)
             {
-                return "No client has been admitted yet, so nothing else is lost.";
+                return null;
             }
 
             return records == 1
@@ -3083,6 +3118,12 @@ namespace KeePassGate.Ui
         {
             if (_service == null)
             {
+                return;
+            }
+
+            if (InASave())
+            {
+                Said(SavingLine);
                 return;
             }
 

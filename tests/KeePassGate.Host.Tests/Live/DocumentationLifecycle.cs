@@ -603,7 +603,8 @@ namespace KeePassGate.Host.Tests.Live
                     var second = (int)new KeePassGate.Pairing.PairingOptions().ApprovalTimeout.TotalSeconds - 15;
                     approval = Take(story, driver, dialog, "the approval dialog", new Countdown(dialog, second));
 
-                    var button = Button(dialog, GateTab.ApproveButtonText);
+                    var button = Uia.ById(dialog, ControlType.Button, GateTab.ApproveButtonName);
+                    Assert.That(button, Is.Not.Null, "no Approve: " + Uia.Describe(dialog, ControlType.Button));
                     approve = KeePassDriver.Bounds(button);
                     Press(dialog, button);
 

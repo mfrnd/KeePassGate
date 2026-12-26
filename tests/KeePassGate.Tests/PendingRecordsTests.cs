@@ -310,7 +310,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_over_a_store_full_for_want_of_an_item_is_refused_naming_the_start()
         {
-            // A compaction keeps every item, so it gives no room to the revocation's item: the
+            // A compaction moves no item here, so it gives no room to the revocation's item: the
             // refusal names what the Certificate Authority page offers instead.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFullOfItems(live.Records, 0);
@@ -609,15 +609,16 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_revocation_held_for_OK_is_composed_under_the_key_the_store_holds_at_OK()
+        public void A_revocation_held_for_OK_is_left_out_and_named_where_another_store_key_stands_at_OK()
         {
-            // The buffer holds the client to revoke, and the record is composed at OK against the
-            // store as it stands then: here a store started again under another key between the
-            // press and OK, under which the revocation is written.
+            // A store another copy started again arrives between the press and OK. The client was
+            // never admitted there, so a revocation written there would end nothing, while the log
+            // and the audit named the client as revoked.
+            var log = new RecordingGateLog();
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
             var admitted = Admitted(live, first);
-            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            var pending = new PendingDatabase(live, log);
             Assert.That(new Admissions(pending).Remove(admitted.AdmissionKey), Is.True);
 
             foreach (var candidate in live.Records.Candidates.ToList())
@@ -627,8 +628,10 @@ namespace KeePassGate.Tests
 
             StoreSeeds.Authority(live.Store);
 
-            Assert.That(pending.Apply(), Is.True);
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(admitted.ClientKey));
+            Assert.That(pending.Apply(), Is.False);
+            Assert.That(pending.Landed, Is.Empty, "no line of the audit names a client as revoked");
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Is.Empty);
+            Assert.That(log.Warnings.Any(line => line.Message.Contains("pressed over the store")), Is.True);
         }
 
         [Test]
@@ -878,6 +881,34 @@ namespace KeePassGate.Tests
             Assert.That(live.MarkedModifiedCount, Is.EqualTo(1), "the database is marked for what landed");
             Assert.That(held.Key(), Is.All.EqualTo((byte)0), "and the buffer is let go whatever the lines threw");
             Assert.That(pending.AuthorityWaiting, Is.False);
+        }
+
+        [Test]
+        public void An_OK_whose_mark_throws_has_its_lines()
+        {
+            // The mark redraws KeePass's window, and with it whatever another plugin hangs there.
+            var live = new FakeGateDatabase { MarkThrows = new InvalidOperationException("a defect in a redraw") };
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Create().Succeeded, Is.True);
+            var lines = 0;
+
+            Assert.Catch<InvalidOperationException>(() => pending.Apply(() => lines++));
+            Assert.That(lines, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void An_OK_whose_write_is_refused_names_each_press_with_the_name_it_is_about()
+        {
+            var live = Keyed("held");
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            Assert.That(new DatabaseProfiles(pending, null).Add("fresh"), Is.Null);
+            live.Records.RefuseWrites = "KeePass is part way through a save";
+
+            Assert.That(pending.Apply(), Is.False);
+            Assert.That(
+                log.Warnings.Select(entry => entry.Message),
+                Has.Some.Matches<string>(message => message.Contains(" fresh): KeePass is part way through a save")));
         }
 
         [Test]
@@ -1307,7 +1338,13 @@ namespace KeePassGate.Tests
             Assert.That(live.Store.Read().State, Is.EqualTo(StoreState.Whole));
             var line = log.Entries.Select(entry => entry.Message).Single(message => message.StartsWith(SealActs.Name + ": the store was stopped: ", StringComparison.Ordinal));
             Assert.That(line, Does.Contain("; versions granting nothing for none; "), "a keep record is no version");
-            Assert.That(line, Does.Contain("; kept over the keys a start made " + CertificateDigest.Shorten(named) + ";"));
+            Assert.That(line, Does.Contain("; kept over the keys it was set aside for " + CertificateDigest.Shorten(named) + ";"));
+            using (var reading = live.Store.Read())
+            {
+                var kept = reading.Candidates.Select(candidate => candidate.Hex).Where(pending.Sealed.Written.Contains).ToList();
+                Assert.That(kept, Has.Count.EqualTo(1), "the keep record alone");
+                Assert.That(pending.Sealed.Written, Is.EqualTo(kept), "and no ledger");
+            }
         }
 
         [Test]

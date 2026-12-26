@@ -1432,7 +1432,10 @@ So the rules here:
 
   **So a read waits for a turn on KeePass's thread, which waits in the turn until the read is
   over.** Measured over the same churn, holding KeePass's thread missed nothing and threw
-  nothing.
+  nothing. It waits through `WaitForSingleObject`: a managed wait on a thread with windows runs
+  the messages other processes send to them, and KeePass locks, exits and opens files on such
+  messages, which happened inside a hold and left the read believed. A message sent to KeePass's
+  window waits for the hold to end, as it waits for anything else that thread does.
 
   **One hold per request, which reverses a ruling.** A hold was one step, a sweep, a lookup or a
   walk up the rules, and between the steps of one request the tree could move as it always
@@ -1669,7 +1672,10 @@ So the rules here:
   the median, and a hundred-millisecond timer never more than 125 between ticks, against 112 with
   nothing queued. **A read also starts on a slow fallback timer**, because a loop that is not
   WinForms' never raises Idle, a message box's or `DoEvents` itself; a write never does, which
-  the rule about KeePass's own operations below depends on. **A
+  the rule about KeePass's own operations below depends on. The timer starts over after every
+  turn. Left running through a hold longer than its interval, it was due again as the hold ended:
+  reads followed one another ahead of KeePass's own timers and of every write in the queue, and a
+  save's `DoEvents` returned only when the reads stopped. **A
   dialog of Windows' own is answered before a write is queued**, since no turn comes round under
   one: a message box, a task dialog or a file dialog is a window of class `#32770` on the thread,
   which a form never is, and any thread can see one there in about twenty microseconds without
@@ -2176,7 +2182,8 @@ The kinds:
   its click, which would bring up that dialog.
 - **The handlers of the plugin's own windows**, through `WindowHandlers`: every handler and every
   override on every window and page of the plugin's own, their pickers and menus among them, and
-  what they post to run later. WinForms runs them with nothing of the plugin's above them, wherever
+  what they post to run later, except a handler or override that only asks WinForms for a repaint or
+  passes the call on. WinForms runs them with nothing of the plugin's above them, wherever
   KeePass pumps, so a click, a timer's tick or a repaint can be handled inside KeePass's own save or
   lock. What a handler names it catches itself and puts on its window; the rest is recorded, and the
   handler's work stops there with the window left standing. A test that sets nothing to record to

@@ -95,7 +95,7 @@ namespace KeePassGate.Ui
 
         private readonly IProfiles _profiles;
         private readonly IOperatorPrompt _prompt;
-        private readonly DataGridView _grid;
+        private readonly ListGrid _grid;
         private readonly FlowLayoutPanel _adding;
         private readonly Label _explains;
         private readonly Button _add;
@@ -120,7 +120,7 @@ namespace KeePassGate.Ui
 
         /// <summary>What the heading of the column counting clients shows under the pointer.</summary>
         public static readonly string ClientsTip = Tooltips.Wrapped(
-            "How many admitted clients hold this profile, counting those the gate lets in. Double-click a "
+            "The number of clients holding this profile, counting those the gate lets in. Double-click a "
             + "count to see them on the Assignments page.");
 
         private readonly List<string> _shown = new List<string>();
@@ -150,6 +150,9 @@ namespace KeePassGate.Ui
 
         private bool _writable = true;
 
+        /// <summary>Whether a save of the plugin's own is running, <see cref="AuthorityPanel.Saving"/>.</summary>
+        public Func<bool> Saving { get; set; }
+
         /// <summary>The Profiles page, over one database's list of names.</summary>
         /// <param name="prompt">
         /// Asks the operator before a name comes back that rules still name. Null answers no, so a
@@ -164,6 +167,7 @@ namespace KeePassGate.Ui
 
             _profiles = profiles;
             _prompt = prompt;
+            Saving = () => false;
 
             Name = ControlName;
             Dock = DockStyle.Fill;
@@ -241,7 +245,7 @@ namespace KeePassGate.Ui
                 // A gap above and below, like the first thing on every other page of this tab. The
                 // nudge comes off the top, because what has to sit a gap below the page's edge is
                 // the label's text rather than the row holding it: added to it instead, this page
-                // opens five pixels lower than the other two and the tab reads ragged as the
+                // opens five pixels lower than the others and the tab reads ragged as the
                 // pages are changed.
                 Padding = new Padding(0, Spacing.Gap - Nudge, 0, Spacing.Gap)
             };
@@ -391,6 +395,11 @@ namespace KeePassGate.Ui
                 return Said("Type a name first.");
             }
 
+            if (Saving())
+            {
+                return Said(AuthorityPanel.SavingLine);
+            }
+
             // Asked before the name goes on the list, because putting it there is what brings back
             // whatever was left waiting for it. A name that was never removed has nothing waiting,
             // and is added without a question.
@@ -411,7 +420,7 @@ namespace KeePassGate.Ui
 
             _name.Text = string.Empty;
             Describe();
-            var said = Said("The profile " + wanted + " is available to grant.");
+            var said = Said("The profile " + wanted + " is available to grant once OK is pressed.");
             _added = wanted;
             OnEdited();
             return said;
@@ -436,7 +445,7 @@ namespace KeePassGate.Ui
             }
 
             Describe();
-            var gone = Said(_profiles.LastRemoval ?? ("The profile " + name + " is gone."));
+            var gone = Said(_profiles.LastRemoval ?? ("The profile " + name + " is removed once OK is pressed."));
             OnEdited();
             return gone;
         }
@@ -458,7 +467,6 @@ namespace KeePassGate.Ui
             try
             {
                 _shown.Clear();
-                _grid.Rows.Clear();
 
                 // Counted once for the whole page and looked up per row: each count is a walk of
                 // the whole database, and a walk per row is what made the page cost its row count
@@ -466,17 +474,21 @@ namespace KeePassGate.Ui
                 var rules = _profiles.Rules();
                 var clients = _profiles.Clients();
 
-                foreach (var name in _profiles.Names())
+                _shown.AddRange(_profiles.Names());
+                _grid.Refill(() =>
                 {
-                    _shown.Add(name);
-                    var added = _grid.Rows[_grid.Rows.Add(name, Counted(rules, name), Counted(clients, name), RemoveMark)];
+                    foreach (var name in _shown)
+                    {
+                        var added = _grid.Rows[_grid.Rows.Add(name, Counted(rules, name), Counted(clients, name), RemoveMark)];
+                        added.Tag = name;
 
-                    // The name whole, and marked left to right like every other tip: a name too
-                    // wide for its column fell back to the grid's own tip for a cut value, which
-                    // carries no marks, so under a right to left KeePass a dash at one end of a
-                    // name was drawn at the other, on the page where names are removed.
-                    added.Cells[NameColumn].ToolTipText = Tooltips.Wrapped(name);
-                }
+                        // The name whole, and marked left to right like every other tip: a name too
+                        // wide for its column fell back to the grid's own tip for a cut value, which
+                        // carries no marks, so under a right to left KeePass a dash at one end of a
+                        // name was drawn at the other, on the page where names are removed.
+                        added.Cells[NameColumn].ToolTipText = Tooltips.Wrapped(name);
+                    }
+                });
             }
             finally
             {
@@ -523,86 +535,33 @@ namespace KeePassGate.Ui
             return counts != null && counts.TryGetValue(name, out found) ? found : 0;
         }
 
-        private DataGridView BuildGrid()
+        private ListGrid BuildGrid()
         {
-            var grid = new DataGridView
-            {
-                Name = ListName,
-                AccessibleName = ListLabel,
-                Dock = DockStyle.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                AllowUserToOrderColumns = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackgroundColor = SystemColors.Window,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
-            };
+            var grid = new ListGrid(ListName, ListLabel, "a message to the profiles list could not be handled");
 
-            grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                HeaderText = "Profile",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                ReadOnly = true
-            });
+            grid.Columns.Add(ListGrid.Filling("Profile"));
 
             // How many groups and entries have a rule for it, which is how many rules removing it
             // leaves inert and adding it back puts back in force.
-            grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                HeaderText = "Rules",
-
-                // As wide as the word and no wider. What it holds is a count, which is one or two
-                // characters against a five letter heading, so sizing to the cells as well only
-                // ever measures something narrower and the column would be the heading's width
-                // anyway; saying so directly leaves the profile name the rest.
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader,
-                ReadOnly = true
-            });
+            grid.Columns.Add(ListGrid.Fitted("Rules"));
 
             // How many admitted clients hold it, which is the other half of what removing it would
             // cost. The rules count says what would stop being granted; this says who would stop
             // being granted it, and the two are different databases' worth of consequence: a
             // profile with rules and no clients is one somebody wrote ahead of the client, and a
             // profile with clients and no rules is one that grants nothing to anybody holding it.
-            grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                HeaderText = "Clients",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader,
-                ReadOnly = true,
-                ToolTipText = ClientsTip
-            });
+            var clients = ListGrid.Fitted("Clients");
+            clients.ToolTipText = ClientsTip;
+            grid.Columns.Add(clients);
 
-            var remove = new DataGridViewButtonColumn
-            {
-                Name = RemoveColumnName,
-
-                // The name of every X under it, and nothing else, as the clients list's is.
-                HeaderText = RemoveHeading,
-                Text = RemoveMark,
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCellsExceptHeader,
-                MinimumWidth = GateIcon.Room,
-                ToolTipText = Tooltips.Wrapped(
-                    "Removes this profile, so it grants nothing. The rules naming it stay, and "
-                    + "come back into force if it is added again.")
-            };
-
-            // One line, so that words nobody sees do not make the heading row taller.
-            remove.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
-            grid.Columns.Add(remove);
+            grid.Columns.Add(ListGrid.Removing(RemoveColumnName, RemoveHeading, RemoveMark, Tooltips.Wrapped(
+                "Removes this profile, so it grants nothing. The rules naming it stay, and "
+                + "come back into force if it is added again.")));
 
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the profiles could not be carried out", () => OnCellClick(sender, e));
             grid.CellDoubleClick += (sender, e) =>
                 WindowHandlers.Run("a double-click on the profiles could not be carried out", () => OnCellDoubleClick(e));
-            grid.CellPainting += (sender, e) =>
-                WindowHandlers.Run("the profiles could not be drawn", () => OnCellPainting(sender, e));
             return grid;
         }
 
@@ -675,35 +634,6 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>
-        /// Draws a bin over the heading of the column that takes something away.
-        /// </summary>
-        /// <remarks>
-        /// The heading only. The buttons under it keep their mark: what a button does is named by
-        /// the column it is in, to the eye by the bin and to a screen reader by the heading's
-        /// words, and a picture in every row is a picture repeated once per row. The words are
-        /// never drawn, bin or no bin, since the column is as wide as an X and not as the words.
-        /// </remarks>
-        private void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.ColumnIndex != RemoveColumn || e.RowIndex >= 0)
-            {
-                return;
-            }
-
-            e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
-            e.Handled = true;
-
-            var bin = GateIcon.Bin;
-            if (bin != null)
-            {
-                e.Graphics.DrawImageUnscaled(
-                    bin,
-                    e.CellBounds.Left + ((e.CellBounds.Width - bin.Width) / 2),
-                    e.CellBounds.Top + ((e.CellBounds.Height - bin.Height) / 2));
-            }
-        }
-
         private void OnCellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (_filling || e.RowIndex < 0 || e.ColumnIndex != RemoveColumn)
@@ -743,7 +673,7 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                Said("The Assignments page could not be opened: " + error.Message);
+                Said("The Assignments page could not be opened: " + Clipped.Message(error.Message));
             }
         }
 

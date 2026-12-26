@@ -190,6 +190,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(_fingerprint);
 
             _detail = ChooserParts.Line(GateTab.ChooserDetailLabelName, string.Empty, null, LogicalToDeviceUnits(Spacing.Gap), _wrap);
+            _detail.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             layout.Controls.Add(_detail);
 
             layout.Controls.Add(ChooserParts.Line("KpgChooserClientListLabel", GateTab.ChooserClientListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight), _wrap));
@@ -198,9 +199,6 @@ namespace KeePassGate.Ui
             _clients.Height = ChooserParts.ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
             _clients.Margin = new Padding(0);
 
-            // A name and its profiles may be sixty-four characters each, which columns sharing the
-            // list's width cut, so each row's tooltip holds them whole, as on the clients page.
-            _clients.ShowItemToolTips = true;
             layout.Controls.Add(_clients);
 
             var footer = new TableLayoutPanel
@@ -453,16 +451,9 @@ namespace KeePassGate.Ui
 
             // Why this one cannot be kept, when it cannot, and nothing otherwise. The line is
             // there either way, so that selecting a row does not make the dialog jump.
-            if (option != null && !option.CanKeep)
-            {
-                _detail.Text = "This one cannot be read, so it cannot be kept: " + option.Problem;
-                _detail.ForeColor = Color.Firebrick;
-            }
-            else
-            {
-                _detail.Text = string.Empty;
-                _detail.ForeColor = ForeColor;
-            }
+            _detail.Text = option != null && !option.CanKeep
+                ? "This one cannot be read, so it cannot be kept: " + option.Problem
+                : string.Empty;
 
             _clients.BeginUpdate();
             try
@@ -475,20 +466,7 @@ namespace KeePassGate.Ui
 
                 foreach (var client in option.Clients)
                 {
-                    var whole = new List<string> { client.Name };
-                    foreach (var profile in client.Profiles)
-                    {
-                        whole.Add("Profile " + profile);
-                    }
-
-                    var row = new ListViewItem(client.Name)
-                    {
-                        ToolTipText = Tooltips.Laid(string.Join(Environment.NewLine, whole))
-                    };
-                    row.SubItems.Add(string.Join(", ", client.Profiles));
-                    row.SubItems.Add(Moments.OnScreen(client.Admitted));
-                    row.SubItems.Add(LastRequest(client, _choice.LastSeenKnown));
-                    _clients.Items.Add(row);
+                    _clients.Items.Add(ChooserParts.ClientRow(client, _choice.LastSeenKnown));
                 }
             }
             finally

@@ -283,8 +283,9 @@ serves none. Three members of its own follow: `stopped`, why the store was stopp
 the Certificate Authority page cuts a long reason short; `written`, the identifiers of the records
 the seal wrote, each a version granting nothing for a rule, a switch or an answer to a renewal
 whose version was lost, or a keep record that keeps the store over the key a store started again
-made; and `deleted`, the identifiers of the entries the seal deleted because no version of them
-passed. `written` and `deleted` are lists, empty where the seal wrote or deleted none.
+made, its ledger of replaced entries left out; and `deleted`, the identifiers of the entries the
+seal deleted because no version of them passed. `written` and `deleted` are lists, empty where the
+seal wrote or deleted none.
 
 ## Starting the store again
 

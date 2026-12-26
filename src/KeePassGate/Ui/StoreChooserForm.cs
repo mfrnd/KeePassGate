@@ -61,7 +61,7 @@ namespace KeePassGate.Ui
         private const int MostClientRows = 8;
 
         private static readonly string[] StoreColumns = { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" };
-        private static readonly int[] StoreShares = { 3, 3, 4, 2, 2, 2, 2, 3 };
+        private static readonly int[] StoreShares = { 12, 22, 22, 9, 10, 8, 9, 11 };
         private static readonly string[] ClientColumns = { "Client", "Profiles", "Admitted (UTC)", "Last request (UTC)" };
         private static readonly int[] ClientShares = { 3, 3, 4, 4 };
 
@@ -114,7 +114,7 @@ namespace KeePassGate.Ui
             using (var prototype = font == null ? SystemFonts.DefaultFont : new Font(font, font.Style))
             {
                 _titleFont = new Font(prototype, FontStyle.Bold);
-                _wrap = TextRenderer.MeasureText(new string('M', 64), prototype).Width;
+                _wrap = TextRenderer.MeasureText(new string('M', 72), prototype).Width;
             }
 
             // Monospaced, because a key's name and a fingerprint are sixty-four characters
@@ -143,10 +143,9 @@ namespace KeePassGate.Ui
             layout.Controls.Add(ChooserParts.Line("KpgStoreChooserListLabel", GateTab.StoreChooserListLabel + ":", null, tight, _wrap));
             _stores = ChooserParts.NewList(GateTab.StoreChooserListName, GateTab.StoreChooserListLabel, _wrap);
             ChooserParts.AddColumns(_stores, StoreColumns, StoreShares, _wrap);
-            _stores.ShowItemToolTips = true;
             foreach (var option in choice.Options)
             {
-                var row = new ListViewItem(option.ShortName) { Tag = option, ToolTipText = Tooltips.Laid(RowTip(option)) };
+                var row = new ListViewItem(option.ShortName) { Tag = option, ToolTipText = RowTip(option) };
                 row.SubItems.Add(option.Authority);
                 row.SubItems.Add(ChooserParts.Stamp(option.Created));
                 row.SubItems.Add(option.ClientCount.ToString(CultureInfo.InvariantCulture));
@@ -180,6 +179,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(_key);
 
             _detail = ChooserParts.Line(GateTab.StoreChooserDetailLabelName, string.Empty, null, gap, _wrap);
+            _detail.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             layout.Controls.Add(_detail);
 
             layout.Controls.Add(ChooserParts.Line("KpgStoreChooserClientListLabel", GateTab.StoreChooserClientListLabel + ":", null, tight, _wrap));
@@ -187,7 +187,6 @@ namespace KeePassGate.Ui
             ChooserParts.AddColumns(_clients, ClientColumns, ClientShares, _wrap);
             _clients.Height = ChooserParts.ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
             _clients.Margin = new Padding(0);
-            _clients.ShowItemToolTips = true;
             layout.Controls.Add(_clients);
 
             var footer = new TableLayoutPanel
@@ -283,19 +282,18 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The text of a row's tooltip: the key's name as the log and the audit shorten it, the
-        /// profiles, and why the store cannot be kept.
+        /// The tooltip of a row of the list: the key's name as the log and the audit shorten it, its
+        /// authority and the moment that was made, the reason the store cannot be kept, and its
+        /// profiles.
         /// </summary>
         public static string RowTip(StoreOption option)
         {
-            var lines = new List<string> { "Store key " + CertificateDigest.Shorten(option.Name) };
-            lines.AddRange(option.Profiles.Select(profile => "Profile " + profile));
-            if (!option.CanKeep)
-            {
-                lines.Add(option.Problem);
-            }
-
-            return string.Join(Environment.NewLine, lines);
+            return Tooltips.OnARow(
+                "Store key " + CertificateDigest.Shorten(option.Name)
+                + (option.Fingerprint == null ? string.Empty : Environment.NewLine + "Authority " + option.Fingerprint)
+                + (option.Created == null ? string.Empty : Environment.NewLine + "Created (UTC) " + ChooserParts.Stamp(option.Created))
+                + (option.CanKeep ? string.Empty : Environment.NewLine + Tooltips.Folded(option.Problem)),
+                option.Profiles.Select(profile => "Profile " + profile));
         }
 
         /// <summary>
@@ -428,16 +426,9 @@ namespace KeePassGate.Ui
 
             // Why this store cannot be kept, and nothing otherwise. The line is there either way,
             // so that selecting a row does not make the dialog jump.
-            if (option != null && !option.CanKeep)
-            {
-                _detail.Text = Detail(option);
-                _detail.ForeColor = Color.Firebrick;
-            }
-            else
-            {
-                _detail.Text = string.Empty;
-                _detail.ForeColor = ForeColor;
-            }
+            _detail.Text = option != null && !option.CanKeep
+                ? Detail(option)
+                : string.Empty;
 
             _clients.BeginUpdate();
             try
@@ -450,16 +441,7 @@ namespace KeePassGate.Ui
 
                 foreach (var client in option.Clients)
                 {
-                    var whole = new List<string> { client.Name };
-                    whole.AddRange(client.Profiles.Select(profile => "Profile " + profile));
-                    var row = new ListViewItem(client.Name)
-                    {
-                        ToolTipText = Tooltips.Laid(string.Join(Environment.NewLine, whole))
-                    };
-                    row.SubItems.Add(string.Join(", ", client.Profiles));
-                    row.SubItems.Add(Moments.OnScreen(client.Admitted));
-                    row.SubItems.Add(AuthorityChooserForm.LastRequest(client, _choice.LastSeenKnown));
-                    _clients.Items.Add(row);
+                    _clients.Items.Add(ChooserParts.ClientRow(client, _choice.LastSeenKnown));
                 }
             }
             finally

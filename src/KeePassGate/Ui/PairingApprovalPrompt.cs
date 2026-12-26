@@ -82,9 +82,6 @@ namespace KeePassGate.Ui
         /// </remarks>
         private readonly object _screen = new object();
 
-        /// <summary>Whether a database is served unlocked, by its identifier.</summary>
-        private readonly Func<string, bool> _serving;
-
         /// <summary>The plugin's writes, or null where there are none to wait for.</summary>
         private readonly IWriterState _writes;
 
@@ -118,18 +115,6 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The same, and putting up no dialog for a database that has locked in the meantime.
-        /// </summary>
-        /// <param name="serving">
-        /// Whether the database a request is about is still served unlocked, asked on KeePass's
-        /// thread just before a dialog would be shown, or null for always.
-        /// </param>
-        public PairingApprovalPrompt(IUiThread ui, Func<string, bool> serving, IGateLog log)
-            : this(ui, serving, null, log)
-        {
-        }
-
-        /// <summary>
         /// The same, and keeping a dialog out of this plugin's own save and out of whatever KeePass
         /// is part way through.
         /// </summary>
@@ -137,8 +122,8 @@ namespace KeePassGate.Ui
         /// The plugin's writes, asked about on KeePass's thread just before a dialog would be
         /// shown, and waited for on the connection's, or null where nothing writes.
         /// </param>
-        public PairingApprovalPrompt(IUiThread ui, Func<string, bool> serving, IWriterState writes, IGateLog log)
-            : this(ui, serving, writes, null, log)
+        public PairingApprovalPrompt(IUiThread ui, IWriterState writes, IGateLog log)
+            : this(ui, writes, null, log)
         {
         }
 
@@ -148,9 +133,8 @@ namespace KeePassGate.Ui
         /// is taken away, or null where nothing is written down. The handlers write every other
         /// answer, and leave this line to the screen.
         /// </param>
-        public PairingApprovalPrompt(
-            IUiThread ui, Func<string, bool> serving, IWriterState writes, AdmissionAudit audit, IGateLog log)
-            : this(ui, serving, writes, audit, null, log)
+        public PairingApprovalPrompt(IUiThread ui, IWriterState writes, AdmissionAudit audit, IGateLog log)
+            : this(ui, writes, audit, null, log)
         {
         }
 
@@ -162,12 +146,11 @@ namespace KeePassGate.Ui
         /// </param>
         public PairingApprovalPrompt(
             IUiThread ui,
-            Func<string, bool> serving,
             IWriterState writes,
             AdmissionAudit audit,
             Control mainWindow,
             IGateLog log)
-            : this(ui, serving, writes, audit, mainWindow, null, log)
+            : this(ui, writes, audit, mainWindow, null, log)
         {
         }
 
@@ -181,7 +164,6 @@ namespace KeePassGate.Ui
         /// </param>
         public PairingApprovalPrompt(
             IUiThread ui,
-            Func<string, bool> serving,
             IWriterState writes,
             AdmissionAudit audit,
             Control mainWindow,
@@ -194,7 +176,6 @@ namespace KeePassGate.Ui
             }
 
             _ui = ui;
-            _serving = serving ?? (databaseId => true);
             _writes = writes;
             _audit = audit;
             _mainWindow = mainWindow;
@@ -223,13 +204,11 @@ namespace KeePassGate.Ui
 
             return OnScreen(
                 (allowed, up) => Shown(request, allowed, up),
-                request.DatabaseId,
                 timeout,
                 left,
                 "pairing",
                 PairingApproval.Unavailable,
                 PairingApproval.TimedOut,
-                PairingApproval.LockedWhileWaiting,
                 _audit == null
                     ? (Action)null
                     : () => _audit.PairingUnanswered(request.DatabaseId, request.InvitationId),
@@ -302,16 +281,21 @@ namespace KeePassGate.Ui
             return OnScreen(
                 (allowed, up) =>
                 {
+                    // Read in this turn, as a pairing's profiles are: what the renewal rests on can
+                    // go while the request waits for the screen.
+                    if (!request.Stands())
+                    {
+                        return RenewalApproval.Unserved();
+                    }
+
                     up();
                     return RenewalDialog(request, allowed);
                 },
-                request.DatabaseId,
                 timeout,
                 left,
                 "renewal",
                 RenewalApproval.Unavailable,
                 RenewalApproval.TimedOut,
-                RenewalApproval.LockedWhileWaiting,
                 _audit == null
                     ? (Action)null
                     : () => _audit.RenewalWithdrawn(request.DatabaseId, request.Client, request.ClientKey),
@@ -375,8 +359,7 @@ namespace KeePassGate.Ui
 
             _showing = null;
             _showingFor = null;
-            _log.Warn("KeePass locked while a request was in front of the operator, so it was closed unanswered");
-            Withdraw(showing, databaseClosed: false);
+            Withdraw(showing, databaseClosed: false, "KeePass locked while a request was in front of the operator, so it was closed unanswered");
         }
 
         /// <summary>
@@ -393,8 +376,8 @@ namespace KeePassGate.Ui
         ///
         /// A close of another database leaves the dialog alone, R1, and a close that names no
         /// database closes it, since the approval book lets every approval go for such a close. A
-        /// request still waiting for the screen needs nothing here: it finds its database no longer
-        /// served and is never shown.
+        /// request still waiting for the screen needs nothing here: the reading in its own turn finds
+        /// the database closed, and it is never shown.
         /// </remarks>
         public void Closed(IReadOnlyCollection<string> databaseIds)
         {
@@ -407,9 +390,7 @@ namespace KeePassGate.Ui
 
             _showing = null;
             _showingFor = null;
-            _log.Warn("a database closed while a request about it was in front of the operator, so it was " +
-                      "closed unanswered");
-            Withdraw(showing, databaseClosed: true);
+            Withdraw(showing, databaseClosed: true, "a database closed while a request about it was in front of the operator, so it was closed unanswered");
         }
 
         /// <summary>
@@ -421,11 +402,17 @@ namespace KeePassGate.Ui
         /// class remarks set out: at KeePass's exit, nothing waits for that thread. Only once,
         /// since a dialog is withdrawn once and the line goes with it.
         /// </remarks>
-        private void Withdraw(ApprovalDialog showing, bool databaseClosed)
+        private void Withdraw(ApprovalDialog showing, bool databaseClosed, string line)
         {
             var unanswered = _unanswered;
             _unanswered = null;
-            if (showing.Withdraw(databaseClosed) && unanswered != null)
+            if (!showing.Withdraw(databaseClosed))
+            {
+                return;
+            }
+
+            _log.Warn(line);
+            if (unanswered != null)
             {
                 unanswered();
             }
@@ -446,11 +433,6 @@ namespace KeePassGate.Ui
         /// pairing budget.
         /// </param>
         /// <param name="what">What is being asked, for the log: a pairing or a renewal.</param>
-        /// <param name="lockedWhileWaiting">
-        /// The answer for a request whose database locked or closed while it waited for the screen,
-        /// which is never shown. A dialog the lock or the close takes away answers for itself, as
-        /// unanswered.
-        /// </param>
         /// <param name="unanswered">
         /// What the audit records of the request if a lock or a close takes its dialog away, or
         /// null for nothing.
@@ -461,13 +443,11 @@ namespace KeePassGate.Ui
         /// </param>
         private TAnswer OnScreen<TAnswer>(
             Func<TimeSpan, Action, TAnswer> dialog,
-            string databaseId,
             TimeSpan timeout,
             TimeSpan left,
             string what,
             Func<string, TAnswer> unavailable,
             Func<TAnswer> timedOut,
-            Func<TAnswer> lockedWhileWaiting,
             Action unanswered,
             ScreenPlace place)
             where TAnswer : class
@@ -490,9 +470,9 @@ namespace KeePassGate.Ui
             var waiting = Stopwatch.StartNew();
             if (!Monitor.TryEnter(_screen, wait))
             {
-                _log.Warn("another request was already in front of the operator, so this " + what +
-                          " waited and gave up");
-                return unavailable("another request is already being decided");
+                _log.Warn("another request kept the screen until the wait for it ran out, so this " + what +
+                          " was never shown");
+                return unavailable("another request is still being answered");
             }
 
             try
@@ -533,24 +513,13 @@ namespace KeePassGate.Ui
                     var underneath = false;
                     try
                     {
-                        // Asked on KeePass's thread, as the lock is: a request that waited here while
-                        // KeePass locked, or its database closed, is answered as locked without a
-                        // dialog being put up at all.
-                        // And asked there for the second reason a write asks there: the turn waits
-                        // for KeePass to be idle, and a dialog of WinForms' own shown inside a save
-                        // is idle enough to start one.
+                        // Asked on KeePass's thread for the reason a write asks there: the turn
+                        // waits for KeePass to be idle, and a dialog of WinForms' own shown inside a
+                        // save is idle enough to start one.
                         // What it answers is not asked: whether the dialog came up is `cameUp`.
                         _ui.Run(
                             () =>
                             {
-                                if (!_serving(databaseId))
-                                {
-                                    _log.Warn("the database a " + what + " was about locked or closed while it " +
-                                              "waited for the screen");
-                                    answer = lockedWhileWaiting();
-                                    return;
-                                }
-
                                 if (_writes != null && _writes.Saving)
                                 {
                                     // Started inside this plugin's own save, which began after the
@@ -614,7 +583,7 @@ namespace KeePassGate.Ui
                                     _unanswered = null;
                                 }
                             },
-                            wait + Grace);
+                            wait - waiting.Elapsed + Grace);
                     }
                     catch (Exception error) when (Expected.OfUserInterface(error))
                     {

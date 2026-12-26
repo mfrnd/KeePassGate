@@ -73,6 +73,9 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public Action BeforeWrite { get; set; }
 
+        /// <summary>What happens once a write is through, before its caller has the answer, or null.</summary>
+        public Action AfterWrite { get; set; }
+
         /// <summary>The acts of every write made, in order.</summary>
         public List<IReadOnlyList<StoreAct>> Written { get; } = new List<IReadOnlyList<StoreAct>>();
 
@@ -321,6 +324,7 @@ namespace KeePassGate.Tests.Fakes
                 RecycleBin = StoreRecycleBin.Of(made);
             }
 
+            AfterWrite?.Invoke();
             return StoreWritten.Done(plan.Taken, plan.LeftOut, !plan.Empty, plan.Sealed, plan.Started, plan.Compacted, plan.Kept);
         }
     }

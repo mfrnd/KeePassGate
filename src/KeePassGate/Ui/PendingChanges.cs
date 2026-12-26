@@ -46,10 +46,10 @@ namespace KeePassGate.Ui
         bool KeepWaiting { get; }
 
         /// <summary>
-        /// Whether a seal of the store is waiting, `STORE.md` §625, whatever acts wait beside it:
-        /// what Choose store is hidden for, as for a store started again.
+        /// The reason a store is not kept and not sealed again now, or null where it can be: each
+        /// is the first press on the dialog, `STORE.md` §625 and §649.
         /// </summary>
-        bool SealHeld { get; }
+        string WithheldFirst { get; }
 
         /// <summary>
         /// The store a press of Compact store would be composed over at OK, read for the caller to
@@ -73,14 +73,14 @@ namespace KeePassGate.Ui
     /// **This reverses a decision, and the reason is what an operator expects a dialog to mean.**
     /// Every button on the KPG tab used to write at once and mark the database as having
     /// something to save. That was safe, because KeePass's database settings dialog keeps no copy
-    /// of anything this plugin writes and therefore never undid any of it, and it was wrong anyway: a
+    /// of anything the tab wrote and therefore never undid any of it, and it was wrong anyway: a
     /// dialog with OK and Cancel on it says that nothing has happened yet, and a tab inside one that
     /// has already happened is a tab lying about the buttons around it. Cancel now means Cancel.
     ///
     /// **A decorator rather than a change to the pages**, so that nothing above this knows. Each
     /// page reads and writes exactly as it did, through the same seams; what it is holding is a
     /// buffer, and the dialog's result decides whether it is applied or dropped. Nothing on the tab
-    /// writes to a group or an entry, so the rules on nodes are read straight through.
+    /// changes the tree, so its groups and entries are read straight through.
     ///
     /// **Everything the tab writes is the plugin's store's**, `STORE.md` §615 to §618: the
     /// authority, the admissions, the revocations, the profile names and the lifts of a standing
@@ -131,7 +131,10 @@ namespace KeePassGate.Ui
             get { return _records; }
         }
 
-        /// <summary>The live tree, read through: nothing on the tab writes to it.</summary>
+        /// <summary>
+        /// The live tree, read through: nothing on the tab changes a group or an entry of the
+        /// operator's.
+        /// </summary>
         public IRuledNodes Nodes
         {
             get { return _database.Nodes; }
@@ -190,10 +193,12 @@ namespace KeePassGate.Ui
             get { return _records.Acts.Any(act => act.Keeps); }
         }
 
-        /// <summary>Whether a seal is waiting on the plugin's store, `STORE.md` §625, whatever waits beside it.</summary>
-        public bool SealHeld
+        /// <summary>
+        /// The reason no store is kept and none is sealed again while acts wait, or null.
+        /// </summary>
+        public string WithheldFirst
         {
-            get { return _records.Acts.Any(act => act.Seals); }
+            get { return _records.WithheldFirst; }
         }
 
         /// <summary>
@@ -357,13 +362,14 @@ namespace KeePassGate.Ui
                 {
                     // Composed against the store as it stands now, on KeePass's thread with no
                     // other write between. An act with nothing left to write writes nothing, and
-                    // the log names it: a certificate taken away by then, by its client or in a
+                    // the log names it: an act pressed over a store whose key no longer stands; a
+                    // certificate taken away by then, by its client or in a
                     // copy merged in, or with no record left in force under a client the store
                     // does not take away, as after a revocation held before it or a record deleted
                     // by hand; a name already where the press would put it; an Add that a
                     // removal of its name the press did not see overtook; a lift or a release
                     // every version of whose press was replaced since; and a release of a group
-                    // the database names as its recycle bin by then, as the General tab's choice
+                    // the database names as its recycle bin by then, as the Recycle Bin tab's choice
                     // of bin, which KeePass's OK writes first, leaves it.
                     var held = _records.Acts;
                     var composed = _records.Composed();
@@ -371,6 +377,10 @@ namespace KeePassGate.Ui
                     {
                         using (var live = _database.Store.Read())
                         {
+                            // The store the acts are written to: the store a keep leaves, or the
+                            // store as it stands.
+                            var keep = composed.FirstOrDefault(act => act != null && act.Keeps);
+                            var key = keep != null ? keep.KeyName : live.InForce == null ? null : live.InForce.Key.Name;
                             for (var at = 0; at < composed.Count; at++)
                             {
                                 if (composed[at] != null)
@@ -378,7 +388,13 @@ namespace KeePassGate.Ui
                                     continue;
                                 }
 
-                                if (ProfileActs.Overtaken(live, held[at]))
+                                if (held[at].Again != null && key != null && !string.Equals(held[at].KeyName, key, StringComparison.Ordinal))
+                                {
+                                    _log.Warn(Described(held[at]) + ": not written at OK, since it was pressed over the store "
+                                              + CertificateDigest.Shorten(held[at].KeyName) + " and the store "
+                                              + CertificateDigest.Shorten(key) + " stands now");
+                                }
+                                else if (ProfileActs.Overtaken(live, held[at]))
                                 {
                                     _log.Warn(Described(held[at]) + ": not written at OK, since a removal of the name "
                                               + "that the press did not see stands in the database");
@@ -437,33 +453,44 @@ namespace KeePassGate.Ui
                             Start(Landed.FirstOrDefault(act => act.Starts), written.Started);
                             Keep(Landed.FirstOrDefault(act => act.Keeps), written.Kept);
                             Compact(Landed.FirstOrDefault(act => act.Compacts), written.Compacted);
-                            StillRefused(Landed);
                         }
                     }
                     else if (written != null)
                     {
                         _log.Warn("what the " + GateName.Product + " tab held for the plugin's store was not written ("
-                                  + string.Join(", ", acts.Select(act => act.Name)) + "): " + written.Reason
+                                  + string.Join(", ", acts.Select(Described)) + "): " + written.Reason
                                   + (written.LeftOut.Count == 0 ? string.Empty : "; " + string.Join("; ", written.LeftOut)));
                     }
                 }
 
-                // On what was written, not on what was asked for. A create and a delete on the same
-                // tab cancel out, and nothing is marked for them here. KeePass marks the database
-                // on the settings dialog's OK in any case, `MarkModified` gives the reason that is
-                // not undone here, so what `changed` decides beyond this is the factory's log line
-                // about what landed.
-                if (changed)
-                {
-                    _database.MarkModified();
-                }
-
-                // The lines as soon as the store holds what was written. A defect writing them
+                // The lines as soon as the store holds what was written, before the mark below
+                // redraws KeePass's window for every plugin listening. A defect writing them
                 // reaches the catch-all above once the buffer is let go, and the caller's own steps
                 // after this run whatever the lines came to.
-                if (wrote && landed != null)
+                try
                 {
-                    landed();
+                    if (wrote && landed != null)
+                    {
+                        landed();
+                    }
+
+                    // After the lines, since this reads the store again for a warning alone.
+                    if (wrote)
+                    {
+                        StillRefused(Landed);
+                    }
+                }
+                finally
+                {
+                    // On what was written, not on what was asked for. A create and a delete on the
+                    // same tab cancel out, and nothing is marked for them here. KeePass marks the
+                    // database on the settings dialog's OK in any case, `MarkModified` gives the
+                    // reason that is not undone here, so what `changed` decides beyond this is the
+                    // factory's log line about what landed.
+                    if (changed)
+                    {
+                        _database.MarkModified();
+                    }
                 }
             }
             finally
@@ -479,12 +506,12 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Logs what the seal that landed wrote, and keeps it for the audit's line: the stop's
-        /// reason, each version granting nothing by its object, each key a start made that the seal
-        /// keeps this store over by the first characters of its name, each damaged entry deleted by the
-        /// first characters of its identifier, each object that refuses after the seal, and each
-        /// version left out, `STORE.md` §625. What the write deleted and the stop it lifted are the
-        /// write's own, so a merge between the buffer's last reading and the write changes nothing
-        /// of what the line names.
+        /// reason, each version granting nothing by its object, each key the store was set aside
+        /// for that the seal keeps this store over by the first characters of its name, each
+        /// damaged entry deleted by the first characters of its identifier, each object that
+        /// refuses after the seal, and each version left out, `STORE.md` §625. The entries
+        /// the write deleted and the stop it lifted are the write's own, so a merge between the
+        /// buffer's last reading and the write changes nothing the line names.
         /// </summary>
         private void Seal(StoreAct seal, StoreSealed lifted)
         {
@@ -496,12 +523,12 @@ namespace KeePassGate.Ui
             var reason = lifted == null ? null : lifted.Stopped;
             var deleted = lifted == null ? new List<string>() : lifted.Deleted.ToList();
             var refusing = lifted == null ? new List<string>() : lifted.Refusing.ToList();
-            Sealed = new SealLanded(reason, seal.Records.Select(record => record.Hex).ToList(), deleted);
+            Sealed = new SealLanded(reason, seal.Records.Where(record => record.Kind != StoreKinds.Replaced).Select(record => record.Hex).ToList(), deleted);
             _log.Info(SealActs.Name + ": the store was stopped: " + (reason ?? "unknown")
                       + "; versions granting nothing for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Version).Select(record => record.Member(StoreKinds.ObjectMember)))
-                      + "; kept over the keys a start made " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Kept).Select(record => CertificateDigest.Shorten(record.Member(StoreKinds.Key))))
+                      + "; kept over the keys it was set aside for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Kept).Select(record => CertificateDigest.Shorten(record.Member(StoreKinds.Key))))
                       + "; damaged entries deleted " + Listed(deleted.Select(CertificateDigest.Shorten))
-                      + "; refusing until set again " + Listed(refusing.Concat(seal.LeftOut)));
+                      + "; still refusing " + Listed(refusing.Concat(seal.LeftOut)));
         }
 
         /// <summary>
@@ -690,7 +717,10 @@ namespace KeePassGate.Ui
         /// <summary>Why the store was stopped, as the store the write was planned over held it.</summary>
         public string Stopped { get; private set; }
 
-        /// <summary>The identifiers of the records the seal wrote: versions granting nothing, and keep records over a stop.</summary>
+        /// <summary>
+        /// The identifiers of the versions granting nothing and the keep records the seal wrote,
+        /// without its ledger.
+        /// </summary>
         public IReadOnlyList<string> Written { get; private set; }
 
         /// <summary>The identifiers of the entries the seal deleted as damage.</summary>

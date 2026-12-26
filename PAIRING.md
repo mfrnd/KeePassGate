@@ -214,8 +214,17 @@ take the next keystroke too: a Tab, a word and an Enter meant for an entry were 
 It comes up on top without being activated, and KeePass's taskbar entry flashes until the operator
 clicks it. Once it has the focus, Enter and Escape refuse wherever the focus is, unless an open list
 takes them first, and Approve has no mnemonic, is never the default button and comes after Refuse
-in the tab order, so a click on it, or Space while it has the focus, is the only way to approve. The
-renewal dialog, §312, is built the same way.
+in the tab order, so a click on it, or Space while it has the focus, is the only way to approve.
+**For the first second from when it comes up Approve is disabled and no key but Enter and Escape
+does anything**, `ApprovalDialog.HeldBack`, twice the 500 milliseconds Windows takes by default for
+a double click: a dialog can come up where another stood, for the next request waiting or for the
+same request again, just after Approve there was pressed, and the second press would approve it
+unread. The caption reads "Approve (cooldown...)" for as long, and the button is as wide from the
+start as that takes, so that nothing moves as the caption changes. **Refuse, Enter, Escape and the
+box that closes the window refuse from the first moment**, since refusing is the safe side: a
+refusal grants nothing, and pressing Refuse in quick succession turns away every request waiting. An
+open list and the open menu of Refuse keep Enter and Escape for themselves. Approve is enabled
+without taking the focus. The renewal dialog, §312, is built the same way.
 
 **The dialog shows what approving a profile brings back.** It is built from the dialog's reading
 of the plugin's store: the names on the list and, for each name asked for off it, the clients that
@@ -247,13 +256,10 @@ changed.", the tooltip of Refresh "Refresh shows the change. (F5)", "Refresh (F5
 is disabled, which the pointer resting on a disabled Refresh shows as well, since a disabled
 control is told of no pointer and the line above the table shows the tooltip in its place, under
 the place of the latest move the line was told of rather than where the system's pointer stands
-by the time the tooltip comes up. The
-words beside Refresh read left to right in a right to left window, as the plugin's tooltips do,
-since read right to left an English sentence takes its full stop at its start. **Refresh is a
-square button with KeePass's own picture for Synchronize and no text**, as tall as Refuse and
-Approve at every scaling, the picture in its middle, at the end of the line above the table, level
-with the table's edge, the right edge and in a right to left window the left, so that it takes no
-line of its own, and the line is as tall as Refresh; UI automation reads it as "Refresh". F5
+by the time the tooltip comes up. **Refresh is a square button with KeePass's own picture for
+Synchronize and no text**, as tall as Refuse and Approve at every scaling, the picture in its
+middle, at the end of the line above the table, level with the table's right edge, so that it takes
+no line of its own, and the line is as tall as Refresh; UI automation reads it as "Refresh". F5
 presses it wherever the focus is, which does nothing while nothing waits, and it comes before the
 table in the tab order. The picture is read from KeePass's own resources, `KeePassPictures`,
 scaled as KeePass scales its own pictures and copied for the dialog, which lets go of the copy;
@@ -264,22 +270,16 @@ highlighted, with the same tooltip and text read out, §311, and brings the firs
 into view. **A row the Refresh makes Approve do more for is unchecked**, `PairingRequest.Unchecks`:
 added or restored where it was not, or regained by a client the row did not show, as a row of a
 dialog shown again opens unchecked; every other row keeps its check, a row with a client fewer
-among them. Approve is enabled again once `PairingApprovalForm.ApproveHeldBack` has passed, as on
-a dialog shown again, and **for that moment no key but Enter and Escape does anything**: no letter
-presses a button by its mnemonic, with Alt or typed on a focused button, no Tab or arrow moves the
-focus, no arrow or page key scrolls the table, and no Space presses a button or toggles a row,
-since the dialog answers a mnemonic, Tab and the arrows before the key reaches the control it is
-typed on. Enter and Escape refuse, as they do wherever the focus is, which is safe: a refusal
-grants nothing, and either key refuses whatever the dialog shows, so that a press of either means
-on the dialog now what it meant on the dialog before; a list opened by a click in that moment
-takes neither until the moment has passed. **A control the dialog disables while it holds the
-focus hands the focus to the view the table's rows scroll in**, with the same moment held back:
-disabling a focused control moves the focus to the next control, so that after Refresh a second
-Space refused and spent the invitation, and after a change disabled Approve a second Space toggled
-a row. A box given the focus there instead showed no sign of it after a click, and a Space checked
-the row a Refresh had just unchecked; on the view, Space checks nothing, the keys that scroll the
-table scroll it, and Tab goes on to the first box. A reading that fails disables Approve and
-Refresh, the words beside Refresh read "The database cannot be read for now.", and the next tick
+among them. **Approve and every key but Enter and Escape are then held back for a second, as when
+the dialog comes up**, §303, so that the press that showed the change neither approves nor checks a
+row the operator has not read. **A control the dialog disables while it holds the focus hands the
+focus to the view the table's rows scroll in**, with the same second held back: disabling a focused
+control moves the focus to the next control, so that after Refresh a second Space refused and spent
+the invitation, and after a change disabled Approve a second Space toggled a row. A box given the
+focus there instead showed no sign of it after a click, and a Space checked the row a Refresh had
+just unchecked; on the view, Space checks nothing, the keys that scroll the table scroll it, and
+Tab goes on to the first box. A reading that fails disables Approve and Refresh, the words beside
+Refresh read "The database cannot be read for now.", and the next tick
 reads again;
 the plugin's log records a reading that fails, with what failed, once as the readings begin to
 fail and once as they read again, held by
@@ -318,7 +318,7 @@ through whichever certificate still holds it each of them regains the name. A cl
 while the name was off the list regains it only through its older certificate, until it gives that
 up, since the certificate it renewed to was recorded without the name. Each client is named once,
 by its client key, `CA.md` §223, however many of its certificates hold the name, and two clients
-that paired under one name are named apart, each with the start of its client key as the clients
+that paired under one name are named apart, each with the start of its client key as the Assignments
 page shows it. A name off the list that is none of those reads "adds the profile", and any rule
 already naming it applies at once, which a connection cannot count, since it does not walk the tree.
 
@@ -329,7 +329,7 @@ that names no profile "The client asks for no profile.", its tooltip "Approved, 
 nothing.", short enough that the words beside Refresh stand whole at the size the dialog is
 designed at; and above that,
 "Approve issues a certificate and saves this database. The
-KPG tab revokes the certificate." **Nothing under the table explains a state**: each cell under
+KPG tab revokes the client." **Nothing under the table explains a state**: each cell under
 **Approve also** that holds text carries a sentence on what Approve does as its tooltip,
 `PairingApprovalForm.NewTip`, "Approve adds the profile to this database. Rules already naming the
 profile apply at once.", and `PairingApprovalForm.RemovedTip`, "Approve restores the profile for
@@ -400,7 +400,7 @@ a grown view ends on a cut line too. **The view never shrinks**: rows a Refresh 
 the view's height, with empty room under the last row, and nothing on the dialog moves back up. A
 press aimed at Approve where it stood before a growth lands on what stands there now, the empty
 room beside the lifetime or a client line of the table, and approves nothing: Approve takes no
-press for a moment after the Refresh, and stands lower afterwards. The heights are worked out where
+press for a second after the Refresh, and stands lower afterwards. The heights are worked out where
 the rows change, never in answer to a size or a layout. The wheel scrolls by
 lines, the small turns of a precision touchpad added up, the arrows by a line, Page Up and Page
 Down by the view less a line, and Home and End to either end, while a box or the view the rows
@@ -601,8 +601,9 @@ from when the thing really ends by as much as the clock moved.
 **Closing the dialog is a refusal, not a timeout**, whether by the close box, by Alt with F4, from
 the window menu or from the taskbar. An operator who dismisses the question has answered it, and the
 answer a dismissal means is no: the invitation is spent and the program has to be invited again. Only
-the countdown running out is a timeout, and that is the one case where the dialog closes itself
-rather than being closed.
+the countdown running out is a timeout, where the dialog closes itself rather than being closed. A
+dialog Windows closes to end the session answers nothing: a restart or a remote shutdown needs
+nobody at the screen, so the request goes unanswered, as at an exit of KeePass.
 
 **The settings dialog an invitation was made on takes it back unless that dialog is accepted.**
 The code is good the moment it is shown, so a program can pair before OK, but Cancel, or closing the
@@ -769,10 +770,10 @@ after a lock, or after a close of its own database, is let go as it arrives and 
 
 **Nor does either dialog hold KeePass's periodic triggers off**, which registering it would do as
 well, so a trigger that synchronizes or saves runs inside the dialog's modal loop, and KeePass ends
-that work by enabling its main window, which the dialog had disabled. The plugin disables the window
-again for as long as the dialog stands, so the operator cannot work in KeePass behind a request
-still waiting for an answer. It does the same under the two choosers and the window under Tools,
-which are not registered either.
+that work by enabling its main window, which the dialog had disabled. The plugin keeps the window
+disabled for as long as the dialog stands, also where it was hidden in the notification area, so the
+operator cannot work in KeePass behind a request still waiting for an answer. It does the same under
+the two choosers and the window under Tools, which are not registered either.
 
 **A database closed for real closes its own pairing or renewal dialog as unanswered**, as a lock
 does, which is the operator's ruling of 2026-11-08, and the answer names the close rather than a
@@ -1041,16 +1042,12 @@ nothing. Held by
 `PairingApprovalFormTests.The_highlight_is_a_light_yellow_legible_with_the_row_s_text_and_a_contrast_theme_s_own_pair_under_high_contrast`
 and, through UI automation,
 `ApprovalTableAutomationTests.A_row_whose_state_changed_is_read_with_the_change_and_no_other_row_is`.
-**Approve on it takes no press for a second** from when it comes
-up, twice the 500 milliseconds Windows takes by default for a double click, since it comes up where
-the dialog before stood just after Approve there was pressed, and a press still on its way would
-otherwise answer it unread; Refuse stays enabled, Enter refuses as on every approval dialog, and no
-focus is taken. It shows "restores the profile", with its tooltip and any client that regains it
+It shows "restores the profile", with its tooltip and any client that regains it
 in its row, for each name off the list whose removal its own reading holds: that reading counts
 with the store key as the write does, so it holds every removal the dialog before held or a write
 of the request found for as long as the store holds it, and its approval is not stale over the
 same removals again, and no later write finds a removal the store no longer holds. A first
-dialog carries no such line, opens with every row checked, and takes a press on Approve at once.
+dialog carries no such line and opens with every row checked.
 **What a request carries from
 one dialog to the next is its own**, in the plugin's memory for as long as the request runs and
 never written to the database or taken from anything a client sends, and it goes with the request:
@@ -1131,9 +1128,9 @@ its fit beside the longest of every other line by
 The rows and the held-back Approve are held by
 `PairingHandlerTests.A_row_whose_mark_changed_opens_unchecked_on_the_dialog_shown_again`,
 `PairingHandlerTests.The_retry_of_a_held_approval_shows_the_removal_its_dialog_held_and_writes_over_it`,
-`PairingApprovalFormTests.Approve_on_a_dialog_shown_again_takes_no_press_for_a_moment_through_the_real_loop`,
-`PairingApprovalFormTests.Enter_and_Escape_on_a_dialog_shown_again_refuse_while_Approve_is_held_back`,
-`PairingApprovalFormTests.A_first_dialog_holds_Approve_back_for_no_moment_and_carries_no_notice`
+`PairingApprovalFormTests.A_first_dialog_carries_no_notice`,
+`ApprovalDialogTests.For_its_first_second_Approve_takes_no_press_and_its_caption_tells_so` and the tests
+beside it
 and, with the visual styles KeePass turns on, by `ThemedApprovalTests` and, through a real KeePass,
 `LivePairingTests.The_dialog_opened_with_every_profile_asked_for_checked`;
 what is asked before a dialog shown again by
@@ -1318,7 +1315,7 @@ button. Pressing it refuses once, which keeps nothing, and so do Enter, Escape, 
 every other way of dismissing the dialog: a standing answer is given from the button's menu and from
 nothing else. The menu, opened by its arrow or by Alt and Down, offers refusing once, in this
 session, until a date, or forever, and until a date asks for a day from tomorrow to the day the
-certificate it holds now ends, both days where the operator is, so on that day itself the choice is
+certificate that asks ends, both days where the operator is, so on that day itself the choice is
 grayed out and states why. The answer stands until the chosen day begins where the operator is, its
 first midnight on a day the clocks fall back, and that moment is the `notBefore` a client is sent,
 in UTC. **A standing answer is about the client**, `STORE.md` §618: while one stands, every renewal
@@ -1460,6 +1457,9 @@ answered `401 unpaired` with the approval used up and nothing written, held by
 `RenewalHandlerTests.An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go`
 and
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_recreated_before_its_write_is_answered_unpaired_with_nothing_written`.
+**A renewal the store stops serving while it waits for the screen is never shown.** The turn that
+would put the dialog up asks once more whether the store serves the certificate and holds its
+record, and the request is answered as it would have been before the wait.
 **A store that holds the gate back is answered its word, and never `401 unpaired`.** The handler
 asks the target's word before the dialog and again once the operator has answered, each time
 before it reads the record and from the same reading, inside a single hold, so a word and a

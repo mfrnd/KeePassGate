@@ -141,6 +141,32 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_message_sent_to_a_window_of_KeePass_s_thread_waits_for_the_hold_to_end()
+        {
+            // KeePass locks, exits and opens files from its window procedure, on messages another
+            // process sends, and a managed wait on this thread runs that procedure as it waits.
+            using (var form = new Told())
+            using (var ui = new ControlUiThread(form, NoMerge))
+            {
+                var window = form.Handle;
+                var during = -1;
+                Thread sender = null;
+
+                var reader = Start(() => ui.Hold(() =>
+                {
+                    sender = Start(() => TestNativeMethods.SendMessage(window, Told.Message, IntPtr.Zero, IntPtr.Zero));
+                    Thread.Sleep(300);
+                    return during = form.Received;
+                }));
+
+                PumpUntil(() => !reader.IsAlive && !sender.IsAlive);
+
+                Assert.That(during, Is.Zero, "nothing ran on the thread inside the hold");
+                Assert.That(form.Received, Is.EqualTo(1), "and the message was handled after it");
+            }
+        }
+
+        [Test]
         public void A_read_that_outlasts_the_hold_is_not_believed()
         {
             using (var form = Made())
@@ -163,6 +189,33 @@ namespace KeePassGate.Tests
                 Assert.That(during, Is.EqualTo(1),
                     "KeePass's thread went back to work once the limit passed, with the read still going");
                 Assert.That(thrown, Is.InstanceOf<VaultUnsettled>(), "so what the read saw is not believed");
+            }
+        }
+
+        [Test]
+        public void A_read_that_outlasts_the_hold_and_throws_is_unsettled_and_any_other_throws_as_it_was()
+        {
+            using (var form = Made())
+            using (var ui = new ControlUiThread(form, NoMerge, Patience, TimeSpan.FromMilliseconds(50)))
+            {
+                Exception late = null;
+                Exception prompt = null;
+
+                var reader = Start(() =>
+                {
+                    late = Thrown.By(() => ui.Hold<int>(() =>
+                    {
+                        Thread.Sleep(500);
+                        throw new InvalidOperationException("the list changed");
+                    }));
+                    prompt = Thrown.By(() => ui.Hold<int>(() => throw new InvalidOperationException("a defect")));
+                });
+
+                PumpUntil(() => !reader.IsAlive);
+
+                Assert.That(late, Is.InstanceOf<VaultUnsettled>());
+                Assert.That(late.InnerException, Is.InstanceOf<InvalidOperationException>());
+                Assert.That(prompt, Is.InstanceOf<InvalidOperationException>());
             }
         }
 
@@ -220,6 +273,53 @@ namespace KeePassGate.Tests
                 Assert.That(measured.Turns, Is.GreaterThan(TimerUnderTurns.Enough), "the reads really were holding the thread");
                 Assert.That(measured.Longest, Is.LessThan(measured.Stream / 2),
                     "the longest stretch with no tick, in milliseconds, against half the stream");
+            }
+        }
+
+        [Test]
+        public void Work_starts_and_DoEvents_returns_under_a_stream_of_long_reads()
+        {
+            // Holds past the timer's interval, with a read waiting whenever one ends. A tick
+            // already due as a hold ends started the next read ahead of Idle, on which work waits,
+            // and kept a save's `DoEvents` from returning for as long as the reads came.
+            using (var loop = new UiLoop())
+            using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
+            {
+                var stop = 0;
+                var readers = Enumerable.Range(0, 4).Select(_ => Start(() =>
+                {
+                    while (Volatile.Read(ref stop) == 0)
+                    {
+                        ui.Value.Hold(() => Spin(TimeSpan.FromMilliseconds(100)));
+                    }
+                })).ToList();
+
+                try
+                {
+                    Thread.Sleep(300);
+                    var pumped = TimeSpan.Zero;
+
+                    var ran = ui.Value.Run(() =>
+                    {
+                        var clock = Stopwatch.StartNew();
+                        var ending = Start(() =>
+                        {
+                            Thread.Sleep(3000);
+                            Volatile.Write(ref stop, 1);
+                        });
+                        Application.DoEvents();
+                        pumped = clock.Elapsed;
+                        ending.Join(Patience);
+                    }, Patience);
+
+                    Assert.That(ran, Is.True, "work waiting among the reads started");
+                    Assert.That(pumped, Is.LessThan(TimeSpan.FromSeconds(2)), "the pump returned with reads still waiting");
+                }
+                finally
+                {
+                    Volatile.Write(ref stop, 1);
+                    readers.ForEach(reader => reader.Join(Patience));
+                }
             }
         }
 
@@ -461,6 +561,30 @@ namespace KeePassGate.Tests
         {
             Application.DoEvents();
             Application.RaiseIdle(EventArgs.Empty);
+        }
+
+        /// <summary>A window that counts a message sent to it.</summary>
+        private sealed class Told : Form
+        {
+            /// <summary>`WM_APP`, which nothing of WinForms' uses.</summary>
+            public const int Message = 0x8000;
+
+            private int _received;
+
+            public int Received
+            {
+                get { return Volatile.Read(ref _received); }
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == Message)
+                {
+                    Interlocked.Increment(ref _received);
+                }
+
+                base.WndProc(ref m);
+            }
         }
     }
 }

@@ -546,7 +546,7 @@ namespace KeePassGate.Host.Tests.Live
                     }
 
                     _approvalText = Uia.Describe(approval, ControlType.Text);
-                    Assert.That(driver.PressButton(approval, GateTab.ApproveButtonText), Is.True, driver.Diagnostics);
+                    Assert.That(driver.PressButton(approval, GateTab.ApproveButtonName), Is.True, driver.Diagnostics);
 
                     return ReferenceClient.Finish(pairing, output, errors, CommandTimeout);
                 }
@@ -579,7 +579,7 @@ namespace KeePassGate.Host.Tests.Live
                                     driver.Diagnostics);
                     }
 
-                    Assert.That(driver.PressButton(approval, GateTab.ApproveButtonText), Is.True, driver.Diagnostics);
+                    Assert.That(driver.PressButton(approval, GateTab.ApproveButtonName), Is.True, driver.Diagnostics);
 
                     return ReferenceClient.Finish(renewing, output, errors, CommandTimeout);
                 }

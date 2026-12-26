@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows.Forms;
@@ -326,27 +325,17 @@ namespace KeePassGate.Tests
                 earlier))
             {
                 var grid = Grid(list);
-                Raise(grid, "OnColumnHeaderMouseClick", new DataGridViewCellMouseEventArgs(
-                    0, -1, 0, 0, new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0)));
+                GridPresses.Heading(grid, 0);
 
                 var shown = grid.Rows.Cast<DataGridViewRow>()
                     .Single(row => Convert.ToString(row.Cells[0].Value, CultureInfo.InvariantCulture)
                         .Contains("alpha-fictitious"));
-                Raise(grid, "OnCellClick", new DataGridViewCellEventArgs(
-                    grid.Columns[ClientList.RevokeColumnName].Index, shown.Index));
+                GridPresses.Cell(grid, grid.Columns[ClientList.RevokeColumnName].Index, shown.Index);
 
                 Assert.That(revoked, Is.EqualTo(new[] { earlier.ClientKey }),
                     "the X beside a client revokes that client, whatever was pressed before it");
                 Assert.That(list.Clients, Is.EqualTo(new[] { later }));
             }
-        }
-
-        /// <summary>Raises an event of the grid as its window does for a press of the mouse.</summary>
-        private static void Raise(DataGridView grid, string method, EventArgs pressed)
-        {
-            typeof(DataGridView)
-                .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(grid, new object[] { pressed });
         }
 
         [Test]
@@ -794,14 +783,14 @@ namespace KeePassGate.Tests
 
                 Assert.That(list.Clients.Count, Is.EqualTo(1), "not clients, so not rows");
                 Assert.That(list.Reappeared,
-                    Is.EqualTo("2 removed clients came back in a merge; still refused."));
+                    Is.EqualTo("Refused certificates of 2 clients came back in a merge; still refused."));
 
                 list.Revoke(0);
                 Assert.That(list.Reappeared, Is.Not.Null, "the answer to a gesture does not hide it");
 
                 list.Fill(Listings.Of(Array.Empty<AdmissionRecord>(), 1, true), null, null);
                 Assert.That(list.Reappeared,
-                    Is.EqualTo("1 removed client came back in a merge; still refused."), "one is one");
+                    Is.EqualTo("Refused certificates of 1 client came back in a merge; still refused."), "one is one");
 
                 list.Fill(new AdmissionListing(new[] { client }, true), null, null);
                 Assert.That(list.Reappeared, Is.Null, "and nothing is said once they are gone");
@@ -872,24 +861,24 @@ namespace KeePassGate.Tests
         private static IEnumerable<TestCaseData> Answers()
         {
             yield return new TestCaseData(new ClientAnswer(RenewalRefusal.Forever(), false, false), "Renewal refused forever", null)
-                .SetName("forever");
+                .SetName("{m}(forever)");
             yield return new TestCaseData(new ClientAnswer(RenewalRefusal.ThisSession(), false, false), "Renewal refused in this session", null)
-                .SetName("in this session");
+                .SetName("{m}(in this session)");
 
             // A day the operator chose, which begins at midnight where they are.
             var day = new DateTime(2031, 12, 28, 0, 0, 0, DateTimeKind.Local);
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Until(new DateTimeOffset(day)), false, false), "Renewal refused until 2031-12-28", null)
-                .SetName("until a date");
+                .SetName("{m}(until a date)");
 
             // `STORE.md` §618: a lost version and a text that does not read refuse forever, and
             // the row tells which, with what lifts it.
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Forever(), true, false), "Renewal refused: answer lost", ClientList.LostDetail)
-                .SetName("lost");
+                .SetName("{m}(lost)");
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Forever(), false, true), "Renewal refused: answer unreadable", ClientList.UnreadableDetail)
-                .SetName("unreadable");
+                .SetName("{m}(unreadable)");
         }
 
         [TestCaseSource(nameof(Answers))]
@@ -914,8 +903,7 @@ namespace KeePassGate.Tests
                 Assert.That(ClientList.AnswerText(standing), Is.EqualTo(said));
                 Assert.That(ClientList.AnswerDetail(standing), Is.EqualTo(detail));
                 Assert.That(list.StandingAt(0), Is.SameAs(standing));
-                Assert.That(row.Cells[0].InheritedStyle.ForeColor, Is.EqualTo(ClientList.StandingColor));
-                Assert.That(ClientList.StandingColor, Is.EqualTo(Color.Firebrick));
+                Assert.That(row.Cells[0].InheritedStyle.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
                 Assert.That(row.Cells[0].InheritedStyle.SelectionForeColor,
                     Is.EqualTo(Grid(list).DefaultCellStyle.SelectionForeColor), "a selected row keeps the grid's colors");
                 for (var column = 1; column < 4; column++)
@@ -923,7 +911,7 @@ namespace KeePassGate.Tests
                     Assert.That(row.Cells[column].Style.ForeColor, Is.EqualTo(Color.Empty), "only the name is red");
                 }
 
-                var told = detail == null ? said : said + Environment.NewLine + detail;
+                var told = detail == null ? said : said + Environment.NewLine + Tooltips.Folded(detail);
                 for (var column = 0; column < 4; column++)
                 {
                     Assert.That(Plain(row.Cells[column].ToolTipText), Is.EqualTo(Keys(told, refused)),
@@ -933,12 +921,53 @@ namespace KeePassGate.Tests
                 Assert.That(Plain(row.Cells[ClientList.RevokeColumnName].ToolTipText), Does.Not.Contain(said),
                     "the X shows what it does");
                 Assert.That(row.AccessibilityObject.Description, Is.EqualTo(said));
+                Assert.That(row.AccessibilityObject.Help, Is.EqualTo(said), "the help text UI automation reads");
+                Assert.That(row.Cells[0].AccessibilityObject.Help, Is.EqualTo(said), "on the cell the focus is on");
+                Assert.That(row.Cells[1].AccessibilityObject.Help, Is.EqualTo(string.Join(", ", refused.Profiles)));
 
                 var other = Grid(list).Rows[1];
                 Assert.That(list.StandingAt(1), Is.Null);
                 Assert.That(other.Cells[0].Style.ForeColor, Is.EqualTo(Color.Empty));
                 Assert.That(Plain(other.Cells[0].ToolTipText), Is.EqualTo(Keys(null, asked)), "the keys alone");
                 Assert.That(other.AccessibilityObject.Description, Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_choice_on_a_client_s_menu_reaches_the_client_a_renewal_moved_to_another_row()
+        {
+            var first = Record("agent-fictitious", "ops");
+            var renewed = Renewal(first);
+            var revoked = new List<string>();
+
+            using (var list = new ClientList(key =>
+                   {
+                       revoked.Add(key);
+                       return null;
+                   }, Allows, Allows))
+            {
+                list.Fill(new AdmissionListing(new[] { first }, true), null, null, null);
+                var opened = list.Rows[0];
+
+                // The renewal lands under the open menu, and the client gives the first up.
+                list.Fill(new AdmissionListing(new[] { renewed }, true), null, null, null);
+                list.Choose(list.Menu.Items[ClientList.RevokeItemName], opened);
+
+                Assert.That(revoked, Is.EqualTo(new[] { first.ClientKey }));
+            }
+        }
+
+        [Test]
+        public void An_earlier_certificate_is_indented_by_the_page_s_scaled_gap()
+        {
+            var first = Record("agent-fictitious", "ops");
+
+            using (var list = new ClientList(Allows, Allows, Allows))
+            {
+                list.Scale(new SizeF(2F, 2F));
+                list.Fill(new AdmissionListing(new[] { Renewal(first), first }, true), null, null, null);
+
+                Assert.That(Grid(list).Rows[1].Cells[0].Style.Padding.Left, Is.EqualTo(Spacing.Gap * 4));
             }
         }
 
@@ -960,7 +989,7 @@ namespace KeePassGate.Tests
 
                 Assume.That(list.Rows[0].Own && !list.Rows[1].Own, Is.True, "a group of two rows");
                 Assert.That(list.StandingAt(0), Is.Not.Null);
-                Assert.That(Grid(list).Rows[0].Cells[0].InheritedStyle.ForeColor, Is.EqualTo(ClientList.StandingColor));
+                Assert.That(Grid(list).Rows[0].Cells[0].InheritedStyle.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
                 Assert.That(list.StandingAt(1), Is.Null, "the earlier certificate's row carries no answer");
                 Assert.That(Grid(list).Rows[1].Cells[0].Style.ForeColor, Is.EqualTo(Color.Empty));
                 Assert.That(Plain(Grid(list).Rows[1].Cells[0].ToolTipText), Does.Not.Contain("Renewal refused"));
@@ -1034,7 +1063,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(line, Is.EqualTo(ClientList.StaysRefusedText + "the database is not open"));
                 Assert.That(list.StandingAt(0).Refusal.IsForever, Is.True);
-                Assert.That(Grid(list).Rows[0].Cells[0].Style.ForeColor, Is.EqualTo(ClientList.StandingColor));
+                Assert.That(Grid(list).Rows[0].Cells[0].Style.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
             }
         }
 

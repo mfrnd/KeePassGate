@@ -82,7 +82,7 @@ namespace KeePassGate.Tests
                 Assert.That(sealable.Details, Is.EqualTo(new[]
                 {
                     AuthorityDescription.HeldBackLine(StoreWords.Stopped), AsSentence(reading.Reason),
-                    "Seal store again lifts the stop. What was lost is shown first.",
+                    "Seal store again lifts the stop. The losses are shown first.",
                 }));
                 Assert.That(sealable.CanSeal, Is.True);
                 Assert.That(new[] { sealable.CanCreate, sealable.CanRecreate, sealable.CanDelete, sealable.CanInvite }, Is.All.False);
@@ -117,6 +117,22 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void Past_the_ceiling_on_store_keys_the_page_names_the_entries_to_delete_and_no_question()
+        {
+            // Nothing is judged there, so KeePass never asks which store to keep.
+            var candidates = StoreReadingBoundTests.Keyed(StoreFormat.MaxKeys + 1).Candidates;
+            using (var authority = new AuthorityService(new MemoryStore(), null).Read())
+            using (var reading = StoreReading.Afresh(candidates, Array.Empty<byte[]>()))
+            {
+                Assume.That(reading.Judged, Is.False);
+                var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
+                Assert.That(page.CanStartAgain, Is.False);
+                Assert.That(page.Details[1], Does.Contain("33 store keys"));
+                Assert.That(page.Details[page.Details.Count - 1], Is.EqualTo("Delete the entries that brought the store keys. The store is judged again after that."));
+            }
+        }
+
         [TestCase("split")]
         [TestCase("outdated")]
         public void Under_a_split_or_an_outdated_store_Start_store_again_is_offered_and_named(string word)
@@ -129,10 +145,11 @@ namespace KeePassGate.Tests
                 var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
 
                 // A split store is lifted by a store kept as well, `STORE.md` §649, which KeePass
-                // asks over its main window; an outdated store by a start alone.
+                // asks over its main window; a store a later release wrote into by an update first,
+                // `STORE.md` §652.
                 var wayOut = word == "split"
                     ? "KeePass asks which store to keep; Start store again is the other way out."
-                    : "Start store again is the way out.";
+                    : "Updating the plugin lifts this. Start store again is for staying on this version.";
                 Assert.That(page.CanStartAgain, Is.True);
                 Assert.That(page.Details, Is.EqualTo(new[] { AuthorityDescription.HeldBackLine(word), AsSentence(reading.Reason), wayOut }));
                 Assert.That(new[] { page.CanCreate, page.CanRecreate, page.CanDelete, page.CanSeal, page.CanInvite }, Is.All.False);

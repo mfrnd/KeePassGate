@@ -68,9 +68,8 @@ namespace KeePassGate.Ui
         public const string LoopbackAddress = "127.0.0.1";
 
         public const string StatusAddressHelp =
-            "Loopback only. Nothing outside this computer can reach the gate, which is what the "
-            + "rest of the plugin's security is written against. Other interfaces would need a "
-            + "threat model that admits them, and there is not one yet.";
+            "Loopback only: the gate takes no connection from another machine. A tunnel on this "
+            + "machine still passes such a connection on.";
 
         /// <summary>
         /// The two buttons that end this window, in the order and the place every other dialog
@@ -183,7 +182,7 @@ namespace KeePassGate.Ui
         public const string ProfilesPageName = "KpgProfilesPage";
 
         /// <summary>
-        /// The third subject: the names a rule can grant to and a client can be approved for. Its
+        /// The names a rule can grant to and a client can be approved for. Its
         /// own page because it is neither what this database can issue nor who holds what it
         /// issued, and because whether it names a profile decides whether every rule for that
         /// profile grants anything.
@@ -342,16 +341,16 @@ namespace KeePassGate.Ui
             "The profile change is not applied yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
-        /// What it shows instead while a profile edit waits and a code is still out.
+        /// The text it shows instead while a change waits and a code is still out.
         /// </summary>
         /// <remarks>
-        /// The edit takes back the code made on this dialog, and a code from an earlier dialog
+        /// The change takes back the code made on this dialog, and a code from an earlier dialog
         /// that was accepted is not this dialog's to take back, so it stays good and a program can
-        /// pair with it before OK. The notice above, over that code's countdown, denied a pairing
+        /// pair with it before OK. The notices above, over that code's countdown, denied a pairing
         /// that could happen at once.
         /// </remarks>
-        public const string PendingProfilesCodeOutNotice =
-            "The profile change is not applied yet. The code handed out earlier still pairs.";
+        public const string PendingCodeOutNotice =
+            "A change is not applied yet. The code handed out earlier still pairs.";
 
         /// <summary>
         /// Every sentence the band over the invite button can hold, which is what the tab has to
@@ -367,7 +366,7 @@ namespace KeePassGate.Ui
         public static readonly IReadOnlyList<string> InviteNotices = new[]
         {
             PendingAuthorityNotice, PendingDeleteNotice, PendingSealNotice, PendingSealNoAuthorityNotice, PendingKeepNotice,
-            FullStoreNotice, PendingProfilesNotice, PendingProfilesCodeOutNotice
+            FullStoreNotice, PendingProfilesNotice, PendingCodeOutNotice
         };
 
         /// <summary>The dialog raised when somebody asks to pair.</summary>
@@ -422,7 +421,7 @@ namespace KeePassGate.Ui
         /// What a screen reader calls that choice, whose own text is the answer rather than the
         /// question.
         /// </summary>
-        public const string ApprovalLifetimeLabel = "How long the certificate lasts";
+        public const string ApprovalLifetimeLabel = "Certificate lifetime";
 
         public const string ApprovalCountdownName = "KpgApprovalCountdown";
 
@@ -536,6 +535,9 @@ namespace KeePassGate.Ui
 
         public const string ApproveButtonText = "Approve";
 
+        /// <summary>The caption of Approve while it is held back, `ApprovalDialog.HeldBack`.</summary>
+        public const string ApproveCooldownText = "Approve (cooldown...)";
+
         public const string RefuseButtonText = "Refuse";
 
         /// <summary>
@@ -606,7 +608,7 @@ namespace KeePassGate.Ui
 
         public const string SealListName = "KpgSealList";
 
-        public const string SealListLabel = "What deletion records show as deleted";
+        public const string SealListLabel = "Entries lost";
 
         public const string SealKeptLabelName = "KpgSealKeptLabel";
 

@@ -204,6 +204,91 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_former_bin_held_by_a_lost_version_alone_stays_offered_while_another_press_waits()
+        {
+            // The lost version names no group; the tree does, by the group whose object it is.
+            StoreSeeds.Authority(_database.Store);
+            StoreRecord version;
+            using (var reading = _database.Store.Read())
+            {
+                var key = (byte[])reading.InForce.Key.Bytes.Clone();
+                version = StoreBins.Compose(key, reading.InForce, FormerId, StoreBins.Held, Array.Empty<string>(), null);
+                Array.Clear(key, 0, key.Length);
+            }
+
+            _database.Records.Delete(version.Identifier);
+            _database.Records.Tree.Add(Former);
+            var records = new PendingRecords(() => _database.Store);
+            using (var reading = records.Read())
+            {
+                Assume.That(BinActs.Releasable(reading).Select(bin => bin.Group), Is.EqualTo(new[] { FormerId }));
+            }
+
+            StoreSeeds.Name(records, "ops");
+            using (var reading = records.Read())
+            {
+                Assert.That(BinActs.Releasable(reading).Select(bin => bin.Group), Is.EqualTo(new[] { FormerId }));
+            }
+
+            records.Discard();
+        }
+
+        [Test]
+        public void Several_bins_are_released_together_or_not_at_all()
+        {
+            WithAFormerBin();
+            _database.Records.RecycleBin = StoreRecycleBin.Of(StoreComposer.BytesOf(new string('d', 32)));
+            StoreSeeds.Name(_database.Store, "another");
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                panel.AskWhichBinsToRelease = rows =>
+                {
+                    Assert.That(rows.Select(row => row.Group), Is.EquivalentTo(new[] { FormerId, CurrentId }));
+
+                    // One of the two becomes the bin again while the list stands.
+                    _database.Records.RecycleBin = StoreRecycleBin.Of(Current);
+                    return rows.Select(row => row.Group).ToList();
+                };
+                panel.ReleaseBins();
+                Assert.That(
+                    Text(panel, GateTab.ResultLabelName),
+                    Is.EqualTo("No recycle bin was released: a group chosen is no longer a former recycle bin."));
+                Assert.That(pending.Waiting, Is.False, "neither is held");
+
+                _database.Records.RecycleBin = StoreRecycleBin.Of(StoreComposer.BytesOf(new string('d', 32)));
+                panel.AskWhichBinsToRelease = rows => rows.Select(row => row.Group).ToList();
+                panel.ReleaseBins();
+                using (var reading = pending.Store.Read())
+                {
+                    Assert.That(BinActs.Releasable(reading), Is.Empty, "both");
+                }
+            }
+
+            pending.Discard();
+        }
+
+        [Test]
+        public void The_bin_a_waiting_Create_makes_is_offered_as_no_former_bin()
+        {
+            // The database has no bin, so each reading draws the identifier of the bin to make anew.
+            var drawn = 0;
+            var records = new PendingRecords(() =>
+            {
+                _database.Records.RecycleBin = StoreRecycleBin.Making(StoreComposer.BytesOf((++drawn).ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+                return _database.Store;
+            });
+            StoreSeeds.Authority(records);
+            using (var reading = records.Read())
+            {
+                Assume.That(reading.InForce.BinsOutOfReach, Has.Count.EqualTo(1), "the bin the write makes, recorded");
+                Assert.That(BinActs.Releasable(reading), Is.Empty);
+            }
+
+            records.Discard();
+        }
+
+        [Test]
         public void The_press_lists_the_bins_holds_each_release_for_OK_and_Cancel_drops_it()
         {
             WithAFormerBin();
@@ -249,9 +334,9 @@ namespace KeePassGate.Tests
         [TestCase(true)]
         public void A_release_of_the_group_the_database_names_as_its_bin_by_OK_is_not_written_and_the_log_gives_the_reason(bool afterAName)
         {
-            // The General tab of the same dialog names the former bin as the bin, which KeePass's
-            // OK writes before the tab's buffer is written; with a name held before the release,
-            // the release is composed over the store the name leaves.
+            // The Recycle Bin tab of the same dialog names the former bin as the bin, which
+            // KeePass's OK writes before the tab's buffer is written; with a name held before the
+            // release, the release is composed over the store the name leaves.
             WithAFormerBin();
             var pending = new PendingDatabase(_database, _log);
             if (afterAName)
@@ -302,7 +387,7 @@ namespace KeePassGate.Tests
 
             Assert.That(ReleaseBinsForm.Named(rows[0]), Is.EqualTo("Recycle Bin (bbbbbbbb)"));
             Assert.That(ReleaseBinsForm.Named(rows[1]), Is.EqualTo("Not in this database (cccccccc)"));
-            Assert.That(ReleaseBinsForm.Named(new ReleaseBinRow(FormerId, " ")), Is.EqualTo("Not in this database (bbbbbbbb)"));
+            Assert.That(ReleaseBinsForm.Named(new ReleaseBinRow(FormerId, " ")), Is.EqualTo("Group without a name (bbbbbbbb)"));
 
             using (var form = new ReleaseBinsForm(rows))
             {
@@ -312,7 +397,7 @@ namespace KeePassGate.Tests
                 Assert.That(list.Items.Cast<string>(), Is.EqualTo(rows.Select(ReleaseBinsForm.Named)));
                 var release = ControlTree.FindByName<Button>(form, GateTab.ReleaseBinsConfirmButtonName);
                 Assert.That(release.Enabled, Is.False, "nothing ticked");
-                Assert.That(form.AcceptButton, Is.Null, "Enter releases nothing");
+                Assert.That(form.AcceptButton, Is.Null, "Enter in the list releases nothing");
                 Assert.That(form.CancelButton, Is.SameAs(ControlTree.FindByName<Button>(form, GateTab.ReleaseBinsCancelButtonName)));
 
                 form.Tick(1);
@@ -355,6 +440,9 @@ namespace KeePassGate.Tests
                     Assert.That(inside.Right, Is.LessThanOrEqualTo(room.Width), name + " is off the side at " + scaling);
                     Assert.That(inside.Bottom, Is.LessThanOrEqualTo(room.Height), name + " is off the bottom at " + scaling);
                 }
+
+                var list = ControlTree.FindByName<CheckedListBox>(form, GateTab.ReleaseBinsListName);
+                Assert.That(list.ClientSize.Height / list.ItemHeight, Is.GreaterThanOrEqualTo(8), "rows in view at " + scaling);
 
                 var consequence = ControlTree.FindByName<Label>(form, "KpgReleaseBinsConsequence");
                 Assert.That(consequence.Height, Is.GreaterThan(consequence.Font.Height), "the sentences wrap rather than widen the dialog");

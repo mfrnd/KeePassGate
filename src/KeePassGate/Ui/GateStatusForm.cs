@@ -221,7 +221,7 @@ namespace KeePassGate.Ui
                 });
             };
 
-            _tips = new ToolTip();
+            _tips = Tooltips.New();
             Tooltips.Set(_tips, _addresses, GateTab.StatusAddressHelp);
 
             var addressName = Cell("KpgStatusAddressLabel", GateTab.StatusAddressLabelText, false);
@@ -319,7 +319,6 @@ namespace KeePassGate.Ui
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(LogicalToDeviceUnits(75), 0),
-                DialogResult = DialogResult.OK,
                 Margin = new Padding(0, 0, LogicalToDeviceUnits(Spacing.Gap), 0)
             };
 
@@ -331,11 +330,12 @@ namespace KeePassGate.Ui
                 {
                     Keep();
 
-                    if (!Applied)
+                    // Refused, the window stays open with the reason written on it, and a defect
+                    // above leaves it open as well: only a port taken closes it, so the button
+                    // carries no `DialogResult` of its own.
+                    if (Applied)
                     {
-                        // Refused. The window stays open, because the reason is written on it and
-                        // closing would be answering the operator by taking the answer away.
-                        DialogResult = DialogResult.None;
+                        DialogResult = DialogResult.OK;
                     }
                 });
             };
@@ -405,10 +405,13 @@ namespace KeePassGate.Ui
             get { return _result.Text.Length == 0 ? null : _result.Text; }
         }
 
-        /// <summary>What the box is showing, and what OK would take.</summary>
+        /// <summary>
+        /// The port the box shows, which is the port OK takes. The box keeps a fraction typed into it
+        /// and draws the number rounded.
+        /// </summary>
         public int ChosenPort
         {
-            get { return (int)_port.Value; }
+            get { return (int)decimal.Round(_port.Value, MidpointRounding.AwayFromZero); }
             set { _port.Value = value; }
         }
 
@@ -439,7 +442,7 @@ namespace KeePassGate.Ui
                 return Said("Nothing here can change the port.");
             }
 
-            var wanted = (int)_port.Value;
+            var wanted = ChosenPort;
 
             if (wanted == _opened && !_takesNothing)
             {
@@ -602,9 +605,11 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **A gate that is down is down for the session**, because the port is bound once at
         /// startup and never rebound, so this is the sentence that has to carry both halves: what
-        /// went wrong, and that only starting KeePass again will change it. The other half matters
-        /// as much: nothing else about the plugin has stopped, and an operator who reads "not
-        /// listening" and closes the window would never find out that everything on it still works.
+        /// went wrong, and what mends it. Starting KeePass again is needed and is not enough: a port
+        /// Windows has reserved, or one a program goes on holding, is refused at the next start the
+        /// same way. The other half matters as much: nothing else about the plugin has stopped, and
+        /// an operator who reads "not listening" and closes the window would never find out that
+        /// everything on it still works.
         /// </remarks>
         public static string Advice(IGateStatus gate)
         {
@@ -615,9 +620,8 @@ namespace KeePassGate.Ui
                     : Sentence(gate.Refusal);
 
                 return why
-                    + " Nothing reaches any database until KeePass is started again. Everything else "
-                    + "here still works: settings, authorities and profiles can all be changed, and "
-                    + "they are waiting for the next start too.";
+                    + " Choose another port here, or free this one, and start KeePass again. Until "
+                    + "then nothing reaches any database. Everything else still works.";
             }
 
             return "A database is served only once it has an authority, which is set up on the "

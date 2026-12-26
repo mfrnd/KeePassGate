@@ -164,6 +164,15 @@ namespace KeePassGate.Ui
         public const string StartLine = AuthorityService.StartMakesRoom;
 
         /// <summary>
+        /// The line under a store a later release wrote into, on this page and on the Store page,
+        /// `STORE.md` §652.
+        /// </summary>
+        public const string UpdateLine = "Updating the plugin lifts this.";
+
+        /// <summary>The same where the page offers a start, for an operator staying on the older plugin.</summary>
+        public const string UpdateOrStartLine = UpdateLine + " Start store again is for staying on this version.";
+
+        /// <summary>
         /// The line under a split store, which the question over KeePass's main window lifts by a
         /// store kept, `STORE.md` §649, and a store started again lifts here.
         /// </summary>
@@ -172,8 +181,14 @@ namespace KeePassGate.Ui
         /// <summary><see cref="SplitLine"/> where the page offers no start.</summary>
         public const string SplitAskLine = "KeePass asks which store to keep.";
 
+        /// <summary>
+        /// The line under a store past the ceiling on store keys, `StoreFormat.MaxKeys`: nothing
+        /// of it is judged, so KeePass asks no question about it and no start is offered.
+        /// </summary>
+        public const string BeyondLine = "Delete the entries that brought the store keys. The store is judged again after that.";
+
         /// <summary>The line under a stopped store whose seal the page offers.</summary>
-        public const string SealLine = "Seal store again lifts the stop. What was lost is shown first.";
+        public const string SealLine = "Seal store again lifts the stop. The losses are shown first.";
 
         /// <summary>What the line under a stopped store the seal cannot lift begins with, its reason following.</summary>
         /// <remarks>
@@ -300,7 +315,11 @@ namespace KeePassGate.Ui
                 var lines = new List<string> { HeldBackLine(word), ReasonLine(store.Reason) };
                 if (word == StoreWords.Split)
                 {
-                    lines.Add(offersStart ? SplitLine : SplitAskLine);
+                    lines.Add(!store.Judged ? BeyondLine : offersStart ? SplitLine : SplitAskLine);
+                }
+                else if (store.Later)
+                {
+                    lines.Add(offersStart ? UpdateOrStartLine : UpdateLine);
                 }
                 else if (offersStart)
                 {
@@ -735,7 +754,7 @@ namespace KeePassGate.Ui
             {
                 new AuthorityDescription(DamagedHeadline, null, damage, false, true, true) { CanStartAgain = true },
                 new AuthorityDescription(PresentHeadline, facts, present, false, true, true) { CanStartAgain = true },
-                new AuthorityDescription(HeldBackHeadline(StoreWords.Outdated), null, new[] { HeldBackLine(StoreWords.Outdated), ReasonLine(Thrown), StartLine }, false, false, false) { CanStartAgain = true },
+                new AuthorityDescription(HeldBackHeadline(StoreWords.Outdated), null, new[] { HeldBackLine(StoreWords.Outdated), ReasonLine(Thrown), UpdateOrStartLine }, false, false, false) { CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Stopped), null, new[] { HeldBackLine(StoreWords.Stopped), ReasonLine(Thrown), SealLine }, false, false, false) { CanSeal = true, CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Stopped), null, new[] { HeldBackLine(StoreWords.Stopped), ReasonLine(Thrown), UnsealableLine(Thrown, true) }, false, false, false) { CanStartAgain = true },
                 new AuthorityDescription(HeldBackHeadline(StoreWords.Split), null, new[] { HeldBackLine(StoreWords.Split), ReasonLine(Thrown), SplitLine }, false, false, false) { CanStartAgain = true },

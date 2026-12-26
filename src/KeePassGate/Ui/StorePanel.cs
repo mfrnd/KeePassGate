@@ -126,7 +126,7 @@ namespace KeePassGate.Ui
             "About how many more changes fit before the store is full.",
             "Summary entries the next summary entry of the store names as replaced. Compact store moves their names into a record of their own.",
             "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier compaction moved their names. Compact store moves their names into a record of their own.",
-            "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
+            "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store moves the statements of certificates taken away into a record of their own and keeps every other item.",
             "Entries of the database that hold the store's strings.",
             PassedOverFirst,
             "Deletion records the database holds, which KeePass keeps for good.",
@@ -149,7 +149,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public const int PassedOverNamed = 20;
 
-        private readonly ToolTip _tips = new ToolTip();
+        private readonly ToolTip _tips = Tooltips.New();
         private readonly Label _headline;
         private readonly Label _history;
         private readonly TableLayoutPanel _table;
@@ -464,6 +464,10 @@ namespace KeePassGate.Ui
         /// place among them, from 1 for the newest, and is cut where that place is past what is
         /// kept. Only records counting by their history are weighed, each item by
         /// `StoreCandidate.Size`.
+        ///
+        /// **By its place, where KeePass goes by the modification time**: the two part only where an
+        /// entry was edited under a clock behind the clock of an earlier version. The line can then
+        /// be missing, or show where OK stops nothing.
         /// </remarks>
         internal static void Cuts(StoreReading stored, int? items, long? size, out int records, out bool keyLost)
         {
@@ -652,12 +656,13 @@ namespace KeePassGate.Ui
             }
 
             // A store that holds the gate back: the word the Certificate Authority page uses, what
-            // it means and costs in the tooltip, and under a stopped store the press that lifts it
-            // where that page offers it.
+            // it means and costs in the tooltip, and what lifts it: under a stopped store the press
+            // that page offers, and an update where a later release wrote into the store.
             var word = StoreWords.Of(stored.State);
             if (word != null)
             {
-                var line = word == StoreWords.Stopped && unwritable == null && unsealable == null ? SealLine : string.Empty;
+                var line = word == StoreWords.Stopped && unwritable == null && unsealable == null ? SealLine
+                    : stored.Later ? AuthorityDescription.UpdateLine : string.Empty;
                 return new StorePage(HeldBackHeadline(word), null, line, false, false, HeldBackHelp(word));
             }
 
@@ -835,7 +840,7 @@ namespace KeePassGate.Ui
                 _history.Text = page.History;
                 _history.Visible = page.History.Length > 0;
                 _tableShown = page.Rows != null;
-                _history.Margin = new Padding(_tableShown ? Spacing.Gap : 0, 0, 0, Spacing.Gap);
+                _history.Margin = new Padding(_tableShown ? _table.Margin.Bottom : 0, 0, 0, _history.Margin.Bottom);
                 Tooltips.Set(_tips, _history, page.HistoryHelp);
                 _line.Text = page.Line;
                 _line.Visible = page.Line.Length > 0;
@@ -877,7 +882,8 @@ namespace KeePassGate.Ui
                 OffLine(StoreWrite.LeavesNoKey),
                 OffLine(CompactActs.StillFull),
                 OffLine("the compacted store would be stopped: " + Thrown),
-                AuthorityDescription.ReasonLine(Thrown),            };
+                AuthorityDescription.ReasonLine(Thrown),
+            };
             var rows = new List<Fact>
             {
                 new Fact(RowNames[0], Count(most)),
@@ -933,6 +939,7 @@ namespace KeePassGate.Ui
                 _table.RowCount = 0;
                 foreach (var control in old)
                 {
+                    _tips.SetToolTip(control, null);
                     control.Dispose();
                 }
 
@@ -944,7 +951,8 @@ namespace KeePassGate.Ui
                 _table.RowCount = rows.Count;
                 for (var at = 0; at < rows.Count; at++)
                 {
-                    var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, Spacing.Gap, 0), AnchorStyles.Left);
+                    // The table's own gap, which was scaled with the page: these cells are made after.
+                    var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, _table.Margin.Bottom, 0), AnchorStyles.Left);
                     var value = Cell(rows[at].ControlName(true), rows[at].Value, new Padding(0), AnchorStyles.Right);
                     var named = RowNames.ToList().IndexOf(rows[at].Name);
                     var help = rows[at].Help ?? (named < 0 ? null : RowHelp[named]);

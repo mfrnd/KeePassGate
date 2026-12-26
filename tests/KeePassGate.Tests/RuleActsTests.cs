@@ -853,6 +853,7 @@ namespace KeePassGate.Tests
             Assert.That(act, Is.Null);
             Assert.That(Told(left), Is.EqualTo(new[] { ("pf", true, RuleLeftReason.NotAllowed) }));
         }
+
         [Test]
         public void A_version_removed_from_a_bound_group_writes_each_version_left_with_its_own_text()
         {
@@ -1046,6 +1047,7 @@ namespace KeePassGate.Tests
                 }
             }
         }
+
         [Test]
         public void A_narrowing_above_that_reached_the_store_under_the_dialog_is_recorded_and_no_widening_made_apart_undoes_it()
         {
@@ -1388,6 +1390,7 @@ namespace KeePassGate.Tests
             Assert.That(Composed(store, RuleChanges.None, out var left), Is.Null);
             Assert.That(left, Is.Empty);
         }
+
         [Test]
         public void An_act_is_composed_under_the_key_of_the_reading_it_is_composed_over()
         {
@@ -2355,6 +2358,7 @@ namespace KeePassGate.Tests
                 .Select(item => item.Substring(profile.Length + 1))
                 .FirstOrDefault();
         }
+
         private static RuleChanges Rows(params RowChange[] rows)
         {
             return new RuleChanges(rows, null);

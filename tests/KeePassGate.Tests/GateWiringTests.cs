@@ -412,7 +412,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskToSeal = (shown, rows, kept) => true;
+                    panel.AskToSeal = summary => true;
                     panel.SealAgain();
                     form.DialogResult = answer;
                     form.RaiseClosed();
@@ -665,6 +665,42 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_that_reads_no_more_after_the_OK_loses_no_line_of_a_revocation()
+        {
+            // An OK that lets a client renew again reads the store once more for a warning, and a
+            // reading that throws there must not take the line of a revocation on the same OK along.
+            var audit = new RecordingAudit();
+            var incidents = new GateIncidents(_log);
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var revoked = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var allowed = _issuer.IssueClientToRead("agent-invented", "reader"))
+            {
+                var client = Admit(revoked).ClientKey;
+                StoreSeeds.Refuse(_database.Store, Admit(allowed).ClientKey, RenewalRefusal.Forever());
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
+                    new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
+
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    var list = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
+                    Assert.That(list.AllowRenewal(Enumerable.Range(0, 2).Single(index => list.StandingAt(index) != null)), Is.Null);
+                    Assert.That(panel.Revoke(client), Is.Null);
+
+                    _database.Records.AfterWrite = () => _database.Records.ThrowOnRead = new InvalidOperationException("a store that will not read");
+                    form.DialogResult = DialogResult.OK;
+                    form.RaiseClosed();
+                    _database.Records.ThrowOnRead = null;
+                }
+
+                Assert.That(incidents.Recent, Has.Exactly(1).Contains(nameof(InvalidOperationException)), "the reading for the warning threw");
+                Assert.That(audit.Entries.Select(line => line.ClientKey), Is.EqualTo(new[] { client }));
+            }
+        }
+
+        [Test]
         public void A_defect_writing_a_revocation_s_lines_loses_nothing_else_of_the_OK()
         {
             // The lines are written once the store holds the revocation, and a defect in writing
@@ -701,6 +737,43 @@ namespace KeePassGate.Tests
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
                     Has.Some.Contains("the plugin's store holds what the " + GateName.Product + " tab held").And.Contains(CertificateDigest.Shorten(admission.ClientKey)),
                     "and a line telling what landed is written before the lines that threw");
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_client_whose_renewals_are_allowed_and_that_is_then_revoked_is_revoked_alone(bool stored)
+        {
+            var session = new SessionRefusals();
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            {
+                var admission = Admit(client);
+                if (stored)
+                {
+                    StoreSeeds.Refuse(_database.Store, admission.ClientKey, RenewalRefusal.Forever());
+                }
+                else
+                {
+                    session.Refuse(admission.ClientKey);
+                }
+
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
+                    new AdmissionAudit(NullGateAudit.Instance), session, new ApprovalBook());
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    Assert.That(panel.AllowRenewal(admission.ClientKey), Is.Null);
+                    Assert.That(panel.Revoke(admission.ClientKey), Is.Null);
+                    form.DialogResult = DialogResult.OK;
+                    form.RaiseClosed();
+                }
+
+                Assert.That(Admitted(admission.AdmissionKey), Is.Null, "the revocation is in the store");
+                Assert.That(_log.Entries.Select(entry => entry.Message), Has.None.Contains("are asked about again"));
+                Assert.That(_log.Entries.Select(entry => entry.Message), Has.None.Contains(RenewalActs.LiftName));
             }
         }
 
@@ -1099,6 +1172,33 @@ namespace KeePassGate.Tests
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
                     Has.Some.StartsWith("renewals of the client " + CertificateDigest.Shorten(key) + " are asked about again"),
                     "and the log tells the lift at OK");
+            }
+        }
+
+        [Test]
+        public void Allow_renewal_takes_the_red_off_a_client_whose_answer_ran_out_under_the_page()
+        {
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            {
+                var key = Admit(client).ClientKey;
+                var sessions = new SessionRefusals();
+                sessions.Refuse(key);
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
+                    new AdmissionAudit(NullGateAudit.Instance), sessions, new ApprovalBook());
+
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    var list = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
+                    Assume.That(list.StandingAt(0), Is.Not.Null, "the page shows the answer");
+                    sessions.Lift(key);
+
+                    Assert.That(list.AllowRenewal(0), Is.Null);
+                    Assert.That(list.StandingAt(0), Is.Null);
+                }
             }
         }
 

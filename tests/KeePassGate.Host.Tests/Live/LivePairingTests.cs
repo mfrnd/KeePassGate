@@ -295,7 +295,7 @@ namespace KeePassGate.Host.Tests.Live
             KeePassDriver driver, PairingClient client, string name, params string[] profiles)
         {
             var keePass = _session.KeePass.Process.Id;
-            return Decide(driver, client, name, profiles, GateTab.ApproveButtonText,
+            return Decide(driver, client, name, profiles, GateTab.ApproveButtonName,
                 dialog =>
                 {
                     _boxesBeforeApproving = Boxes(dialog);
@@ -430,7 +430,7 @@ namespace KeePassGate.Host.Tests.Live
             var client = new PairingClient(keePass.Port, token);
             Assert.That(client.Hello().ServerProved, Is.True);
 
-            return Decide(driver, client, "agent-unwanted", new[] { UnlistedProfile }, GateTab.RefuseButtonText,
+            return Decide(driver, client, "agent-unwanted", new[] { UnlistedProfile }, GateTab.RefuseButtonName,
                 dialog => RestOnTheState(dialog, keePass.Process.Id, UnlistedProfile));
         }
 

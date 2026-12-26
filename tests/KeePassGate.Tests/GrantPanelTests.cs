@@ -218,7 +218,7 @@ namespace KeePassGate.Tests
             // state of such a row tells of a grant, read only or not.
             var sheet = GrantSheet.Of(
                 Rules.Stored(("gone", "row:R"), ("cut", "off:R"), ("group", "row:R"), ("group", "row:RL"), ("taken", "row:RL"), ("taken", "off:R")),
-                Sheets.Arriving(("above", "RL"), ("cut", "RL"), ("taken", "RUL")),
+                Sheets.Arriving(("above", "RL"), ("cut", "RL"), ("gone", "RL"), ("taken", "RUL")),
                 new[] { "ops" },
                 null);
             var grants = new Regex(@"gate grants (?!nothing)");
@@ -235,6 +235,8 @@ namespace KeePassGate.Tests
                 {
                     Assert.That(grants.IsMatch(tip), Is.False, row + ": " + tip);
                 }
+
+                Assert.That(GrantTab.MaskTip(row, true), Is.Empty, row + ": no rule widens or narrows another");
             }
         }
 
@@ -246,6 +248,26 @@ namespace KeePassGate.Tests
 
             Assert.That(GrantTab.StateTip(Sheets.Single(sheet, "reader"), true), Is.EqualTo(
                 GrantTab.NothingArrives + " " + GrantTab.NothingArrivesChoice + Environment.NewLine + GrantTab.ChangedHere));
+        }
+
+        [Test]
+        public void Tab_leaves_the_table_instead_of_going_through_its_cells()
+        {
+            using (var panel = new GrantPanel(Sheets.Of(Rules.Stored(("reader", "row:R")), null), GrantTab.GroupScope, null, null, null))
+            {
+                Assert.That(ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName).StandardTab, Is.True);
+            }
+        }
+
+        [Test]
+        public void A_rule_chosen_for_a_rule_that_has_several_versions_by_then_is_refused()
+        {
+            var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", "row:RL")), null);
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
+            {
+                Assert.That(panel.SetGrant("reader", "CR......"), Is.EqualTo(GrantTab.SeveralVersions));
+                Assert.That(sheet.Rows.Any(row => row.Changed), Is.False);
+            }
         }
 
         [Test]
@@ -649,6 +671,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_table_that_could_not_be_drawn_again_is_named_on_the_tab_with_the_change_kept()
+        {
+            var sheet = Sheets.Of(Rules.Node(false, ("reader", "R")), null);
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
+            {
+                Grid(panel).RowsAdded += (sender, e) => throw new InvalidOperationException("no row");
+
+                Assert.That(panel.SetGrant("reader", "CR......"), Is.Null);
+
+                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NotDrawn));
+                Assert.That(sheet.Changes.IsEmpty, Is.False);
+            }
+        }
+
+        [Test]
         public void A_box_in_the_mixed_mark_is_on_the_light_red_and_a_pressed_box_on_the_light_yellow()
         {
             using (var panel = Panel(Rules.Stored((null, "sw:deny"), (null, "sw:inherit"), ("ops", "row:RL")), Sheets.Arriving(("reader", "RL"))))
@@ -679,6 +716,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_change_of_the_display_s_colors_reaches_every_row_and_the_box_of_a_tab_that_takes_no_press()
         {
             // A high contrast setting turned on or off while the dialog stands: the table takes the
@@ -799,7 +838,7 @@ namespace KeePassGate.Tests
         {
             // Clearing the box shows each version that takes the rule off with the letters OK
             // writes the version with, changed; the versions stay a group, in a bracket with the
-            // letters they differ in bold, on the light yellow of the change.
+            // letters they differ in bold, and only the version OK writes is on the light yellow.
             var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", "off:deny"), (null, "sw:deny")), Sheets.Arriving(("reader", "RL")));
 
             using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
@@ -810,7 +849,7 @@ namespace KeePassGate.Tests
                 var grid = Grid(panel);
                 var versions = Shown(grid).ToList();
                 Assert.That(panel.Lines, Is.EqualTo(new[] { "reader .R...... " + GrantTab.UnmergedWord, "reader .R...L.. " + GrantTab.RemovedWord }));
-                Assert.That(versions.Select(row => row.DefaultCellStyle.BackColor), Is.EqualTo(new[] { tints.Changed, tints.Changed }));
+                Assert.That(versions.Select(row => row.DefaultCellStyle.BackColor), Is.EqualTo(new[] { tints.Bound, tints.Changed }));
                 Assert.That(versions.All(row => row.Cells[ProfileColumn].Style.Padding.Left == GrantMarks.Room(grid.Font)), Is.True, "in a bracket");
                 Assert.That(GrantMarks.Of(sheet.Rows, sheet.CanEdit).Select(mark => string.Join(",", mark.Bold)), Is.EqualTo(new[] { "5", "5" }));
             }
@@ -1028,6 +1067,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void Nothing_is_written_at_a_press_and_OK_writes_once_as_the_dialog_closes()
         {
             var rules = new FakeNodeRules();
@@ -1064,6 +1105,8 @@ namespace KeePassGate.Tests
         [Test]
         [TestCase(DialogResult.Cancel)]
         [TestCase(DialogResult.None)]
+        [NonParallelizable]
+        [Desktop]
         public void Any_close_but_OK_writes_nothing(DialogResult result)
         {
             var rules = new FakeNodeRules();
@@ -1087,6 +1130,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void An_OK_with_nothing_changed_writes_nothing()
         {
             var rules = new FakeNodeRules();
@@ -1113,6 +1158,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void An_OK_once_the_tab_stopped_taking_presses_writes_nothing_and_tells_each_press_not_kept()
         {
             // A record landed while the dialog stood, and the reading made again gives a reason no
@@ -1157,6 +1204,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_refused_OK_is_told_once_the_dialog_has_closed_and_never_at_a_press()
         {
             var rules = new FakeNodeRules { Refusal = GrantTab.NotKept + "the TAN wizard dialog is open on this database" };
@@ -1188,6 +1237,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        [NonParallelizable]
+        [Desktop]
         public void A_tab_that_takes_no_press_watches_no_close()
         {
             var rules = new FakeNodeRules();

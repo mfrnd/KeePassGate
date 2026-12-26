@@ -106,8 +106,33 @@ namespace KeePassGate.Tests
                 Assert.That(prompt.LastQuestion, Does.StartWith("Starting the store again makes a new store under a new key"));
                 Assert.That(prompt.LastQuestion, Does.Contain("Every client has to be paired again."));
                 Assert.That(prompt.LastQuestion, Does.EndWith("Start it again?"));
+                Assert.That(prompt.LastQuestion, Does.Contain("Choose store on the Store page can keep an earlier store again, unless that store is stopped, outdated or full.").And.Not.Contain("for good"));
                 Assert.That(prompt.LastQuestion, Does.Not.Contain("store keys stand"), "a single key stands");
                 Assert.That(pending.Waiting, Is.False, "No holds nothing");
+            }
+        }
+
+        [TestCase("stopped")]
+        [TestCase("damaged")]
+        public void A_question_over_a_store_that_admits_no_client_makes_no_claim_that_nothing_is_lost(string word)
+        {
+            // Neither admits a client whatever admissions it holds, and a count of none was put as
+            // "No client has been admitted yet, so nothing else is lost."
+            if (word == "stopped")
+            {
+                _database = HeldBack.Database(word);
+            }
+            else
+            {
+                StoreSeeds.Damaged(_database.Store);
+            }
+
+            var prompt = new FakePrompt(false);
+            using (var panel = NewPanel(prompt))
+            {
+                panel.StartStoreAgain();
+                Assert.That(prompt.Asked, Is.EqualTo(1));
+                Assert.That(prompt.LastQuestion, Does.Contain("Every client has to be paired again.").And.Not.Contain("nothing else"));
             }
         }
 
@@ -184,26 +209,22 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
 
-                string shown = null;
-                IReadOnlyList<SealRow> rows = null;
-                string keeps = null;
-                panel.AskToSeal = (reason, listed, kept) =>
+                SealSummary shown = null;
+                panel.AskToSeal = summary =>
                 {
-                    shown = reason;
-                    rows = listed;
-                    keeps = kept;
+                    shown = summary;
                     return false;
                 };
                 panel.SealAgain();
-                Assert.That(shown, Is.EqualTo(_database.Store.Read().Reason), "the dialog shows why the store stopped");
-                Assert.That(rows, Is.Empty, "a summary entry dropped with no record shows no loss");
+                Assert.That(shown.Reason, Is.EqualTo("The store is stopped: it has no valid summary entry."));
+                Assert.That(shown.Rows, Is.Empty, "a summary entry dropped with no record shows no loss");
                 Assert.That(
-                    keeps,
-                    Is.EqualTo("Kept: 1 authority, 0 clients, 0 profile names, 0 ruled nodes, 0 standing answers."),
+                    shown.Kept,
+                    Is.EqualTo("Kept: 1 authority."),
                     "what the seal keeps, counted over the store as its write leaves it");
                 Assert.That(pending.Waiting, Is.False, "Cancel on the dialog holds nothing");
 
-                panel.AskToSeal = (reason, listed, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
 
                 Assert.That(pending.Waiting, Is.True, "Seal again holds the seal");
@@ -235,15 +256,15 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
             {
                 IReadOnlyList<SealRow> rows = null;
-                panel.AskToSeal = (reason, listed, kept) =>
+                panel.AskToSeal = summary =>
                 {
-                    rows = listed;
+                    rows = summary.Rows;
                     return false;
                 };
                 panel.SealAgain();
 
                 Assert.That(rows, Is.Not.Null, "the dialog opened");
-                Assert.That(rows.Single(row => row.Kind == SealRows.RuleOfAProfile).Of, Is.EqualTo("Old banking, ops"));
+                Assert.That(rows.Single(row => row.Entry == "Rule for \"ops\"").BelongsTo, Is.EqualTo("Old banking"));
             }
         }
 
@@ -260,7 +281,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskToSeal = (reason, listed, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
 
                 Assert.That(pending.Waiting, Is.True);
@@ -293,7 +314,7 @@ namespace KeePassGate.Tests
                 // A press that reaches it all the same, as a merge between the redraw and the
                 // press can make it: refused before the dialog opens, with nothing held.
                 var asked = 0;
-                panel.AskToSeal = (reason, listed, kept) =>
+                panel.AskToSeal = summary =>
                 {
                     asked++;
                     return true;
@@ -425,6 +446,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_page_a_waiting_change_of_the_authority_emptied_names_OK()
+        {
+            StoreSeeds.Authority(_database.Store);
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                var clients = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
+                var assignments = ControlTree.FindByName<AssignmentList>(panel, AssignmentList.ControlName);
+                Assert.That(Label(clients, ClientList.ResultLabelName).Text, Is.EqualTo(ClientList.NobodyText));
+                Assert.That(assignments.Stated, Is.EqualTo(AssignmentList.EmptyText));
+
+                panel.RecreateAuthority();
+
+                Assume.That(pending.Waiting, Is.True);
+                Assert.That(Label(clients, ClientList.ResultLabelName).Text, Is.EqualTo(ClientList.EmptiedText));
+                Assert.That(assignments.Stated, Is.EqualTo(AssignmentList.EmptiedText));
+            }
+        }
+
+        [Test]
         public void Recreate_is_offered_where_its_write_alone_would_leave_the_store_full_since_that_write_compacts_first()
         {
             // Room for a single write more, past the line, and an authority that does not read:
@@ -551,7 +592,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Over_a_store_full_for_want_of_an_item_the_page_names_Start_store_again()
         {
-            // A compaction keeps every item, so it gives that store no room: beside a single
+            // A compaction moves no item here, so it gives that store no room: beside a single
             // authority the page offers the start, and the line names it.
             StoreRecords.NearlyFullOfItems(_database.Records, 0);
 
@@ -838,7 +879,7 @@ namespace KeePassGate.Tests
 
                 panel.RecreateAuthority();
 
-                Assert.That(prompt.LastQuestion, Does.Contain("No client has been admitted yet"));
+                Assert.That(prompt.LastQuestion, Does.Not.Contain("admitted"));
             }
         }
 
@@ -902,6 +943,33 @@ namespace KeePassGate.Tests
                     "nothing stands but the retirement that keeps it deleted");
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.RetiredHeadline),
                     "and the page shows the authority as retired rather than as never made");
+            }
+        }
+
+        [Test]
+        public void A_press_inside_a_save_of_the_plugin_s_own_asks_nothing_and_changes_nothing()
+        {
+            // KeePass pumps during a save, and a question opened inside it would hold the save,
+            // the client's answer and every other write until the operator answered.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "gone");
+            StoreSeeds.Unname(_database.Store, "gone");
+            var prompt = new FakePrompt(true);
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, prompt, _log, new InvitationBook(_log), new DatabaseProfiles(pending, null)))
+            {
+                var saving = true;
+                panel.Saving = () => saving;
+
+                panel.DeleteAuthority();
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo("A client's change is being saved. Press again once it is."));
+                Assert.That(ControlTree.FindByName<ProfileList>(panel, ProfileList.ControlName).Add("ops"), Is.EqualTo(AuthorityPanel.SavingLine));
+                Assert.That(prompt.Asked, Is.EqualTo(0));
+                Assert.That(pending.Waiting, Is.False);
+
+                saving = false;
+                panel.DeleteAuthority();
+                Assert.That(prompt.Asked, Is.EqualTo(1));
             }
         }
 
@@ -1106,7 +1174,7 @@ namespace KeePassGate.Tests
         {
             // J036: the page walks every rule in the tree and every record, the slowest thing on
             // the tab on a large database, and it was counted twice as the dialog was built and
-            // again for every button on the other two pages.
+            // again for every button on the other pages.
             var profiles = new CountedProfiles();
 
             using (var panel = new AuthorityPanel(_database, new FakePrompt(true), _log, null, profiles))
@@ -1647,7 +1715,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 Assert.That(panel.TakeAway("not a certificate"), Is.EqualTo("there is no certificate to take away"));
-                Assert.That(panel.TakeAway(new string('a', 64)), Is.EqualTo("the database holds no store to write a certificate taken away into"));
+                Assert.That(panel.TakeAway(new string('a', 64)), Is.EqualTo("the store cannot take a certificate taken away"));
 
                 StoreSeeds.Authority(_database.Store);
                 _database.Records.Unwritable = "the dialogs that would take a write back could not be watched";
@@ -1846,7 +1914,7 @@ namespace KeePassGate.Tests
             {
                 Assume.That(_database.Store.Read().InForce, Is.Null);
 
-                Assert.That(panel.Revoke(new string('a', 64)), Is.EqualTo("the database holds no store to write a revocation into"));
+                Assert.That(panel.Revoke(new string('a', 64)), Is.EqualTo("the store cannot take a revocation"));
                 Assert.That(_database.MarkedModifiedCount, Is.Zero);
                 Assert.That(_database.Records.Written, Is.Empty, "nothing was offered to the store");
             }
@@ -1984,8 +2052,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_record_this_authority_did_not_issue_is_named_as_a_stranger()
         {
-            // A recreate or a delete landing while a pairing does leaves the record behind, and a
-            // merge or a partial restore carries records past the authority that made sense of
+            // A merge or a partial restore carries records past the authority that made sense of
             // them. `ClientCredentials` pins the anchor first, so every one of those certificates
             // is refused; the clients page listed them as admitted clients all the same.
             using (var panel = NewPanel(true))
@@ -2604,6 +2671,37 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_change_to_the_authority_withdraws_the_dialog_s_code_and_names_an_earlier_code_still_out()
+        {
+            // The gate resolves a code against the live database until OK, so the page follows the
+            // codes of the authority served and not of the authority the dialog holds.
+            var pending = new PendingDatabase(_database, null);
+
+            using (var book = new InvitationBook(_log))
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new PendingInvitations(book), null))
+            {
+                panel.CreateAuthority();
+                pending.Apply();
+                panel.Describe();
+                var digest = Digest();
+                panel.InviteClient();
+                Assume.That(book.For(digest), Is.Not.Empty);
+
+                panel.RecreateAuthority();
+
+                Assert.That(book.For(digest), Is.Empty, "the code made on this dialog still pairs");
+                Assert.That(TextBox(panel, GateTab.InvitationBoxName).Text, Is.Empty);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingAuthorityNotice));
+
+                book.Invite(digest);
+                panel.Describe();
+
+                Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Does.StartWith("Expires in"));
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingCodeOutNotice));
+            }
+        }
+
+        [Test]
         public void A_code_from_an_accepted_dialog_is_not_the_profile_edit_s_to_take_back()
         {
             // What the edit takes back is what Cancel would: the codes made on this dialog.
@@ -2645,8 +2743,8 @@ namespace KeePassGate.Tests
                 Assume.That(panel.ProfilesAreWaiting, Is.True);
                 Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.InviteNoticeName).Text,
-                    Is.EqualTo(GateTab.PendingProfilesCodeOutNotice));
-                Assert.That(GateTab.PendingProfilesCodeOutNotice, Does.Contain("still pairs"));
+                    Is.EqualTo(GateTab.PendingCodeOutNotice));
+                Assert.That(GateTab.PendingCodeOutNotice, Does.Contain("still pairs"));
 
                 // Brought up to date as the countdown is, since a code runs out on the clock and
                 // nothing redraws the tab for it.
@@ -2655,6 +2753,22 @@ namespace KeePassGate.Tests
 
                 Assert.That(Label(panel, GateTab.InviteNoticeName).Text,
                     Is.EqualTo(GateTab.PendingProfilesNotice));
+            }
+        }
+
+        [Test]
+        public void No_pairing_is_promised_after_OK_where_no_authority_is_left_to_pair_with()
+        {
+            var pending = new PendingDatabase(_database, null);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                panel.CreateAuthority();
+                Assume.That(new DatabaseProfiles(pending, null).Add("ops"), Is.Null);
+                panel.DeleteAuthority();
+
+                Assume.That(panel.ProfilesAreWaiting, Is.True);
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty);
             }
         }
 

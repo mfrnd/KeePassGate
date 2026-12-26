@@ -170,6 +170,7 @@ namespace KeePassGate.Host.Tests
                 Is.True,
                 "the value came back other than it is stored");
         }
+
         /// <summary>
         /// An entry holding this password and padding in the open, left so that the write
         /// <see cref="Send"/> makes brings its open strings, with a password of

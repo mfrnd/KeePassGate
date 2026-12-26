@@ -216,8 +216,8 @@ namespace KeePassGate.Host.Tests
         public void A_store_past_its_share_in_items_is_named_in_the_log_as_full_in_items_which_compaction_keeps()
         {
             // `STORE.md` §643: no write compacts a store whose names are below the line, so the
-            // log names no compaction made first, and states of the items what the Store page
-            // states, that a compaction keeps them.
+            // log names no compaction made first, and states that a compaction keeps the items,
+            // none of which is a statement of a certificate taken away.
             Add(_group, Authority(One, 'a'));
             Add(_group, HeadHolding(6300));
             var log = new Lines();
@@ -328,7 +328,7 @@ namespace KeePassGate.Host.Tests
         [Apartment(System.Threading.ApartmentState.STA)]
         public void A_store_with_no_item_left_answers_a_pairing_frozen_with_nothing_written()
         {
-            // `STORE.md` §656: a compaction keeps every item, so the compaction a pairing's write
+            // `STORE.md` §656: a compaction moves no item here, so the compaction a pairing's write
             // would make first gives the store no room, and the gate answers `frozen` before
             // anything is planned or spent.
             using (var database = TemporaryDatabase.New())
@@ -633,6 +633,7 @@ namespace KeePassGate.Host.Tests
                 Warnings.Add(message);
             }
         }
+
         /// <summary>
         /// KeePass's own thread, which every question reads afresh on: counting each time a
         /// reading asks which hold it is in, which is once for each reading made.

@@ -25,6 +25,8 @@ namespace KeePassGate.Ui
     /// - **Enter and Escape refuse**, wherever the focus is on it, unless an open list or an open
     ///   menu takes them first, as a list or a menu does everywhere. A focused button would
     ///   otherwise become the default button and take Enter for itself.
+    /// - **For its first second Approve is disabled and no other key does anything**,
+    ///   <see cref="HeldBack"/>. Refusing is the safe side, so it is held back at no time.
     /// - **Approve is <see cref="ApproveButton"/>**: no mnemonic, never the default button, and
     ///   after Refuse in the tab order. A click or Space on it while it has the focus is what
     ///   approves, and nothing else does.
@@ -46,6 +48,70 @@ namespace KeePassGate.Ui
         internal const string ButtonsRead = "Buttons";
 
         private const int TopmostStyle = 0x00000008;
+
+        /// <summary>
+        /// The time Approve stays disabled once an approval dialog comes up: twice the 500
+        /// milliseconds that Windows takes by default for the two presses of a double click.
+        /// </summary>
+        /// <remarks>
+        /// **A dialog can come up where another stood, just after that was answered**, for the same
+        /// request shown again or for the next request waiting, so a press still on its way, the
+        /// second press of a double click or a press made as the first dialog closed, would land on
+        /// the same place and answer the later dialog unread. Fixed rather than read from the
+        /// system's double click setting, so that the moment is the same on every desk.
+        /// </remarks>
+        public static readonly TimeSpan HeldBack = TimeSpan.FromMilliseconds(1000);
+
+        /// <summary>Ends the moment held back once <see cref="HeldBack"/> has passed.</summary>
+        private readonly Timer _arming;
+
+        private ApproveButton _approve;
+
+        private bool _held;
+
+        protected ApprovalDialog()
+        {
+            _arming = new Timer { Interval = (int)HeldBack.TotalMilliseconds };
+            _arming.Tick += (sender, e) =>
+                WindowHandlers.Run("Approve on an approval dialog could not be enabled", EndHeldBack);
+        }
+
+        /// <summary>
+        /// Takes the button that approves. It is held back from here on, and <see cref="HeldBack"/>
+        /// runs from when the dialog comes up.
+        /// </summary>
+        protected void HoldBack(ApproveButton approve)
+        {
+            _approve = approve;
+            Held = true;
+        }
+
+        /// <summary>
+        /// Whether Approve is held back: it is disabled, its caption tells so, and no key but Enter
+        /// and Escape does anything.
+        /// </summary>
+        protected bool Held
+        {
+            get { return _held; }
+            private set
+            {
+                _held = value;
+                _approve.Enabled = !value && Approves;
+                if (!value)
+                {
+                    // As wide as the longer caption made it, so that nothing in the row moves.
+                    _approve.MinimumSize = _approve.Size;
+                }
+
+                _approve.Text = value ? GateTab.ApproveCooldownText : GateTab.ApproveButtonText;
+            }
+        }
+
+        /// <summary>Whether Approve takes a press while it is not held back.</summary>
+        protected virtual bool Approves
+        {
+            get { return true; }
+        }
 
         /// <summary>The window whose taskbar entry is flashing, or nothing.</summary>
         private IntPtr _flashing;
@@ -138,18 +204,67 @@ namespace KeePassGate.Ui
         {
             return WindowHandlers.Run("a key on an approval dialog could not be handled", () =>
             {
-                if ((keyData & (Keys.Alt | Keys.Control)) == Keys.None)
+                if (Refusing(keyData))
                 {
-                    var key = keyData & Keys.KeyCode;
-                    if (key == Keys.Enter || key == Keys.Escape)
-                    {
-                        RefuseByKey();
-                        return true;
-                    }
+                    RefuseByKey();
+                    return true;
                 }
 
                 return base.ProcessDialogKey(keyData);
             }, true);
+        }
+
+        /// <summary>
+        /// Holds Approve back again, from now for <see cref="HeldBack"/>, as what the dialog shows
+        /// or the control that has the focus changed under a press: a second press would answer
+        /// rows the operator has not yet seen change, or check one of them.
+        /// </summary>
+        protected void Hold()
+        {
+            Held = true;
+            _arming.Stop();
+            _arming.Start();
+        }
+
+        /// <summary>
+        /// Ends the moment held back now, as its timer does once <see cref="HeldBack"/> has passed,
+        /// and takes no focus.
+        /// </summary>
+        /// <remarks>
+        /// Internal so that a test of what follows the moment does not wait the moment out: the
+        /// timer still ends a moment no test ends, and a test of the moment's own length waits
+        /// for it.
+        /// </remarks>
+        internal void EndHeldBack()
+        {
+            _arming.Stop();
+            Held = false;
+        }
+
+        /// <summary>
+        /// Every key but Enter and Escape goes nowhere while Approve is held back: asked here before
+        /// the key reaches the window it is typed on, so that no key checks a row, scrolls the table
+        /// or moves the focus.
+        /// </summary>
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            var message = msg;
+            var answered = WindowHandlers.Run(
+                "a key held back on an approval dialog could not be handled",
+                () => (Held && !Refusing(keyData)) || base.ProcessCmdKey(ref message, keyData),
+                true);
+            msg = message;
+            return answered;
+        }
+
+        /// <summary>
+        /// Whether a key is Enter or Escape, with Shift or without it and with neither Alt nor
+        /// Control, which refuse.
+        /// </summary>
+        private static bool Refusing(Keys keyData)
+        {
+            var key = keyData & Keys.KeyCode;
+            return (keyData & (Keys.Alt | Keys.Control)) == Keys.None && (key == Keys.Enter || key == Keys.Escape);
         }
 
         /// <summary>Kept out of screen captures when KeePass keeps its own windows out.</summary>
@@ -167,6 +282,7 @@ namespace KeePassGate.Ui
             WindowHandlers.Run("an approval dialog could not flash KeePass on the taskbar", () =>
             {
                 base.OnShown(e);
+                _arming.Start();
 
                 // KeePass's entry rather than this dialog's own, because KeePass is what the
                 // operator is looking for on the taskbar: the root of whatever owns this, which
@@ -194,6 +310,16 @@ namespace KeePassGate.Ui
                 StopFlashing();
                 base.OnFormClosed(e);
             });
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _arming.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
 
         private void Flash(IntPtr window)

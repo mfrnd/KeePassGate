@@ -191,9 +191,66 @@ namespace KeePassGate.Tests
                 var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
                 var row = list.Items.Cast<ListViewItem>().Single(item => ((StoreOption)item.Tag).Name == own);
                 Assert.That(row.ToolTipText, Does.Contain("Store key " + own.Substring(0, 16)).And.Not.Contain(own));
+                var kept = (StoreOption)row.Tag;
+                Assert.That(row.ToolTipText, Does.Contain("Authority " + kept.Fingerprint).And.Contain("Created (UTC) " + ChooserParts.Stamp(kept.Created)));
                 Assert.That(row.ToolTipText, Does.Contain("Profile pf"));
                 Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" }));
             }
+        }
+
+        [TestCase(1.00f)]
+        [TestCase(1.25f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void Every_cell_and_heading_fits_its_column(float scaling)
+        {
+            // The authority and the moment it was made are what tells a store from outside from the
+            // database's own. A list draws a cell with six pixels free on either side.
+            using (var larger = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling, Control.DefaultFont.Style))
+            using (var dialog = new StoreChooserForm(Choice(out _, out _), null, larger))
+            {
+                var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
+                var crowded = new[] { "dddddddd", new string('d', 16), "2026-12-26 08:00", "100", "100", "1000", "10000", "set aside" };
+                foreach (ColumnHeader column in list.Columns)
+                {
+                    foreach (var text in list.Items.Cast<ListViewItem>().Select(item => item.SubItems[column.Index].Text)
+                                 .Concat(new[] { column.Text, crowded[column.Index] }))
+                    {
+                        Assert.That(
+                            column.Width,
+                            Is.GreaterThanOrEqualTo(TextRenderer.MeasureText(text, list.Font).Width + 12),
+                            "\"" + text + "\" is cut under " + column.Text);
+                    }
+                }
+            }
+        }
+
+        /// <summary>The time the window of the list's own tooltips shows a tooltip, asked of Windows.</summary>
+        private static int Stay(ListView list)
+        {
+            var tips = TestNativeMethods.SendMessage(list.Handle, 0x104E, IntPtr.Zero, IntPtr.Zero);
+            return TestNativeMethods.SendMessage(tips, 0x0415, new IntPtr(2), IntPtr.Zero).ToInt32();
+        }
+
+        [Test]
+        public void The_tooltip_of_a_row_stays_long_enough_to_be_read()
+        {
+            using (var list = ChooserParts.NewList("KpgInvented", "Invented", 200))
+            {
+                list.CreateControl();
+                Assert.That(Stay(list), Is.EqualTo(Tooltips.Stays), "Windows takes it away after five seconds otherwise");
+            }
+        }
+
+        [Test]
+        public void A_row_of_a_store_with_many_profiles_names_why_it_cannot_be_kept_within_what_the_list_holds()
+        {
+            var profiles = Enumerable.Range(0, 100).Select(at => "profile-" + (100 + at)).ToList();
+            var tip = StoreChooserForm.RowTip(
+                new StoreOption(new string('a', 64), false, StoreOption.StandsAlone) { Profiles = profiles });
+
+            Assert.That(tip.Length, Is.LessThanOrEqualTo(Tooltips.RowLimit));
+            Assert.That(tip, Does.Contain("stands already").And.Contain("Profile profile-100"));
         }
 
         [Test]

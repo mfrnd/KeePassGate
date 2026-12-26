@@ -387,6 +387,49 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_code_is_made_while_the_gate_is_not_listening()
+        {
+            using (var panel = NewPanel())
+            {
+                panel.CreateAuthority();
+                panel.Listening = () => false;
+                panel.InviteClient();
+
+                Assert.That(_book.Outstanding(), Is.Empty);
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(
+                    "The gate is not listening, so no code was made. The KeePassGate (KPG) window under Tools gives the reason."));
+
+                panel.Listening = () => true;
+                panel.InviteClient();
+                Assert.That(_book.Outstanding(), Has.Count.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void The_page_s_own_timer_takes_a_code_that_ran_out_off_the_page()
+        {
+            // The single test on the real clock and the real timer, `TESTING.md`: with the timer
+            // never started, every test that calls `Tick` itself still passes.
+            using (var book = new InvitationBook(TimeSpan.FromSeconds(1), null, _log))
+            using (var panel = new AuthorityPanel(_database, new FakePrompt(true), _log, book))
+            {
+                panel.CreateAuthority();
+                panel.InviteClient();
+                Assume.That(Box(panel, GateTab.InvitationBoxName).Text, Is.Not.Empty);
+
+                var waited = System.Diagnostics.Stopwatch.StartNew();
+                while (Box(panel, GateTab.InvitationBoxName).Text.Length > 0 && waited.Elapsed < TimeSpan.FromSeconds(30))
+                {
+                    Application.DoEvents();
+                    System.Threading.Thread.Sleep(20);
+                }
+
+                Assert.That(Box(panel, GateTab.InvitationBoxName).Text, Is.Empty);
+                Assert.That(Button(panel, GateTab.CopyButtonName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
         public void Copying_a_code_that_ran_out_copies_nothing_and_says_so()
         {
             // The other half of H089: a press of the copy button between two ticks, which copied
@@ -694,6 +737,7 @@ namespace KeePassGate.Tests
             Assert.That(box.Text, Is.Empty, "the placeholder is never the box's text");
             Assert.That(box.Placeholder, Is.EqualTo(InvitationText.None));
             Assert.That(box.AccessibleDescription, Is.EqualTo(InvitationText.None), "and a screen reader is given it");
+            Assert.That(box.AccessibilityObject.Help, Is.EqualTo(InvitationText.None), "as the help text UI automation reads too");
             Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Is.Empty);
             Assert.That(Button(panel, GateTab.CopyButtonName).Enabled, Is.False, "and there is nothing to copy");
         }

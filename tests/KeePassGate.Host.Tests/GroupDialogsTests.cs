@@ -683,6 +683,8 @@ namespace KeePassGate.Host.Tests
             // with this window as its status logger. The real window, registered the way its own
             // `OnFormLoad` registers it, because the guard recognizes it by name.
             Assert.That(_dialogs.Working(), Is.Null, "nothing is running yet");
+            var ended = 0;
+            _dialogs.WorkEnded = () => ended++;
 
             using (var form = new StatusProgressForm())
             {
@@ -692,6 +694,7 @@ namespace KeePassGate.Host.Tests
                 try
                 {
                     Assert.That(_dialogs.Working(), Does.Contain("progress window"));
+                    Assert.That(ended, Is.EqualTo(0));
                 }
                 finally
                 {
@@ -700,6 +703,7 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_dialogs.Working(), Is.Null, "and closing it lets writes through again");
+            Assert.That(ended, Is.EqualTo(1), "told once, so that a page drawn from the database is drawn again");
 
             using (var never = new GroupDialogs(_windows, NullGateLog.Instance))
             {

@@ -11,9 +11,8 @@ namespace KeePassGate.Ui
     /// by setting the window's display affinity to the monitor alone. This plugin's windows do not
     /// register: the approval dialogs because a registered dialog holds off every lock, and the rest
     /// because nothing they do needs KeePass to know about them. So the one thing registering
-    /// would have given them, this, is applied here, the way KeePass applies it, and the pairing
-    /// and renewal dialogs, the question of a day, the chooser and the window under Tools are kept
-    /// out of a capture whenever KeePass's own windows are.
+    /// would have given them, this, is applied here, the way KeePass applies it, and every window
+    /// of the plugin's own is kept out of a capture whenever KeePass's own windows are.
     /// </remarks>
     internal static class CaptureGuard
     {

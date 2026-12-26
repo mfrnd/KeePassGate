@@ -28,7 +28,7 @@ namespace KeePassGate.Tests
                 Assert.That(form.Text, Is.EqualTo("Compact the store"));
                 Assert.That(form.Name, Is.EqualTo(GateTab.CompactFormName));
                 Assert.That(Text(form, "KpgCompactRoom"), Is.EqualTo(
-                    "The store has room for about " + 3120.ToString("N0", CultureInfo.CurrentCulture) + " more changes. Compacted, it has room for about "
+                    "Changes left in the store: about " + 3120.ToString("N0", CultureInfo.CurrentCulture) + ". After compacting: about "
                     + 7940.ToString("N0", CultureInfo.CurrentCulture) + "."));
                 Assert.That(Text(form, "KpgCompactMoved"), Is.EqualTo(
                     "Moved into a record of their own: the names of replaced summary entries, " + 1144.ToString("N0", CultureInfo.CurrentCulture)

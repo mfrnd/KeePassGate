@@ -95,13 +95,17 @@ namespace KeePassGate.Ui
         /// property back to true, and after `Control.OnEnabledChanged` has enabled the window:
         /// disabling it again there leaves no message between the two in which the window takes
         /// input. The modal loop's own end enables the window again without touching the property,
-        /// so nothing here runs then, and nothing is left disabled once the dialog has gone.
+        /// so nothing here runs then.
         ///
-        /// **Held only if the dialog's modal loop disabled it**, which is the window disabled and
-        /// its property still true when the dialog is shown. A loop disables only the windows that
-        /// were visible and enabled as it began, and enables again only those: a main window hidden
-        /// in the notification area, or blocked by KeePass at that moment, is not among them, and
-        /// disabling it here would leave it disabled after the dialog with nothing to enable it.
+        /// **Held whether or not the dialog's modal loop disabled it.** A loop disables only the
+        /// windows that were visible and enabled as it began, and enables again only those. A main
+        /// window hidden in the notification area is not among them, and KeePass's icon there
+        /// brings it back under a dialog that is not registered with `GlobalWindowManager`.
+        ///
+        /// **Enabled again here for the same reason**, since the loop's end leaves such a window
+        /// alone. Not where a loop below this dialog had disabled it already, which is the window
+        /// disabled with its property still true before the dialog is shown: a dialog of KeePass's
+        /// stands under this one then, and the end of that dialog's loop enables the window.
         /// </remarks>
         public static void ShowDialog(Form dialog, IWin32Window owner, Control window)
         {
@@ -116,30 +120,29 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            var held = false;
-            EventHandler shown = delegate
+            var below = window.IsHandleCreated && window.Enabled && !NativeMethods.IsWindowEnabled(window.Handle);
+            EventHandler hold = delegate
             {
-                held = window.IsHandleCreated && window.Enabled && !NativeMethods.IsWindowEnabled(window.Handle);
-            };
-
-            EventHandler enabled = delegate
-            {
-                if (held && window.IsHandleCreated && window.Enabled && NativeMethods.IsWindowEnabled(window.Handle))
+                if (window.IsHandleCreated && window.Enabled)
                 {
                     NativeMethods.EnableWindow(window.Handle, false);
                 }
             };
 
-            dialog.Shown += shown;
-            window.EnabledChanged += enabled;
+            dialog.Shown += hold;
+            window.EnabledChanged += hold;
             try
             {
                 dialog.ShowDialog(owner);
             }
             finally
             {
-                window.EnabledChanged -= enabled;
-                dialog.Shown -= shown;
+                window.EnabledChanged -= hold;
+                dialog.Shown -= hold;
+                if (!below && window.IsHandleCreated && window.Enabled)
+                {
+                    NativeMethods.EnableWindow(window.Handle, true);
+                }
             }
         }
     }

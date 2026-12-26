@@ -18,9 +18,9 @@ namespace KeePassGate.Tests
     /// line tells the pointer and a screen reader.
     /// </summary>
     /// <remarks>
-    /// Through the list's own methods, for the reason `ClientListTests` gives: a click on a heading
-    /// of a grid nobody showed reaches nothing. The menu, which is the keyboard's way to group, is
-    /// driven through a real message loop in `AssignmentListMenuTests`.
+    /// Through the list's own methods, and through a click on a heading for the wiring. The menu,
+    /// which is the keyboard's way to group, is driven through a real message loop in
+    /// `AssignmentListMenuTests`.
     /// </remarks>
     [TestFixture]
     public sealed class AssignmentListTests
@@ -44,6 +44,19 @@ namespace KeePassGate.Tests
                 Assert.That(list.Rows.Select(row => row.Last), Is.EqualTo(new[] { true, false, true }),
                     "the rule under each group's last line, the list's last line among them");
                 Assert.That(Glyphs(list), Is.EqualTo(new[] { SortOrder.Ascending, SortOrder.None }));
+            }
+        }
+
+        [Test]
+        public void A_click_on_a_heading_groups_by_the_column_of_that_heading()
+        {
+            using (var list = Filled(null, Record("agent-nightly", "reader", "ops")))
+            {
+                GridPresses.Heading(Grid(list), 1);
+                Assert.That(list.Grouping, Is.EqualTo(AssignmentGrouping.Profile));
+
+                GridPresses.Heading(Grid(list), 0);
+                Assert.That(list.Grouping, Is.EqualTo(AssignmentGrouping.Client));
             }
         }
 
@@ -126,6 +139,8 @@ namespace KeePassGate.Tests
                     new[] { string.Empty, "reader" },
                 }));
                 Assert.That(grid.Rows[0].Cells[1].Style.ForeColor, Is.EqualTo(SystemColors.GrayText));
+                Assert.That(grid.Rows[0].Cells[1].InheritedStyle.SelectionForeColor,
+                    Is.EqualTo(grid.DefaultCellStyle.SelectionForeColor), "a selected line keeps the grid's colors");
                 Assert.That(grid.Rows[1].Cells[1].Style.ForeColor, Is.EqualTo(Color.Empty));
                 Assert.That(list.Rows[0].Removed, Is.True);
             }
@@ -153,7 +168,18 @@ namespace KeePassGate.Tests
 
                 Assert.That(grid.Rows[1].AccessibilityObject.Name, Is.EqualTo("agent-nightly, reader"));
 
+                // The focus is on a cell, so each cell names both halves too, and the empty cell is
+                // an empty value.
+                Assert.That(grid.Rows[1].Cells.Cast<DataGridViewCell>().Select(cell => cell.AccessibilityObject.Name),
+                    Is.All.EqualTo("agent-nightly, reader"));
+                Assert.That(grid.Rows[1].Cells[0].AccessibilityObject.Value, Is.Empty);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by client"));
+
+                list.GroupBy(AssignmentGrouping.Client);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by client, in reverse order"));
+
                 list.GroupBy(AssignmentGrouping.Profile);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by profile"));
 
                 Assert.That(Shown(list)[1], Is.EqualTo(new[] { "agent-nightly", "reader" }));
                 Assert.That(grid.Rows[0].AccessibilityObject.Name, Is.EqualTo("ops" + ClientList.RemovedSuffix + ", agent-nightly"),
@@ -272,6 +298,13 @@ namespace KeePassGate.Tests
                 list.SelectGroup(AssignmentGrouping.Client, new string('0', 64));
 
                 Assert.That(list.SelectedLines, Is.Empty, "a client with no line here selects nothing");
+                Assert.That(list.Stated, Is.EqualTo(AssignmentList.ClientMissingText));
+
+                list.SelectGroup(AssignmentGrouping.Profile, "nobody");
+                Assert.That(list.Stated, Is.EqualTo(AssignmentList.ProfileMissingText));
+
+                list.SelectGroup(AssignmentGrouping.Profile, "reader");
+                Assert.That(list.Stated, Is.Null, "the line goes with the next group");
             }
         }
 

@@ -24,8 +24,8 @@ namespace KeePassGate.Authority
     /// it stands at each read of the KPG tab's buffer and at OK, `StoreAct.Again`.
     ///
     /// **Each composition refuses the bin**, the current bin and the bin a start makes, as
-    /// <see cref="Releasable"/> leaves them out: the General tab of the same dialog can name the
-    /// group as the bin, and KeePass's OK writes that choice before the tab's buffer is written, so
+    /// <see cref="Releasable"/> leaves them out: the Recycle Bin tab of the same dialog can name
+    /// the group as the bin, and KeePass's OK writes that choice before the tab's buffer is written, so
     /// a group offered at the press can be the bin at OK.
     /// </remarks>
     internal static class BinActs

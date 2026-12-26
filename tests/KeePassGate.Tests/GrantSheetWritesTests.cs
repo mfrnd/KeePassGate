@@ -136,6 +136,7 @@ namespace KeePassGate.Tests
             new Start("a group of rules", "CRL", true, (false, "row:R"), (false, "row:RL")),
             new Start("a group with a rule taken off", "RUL", true, (false, "row:RL"), (false, "off:R")),
             new Start("a group with off:deny under a refusing box", "RL", true, (false, "row:R"), (false, "off:deny"), (true, "sw:deny")),
+            new Start("a group with off:deny under a refusing box and nothing arriving", null, true, (false, "row:R"), (false, "off:deny"), (true, "sw:deny")),
             new Start("a rule out of form", "RL", true, (false, "row:x")),
             new Start("a group with a lost version", "RL", true, (false, "row:R"), (false, null)),
             new Start("a group with a version out of form", "RL", true, (false, "row:R"), (false, "row:x")),

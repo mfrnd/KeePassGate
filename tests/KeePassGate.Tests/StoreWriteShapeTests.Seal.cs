@@ -1046,8 +1046,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(losses.Stops, Is.EqualTo(((JArray)expected["reasons"]).Select(reason => Stops[(string)reason])), where + ": every condition that holds");
                 Assert.That(
-                    new object[] { losses.LedgerLost, losses.LedgerDeletions.Count, losses.TakenAsOwn },
-                    Is.EqualTo(new object[] { (bool)expected["ledger"]["lost"], ((JArray)expected["ledger"]["deletions"]).Count, (int)expected["ledger"]["takenAsOwn"] }),
+                    new object[] { losses.LedgerLost, losses.LedgerDeletions.Count },
+                    Is.EqualTo(new object[] { (bool)expected["ledger"]["lost"], ((JArray)expected["ledger"]["deletions"]).Count }),
                     where + ": the seal's row for a ledger lost");
                 Assert.That(
                     losses.Damaged.Select(damaged => damaged.Kind).OrderBy(kind => kind, StringComparer.Ordinal),
