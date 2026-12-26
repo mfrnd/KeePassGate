@@ -100,11 +100,8 @@ _DEVICES = frozenset(
 )
 
 
-def default_directory(name: str = "default") -> Path:
-    """Where credentials live when nobody says otherwise.
-
-    Per profile rather than one place, because a client that has paired with two databases holds
-    two identities and they are not interchangeable.
+def profile_name(name: str) -> str:
+    """Refuse a name no profile can have, and hand back one that can be one.
 
     **A profile is ASCII letters, digits, hyphens and underscores**, and anything else is refused
     with `ValueError` rather than joined. That keeps out everything that made a name other than
@@ -119,16 +116,14 @@ def default_directory(name: str = "default") -> Path:
     directory: a renewal of `work` keeps `work.renewing` and `work.retired`, and a profile called
     either would stand where that renewal keeps its own. Every name with a dot is kept for that,
     including whatever a later version keeps there. **Nor is a profile a device name**, `CON`,
-    `NUL`, `COM1` and the rest, which Windows reads as the device. An identity stored under a name
-    refused here before this rule is reached by naming its directory.
+    `NUL`, `COM1` and the rest, which Windows reads as the device.
     """
     if _PROFILE.fullmatch(name) is None:
         raise ValueError(
             f"profile {name!r} is not a profile's name, which is ASCII letters, digits, hyphens "
             "and underscores alone: a path is what a directory is for, and a dot names what this "
             "client keeps beside a profile, as a renewal of 'work' keeps 'work.renewing' and "
-            "'work.retired'. An identity already stored under such a name is reached by naming "
-            "its directory"
+            "'work.retired'"
         )
 
     if name.upper() in _DEVICES:
@@ -136,6 +131,20 @@ def default_directory(name: str = "default") -> Path:
             f"profile {name!r} is a name Windows reads as a device rather than a directory, which "
             "no profile is, on any platform"
         )
+
+    return name
+
+
+def default_directory(name: str = "default") -> Path:
+    """The usual place for a profile's credentials on this platform.
+
+    Per profile rather than one place, because a client that has paired with two databases holds
+    two identities and they are not interchangeable.
+
+    A name that is no profile's is refused with `ValueError`, as `profile_name` has it, and a
+    platform account with no home directory, where the usual place is under it, with `StorageError`.
+    """
+    profile_name(name)
 
     # `os.name` rather than `sys.platform`, which a type checker narrows to whichever platform it
     # happens to be running on and then calls the other branch unreachable.
@@ -146,15 +155,26 @@ def default_directory(name: str = "default") -> Path:
         # enterprise settings. A credential that identifies this client should not
         # follow the person to every machine they sign into.
         local = os.environ.get("LOCALAPPDATA")
-        base = Path(local) if local else Path.home() / "AppData" / "Local"
+        base = Path(local) if local else _home() / "AppData" / "Local"
     else:
         # A relative value is ignored, as the XDG Base Directory specification says it is to be:
         # it would name another directory from every working directory, so a `pair` run in one
         # would store what an `identity` run in another could not find.
         config = os.environ.get("XDG_CONFIG_HOME")
-        base = Path(config) if config and Path(config).is_absolute() else Path.home() / ".config"
+        base = Path(config) if config and Path(config).is_absolute() else _home() / ".config"
 
     return base / "pykeepassgate" / name
+
+
+def _home() -> Path:
+    """The home directory, or a refusal that names the way to go on without one."""
+    try:
+        return Path.home()
+    except RuntimeError:
+        raise StorageError(
+            "no home directory was found for this account, so there is no usual place for an "
+            "identity: name a directory for it, which is --directory on the command line"
+        ) from None
 
 
 @dataclass(frozen=True)

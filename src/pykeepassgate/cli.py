@@ -63,7 +63,13 @@ from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
 from .client import IDENTITY_PATH, STATUS_PATH, _naming_renewal, _segment
-from .credentials import IDENTITY_FILE, admission_key_of, certificate_in, write_owner_only
+from .credentials import (
+    IDENTITY_FILE,
+    admission_key_of,
+    certificate_in,
+    profile_name,
+    write_owner_only,
+)
 from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
 from .model import TITLE, URL
 
@@ -1391,14 +1397,12 @@ def _profile(text: str) -> str:
     somewhere else altogether, where `identity` read it back as though it were a profile.
     """
     try:
-        api.default_directory(text)
+        return profile_name(text)
     except ValueError:
         raise argparse.ArgumentTypeError(
             "not a profile's name, which is ASCII letters, digits, hyphens and underscores alone, "
             "and no name Windows keeps for a device: a path goes to --directory"
         ) from None
-
-    return text
 
 
 def _directory(text: str) -> Path:

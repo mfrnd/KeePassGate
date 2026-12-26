@@ -1281,6 +1281,24 @@ def test_a_profile_that_is_no_name_is_an_argument_error(
     assert "not a profile's name" in capsys.readouterr().err
 
 
+def test_without_a_home_directory_only_the_usual_place_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def homeless() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    # Each names the usual place where it is set: cspell:ignore delenv LOCALAPPDATA
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", homeless)
+
+    assert cli.main(["identity", "--directory", str(tmp_path / "none")]) == 1
+    assert capsys.readouterr().err.startswith("NotPaired: ")
+
+    assert cli.main(["identity"]) == 1
+    assert "--directory" in capsys.readouterr().err
+
+
 def test_an_empty_directory_is_an_argument_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
