@@ -118,8 +118,8 @@ namespace KeePassGate.Bridge
         /// history's items, and an item is the entry cloned with its history cleared,
         /// `CreateBackup`. `GetSize` of the entry counts each item of its history as that item's
         /// own `GetSize` and <see cref="HistoryItemOverhead"/> more, so the difference is what a
-        /// clone with no history answers, without cloning anything. It reads lengths and never a
-        /// value. `StoreSourcePlacesTests` holds it to the item a backup adds, so a KeePass that
+        /// clone with no history answers, without cloning anything. It asks for lengths alone.
+        /// `StoreSourcePlacesTests` holds it to the item a backup adds, so a KeePass that
         /// counts otherwise fails there.
         /// </remarks>
         private static long VersionSize(PwEntry entry, int version)

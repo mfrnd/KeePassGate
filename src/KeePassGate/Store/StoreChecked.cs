@@ -404,7 +404,8 @@ namespace KeePassGate.Store
             }
 
             // Asked of its length before anything of it is read, so that a string beyond the
-            // ceiling costs the reading nothing: it is never hashed and never parsed.
+            // ceiling is never hashed and never parsed. KeePass decrypts a protected string to
+            // count its characters, the first time it is asked, and keeps the count.
             if (Long(kind) || Long(data) || Long(check))
             {
                 return "a string longer than the reader takes";

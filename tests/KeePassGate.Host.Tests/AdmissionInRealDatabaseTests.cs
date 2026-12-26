@@ -90,7 +90,7 @@ namespace KeePassGate.Host.Tests
         {
             // What the store costs, written down where it cannot be forgotten. KeePass stamps each
             // key of the database's own custom data with a modification time, and a file carrying
-            // such a stamp is KDBX 4.1: `PwDatabase.GetMinKdbxVersion` holds so. The authority, the
+            // such a stamp is KDBX 4.1: `KdbxFile.GetMinKdbxVersion` holds so. The authority, the
             // admissions and the profile names are entries of the plugin's store, which need
             // nothing above 4.0.
             using (var untouched = TemporaryDatabase.New())

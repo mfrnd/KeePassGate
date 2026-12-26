@@ -20,7 +20,7 @@ namespace KeePassGate.Store
     /// is measured from, its versions as `StoreReplaced` settles them with the acts' own versions,
     /// and the acts' own items beside them. A version of the acts takes the place of what it
     /// replaces or keeps it, so a store judged to have room is never refused a write that adds an
-    /// item at most, and a store judged to have none is frozen, which the ceilings refuse a write
+    /// item at most, and a store judged to have none is frozen: the ceilings refuse it a write
     /// that adds an item.
     /// </remarks>
     internal sealed class StoreWrite
@@ -402,7 +402,7 @@ namespace KeePassGate.Store
             return new KeyValuePair<IReadOnlyList<StoreCandidate>, IReadOnlyList<byte[]>>(next, nextDeletions);
         }
 
-        /// <summary>Steps 3 to 8 of `STORE.md` §627, once the acts taken are known.</summary>
+        /// <summary>The rest of the plan, `STORE.md` §627, once the acts taken are known: steps 3 to 8 as numbered here.</summary>
         /// <param name="seals">Whether the write seals a stopped store again, its first act the seal.</param>
         /// <param name="bins">
         /// The groups the stores set aside hold out of reach, for a write whose first act keeps a

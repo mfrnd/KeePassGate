@@ -321,7 +321,9 @@ namespace KeePassGate.Authority
         /// store frozen for want of an item held KeePass's thread for most of a second
         /// (`FINDINGS.md` section 22). **A compaction frees every name of the summary entry and, of
         /// its items, the statements its ledger carries**, `StoreRoom.Movable`, so the store it
-        /// leaves has room exactly where an item is left once those are moved; and of the
+        /// leaves has room where an item is left once those are moved. Items of replaced versions
+        /// that it drops as well are not counted, so at the ceiling of items a store can be judged
+        /// frozen that a pressed compaction gives room. Of the
         /// entries that hold the store key, its write deletes only an authority a retirement
         /// names and an entry its ledger or a ledger in force names, `StoreWrite.Plan` step 4, so
         /// the key guard is asked of the entries holding the key less those. *Held by*

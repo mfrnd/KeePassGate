@@ -71,8 +71,9 @@ namespace KeePassGate.Store
         public int Movable { get; private set; }
 
         /// <summary>
-        /// How many further items the summary entry after a compaction has names for, `STORE.md`
-        /// §643: a compaction moves the statements into its ledger and keeps every other item.
+        /// The number of further items the summary entry after a compaction has names for at the least,
+        /// `STORE.md` §643: a compaction moves the statements into its ledger. It can drop items of
+        /// replaced versions as well, which are not counted here.
         /// </summary>
         public int ItemsLeftCompacted
         {
