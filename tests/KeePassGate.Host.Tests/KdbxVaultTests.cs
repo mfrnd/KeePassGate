@@ -63,6 +63,15 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_identifier_is_answered_in_upper_case_and_read_in_either()
+        {
+            var answered = _vault.Group("root").Uuid;
+
+            Assert.That(answered, Is.EqualTo(answered.ToUpperInvariant()));
+            Assert.That(_vault.Group(answered.ToLowerInvariant()).Uuid, Is.EqualTo(answered));
+        }
+
+        [Test]
         public void An_identifier_that_is_not_one_finds_nothing_rather_than_failing()
         {
             foreach (var nonsense in new[] { "", "..", "nope", "7b1c", new string('z', 32) })

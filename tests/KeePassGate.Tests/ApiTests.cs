@@ -305,6 +305,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_identifier_is_answered_in_upper_case_and_read_in_either()
+        {
+            var made = _vault.Add(_group, "invented");
+            Assert.That(made, Is.EqualTo(made.ToUpperInvariant()));
+
+            Assert.That(Get("/groups/" + made.ToLowerInvariant()).Json, Is.EqualTo(Get("/groups/" + made).Json));
+        }
+
+        [Test]
         public void The_root_can_be_reached_by_name_rather_than_by_identifier()
         {
             // Which is what lets a client granted `create` and nothing else put an entry somewhere.
@@ -3051,8 +3060,8 @@ namespace KeePassGate.Tests
             // The test above, for the other writes that ask the switch. Each is refused by the
             // handler after the router wrote that the verb was granted, so each needs the second
             // line or the file shows a write the gate turned away as a write that was allowed.
-            // `stripField` asks `create` of the same rule, since taking a protected field off is
-            // only refused where the caller could put an unprotected value back in its place.
+            // `stripField` is given `create`, since taking a protected field off is only refused
+            // where a rule of the client's could put an unprotected value back in its place.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
             _vault.Granting(_group, Rules.Granting(("agent", "CRUSL")));
