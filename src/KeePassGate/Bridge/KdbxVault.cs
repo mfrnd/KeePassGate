@@ -1921,40 +1921,28 @@ namespace KeePassGate.Bridge
         /// and about the map against itself as well, because two spellings the store cannot
         /// separate can arrive in one body.
         ///
-        /// The comparison is the store's own, which is why this keeps its own sorted dictionary
-        /// rather than a set: what matters is not that two names collide but which spelling the
-        /// database would end up holding.
+        /// The comparison is the store's own, a dictionary sorted by the culture: the entry's for
+        /// what it holds, and one like it for the names sent.
         /// </remarks>
         private static bool Clashes(PwEntry entry, IEnumerable<string> names)
         {
-            var stored = new SortedDictionary<string, string>();
+            var sent = new SortedDictionary<string, string>();
 
-            if (entry != null)
+            foreach (var name in names.Where(name => name != null))
             {
-                foreach (var pair in entry.Strings)
-                {
-                    stored[pair.Key] = pair.Key;
-                }
-            }
-
-            foreach (var name in names)
-            {
-                if (name == null)
-                {
-                    continue;
-                }
-
-                string kept;
-                if (!stored.TryGetValue(name, out kept))
-                {
-                    stored[name] = name;
-                    continue;
-                }
-
-                if (!string.Equals(kept, name, StringComparison.Ordinal))
+                if (entry != null && entry.Strings.Exists(name)
+                    && !entry.Strings.Any(pair => string.Equals(pair.Key, name, StringComparison.Ordinal)))
                 {
                     return true;
                 }
+
+                string kept;
+                if (sent.TryGetValue(name, out kept) && !string.Equals(kept, name, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+
+                sent[name] = name;
             }
 
             return false;
