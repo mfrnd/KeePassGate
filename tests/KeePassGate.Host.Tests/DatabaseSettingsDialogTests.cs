@@ -141,7 +141,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Canceling_the_dialog_leaves_the_database_as_it_was()
         {
-            // What the whole waiting arrangement is for. This dialog keeps no copy of anything the
+            // The reason a press waits for OK. This dialog keeps no copy of anything the
             // tab writes, so before it, Cancel undid nothing the tab had done.
             _injector.Attach(_form);
 

@@ -333,7 +333,7 @@ namespace KeePassGate.Ui
         /// <summary>What a second rule chosen for a profile the table shows is answered with.</summary>
         public const string AlreadyShown = "This profile has a row in the table already.";
 
-        /// <summary>What a rule chosen for a profile whose rule has several versions by then is answered with.</summary>
+        /// <summary>The answer to a rule chosen for a profile whose rule has several versions by then.</summary>
         public const string SeveralVersions = "This rule has several versions now. A rule can be chosen once a single row is left.";
 
         /// <summary>What a rule chosen with no profile is answered with.</summary>
@@ -353,7 +353,7 @@ namespace KeePassGate.Ui
         /// <summary>What the tab shows where a choice could not be applied; the log holds why.</summary>
         public const string ChoiceNotTaken = "The choice could not be applied. The log holds the reason.";
 
-        /// <summary>What the tab shows where the table could not be drawn; the log holds why.</summary>
+        /// <summary>The line on the tab where the table could not be drawn; the log holds the reason.</summary>
         public const string NotDrawn = "The table could not be drawn. Changes made still wait for OK. The log holds the reason.";
 
         /// <summary>What the tab shows where a list of choices could not be opened; the log holds why.</summary>

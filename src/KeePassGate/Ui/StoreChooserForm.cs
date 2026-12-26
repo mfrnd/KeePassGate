@@ -283,7 +283,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The tooltip of a row of the list: the key's name as the log and the audit shorten it, its
-        /// authority and the moment that was made, why the store cannot be kept, and its profiles.
+        /// authority and the moment that was made, the reason the store cannot be kept, and its
+        /// profiles.
         /// </summary>
         public static string RowTip(StoreOption option)
         {

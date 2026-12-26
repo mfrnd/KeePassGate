@@ -420,7 +420,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a press is withheld behind the acts held, or null where it is not: a keep or a seal
+        /// The reason a press is withheld behind the acts held, or null where it is not: a keep or a seal
         /// is the first press on the dialog, and a start is not pressed over a store kept.
         /// </summary>
         private static string WithheldBehind(IEnumerable<StoreAct> held, IEnumerable<StoreAct> pressed)
@@ -435,7 +435,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a store is not kept and not sealed again while these acts wait, or null where none
+        /// The reason a store is not kept and not sealed again while these acts wait, or null where none
         /// does.
         /// </summary>
         private static string Behind(IReadOnlyCollection<StoreAct> held)
@@ -448,7 +448,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a keep or a seal pressed now would be withheld, or null: asked before the question
+        /// The reason a keep or a seal pressed now would be withheld, or null: asked before the question
         /// each of them puts to the operator.
         /// </summary>
         public string WithheldFirst

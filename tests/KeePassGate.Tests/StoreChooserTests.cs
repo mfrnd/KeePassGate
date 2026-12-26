@@ -225,7 +225,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>How long the window of the list's own tooltips shows a tooltip, asked of Windows.</summary>
+        /// <summary>The time the window of the list's own tooltips shows a tooltip, asked of Windows.</summary>
         private static int Stay(ListView list)
         {
             var tips = TestNativeMethods.SendMessage(list.Handle, 0x104E, IntPtr.Zero, IntPtr.Zero);
