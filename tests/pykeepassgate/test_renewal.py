@@ -705,8 +705,9 @@ def test_what_a_renewal_kept_is_given_up_by_the_command_it_names(
     renewing: Gate,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # The remedy `renew` prints, followed, after the operator revoked the old row on the Clients
-    # page: the gate refuses the kept certificate, which counts as given up, and a renewal starts.
+    # The remedy `renew` prints, followed, after the operator took the old certificate away on the
+    # clients page: the gate refuses the kept certificate, which counts as given up, and a renewal
+    # starts.
     renewing.revocation = (500, json.dumps({"error": "not saved"}))
     where = tmp_path / "kept"
     credentials_module.save(where, gate.port, bundle)
