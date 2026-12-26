@@ -404,9 +404,10 @@ A list cut short would leave out what it names as replaced or restates as refuse
 beyond a ceiling counts for nothing: an earlier version in the history may still pass (§622),
 and an entry of the store with no version that passes is damage (§621). A string is held to its
 length before anything of it is hashed or parsed. What the plugin itself writes stays well
-inside these ceilings, §643. *Held by* `StoreReadingTests`: a version at each ceiling counts,
-and the same version a character, a member or an item beyond it fails whole and stops the
-store.
+inside these ceilings, §643. *Held by* `StoreReadingTests`: a content at each ceiling counts, the
+same content a character or a member beyond it fails whole, and a string beyond the ceiling is
+never read, whichever string of the store it is. `StoreReadingWholeTests` holds an item to its
+members, and `StoreReadingStatesTests` holds that a record beyond a ceiling stops the store.
 
 **A list inside a member is a string of items separated by single spaces**: identifiers in
 `after`, names in `profiles`.
@@ -875,7 +876,9 @@ its kind and stops nothing.
 forms. A version that passes its check and does not read as its kind fails, as the measured
 reading failed a content without the member its subject is made of, and what follows is the
 history rule and then damage (§622). A summary entry reads as its kind only with exactly a
-single item `format`.
+single item `format`. *Held by* `StoreReadingStatesTests` for a member missing or out of form, and
+by `StoreReadingWholeTests` for the item `format` and for the form of `height`, `format` and
+`plugin`.
 
 **The object of a `version` has a type**, which is the text before its first colon: `rule` for a
 profile's rule at a node, `switch` for a node's switch, `renew` for an answer to a renewal, and

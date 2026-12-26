@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using KeePassGate.Store;
@@ -112,6 +113,72 @@ namespace KeePassGate.Tests
                 new[] { FormatItem(StoreFormat.Number) }));
 
             Assert.That(store.Read().State, Is.EqualTo(StoreState.Stopped));
+        }
+
+        [TestCase("01")]
+        [TestCase("+1")]
+        [TestCase("-1")]
+        [TestCase(" 1")]
+        public void A_summary_entry_whose_height_is_written_out_of_form_fails(string height)
+        {
+            var store = new ComposedStore(One);
+            store.Drop(store.Head);
+            store.Add(StoreComposer.Record(
+                One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", height)), 1, new[] { FormatItem(StoreFormat.Number) }));
+
+            Assert.That(store.Read().State, Is.EqualTo(StoreState.Stopped));
+        }
+
+        [Test]
+        public void A_summary_entry_reads_as_its_kind_only_with_a_single_item_format_in_form()
+        {
+            var number = StoreFormat.Number.ToString(CultureInfo.InvariantCulture);
+            var items = new Dictionary<string, string[]>
+            {
+                { "none", System.Array.Empty<string>() },
+                { "two", new[] { FormatItem(StoreFormat.Number), FormatItem(StoreFormat.Number) } },
+                { "a leading zero", new[] { FormatText("0" + number, "0.3.0") } },
+                { "a sign", new[] { FormatText("+" + number, "0.3.0") } },
+                { "a plugin of two numbers", new[] { FormatText(number, "1.2") } },
+                { "a plugin of four numbers", new[] { FormatText(number, "1.2.3.4") } },
+                { "a leading zero in the plugin", new[] { FormatText(number, "1.02.3") } },
+                { "a number of the plugin out of range", new[] { FormatText(number, "1.2.65536") } },
+            };
+            foreach (var pair in items)
+            {
+                Assert.That(StateWith(pair.Value), Is.EqualTo(StoreState.Stopped), pair.Key);
+            }
+
+            Assert.That(StateWith(FormatText(number, "0.0.65535")), Is.EqualTo(StoreState.Whole));
+        }
+
+        [Test]
+        public void A_summary_entry_reads_an_item_of_32_members_and_none_of_33()
+        {
+            var most = KeePassGate.Transport.JsonBody.MaxMembers;
+            Assert.That(StateWith(FormatItem(StoreFormat.Number), Wide(most)), Is.EqualTo(StoreState.Whole));
+            Assert.That(StateWith(FormatItem(StoreFormat.Number), Wide(most + 1)), Is.EqualTo(StoreState.Stopped));
+        }
+
+        /// <summary>An item restating a revocation with this many members, all but two unknown.</summary>
+        private static string Wide(int members)
+        {
+            return StoreComposer.Item(
+                Enumerable.Range(0, members - 2).Select(index => ("m" + index, "x")).Concat(new[] { ("client", Hex('c')), ("kind", "revoked") }).ToArray());
+        }
+
+        private static string FormatText(string number, string plugin)
+        {
+            return StoreComposer.Item(("format", number), ("kind", "format"), ("plugin", plugin));
+        }
+
+        /// <summary>The state of a store whose only summary entry holds these items and nothing else.</summary>
+        private static StoreState StateWith(params string[] items)
+        {
+            var store = new ComposedStore(One);
+            store.Drop(store.Head);
+            store.Add(StoreComposer.Record(One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", "1")), 1, items));
+            return store.Read().State;
         }
 
         [Test]
