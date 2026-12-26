@@ -33,6 +33,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_retirement_told_by_a_deletion_record_is_answered_after_the_keys_were_overwritten()
+        {
+            // The gate asks a reading handed out whether the authority it served last is retired,
+            // `STORE.md` §656, and a hold that lapsed may have overwritten the keys by then.
+            var versions = new StoreVersions();
+            var served = StoreRecords.Authority(One, 'b');
+            var other = StoreRecords.Authority(One, 'c');
+            var retirement = StoreComposer.Record(One, "retired", "authority:" + Hex('b'), StoreComposer.Content(("authority", Hex('b'))));
+            var kept = new StoreKept();
+            var reading = StoreReading.Of(
+                new[] { versions.Candidate(StoreRecords.Authority(One, 'a')) }, new[] { retirement.Identifier }, null, kept);
+
+            kept.Clear();
+
+            Assert.That(reading.Retires(Hex('b'), served.Hex), Is.True, "told by the deletion record of its retirement");
+            Assert.That(reading.Retires(Hex('c'), other.Hex), Is.False);
+        }
+
+        [Test]
         public void A_key_found_beside_a_deletion_record_naming_its_carrier_is_still_found()
         {
             var store = new ComposedStore(One);
@@ -305,7 +324,7 @@ namespace KeePassGate.Tests
                 Assert.Throws<InvalidOperationException>(() => one.Found.Count.ToString(CultureInfo.InvariantCulture), "the keys found");
                 Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "what is in force");
                 Assert.Throws<InvalidOperationException>(() => one.Answering.Count.ToString(CultureInfo.InvariantCulture), "the authorities answering");
-                Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a')), "the retirements");
+                Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a'), string.Empty), "the retirements");
                 Assert.That(applied.Found, Has.Count.EqualTo(2), "the reading made from it stands, and answers");
 
                 one.Dispose();

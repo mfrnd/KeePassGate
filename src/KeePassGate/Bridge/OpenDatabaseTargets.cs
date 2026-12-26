@@ -959,7 +959,7 @@ namespace KeePassGate.Bridge
                 if (material == null)
                 {
                     var word = StoreWords.Answered(reading.State);
-                    if (word != null && remembered != null && !reading.Retires(remembered.DatabaseId))
+                    if (word != null && remembered != null && !reading.Retires(remembered.DatabaseId, remembered.Entry))
                     {
                         if (before == null || !before.FromMemory)
                         {
@@ -1082,7 +1082,7 @@ namespace KeePassGate.Bridge
                 var gateKey = target.GateKey;
                 try
                 {
-                    entry.Remembered = new Remembered(target.DatabaseId, gateKey, material.HostKey);
+                    entry.Remembered = new Remembered(target.DatabaseId, standing.Hex, gateKey, material.HostKey);
                 }
                 finally
                 {
@@ -1622,15 +1622,19 @@ namespace KeePassGate.Bridge
         {
             private readonly byte[] _gateKey;
 
-            public Remembered(string databaseId, byte[] gateKey, CertifiedKey host)
+            public Remembered(string databaseId, string entry, byte[] gateKey, CertifiedKey host)
             {
                 DatabaseId = databaseId;
+                Entry = entry;
                 _gateKey = (byte[])gateKey.Clone();
                 Host = host;
             }
 
             /// <summary>The `id` of the authority the database was served with.</summary>
             public string DatabaseId { get; private set; }
+
+            /// <summary>The identifier of the entry that authority was served from, as text.</summary>
+            public string Entry { get; private set; }
 
             /// <summary>The host certificate and key the database was served with.</summary>
             public CertifiedKey Host { get; private set; }

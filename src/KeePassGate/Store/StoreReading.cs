@@ -45,7 +45,7 @@ namespace KeePassGate.Store
     {
         private readonly ISet<int> _tags;
         private readonly ISet<string> _passing;
-        private readonly Func<string, bool> _retires;
+        private readonly Func<string, string, bool> _retires;
         private readonly Func<IReadOnlyList<StoreCandidate>> _passedOverOf;
         private IReadOnlyList<StoreCandidate> _passedOver;
         private StoreKept _owned;
@@ -206,10 +206,15 @@ namespace KeePassGate.Store
         /// never where no key is found, and never past `StoreFormat.MaxKeys`, where no key is
         /// judged, `STORE.md` §656.
         /// </summary>
-        /// <param name="id">The authority's `id`, hashed against the deletion records of retirements.</param>
-        internal bool Retires(string id)
+        /// <param name="id">The authority's `id`.</param>
+        /// <param name="entry">
+        /// The identifier of the authority's entry as text, whose subject hash the deletion records
+        /// of retirements are held to: a deletion record tells only under the key the authority was
+        /// written under.
+        /// </param>
+        internal bool Retires(string id, string entry)
         {
-            return id != null && Answerable(_retires)(id);
+            return id != null && Answerable(_retires)(id, entry);
         }
 
         /// <summary>

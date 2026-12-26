@@ -751,8 +751,7 @@ namespace KeePassGate.Store
         /// word is answered under where several keys stand, `STORE.md` §656. The authority
         /// records in force, less those a retirement names by record, by an item of any summary
         /// entry present, or by a deletion record of its tag or an item with no subject holding
-        /// that tag whose subject hash is that of an authority present: the `id` of an authority
-        /// present is the only value hashed.
+        /// that tag whose subject hash is that of an authority present, <see cref="Retired"/>.
         /// </summary>
         public static IReadOnlyList<FoundRecord> Standing(
             FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag)
@@ -763,21 +762,27 @@ namespace KeePassGate.Store
                 return authorities;
             }
 
-            var retired = Retired(key, records, byTag, authorities.Select(record => record.Form.Member(StoreKinds.Id)));
+            var retired = Retired(key, records, byTag);
             return authorities
-                .Where(record => !retired.Contains(record.Form.Member(StoreKinds.Id)))
+                .Where(record => !retired(record.Form.Member(StoreKinds.Id), record.Hex))
                 .OrderBy(record => record.Hex, StringComparer.Ordinal)
                 .ToList();
         }
 
         /// <summary>
-        /// The authorities a retirement under a key names, of those whose `id` is given: by
-        /// record, by an item of any summary entry present, or by a deletion record of its tag or
-        /// an item with no subject holding that tag, `STORE.md` §611, whose subject hash is that of
-        /// an `id` given, which are the only values hashed.
+        /// Whether a retirement under a key names an authority, asked with the authority's `id`
+        /// and the identifier of its entry: by record, by an item of any summary entry present, or
+        /// by a deletion record of its tag or an item with no subject holding that tag, `STORE.md`
+        /// §611, whose subject hash is the hash that entry's identifier holds.
         /// </summary>
-        public static ISet<string> Retired(
-            FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag, IEnumerable<string> ids)
+        /// <remarks>
+        /// **Nothing is hashed.** An authority and its retirement have a single subject, §609, so
+        /// the identifier of the authority's entry holds the hash already, under the key it was
+        /// written under. The answer may so be asked of a reading handed out, whose key may have
+        /// been overwritten since.
+        /// </remarks>
+        public static Func<string, string, bool> Retired(
+            FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag)
         {
             var retired = new HashSet<string>(
                 records.Where(record => record.Is(StoreKinds.Retired)).Select(record => record.Form.Member(StoreKinds.AuthorityMember)),
@@ -792,8 +797,7 @@ namespace KeePassGate.Store
             // A deletion record of the kind's tag, and an item with no subject holding that tag,
             // each by its subject hash.
             List<StoreId> told;
-            var retirement = StoreKinds.Find(StoreKinds.Retired);
-            var tag = key.TagOf(retirement);
+            var tag = key.TagOf(StoreKinds.Find(StoreKinds.Retired));
             var subjects = new HashSet<long>(byTag.TryGetValue(tag, out told) ? told.Select(identifier => identifier.Subject) : Enumerable.Empty<long>());
             foreach (var item in items.Where(item => item.Member(StoreKinds.AuthorityMember) == null))
             {
@@ -804,12 +808,11 @@ namespace KeePassGate.Store
                 }
             }
 
-            if (subjects.Count > 0)
+            return (id, entry) =>
             {
-                retired.UnionWith(ids.Where(id => subjects.Contains(key.SubjectHash(StoreFormat.SubjectOf(retirement, id, out _)))));
-            }
-
-            return retired;
+                StoreId identifier;
+                return retired.Contains(id) || (StoreId.TryParse(entry, out identifier) && subjects.Contains(identifier.Subject));
+            };
         }
 
         /// <summary>

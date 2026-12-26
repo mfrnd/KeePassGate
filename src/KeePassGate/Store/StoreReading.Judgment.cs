@@ -74,10 +74,11 @@ namespace KeePassGate.Store
             public IReadOnlyList<FoundRecord> Answering { get; private set; } = Array.Empty<FoundRecord>();
 
             /// <summary>
-            /// Whether a retirement under a key that stands names an authority, by its `id`: none
-            /// where no key is judged.
+            /// Whether a retirement under a key that stands names an authority, by its `id` and the
+            /// identifier of its entry: none where no key is judged. Worked out while the reading
+            /// is made, so that asking it later takes no key.
             /// </summary>
-            public Func<string, bool> Retires { get; private set; } = id => false;
+            public Func<string, string, bool> Retires { get; private set; } = (id, entry) => false;
 
             /// <summary>
             /// A store with more keys than the reading works under: split, with no key judged,
@@ -220,7 +221,8 @@ namespace KeePassGate.Store
                     // A word is answered under each authority that stands under each key that
                     // stands, `STORE.md` §656: the authorities that stand under each key are worked
                     // out for that, and nothing else of what is in force, so no value of a record
-                    // under another key is hashed but the `id` of an authority present.
+                    // under another key is hashed.
+                    var retiring = standing.Select(key => StoreInForce.Retired(keys[key], records[key], byTag)).ToList();
                     return new Judgment(
                         StoreState.Split,
                         "records under " + standing.Count.ToString(CultureInfo.InvariantCulture)
@@ -232,7 +234,7 @@ namespace KeePassGate.Store
                         Answering = standing
                             .SelectMany(key => StoreInForce.Standing(keys[key], records[key], byTag))
                             .ToList(),
-                        Retires = id => standing.Any(key => StoreInForce.Retired(keys[key], records[key], byTag, new[] { id }).Contains(id)),
+                        Retires = (id, entry) => retiring.Any(retired => retired(id, entry)),
                     };
                 }
 
@@ -249,7 +251,7 @@ namespace KeePassGate.Store
                 var damageUnder = damage[store];
                 judged.PassedOver = () => PassedOverOf(candidates, recordsUnder, damageUnder);
                 judged.ByHistory = records[store].Count(record => record.ByHistory);
-                judged.Retires = id => StoreInForce.Retired(keys[store], records[store], byTag, new[] { id }).Contains(id);
+                judged.Retires = StoreInForce.Retired(keys[store], records[store], byTag);
                 return judged;
             }
 

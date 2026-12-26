@@ -1124,7 +1124,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_split_store_hashes_no_subject_under_any_key_but_the_id_of_an_authority_present()
+        public void A_split_store_hashes_no_value_of_any_record_under_any_key()
         {
             // `STORE.md` §649 and §656: of a store under several keys only the authorities that
             // stand are worked out, so no value of an outsider's records is hashed or kept with
@@ -1154,11 +1154,9 @@ namespace KeePassGate.Tests
                 subjects,
                 Is.SubsetOf(new[]
                 {
-                    "authority:" + Hex('a'), "authority:" + Hex('b'), "authority:" + Hex('e'),
                     "key:" + StoreComposer.KeyName(One), "key:" + StoreComposer.KeyName(Two),
                 }),
-                "nothing of a record's but an authority's id is hashed: " + string.Join(", ", subjects));
-            Assert.That(subjects, Does.Contain("authority:" + Hex('e')), "the retirement told by a deletion record was looked for");
+                "nothing of a record is hashed: " + string.Join(", ", subjects));
         }
 
         private static IEnumerable<TestCaseData> MeasuredRules()

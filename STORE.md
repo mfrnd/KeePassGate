@@ -3460,7 +3460,7 @@ under a tag of any key found, which is what reaches a record stripped of every s
 outside the plugin's group. A key's tags are made once and kept with the checked form that gave
 the key, as the key is, so a hold past the ceiling costs the walk and a few numbers for each key,
 and no digest. A key also keeps the hash of each subject it was asked for, with the subject's
-text, §620; under several keys that stand, only the `id` of an authority present is asked for.
+text, §620; under several keys that stand, none is asked for.
 A database the operator keeps holds a handful of keys over its life, one for each store started
 again and for each pair of copies that made a first store apart, so the ceiling is several times
 what a real database reaches. Within it, the marking of the keys is over their pairs, the
@@ -5780,7 +5780,8 @@ gate last served with: the host certificate and the gate key of the authority se
 target is made, carried by every entry made for the database in its place, and zeroed at the lock,
 at the close, when KeePass ends, and where a store that holds nothing back gives no authority to
 answer with, as where the authority served was deleted on the tab, and where a key that stands
-retires that authority, held back or not. Where the reading gives no authority to answer with and
+retires that authority, held back or not. A deletion record retires it only under the key it was
+written under. When the reading gives no authority to answer with and
 the store holds the gate back, that memory answers the store's word, `lost` for a file with no key,
 under its own gate key, and `busy` once the store holds nothing back, to a connection that took it
 before the reading changed; it judges no certificate and reaches nothing, and a lock lets it go with
