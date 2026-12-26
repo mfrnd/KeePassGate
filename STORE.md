@@ -3113,7 +3113,7 @@ and nothing kept outlasts a lock.
 as far as it decides whether a store may be served: `StoreReading` over the candidates and the
 deletion records `StoreSource` walks, read once for each hold through `IReadHold.Stamp`, with the
 checked forms kept in `StoreKept` and let go, their keys overwritten, with the target at a lock and
-a close. It answers the state of §656 and the guard's keys and tags (§633), and every entry
+a close. It answers the state of §656 and the entries the guard hides (§633), and every entry
 that is damage under the key that stands, with the kind its tag names (§621). What is in force
 (§623) is `StoreInForce`, worked out for a store that is whole or stopped: every record under the
 store key with whether a deletion record names it and whether it counts by its history, the
@@ -3253,7 +3253,7 @@ same way, and so does a version whose object is of a type the plugin does not kn
 **The store reads only its own records** (decision 23). A copy of a record fails the comparison
 of §609 and is passed over wherever it sits. A copy grants nothing, takes nothing away, is no
 source of the store key, is never written again by the plugin, and the tab lists no copy as
-taking anything away. The API hides a copy all the same (§633).
+taking anything away. The API hides a copy all the same, as it hides every candidate (§633).
 
 **What that means for an import.** When a stale copy imports a newer file with Create new IDs,
 the newer file's decisions arrive only as copies and are passed over. The stale copy is then
@@ -3432,29 +3432,25 @@ store that was lost. A store started again by the command of §632 comes about w
 asked: the command sets every other key aside in the write that makes the new key.
 
 **The reading bounds its work in the keys it finds** (this document's own). A key is found by
-passing under itself, so a file anybody can make brings a key for each of its entries, and the
-work the reading does under each key, a check of every version under it and a look at every pair
-of keys, grows with their product. Past 32 keys found, `StoreFormat.MaxKeys`, the reading does no
-work under a key that is not a version's own: the store is split, nothing of it is judged, and
-the API's guard leaves out every entry that carries a string of the store, besides every entry
-under a tag of any key found, which is what reaches a record stripped of every string of the store
-outside the plugin's group. A key's tags are made once and kept with the checked form that gave
-the key, as the key is, so a hold past the ceiling costs the walk and a few numbers for each key,
-and no digest. A key also keeps the hash of each subject it was asked for, with the subject's
-text, §620; under several keys that stand, none is asked for.
-A database the operator keeps holds a handful of keys over its life, one for each store started
-again and for each pair of copies that made a first store apart, so the ceiling is several times
-what a real database reaches. Within it, the marking of the keys is over their pairs, the
-deletion records are sorted by their tags once for every key, and every record, item and
-deletion record is looked at once. The names of profiles that share a tag of two bytes (§609) are
-the exception: a deletion record at their rows is lost to each of them, so the work grows with the
-number of such names times the number of such records. 300 names against 10,000 records took 2.7
-seconds. Names meet in a tag once in about 65,000 pairs, so only a file made for it holds as many.
-*Held by*
-`StoreReadingBoundTests`: at the ceiling every key is judged, past it none is and the store is
-split with the guard hiding more, and a file of 1,000 such entries is read again in milliseconds;
-explicitly, the second reading of 20,000 such entries, 35 ms, is held to that of 20,000 entries
-that give no key, 14 ms.
+passing under itself, so a file anybody can make brings a key for each of its entries, and the work
+the reading does under each key, a check of every version under it and a look at every pair of keys,
+grows with their product. Past 32 keys found, `StoreFormat.MaxKeys`, the reading does no work under
+a key that is not a version's own: the store is split and nothing of it is judged, while the API's
+guard, which asks for no key, hides what it hides within the ceiling (§633). So a hold past the
+ceiling costs the walk and no digest. A key also keeps the hash of each subject it was asked for,
+with the subject's text, §620; under several keys that stand, none is asked for. A database the
+operator keeps holds a handful of keys over its life, one for each store started again and for each
+pair of copies that made a first store apart, so the ceiling is several times what a real database
+reaches. Within it, the marking of the keys is over their pairs, the deletion records are sorted by
+their tags once for every key, and every record, item and deletion record is looked at once. The
+names of profiles that share a tag of two bytes (§609) are the exception: a deletion record at
+their rows is lost to each of them, so the work grows with the number of such names times the number
+of such records. 300 names against 10,000 records took 2.7 seconds. Names meet in a tag once in
+about 65,000 pairs, so only a file made for it holds as many. *Held by* `StoreReadingBoundTests`: at
+the ceiling every key is judged, past it none is and the store is split, with the guard hiding every
+candidate on either side of it, and a file of 1,000 such entries is read again in milliseconds;
+explicitly, the second reading of 20,000 such entries, 35 ms, is held to that of 20,000 entries that
+give no key, 14 ms.
 
 **What the operator does past the ceiling** is not what ends an ordinary split. Keeping a store
 judges the keys, and past the ceiling none is judged, so no keep record can be read until the
@@ -5546,16 +5542,18 @@ The store is made of ordinary entries, and the API serves entries. No route reac
 the store of 0.2.0 was out of reach by construction. In entries it is out of reach only if the API
 is built to keep it there.
 
-**What an entry of the store is, for the API.** An entry under an identifier of the store, which
-the keyed tag lets the gate recognize, or a copy of a record whose content passes the check. An
-entry is not the store's for carrying a `KPG.` string. The store's reading passes a copy over
-(§621), and the API hides a copy all the same, since a copy of the authority's entry holds the
-authority's private key and the store key. For the API a key is every key found, whether it
-stands or was not kept (§649), since an entry under a key not kept can hold an authority's
-private key as well.
+**What an entry of the store is, for the API.** An entry in the plugin's group, or a candidate of
+§621: an entry that carries a string whose name begins `KPG.`, in its current version or in an item
+of its history. Nothing else is asked, no key, no check and nothing of the identifier. So a record
+the reading passes over is hidden as a record that counts is: a copy, which can hold the authority's
+private key and the store key, a record under a key not kept (§649), and a record in a file that
+holds no key. The KPG tab and the write above ask the same question, and the write of a rule refuses
+an entry that gained such a string while its dialog was open, so no rule is written at an entry
+hidden as the store's.
 
 **Absent on every route.** The plugin's group; every entry of the store, wherever it sits, the
-recycle bin included; and on any other entry every field whose name begins `KPG.`. Absent means:
+recycle bin included; and on any other entry every field whose name collates to a name that begins
+`KPG.` (below). Absent means:
 in no listing and no sweep, not readable, left out of the tag a client compares, not offered by
 the routes that tell a client what it may do at a node, and answered like a node that is not
 there, except that such a field named in the path of a route about one field is answered like a
@@ -5581,67 +5579,69 @@ leaves out:
 
 - **A group whose identifier begins with the prefix of §606**, with everything inside it,
   wherever it sits. Every such group, since which of several is written into is S11.
-- **An entry that is a record by its identifier**: its first three bytes are the tag of a kind
-  §607 names, under any store key the file holds. A key is found as §621 finds it, in a version of
-  an authority or a retirement, current or in the history, that passes under the key it holds and
-  sits under the identifier its content gives, anywhere in the tree, the recycle bin included. For
-  the API a key is every key found, as the paragraph above has it. Nothing else of the entry is
-  asked, so a record that the reading passes over, damaged, stripped of its strings, or under a key
-  the operator did not keep, is absent all the same.
-- **An entry with a version that passes its check under any key found**, whatever its
-  identifier: a copy, and a record of a kind the plugin does not know, which no tag tells.
-- **On every other entry, every string whose name begins `KPG.`**, compared byte for byte and as
-  the entry's own dictionary compares names, so a spelling that collates to such a name is such
-  a name as well. Such a string is in no view, so in no answer and no tag; changing or stripping
-  such a string is answered as a string the entry does not hold is, and a body that would create
-  such a string, through `createField` or among the fields of `createEntry`, is `400 malformed`,
-  whether or not the entry holds it, as the `name` of `createField` in `openapi.yaml` describes.
+- **An entry that carries a string whose name begins `KPG.`**, compared byte for byte, in its
+  current version or in an item of its history, anywhere in the tree, the recycle bin included.
+- **On every other entry, every string whose name collates to such a name**, as the entry's own
+  dictionary compares names: `KPG.` spelled with a character KeePass's culture passes over. Such a
+  string is in no view, so in no answer and no tag; changing or stripping such a string is answered
+  as a string the entry does not hold is, and a body that would create such a string, through
+  `createField` or among the fields of `createEntry`, is `400 malformed`, whether or not the entry
+  holds it, as the `name` of `createField` in `openapi.yaml` describes.
 
-**What follows from telling a record by its tag.** An ordinary entry of the operator's whose
-identifier begins with a tag is absent too: a random identifier meets a given tag about once in 17
-million entries (§621), and the tag of some kind of §658 under a single store key as many times as
-often as the table has kinds. **The meeting can also be chosen** (as measured): the maker of a file
-picks its store key, and a million tries, less than a minute, find a key whose tag is the start of
-the identifier of a given entry. Once a merge has brought that file's authority in, the entry is
-absent for the API, also after the operator keeps the database's own store, since the key set aside
-is still a key found. It is back once the entries under that key are deleted for good. A program
-loses sight of an entry this way and gains nothing.
-Where the file holds no key, nothing outside the plugin's groups is told as the store's, and a
-record there reads as an entry holding a title and notes, every string of the store left out.
+**An entry is told by its strings, and entries other than records can carry them.** An entry of the
+operator's own with a field whose name begins `KPG.` is absent too, and takes no rule, until the
+field is renamed or removed and the items of its history that carry it are deleted, in that order,
+since the entry dialog adds the version from before a change to the history (§635). The Store page
+of a store that stands counts such an entry among the entries passed over and names it (§636). No
+client can bring this about, since no route makes such a field.
 
-**Hiding asks nothing of what the reading makes of a record.** A record stripped of all its
-strings, which the reading treats as a deleted record (§621), is absent by its tag for as long as
-the key it was written under is found. A record of a kind the plugin does not know, which stops
-the gate (§621, §652), is absent by its content passing the check, whether or not the gate has
-stopped: the stop belongs to the reading, and hiding does not wait for it.
+**The history counts** because the reading counts it: a record whose strings were removed by hand
+still counts by the version its history holds (§622). Served, such an entry could be changed by a
+client until KeePass drops that version from the history, and where that version holds the store
+key, the key is lost.
+
+**A record stripped of every string, its history's among them, and outside the plugin's group is an
+ordinary entry**, as the reading treats it as a deleted record (§621). It holds a title and notes,
+and no secret. A client that may change or remove it can carry the loss to a copy that holds the
+record whole, at the next Synchronize (measured, KeePass 2.62 on objects in memory, a history limit
+of 10): removed for good, the entry is gone there as well, and changed eleven times, it arrives with
+no version of the record left. So an admission, a name of a profile or the store key can be lost in
+every copy, which takes access away or stops the gate. No access comes back by it: every write of
+the plugin leaves a summary entry that restates what was taken away (§622), and a deletion record
+tells of a decision as well (§623; reasoning). Hiding the entry as well would take the tag of its
+identifier under every key found, and an ordinary entry whose random identifier begins with such a
+tag, about one in 1.4 million for each key, would be hidden with it.
+
+**Hiding asks nothing of what the reading makes of a record.** A record of a kind the plugin does
+not know, which stops the gate (§621, §652), is absent whether or not the gate has stopped: the
+stop belongs to the reading, and hiding does not wait for it.
 
 **The formats it takes as stated, and where each is open.** The prefix's eight bytes, as measured
-(§606). Every kind of §658, each of which a tag tells. Six bytes of the check in an identifier
-(§609), and two bytes for a number. The members `id`, `authority` and `storeKey`, the key as 64
-lowercase hexadecimal characters, S3. The reader of `JsonBody` for a content, with its ceilings
-(§607). Each is written once in the code, so a change to it is a change in a single place.
+(§606), and the prefix of a string's name (§607). The members `id`, `authority` and `storeKey`,
+the key as 64 lowercase hexadecimal characters, S3. The reader of `JsonBody` for a content, with its
+ceilings (§607). Each is written once in the code, so a change to it is a change in a single place.
 
-**It takes its keys from the store's reading** (§620), which the hold the lookup is made in has
-made once: the tags of every kind under every key found, and the entries with a version whose
-check passes under any of them. The guard walks nothing of its own.
+**It takes the candidates from the store's reading** (§620), which the hold the lookup is made in
+has made once. The guard walks nothing of its own.
 
 **The cases the test drives** are the ways a route names a node, and each operation the routing
 document declares has a case, read off the document: no node, for the gate itself, the caller's
-certificate and pairing; the whole tree, for the two listings anchored at the root; a group, by
-the identifier in the path; an entry, by the identifier in the path; a string, by its name in the
-path or in a body; and an attachment, by its name in the path. No body names a group or an
-entry and no query names anything on any route today, and the test refuses an operation with no
-case, and a body member or a query name it does not know, as the router refuses an operation
-with no handler, so a route added later is held here before it ships. Each way is driven with
-every node of a composed store: the plugin's group, a group inside it and a second group with the
-prefix elsewhere, records inside the group, in an ordinary group, in the recycle bin and under a
-second key, a damaged record, a stripped record, a copy of the authority's entry under another
-identifier, a record of a kind the plugin does not know, and strings of the store on an ordinary
-entry; with and without `If-Match`, and with and without each query name declared; by a client
-whose rule at the root holds every verb and both switches. Each answer is held, byte for byte
-with its headers, to the same request about a node that is not there, every answer about an
-ordinary node and every listing to its answer before the store was added, and the store to its
-state before the request.
+certificate and pairing; the whole tree, for the two listings anchored at the root; a group, by the
+identifier in the path; an entry, by the identifier in the path; a string, by its name in the path
+or in a body; and an attachment, by its name in the path. No body names a group or an entry and no
+query names anything on any route today, and the test refuses an operation with no case, and a body
+member or a query name it does not know, as the router refuses an operation with no handler, so a
+route added later is held here before it ships. Each way is driven with every node of a composed
+store: the plugin's group, a group inside it and a second group with the prefix elsewhere, records
+inside the group, in an ordinary group, in the recycle bin and under a second key, a damaged record,
+a record stripped inside the group, a copy of the authority's entry under another identifier, a
+record of a kind the plugin does not know, and an entry of the operator's own that carries a string
+of the store, now or in its history alone; and with a string on an ordinary entry whose name
+collates to a name of the store; with and without `If-Match`, and with and without each query name
+declared; by a client whose rule at the root holds every verb and both switches. Each answer is
+held, byte for byte with its headers, to the same request about a node that is not there, every
+answer about an ordinary node and every listing to its answer before the store was added, and the
+store to its state before the request.
 
 **A group that holds an entry of the store is refused its removal** as a group holding anything is,
 which the vault already answered, since it refuses a group that is not empty.

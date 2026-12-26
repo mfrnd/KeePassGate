@@ -314,9 +314,14 @@ the next synchronize and serves the group there as well, with everything in it b
 still uses the group as its recycle bin goes on deleting into it until that synchronize, and the
 programs then reach what it deleted.
 
-**A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
-program's reach as the bin is: no read and no listing shows it, and a program can neither add such
-a field nor change or remove it. A field meant for programs needs another name.
+**An entry with a field whose name begins `KPG.` is taken for the plugin's own**, whole and wherever
+it sits, and is out of a program's reach as the bin is: no read and no listing shows the entry, and
+its KPG tab takes no rule. An earlier version of the entry that has such a field counts as well. No
+program can add such a field, and a field meant for programs needs another name.
+
+**To give such an entry back to programs**, open it twice. First rename or delete the field and press
+**OK**, which keeps the entry as it was among its earlier versions. Then open the entry again, delete
+every earlier version that has the field on the **History** tab, and press **OK**.
 
 **`A` and `P` are switches, not verbs.** Neither means "may read attachments" or "may read
 passwords". Each means "and those too", for whatever else the same rule grants, so a rule holding
@@ -676,11 +681,9 @@ line that states where rules come from:
   session, so no rule can be written." [The plugin's log](getting-started.md#the-plugins-log) names
   what was missing, and nothing is written into the plugin's group until KeePass is started again.
 - **A group or an entry of the plugin's own.** "Data of KeePassGate. No client reaches the data, so
-  no rule applies here."
-  An entry of the operator's own is taken for the plugin's where its identifier begins as the
-  identifiers of the plugin's entries do, which a random identifier meets about once in one and a
-  half million entries: duplicating that entry in KeePass gives the copy a new identifier, and the
-  copy takes rules.
+  no rule applies here." An entry of the operator's own is taken for the plugin's where it, or an
+  earlier version of it, has a field whose name begins `KPG.`. [Writing a rule](#writing-a-rule)
+  describes how to give it back to programs.
 - **Several entries edited together.** "Several entries at once. Rules are shown and changed for a
   single entry." Open an entry by itself to change its rules.
 - **An earlier version of an entry**, opened from its **History** tab. "An earlier version of the
@@ -716,7 +719,7 @@ made on the KPG tab was kept." Between them is a line for each cause:
 | "The new version of a rule no longer fits the room the store gives." | the rule was changed more often than its record has room for | the rule stands as it was; the plugin's log names it |
 | "The rules of the group or entry changed in the database while the dialog was open." | the rules there were changed between the press and **OK**, by a synchronize for instance | open the tab again and make the change against what it shows |
 | "The data of KeePassGate in this database cannot be used as the data stands." | the plugin's group stopped being usable while the dialog was open | the Certificate Authority page of the database settings states why |
-| "A change was not in a form the store takes." | the change was none the tab offers | the plugin's log has the details |
+| "A change was not in a form the store takes." | the change was none the tab offers, or the entry gained a field whose name begins `KPG.` while the dialog was open | remove such a field as above; the plugin's log has the details |
 
 ![The message after an OK that left a change out](images/rule-not-kept.png)
 
