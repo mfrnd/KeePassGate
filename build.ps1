@@ -1560,11 +1560,10 @@ function Invoke-Package {
     $files = @(Get-ShippedFiles $output)
     $files += Get-Item (Join-Path $root 'LICENSE')
 
-    # **Every assembly beside the plugin named in the notices**, because a package is where the one
-    # condition each of their licenses sets binds: the copyright and permission notice go with every
-    # copy. The notices file is kept by hand, and its closing section is the list it keeps of what
-    # ships, so an assembly a new reference brings in and nobody wrote a notice for is refused here,
-    # by name, rather than zipped.
+    # **Every assembly beside the plugin named in the notices**, because a package is where their
+    # licenses bind: the notices go with every copy. The notices file is kept by hand, and its
+    # closing section is the list it keeps of what ships, so an assembly a new reference brings in
+    # and nobody wrote a notice for is refused here, by name, rather than zipped.
     $noticesText = Get-Content -LiteralPath (Join-Path $root 'THIRD-PARTY-NOTICES.md') -Raw
     $section = [regex]::Match($noticesText, '(?ms)^## What is actually redistributed\r?$(.*?)(?=^## |\z)')
     if (-not $section.Success) {

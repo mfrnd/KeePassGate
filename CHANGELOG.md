@@ -456,6 +456,10 @@ none, since it releases both.
   or in what KeePass runs after its save, is answered `internal error` as well, with the change
   left in place, so a program reads what a write changed before sending it again. Every earlier
   release has the wording.
+- **The package carries the notices of the code inside Bouncy Castle**, in
+  `THIRD-PARTY-NOTICES.md`: the zlib port of JCraft, the bzip2 library of Apache Ant with the Apache
+  License, the code of the Falcon Project and a set of Serpent's S boxes. Every earlier release
+  names Bouncy Castle's own license alone.
 
 ## 0.4.1, the plugin, 2026-12-18
 
