@@ -2319,9 +2319,12 @@ Held by
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
 `GateWiringTests.A_defect_writing_a_revocation_s_lines_loses_nothing_else_of_the_OK`,
-`GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`
+`GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
+`GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
+`GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
+`GateWiringTests.A_certificate_that_admitted_nobody_before_OK_is_written_down_once_with_no_client`
 and
-`GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`.
+`GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
 The operator's word, or the act's, is the decision, so `permitted` keeps
 meaning only that the rules allowed something; `node` and `decidedAt` are null, and so is
 `operation` on the operator's revocation, which no route asked for. **`approved` always names a key

@@ -700,6 +700,12 @@ namespace KeePassGate.Host.Tests
             TestName = "A_renewal_arriving_once_a_second_authority_stands_is_answered_undecided_before_the_dialog")]
         [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped,
             TestName = "A_renewal_arriving_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_the_dialog")]
+        [TestCase(StoreWords.Split, 503, StoreWords.Split,
+            TestName = "A_renewal_arriving_over_a_split_store_is_answered_split_before_the_dialog")]
+        [TestCase(StoreWords.Outdated, 503, StoreWords.Outdated,
+            TestName = "A_renewal_arriving_over_an_outdated_store_is_answered_outdated_before_the_dialog")]
+        [TestCase(StoreWords.Lost, 503, StoreWords.Lost,
+            TestName = "A_renewal_arriving_once_the_store_key_is_lost_is_answered_lost_before_the_dialog")]
         public void A_renewal_arriving_where_its_write_would_be_refused_is_answered_before_the_dialog(string how, int status, string word)
         {
             using (var renewal = new RealRenewal(this))
@@ -725,13 +731,16 @@ namespace KeePassGate.Host.Tests
         /// <summary>The authority retired beside several others, for the table above.</summary>
         private const string RetiredBesideOthers = "retired beside others";
 
-        [Test]
-        public void A_renewal_whose_store_comes_to_hold_the_gate_back_while_the_dialog_stands_is_answered_its_word()
+        [TestCase(StoreWords.Stopped)]
+        [TestCase(StoreWords.Split)]
+        [TestCase(StoreWords.Outdated)]
+        [TestCase(StoreWords.Lost)]
+        public void A_renewal_whose_store_comes_to_hold_the_gate_back_while_the_dialog_stands_is_answered_its_word(string word)
         {
             // Read again after the dialog, before anything is issued: a store holding the gate back
             // then is the store's word and not a record that went, so the client is told to wait
             // rather than that its certificate is refused.
-            AnsweredAfterTheDialog(StoreWords.Stopped);
+            AnsweredAfterTheDialog(word);
         }
 
         [Test]
