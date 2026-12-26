@@ -548,10 +548,12 @@ paths:
         "500":
           description: |
             One of two, and the body names which. `not recorded`: the operator approved and the new
-            record did not land, or the file is not as KeePass last read or wrote it, and the
-            record has been taken back out; nothing was handed over, and the old certificate still
-            works. `internal error`: no certificate could be issued, or the record it renews would
-            not say what it holds.
+            record did not land, or the file is not as KeePass last read or wrote it, and the record
+            has been taken back out; nothing was handed over, and the old certificate still works.
+            The answer is the same when a trigger or another plugin closed the database inside the
+            save, and the file may then hold the record, for a certificate nobody was given.
+            `internal error`: no certificate could be issued, or the record it renews would not say
+            what it holds.
           content:
             application/json:
               schema:
@@ -759,11 +761,13 @@ paths:
         "500":
           description: |
             One of two, and the body names which. `not recorded`: the record did not land, or the
-            file is not as KeePass last read or wrote it, and it has been taken back out, so
-            nothing was handed over and the invitation is spent. `internal error`: the operator
-            approved and no certificate could be issued, because the authority's key would not
-            sign or the authority has outlived its hundred years; the invitation is not spent, and
-            the client starts again from a hello.
+            file is not as KeePass last read or wrote it, and it has been taken back out, so nothing
+            was handed over and the invitation is spent. The answer is the same when a trigger or
+            another plugin closed the database inside the save, and the file may then hold the
+            record, for a certificate nobody was given. `internal error`: the operator approved and
+            no certificate could be issued, because the authority's key would not sign or the
+            authority has outlived its hundred years; the invitation is not spent, and the client
+            starts again from a hello.
           content:
             application/json:
               schema:
@@ -2586,14 +2590,13 @@ components:
 
         `locked` is the database being locked, answered before a route is chosen at all, by a
         second host certificate held only in memory so that a locked KeePass answers rather than
-        failing at the transport. A database that locks or closes while a request is being read,
-        or while a request that changes nothing waits for KeePass's thread to be held still for
-        it, is `locked` as well, because its nodes have not gone and a client told they had would
-        stop looking for something that is still there. A node that has gone while the database
-        stays open is the `404` any absent node gets. A write meets a lock the same way: its
-        change is handed to the writer with the questions the rules are asked about it, the
-        writer finds nothing open to change, and the answer is `locked`, because nothing was
-        attempted and the same request is worth sending again once the database is open.
+        failing at the transport. As KeePass locks or closes a database, the gate closes the
+        connections to it, except those of a pairing and of a renewal that wait for the operator.
+        So a client whose request was under way usually reads a connection that ended, and the
+        same request sent again is answered `locked`. In the moment before its connection closes
+        the request can be answered `locked` itself, a read and a write alike: nothing was
+        attempted, and the nodes have not gone, so they are not answered as absent. A node that
+        has gone while the database stays open is the `404` any absent node gets.
 
         A database KeePass is about to lock is `locked` as well, as a request arrives and again at
         its turn: KeePass compares its lock deadlines with the clock once a second and not while it
@@ -2861,7 +2864,7 @@ components:
         it was, and the change has been taken back out again, so it leaves nothing behind that a
         retry would duplicate. `internal error` is usually a change that could not be attempted at
         all, in a database that is still open: KeePass answered the attempt with an error. A
-        database that locked or closed under the request is `503 locked` instead. **But a defect
+        database that locks or closes under the request is no failure, §502. **But a defect
         once the change is saved is answered `internal error` too**, in this plugin or in what
         KeePass runs after its save, another plugin's handler of the save, and the change is left in
         place, so a client reads what it changed before sending a change again. This is not the
@@ -2877,10 +2880,11 @@ components:
 
         A change whose database KeePass closed inside its save, which an operator's trigger on
         saving or another plugin's handler can do, gets no answer at all: the gate closes the
-        connection with its database, as it closes every request to a database that closes, and
-        the client reads a connection that ended. The change may be in the file and is not taken
-        back out, so a retry may make a second copy here too. The plugin's log records that the
-        database closed as its save ended, and the file is where the outcome is read.
+        connection with its database, and the client reads a connection that ended. Only a pairing
+        and a renewal keep theirs, and are answered `not recorded`. The change may be in the file
+        and is not taken back out, so a retry may make a second copy here too. The plugin's log
+        records that the database closed as its save ended, and the file is where the outcome is
+        read.
 
         Every operation whose verb changes the database declares this, and one that does not stops
         the plugin loading.

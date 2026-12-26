@@ -153,7 +153,9 @@ namespace KeePassGate.Pipeline
         /// a change waits for its turn. Every lookup then finds nothing, and a
         /// node in a database that has locked has not gone, so a client told `404` would conclude
         /// something untrue. It is answered as the gate answers it, in the same word, and nothing
-        /// about it is recorded, because no rule decided it.
+        /// about it is recorded, because no rule decided it. The client reads the answer where it
+        /// goes out before the gate closes the connection with the database, and otherwise a
+        /// connection that ended.
         ///
         /// Asked only once a lookup has found nothing, since that is the only moment the question
         /// changes an answer. Where no database was reached, as on a route that reads none, there
