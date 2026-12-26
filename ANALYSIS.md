@@ -27,8 +27,12 @@
 >   Every database is its own authority instead, and a connection is refused unless its chain ends
 >   in that authority's own bytes, which is exactly the door an outside authority would open. See
 >   [`CA.md`](CA.md) §202 and §214.
+> - **Nothing is kept in `CustomData`.** This document keeps the policy in the custom data of groups
+>   and entries. Rules, records and names are entries in a group of the plugin's own instead. See
+>   [`STORE.md`](STORE.md) §604.
 >
-> [`DESIGN.md`](DESIGN.md), [`CA.md`](CA.md) and [`PAIRING.md`](PAIRING.md) are current.
+> [`DESIGN.md`](DESIGN.md), [`CA.md`](CA.md), [`PAIRING.md`](PAIRING.md), [`API.md`](API.md) and
+> [`STORE.md`](STORE.md) are current.
 
 An analysis of the proposal, written before anything is built. It exists to test the idea rather
 than to plan it, so it argues with the proposal in several places. The conclusion is that the
