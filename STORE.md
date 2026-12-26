@@ -124,9 +124,10 @@ takes access away is a further entry, never an entry deleted or changed.
 
 ## 1. What the store is, and why it is entries §601
 
-The store is a group of the plugin's own in the database, visible and named `KeePassGate`, holding
-an ordinary entry for each thing the plugin has written down: an authority, an admission, a
-revocation, a profile name added or removed, a rule, an answer to a renewal. The plugin writes an
+The store is a group of the plugin's own in the database, visible and named
+`KeePassGate (internal state)`, holding an ordinary entry for each thing the plugin has written
+down: an authority, an admission, a revocation, a profile name added or removed, a rule, an answer
+to a renewal, a recycle bin. The plugin writes an
 entry once and never changes what it wrote. A decision that takes something away is a further
 entry. Each entry carries a check, a keyed digest of its own content under a secret kept in the
 database, the **store key**, so that an entry edited by hand or planted from outside does not
@@ -229,7 +230,8 @@ authority's content, which held no certificate (S3); the admission's members (S4
 written for each certificate (S5); the answer to a renewal, in its object and its texts (S7); the
 rule documents, and a rule as a version of a node's whole rule, where a later decision has a
 record for each node and profile, which `probe/rows.py` wrote in a later run (§617, S8); a
-title made of the kind and a piece of the identifier (S14); and the
+title made of the kind and a piece of the identifier (S14); the group's name and notes, which were
+`KeePassGate` and `KeePassGate data.` there and are the product's own in §606; and the
 reading of several store keys, which holds every key found and counts under each, where §649
 departs from it. The kinds of record that this document adds were in no run at all: a
 certificate taken away (§648), a keep record (§649) and the version record (§650). §658 fixes
@@ -288,18 +290,18 @@ A record is an ordinary entry, written once.
 | Password | present, empty, protected |
 | Notes | `KeePassGate data. Managed on the KPG tab in KeePass. Deleting an entry here revokes nothing.` |
 | Auto-type | off for the entry |
-| `KPG.Kind` | the kind of record: `authority`, `retired`, `client`, `revoked`, `profile`, `removed`, `version` or `head`. The kinds of §648, §649 and §650 were not measured: `withdrawn`, `kept` and `format` (S23, §658) |
+| `KPG.Kind` | the kind of record: `authority`, `retired`, `client`, `revoked`, `profile`, `removed`, `version`, `head` or `replaced`. The kinds of §648, §649 and §650 were not measured: `withdrawn`, `kept` and `format` (S23, §658) |
 | `KPG.Data` | the content: a single flat JSON object whose values are all strings |
 | `KPG.Mac` | the check, §608 |
-| `KPG.S.0001` and on | on a summary entry only: an item for each decision it restates, §611 |
+| `KPG.S.0001` and on | on a summary entry, an item for each decision it restates; on a ledger, the identifiers it names, §611 |
+| `KPG.W.0001` and on | on a ledger only: the statements it carries, §611 |
 
 **Custom strings are the carrier** because every program that was run keeps them, with their
 values and their protection (the design paper 2, T13). `KPG.Data` is protected in an authority's
 entry and in a retirement that holds the store key, and in no other record.
 
-**The texts a person reads** (S14) are the measured texts, with a mark on each entry that
-carries the store key. A record's title is `KPG`, the kind and the first eight hexadecimal
-characters of its identifier, separated by spaces, and its notes are the notes of the table.
+**The texts a person reads** (S14). A record's title and notes are the measured texts of the table,
+with a mark on each entry that carries the store key.
 The group's name and notes are those of §606, and they are where a person is told that nothing in
 the group is to be changed by hand, so no title in it carries a mark. An entry whose content holds
 the store key, which is every authority's entry and every retirement that holds the key (§632),
@@ -348,7 +350,7 @@ be a new format. A member a reader must not ignore is added only with a new form
 counted for without that member.
 
 **What a reader refuses of a version, whole** (S13). A version fails, and is never read in
-part, where a string of the store in it is longer than 1,048,576 characters, where its content
+part, where a string its check covers (§608) is longer than 1,048,576 characters, where its content
 or an item holds more than 32 members, or where an `after` is anything but identifiers of 32
 lowercase hexadecimal characters each, separated by single spaces, or empty. The first two are
 the ceilings of the reader the wire's bodies are read with, which is the reader of a content
@@ -377,14 +379,16 @@ in UTF-8:
 <KPG.Kind> LF <KPG.Data>
   then, for each string whose name begins KPG.S. in ordinal order of the names:
 LF <name> LF <value>
+  then the same for each string whose name begins KPG.W.
 ```
 
 **The text has to read a single way** (this document's own; the probe took any name that begins
 `KPG.S.` and any content). The parts are joined by line feeds, so a version passes only when none
 of its parts holds a line feed: the kind holds none, `KPG.Data` and every item are JSON written
 without white space between its parts, in which a line feed inside a string is escaped, and every
-string whose name begins `KPG.S.` is named `KPG.S.` and exactly four digits. A version that holds
-any other string beginning `KPG.S.`, or a line feed in a part, fails. Without that condition two
+string whose name begins `KPG.S.` or `KPG.W.` is named by that and exactly four digits. A version
+of any kind that holds any other string beginning so, or a line feed in a part, fails. Without that
+condition two
 different sets of strings can give the same text, and so the same check. **The kind need not be
 a kind the plugin knows**: a version of another kind passes as well, and what follows from it is
 §621.
@@ -8274,8 +8278,7 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   a reader refuses of a version, whole, §607; the plugin's own ceilings below the reader's, and
   the operator told from half of either, §643. What was left is S35, in this list.
 - **S14. The texts a person reads in KeePass's window.** Fixed for the first writes: the
-  measured texts, and a mark in the title and in the notes of each entry that carries the
-  store key, §607.
+  measured texts, and a mark in the notes of each entry that carries the store key, §607.
 - **S15. Where a rule waits between the dialog's OK and the save, and what is added at the
   OK.** In the database, in memory, added at the OK, §629. Fixed for the rules: the addition is
   a write of the plugin's own, whole, which sets edited records back and goes through the
