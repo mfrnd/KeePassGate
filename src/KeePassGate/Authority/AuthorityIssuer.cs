@@ -373,7 +373,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// A profile name that can travel as a claim. No empty names, nothing that would need
-        /// escaping, and never the ACL's own `default`, which is a rule rather than a grant.
+        /// escaping, and never `default`, which the plugin keeps reserved.
         /// </summary>
         public static bool IsUsableProfileName(string profile)
         {

@@ -376,7 +376,7 @@ def _usable(name: str, profiles: Iterable[str]) -> None:
             raise PairingError(f"that is not a profile name: {profile!r}")
 
         if profile.lower() == "default":
-            raise PairingError("`default` is the rule that applies when none is named")
+            raise PairingError("`default` is reserved and cannot be a profile's name")
 
 
 def _refuse(reply: transport.Response) -> None:

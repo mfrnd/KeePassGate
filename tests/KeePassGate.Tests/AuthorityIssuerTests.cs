@@ -575,8 +575,7 @@ namespace KeePassGate.Tests
         [TestCase("DEFAULT")]
         public void A_profile_name_that_could_not_travel_as_a_claim_is_refused(string profile)
         {
-            // `default` is the ACL's own word for a rule rather than a grant, so it is never a
-            // claim, whatever case it is written in.
+            // `default` is reserved, whatever case it is written in.
             Assert.Throws<ArgumentException>(() => _issuer.IssueClient(_authorityKey, "agent-fictitious", new[] { profile }));
         }
 
