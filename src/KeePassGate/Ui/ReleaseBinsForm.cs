@@ -103,7 +103,7 @@ namespace KeePassGate.Ui
                 Name = GateTab.ReleaseBinsListName,
                 CheckOnClick = true,
                 IntegralHeight = true,
-                Size = new Size(_wrap, (line + LogicalToDeviceUnits(Spacing.Tight)) * 8),
+                Size = new Size(_wrap, (line + LogicalToDeviceUnits(Spacing.Tight)) * 8 + SystemInformation.Border3DSize.Height * 2),
                 Margin = new Padding(0),
                 AccessibleName = Title
             };
@@ -155,7 +155,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(buttons);
             Controls.Add(layout);
 
-            // Nothing is released by Enter alone, and Escape cancels.
+            // Enter reaches Release only once Release has the focus, and Escape cancels.
             CancelButton = cancel;
         }
 

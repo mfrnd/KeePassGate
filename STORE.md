@@ -6099,7 +6099,8 @@ edit does, and in KeePass 2.62, as measured:
   out of reach that is not the database's bin now, nor the bin a start makes (§619): a dialog
   over every such group, by its name and the first eight characters of its identifier, or
   `Not in this database` where no group of the tree has it, each with a box, and **Release** off
-  until a box is ticked, with no accept button, so Enter releases nothing. Each group ticked is a
+  until a box is ticked, with no accept button, so Enter presses it only while it has the focus.
+  Each group ticked is a
   press held for OK, a version `released` naming every version of the group it was shown, written
   at OK over the store as it stands then, as a press about a name is: a version of the group
   written apart since stands beside it, and the group stays out of reach (§619); a release all of
