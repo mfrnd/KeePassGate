@@ -561,6 +561,15 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
+        /// Whether the store holds a retirement, of an authority the file names or, carried by a
+        /// deletion record or an item with no subject, `STORE.md` §611, of an authority it does not.
+        /// </summary>
+        public bool HoldsRetirement
+        {
+            get { return _taken[StoreKinds.Retired].Count > 0 || _unnamed[StoreKinds.Retired].Count > 0; }
+        }
+
+        /// <summary>
         /// The statements that took this certificate away, `STORE.md` §648, each with the renewals
         /// it names and the certificate of origin it holds; none for a certificate no statement
         /// names. Worked out as the reading is made, so that following a chain of origins builds

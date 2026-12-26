@@ -1170,7 +1170,7 @@ namespace KeePassGate.Bridge
                 return "it holds no store key now";
             }
 
-            return reading.InForce != null && reading.InForce.Taken(StoreKinds.Retired).Count > 0
+            return reading.InForce != null && reading.InForce.HoldsRetirement
                 ? "every authority it held is retired now"
                 : "it holds no authority now";
         }

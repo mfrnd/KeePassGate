@@ -100,6 +100,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_retirement_of_an_authority_the_file_names_nowhere_reads_as_retired()
+        {
+            // `STORE.md` §611: a retirement whose record was deleted is carried by an item with no
+            // subject, and the entry that is left holds the key and is out of force.
+            var store = new ComposedStore(StoreFormat.NewKey());
+            store.Delete(store.Authority);
+            store.Restate(StoreComposer.Item(("hash", new string('b', 16)), ("kind", StoreKinds.Retired)));
+
+            using (var reading = store.Read())
+            using (var authority = StoreAuthorities.Read(reading, 0))
+            {
+                Assert.That(reading.InForce.Taken(StoreKinds.Retired), Is.Empty, "no authority the file names is retired");
+                Assert.That(authority.Presence, Is.EqualTo(AuthorityPresence.None));
+                Assert.That(authority.IsRetired, Is.True);
+            }
+        }
+
+        [Test]
         public void Several_authorities_standing_read_as_undecided_and_none_is_served()
         {
             var store = new MemoryStore();
