@@ -53,7 +53,7 @@ from pykeepassgate.errors import (
 )
 from pykeepassgate.pairing import Pairing, lifetime_text
 from pykeepassgate.testing import Authority, FakeGate, Issued
-from test_api_routes import resolved
+from test_api_routes import disagreements, resolved
 from test_reference import operations, routing_table
 from test_renewal import bundle_for
 from timeouts import PEER_TIMEOUT
@@ -328,6 +328,31 @@ def test_a_lifetime_the_gate_would_refuse_never_reaches_it(
 @pytest.mark.parametrize(("days", "written"), [(1, "P1D"), (7, "P7D"), (365, "P365D")])
 def test_every_lifetime_the_gate_allows_is_written_as_it_reads_one(days: int, written: str) -> None:
     assert lifetime_text(timedelta(days=days)) == written
+
+
+def test_what_a_pairing_sends_is_what_the_document_declares(
+    gate: FakeGate, pairing_gate: Gate
+) -> None:
+    document = routing_table()
+    declared = [operations(document)[name] for name in ("pairHello", "pairRequest")]
+    sent: list[dict[str, Any]] = []
+
+    def recording(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return pairing_gate(path, body, client)
+
+    gate.handler = recording
+    pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
+
+    pairing.request(pairing.hello(), "agent-invented", ["reader"], timedelta(days=30))
+
+    assert gate.requests == [(each["method"].upper(), each["path"]) for each in declared]
+    for each, body in zip(declared, sent, strict=True):
+        schema = each["requestBody"]["content"]["application/json"]["schema"]
+        assert disagreements(body, schema, document, each["path"]) == []
+        assert set(body) == set(resolved(schema, document)["properties"]), (
+            "every member the gate accepts is one the client sends, given every argument"
+        )
 
 
 def test_the_request_goes_out_on_a_new_connection_with_a_new_name(

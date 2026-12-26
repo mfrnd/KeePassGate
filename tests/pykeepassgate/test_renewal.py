@@ -421,7 +421,7 @@ def test_a_renewal_asks_for_the_lifetime_it_was_given(
 
 
 def test_what_a_renewal_sends_is_what_the_document_declares(
-    paired: GateClient, renewing: Gate
+    gate: FakeGate, paired: GateClient, renewing: Gate
 ) -> None:
     # The route's own case of `test_api_routes`, kept here because a renewal is an exchange: the
     # request this checks is followed by a second one that gives the old certificate up.
@@ -431,7 +431,7 @@ def test_what_a_renewal_sends_is_what_the_document_declares(
     paired.renew(lifetime=timedelta(days=30))
 
     sent = json.loads(renewing.seen[0][1])
-    assert declaration["path"] == client_module.RENEW_PATH
+    assert gate.requests[0] == (declaration["method"].upper(), declaration["path"])
     assert disagreements(sent, schema, routing_table(), "renewCertificate") == []
     assert set(sent) == set(resolved(schema, routing_table()).get("properties", {})), (
         "every member the gate accepts is one the client sends, given every argument"

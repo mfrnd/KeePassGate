@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 import pytest
 
+from pykeepassgate import __version__
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import ROOT, GateClient, NewField
 from pykeepassgate.errors import ProtocolError, RouteRefused, Withheld
@@ -1116,9 +1117,9 @@ def disagreements(
     """What the gate's own body check would refuse about this value, as far as this wire goes.
 
     The subset `BodyCheck` implements: objects with required and undeclared members, a map with
-    the schema of its members and how many it holds, and strings with their lengths. A schema
-    using anything else fails here rather than being waved through, for the reason the plugin
-    refuses such a schema at startup.
+    the schema of its members and how many it holds, arrays with how many items they hold, and
+    strings with their lengths and their pattern. A schema using anything else fails here rather
+    than being waved through, for the reason the plugin refuses such a schema at startup.
     """
     schema = resolved(schema, document)
     kind = schema.get("type")
@@ -1147,7 +1148,19 @@ def disagreements(
             return [f"{where} is not a string"]
         if not schema.get("minLength", 0) <= len(value) <= schema.get("maxLength", len(value)):
             return [f"{where} is outside the lengths declared"]
+        if not re.search(schema.get("pattern", ""), value):
+            return [f"{where} is outside the pattern declared"]
         return []
+
+    if kind == "array":
+        if not isinstance(value, list):
+            return [f"{where} is not an array"]
+        found = [f"{where} holds more items than declared"] * (
+            len(value) > schema.get("maxItems", len(value))
+        )
+        for at, item in enumerate(value):
+            found += disagreements(item, schema["items"], document, f"{where}[{at}]")
+        return found
 
     return [f"{where} is declared as {kind!r}, which this check does not know"]
 
@@ -1221,6 +1234,35 @@ def test_every_call_that_carries_a_value_is_held_to_the_document(
     }
 
     assert carrying == {case[0] for case in WIRE}
+
+
+@pytest.mark.parametrize(
+    ("operation", "call", "answer"),
+    [
+        ("getStatus", lambda client: client.status(), {}),
+        ("getIdentity", lambda client: client.identity(), IDENTITY),
+        ("revokeCertificate", lambda client: client.revoke_certificate(), {}),
+    ],
+    ids=["status", "identity", "revocation"],
+)
+def test_a_route_about_the_gate_or_the_caller_is_asked_as_the_document_declares_it(
+    gate: FakeGate,
+    paired: GateClient,
+    document: dict[str, Any],
+    operation: str,
+    call: Callable[[GateClient], object],
+    answer: dict[str, Any],
+) -> None:
+    # The status route goes to the script too, so that it is recorded, and a client asks it before
+    # its first request: each answer holds what that route answers with.
+    gate.version = None
+    status = {"ok": True, "database": "abcdef01", "version": __version__, "revision": ""}
+    answering(gate, {**status, **answer})
+    declaration = operations(document)[operation]
+
+    call(paired)
+
+    assert gate.requests[-1] == (declaration["method"].upper(), declaration["path"])
 
 
 def test_a_read_entry_says_when_it_expires(gate: FakeGate, paired: GateClient) -> None:

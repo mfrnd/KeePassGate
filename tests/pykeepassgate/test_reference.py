@@ -178,7 +178,8 @@ def test_each_call_exists_and_is_callable(document: dict[str, Any]) -> None:
 def test_the_paths_this_client_sends_are_the_paths_the_document_declares(
     document: dict[str, Any],
 ) -> None:
-    # The one place the client writes a path down, held to the document rather than to itself.
+    # The paths the client keeps as constants. Every other path is held to the document by the
+    # request it is sent in, in `test_api_routes`.
     declared = operations(document)
 
     assert declared["getStatus"]["path"] == client_module.STATUS_PATH
@@ -187,17 +188,6 @@ def test_the_paths_this_client_sends_are_the_paths_the_document_declares(
     assert declared["renewCertificate"]["path"] == client_module.RENEW_PATH
     assert declared["pairHello"]["path"] == pairing_module.HELLO_PATH
     assert declared["pairRequest"]["path"] == pairing_module.REQUEST_PATH
-
-
-def test_the_methods_this_client_uses_are_the_ones_declared(document: dict[str, Any]) -> None:
-    declared = operations(document)
-
-    assert declared["getStatus"]["method"] == "get"
-    assert declared["getIdentity"]["method"] == "get"
-    assert declared["revokeCertificate"]["method"] == "delete"
-    assert declared["renewCertificate"]["method"] == "post"
-    assert declared["pairHello"]["method"] == "post"
-    assert declared["pairRequest"]["method"] == "post"
 
 
 def test_every_get_declares_the_head_that_answers_for_it(document: dict[str, Any]) -> None:
