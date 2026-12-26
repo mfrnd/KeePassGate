@@ -1096,19 +1096,20 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_revocation_that_lands_under_the_write_is_not_overtaken()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_revocation_that_lands_under_the_write_is_not_overtaken(bool byTheOperator)
         {
-            // The record is read again after the dialog, but on the connection's thread: a
-            // revocation landing between that read and the write, by the client's own
-            // `DELETE /gate/certificate` on another connection, was overtaken, and the revoked
-            // certificate's holder was handed a new one. The write compares the record again under
-            // its own lock, which is the lock the revocation is written under.
+            // The record is read again after the dialog, but on the connection's thread, and
+            // either revocation can land between that read and the write. The write compares the
+            // record again in its own turn on KeePass's thread, which the operator's revocation is
+            // made on and the client's own, written under the writer's lock, waits for.
             var operatorAt = FakeRenewalApproval.Approving();
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
-                _authority.BeforeWrite = () => Assume.That(_authority.Revoke(old), Is.True);
+                _authority.BeforeWrite = () => Assume.That(
+                    byTheOperator ? _authority.Revoke(old) : _authority.GiveUp(CertificateDigest.Of(old), null).Ok, Is.True);
 
                 var context = Renew(operatorAt, old, "{}");
 
@@ -1198,10 +1199,20 @@ namespace KeePassGate.Tests
         /// </summary>
         private static IEnumerable<TestCaseData> HeldBackAtTheWrite()
         {
-            foreach (var word in new[] { "split", "outdated", "stopped", "lost", "frozen" })
+            foreach (var word in new[] { "split", "outdated", "stopped", "lost" })
             {
-                yield return new TestCaseData(word, Array.Empty<IResolveConstraint>()).SetName("{m}(\"" + word + "\")");
+                yield return new TestCaseData(
+                        word,
+                        new IResolveConstraint[]
+                        {
+                            Has.Some.Contains("the plugin's store holds the gate back").And.Contains(word)
+                        })
+                    .SetName("{m}(\"" + word + "\")");
             }
+
+            yield return new TestCaseData(
+                    "frozen", new IResolveConstraint[] { Has.Some.Contains("no room for its next write") })
+                .SetName("{m}(\"frozen\")");
 
             yield return new TestCaseData(
                     "undecided", new IResolveConstraint[] { Has.Some.Contains("several authorities stand") })

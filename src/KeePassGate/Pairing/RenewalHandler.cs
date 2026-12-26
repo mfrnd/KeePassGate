@@ -776,7 +776,7 @@ namespace KeePassGate.Pairing
                 // holds what it was given against. **The record renewed is part of that**, so a
                 // revocation that lands after the handler last read it, by the client's own
                 // `DELETE /gate/certificate` on another connection or by the operator, is found
-                // here, under the lock it was written under, rather than overtaken. **So is a
+                // here rather than overtaken: each is made on KeePass's thread. **So is a
                 // standing answer about the client** that arrived since the handler last read the
                 // store, by a merge: the approval is let go, nothing is issued, and the renewal is
                 // answered with that answer at once, as before any dialog, `STORE.md` §618.

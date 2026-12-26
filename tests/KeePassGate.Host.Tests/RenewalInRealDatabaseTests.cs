@@ -378,6 +378,7 @@ namespace KeePassGate.Host.Tests
         [TestCase("unsaved", TestName = "a refusal whose save did not land is taken back out, holds for this session and is told")]
         [TestCase("summary entry", TestName = "a refusal while an entry dialog holds the summary entry holds for this session and is told")]
         [TestCase("stopped", TestName = "a refusal into a store that stopped holds for this session and is told")]
+        [TestCase("outdated", TestName = "a refusal into a store of a later form holds for this session and is told")]
         public void A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told(string cause)
         {
             // Each arises once the operator has answered, under the dialog, where the questions
@@ -429,6 +430,11 @@ namespace KeePassGate.Host.Tests
                             _database.Database.Modified = false;
                             before = null;
                             break;
+                        case "outdated":
+                            new StoredAdmissions(_database.Database).HoldBack("outdated");
+                            _database.Database.Modified = false;
+                            before = null;
+                            break;
                     }
                 };
 
@@ -466,10 +472,10 @@ namespace KeePassGate.Host.Tests
                 Assert.That(renewal.Told[0], Does.EndWith("." + Environment.NewLine + "Renewal stays refused until KeePass exits."));
 
                 _failSaves = false;
-                if (cause == "stopped")
+                if (before == null)
                 {
-                    // A store that stopped holds the gate back, `STORE.md` §656, which is what the
-                    // next renewal is told before any answer.
+                    // Such a store holds the gate back, `STORE.md` §656, which is what the next
+                    // renewal is told before any answer.
                     return;
                 }
 

@@ -1363,8 +1363,11 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   the API stays, and the message reads "The save of the answer to the renewal could not be
   confirmed: " and the reason. The client is answered `403 refused` whatever came of the write, and
   nothing waits for a later save: no listener on KeePass's saves writes an answer, and nothing is
-  told at exit. Held by `RenewalHandlerTests` and
-  `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told`.
+  told at exit. Held by `RenewalHandlerTests`,
+  `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told`,
+  `RenewalInRealDatabaseTests.A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_told`
+  and, for a store out of room,
+  `DatabaseWriterTests.A_standing_answer_a_frozen_store_has_no_room_for_is_refused_naming_the_store_full_and_what_makes_room`.
   **This reverses holding an answer the database could not take in the plugin's memory for the next
   save of its database**, the plugin's own writes from 2026-10-14 and every save from 2026-11-04,
   with a message at exit, from 2026-11-08, naming each answer no save had taken. Whether an answer
@@ -1449,15 +1452,15 @@ behind by an authority recreated or deleted in that time, is answered `401 unpai
 issued. **And the write asks it once more, under the writer's lock**, in the store as the write's
 own turn reads it: the record still admits its certificate, and it is still the entry the operator
 approved against, so a revocation landing after the handler last read it, or the certificate given
-up by the client on another connection, is found under the lock it was written under rather than
-overtaken. **So is a standing answer about the client** that arrived since the handler last read
-the store: the approval is let go, nothing is issued, and the renewal is answered with that answer
-at once, `409 forever` or `409 too early` with `notBefore` as the write's reading gives it, and
-written down as refused without asking, as an answer standing before the dialog is. The record is
-compared by its entry, where it was compared by a digest of its stored text: a record of the store
-is written once, so the same entry is the same content, `STORE.md` §627. An authority recreated or
-deleted after the handler last read it is found there as well, by the plan of the write, and
-answered `401 unpaired` with the approval used up and nothing written, held by
+up by the client on another connection, is found rather than overtaken: both are made on KeePass's
+thread, where the write reads. **So is a standing answer about the client** that arrived since the
+handler last read the store: the approval is let go, nothing is issued, and the renewal is answered
+with that answer at once, `409 forever` or `409 too early` with `notBefore` as the write's reading
+gives it, and written down as refused without asking, as an answer standing before the dialog is.
+The record is compared by its entry, where it was compared by a digest of its stored text: a record
+of the store is written once, so the same entry is the same content, `STORE.md` §627. An authority
+recreated or deleted after the handler last read it is found there as well, by the plan of the
+write, and answered `401 unpaired` with the approval used up and nothing written, held by
 `RenewalHandlerTests.An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go`
 and
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_recreated_before_its_write_is_answered_unpaired_with_nothing_written`.

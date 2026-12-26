@@ -4286,8 +4286,9 @@ the same store key is the same content. It rules out a digest of a stored text, 
 does not keep. **The approval is written only where that admission still admits its
 certificate**, in the reading of the write's own turn, and not merely where an entry is present
 under the identifier: an admission whose client was revoked, whose certificate was taken away,
-whose issuer was retired, or that reads no more since the operator answered, makes the approval
-stale, and the renewal is answered `401 unpaired` with nothing written. *Held by*
+or that reads no more since the operator answered, makes the approval stale, and the renewal is
+answered `401 unpaired` with nothing written; one whose issuer was retired is found by the plan,
+as above. *Held by*
 `ApprovalBookTests.A_renewal_is_written_only_while_the_admission_approved_against_is_in_force_and_reads`:
 written while the admission is in force, and stale once its client is revoked, its certificate
 taken away or a second admission names the certificate;
