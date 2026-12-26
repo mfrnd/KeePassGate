@@ -605,7 +605,9 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
 
-            using (var first = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            // The first past its dates: a line is owed for each certificate, whatever its dates.
+            var past = DateTimeOffset.UtcNow.AddDays(-2);
+            using (var first = Minted.Named("CN=agent-fictitious").Lasting(past, past.AddDays(1)).SelfSigned().Read())
             using (var renewed = _issuer.IssueClientToRead("agent-fictitious", "reader"))
             {
                 var pairing = Admit(first);
