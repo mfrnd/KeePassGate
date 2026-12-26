@@ -970,11 +970,8 @@ def _client_key(bundle: dict[str, Any]) -> str:
 
 
 def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
-    """The text about the identity, beside the client key `_client_key` read.
-
-    The rest is the part of the bundle nothing else checks.
-    """
-    profiles = bundle.get("profiles") or []
+    """The text about the identity, beside the client key `_client_key` read, each required."""
+    profiles = bundle.get("profiles")
     if not isinstance(profiles, list) or not all(isinstance(name, str) for name in profiles):
         # `list()` over a string spells it out one character at a time, and the operator is
         # then shown six profiles nobody approved.
@@ -982,24 +979,14 @@ def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
 
     details = {
         "port": port,
-        "subject": _optional(bundle, "subject"),
-        "database": _optional(bundle, "database"),
-        "expires": _optional(bundle, "expires"),
+        "subject": _text(bundle, "subject"),
+        "database": _text(bundle, "database"),
+        "expires": _text(bundle, "expires"),
         "profiles": list(profiles),
         "clientKey": client_key,
     }
 
     return json.dumps(details, indent=2).encode("utf-8") + b"\n"
-
-
-def _optional(bundle: dict[str, Any], key: str) -> str:
-    """Text the bundle may leave out, which is not the same as text it set to null.
-
-    `get` with a default fires only on absence, so a JSON `null` travels all the way to `str()`
-    and comes back as the four letters `None`.
-    """
-    value = bundle.get(key)
-    return value if isinstance(value, str) else ""
 
 
 def prepare(

@@ -504,8 +504,8 @@ def test_a_certificate_is_offered_until_the_leeway_has_passed_and_not_after(
 
 @pytest.mark.parametrize(
     "expires",
-    ["", "whenever", "2001-02-03", "2001-02-03T04:05:06Z"],
-    ids=["none", "a word", "a day", "a moment past"],
+    ["whenever", "2001-02-03", "2001-02-03T04:05:06Z"],
+    ids=["a word", "a day", "a moment past"],
 )
 def test_the_expiry_client_json_stores_refuses_nothing(
     expires: str, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate

@@ -693,14 +693,17 @@ def test_a_first_pairing_that_is_refused_leaves_no_orphaned_key(
     assert not where.exists() or list(where.iterdir()) == []
 
 
-def test_a_null_where_text_was_expected_is_stored_as_nothing(
-    tmp_path: Path, bundle: dict[str, Any]
+@pytest.mark.parametrize(
+    ("member", "empty"),
+    [("subject", None), ("database", None), ("expires", None), ("profiles", None), ("expires", "")],
+)
+def test_a_bundle_that_leaves_a_required_member_empty_is_refused(
+    tmp_path: Path, bundle: dict[str, Any], member: str, empty: str | None
 ) -> None:
-    # `get(key, "")` fires only on absence, so a JSON null used to reach `str()` and come back as
-    # the four letters `None`.
-    bundle["subject"] = None
+    bundle[member] = empty
 
-    assert credentials.save(tmp_path / "kept", 45678, bundle).subject == ""
+    with pytest.raises(ProtocolError, match=member):
+        credentials.save(tmp_path / "kept", 45678, bundle)
 
 
 def test_the_authority_is_written_as_the_certificate_it_parsed(

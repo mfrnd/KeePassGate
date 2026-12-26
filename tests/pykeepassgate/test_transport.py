@@ -997,20 +997,27 @@ class TestTheAnswerIsFramedRatherThanEnded:
         ) as connection, pytest.raises(TransportError, match="short of its own content length"):
             connection.send("GET", "/gate/whoami")
 
-    def test_an_answer_that_declares_no_length_is_taken_as_it_stands(
+    def test_an_answer_that_declares_no_length_is_taken_from_a_head_alone(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
-        # What an answer to a HEAD looks like. RFC 9110 section 9.3.2 permits the missing length,
-        # and the gate serves HEAD everywhere it serves GET, so refusing this would refuse half
-        # the routes there are.
+        # RFC 9110 section 9.3.2 permits the missing length on the answer to a HEAD, which has no
+        # body. A GET answered so could be cut short anywhere and read as whole.
         gate.declare = ""
-        gate.handler = lambda path, body, client: (200, '{"ok": true}')
+        gate.handler = lambda path, body, client: (200, "")
         context = transport.paired_context(authority.pem, client_certificate.pem)
 
         with transport.connect(
             gate.port, context, "abc.def.kpg", connection_timeout=PEER_TIMEOUT
         ) as connection:
-            assert connection.send("GET", "/gate/whoami").body == '{"ok": true}'
+            assert connection.send("HEAD", "/gate/whoami").status == 200
+
+        with (
+            transport.connect(
+                gate.port, context, "abc.def.kpg", connection_timeout=PEER_TIMEOUT
+            ) as connection,
+            pytest.raises(ProtocolError, match="does not state how long it is"),
+        ):
+            connection.send("GET", "/gate/whoami")
 
     def test_a_length_that_is_not_a_number_is_refused(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued

@@ -88,27 +88,21 @@ def _text(body: dict[str, Any], key: str) -> str:
     return value
 
 
-def _optional(body: dict[str, Any], key: str) -> str | None:
-    """Text the gate may answer with `null`, which stays `None` rather than becoming the word."""
-    value = body.get(key)
-    if value is not None and not isinstance(value, str):
-        raise ProtocolError(f"the gate's answer has no {key} this client can read")
-
-    return value
-
-
 def _nullable(body: dict[str, Any], key: str) -> str | None:
-    """A value the gate answers with `null` when it is withheld, and always answers.
+    """Text the gate may answer with `null`, and always answers.
 
-    `None` here is the gate's `null`, which `Fields` turns into a name with no value behind it.
+    `None` here is the gate's `null`, a value withheld or the parent of the root group.
     A member that is missing is not that: the document declares it on every answer that carries
-    it, so its absence is an answer this client cannot read rather than one it can read as
-    withheld or as empty.
+    it, so its absence is an answer this client cannot read.
     """
     if key not in body:
         raise ProtocolError(f"the gate's answer has no {key} this client can read")
 
-    return _optional(body, key)
+    value = body[key]
+    if value is not None and not isinstance(value, str):
+        raise ProtocolError(f"the gate's answer has no {key} this client can read")
+
+    return value
 
 
 def _flag(body: dict[str, Any], key: str) -> bool:
@@ -370,7 +364,7 @@ class Group:
         return cls(
             uuid=_text(body, "uuid"),
             name=_text(body, "name"),
-            parent=_optional(body, "parent"),
+            parent=_nullable(body, "parent"),
             created=_moment(body.get("created")),
             modified=_moment(body.get("modified")),
             read_notes=_text(body, "notes"),
@@ -383,7 +377,7 @@ class Group:
         return cls(
             uuid=_text(body, "uuid"),
             name=_text(body, "name"),
-            parent=_optional(body, "parent"),
+            parent=_nullable(body, "parent"),
             created=_moment(body.get("created")),
             modified=_moment(body.get("modified")),
         )
@@ -595,7 +589,7 @@ class Entry:
 
     @classmethod
     def read(cls, body: dict[str, Any], etag: str | None = None) -> Entry:
-        """One out of a read, which carries everything the entry holds, and its tag."""
+        """One out of a read, which carries every string the entry holds, by name, and its tag."""
         # A `null` is a protected value this client may not read, which `Fields` keeps as a name
         # with no value behind it: never the word "None", and never an empty string.
         return cls(

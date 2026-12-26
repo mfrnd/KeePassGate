@@ -1428,6 +1428,7 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
     ("a null uuid", {"uuid": None}, lambda c: c.create_group("x")),
     ("a uuid that is a number", {"uuid": 7}, lambda c: c.create_group("x")),
     ("names rather than groups", {"groups": ["root"]}, lambda c: c.groups()),
+    ("a group with no parent", {"groups": [{"uuid": UUID, "name": "x"}]}, lambda c: c.groups()),
     ("a group with no name", {"groups": [{"uuid": UUID, "parent": None}]}, lambda c: c.subgroups()),
     ("an entry with no group", {"entries": [{"uuid": UUID, "title": "x"}]}, lambda c: c.entries()),
     (
@@ -1594,8 +1595,10 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
 @pytest.mark.parametrize(
     "made",
     [
-        lambda times: Group.read({"uuid": UUID, "name": "x", "notes": "", **times}),
-        lambda times: Group.listed({"uuid": UUID, "name": "x", **times}),
+        lambda times: Group.read(
+            {"uuid": UUID, "name": "x", "parent": None, "notes": "", **times}
+        ),
+        lambda times: Group.listed({"uuid": UUID, "name": "x", "parent": None, **times}),
         lambda times: Entry.listed(
             {"uuid": UUID, "group": UUID, "title": "x", "url": "", **times}
         ),

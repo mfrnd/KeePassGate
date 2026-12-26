@@ -1066,7 +1066,7 @@ class Connection:
         except (OSError, ssl.SSLError) as error:
             raise TransportError(f"the connection failed: {error}") from error
 
-        return _parse(raw)
+        return _parse(raw, bodiless=method == "HEAD")
 
     def close(self) -> None:
         """Close the socket, whatever state it is in."""
@@ -1751,7 +1751,7 @@ class _ChunkedBody:
         return "before its last chunk"
 
 
-def _parse(raw: bytes) -> Response:
+def _parse(raw: bytes, bodiless: bool = False) -> Response:
     """Read the status line and the body, and nothing else.
 
     An answer is framed by a `Content-Length` or in chunks, and the body is what follows the
@@ -1765,10 +1765,9 @@ def _parse(raw: bytes) -> Response:
     answer indistinguishable from a complete answer, and an answer whose body never arrived
     would become an empty object. A caller cannot tell that from a gate that answered so.
 
-    **Except on an answer framed by neither**, which is what the answer to a `HEAD` is: it
-    carries no `Content-Length` at all, as RFC 9110 section 9.3.2 permits, and is read to the
-    close. It has no body, so there is nothing a close could cut short, and a length that is
-    missing is not the peer's defect there.
+    **An answer framed by neither is taken for a `HEAD` alone**, `bodiless`: it carries no
+    `Content-Length` at all, as RFC 9110 section 9.3.2 permits, and has no body a close could cut
+    short. Any other answer states nowhere that it is whole, so it is refused.
     """
     if not raw:
         raise TransportError("the connection was closed without an answer")
@@ -1802,6 +1801,9 @@ def _parse(raw: bytes) -> Response:
             raise TransportError(
                 f"the answer stopped {declared - len(body)} bytes short of its own content length"
             )
+
+        if declared is None and not bodiless:
+            raise ProtocolError("the answer does not state how long it is")
 
         if declared is not None and len(body) > declared:
             raise ProtocolError("the answer goes on past its own content length")

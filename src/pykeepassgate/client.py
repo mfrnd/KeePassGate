@@ -436,8 +436,9 @@ class GateClient:
         waits for: a gate whose version it does not work with, `API.md` §411, raises
         `IncompatibleGate` here, naming both versions, and so does every request after it.
 
-        Every member is read as the document declares it, as every other answer's are: `bool`
-        would read the text "false" as true, and `str` a `null` as the word "None".
+        Every member this client hands on is read as the document declares it, here and in every
+        other answer: `bool` would read the text "false" as true, and `str` a `null` as the word
+        "None". The `count` of a listing and the `ok` of a write are not read.
         """
         return self._status(self._exchange("GET", STATUS_PATH, None, _refuse, comparing=False))
 
