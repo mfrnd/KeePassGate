@@ -143,10 +143,11 @@ class Renewal:
     Beside a `retired`, `unrevoked` is `None` when the gate took the certificate back and only
     removing what was stored for it failed.
 
-    `stopped_by` is what ended giving it up before a wait on a refusal, and `None` when nothing did:
-    what this client's `on_wait` raised before that wait, or the `TypeError` for what it handed
-    back. `unrevoked` beside it is the refusal that wait was for, a `GateBusy`, a `DatabaseLocked`
-    or an `AuthorityUndecided`, which leaves the old certificate admitted, and `retired` is where
+    `stopped_by` is what a callable of the program's own ended giving it up with, and `None` when
+    nothing did: what `on_wait` raised before a wait on a refusal or the `TypeError` for what it
+    handed back, with that refusal as `unrevoked`, a `GateBusy`, a `DatabaseLocked` or an
+    `AuthorityUndecided`, which leaves the old certificate admitted, or what `dial` raised or the
+    `TypeError` for what it handed back, with a `TransportError` as `unrevoked`. `retired` is where
     the old identity is kept, as after any other refusal.
 
     **`unrevoked` and `stopped_by` carry their tracebacks**, which lead back through the frames
@@ -2867,6 +2868,9 @@ def _revoked(
     callback raising `NotAdmitted` as a certificate given up already. What is no `Exception`, a
     `KeyboardInterrupt` or a `SystemExit`, is raised as it came either way.
 
+    **What the program's own `dial` raises is handed back the same way** with `carry`, beside a
+    `TransportError` naming it, since the renewal has landed by then.
+
     `stopped` is emptied on the way out, whichever way that is, and nothing handed back stays
     bound here, since the refusal is read off the list and `raised` is unbound as its handler
     ends. What the list holds carries a traceback, and the traceback this frame, so the list, the
@@ -2892,7 +2896,10 @@ def _revoked(
         if isinstance(raised, GateError):
             return raised, None
 
-        raise
+        if not carry:
+            raise
+
+        return TransportError(f"giving it up stopped at {type(raised).__name__}: {raised}"), raised
     finally:
         stopped.clear()
 

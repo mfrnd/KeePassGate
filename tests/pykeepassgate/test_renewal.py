@@ -2733,6 +2733,35 @@ def reads_held(patched: pytest.MonkeyPatch, locked: Path) -> None:
     patched.setattr(Path, "read_text", reading_text)
 
 
+@pytest.mark.parametrize("returned", [False, True], ids=["raises", "hands back no socket"])
+def test_a_dial_that_fails_while_the_old_certificate_is_given_up_is_noted_on_the_renewal(
+    gate: FakeGate, paired: GateClient, renewing: Gate, returned: bool
+) -> None:
+    # Raised, it read as a renewal that failed, though the client and the disk held the new one.
+    dials: list[str] = []
+
+    def dial(host: str, port: int, timeout: float) -> Any:
+        if [path for path, _, _ in renewing.seen] != ["/gate/renew"]:
+            return transport.create_connection(host, port, timeout)
+        dials.append(host)
+        if returned:
+            return object()
+        raise LookupError("the relay has gone")
+
+    paired._dial = dial
+    where = paired.credentials.directory
+
+    renewal = paired.renew()
+
+    assert len(dials) == 1
+    assert type(renewal.stopped_by) is (TypeError if returned else LookupError)
+    assert isinstance(renewal.unrevoked, TransportError)
+    assert str(renewal.stopped_by) in str(renewal.unrevoked)
+    assert renewal.retired == where.with_name("default.retired")
+    assert api.load(renewal.retired).expires == "2126-08-15T09:00:00Z"
+    assert paired.credentials.expires == "2127-01-02T03:04:05Z"
+
+
 @pytest.mark.parametrize("beside", [False, True])
 def test_a_file_held_open_right_after_the_write_is_named_with_the_renewal_that_landed(
     paired: GateClient, renewing: Gate, beside: bool

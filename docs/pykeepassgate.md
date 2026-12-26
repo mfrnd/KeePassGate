@@ -467,7 +467,8 @@ took the certificate back and only removing its files failed. In each case `revo
 given up stops giving it up there, and `renew` returns all the same: `renewal.stopped_by` is what
 the callback raised, or the `TypeError` for what it handed back, `unrevoked` the refusal it was
 called to wait out, and `retired` where the old identity is kept. `stopped_by` is `None` otherwise.
-Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the callback raises
+A `dial` of the program's own that raises there is reported the same way, with a `TransportError` as
+`unrevoked`. Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the callback raises
 leaves `renew` as it came, with the renewal made all the same.
 
 ## Reach a KeePass on another machine
@@ -518,8 +519,9 @@ everything else are layered over whatever it returns, unchanged, and each wait o
 bounded by `connection_timeout` as on any other. It is how a program reaches a gate through
 something of its own: a relay that bridges a socket pair to its standard input and output, a socket
 the process that started it handed over, or a proxy that answers with a connected one. The host is
-the dial's to read, so it can name anything the dial understands. The command line has no such
-option, because a callable is not something an argument can carry.
+the dial's to read, so it can name anything the dial understands. An `OSError` it raises becomes a
+`TransportError`, and anything else reaches the caller as it was raised. The command line has no
+such option, because a callable is not something an argument can carry.
 
 ```python
 import socket
