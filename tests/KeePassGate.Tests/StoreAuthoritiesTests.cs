@@ -39,11 +39,29 @@ namespace KeePassGate.Tests
             Assert.That(StoreAuthorities.Served(reading), Is.EqualTo(id));
         }
 
+        [Test]
+        public void An_authority_the_tree_holds_twice_is_a_single_authority_and_served()
+        {
+            // As a merge leaves it that brought in a file holding the entry twice, until KeePass
+            // gives the second an identifier of its own at the next save.
+            var store = new MemoryStore();
+            var id = StoreSeeds.Authority(store);
+            var once = store.Read();
+
+            var twice = StoreReading.Afresh(
+                store.Candidates.Concat(store.Candidates.Where(candidate => candidate.Hex == once.Answering.Single().Hex)).ToList(), store.Deletions);
+
+            Assert.That(twice.State, Is.EqualTo(StoreState.Whole), twice.Reason);
+            Assert.That(StoreAuthorities.Served(twice), Is.EqualTo(id));
+        }
+
         [TestCase("an id that is not the digest of its certificate")]
         [TestCase("a host its authority did not issue")]
         [TestCase("a key that is not its certificate's own")]
         [TestCase("a member missing")]
         [TestCase("a gate key of the wrong length")]
+        [TestCase("a gate key that does not read")]
+        [TestCase("a host that does not read")]
         public void An_authority_that_passes_its_check_and_is_not_whole_is_damaged_gives_its_key_and_is_retired_by_Recreate(string damage)
         {
             var store = new MemoryStore();
@@ -57,6 +75,10 @@ namespace KeePassGate.Tests
             {
                 Assert.That(authority.Presence, Is.EqualTo(AuthorityPresence.Damaged));
                 Assert.That(authority.Problems, Is.Not.Empty);
+                if (damage.EndsWith("does not read", StringComparison.Ordinal))
+                {
+                    Assert.That(authority.Problems, Is.EqualTo(new[] { damage.Contains("gate key") ? "The gate key cannot be read." : "The host certificate cannot be read." }));
+                }
             }
 
             // Answered by its `id` and never served: no material is read for a connection.
@@ -385,6 +407,12 @@ namespace KeePassGate.Tests
                         break;
                     case "a gate key of the wrong length":
                         members["sniKey"] = Convert.ToBase64String(new byte[5]);
+                        break;
+                    case "a gate key that does not read":
+                        members["sniKey"] = "not base64";
+                        break;
+                    case "a host that does not read":
+                        members["host"] = "not base64";
                         break;
                     case "every problem at once":
                         members["sniKey"] = Convert.ToBase64String(new byte[8]);

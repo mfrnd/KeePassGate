@@ -411,7 +411,9 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The authorities that stand under the key: in force, and named by no retirement, by
-        /// record, item or deletion record, `STORE.md` §614. In the order of their identifiers.
+        /// record, item or deletion record, `STORE.md` §614. In the order of their identifiers, and
+        /// each once by its `id`, so that an entry the tree holds twice is no second authority to
+        /// decide between.
         /// </summary>
         public IReadOnlyList<FoundRecord> Authorities { get; private set; }
 
@@ -732,6 +734,8 @@ namespace KeePassGate.Store
                 .Where(record => record.Is(StoreKinds.Authority) && record.InForce
                                  && !retired.Contains(record.Form.Member(StoreKinds.Id)))
                 .OrderBy(record => record.Hex, StringComparer.Ordinal)
+                .GroupBy(record => record.Form.Member(StoreKinds.Id), StringComparer.Ordinal)
+                .Select(alike => alike.First())
                 .ToList();
 
             made.Room = made.Measured(keptByDeletion ?? Array.Empty<KeyValuePair<string, string>>());
