@@ -4203,9 +4203,10 @@ lift lost with an unsaved database leaves the refusal of the file standing, the 
 §626, it is read back after its save by its own entries: each entry the plan added is in the
 tree under its identifier, with the strings the plan gave it. A certificate given up is believed
 as every change is, on the flag and the file. What a whole reading would add, a decision that
-arrived inside the save, is answered at the client's next request, and a whole reading walks
-every entry on KeePass's thread. It rules out believing an admission on the flag and the file
-alone, and a second walk of the tree in the turn. *Held by*
+arrived inside the save, is answered at the client's next request, and a whole reading checks
+every record on KeePass's thread. So the tree is searched for each entry the plan added, and the
+store is not read again. That rules out believing an admission on the flag and the file alone.
+*Held by*
 `PairingInRealDatabaseTests.An_admission_missing_or_changed_in_the_tree_after_its_save_is_taken_back_out_and_hands_nothing_over`;
 a renewal goes through the same method of the writer. **A write whose plan adds no record of
 kind `client` is refused before the condition is asked** (this document's own). Read back by

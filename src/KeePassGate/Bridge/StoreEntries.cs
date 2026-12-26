@@ -111,7 +111,7 @@ namespace KeePassGate.Bridge
         /// <summary>
         /// Whether every record a write added is in the tree under its identifier, with the strings
         /// it was composed with: what a pairing's or a renewal's write is read back by after its
-        /// save, `STORE.md` §627, without a second walk of the tree.
+        /// save, `STORE.md` §627. The tree is searched for each of them, and the store is not read.
         /// </summary>
         public static bool Holds(PwDatabase database, IEnumerable<StoreRecord> added)
         {
