@@ -32,8 +32,8 @@ failure is a sentence on standard error and an exit code either way, and is prin
 was found only where something was: `renew` that kept the certificate before, `revoke` whose
 files would not all go, and `status` answered that the gate is not serving.
 
-**Every standard stream is UTF-8**, whatever the code page, as Python 3.15 makes them by default:
-a listing written to a file or a pipe on Windows was encoded as cp1252 and died part way through
+**A file or a pipe is UTF-8**, whatever the code page, as Python 3.15 makes them by default: a
+listing written to a file or a pipe on Windows was encoded as cp1252 and died part way through
 at the first name beyond it, and a value piped in was decoded as cp1252 and stored as other text.
 **Or what `PYTHONIOENCODING` names**, as Python reads that variable, which is how output is matched
 to a reader that decodes it with another code page. Plain output on its way to such a reader, as
@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import contextlib
 import ctypes
 import errno
 import getpass
@@ -260,37 +261,38 @@ _NO_LINE = (
 
 
 def _encoded_streams() -> None:
-    """Read and write UTF-8 on every standard stream, or what `PYTHONIOENCODING` names.
+    """Read and write UTF-8 on the standard streams that would otherwise take the code page.
 
-    On Windows a stream that is not a console takes the code page, cp1252 here, so plain output
-    written to a file or a pipe raised `UnicodeEncodeError` part way through a listing at the
-    first name it cannot encode, after the rows before it were written, and a value piped in was
-    decoded as cp1252: `ä` sent as UTF-8 arrived as two other letters, and was stored so. A
-    console was never the problem, since Python reads and writes a console in UTF-16. Python
-    3.15 makes UTF-8 the default for all three, PEP 686, and this makes the same choice now.
+    On Windows a file or a pipe takes the code page, cp1252 here, so plain output raised
+    `UnicodeEncodeError` part way through a listing at the first name it cannot encode, after the
+    rows before it were written, and a value piped in was decoded as cp1252: `ä` sent as UTF-8
+    arrived as two other letters, and was stored so. Python 3.15 makes UTF-8 the default, PEP 686,
+    and this makes the same choice now.
+
+    **Everything else keeps the encoding Python gave it**: a terminal, and every stream where
+    `PYTHONIOENCODING` names an encoding, which Python applied as it started, to a file and a pipe
+    and not to a Windows console. That is the way to write for a reader that decodes with another
+    code page, which `OutputEncodingWarning` names. A stream that is not a text wrapper over a
+    file, as a test's capture may be, is left as it is, and so is input a program calling `main`
+    has read from already, whose encoding can no longer change.
 
     **Input is strict**, so a value piped in that is not UTF-8 is refused by `_secret` rather than
-    stored as something else, and a byte order mark at its start is dropped, which is what
-    Windows PowerShell puts there when told to send UTF-8. **Output never fails**: a character
-    UTF-8 cannot encode, which only a lone surrogate is, is written as its escape. A stream that
-    is not a text wrapper over a file, as a test's capture may be, is left as it is.
-
-    **`PYTHONIOENCODING` decides where it is set**, as Python's documentation has it: its encoding
-    for all three streams, and its error handler for input and output, standard error keeping its
-    escapes as Python's own does. That is the way to write for a reader that decodes with another
-    code page, which `OutputEncodingWarning` names. What it leaves out is this client's default,
-    and UTF-8 named there is read as UTF-8 is read without it, a byte order mark dropped.
+    stored as something else. **Output never fails**: a character the encoding lacks, which for
+    UTF-8 only a lone surrogate is, is written as its escape. An error handler `PYTHONIOENCODING`
+    names is kept for both, standard error keeping its escapes as Python's own does.
     """
-    encoding, errors = _io_encoding()
+    named, errors = _io_encoding()
     # Python's own name for the handler: cspell:ignore backslashreplace
-    for stream, default, handler in (
-        (sys.stdin, "utf-8-sig", errors or "strict"),
-        (sys.stdout, "utf-8", errors or "backslashreplace"),
-        (sys.stderr, "utf-8", "backslashreplace"),
+    for stream, handler in (
+        (sys.stdin, errors or "strict"),
+        (sys.stdout, errors or "backslashreplace"),
+        (sys.stderr, "backslashreplace"),
     ):
         if isinstance(stream, io.TextIOWrapper):
-            named = default if encoding is None or _utf8(encoding) else encoding
-            stream.reconfigure(encoding=named, errors=handler)
+            # `None` keeps the encoding the stream has.
+            encoding = None if named or stream.isatty() else "utf-8"
+            with contextlib.suppress(io.UnsupportedOperation):
+                stream.reconfigure(encoding=encoding, errors=handler)
 
 
 def _io_encoding() -> tuple[str | None, str | None]:
@@ -304,15 +306,6 @@ def _io_encoding() -> tuple[str | None, str | None]:
 
     encoding, _, errors = os.environ.get("PYTHONIOENCODING", "").partition(":")
     return encoding or None, errors or None
-
-
-def _utf8(encoding: str) -> bool:
-    """Whether an encoding's name names UTF-8, with the byte order mark or without it.
-
-    Python has already found a codec for every name asked about: the variable's as it started, and
-    a stream's own.
-    """
-    return codecs.lookup(encoding).name in {"utf-8", "utf-8-sig"}
 
 
 def _warned(
@@ -1568,11 +1561,11 @@ def _secret(prompt: str) -> str:
         raise _Refused(_NO_LINE)
 
     try:
-        line = sys.stdin.readline()
+        # Less the byte order mark Windows PowerShell puts before what it sends as UTF-8.
+        line = sys.stdin.readline().removeprefix("\N{BYTE ORDER MARK}")
         more = sys.stdin.read(1) if line.endswith("\n") else ""
     except UnicodeDecodeError:
-        # Named as it was chosen, which is UTF-8 unless `PYTHONIOENCODING` chose another.
-        encoding = "UTF-8" if _utf8(sys.stdin.encoding) else sys.stdin.encoding
+        encoding = sys.stdin.encoding.upper()
         raise _Refused(
             f"standard input is not {encoding}, so what it holds would be stored as other text; "
             f"send it as {encoding}"

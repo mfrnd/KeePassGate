@@ -416,10 +416,11 @@ def test_plain_output_is_written_in_the_encoding_pythonioencoding_names(
 ) -> None:
     # For a reader that decodes with another code page. What the code page lacks is written as its
     # escape, as UTF-8 writes a lone surrogate, rather than ending the listing part way through.
+    # The stream is as Python hands it over with the variable set.
     monkeypatch.setenv("PYTHONIOENCODING", "cp437")
     answering(gate, {"attachments": [{"name": "ä.pem", "size": 1}, {"name": "€.pem", "size": 2}]})
     written = io.BytesIO()
-    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(written, encoding="cp1252"))
+    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(written, encoding="cp437"))
 
     assert cli.main(["attachments", UUID, "--directory", str(kept)]) == 0
 
@@ -433,32 +434,55 @@ def test_the_error_handler_pythonioencoding_names_is_kept_for_input_and_output(
 ) -> None:
     # Standard error keeps its escapes whatever the variable names, as Python's own reading of it
     # has it, so a sentence about a failure never fails to be written.
-    monkeypatch.setenv("PYTHONIOENCODING", "ascii:replace")
+    monkeypatch.setenv("PYTHONIOENCODING", ":replace")
     for name in ("stdin", "stdout", "stderr"):
-        monkeypatch.setattr(f"sys.{name}", io.TextIOWrapper(io.BytesIO(), encoding="utf-8"))
+        monkeypatch.setattr(f"sys.{name}", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
 
     cli._encoded_streams()
 
-    assert (sys.stdin.encoding, sys.stdin.errors) == ("ascii", "replace")
-    assert (sys.stdout.encoding, sys.stdout.errors) == ("ascii", "replace")
+    assert (sys.stdin.encoding, sys.stdin.errors) == ("utf-8", "replace")
+    assert (sys.stdout.encoding, sys.stdout.errors) == ("utf-8", "replace")
     # Python's own name for the handler: cspell:ignore backslashreplace
-    assert (sys.stderr.encoding, sys.stderr.errors) == ("ascii", "backslashreplace")
+    assert (sys.stderr.encoding, sys.stderr.errors) == ("utf-8", "backslashreplace")
 
 
-def test_utf8_named_by_pythonioencoding_is_read_as_utf8_is_without_it(
-    monkeypatch: pytest.MonkeyPatch,
+class _Terminal(io.TextIOWrapper):
+    """A stream over a terminal, which is a text wrapper as a stream over a file is."""
+
+    def isatty(self) -> bool:
+        return True
+
+
+@pytest.mark.parametrize("named", [None, "cp437"], ids=["nothing named", "a code page named"])
+@pytest.mark.parametrize(
+    "encoding", ["utf-8", "cp850"], ids=["console", "console in Python's legacy mode"]
+)
+def test_a_terminal_keeps_the_encoding_python_gave_it(
+    monkeypatch: pytest.MonkeyPatch, named: str | None, encoding: str
 ) -> None:
-    # A byte order mark, which Windows PowerShell puts before what it sends as UTF-8, is still
-    # dropped from input, and output still starts with none.
-    monkeypatch.setenv("PYTHONIOENCODING", "UTF8")
-    piped = "\N{BYTE ORDER MARK}rotated\n".encode()
-    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(piped), encoding="cp1252"))
-    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
+    # A Windows console takes UTF-8 whatever `PYTHONIOENCODING` names, and the code page in
+    # Python's legacy mode: anything else written to it shows as other text.
+    if named is not None:
+        monkeypatch.setenv("PYTHONIOENCODING", named)
+
+    monkeypatch.setattr("sys.stdout", _Terminal(io.BytesIO(), encoding=encoding))
 
     cli._encoded_streams()
 
-    assert sys.stdin.read() == "rotated\n"
-    assert sys.stdout.encoding == "utf-8"
+    assert (sys.stdout.encoding, sys.stdout.errors) == (encoding, "backslashreplace")
+
+
+def test_input_read_before_the_command_line_is_called_is_left_as_it_is(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A program that read its own input and then calls `main`, which raised
+    # `io.UnsupportedOperation` whatever the command: a stream read from takes no other encoding.
+    answering(gate, {"attachments": []})
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"own\nrest\n"), encoding="ascii"))
+    assert sys.stdin.readline() == "own\n"
+
+    assert cli.main(["attachments", UUID, "--directory", str(kept)]) == 0
+    assert sys.stdin.readline() == "rest\n"
 
 
 @pytest.mark.parametrize(

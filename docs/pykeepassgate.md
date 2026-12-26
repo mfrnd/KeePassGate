@@ -1200,8 +1200,8 @@ so that nothing can print a row that is not there.
 anything else, with every value exactly as stored, and only ASCII, so a console whose code page
 holds less than the database does still prints it. **Both are written as UTF-8** to a file or a
 pipe, whatever the code page, as Python 3.15 writes by default, or in the encoding
-`PYTHONIOENCODING` names, which decides for all three standard streams as Python's documentation
-has it. Whatever reads the output has to read it the same way.
+`PYTHONIOENCODING` names. Whatever reads the output has to read it the same way. A console shows
+every character whichever is set, since on Windows Python leaves the variable's encoding out there.
 
 **PowerShell does not, until it is told to.** Windows PowerShell and PowerShell decode what a
 program prints with the console's code page, 437 on an English Windows, so

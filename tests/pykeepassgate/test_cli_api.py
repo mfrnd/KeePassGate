@@ -842,11 +842,11 @@ def test_a_value_piped_in_that_the_named_encoding_cannot_read_is_refused_by_that
     # `PYTHONIOENCODING` chose the encoding, so the refusal names that encoding rather than UTF-8.
     monkeypatch.setenv("PYTHONIOENCODING", "ascii")
     sent = _created(gate)
-    stdin = io.TextIOWrapper(io.BytesIO("ä\n".encode()), encoding="cp1252")
+    stdin = io.TextIOWrapper(io.BytesIO("ä\n".encode()), encoding="ascii")
     monkeypatch.setattr("sys.stdin", stdin)
 
     assert cli.main(["add", "--title", "x", "--password", "--directory", str(kept)]) == 2
-    assert "standard input is not ascii" in capsys.readouterr().err
+    assert "standard input is not ASCII" in capsys.readouterr().err
     assert sent == []
 
 
