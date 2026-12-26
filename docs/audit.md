@@ -360,8 +360,9 @@ that. A client's renewals and its revocation of itself count against the same al
 renewal refused by an earlier answer is answered at once and as often as it is asked. A change
 naming a string the entry does not hold is paced, wherever the rules would refuse a protected value
 on that entry, as a change of a protected value refused, whose second line takes a turn of its
-own: the two are answered alike, so that a program cannot tell which of an entry's custom names
-hold secrets, and pacing them alike keeps them alike. The turn counts against the allowance as a
+own: the two are answered alike, so that a program that may only change the entry cannot tell which
+of its custom names hold secrets, and pacing them alike keeps them alike. The turn counts against
+the allowance as a
 line does, inside the first thousand as well, so such a change spends two of them. Nothing is
 written for the turn, since nothing was refused, and the refusal's own line goes to the file's
 writer like every line, so neither answer waits for the file, and past a thousand lines waiting

@@ -383,10 +383,13 @@ the name is there, and answering the condition first would go against RFC 9110 s
 has a server ignore a condition on a request that would be refused without it. The same is conceded
 to `create`, whose `409` tells a client that may add and not list that a name is taken.
 
-**Which of an entry's custom names hold secrets is not conceded by the answer, and a secret and a
-missing name are paced alike.** A protected value the client may not write or strip is answered as a
-name that is not there, `404 no field`, before any condition is asked, so no such name is
-learned by a condition either, and only the refusal is written down as a second line beside the
+**A client that may change an entry, and may not read, list, strip or add to it, is not told which
+of the entry's custom names hold secrets, and a secret and a missing name are paced alike.** A
+protected value the client may not write or strip is answered as a
+name that is not there, `404 no field`, before any condition is asked, so no such name is learned by
+a condition either. A client that may add or strip as well learns it from two answers: the `409` of
+a create or the `412` of a strip tells that the name is there, and the `404 no field` of a change
+then tells that its value is protected. Only the refusal is written down as a second line beside the
 request's decision. Every line waits for its turn once a client has spent its burst, so a change
 naming a string the entry does not carry is charged the turn the refusal's line takes wherever a
 protected string would have been refused, with nothing written for it, `DESIGN.md` §120. The

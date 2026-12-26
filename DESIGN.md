@@ -2787,11 +2787,12 @@ to withhold. The audit says which it was.
 
 **Nor is it told by the pace of the answer, so two cases answered alike are paced alike**, the
 operator's ruling of 2026-12-19. A change of a protected string its caller may not set or take away
-and a change naming a string the entry does not hold are both `404 no field`, so that a
-caller cannot tell which of an entry's custom names hold secrets, and only the refusal writes a line
-beside the request's decision. The five standard names are on every entry KeePass or the gate makes,
-and `API.md` §410 concedes what a condition tells about them. Every line waits for its turn once a
-client has spent its burst, so the protected name was answered a turn later than the absent name,
+and a change naming a string the entry does not hold are both `404 no field`, so that a caller
+holding `update` alone cannot tell which of an entry's custom names hold secrets, and only the
+refusal writes a line beside the request's decision. The five standard names are on every entry
+KeePass or the gate makes, and `API.md` §410 concedes what a condition tells about them. Every line
+waits for its turn once a client has spent its burst, so the protected name was answered a turn
+later than the absent name,
 and the difference the answer withholds was there in the time it took. So where the gate answers two
 cases alike to withhold a difference the caller has no other way to learn, and writes a line for
 only the first, the second is charged the turn that line would take. `AccessCheck.Reaches`, asked
