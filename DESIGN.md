@@ -3195,8 +3195,8 @@ in KeePass's own settings, which is a KeePass decision rather than one this plug
 them. And an entry that goes into the bin leaves the reach of every rule, so its rule is no longer
 consulted for anything: recovering it is the operator's job, in KeePass, where they can see it.
 
-**A dialog reopens the question, and that is refused rather than repaired.** A database that has
-never had a bin gets a bin the first time something is removed, and the database settings dialog
+**A dialog reopens the question, and that is refused rather than repaired.** A database that uses a
+bin and holds none gets a bin the next time something is removed, and the database settings dialog
 holds a copy of that choice from the moment it opens: a bin made underneath it is undone by its OK,
 which would leave the entry sitting in a group that is no longer the bin, out of reach by its
 record and left for the operator to release. So a removal that would make the first bin is refused

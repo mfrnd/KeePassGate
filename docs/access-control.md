@@ -294,8 +294,8 @@ its name and the first characters of its identifier, and a group the database no
 **Not in this database**. **Release** serves each group ticked again under the rules that reach it
 where it sits, once the settings dialog's **OK** writes the release; **Cancel** on either writes
 nothing. The group the database names as its bin now is not listed: it stays out of reach as long as
-it is the bin. A group chosen as the recycle bin on the same dialog's **General** tab is not released
-at **OK** either, and the log gives the reason.
+it is the bin. A group chosen as the recycle bin on the same dialog's **Recycle Bin** tab is not
+released at **OK** either, and the log gives the reason.
 
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such
@@ -469,8 +469,8 @@ another in any other way: a letter from another script, or a space at the end, s
 of its own, which the entry's **Advanced** tab shows beside the others. A field's name holds no
 brace, as in KeePass's own dialog.
 
-**A removal can answer "busy" for a moment.** If the database has never had a recycle bin, the
-first removal makes one, and while the Database Settings dialog is open it holds its own copy of that
+**A removal can answer "busy" for a moment.** If the database uses a recycle bin and holds none, the
+next removal makes one, and while the Database Settings dialog is open it holds its own copy of that
 choice: making the bin underneath it would be undone by its OK. So the removal is refused until that
 dialog is closed, which is worth retrying rather than an error.
 
