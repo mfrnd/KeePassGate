@@ -185,7 +185,9 @@ the programs it serves, and the lines still reach the file in the order they wer
 is written again, a line in it states how many lines are missing and from when. Closing KeePass
 waits two seconds at most for the lines still waiting. A line still waiting when KeePass ends is
 lost however it ends, closed or crashed, by another plugin's fault as much as by this plugin's, so
-the last lines before a crash can be missing from the file while the debug output had them.
+the last lines before a crash can be missing from the file while the debug output had them. The
+debug output is written at once, so a trace listener that another plugin or a configuration file
+adds to KeePass can hold it up; KeePass itself adds none.
 
 ## Find the tab
 

@@ -2659,59 +2659,62 @@ as on the audit's queue, and the accept thread waited on it as it logged the fir
 refused at the ceiling: every connection after that waited unaccepted, with nothing logged, where
 the lockout above rests on those connections being refused. That was conceded, with the log left as
 it was, and the concession is withdrawn because it took away the very refusal the audit's bound
-relies on. Now every line goes to the trace at once, on the thread that logs it, and is handed to
-the log's own writer, the audit's `LineWriter` with a different answer at the bound: past 4096
-queued lines, `TraceGateLog.QueueBound`, a line is dropped, whichever thread logs it, rather than
-waited for. **The two answers differ because the lines do.** An audit line is evidence, and holding
-a request for room is the price of keeping it; a log line is a diagnostic the trace has already had,
-and a thread held for a log line was the fault. The bound counts the lines the writer is writing,
-as the audit's does, and the count is kept on the line queued last and not yet taken by a pass,
-which the dropped lines would have followed. Where every line queued is in the pass being written,
-the next line is queued past the bound to carry the count, so a full queue holds a line more than
-its bound at most. Once the file takes the line keeping the count it is followed by a single line
-naming how many were dropped and when the first of them was logged, stamped as the last was, in the
-same append, so the file reads in the order its lines were handed over and setting the file aside
-never parts the two. Where the file refuses that line, the count is carried to the next pass it
-takes and written ahead of that pass's lines, since every line it counts was handed over before
-them; a count still carried when the writer can no longer write is lost, which is only as the
-process ends with the file still refusing. Each append gives the file its whole text in a single
-write, through a stream that keeps none of it back to write again as it closes, so a count reaches
-the file once, unless Windows keeps part of a write that then fails, which a share can, and the
-count is then written again with the next pass the file takes, which begins on a line of its own
-as the audit's pass does after a failed append. 4096 is more than the requests the audit holds make
-by themselves while the same storage stalls, since each of the audit's thousand lines comes from a
-request whose connection logged a line or two as it was served, the connections held past that are
-capped by the ceiling, and the refusals beyond it are logged once a minute at most. **It bounds
-nothing else**: every connection naming a database logs a line as it is served or turned away, a
-handshake that fails and a database that is locked or cannot be served among them, and no such line
-is paced, so a program that can name the database, as every paired client can, fills the queue
-within seconds by making such connections as fast as it can. A connection past the ceiling is still
-refused then, and the line refusing it is dropped and counted like any other. A typical line is a
-few hundred bytes, so a full queue holds about a megabyte. **Two such lines are the resolver's**,
-each for a connection it turns away before TLS: an invitation whose database is not open, and a name
-two open copies of a database answer to. Each needs a name only a secret makes, an invitation's
-token or a database's gate key, and each writes a single line for the connection, no more than the
-handshake that fails writes for the same name where its database is open and served alone, so
-neither adds to what the holder of that secret can already write. **The line for a name nothing
-answers to is paced instead**, since such a connection costs a peer one packet and proves nothing:
-the first of a run is written at once and the rest are counted into the next, once a minute at most
-for each reason. Any name still reaches the resolver's line for open databases it could not read,
-because KeePass's thread could not be held still for the read, and that line is not paced. It comes
-once the connection has waited `ControlUiThread.HoldWait` in its place among the thirty-two the gate
-serves at once, so at most thirty-two every ten seconds from all peers together, or once a read that
-was let in has outlasted `HoldLimit`, one read at a time. Two more lines are not paced and wait for
-nothing: a listing of the open databases that throws, and a reading of a database's authorities that
-throws. No content of a database is known to make either throw. **A drop is no incident** and the
-window under Tools counts none, since storage that does not answer is no defect of the plugin's, and
-the trace is told once as a run of drops begins, decided under the writer's own lock, and again once
-the writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits
-for it once the audit's has been waited for, since the audit's writer reports to the log as it ends,
-within what is left of the same two seconds, and then leaves it running. So a line logged after
-that, such as the audit's statement that a decision went unrecorded, is still written while the
-process lives, and after a refused load for as long as KeePass carries on, at the cost of a thread
-waiting for lines. **A line still queued when the process ends is lost**, however it ends: an exit
-waits for it, as above, and a crash, another plugin's among them, does not, where each line was in
-the file before the thread that logged it went on. The trace had it.
+relies on. Now every line goes to the trace at once, on the thread that logs it, which .NET holds
+every other thread writing to the trace behind, so a trace listener that does not answer holds
+KeePass and the gate; KeePass and this plugin attach none, and another plugin or a configuration
+file can. And every line is handed to the log's own writer, the audit's `LineWriter` with a
+different answer at the bound: past 4096 queued lines, `TraceGateLog.QueueBound`, a line is dropped,
+whichever thread logs it, rather than waited for. **The two answers differ because the lines do.**
+An audit line is evidence, and holding a request for room is the price of keeping it; a log line is
+a diagnostic the trace has already had, and a thread held for a log line was the fault. The bound
+counts the lines the writer is writing, as the audit's does, and the count is kept on the line
+queued last and not yet taken by a pass, which the dropped lines would have followed. Where every
+line queued is in the pass being written, the next line is queued past the bound to carry the count,
+so a full queue holds a line more than its bound at most. Once the file takes the line keeping the
+count it is followed by a single line naming how many were dropped and when the first of them was
+logged, stamped as the last was, in the same append, so the file reads in the order its lines were
+handed over and setting the file aside never parts the two. Where the file refuses that line, the
+count is carried to the next pass it takes and written ahead of that pass's lines, since every line
+it counts was handed over before them; a count still carried when the writer can no longer write is
+lost, which is only as the process ends with the file still refusing. Each append gives the file its
+whole text in a single write, through a stream that keeps none of it back to write again as it
+closes, so a count reaches the file once, unless Windows keeps part of a write that then fails,
+which a share can, and the count is then written again with the next pass the file takes, which
+begins on a line of its own as the audit's pass does after a failed append. 4096 is more than the
+requests the audit holds make by themselves while the same storage stalls, since each of the audit's
+thousand lines comes from a request whose connection logged a line or two as it was served, the
+connections held past that are capped by the ceiling, and the refusals beyond it are logged once a
+minute at most. **It bounds nothing else**: every connection naming a database logs a line as it is
+served or turned away, a handshake that fails and a database that is locked or cannot be served
+among them, and no such line is paced, so a program that can name the database, as every paired
+client can, fills the queue within seconds by making such connections as fast as it can. A
+connection past the ceiling is still refused then, and the line refusing it is dropped and counted
+like any other. A typical line is a few hundred bytes, so a full queue holds about a megabyte. **Two
+such lines are the resolver's**, each for a connection it turns away before TLS: an invitation whose
+database is not open, and a name two open copies of a database answer to. Each needs a name only a
+secret makes, an invitation's token or a database's gate key, and each writes a single line for the
+connection, no more than the handshake that fails writes for the same name where its database is
+open and served alone, so neither adds to what the holder of that secret can already write. **The
+line for a name nothing answers to is paced instead**, since such a connection costs a peer one
+packet and proves nothing: the first of a run is written at once and the rest are counted into the
+next, once a minute at most for each reason. Any name still reaches the resolver's line for open
+databases it could not read, because KeePass's thread could not be held still for the read, and that
+line is not paced. It comes once the connection has waited `ControlUiThread.HoldWait` in its place
+among the thirty-two the gate serves at once, so at most thirty-two every ten seconds from all peers
+together, or once a read that was let in has outlasted `HoldLimit`, one read at a time. Two more
+lines are not paced and wait for nothing: a listing of the open databases that throws, and a reading
+of a database's authorities that throws. No content of a database is known to make either throw. **A
+drop is no incident** and the window under Tools counts none, since storage that does not answer is
+no defect of the plugin's, and the trace is told once as a run of drops begins, decided under the
+writer's own lock, and again once the writer has caught up and drops begin anew. **The log's writer
+is never ended.** The exit waits for it once the audit's has been waited for, since the audit's
+writer reports to the log as it ends, within what is left of the same two seconds, and then leaves
+it running. So a line logged after that, such as the audit's statement that a decision went
+unrecorded, is still written while the process lives, and after a refused load for as long as
+KeePass carries on, at the cost of a thread waiting for lines. **A line still queued when the
+process ends is lost**, however it ends: an exit waits for it, as above, and a crash, another
+plugin's among them, does not, where each line was in the file before the thread that logged it went
+on. The trace had it.
 
 **The log's writer runs at normal priority throughout**, waiting for work and touching the file
 alike, as the audit's does, above, and it never lowered itself, where the audit's did until that was
@@ -2763,7 +2766,10 @@ on its first reason alone. The plugin reads the audit back for one thing only, w
 last made a request, which the window asking which authority to keep shows, and it finds `at` and
 `admissionKey`, the two members that needs, by position rather than with `JsonBody`, in the last
 eight megabytes of each file and no more, since a file that could not be set aside has no bound of
-its own and that window waits on the read. A file set aside can have passed eight megabytes by the
+its own and that window waits on the read. **The read waits on the storage as well**: where the
+audit is on a share or a disk that has stopped answering, KeePass's window stands still from the
+moment that question is composed until the storage answers, which a file in the account's own
+profile, the default, does not meet. A file set aside can have passed eight megabytes by the
 lines of its last pass, so the first of its lines can go unread, and a client seen only there is
 answered as not seen, as it is once a roll has taken its lines away; the reader the file is written
 for is whatever the operator already greps with.
