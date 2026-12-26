@@ -155,7 +155,7 @@ words:
   # the variable Python reads the standard streams' encoding from, which the command line honors
   - PYTHONIOENCODING
 
-  # write a grant into the dialog's own copy, and refuse the two dialogs that are not one node
+  # the entry dialog's list of several entries, for which the grant editor changes nothing
   - mvec
 
   # This project
