@@ -234,6 +234,41 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Several_bins_are_released_together_or_not_at_all()
+        {
+            WithAFormerBin();
+            _database.Records.RecycleBin = StoreRecycleBin.Of(StoreComposer.BytesOf(new string('d', 32)));
+            StoreSeeds.Name(_database.Store, "another");
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                panel.AskWhichBinsToRelease = rows =>
+                {
+                    Assert.That(rows.Select(row => row.Group), Is.EquivalentTo(new[] { FormerId, CurrentId }));
+
+                    // One of the two becomes the bin again while the list stands.
+                    _database.Records.RecycleBin = StoreRecycleBin.Of(Current);
+                    return rows.Select(row => row.Group).ToList();
+                };
+                panel.ReleaseBins();
+                Assert.That(
+                    Text(panel, GateTab.ResultLabelName),
+                    Is.EqualTo("No recycle bin was released: a group chosen is no longer a former recycle bin."));
+                Assert.That(pending.Waiting, Is.False, "neither is held");
+
+                _database.Records.RecycleBin = StoreRecycleBin.Of(StoreComposer.BytesOf(new string('d', 32)));
+                panel.AskWhichBinsToRelease = rows => rows.Select(row => row.Group).ToList();
+                panel.ReleaseBins();
+                using (var reading = pending.Store.Read())
+                {
+                    Assert.That(BinActs.Releasable(reading), Is.Empty, "both");
+                }
+            }
+
+            pending.Discard();
+        }
+
+        [Test]
         public void The_bin_a_waiting_Create_makes_is_offered_as_no_former_bin()
         {
             // The database has no bin, so each reading draws the identifier of the bin to make anew.

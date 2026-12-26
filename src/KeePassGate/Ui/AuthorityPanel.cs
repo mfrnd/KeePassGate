@@ -732,13 +732,15 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
+                IReadOnlyList<StoreBin> bins;
                 IReadOnlyList<ReleaseBinRow> rows;
                 using (var reading = _database.Store.Read())
                 {
                     var names = (_database.Nodes == null ? Enumerable.Empty<IRuledNode>() : _database.Nodes.Held(reading))
                         .GroupBy(node => node.Id, StringComparer.Ordinal)
                         .ToDictionary(found => found.Key, found => found.First(), StringComparer.Ordinal);
-                    rows = BinActs.Releasable(reading)
+                    bins = BinActs.Releasable(reading);
+                    rows = bins
                         .Select(bin =>
                         {
                             IRuledNode node;
@@ -758,20 +760,16 @@ namespace KeePassGate.Ui
                     return null;
                 }
 
-                foreach (var group in chosen)
-                {
-                    var refused = Hold("a release of a former recycle bin", reading =>
-                    {
-                        var bin = BinActs.Releasable(reading).FirstOrDefault(found => string.Equals(found.Group, group, StringComparison.Ordinal));
-                        return bin == null ? null : BinActs.Release(reading, group, bin.Standing, bin.Lost);
-                    });
-                    if (refused != null)
-                    {
-                        return AuthorityChange.Refused("That recycle bin is still out of reach: " + refused + ".");
-                    }
-                }
-
-                return AuthorityChange.Done();
+                // Held together or not at all, each naming the versions the list was built from.
+                var refused = Hold(
+                    reading => bins.Where(bin => chosen.Contains(bin.Group, StringComparer.Ordinal))
+                        .Select(bin => BinActs.Release(reading, bin.Group, bin.Standing, bin.Lost))
+                        .ToList(),
+                    "a release of a former recycle bin",
+                    "a group chosen is no longer a former recycle bin");
+                return refused == null
+                    ? AuthorityChange.Done()
+                    : AuthorityChange.Refused("No recycle bin was released: " + refused + ".");
             });
         }
 
@@ -3015,28 +3013,30 @@ namespace KeePassGate.Ui
         /// </summary>
         private string Hold(string what, Func<StoreReading, StoreAct> compose)
         {
+            return Hold(reading => new[] { compose(reading) }, what, "the database holds no store to write " + what + " into");
+        }
+
+        /// <summary>The same of several acts, held together or not at all.</summary>
+        /// <param name="nothing">Why nothing is held where an act composes to nothing.</param>
+        private string Hold(Func<StoreReading, IReadOnlyList<StoreAct>> compose, string what, string nothing)
+        {
             if (_database == null || !_database.IsOpen)
             {
                 return "the database is not open";
             }
 
-            StoreAct act;
+            IReadOnlyList<StoreAct> acts;
             try
             {
                 using (var reading = _database.Store.Read())
                 {
-                    act = compose(reading);
+                    acts = compose(reading);
                 }
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
                 _log.Error(what + " could not be composed", error);
                 return error.Message;
-            }
-
-            if (act == null)
-            {
-                return "the database holds no store to write " + what + " into";
             }
 
             // **On the tab the store is the dialog's buffer**, which holds the act and writes it at
@@ -3047,13 +3047,21 @@ namespace KeePassGate.Ui
             StoreWritten written = null;
             try
             {
-                written = _database.Store.Write(new[] { act });
+                if (acts.Contains(null))
+                {
+                    return nothing;
+                }
+
+                written = _database.Store.Write(acts);
             }
             finally
             {
                 if (written == null || !written.Taken || !written.Waits)
                 {
-                    act.Forget();
+                    foreach (var act in acts.Where(act => act != null))
+                    {
+                        act.Forget();
+                    }
                 }
             }
 
