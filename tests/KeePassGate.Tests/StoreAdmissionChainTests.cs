@@ -321,34 +321,20 @@ namespace KeePassGate.Tests
             Assert.That(StoreAdmissions.Admitted(brokenReading, Key(length + 1)), Is.Null, "a statement in the middle names none");
         }
 
-        [TestCase("nowhere")]
-        [TestCase("a loop")]
-        [TestCase("listed twice")]
-        [TestCase("further back")]
-        public void The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(string failing)
+        [Test]
+        public void The_page_reads_a_renewal_whose_chain_fails_further_back_as_the_gate_does()
         {
             var store = new Chained(_byLedger);
-            switch (failing)
-            {
-                case "nowhere":
-                    store.Add(Admission(2, from: 9));
-                    break;
-                case "a loop":
-                    store.Add(Admission(1, from: 2));
-                    store.Add(Admission(2, from: 1));
-                    break;
-                case "listed twice":
-                    store.Add(Admission(0));
-                    store.Add(Admission(0, client: 8));
-                    store.Add(Admission(2, from: 0));
-                    break;
-                default:
-                    store.TakeAway(0, Array.Empty<int>(), null, "a record");
-                    store.Add(Admission(1, from: 0));
-                    store.Add(Admission(2, from: 1));
-                    break;
-            }
+            store.TakeAway(0, Array.Empty<int>(), null, "a record");
+            store.Add(Admission(1, from: 0));
+            store.Add(Admission(2, from: 1));
 
+            Uncounted(store);
+        }
+
+        /// <summary>That the page and the gate alike count no admission of certificate 2.</summary>
+        private static void Uncounted(Chained store)
+        {
             var reading = store.Read();
             var listing = StoreAdmissions.Listing(reading);
 
@@ -370,6 +356,31 @@ namespace KeePassGate.Tests
             public static void Issued()
             {
                 Issue();
+            }
+
+            [TestCase("nowhere")]
+            [TestCase("a loop")]
+            [TestCase("listed twice")]
+            public void The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(string failing)
+            {
+                var store = new Chained(false);
+                switch (failing)
+                {
+                    case "nowhere":
+                        store.Add(Admission(2, from: 9));
+                        break;
+                    case "a loop":
+                        store.Add(Admission(1, from: 2));
+                        store.Add(Admission(2, from: 1));
+                        break;
+                    default:
+                        store.Add(Admission(0));
+                        store.Add(Admission(0, client: 8));
+                        store.Add(Admission(2, from: 0));
+                        break;
+                }
+
+                Uncounted(store);
             }
 
             [TestCase(true)]
