@@ -1061,12 +1061,14 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   until it has measured enough. What the machine may lack is answered by `Assert.Ignore`, which the
   gate lists with its reason and passes. A `[Theory]` is refused for a value its `Assume` leaves
   out, so its values are written out as cases instead.
-- **A guard runs on the test's own thread.** NUnit records nothing of an assertion or an assumption
-  that fails on another thread, or whose exception the test catches, and the test passes. What
+- **A guard runs on the test's own thread.** NUnit records nothing of an `Assume` that fails on
+  another thread, or whose exception the test catches, nor of an assertion on a thread started
+  without the test's execution context, and the test passes. What
   another thread found is handed back and asserted by the test.
-- **A teardown can fail the gate too.** NUnit records a failure in `OneTimeTearDown` on the fixture
-  and leaves its tests passed, which `dotnet test` reports as a run that passed, so the gate reads
-  the fixture's own result and refuses the tier.
+- **A failure after the tests have their results fails the gate too.** NUnit records a failure in
+  `OneTimeTearDown`, or on a thread that outlives its test, on the fixture or the test, and
+  `dotnet test` reports a run that passed, so the gate reads NUnit's own result and refuses the
+  tier.
 - **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
   for each value and measures nothing more.
 

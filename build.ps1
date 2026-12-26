@@ -594,8 +594,8 @@ function Assert-Executed {
     }
 }
 
-# **A run can exit zero over a test that proved nothing.** Two outcomes NUnit records fail no run,
-# and both are refused here.
+# **A run can exit zero over a test that proved nothing.** The outcomes NUnit records and no run
+# fails for are refused here.
 #
 # **A test left inconclusive.** `Assume` stops a test whose precondition does not hold and leaves
 # it inconclusive, and nearly every precondition an `Assume` here guards is what the test set up
@@ -606,10 +606,12 @@ function Assert-Executed {
 # machine for what it may not have answers its absence with `Assert.Ignore`, which is listed above
 # and passes. `TESTING.md` holds the rule.
 #
-# **A fixture that failed as it was torn down.** By then its tests have their results, so NUnit
-# records the failure on the fixture and leaves every test passed, and `dotnet test` counts tests.
-# Only a failure of the teardown is read, by its `site`: a fixture whose test thread was ended on
-# purpose after its last test is recorded as failed as well, with no site.
+# **A test or a fixture that failed after its result was reported.** A teardown fails once the tests
+# of its fixture have their results, and a thread can fail an assertion after its test ended. NUnit
+# records the failure and `dotnet test` has counted the tests as passed. A fixture that failed only
+# through its tests or its parent is left out, since the test or the parent is counted. So is the
+# end of UI automation's provider queue, which `ClientSideProviderQueue` aborts on purpose at the
+# end of the run and NUnit records on whatever first started it.
 #
 # **Read from NUnit's own result file, since the trx counts neither.** The trx logger records an
 # inconclusive test, an ignored test and an explicit test all as `NotExecuted`, with nothing but
@@ -617,8 +619,8 @@ function Assert-Executed {
 # teardown left inconclusive not at all. NUnit's file, which the adapter writes where
 # `NUnit.TestOutputXml` names, keeps them apart, and a tier that wrote no such file is refused.
 #
-# **What no file shows is a guard on another thread**, of which NUnit records nothing unless the
-# test passes the failure on, and a guard whose exception the test catches.
+# **No file shows an `Assume` that fails on another thread or whose exception the test catches**,
+# nor an assertion on a thread started without the test's execution context.
 function Assert-Outcomes {
     param([string] $Directory, [string] $Tier)
 
@@ -628,6 +630,7 @@ function Assert-Outcomes {
     }
 
     $refused = @()
+    $aborted = "failure[starts-with(message, 'System.Threading.ThreadAbortException') and contains(stack-trace, 'ClientSideProviderQueue')]"
     foreach ($file in $files) {
         # Loaded from the file and not from its text: NUnit writes UTF-8 with no mark of it, which
         # `Get-Content` in Windows PowerShell reads in the machine's own code page.
@@ -638,8 +641,9 @@ function Assert-Outcomes {
         }
 
         $refused += @($run.SelectNodes(
-            "//test-case[@result='Inconclusive'] | " +
-            "//test-suite[@site='TearDown' and (@result='Inconclusive' or @result='Failed')]"))
+            "//test-case[@result='Inconclusive' or @result='Failed' and not($aborted)] | " +
+            "//test-suite[@result='Inconclusive' and @site='TearDown' or " +
+            "@result='Failed' and not(@site='Child' or @site='Parent') and not($aborted)]"))
     }
 
     if ($refused.Count -lt 1) {
@@ -647,7 +651,7 @@ function Assert-Outcomes {
     }
 
     $shown = 20
-    Write-Host "  $($refused.Count) inconclusive, or failed as a fixture was torn down:" -ForegroundColor Red
+    Write-Host "  $($refused.Count) inconclusive, or failed once the tests had their results:" -ForegroundColor Red
     foreach ($node in ($refused | Select-Object -First $shown)) {
         $reason = $node.SelectSingleNode('reason/message | failure/message')
         $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
@@ -658,7 +662,7 @@ function Assert-Outcomes {
         Write-Host "    ... and $($refused.Count - $shown) more, named under $Directory." -ForegroundColor Red
     }
 
-    throw "The $Tier tests left $($refused.Count) inconclusive or failed in a teardown, which fails no run by itself. Assert.Ignore is for what the machine lacks."
+    throw "The $Tier tests left $($refused.Count) inconclusive or failed after their results, which fails no run by itself. Assert.Ignore is for what the machine lacks."
 }
 
 # The filter option of a tier's run: the tier's own filter, narrowed to the batch asked for. A batch
