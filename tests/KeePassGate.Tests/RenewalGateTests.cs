@@ -1,4 +1,10 @@
 using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Text;
 using System.Threading;
 using KeePassGate.Audit;
 using KeePassGate.Authority;
@@ -178,6 +184,49 @@ namespace KeePassGate.Tests
 
                 Assert.That(reply.Status, Is.EqualTo(403), reply.ToString());
                 Assert.That(reply.Body, Does.Contain("\"refused\""));
+            }
+        }
+
+        [Test]
+        public void A_renewal_refused_before_its_write_keeps_its_connection_for_the_ordinary_budget_and_no_more()
+        {
+            // No certificate, so the request is answered at once and waits on nobody. A peer that
+            // goes on sending is read until its deadline, and the deadline is the answer's own.
+            var options = new GateOptions
+            {
+                Port = 0,
+                Budget = TimeSpan.FromSeconds(2),
+                PairingBudget = TimeSpan.FromSeconds(60)
+            };
+
+            using (var listener = Listening(FakeRenewalApproval.Approving(), options))
+            using (var tcp = new TcpClient())
+            {
+                tcp.Connect("127.0.0.1", listener.Port);
+                using (var tls = new SslStream(tcp.GetStream(), false, delegate { return true; }, delegate { return null; }))
+                {
+                    tls.AuthenticateAsClient(_authority.NewName(), null, SslProtocols.Tls13, false);
+                    var request = Encoding.ASCII.GetBytes(
+                        "POST " + RenewalHandler.Path +
+                        " HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}");
+                    tls.Write(request, 0, request.Length);
+
+                    var spent = Stopwatch.StartNew();
+                    try
+                    {
+                        while (spent.Elapsed < TimeSpan.FromSeconds(20))
+                        {
+                            Thread.Sleep(250);
+                            tls.Write(new byte[1], 0, 1);
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        // The gate closed the connection, which is what is timed.
+                    }
+
+                    Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(20)));
+                }
             }
         }
 

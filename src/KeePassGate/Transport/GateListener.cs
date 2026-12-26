@@ -1002,10 +1002,9 @@ namespace KeePassGate.Transport
                                 // for, which is only known here, once the request is read.
                                 //
                                 // **And the last stage is the answer's write**, which a connection
-                                // whose deadline was disarmed is given the ordinary budget for once
+                                // whose request was read is given the ordinary budget for once
                                 // more, because how fast an answer is read is the peer's doing: see
-                                // `Deadline.Writing`. A pairing or a renewal that is answered
-                                // before its write, a refusal or a `503`, keeps its own.
+                                // `Deadline.Writing`.
                                 Serve(
                                     raw, peek, resolution, Peer(socket),
                                     head =>
@@ -1111,10 +1110,10 @@ namespace KeePassGate.Transport
             private readonly System.Diagnostics.Stopwatch _running = System.Diagnostics.Stopwatch.StartNew();
 
             /// <summary>
-            /// Whether <see cref="Disarm"/> has run, which only the connection's own thread asks or
+            /// Whether the whole request was read, which only the connection's own thread asks or
             /// sets.
             /// </summary>
-            private bool _disarmed;
+            private bool _delivered;
 
             /// <summary>
             /// Where the budget <see cref="Await"/> gave ends, on <see cref="_running"/>; touched
@@ -1173,6 +1172,7 @@ namespace KeePassGate.Transport
             /// </summary>
             public void Await(TimeSpan budget)
             {
+                _delivered = true;
                 _awaitEnds = _running.Elapsed + budget;
                 Extend(budget);
             }
@@ -1229,13 +1229,13 @@ namespace KeePassGate.Transport
             /// </remarks>
             public void Disarm()
             {
-                _disarmed = true;
+                _delivered = true;
                 _timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             }
 
             /// <summary>
             /// Gives writing the answer a budget of its own, counted from now, on a connection
-            /// whose deadline was disarmed with its request or at its write.
+            /// whose whole request was read.
             /// </summary>
             /// <remarks>
             /// **How fast the answer is read is the peer's doing**, as the pace of its request was,
@@ -1245,19 +1245,19 @@ namespace KeePassGate.Transport
             /// an attachment of half a megabyte, two thirds of a megabyte as base64, read at under
             /// two kilobytes a second, is about seven minutes.
             ///
-            /// For an answer handed over whole the plugin's own work is over by now, so closing
-            /// the socket here costs only an answer the peer was not reading. For an answer
-            /// written as it is sent, the window also holds the plugin's reading of the values,
-            /// which reads no database and holds no lock, so the deadline can cut short an
-            /// answer the peer was reading: the answer to a read and never a change,
-            /// `DESIGN.md` §143. A pairing or a renewal answered after a write is armed here as every
-            /// other connection is, a pairing answered on or before a dialog it put up again after a
-            /// write among them, and a pairing or a renewal answered before any write, a refusal or a
-            /// `503`, keeps the deadline it was given with its request.
+            /// For an answer handed over whole the plugin's own work is over by now, so closing the
+            /// socket here costs only an answer the peer was not reading. For an answer written as
+            /// it is sent, the window also holds the plugin's reading of the values, which reads no
+            /// database and takes no lock but KeePass's own on a protected value, for the copy of a
+            /// piece, §144, so the deadline can cut short an answer the peer was reading: the
+            /// answer to a read and never a change, `DESIGN.md` §143. A pairing or a renewal is
+            /// armed here as every other connection is: once it is answered it waits on nobody, and
+            /// with the deadline it was given for the operator a peer that goes on sending would
+            /// keep the connection open that long.
             /// </remarks>
             public void Writing(TimeSpan budget)
             {
-                if (_disarmed)
+                if (_delivered)
                 {
                     _timer.Change(budget, Timeout.InfiniteTimeSpan);
                 }
