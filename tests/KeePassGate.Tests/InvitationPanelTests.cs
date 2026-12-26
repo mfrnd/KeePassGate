@@ -737,6 +737,7 @@ namespace KeePassGate.Tests
             Assert.That(box.Text, Is.Empty, "the placeholder is never the box's text");
             Assert.That(box.Placeholder, Is.EqualTo(InvitationText.None));
             Assert.That(box.AccessibleDescription, Is.EqualTo(InvitationText.None), "and a screen reader is given it");
+            Assert.That(box.AccessibilityObject.Help, Is.EqualTo(InvitationText.None), "as the help text UI automation reads too");
             Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Is.Empty);
             Assert.That(Button(panel, GateTab.CopyButtonName).Enabled, Is.False, "and there is nothing to copy");
         }
