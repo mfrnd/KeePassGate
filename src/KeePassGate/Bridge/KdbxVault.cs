@@ -481,6 +481,7 @@ namespace KeePassGate.Bridge
                 var wasName = group.Name;
                 var wasNotes = group.Notes;
                 var restore = Restoring(group);
+                DateTime? written = null;
 
                 return VaultChange.Made(
                     () =>
@@ -488,10 +489,16 @@ namespace KeePassGate.Bridge
                         group.Name = name ?? wasName;
                         group.Notes = notes ?? wasNotes;
                         group.Touch(true, false);
+                        written = group.LastModificationTime;
                     },
                     () => VaultWrite.Done(After(asking, group)),
                     () =>
                     {
+                        if (Replaced(written, group.LastModificationTime))
+                        {
+                            return;
+                        }
+
                         group.Name = wasName;
                         group.Notes = wasNotes;
                         restore();
@@ -1388,6 +1395,7 @@ namespace KeePassGate.Bridge
         {
             var restore = Restoring(entry);
             var history = entry.History.CloneShallow();
+            DateTime? written = null;
 
             return VaultChange.Made(
                 () =>
@@ -1395,14 +1403,33 @@ namespace KeePassGate.Bridge
                     entry.CreateBackup(_database);
                     change();
                     entry.Touch(true, false);
+                    written = entry.LastModificationTime;
                 },
                 outcome,
                 () =>
                 {
+                    if (Replaced(written, entry.LastModificationTime))
+                    {
+                        return;
+                    }
+
                     undo();
                     entry.History = history;
                     restore();
                 });
+        }
+
+        /// <summary>
+        /// Whether a merge inside the save put another copy's version in the place of what the
+        /// change wrote, told by the time the node carries. That version stays as the merge left
+        /// it: the change taken back out of it would leave a mix that no copy ever held, under the
+        /// time from before the change.
+        /// </summary>
+        /// <param name="written">The time the change gave the node, null where the change threw.</param>
+        /// <param name="now">The time the node carries as the change is taken back.</param>
+        private static bool Replaced(DateTime? written, DateTime now)
+        {
+            return written != null && written != now;
         }
 
         private static Action Restoring(PwGroup group)

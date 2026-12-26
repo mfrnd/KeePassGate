@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using KeePassGate.Acl;
 using KeePassGate.Bridge;
@@ -202,6 +203,39 @@ namespace KeePassGate.Host.Tests
             Assume.That(_here.Database.RecycleBinUuid, Is.Not.EqualTo(PwUuid.Zero), "the removal made this copy's first bin");
 
             Assert.That(Synchronize(intoHere).RecycleBinEnabled, Is.False);
+        }
+
+        [Test]
+        public void A_change_taken_back_leaves_another_copy_s_version_a_merge_put_in_its_place()
+        {
+            // A trigger merges the other copy inside the save, and the save then fails. The other
+            // copy's version is the later, by a clock ahead of this copy's. Taken back out of it,
+            // the change left its fields under the earlier time, a mix neither copy ever held.
+            var theirs = _elsewhere.Database.RootGroup.FindEntry(_entry.Uuid, true);
+            theirs.CreateBackup(_elsewhere.Database);
+            theirs.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "their title"));
+            theirs.Strings.Set(PwDefs.UserNameField, new ProtectedString(false, "their name"));
+            theirs.LastModificationTime = DateTime.UtcNow.AddMinutes(5);
+            var group = _elsewhere.Database.RootGroup.FindGroup(_shared.Uuid, true);
+            group.Notes = "their notes";
+            group.Name = "Their name";
+            group.LastModificationTime = DateTime.UtcNow.AddMinutes(5);
+            var stuck = new KdbxVault(
+                _here.Database,
+                new DatabaseWriter(CurrentThread.Instance, database => Synchronize(true), null, null, null),
+                TestTags.Fixed,
+                null);
+
+            var fields = new Dictionary<string, string> { { PwDefs.TitleField, "written by a client" } };
+            Assert.That(stuck.UpdateEntry(Hex(_entry), fields, VaultAskings.Free).IsUnsaved, Is.True);
+            Assert.That(_entry.Strings.ReadSafe(PwDefs.TitleField), Is.EqualTo("their title"));
+            Assert.That(_entry.Strings.ReadSafe(PwDefs.UserNameField), Is.EqualTo("their name"));
+            Assert.That(_entry.LastModificationTime, Is.EqualTo(theirs.LastModificationTime), "and it is dated as theirs");
+
+            group.LastModificationTime = DateTime.UtcNow.AddMinutes(10);
+            Assert.That(stuck.UpdateGroup(_shared.Uuid.ToHexString(), "written by a client", null, VaultAskings.Free).IsUnsaved, Is.True);
+            Assert.That(_shared.Name, Is.EqualTo("Their name"));
+            Assert.That(_shared.LastModificationTime, Is.EqualTo(group.LastModificationTime));
         }
 
         private PwDatabase Synchronize(bool intoHere)
