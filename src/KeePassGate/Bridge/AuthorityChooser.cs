@@ -694,7 +694,9 @@ namespace KeePassGate.Bridge
             store = false;
             var authorities = new KdbxStore(database, GateVersion.Current, _log);
 
-            AuthorityChoice choice;
+            // Asked once the readings are let go, which overwrites the keys they hold.
+            AuthorityChoice choice = null;
+            StoreChoice stores = null;
             StoreReading stored;
             using (var reading = new AuthorityService(authorities, _log).Read(out stored))
             using (stored)
@@ -704,18 +706,26 @@ namespace KeePassGate.Bridge
                 if (stored != null && stored.State == StoreState.Split && stored.Judged)
                 {
                     store = true;
-                    return ChooseStore(database, stored, authorities.Line, out offered);
+                    stores = StoreChoice.From(stored, authorities.Line, LastSeen, _log);
                 }
 
                 // Asked only of a store that is whole: several store keys are a store to keep, and
                 // a store that holds the gate back takes no answer, `STORE.md` §614. Decided since
                 // it was noticed is no question either, by the tab or by another save.
-                if (stored == null || !stored.IsWhole || reading.Presence != AuthorityPresence.Undecided)
+                else if (stored != null && stored.IsWhole && reading.Presence == AuthorityPresence.Undecided)
                 {
-                    return null;
+                    choice = AuthorityChoice.From(reading, candidate => StoreAdmissions.Listing(stored, candidate), LastSeen, _log);
                 }
+            }
 
-                choice = AuthorityChoice.From(reading, candidate => StoreAdmissions.Listing(stored, candidate), LastSeen, _log);
+            if (store)
+            {
+                return ChooseStore(database, stores, out offered);
+            }
+
+            if (choice == null)
+            {
+                return null;
             }
 
             offered = choice.Offered;
@@ -766,9 +776,8 @@ namespace KeePassGate.Bridge
         /// The name of the store key the operator kept, or null: the question over a split store,
         /// each key that stands listed with what lets its store be recognized, `StoreChoice`.
         /// </summary>
-        private string ChooseStore(PwDatabase database, StoreReading stored, int line, out IReadOnlyList<string> offered)
+        private string ChooseStore(PwDatabase database, StoreChoice choice, out IReadOnlyList<string> offered)
         {
-            var choice = StoreChoice.From(stored, line, LastSeen, _log);
             offered = choice.Listed;
             _log.Info("the store chooser asks which of " + choice.Options.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " stores to keep");
 
