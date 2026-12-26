@@ -18,9 +18,9 @@ namespace KeePassGate.Tests
     /// line tells the pointer and a screen reader.
     /// </summary>
     /// <remarks>
-    /// Through the list's own methods, for the reason `ClientListTests` gives: a click on a heading
-    /// of a grid nobody showed reaches nothing. The menu, which is the keyboard's way to group, is
-    /// driven through a real message loop in `AssignmentListMenuTests`.
+    /// Through the list's own methods, and through a click on a heading for the wiring. The menu,
+    /// which is the keyboard's way to group, is driven through a real message loop in
+    /// `AssignmentListMenuTests`.
     /// </remarks>
     [TestFixture]
     public sealed class AssignmentListTests
@@ -44,6 +44,19 @@ namespace KeePassGate.Tests
                 Assert.That(list.Rows.Select(row => row.Last), Is.EqualTo(new[] { true, false, true }),
                     "the rule under each group's last line, the list's last line among them");
                 Assert.That(Glyphs(list), Is.EqualTo(new[] { SortOrder.Ascending, SortOrder.None }));
+            }
+        }
+
+        [Test]
+        public void A_click_on_a_heading_groups_by_the_column_of_that_heading()
+        {
+            using (var list = Filled(null, Record("agent-nightly", "reader", "ops")))
+            {
+                GridPresses.Heading(Grid(list), 1);
+                Assert.That(list.Grouping, Is.EqualTo(AssignmentGrouping.Profile));
+
+                GridPresses.Heading(Grid(list), 0);
+                Assert.That(list.Grouping, Is.EqualTo(AssignmentGrouping.Client));
             }
         }
 
