@@ -71,9 +71,9 @@ digits, `0.1.0.dev1201` for run 12, since a number taken there cannot be taken a
 rehearsal that failed is re-run whole**, with Re-run all jobs: re-running the failed jobs alone
 keeps the version the first attempt decided, which TestPyPI may hold already. What a release
 still does for the first time is the address it publishes to and nothing else, so rehearse after
-any change to the workflow and before the first release. That holds for a change Dependabot
-makes as well, which is why `dependabot-auto-merge.yml` leaves to a person an update to an action
-only the publishing jobs run: nothing runs it before a tag does but the rehearsal after merging it.
+any change to the workflow and before the first release. That holds for a change Dependabot makes as
+well, which is why `dependabot-auto-merge.yml` leaves to a person an update to an action only the
+publishing jobs run.
 
 A pull request that touches what a release is built from runs the same workflow as a check, which
 builds and checks everything and publishes nothing.

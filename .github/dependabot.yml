@@ -26,10 +26,9 @@
 # wait as the whole of its review. An action reaches the release as well: an action merged this
 # way runs in the next release with that job's access, which is why only a minor or a patch
 # version merges itself, a week after its release, and why every action stays pinned by commit.
-# An action only the release's publishing jobs run waits for a person even then, since nothing
-# runs it before a tag does until somebody rehearses the release. The plugin's libraries ship
-# inside the release zip, and the lock holds what the client installs and what builds the package
-# PyPI is handed, so those wait for a person.
+# Some actions wait for a person even then, which that workflow's header lists with the reasons. The
+# plugin's libraries ship inside the release zip, and the lock holds what the client installs and
+# what builds the package PyPI is handed, so those wait for a person.
 #
 # **KeePass is not here.** It is downloaded and pinned by `keepass.version` and `keepass.sha256`,
 # which no ecosystem below reads, so `keepass-watch.yml` watches for a new release of it instead.
