@@ -3189,6 +3189,20 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_title_two_removed_profiles_would_have_shown_each_on_its_own_reach_names_both()
+        {
+            var audit = new RecordingAudit();
+            var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+            _removed = new[] { "keeper", "lister" };
+            _vault.Protect(_entry, "Title");
+            _vault.Granting(_group, Rules.Granting(("agent", "R"), ("keeper", "RP"), ("lister", "LP")));
+
+            router.Handle(Context("GET", "/entries/" + _entry, null));
+
+            Assert.That(audit.Entries[1].RemovedProfiles, Is.EquivalentTo(new[] { "keeper", "lister" }));
+        }
+
+        [Test]
         public void A_password_withheld_beside_a_title_is_written_down_as_the_rules_refusing_whatever_the_listing_s_reach()
         {
             // The listing's reach serves a title and a URL and nothing else, so where a password

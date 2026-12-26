@@ -295,9 +295,12 @@ namespace KeePassGate.Pipeline
 
             AclDecision restored;
             var removed = Restoring(client, verb, reach, node, out restored);
-            if (removed == null && listed)
+            if (listed)
             {
-                removed = Restoring(client, AclVerb.List, reach, node, out restored);
+                AclDecision shown;
+                var also = Restoring(client, AclVerb.List, reach, node, out shown);
+                removed = removed == null || also == null ? removed ?? also : removed.Union(also).ToList();
+                restored = restored ?? shown;
             }
 
             Written(client, operationId, node, decision, removed, restored, null, lines, false);
