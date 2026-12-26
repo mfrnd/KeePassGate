@@ -139,10 +139,6 @@ namespace KeePassGate
 
             _listener = new GateListener(
                 new GateOptions { Port = port }, resolver, router, _incidents, _log);
-            if (_droppedLocks != null)
-            {
-                _listener.Answered = _droppedLocks.Settle;
-            }
 
             // **A variable naming something that is not a port stops the gate** rather than the
             // default being bound in its place. The listener keeps the reason and is never
@@ -974,9 +970,9 @@ namespace KeePassGate
                 _sessionRefusals, mainWindow, _admissions.Raise, _incidents, _log);
 
             // A lock KeePass was asked for while the writer's own save was running, which KeePass
-            // drops, made once the request that saved has been answered: `DroppedLocks` gives the reason.
+            // drops, made once the save is over: `DroppedLocks` gives the reason.
             _droppedLocks = new DroppedLocks(
-                () => writer.Saving, new MainWindowLocking(mainWindow), ui, _incidents, _log);
+                () => writer.Saving, new MainWindowLocking(mainWindow), _incidents, _log);
             _droppedLocks.Start();
 
             _targets = new OpenDatabaseTargets(

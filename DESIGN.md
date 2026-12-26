@@ -1785,13 +1785,18 @@ So the rules here:
   gate answering, and the same message with KeePass idle locked it at once. So `DroppedLocks`
   hears the same events through a `SessionLockNotifier` of its own, notes a lock asked for while
   the writer's own save is running and whose trigger the operator turned on, and makes it with
-  KeePass's own `LockAllDocuments` once the request that saved has been answered, so that
-  KeePass's rules still decide. **Not at once**: a lock closes every connection the gate holds,
-  and the write whose save delayed it is still building its answer then, so a client would lose
-  the answer to a write that landed and might make it twice. Windows has locked the screen by
-  then, since it waits for no program, so the lock is made behind it. A lock KeePass drops during
-  an operation of its own, which the operator started, stays KeePass's behavior. KeePassXC defers a
-  lock asked for during a save the same way, retrying until the save is over.
+  KeePass's own `LockAllDocuments` once the save is over, so that
+  KeePass's rules still decide. It is tried once a second on KeePass's thread, as KeePass tries its
+  own timed locks, so it depends on no request arriving or ending and no connection waits for it.
+  **Not at once**: a lock closes every connection the gate holds,
+  and the write whose save delayed it is still building its answer as the save ends, so a client
+  would lose the answer to a write that landed and might make it twice. The lock is made at the
+  second try that finds no save running, which leaves that answer a second. Windows has locked the
+  screen by then, since it waits for no program, so the lock is made behind it. A lock KeePass drops
+  during an operation of its own, which the operator started, stays KeePass's behavior, and so do
+  `KeePass.exe --lock-all` and the lock on minimize during any save, since neither reaches the
+  notifier. KeePassXC defers a lock asked for during a save the same way, retrying until the save is
+  over.
 
   **And the operator's own triggers run inside the save**, which makes them the one dialog a
   request can raise that somebody asked for. `SaveDatabase` raises KeePass's Saving database file
@@ -2172,7 +2177,8 @@ next pumps, inside its save or lock, and on the connection thread a client choos
 The kinds:
 
 - **The handlers of KeePass's own events**, the close of the settings dialog and of every dialog
-  the plugin puts a tab on among them. KeePass raises its events with nothing around them, so an
+  the plugin puts a tab on among them, and the timer `DroppedLocks` makes a lock from, whose tick
+  arrives the same way. KeePass raises its events with nothing around them, so an
   escape stops KeePass's own work where it was: a lock of every database stops at the database being
   closed and leaves the databases after it unlocked, and a lock the inactivity timer began leaves
   that timer's critical section held, since KeePass releases it outside a `finally`, so the timer

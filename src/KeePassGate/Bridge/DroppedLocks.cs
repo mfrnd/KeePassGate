@@ -2,13 +2,13 @@ using System;
 using System.Threading;
 using KeePass.Util;
 using KeePassGate.Diagnostics;
-using KeePassGate.Ui;
+using Timer = System.Windows.Forms.Timer;
 
 namespace KeePassGate.Bridge
 {
     /// <summary>
     /// A lock KeePass was asked for while this plugin's own save was running, which KeePass drops,
-    /// made once the request that saved has been answered.
+    /// made once the save is over.
     /// </summary>
     /// <remarks>
     /// **KeePass locks on a Windows lock, a user switch, a suspend or a change of remote control
@@ -27,32 +27,41 @@ namespace KeePassGate.Bridge
     /// still exits. KeePassXC does the same, retrying a lock asked for during a save until the save
     /// is over.
     ///
-    /// **Once the request that saved has been answered**, rather than as soon as the save returns.
-    /// A lock closes every connection the gate is holding, and the request whose save delayed it
-    /// is still building its answer then, so a lock made at once would usually cut off the answer
-    /// to a write that landed, and a client retrying a create it was never told about makes a
-    /// second entry. The listener asks <see cref="Settle"/> as each conversation ends.
+    /// **Tried once a second on KeePass's thread, as KeePass tries its own timed locks**, from the
+    /// moment a lock is owed until it is made. No request has to arrive or end for it, and no
+    /// connection waits for it.
     ///
-    /// **Only this plugin's saves.** A lock KeePass drops during an operation of its own, which
-    /// the operator started, is KeePass's behavior and stays so.
+    /// **At the second try that finds no save running.** A lock closes every connection the gate is
+    /// holding, and the request whose save delayed it is still building its answer as the save
+    /// ends, so a lock made at once could cut off the answer to a write that landed, and a client
+    /// retrying a create it was never told about makes a second entry. The second try leaves that
+    /// answer a second.
+    ///
+    /// **Only this plugin's saves, and only the session's events.** A lock KeePass drops during an
+    /// operation of its own, which the operator started, is KeePass's behavior and stays so.
+    /// `KeePass.exe --lock-all` and a minimize set to lock are dropped during this plugin's save as
+    /// during any other, since neither reaches the notifier.
     /// </remarks>
     public sealed class DroppedLocks : IDisposable
     {
         private readonly Func<bool> _saving;
         private readonly IWorkspaceLocking _workspace;
-        private readonly IUiThread _ui;
         private readonly GateIncidents _incidents;
         private readonly IGateLog _log;
+        private readonly Timer _tries = new Timer { Interval = 1000 };
 
         /// <summary>The reason of the lock owed, as an integer, or -1 for none.</summary>
         private int _owed = None;
+
+        /// <summary>Whether the try before found no save running.</summary>
+        private bool _quiet;
 
         private SessionLockNotifier _notifier;
 
         private const int None = -1;
 
-        public DroppedLocks(
-            Func<bool> saving, IWorkspaceLocking workspace, IUiThread ui, GateIncidents incidents, IGateLog log)
+        /// <summary>Made on KeePass's thread, where the tries run.</summary>
+        public DroppedLocks(Func<bool> saving, IWorkspaceLocking workspace, GateIncidents incidents, IGateLog log)
         {
             if (saving == null)
             {
@@ -64,16 +73,11 @@ namespace KeePassGate.Bridge
                 throw new ArgumentNullException(nameof(workspace));
             }
 
-            if (ui == null)
-            {
-                throw new ArgumentNullException(nameof(ui));
-            }
-
             _saving = saving;
             _workspace = workspace;
-            _ui = ui;
             _incidents = incidents;
             _log = log ?? NullGateLog.Instance;
+            _tries.Tick += delegate { Guarded(Try); };
         }
 
         /// <summary>Whether a lock is owed, for a test and for the log.</summary>
@@ -100,6 +104,8 @@ namespace KeePassGate.Bridge
 
         public void Dispose()
         {
+            _tries.Dispose();
+
             var notifier = _notifier;
             _notifier = null;
             if (notifier != null)
@@ -120,58 +126,36 @@ namespace KeePassGate.Bridge
             }
 
             Volatile.Write(ref _owed, (int)reason);
+            _quiet = false;
+            _tries.Start();
             _log.Info("KeePass was asked to lock for " + reason + " while the plugin was saving, which it does " +
-                      "not do then, so the lock is made once the request that saved has been answered");
+                      "not do then, so the lock is made once the save is over");
         }
 
         /// <summary>
-        /// Makes the lock owed, if a lock is owed, on KeePass's thread in a turn of its own. On
-        /// a connection thread, once its conversation is over.
+        /// Makes the lock owed where the try before this found no save running either and KeePass is
+        /// not blocked, when it would drop the lock again. On KeePass's thread.
         /// </summary>
-        /// <remarks>
-        /// A turn rather than a post, so that it waits for KeePass to be idle and cannot land in
-        /// the middle of another write's. A turn that does not come round in time leaves the lock
-        /// owed, for the next conversation to make.
-        /// </remarks>
-        public void Settle()
+        internal void Try()
         {
-            if (!Owed)
-            {
-                return;
-            }
-
-            try
-            {
-                if (!_ui.Run(Make, DatabaseWriter.WriteTimeout))
-                {
-                    _log.Warn("KeePass's thread did not take the lock it was asked for in time; it is tried again " +
-                              "after the next request");
-                }
-            }
-            catch (Exception error) when (Expected.OfUserInterface(error))
-            {
-                _log.Error("the lock KeePass was asked for could not be made", error);
-            }
-        }
-
-        /// <summary>On KeePass's thread: the lock owed, unless KeePass is busy again.</summary>
-        internal void Make()
-        {
-            var owed = Volatile.Read(ref _owed);
-            if (owed == None)
-            {
-                return;
-            }
-
-            var reason = (SessionLockReason)owed;
             if (_saving() || _workspace.Blocked)
             {
-                // Dropped again if made now, so it stays owed for the next conversation's end.
-                _log.Info("the lock KeePass was asked for, for " + reason + ", waits, because KeePass is busy");
+                _quiet = false;
                 return;
             }
 
-            Interlocked.CompareExchange(ref _owed, None, owed);
+            if (!_quiet)
+            {
+                // Counted afresh, since a tick that waited behind the save can be followed at once
+                // by the next.
+                _quiet = true;
+                _tries.Stop();
+                _tries.Start();
+                return;
+            }
+
+            _tries.Stop();
+            var reason = (SessionLockReason)Interlocked.Exchange(ref _owed, None);
             if (!_workspace.AnyOpen)
             {
                 return;
@@ -183,23 +167,28 @@ namespace KeePassGate.Bridge
 
         private void OnSessionLock(object sender, SessionLockEventArgs e)
         {
+            if (e != null)
+            {
+                Guarded(() => Asked(e.Reason));
+            }
+        }
+
+        private void Guarded(Action step)
+        {
             try
             {
-                if (e != null)
-                {
-                    Asked(e.Reason);
-                }
+                step();
             }
-            // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events, a kind of catch-all DESIGN.md §141 lists
+            // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events and of a timer on its thread, a kind of catch-all DESIGN.md §141 lists
             catch (Exception error)
             {
-                // A kind of catch-all `DESIGN.md` §141 lists: KeePass's notifier raises this on
-                // KeePass's thread with nothing around it, from inside whatever is pumping there,
-                // which is this plugin's own save when it matters. An escape would reach WinForms'
-                // own error dialog in the middle of that save.
+                // A kind of catch-all `DESIGN.md` §141 lists: both run on KeePass's thread with
+                // nothing around them, from inside whatever is pumping there, which is this
+                // plugin's own save when it matters. An escape would reach WinForms' own error
+                // dialog in the middle of that save.
                 if (_incidents != null)
                 {
-                    _incidents.Record("a lock KeePass was asked for could not be noted", error);
+                    _incidents.Record("a lock KeePass was asked for could not be made", error);
                 }
             }
         }

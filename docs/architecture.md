@@ -229,12 +229,14 @@ is that a write arriving over the gate can cause it while nobody is at the desk.
 kept somewhere its saves can fail, that is worth knowing before leaving the machine on a lock
 timeout.
 
-**A Windows lock during a save that a program's write makes is applied once that write has been
-answered.** KeePass itself drops a Windows lock, a user switch, a suspend or a change of remote
+**A Windows lock during a save that a program's write makes is applied a second or two after the
+save.** KeePass itself drops a Windows lock, a user switch, a suspend or a change of remote
 control that arrives while it is saving, so the plugin notes such a lock arriving during its own
-save, where KeePass is set to lock for it, and has KeePass lock once the program that wrote has its
-answer. The screen is locked by then, since Windows locks it whatever KeePass does, so this happens
-behind it. After a failed save that is once the warning is answered.
+save, where KeePass is set to lock for it, and has KeePass lock once the save is over and the
+program that wrote has had a second to receive its answer. The screen is locked by then, since
+Windows locks it whatever KeePass does, so this happens behind it. After a failed save that is once
+the warning is answered. `KeePass.exe --lock-all` and the lock on minimize are lost during a save, a
+program's included.
 
 ## Deliberately not defended against
 

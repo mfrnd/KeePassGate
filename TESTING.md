@@ -561,7 +561,7 @@ message for a right press to the icon's window.
 **A Windows lock during a save**, in `LiveSessionLockTests`: KeePass set to lock when Windows does,
 and the message Windows sends when the session locks posted to KeePass the moment a write's save is
 seen to begin. KeePass drops a lock asked for while its interaction is blocked, and every save
-blocks it, so the write is answered, the plugin then makes the lock KeePass dropped, and the next
+blocks it, so the write is answered, the plugin makes the lock KeePass dropped, and the next
 client is told `503 locked`. Posted rather than locked, because locking the desktop would end the
 session the tests run in, and timed by the file the save writes first rather than by a wait,
 because how long a save takes is the machine's.

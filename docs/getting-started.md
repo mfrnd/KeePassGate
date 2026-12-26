@@ -705,8 +705,8 @@ answers every request that it is locked, until somebody unlocks it.
 **Locking when Windows locks, when the user switches or when the computer is suspended** are under
 the same tab, and all three are off until they are turned on. KeePass ignores such a lock while it
 is saving, and a program's write is a save, so the plugin catches a lock that arrives during its
-own save and has KeePass lock as soon as the program that wrote has been answered, a few seconds
-later at most. Windows has locked the screen by then, so this happens behind it.
+own save and has KeePass lock a second or two after that save. Windows has locked the screen by
+then, so this happens behind it.
 
 ## Removing the plugin
 

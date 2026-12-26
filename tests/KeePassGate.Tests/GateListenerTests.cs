@@ -1337,11 +1337,9 @@ namespace KeePassGate.Tests
             // fails it.
             var options = new GateOptions { Port = 0, Linger = TimeSpan.FromSeconds(60) };
             var handler = new ThreadHandler();
-            using (var conversed = new ManualResetEventSlim())
             using (var listener = new GateListener(
                 options, new GateResolver(_targets, _log), handler, _log))
             {
-                listener.Answered = conversed.Set;
                 Assert.That(listener.Start(), Is.True);
 
                 string answer;
@@ -1366,7 +1364,7 @@ namespace KeePassGate.Tests
                         Thread.Sleep(TimeSpan.FromSeconds(1));
                         answer = ReadAll(tls);
 
-                        Assert.That(conversed.Wait(TimeSpan.FromSeconds(10)), Is.True,
+                        Assert.That(SpinWait.SpinUntil(() => listener.Conversations == 0, TimeSpan.FromSeconds(10)), Is.True,
                             "the slot was held after the client had closed its half");
                     }
                 }
@@ -1386,11 +1384,9 @@ namespace KeePassGate.Tests
             // slot comes back a little inside the linger and never long after it.
             var options = new GateOptions { Port = 0 };
             var handler = new ThreadHandler();
-            using (var conversed = new ManualResetEventSlim())
             using (var listener = new GateListener(
                 options, new GateResolver(_targets, _log), handler, _log))
             {
-                listener.Answered = conversed.Set;
                 Assert.That(listener.Start(), Is.True);
 
                 using (var tcp = new TcpClient())
@@ -1413,7 +1409,7 @@ namespace KeePassGate.Tests
                         var held = Stopwatch.StartNew();
                         Assert.That(answer, Does.EndWith("{}"), "the answer was not read whole");
 
-                        Assert.That(conversed.Wait(options.Linger + TimeSpan.FromSeconds(3)), Is.True,
+                        Assert.That(SpinWait.SpinUntil(() => listener.Conversations == 0, options.Linger + TimeSpan.FromSeconds(3)), Is.True,
                             "the slot was still held well after the linger");
                         held.Stop();
                         Assert.That(held.Elapsed, Is.GreaterThan(TimeSpan.FromTicks(options.Linger.Ticks / 2)),
