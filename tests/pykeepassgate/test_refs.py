@@ -482,13 +482,77 @@ def layered(width: int, layers: int) -> dict[str, str | None]:
     return strings
 
 
-def test_strings_that_name_each_other_in_wide_layers_are_refused_rather_than_waited_on() -> None:
+def test_strings_that_name_each_other_in_wide_layers_are_refused_rather_than_waited_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # A few hundred characters any client that may change the entry can write: 34 such strings
     # took 37 seconds, and a few more never finished.
-    entry = Entry.read(answer(SERVICE, layered(width=3, layers=9)))
+    monkeypatch.setattr(refs, "SECONDS", 0.2)
+    entry = Entry.read(answer(SERVICE, layered(width=5, layers=10)))
 
-    with pytest.raises(Unresolved, match=f"more than {refs.COMPILES} compilations"):
+    with pytest.raises(Unresolved, match=r"more than 0\.2 seconds"):
         refs.resolve(Database([]), entry, "{S:L0_0}")
+
+
+def test_a_value_in_an_entry_of_many_names_is_refused_rather_than_waited_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Each compilation looks for every name, so a single one in an entry of many names is long
+    # work, and nothing it comes to shows that. Below zero, since processor time moves in steps of
+    # some 16 ms on Windows and the work here can end within the first.
+    monkeypatch.setattr(refs, "SECONDS", -1.0)
+    fields: dict[str, str | None] = {f"N{index}": "" for index in range(20_000)}
+
+    with pytest.raises(Unresolved, match="seconds of processor time"):
+        refs.resolve(Database([]), Entry.read(answer(SERVICE, fields)), "{N}")
+
+
+def test_the_strings_of_an_entry_share_the_limits_of_one_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Begun again for every string, the limits let an entry of a few thousand characters take a
+    # quarter of an hour.
+    spent = [0.0]
+
+    def thread_time() -> float:
+        spent[0] += 0.001
+        return spent[0]
+
+    monkeypatch.setattr("time.thread_time", thread_time)
+    fields: dict[str, str | None] = {f"N{index}": "{TITLE}" for index in range(100)}
+    entry = Entry.read(answer(SERVICE, fields))
+
+    assert refs.resolve(Database([]), entry, "{TITLE}") == ""
+    with pytest.raises(Unresolved, match="seconds of processor time"):
+        refs.resolve_entry(Database([]), entry)
+
+    long: dict[str, str | None] = {"A": "{}" + "n" * 2_500_000, "B": "{}" + "n" * 2_500_000}
+    entry = Entry.read(answer(SERVICE, long))
+    assert len(refs.resolve(Database([]), entry, long["A"] or "")) == 2_500_002
+    with pytest.raises(Unresolved, match=f"more than {refs.CHARACTERS} characters"):
+        refs.resolve_entry(Database([]), entry)
+
+
+def test_each_string_keeps_a_cache_and_a_protected_mark_of_its_own() -> None:
+    # `Password` is listed first, so that the protected value is not the last one to go in.
+    database = Database([{"uuid": VAULT, "fields": {"Title": "Invented Vault"}}])
+    skipped = "{REF:Z@I:x}" * refs.REFERENCES
+    fields: dict[str, str | None] = {
+        "Password": "not-a-real-one",
+        "UserName": "agent",
+        "URL": "https://{PASSWORD}:{USERNAME}@host.example",
+        "Notes": "{REF:T@I:" + VAULT + "}",
+        "After": "{USERNAME}",
+        "Kept": skipped + "{REF:T@I:" + VAULT + "}",
+    }
+    entry = Entry.read(answer(SERVICE, fields, protected=("Password",)))
+
+    resolved = refs.resolve_entry(database, entry)
+
+    assert resolved["URL"].protected
+    assert not resolved["After"].protected
+    assert resolved["Notes"].value == "Invented Vault"
+    assert resolved["Kept"].value == fields["Kept"], "past the references KeePass looks at"
 
 
 def test_strings_that_name_each_other_narrowly_are_followed_as_before() -> None:
@@ -517,7 +581,7 @@ def test_a_long_string_is_folded_once_rather_than_once_for_every_name_its_entry_
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Folding the whole text again for every name took 0.4 seconds a compilation for a string of
-    # 300,000 characters beyond ASCII in an entry of 200 names, and `COMPILES` of them took
+    # 300,000 characters beyond ASCII in an entry of 200 names, and a thousand of them took
     # minutes. Every name is in the string, so each is replaced, as well as looked for.
     names = {f"N{index}": "" for index in range(200)}
     unit = "".join("{S:" + name + "}é" for name in names)

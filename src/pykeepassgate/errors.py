@@ -500,7 +500,7 @@ class Unresolved(GateError):
     may see; a reference to an entry this client cannot read, absent, in the recycle bin and
     refused being one answer; a placeholder KeePass replaces and the resolver does not;
     references that go round in a circle, or further than KeePass follows; and a value that takes
-    more work to give than `refs.COMPILES` and `refs.CHARACTERS` allow. Which name KeePass would
+    more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. Which name KeePass would
     read is `AmbiguousName`'s. The message names the reference or the placeholder, and never the
     value it was found in.
     """

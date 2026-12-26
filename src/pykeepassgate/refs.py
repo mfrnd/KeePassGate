@@ -25,7 +25,7 @@ reference into it, and one it may not reach alike. Every other placeholder KeePa
 KeePass replaces or leaves as text by where in its own order the placeholder's step falls.
 References that go round in a circle or further than KeePass follows, where KeePass gives up at the
 deepest level and answers that value as empty, keeping the text around it: this refuses the whole
-value rather than give that. And a value that takes more work than `COMPILES` and `CHARACTERS`
+value rather than give that. And a value that takes more work than `SECONDS` and `CHARACTERS`
 allow, which KeePass would go on with. **And what it refuses with `AmbiguousName`**: a placeholder
 whose name matches a field only when letters beyond ASCII are compared without their case, which is
 a comparison KeePass makes its own way, and a standard string the entry holds under no name spelled
@@ -50,6 +50,7 @@ make a placeholder out of the text around it.
 from __future__ import annotations
 
 import string
+import time
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -76,16 +77,16 @@ DEPTH = 12
 #: the ones it skips; one after them is left as text there, and so here.
 REFERENCES = 20
 
-#: How many values one value may take compiling, its own included: a placeholder or a reference
-#: is compiled again each time it is found, as KeePass compiles it, so strings that name each
-#: other in wide layers inside `DEPTH` take as many compilations as there are paths through them,
-#: and a few hundred characters held 34 strings for 37 seconds. Past this, `Unresolved`, which
-#: KeePass would not raise: no value a person wrote needs a thousand.
-COMPILES = 1000
+#: The seconds of this thread's processor time one resolution may take, every string of an
+#: entry together. Strings that name each other in wide layers inside `DEPTH` are compiled once for
+#: every path through them, and every compilation looks for every name its entry holds, so a few
+#: hundred characters can take hours. Past this, `Unresolved`, which KeePass would not raise.
+#: Processor time, since a wait for the gate or for the operator is no work of this client's.
+SECONDS = 5.0
 
-#: How many characters the values a value is made of may come to, counted as each is compiled,
-#: for strings few enough to stay inside `COMPILES` that are long: a note of 1 MiB named twenty
-#: times. Past this, `Unresolved` as well.
+#: The characters the values of one resolution may come to, counted as each is compiled, so a
+#: string named by another counts again there: a note of 1 MiB named twenty times. This is what
+#: bounds the memory a resolution takes. Past it, `Unresolved` as well.
 CHARACTERS = 4 * 1024 * 1024
 
 #: What each letter of a reference asks for, which `I`, the entry's identifier, completes.
@@ -247,10 +248,10 @@ def resolve_entry(
     One moment, as KeePass compiles every string out of the one database it holds: each entry a
     reference names is read once for all of them, and `entry` never again, so no two strings, and
     no string and a reference to its own entry, answer out of two versions of one entry. Each
-    string keeps a reference cache and a budget of its own, as KeePass gives each value a context
-    of its own. A string the rule withholds is left out, as `withheld` names it, and the first
-    string that cannot be given raises, with nothing given. `max_response_kilobytes` is
-    `resolve`'s, for every entry read on the way.
+    string keeps a reference cache of its own, as KeePass gives each value a context of its own, and
+    all of them share `SECONDS` and `CHARACTERS`. A string the rule withholds is left out, as
+    `withheld` names it, and the first string that cannot be given raises, with nothing given.
+    `max_response_kilobytes` is `resolve`'s, for every entry read on the way.
     """
     _limit(max_response_kilobytes)
     fields = _fields(entry)
@@ -404,11 +405,10 @@ def _splice(text: str, found: list[int], length: int, value: str) -> str:
     return "".join(pieces)
 
 
-#: The reason `Unresolved` gives for a value that comes to more than `CHARACTERS`.
+#: The reason `Unresolved` gives for a resolution that goes through more than `CHARACTERS`.
 _TOO_LONG = (
-    f"this value comes to more than {CHARACTERS} characters as KeePass would give it, which "
-    "KeePass would go on making and this will not: strings that name each other can come to more "
-    "than this client can hold"
+    f"working this out goes through more than {CHARACTERS} characters, counting a string again "
+    "each time another one names it, which KeePass would go on with and this client will not"
 )
 
 
@@ -420,12 +420,12 @@ class _Resolution:
     which it puts back into every value from then on before it looks for another; it decides how
     many references a value can hold, so it is kept rather than left out. `path` is the fields being
     compiled, outermost first, which is how a circle is seen when KeePass would only run out of
-    depth. `compiles` and `characters` are the work done so far, which `COMPILES` and `CHARACTERS`
-    bound, and `protected` whether a value the database protects went in. Each is the value's own,
-    begun again by `resolved`. `read` is the resolution's, kept for every value it is asked for,
-    since one resolution is one moment: each entry a reference named, and the entry the values came
-    from, from the start, so that a reference to it is answered out of the read the caller holds.
-    `limit` is how much of its answer each of those reads takes, as the caller gave it.
+    depth, and `protected` whether a value the database protects went in. Each is the value's own,
+    begun again by `resolved`. `ends` and `characters` are the resolution's, which `SECONDS` and
+    `CHARACTERS` bound over every value it is asked for. So is `read`, since one resolution is one
+    moment: each entry a reference named, and the entry the values came from, from the start, so
+    that a reference to it is answered out of the read the caller holds. `limit` is how much of its
+    answer each of those reads takes, as the caller gave it.
     """
 
     def __init__(self, client: Entries, entry: Entry, limit: int | transport.Keep) -> None:
@@ -434,14 +434,13 @@ class _Resolution:
         self._read: dict[str, Entry] = {entry.uuid.upper(): entry}
         self._cache: list[tuple[str, str]] = []
         self._path: list[tuple[str, str]] = []
-        self._compiles = 0
+        self._ends = time.thread_time() + SECONDS
         self._characters = 0
         self._protected = False
 
     def resolved(self, value: str, entry: Entry) -> tuple[str, bool]:
         """One value as KeePass would give it, and whether a protected value went into it."""
         self._cache, self._path = [], []
-        self._compiles = self._characters = 0
         self._protected = False
         return self.compile(value, entry, 0), self._protected
 
@@ -454,15 +453,7 @@ class _Resolution:
                 "it, which this will not give as an answer"
             )
 
-        self._compiles += 1
-        if self._compiles > COMPILES:
-            raise Unresolved(
-                f"working this value out takes more than {COMPILES} compilations of the strings "
-                "and references it names, which KeePass would go through and this will not: "
-                "strings that name each other in wide layers take a compilation for every path "
-                "through them, which grows past any wait"
-            )
-
+        self._within()
         _refuse(text, REFUSED)
         stored = text
         text = self._strings(text, entry, level)
@@ -475,6 +466,15 @@ class _Resolution:
             raise Unresolved(_TOO_LONG)
 
         return text
+
+    def _within(self) -> None:
+        """Refuse to go on once this resolution has taken `SECONDS`."""
+        if time.thread_time() > self._ends:
+            raise Unresolved(
+                f"working this out takes more than {SECONDS:g} seconds of processor time, which "
+                "KeePass would go on with and this client will not: strings that name each other "
+                "in wide layers take a step for every path through them"
+            )
 
     def _strings(self, text: str, entry: Entry, level: int) -> str:
         """The placeholders for the entry's own strings: `FillEntryStrings`.
@@ -489,6 +489,7 @@ class _Resolution:
 
         folded, wide = _fold(text), _wide(text)
         for name in names:
+            self._within()
             placeholder = "{" + name + "}" if name in STANDARD else "{S:" + name + "}"
             found = _present(folded, wide, placeholder)
             if found:
