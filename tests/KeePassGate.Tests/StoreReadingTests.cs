@@ -317,7 +317,8 @@ namespace KeePassGate.Tests
         {
             // A version checked when the file held one key, and kept, then a second key arrives
             // by a merge: the kept form was never asked about it, so it is read again rather than
-            // answered without its text, once, and by no reading after that.
+            // answered without its text, once, and by no reading after that. The authority's own
+            // form is among those read again, and the key it gave goes with the form it replaces.
             var authorityTwo = Authority(Two, 'c');
             var candidate = _versions.Candidate(StoreComposer.Record(
                 Two, "revoked", "client:" + Hex('d'), StoreComposer.Content(("client", Hex('d')))));
@@ -330,7 +331,12 @@ namespace KeePassGate.Tests
             var next = new StoreKept();
             var reads = _versions.Reads;
             var reading = StoreReading.Of(both, NoDeletions, kept, next);
+            kept.Leave(next);
             Assert.That(_versions.Reads, Is.GreaterThan(reads), "read again for the key found since");
+            Assert.That(
+                reading.Found.Select(key => StoreComposer.HexOf(key.Bytes)),
+                Is.EqualTo(new[] { StoreComposer.HexOf(One), StoreComposer.HexOf(Two) }),
+                "each key whole once the forms kept before are let go");
             Assert.That(next.Find(candidate.Hex, candidate.Versions[0]).Passes(reading.Found[1], candidate.Identifier), Is.True);
 
             reads = _versions.Reads;

@@ -542,6 +542,7 @@ namespace KeePassGate.Store
 
             var forms = new List<StoreChecked[]>(candidates.Count);
             var keys = new List<FoundKey>();
+            var carriers = new List<(int At, int Index)>();
             var names = new HashSet<string>(StringComparer.Ordinal);
 
             try
@@ -583,6 +584,7 @@ namespace KeePassGate.Store
                         {
                             names.Add(key.Name);
                             keys.Add(key);
+                            carriers.Add((at, index));
                         }
                     }
                 }
@@ -606,6 +608,12 @@ namespace KeePassGate.Store
                             form.Passes(key, candidates[at].Identifier);
                         }
                     }
+                }
+
+                // Each key as the form that carries it holds it now, for the same reason.
+                for (var index = 0; index < keys.Count; index++)
+                {
+                    keys[index] = forms[carriers[index].At][carriers[index].Index].StoreKey;
                 }
 
                 var judged = beyond
