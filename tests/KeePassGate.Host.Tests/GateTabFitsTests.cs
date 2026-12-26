@@ -41,6 +41,12 @@ namespace KeePassGate.Host.Tests
         private const int MinimumListHeight = 90;
 
         /// <summary>
+        /// The least the list of profiles keeps under the longest line the page can hold at once
+        /// with the longest notice under the pages: its header and two names.
+        /// </summary>
+        private const int MinimumProfileListHeight = 70;
+
+        /// <summary>
         /// The least that has to be left for the pages themselves beside the notice under them,
         /// which is what stops a long line about what just happened eating the page above it.
         /// </summary>
@@ -543,6 +549,7 @@ namespace KeePassGate.Host.Tests
 
                     var said = ControlTree.FindByName<Label>(list, ProfileList.ResultLabelName);
                     Assert.That(said, Is.Not.Null);
+                    var grid = ControlTree.FindByName<DataGridView>(list, ProfileList.ListName);
                     foreach (var sentence in sentences)
                     {
                         said.Text = sentence;
@@ -553,10 +560,10 @@ namespace KeePassGate.Host.Tests
                         Show(list);
                         list.PerformLayout();
 
-                        TestContext.Out.WriteLine(state.Description + ": the profile list has " + list.Height
+                        TestContext.Out.WriteLine(state.Description + ": the profile list has " + grid.Height
                                                   + " under " + sentence.Length + " characters");
-                        Assert.That(list.Height, Is.GreaterThanOrEqualTo(MinimumListHeight),
-                            state.Description + " leaves the profile list " + list.Height +
+                        Assert.That(grid.Height, Is.GreaterThanOrEqualTo(MinimumProfileListHeight),
+                            state.Description + " leaves the profile list " + grid.Height +
                             " pixels under \"" + sentence + "\", which is not a list.");
                     }
                 }
@@ -587,11 +594,11 @@ namespace KeePassGate.Host.Tests
                     list.PerformLayout();
                     var grid = ControlTree.FindByName<DataGridView>(list, ProfileList.ListName);
 
-                    TestContext.Out.WriteLine("the profile list has " + list.Height + ", showing "
+                    TestContext.Out.WriteLine("the profile list has " + grid.Height + ", showing "
                                               + grid.DisplayedRowCount(false) + " rows of " + grid.Rows.Count);
                     Assert.That(grid.Rows.Count, Is.EqualTo(100), "every name is on the page");
                     Assert.That(grid.DisplayedRowCount(false), Is.LessThan(100), "the list scrolls down through them");
-                    Assert.That(list.Height, Is.GreaterThanOrEqualTo(MinimumListHeight));
+                    Assert.That(grid.Height, Is.GreaterThanOrEqualTo(MinimumListHeight));
                     Assert.That(
                         grid.DisplayedColumnCount(false),
                         Is.EqualTo(grid.Columns.GetColumnCount(DataGridViewElementStates.Visible)),

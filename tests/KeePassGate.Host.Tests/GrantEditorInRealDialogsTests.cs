@@ -134,6 +134,79 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [TestCase(KeePassContract.EntryFormMultipleField)]
+        [TestCase(KeePassContract.EntryFormEditModeField)]
+        public void An_entry_dialog_that_does_not_tell_what_it_edits_takes_no_press(string missing)
+        {
+            // A KeePass that renamed the field of the merged selection or of the mode. Read as a
+            // field holding nothing, the dialog would be about a single entry as it stands.
+            var entry = EntryIn(GroupUnderRoot("Fictitious"));
+            var fields = new (string Name, Type Type, object Value)[]
+            {
+                (KeePassContract.EntryFormEntryField, typeof(PwEntry), entry),
+                (KeePassContract.NodeFormDatabaseField, typeof(PwDatabase), _database.Database),
+                (KeePassContract.EntryFormMultipleField, typeof(object), null),
+                (KeePassContract.EntryFormEditModeField, typeof(PwEditMode), PwEditMode.EditExistingEntry)
+            };
+
+            using (var dialog = Emitted(KeePassContract.EntryFormTypeName, fields))
+            {
+                Assume.That(NodeDialog.Of(dialog, null).ReadOnlyReason, Is.Null);
+            }
+
+            using (var dialog = Emitted(KeePassContract.EntryFormTypeName, fields.Where(field => field.Name != missing).ToArray()))
+            {
+                Assert.That(Tabs().TabFor(dialog).Sheet.ReadOnlyReason, Is.EqualTo(GrantTab.EntryUntold));
+            }
+        }
+
+        [Test]
+        public void A_dialog_that_names_no_node_or_keeps_its_database_as_another_type_takes_no_press()
+        {
+            (string, Type, object) group = (KeePassContract.GroupFormGroupField, typeof(PwGroup), null);
+            (string, Type, object) entry = (KeePassContract.EntryFormEntryField, typeof(PwEntry), null);
+            (string, Type, object) merged = (KeePassContract.EntryFormMultipleField, typeof(object), null);
+            (string, Type, object) mode = (KeePassContract.EntryFormEditModeField, typeof(PwEditMode), PwEditMode.EditExistingEntry);
+            (string, Type, object) database = (KeePassContract.NodeFormDatabaseField, typeof(PwDatabase), _database.Database);
+            (string, Type, object) other = (KeePassContract.NodeFormDatabaseField, typeof(object), _database.Database);
+
+            using (var noGroup = Emitted(KeePassContract.GroupFormTypeName, group, database))
+            using (var noEntry = Emitted(KeePassContract.EntryFormTypeName, entry, merged, mode, database))
+            using (var noDatabase = Emitted(KeePassContract.GroupFormTypeName, group, other))
+            {
+                Assert.That(NodeDialog.Of(noGroup, null).ReadOnlyReason, Is.EqualTo(GrantTab.NoGroup));
+                Assert.That(NodeDialog.Of(noGroup, null).Scope, Is.EqualTo(GrantTab.GroupScope));
+                Assert.That(NodeDialog.Of(noEntry, null).ReadOnlyReason, Is.EqualTo(GrantTab.NoEntry));
+                Assert.That(NodeDialog.Of(noDatabase, null).ReadOnlyReason, Is.EqualTo(GrantTab.NoDatabase));
+            }
+        }
+
+        /// <summary>
+        /// A form with the name of a KeePass dialog and these fields, emitted because a class of
+        /// that name in this assembly would shadow KeePass's own for every other test.
+        /// </summary>
+        private static Form Emitted(string typeName, params (string Name, Type Type, object Value)[] fields)
+        {
+            var type = AppDomain.CurrentDomain
+                .DefineDynamicAssembly(new AssemblyName("EmittedDialog"), System.Reflection.Emit.AssemblyBuilderAccess.Run)
+                .DefineDynamicModule("EmittedDialog")
+                .DefineType(typeName, TypeAttributes.Public | TypeAttributes.Class, typeof(Form));
+            foreach (var field in fields)
+            {
+                type.DefineField(field.Name, field.Type, FieldAttributes.Private);
+            }
+
+            type.DefineDefaultConstructor(MethodAttributes.Public);
+            var built = type.CreateType();
+            var dialog = (Form)Activator.CreateInstance(built);
+            foreach (var field in fields)
+            {
+                built.GetField(field.Name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(dialog, field.Value);
+            }
+
+            return dialog;
+        }
+
         [Test]
         public void A_dialog_about_no_node_states_its_reason_once()
         {
