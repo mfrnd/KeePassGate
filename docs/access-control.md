@@ -784,6 +784,10 @@ exactly what a single careful operator could have made on purpose:
 - **A group or entry with no rule of its own, moved in a copy while a rule above its new place was
   changed in another.** A group or entry that has to stay closed wherever it is moved needs a rule
   of its own.
+- **A group moved into a group that was inside it.** A synchronize can leave the moved group at its
+  old place in the other copy for good, and a program is then answered by that place there. After
+  reorganizing groups, synchronize and compare the trees of the copies. A group that has to stay
+  closed needs a rule of its own.
 - **An At most row that stopped holding anything back is forgotten.** Once a rule above is
   narrowed, in the copy that holds the row, to what the row allowed, the **At most** row goes,
   and a later widening above in that copy carries the group or entry along.

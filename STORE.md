@@ -6639,7 +6639,11 @@ instances with the plugin were not run.
 
 **A node with no rule of its own comes to sit, or stays, under a grant** (row 9). *Who:* nobody
 has to make a mistake. KeePass's Synchronize takes the later of two moves, and a KeePassXC merge
-of an older copy brings a deleted node back. *What happens:* the profile reads the node. *What
+of an older copy brings a deleted node back. **A Synchronize can also leave a moved group where it
+was for good** (as measured, KeePass 2.62): the move is not made where the group it goes into still
+lies inside it in the receiving copy, and the group takes the move's time all the same, so
+no later Synchronize makes it in either direction. The two copies then hold the same rules and
+answer by different places. *What happens:* the profile reads the node. *What
 covers it:* a rule on the node itself, which held in every cell of 90
 (`measured-store-as-a-whole` 3.2). Access may rest on a node's place (decision 9). *Measured:* on
 other options' records and on generic carriers; not replayed on the store. **Run on the store
