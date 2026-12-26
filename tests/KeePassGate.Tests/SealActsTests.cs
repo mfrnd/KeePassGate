@@ -273,6 +273,61 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase("rule:x")]
+        [TestCase("switch:x")]
+        [TestCase("renew:x")]
+        [TestCase("bin:x")]
+        public void A_lost_version_of_an_object_whose_text_does_not_read_is_left_out_and_the_store_sealed(string objectText)
+        {
+            // `STORE.md` §625: no row, switch, answer or bin is told by the text, so no version
+            // that grants nothing can be written for it.
+            var key = StoreComposer.MeasuredKey("K");
+            var store = new ComposedStore(key);
+            var beside = store.Add(StoreComposer.RuleVersion(key, objectText, "row:R"));
+            store.RestateAll(new[] { StoreComposer.RuleVersionItem(beside, objectText, "row:R") });
+            store.Deleted.Add(StoreComposer.RuleVersion(key, objectText, "row:RU").Identifier);
+            store.Deleted.Add(StoreComposer.IdentifierOf(key, "head", "store", 9, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                string refused;
+                var act = SealActs.Seal(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(StoreLosses.Of(reading).Lost.Select(loss => loss.Object), Is.EqualTo(new[] { objectText }));
+                Assert.That(act.LeftOut.Single(), Does.StartWith(objectText + ": "));
+                Assert.That(act.Records.Where(record => record.Kind == StoreKinds.Version), Is.Empty);
+                Assert.That(SealActs.Unsealed(reading, act), Is.Null);
+                act.Forget();
+            }
+        }
+
+        [Test]
+        public void A_seal_whose_own_write_would_leave_the_store_stopped_does_not_lift_the_stop()
+        {
+            // The seal without its ledger over a store whose ledger was deleted: the write is
+            // planned as any seal's, and the store it leaves is stopped for the ledger still.
+            var key = StoreComposer.MeasuredKey("K");
+            var store = new ComposedStore(key);
+            store.Deleted.Add(StoreComposer.IdentifierOf(key, "replaced", "store", 0, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                string refused;
+                var act = SealActs.Seal(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(SealActs.Unsealed(reading, act), Is.Null, "the seal itself");
+
+                var bare = new StoreAct(
+                    SealActs.Name, key, reading.InForce.Key.Name, act.Records.Where(record => record.Kind != StoreKinds.Replaced).ToList(), null, null, seals: true);
+                Assert.That(StoreWrite.Plan(reading, new[] { bare }, Plugin).Refused, Is.Null, "taken by the plan");
+                Assert.That(SealActs.Unsealed(reading, bare), Does.StartWith("the sealed store would still be stopped: "));
+                bare.Forget();
+                act.Forget();
+            }
+        }
+
         [Test]
         public void A_lost_version_of_a_recycle_bin_is_neither_written_nor_left_out_and_its_group_stays_out_of_reach()
         {

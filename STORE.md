@@ -3911,7 +3911,7 @@ each composed by its type's own text, an empty rule for a profile's row, the swi
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
 both; a version whose content or item does not fit the ceiling of a string is left out and named,
-and its object goes on refusing; an object of no type the plugin writes gets none. Nor does a
+and its object goes on refusing; an object whose text does not read as any of these gets none. Nor does a
 recycle bin's lost version, and none is left out for it: only a release settles it (§619), so the
 group stays out of reach, listed as a recycle bin that stays out of reach. Nothing is written for
 what a deletion record alone keeps in force: the write's summary entry restates it.
