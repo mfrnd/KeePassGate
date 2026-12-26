@@ -1507,8 +1507,9 @@ So the rules here:
   every question reads afresh. Between two holds the plugin keeps the checked form of each
   version of the store, by the very string objects it holds, and nothing else: a version nothing
   changed is not read or decrypted again, and a string beyond the reader's ceiling is asked its
-  length and never read. A request takes two holds that read the store, the one its connection
-  is judged in and the one it is decided in. A change of the API's reads it once in its turn on
+  length and never read. A request takes four holds that read the store: its name is resolved in
+  one, whether the store holds the gate back is asked in the next, its client is admitted in the
+  third and it is decided in the last. A change of the API's reads it once in its turn on
   KeePass's thread, from the lookup of its node to the change it hands the writer, however many
   questions that turn asks. No thread waits on a reading: a reading takes what is kept without
   waiting, and one beside a lapsed hold reads with nothing kept, so a lock never waits for a
@@ -1548,8 +1549,9 @@ So the rules here:
   median and 32 where every entry holds ten history items; the first write of a run without
   history, 77 milliseconds, is warm-up, since every write reads the store afresh and keeps nothing.
   A write is made at the settings dialog's OK and at keeping an authority or a store over KeePass's
-  main window, a single press each, and no request of a client's makes a write.
-  `StoreReadingCostTests` measures it, and `FINDINGS.md` has the figures.
+  main window, a single press each. A client's request writes into the store for a pairing, a
+  renewal, a certificate given up and a change that has to record the recycle bin, and each of those
+  is saved. `StoreReadingCostTests` measures it, and `FINDINGS.md` has the figures.
 
   **The rules a group's or an entry's dialog changed are such a write, made as that dialog
   closes**, `STORE.md` §629. The KPG tab of the dialog holds every press, and the handler of the
@@ -1593,8 +1595,9 @@ So the rules here:
   **Liveness now depends on KeePass's thread, which is the cost the earlier rule existed to
   avoid**, and it is bounded rather than denied: a hold whose turn has not come in ten seconds,
   and a hold that outlasts five, is answered `503 busy` rather than trusted, a read's and a
-  change's asking before its turn alike. A turn is normally under a millisecond away, and half a
-  second with every connection the gate allows reading at once.
+  change's asking before its turn alike. A turn is normally under a millisecond away. With every
+  connection the gate allows reading at once it is as many holds away, of the lengths measured
+  above.
 
   **An in-memory mutation travels with its save**, which is a correction to an earlier draft of
   this list rather than a refinement of it: the objects belong to no thread, as the reads show,
