@@ -95,9 +95,10 @@ def test_a_held_approval_is_answered_as_the_plugin_answers_it() -> None:
     assert json.loads(body) == {"error": "busy", "heldUntil": "2026-10-14T09:06:00Z"}
 
 
-#: What no entity tag is: beyond ASCII, without its quotes, a header break, past its last quote,
-#: and a quote inside, which RFC 9110 section 8.8.3 leaves out of a tag's characters.
-NO_TAGS = ['"é"', "0a1b", '"a\r\nX-Invented: 1"', '""x', '"a"b"']
+#: Texts that are no entity tag: beyond ASCII, without quotes or without one of them, a header
+#: break, past its last quote, and a quote inside, which RFC 9110 section 8.8.3 leaves out of a
+#: tag's characters.
+NO_TAGS = ['"é"', "0a1b", '"0a1b', '0a1b"', '"', '"a\r\nX-Invented: 1"', '""x', '"a"b"']
 
 
 def test_a_write_is_answered_with_its_tag_in_the_body_as_the_plugin_answers_it() -> None:
@@ -562,6 +563,12 @@ REFUSED = {
         400,
         NO_PATH,
     ),
+    "escape with a letter that is no digit": (
+        request(b"GET /entries/a%2G HTTP/1.1", HOST),
+        400,
+        NO_PATH,
+    ),
+    "query value not utf-8": (request(b"GET /entries?group=%FF HTTP/1.1", HOST), 400, NO_PATH),
     "short escape": (request(b"GET /entries/a%0 HTTP/1.1", HOST), 400, NO_PATH),
     "not utf-8": (request(b"GET /entries/%FF HTTP/1.1", HOST), 400, NO_PATH),
     "escaped C1": (request(b"GET /entries/%C2%85 HTTP/1.1", HOST), 400, NO_PATH),

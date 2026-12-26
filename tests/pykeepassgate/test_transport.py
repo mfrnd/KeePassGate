@@ -939,6 +939,7 @@ class TestWhatThisClientWillNotSend:
             ("/a b", "request line cannot"),
             ("/a?b c", "request line cannot"),
             ("/a%zz", "does not begin an escape"),
+            ("/a%2G", "does not begin an escape"),
             ("/a%4", "does not begin an escape"),
             ("/a%", "does not begin an escape"),
         ],
@@ -946,6 +947,7 @@ class TestWhatThisClientWillNotSend:
             "a control", "DEL", "a quote", "a hash", "an angle", "a brace", "a bar", "a backslash",
             "a space", "a space in the query",
             "a percent that begins no escape, before no hex digit",
+            "a percent that begins no escape, before a hex digit and a letter that is none",
             "a percent that begins no escape, before one hex digit",
             "a percent that begins no escape, at the end",
         ],
@@ -1790,6 +1792,18 @@ class TestTheCallbackBeforeAWait:
         assert retry.waited(GateBusy("busy", 2.0)) is True
         assert waited == [2.0]
         assert untouched(made)
+
+    @pytest.mark.parametrize(("left", "waits"), [(2.0, True), (1.9, False)])
+    def test_an_approval_is_waited_for_only_while_it_is_held_as_long_as_the_wait(
+        self, monkeypatch: pytest.MonkeyPatch, waited: list[float], left: float, waits: bool
+    ) -> None:
+        # Asked about after its moment, it is gone and the operator is asked again.
+        moment = transport.now()
+        monkeypatch.setattr(transport, "now", lambda: moment)
+        held = GateBusy("busy", 2.0, moment + dt.timedelta(seconds=left))
+
+        assert transport.Retry(held=10.0).waited(held) is waits
+        assert waited == ([2.0] if waits else [])
 
     def test_an_approval_held_is_announced_once_for_each_wait_whichever_budget_spends_it(
         self, waited: list[float]

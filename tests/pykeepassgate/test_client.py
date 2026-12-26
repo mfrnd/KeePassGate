@@ -2612,6 +2612,53 @@ class TestSendingACreateAgain:
         assert waited == [transport.FALLBACK_RETRY_AFTER] * 2
         assert moment == [14]
 
+    def test_no_try_follows_an_on_wait_between_tries_that_ran_past_the_deadline(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        moment: list[float],
+    ) -> None:
+        _, keys = self._making(gate)
+        gate.lose_answers = 1
+
+        def slow(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            moment[0] += 10
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=6, on_wait=slow
+        )
+
+        with pytest.raises(CreateUncertain):
+            client.create_entry(title="an invented entry")
+
+        assert len(keys) == 1
+
+    def test_a_try_refused_and_then_never_sent_made_nothing(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # The status route, the create refused as busy, and a dial that fails: the request the
+        # gate refused was written, and the request after it was not.
+        gate.handler = lambda path, body, client: (503, json.dumps({"error": "busy"}))
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30, dial=self._dialing(3)
+        )
+
+        with pytest.raises(TransportError, match="invented relay") as raised:
+            client.create_entry(title="an invented entry")
+
+        assert not isinstance(raised.value, CreateUncertain)
+        assert len(gate.requests) == 1
+
+    def test_exceptions_that_name_each_other_still_carry_the_uncertain_create(self) -> None:
+        # Python keeps such a circle where a callback made one, and following it would never end.
+        raised: Exception = ValueError("the callback's own")
+        other: Exception = KeyError("what it was handling")
+        raised.__context__, other.__context__ = other, raised
+        uncertain = CreateUncertain("0f1e2d3c" * 4, "A9C6" * 8)
+
+        client_module._beneath(raised, GateBusy("busy"), uncertain)
+
+        assert raised.__context__ is other
+        assert other.__context__ is uncertain
+
     def test_a_503_after_a_lost_answer_asking_past_the_deadline_is_uncertain(
         self, gate: FakeGate, paired: GateClient, waited: list[float]
     ) -> None:
