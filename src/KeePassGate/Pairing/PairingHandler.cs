@@ -762,7 +762,9 @@ namespace KeePassGate.Pairing
             // was put to the operator, so that a lock or a close of this database between the
             // question and the answer, or between two dialogs, lets the answer go rather than
             // holding it for a database opened again since.
-            var approved = Once(decision.Profiles);
+            //
+            // Never wider than the request, as a renewal's is never wider than the record.
+            var approved = Once(decision.Profiles).Where(once.Contains).ToList();
             return _held.Hold(
                 key,
                 target.DatabaseId,

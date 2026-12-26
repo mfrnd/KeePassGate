@@ -896,6 +896,16 @@ namespace KeePassGate.Tests
             Assert.That(approval.Asked, Is.Zero);
         }
 
+        [Test]
+        public void The_profiles_handed_over_are_those_asked_for()
+        {
+            Hello(ClientProof());
+
+            var context = Request("agent-fictitious", new[] { "reader", "ops" }, Approving("reader", "ops", "never-asked"));
+
+            Assert.That(JsonBody.Read(context.Json).Array("profiles"), Is.EquivalentTo(new[] { "ops", "reader" }), context.Json);
+        }
+
         /// <summary>How long a certificate was issued for, counted from now.</summary>
         private static TimeSpan Lasts(X509Certificate2 certificate)
         {
