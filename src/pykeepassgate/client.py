@@ -3234,14 +3234,15 @@ def _put_in_place(
                 f"{directory} and still admitted. To finish, {finishing}"
             ) from error
 
-        with contextlib.suppress(OSError):
-            staging.rmdir()
-        if keeping._written:
-            with contextlib.suppress(StorageError):
-                credentials_module.forget(retired, held=True)
-        else:
-            with contextlib.suppress(OSError):
-                retired.rmdir()
+        # Nothing written of either stays, in a file this renewal made or one an earlier renewal
+        # left empty.
+        with contextlib.suppress(StorageError):
+            credentials_module.forget(retired, held=True)
+        holding = "Nothing here holds its key"
+        try:
+            credentials_module.forget(staging, held=True)
+        except StorageError as left:
+            holding = f"Part of it could not be removed again: {left}"
         if not isinstance(error, Exception):
             try:
                 raise error
@@ -3259,7 +3260,7 @@ def _put_in_place(
         )
         raise StorageError(
             "the renewed certificate could not be stored, and the gate admits it all the same: "
-            f"{error}.{before} Nothing here holds its key: have the operator take it away alone. "
+            f"{error}.{before} {holding}. Have the operator take it away alone. "
             + _taking_away(renewed, row=_OWN_ROW)
             + f". The identity it renewed from is still in {directory} and still admitted"
         ) from error

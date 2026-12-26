@@ -802,6 +802,35 @@ def test_a_renewed_identity_that_cannot_be_stored_leaves_the_old_identity_alone(
     assert not where.with_name("default.retired").exists()
 
 
+@pytest.mark.parametrize("held", [False, True])
+def test_a_renewed_key_stored_part_way_over_files_already_there_is_removed_or_named(
+    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch, held: bool
+) -> None:
+    # Files a renewal killed while it waited had left empty were not this renewal's to take away,
+    # so the renewed key stayed in one of them under a message that nothing here held it.
+    staging = paired.credentials.directory.with_name("default.renewing")
+    staging.mkdir()
+    for name in credentials_module.FILES:
+        (staging / name).touch()
+    write = credentials_module._write
+
+    def full(path: Path, descriptor: int, content: bytes) -> None:
+        if path == staging / credentials_module.GATE_KEY_FILE:
+            raise StorageError(f"{path} could not be written: no space")
+        write(path, descriptor, content)
+
+    monkeypatch.setattr(credentials_module, "_write", full)
+    if held:
+        held_open(monkeypatch, staging / credentials_module.IDENTITY_FILE)
+
+    with pytest.raises(StorageError, match="could not be stored") as refused:
+        paired.renew()
+
+    assert ("Nothing here holds its key" in str(refused.value)) is not held
+    assert (f"could not be removed again: {staging}" in str(refused.value)) is held
+    assert staging.exists() is held
+
+
 def test_a_copy_and_a_renewed_identity_that_both_cannot_be_stored_name_what_was_lost(
     paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
