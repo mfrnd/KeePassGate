@@ -3241,7 +3241,5 @@ Written down so that it is possible to be wrong about this on purpose rather tha
   **That decision has reopened, on a measurement of other programs rather than on lost records.**
   A KeePassXC merge replaces the custom data of the database it merges into whole and never merges
   a group's, `CA.md` §204, and a record that fails closed absorbs none of that for a rule that
-  narrows. So `CustomData` is decided to be the wrong store, and release 0.3.0 keeps the plugin's
-  data in entries of a group of its own: `STORE.md` §601 holds what is decided and §604 what it
-  reverses. It is built for the authority, the admissions, the revocations, the profile names, the
-  rules and the standing answers to a renewal, and this document describes each of those as built.
+  narrows. So `CustomData` was the wrong store, and the plugin's data is entries in a group of its
+  own: `STORE.md` §601 holds what is decided and §604 what it reverses.

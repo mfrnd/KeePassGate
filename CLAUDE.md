@@ -54,7 +54,7 @@ tag publishes the two, the plugin's zip as a GitHub release and the client on Py
 | [`API.md`](API.md) | the reasoning behind the routes and what is deliberately absent, with the per-route detail in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuance, claims, validation, revocation |
 | [`PAIRING.md`](PAIRING.md) | how a stranger becomes a client, with the flow diagrams |
-| [`STORE.md`](STORE.md) | the store decided for 0.3.0: where the plugin's data lives in a database, how it is written and read, and a section attacking it. **Decided, and built only in part**, the guard, the reading, the authority, the admissions and revocations, the profile names and the rules: 0.2.0 ships the store of `CA.md` §204 |
+| [`STORE.md`](STORE.md) | the store: where the plugin's data lives in a database, how it is written and read, and a section attacking it. Its opening box states what of it is not built |
 | [`FINDINGS.md`](FINDINGS.md) | what was measured rather than assumed, and what turned out wrong |
 | [`TESTING.md`](TESTING.md) | the four test tiers, what each one buys, and how to run them |
 | [`RELEASING.md`](RELEASING.md) | how a version is published, and the settings a release needs |
@@ -169,40 +169,12 @@ designing around them.
   through the pairing's own write as well. That is a format and not a gate: other programs open
   it, and what saving and merging in them does to it is measured and stated in CA.md §204 and
   STORE.md §637. A database that 0.2 wrote keeps its keys and stays 4.1 while they are in it.
-- **That store is replaced in 0.3.0, where 0.2.0 kept custom data.** The plugin's data is
-  decided and built in part: entries in a group of its own, each written once under a check
-  keyed by a secret the database holds, with no custom data anywhere and nothing on the operator's
-  own entries or groups. [`STORE.md`](STORE.md) §601 is the contract, §604 what it reverses and on
-  which measurements, and `spikes/storage-survival` holds those measurements with the evaluation
-  they were decided from. **Do not build anything new on custom data, and do not re-propose what
-  those decisions closed**, which §612, §630 and §634 list with the measurement behind each. **What
-  of it is built**: the API's guard, §633; the store's reading, §620 to §624, with what is in force
-  and the room a store has for its next write, read once for each hold and answered `503 split`,
-  `outdated` or `stopped` before a route is chosen, §656, and a store with no room that a compaction
-  would give it frozen, served and answering `503 frozen` to the operations through which a client
-  writes into it, §643, §656;
-  and the authority, §614, read from the store, served from what stands in it and written into
-  it by the KPG tab's commands at the settings dialog's OK and by keeping an authority, §627, with
-  every record edited in KeePass set back at the next write, §628, and every write refused while an
-  entry dialog holds an entry it deletes, sets back or protects, since that dialog's OK puts its
-  copy back, §626. A database whose store holds no key is served nothing, but by a gate that was
-  serving it when the key went, which answers `503 lost` from what it served with until the database
-  is locked or closed, §656. And the admissions and the revocations, §615, with a single certificate
-  taken away, by its client or by the operator, and the rule about renewals made from it, §648: read
-  by their meaning from the reading of every hold, `StoreAdmissions`, written by a pairing's, a
-  renewal's and a given up certificate's write, each saved, read back and taken back out whole where
-  it did not land, §627, and by the clients page's revocation of a client and its removal of a
-  single certificate at the settings dialog's OK. And the profile names, §616, an addition and a
-  removal for each name: read with a client's admission in its hold, `ProfileNames`, added by a
-  pairing in the admission's own write and added and removed by the Profiles page at the settings
-  dialog's OK, `ProfileActs`. And the rules, §617, a version of a profile's rule and of a node's
-  switch as records: read by the walk from the reading of the hold a rule is asked in,
-  `StoredRules`, and written as a group's or an entry's dialog closes with OK, `RuleActs`, §629,
-  with the versions below a node that a change above writes anew in the same write, §617. And the
-  standing answers to a renewal, §618, a version of `renew:` and the client key: read with the
-  admission a renewal renews, from the same reading, written by the renewal dialog's Refuse menu
-  in a turn of the writer and saved, falling back to this session with a message where it cannot
-  be, and lifted by **Allow renewal** on the client's own row at the settings dialog's OK.
+- **The plugin's data is entries in a group of its own**, each written once under a check keyed by a
+  secret the database holds, with no custom data anywhere and nothing on the operator's own entries
+  or groups. [`STORE.md`](STORE.md) §601 is the contract, §604 what it reverses and on which
+  measurements, and `spikes/storage-survival` holds those measurements with the evaluation they
+  were decided from. **Do not build anything new on custom data, and do not re-propose what those
+  decisions closed**, which §612, §630 and §634 list with the measurement behind each.
 - **The admission record is load bearing.** A certificate that chains, passes its EKU check and has
   no record in the database is refused, and so is a certificate whose client is revoked, that was
   itself taken away, or that more than a single record admits, STORE.md §615. The
@@ -323,8 +295,8 @@ designing around them.
   down, and a change it never received is taken back out.
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
-  which was safe, because KeePass's database settings dialog holds no copy of anything this
-  plugin writes and so never undid any of it. It was still wrong: a dialog offering OK and Cancel
+  which was safe, because KeePass's database settings dialog holds no copy of anything the tab wrote
+  and so never undid any of it. It was still wrong: a dialog offering OK and Cancel
   says nothing has happened yet, and a tab inside one that has already happened is a tab lying about
   the buttons around it. `PendingDatabase` wraps `IGateDatabase` for the tab and nothing above it
   knows; `AuthorityPanelFactory` applies on `FormClosed` with `DialogResult.OK` and discards
@@ -1699,12 +1671,11 @@ Why each part is shaped as it is, by subject, for whoever is about to change tha
 
 ### Storage, and the dialogs that copy it
 
-**The storage decision survived the thing most likely to invalidate it.** The `GroupForm` snapshot
-hazard is real and now measured rather than remembered: `SnapshotHazardTests` reads the mechanism off
-the real KeePass and reproduces the behavior with KeePass's own types. What it established, and what
-pairing built on: the settings dialog the KPG tab lives on carries **no** snapshot of custom data, so
-those buttons are safe from their own dialog, and anything written while a **group** dialog is open
-is destroyed by its OK.
+**A dialog that copies what it edits puts the copy back at its OK**, and a write made meanwhile is
+undone. The group dialog does that to a group's custom data, which `SnapshotHazardTests` holds, and
+that was one reason to keep the plugin's data in entries. The entry dialog does it to an entry, so
+a write is refused while that dialog holds an entry the write deletes or sets back, `STORE.md` §626
+and §628. The settings dialog the KPG tab is on holds no copy of any custom data.
 
 **That dialog does hold one other copy**, and it is the recycle bin choice rather than custom data.
 A bin made underneath it is undone by its OK, so a removal that would make the first bin is refused
