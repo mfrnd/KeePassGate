@@ -152,6 +152,9 @@ namespace KeePassGate.Ui
         /// <summary>How often a read is offered a turn inside a loop that never raises Idle.</summary>
         private const int FallbackMilliseconds = 20;
 
+        /// <summary>The log's words for a read that outlasted its hold.</summary>
+        private const string Overlong = "the read took longer than KeePass's thread could be held for";
+
         /// <summary>The class Windows gives a message box, a task dialog and a file dialog.</summary>
         private const string NativeDialog = "#32770";
 
@@ -397,20 +400,28 @@ namespace KeePassGate.Ui
             // A stamp of its own for this hold, which every hold inside it shares, since they run
             // inline: the tree stands still from here to the release.
             T result;
-            Stamped();
             try
             {
-                result = Inline(read);
+                Stamped();
+                try
+                {
+                    result = Inline(read);
+                }
+                finally
+                {
+                    Unstamped();
+                    turn.Release();
+                }
             }
-            finally
+            catch (Exception error) when (turn.Lapsed)
             {
-                Unstamped();
-                turn.Release();
+                // The tree moved under the end of the read, which is reason enough to throw.
+                throw new VaultUnsettled(Overlong, error);
             }
 
             if (turn.Lapsed)
             {
-                throw new VaultUnsettled("the read took longer than KeePass's thread could be held for");
+                throw new VaultUnsettled(Overlong);
             }
 
             return result;

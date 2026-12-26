@@ -167,6 +167,44 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_read_that_outlasts_the_hold_and_throws_is_unsettled()
+        {
+            using (var form = Made())
+            using (var ui = new ControlUiThread(form, NoMerge, Patience, TimeSpan.FromMilliseconds(50)))
+            {
+                Exception thrown = null;
+
+                var reader = Start(() => thrown = Thrown.By(() => ui.Hold<int>(() =>
+                {
+                    Thread.Sleep(500);
+                    throw new InvalidOperationException("the list changed");
+                })));
+
+                PumpUntil(() => !reader.IsAlive);
+
+                Assert.That(thrown, Is.InstanceOf<VaultUnsettled>());
+                Assert.That(thrown.InnerException, Is.InstanceOf<InvalidOperationException>());
+            }
+        }
+
+        [Test]
+        public void A_read_that_throws_within_the_hold_throws_as_it_was()
+        {
+            using (var form = Made())
+            using (var ui = new ControlUiThread(form, NoMerge))
+            {
+                Exception thrown = null;
+
+                var reader = Start(() => thrown = Thrown.By(
+                    () => ui.Hold<int>(() => throw new InvalidOperationException("a defect"))));
+
+                PumpUntil(() => !reader.IsAlive);
+
+                Assert.That(thrown, Is.InstanceOf<InvalidOperationException>());
+            }
+        }
+
+        [Test]
         public void Work_asked_for_by_a_thread_holding_KeePass_s_thread_is_refused_as_a_defect()
         {
             // Waited out, it would freeze KeePass's window for the length of the hold's limit and
