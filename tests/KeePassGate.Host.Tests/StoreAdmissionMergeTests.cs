@@ -226,13 +226,16 @@ namespace KeePassGate.Host.Tests
         [TestCase(0, false)]
         [TestCase(10, false)]
         [TestCase(0, true)]
+        [TestCase(1, true)]
         [TestCase(10, true)]
         public void A_record_both_copies_hold_edited_in_a_copy_counts_by_the_version_written_or_stops_the_store_past_the_limit(
             int furtherEdits, bool sameSecond)
         {
             // Copied after the paired certificate was taken away, so both copies hold the record,
             // and the merges meet two versions of the same entry. Within the limit the record
-            // counts by the version written wherever the edited version arrives. Past it, a store
+            // counts by the version written wherever the edited version arrives, but for a second
+            // edit in the second it was written, since a merge keeps a single item of the history
+            // for each second. Past it, a store
             // left with no version of the record that passes stops, and a store that keeps the
             // version written, as its current version or in its history, stays whole. The edits
             // are a second apart, as edits by a person are, or within the second the record was
@@ -240,10 +243,8 @@ namespace KeePassGate.Host.Tests
             Run(
                 first => first.EditTheRecord(furtherEdits, sameSecond),
                 second => { },
-                (method, intoFirst) => furtherEdits == 0 || !WrittenVersionLost(method, intoFirst, sameSecond)
-                    ? Answers(Paired, false, Renewed, true)
-                    : Answers(Paired, false, Renewed, false),
-                stops: (method, intoFirst) => furtherEdits > 0 && WrittenVersionLost(method, intoFirst, sameSecond),
+                (method, intoFirst) => Answers(Paired, false, Renewed, !WrittenVersionLost(method, intoFirst, furtherEdits, sameSecond)),
+                stops: (method, intoFirst) => WrittenVersionLost(method, intoFirst, furtherEdits, sameSecond),
                 before: first =>
                 {
                     first.Renew(Paired, Renewed);
@@ -303,10 +304,23 @@ namespace KeePassGate.Host.Tests
         /// method but KeepExisting puts the edited entry in the place of its own, with the history
         /// the first copy kept. Edited within the second it was written, where the two versions
         /// compare as neither older nor newer: into the first copy, every method but KeepExisting
-        /// keeps the version written; into the second copy, KeepExisting alone does.
+        /// keeps the version written; into the second copy, KeepExisting alone does. Edited twice
+        /// in that second, the version written is the item of the history the merge drops: by
+        /// KeepExisting into the first copy and by OverwriteExisting into the second, unless a
+        /// write of the plugin's own, as a compaction is, set the record back before the merge.
         /// </summary>
-        private static bool WrittenVersionLost(PwMergeMethod method, bool intoFirst, bool sameSecond)
+        private bool WrittenVersionLost(PwMergeMethod method, bool intoFirst, int furtherEdits, bool sameSecond)
         {
+            if (furtherEdits == 0)
+            {
+                return false;
+            }
+
+            if (furtherEdits == 1)
+            {
+                return !_compacted && method == (intoFirst ? PwMergeMethod.KeepExisting : PwMergeMethod.OverwriteExisting);
+            }
+
             if (sameSecond)
             {
                 return intoFirst == (method == PwMergeMethod.KeepExisting);

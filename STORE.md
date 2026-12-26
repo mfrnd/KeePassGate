@@ -1741,7 +1741,8 @@ the runs came to, in both directions and under each method but Create new IDs:
   store stops wherever the edited entry arrives (§622).
 - The record that both copies hold, the copy made after the certificate was taken away, then
   edited by hand in a copy: within the history limit it counts by the version written wherever
-  the edited entry arrives. Past the limit, a store left with no version of the record that
+  the edited entry arrives, but for a first edit in the second the record was written (§622). Past
+  the limit, a store left with no version of the record that
   passes stops, and a store that keeps the version written, as its current version or in its
   history, stays whole and counts by it; which merge leaves which, for edits a second apart
   and for edits within the second the record was written, is in §622
@@ -3575,6 +3576,10 @@ and never stops for a failing entry ended wider in 798 of 2,160, 42 of 216, 42 o
 - **Database Maintenance's "Delete history entries older than (days)"**, which removes the
   written version when it is older than the number of days, with no question. This was run on a
   store without summary entries, through KeePassLib and not through the window's command. On
+- **A second edit after a first made in the second the record was written, and then a merge**, in a
+  single copy or with the edits in two. KeePass's merge keeps a single item of the history for each
+  second and can drop the version written. Edits made in two copies also add up at the limit. *Held
+  by* the test below.
   the store as decided it was run through the window's own handler, at no days, over a record
   whose content was edited (`MaintenancePressInsideASaveTests`): pressed before a write of the
   plugin's own, the store stops and the write is refused; pressed inside that write's save, the

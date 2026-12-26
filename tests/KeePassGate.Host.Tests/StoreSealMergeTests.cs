@@ -124,6 +124,28 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_store_stopped_by_a_deleted_summary_entry_is_whole_again_with_a_copy_that_wrote_since()
+        {
+            // `STORE.md` §624: the other copy's newer summary entry names the summary entry that
+            // was deleted and restates the row lost with it, so nothing is left to seal.
+            var stopped = Seeded();
+            StoreSeeds.Rule(Store(stopped), Node(stopped), (Profile, "RU"));
+            stopped.Save();
+            var other = Opened(stopped);
+            StoreSeeds.Revoke(Store(other), new string('d', 64));
+            other.Save();
+            DeleteForGood(stopped, Entries(stopped, StoreKinds.Version).Single());
+            DeleteForGood(stopped, Entries(stopped, StoreKinds.Head).Single());
+            Assume.That(State(stopped), Is.EqualTo(StoreState.Stopped));
+
+            stopped.Database.MergeIn(other.Database, PwMergeMethod.Synchronize, null);
+            stopped.SaveCloseAndReopen();
+
+            Assert.That(State(stopped), Is.EqualTo(StoreState.Whole));
+            Assert.That(RuleText.Row(Arrives(stopped)), Is.EqualTo("row:RU"), "the rule as decided");
+        }
+
+        [Test]
         public void A_revocation_whose_summary_entry_was_deleted_for_good_stands_after_the_seal_and_every_merge_brings_it_into_a_copy_from_before_it()
         {
             // `measured-seal` R1: the revocation's record stays, its summary entry is deleted for
