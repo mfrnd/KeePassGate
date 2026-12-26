@@ -48,7 +48,7 @@ namespace KeePassGate.Bridge
     /// typed would land in a group that is gone.
     ///
     /// **A change to an entry keeps the entry as it was**, in the entry's own history, which is
-    /// what KeePass's editor does on OK. See <see cref="Backing"/>.
+    /// what KeePass's editor does on OK. See <see cref="Altered"/>.
     /// </remarks>
     public sealed class KdbxVault : IVault
     {
@@ -482,24 +482,20 @@ namespace KeePassGate.Bridge
                 var wasNotes = group.Notes;
                 var restore = Restoring(group);
 
-                if (name != null)
-                {
-                    group.Name = name;
-                }
-
-                if (notes != null)
-                {
-                    group.Notes = notes;
-                }
-
-                group.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, group)), () =>
-                {
-                    group.Name = wasName;
-                    group.Notes = wasNotes;
-                    restore();
-                });
+                return VaultChange.Made(
+                    () =>
+                    {
+                        group.Name = name ?? wasName;
+                        group.Notes = notes ?? wasNotes;
+                        group.Touch(true, false);
+                    },
+                    () => VaultWrite.Done(After(asking, group)),
+                    () =>
+                    {
+                        group.Name = wasName;
+                        group.Notes = wasNotes;
+                        restore();
+                    });
             });
         }
 
@@ -562,10 +558,7 @@ namespace KeePassGate.Bridge
                     // destruction while the database keeps a bin. The group is empty by the time
                     // this runs, so what was being destroyed was its name, its notes and the `KPG`
                     // rule on it. That last one is the thing an operator would most want back.
-                    parent.Groups.Remove(group);
-                    group.PreviousParentGroup = parent.Uuid;
-                    bin.AddGroup(group, true, true);
-
+                    //
                     // Its use and its access time, as KeePass's own delete touches a node it bins,
                     // and not its modification time or its parent's. A merge takes a group whole
                     // from whichever copy's group was modified last, and a group keeps no history:
@@ -573,23 +566,30 @@ namespace KeePassGate.Bridge
                     // another copy, rules and all, and a child's removal changed the parent's tag.
                     // Not the access times above it either, which KeePass's `Touch(false)` walks,
                     // so that the undo puts back everything this moved.
-                    group.Touch(false, false);
-
-                    return new VaultChange(VaultWrite.Done(), () =>
-                    {
-                        bin.Groups.Remove(group);
-                        if (!Stands(group))
+                    return VaultChange.Made(
+                        () =>
                         {
-                            Reinsert(parent, group, position);
-                            group.PreviousParentGroup = wasPrevious;
-                            restoreGroup();
-                        }
-
-                        if (unmakeBin != null)
+                            parent.Groups.Remove(group);
+                            group.PreviousParentGroup = parent.Uuid;
+                            bin.AddGroup(group, true, true);
+                            group.Touch(false, false);
+                        },
+                        () => VaultWrite.Done(),
+                        () =>
                         {
-                            unmakeBin();
-                        }
-                    });
+                            bin.Groups.Remove(group);
+                            if (!Stands(group))
+                            {
+                                Reinsert(parent, group, position);
+                                group.PreviousParentGroup = wasPrevious;
+                                restoreGroup();
+                            }
+
+                            if (unmakeBin != null)
+                            {
+                                unmakeBin();
+                            }
+                        });
                 }
 
                 // Nothing is stamped, as KeePass's own permanent delete stamps nothing, for the
@@ -674,7 +674,7 @@ namespace KeePassGate.Bridge
 
                 // No history revision, and KeePass's own editor makes none either when it is
                 // adding an entry rather than changing one: there is no earlier state for a
-                // revision to hold. `Backing` covers the changes that do have one.
+                // revision to hold. `Altered` covers the changes that do have one.
                 //
                 // The five standard fields exist whether or not the caller named them, because an
                 // entry KeePass made has them: an entry with no `Password` string at all reads
@@ -819,75 +819,81 @@ namespace KeePassGate.Bridge
                     && AlreadyHolds(entry, fields)
                     && AlreadyExpires(entry, expiry))
                 {
-                    // Before `Backing`, which is the history revision this would otherwise take of
+                    // Before `Altered`, which is the history revision this would otherwise take of
                     // an entry nothing is about to change. A body naming nothing lands here too.
                     return VaultChange.Unchanged(VaultWrite.Done(tagging.Answers ? tag() : null));
                 }
 
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
                 var before = new List<KeyValuePair<string, ProtectedString>>();
                 var wasExpires = entry.Expires;
                 var wasExpiryTime = entry.ExpiryTime;
 
-                if (fields != null)
-                {
-                    foreach (var field in fields)
+                return Altered(
+                    entry,
+                    () => Write(entry, fields, expiry, before),
+                    () => VaultWrite.Done(After(asking, entry)),
+                    () =>
                     {
-                        // What was there, so a save that never lands can put it back. A name the
-                        // entry did not carry is recorded as a null, which the undo reads as
-                        // "take it off again" rather than "write an empty one".
-                        before.Add(new KeyValuePair<string, ProtectedString>(
-                            field.Key, entry.Strings.Get(field.Key)));
-
-                        // The flag this string already carries, not the one the database default
-                        // would derive. `UpdateField` says why a few methods down: whether a value
-                        // is protected is the operator's decision, and re-deriving it here turned
-                        // one legitimate update into a permanent downgrade. For a name KeePass
-                        // does not normalize, the flag never came back, and every later client
-                        // with `read` and no `protected` was handed the value in clear.
-                        var existing = entry.Strings.Get(field.Key);
-
-                        entry.Strings.Set(field.Key, existing == null
-                            ? Protect(field.Key, field.Value)
-                            : StoredStrings.Of(existing.IsProtected, field.Value));
-                    }
-                }
-
-                // As KeePass's own entry dialog sets it: the moment only when there is one, so an
-                // expiry taken off keeps the moment it had, and putting one back is a new moment.
-                if (expiry != null)
-                {
-                    entry.Expires = expiry.When.HasValue;
-
-                    if (expiry.When.HasValue)
-                    {
-                        entry.ExpiryTime = expiry.When.Value.UtcDateTime;
-                    }
-                }
-
-                entry.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, entry)), () =>
-                {
-                    foreach (var was in before)
-                    {
-                        if (was.Value == null)
+                        foreach (var was in before)
                         {
-                            entry.Strings.Remove(was.Key);
+                            if (was.Value == null)
+                            {
+                                entry.Strings.Remove(was.Key);
+                            }
+                            else
+                            {
+                                entry.Strings.Set(was.Key, was.Value);
+                            }
                         }
-                        else
-                        {
-                            entry.Strings.Set(was.Key, was.Value);
-                        }
-                    }
 
-                    entry.Expires = wasExpires;
-                    entry.ExpiryTime = wasExpiryTime;
-                    restoreHistory();
-                    restore();
-                });
+                        entry.Expires = wasExpires;
+                        entry.ExpiryTime = wasExpiryTime;
+                    });
             });
+        }
+
+        /// <summary>Writes the values and the expiry an update names, noting each string as it was.</summary>
+        private void Write(
+            PwEntry entry,
+            IReadOnlyDictionary<string, string> fields,
+            VaultExpiry expiry,
+            List<KeyValuePair<string, ProtectedString>> before)
+        {
+            if (fields != null)
+            {
+                foreach (var field in fields)
+                {
+                    // What was there, so a save that never lands can put it back. A name the
+                    // entry did not carry is recorded as a null, which the undo reads as
+                    // "take it off again" rather than "write an empty one".
+                    before.Add(new KeyValuePair<string, ProtectedString>(
+                        field.Key, entry.Strings.Get(field.Key)));
+
+                    // The flag this string already carries, not the one the database default
+                    // would derive. `UpdateField` explains it: whether a value
+                    // is protected is the operator's decision, and re-deriving it here turned
+                    // one legitimate update into a permanent downgrade. For a name KeePass
+                    // does not normalize, the flag never came back, and every later client
+                    // with `read` and no `protected` was handed the value in clear.
+                    var existing = entry.Strings.Get(field.Key);
+
+                    entry.Strings.Set(field.Key, existing == null
+                        ? Protect(field.Key, field.Value)
+                        : StoredStrings.Of(existing.IsProtected, field.Value));
+                }
+            }
+
+            // As KeePass's own entry dialog sets it: the moment only when there is one, so an
+            // expiry taken off keeps the moment it had, and putting one back is a new moment.
+            if (expiry != null)
+            {
+                entry.Expires = expiry.When.HasValue;
+
+                if (expiry.When.HasValue)
+                {
+                    entry.ExpiryTime = expiry.When.Value.UtcDateTime;
+                }
+            }
         }
 
         public VaultWrite DeleteEntry(string uuid, VaultAsking asking)
@@ -921,7 +927,7 @@ namespace KeePassGate.Bridge
                 // No history revision here either, and for the same reason KeePass's own delete
                 // makes none: a removal keeps the whole entry, in the recycle bin, so a revision
                 // would be a second copy of something nothing has changed.
-                return new VaultChange(VaultWrite.Done(), Discard(entry));
+                return Discard(entry);
             });
         }
 
@@ -979,17 +985,11 @@ namespace KeePassGate.Bridge
                     return VaultWrite.PreconditionFailed(tagging.Precondition);
                 }
 
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-                entry.Strings.Set(name, StoredStrings.Of(guarded, value));
-                entry.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Created(name, After(asking, entry)), () =>
-                {
-                    entry.Strings.Remove(name);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Strings.Set(name, StoredStrings.Of(guarded, value)),
+                    () => VaultWrite.Created(name, After(asking, entry)),
+                    () => entry.Strings.Remove(name));
             });
         }
 
@@ -1051,18 +1051,11 @@ namespace KeePassGate.Bridge
                     return VaultChange.Unchanged(VaultWrite.Done(tagging.Answers ? tag() : null));
                 }
 
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-
-                entry.Strings.Set(name, replacement);
-                entry.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, entry)), () =>
-                {
-                    entry.Strings.Set(name, existing);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Strings.Set(name, replacement),
+                    () => VaultWrite.Done(After(asking, entry)),
+                    () => entry.Strings.Set(name, existing));
             });
         }
 
@@ -1112,20 +1105,14 @@ namespace KeePassGate.Bridge
                 }
 
                 var was = entry.Strings.Get(name);
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-
-                entry.Strings.Remove(name);
-                entry.Touch(true, false);
 
                 // The entry's tag, since the entry is still there, and a client that removes one
                 // field and then changes another needs it to say which entry it is changing.
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, entry)), () =>
-                {
-                    entry.Strings.Set(name, was);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Strings.Remove(name),
+                    () => VaultWrite.Done(After(asking, entry)),
+                    () => entry.Strings.Set(name, was));
             });
         }
 
@@ -1168,17 +1155,11 @@ namespace KeePassGate.Bridge
                     return VaultWrite.PreconditionFailed(tagging.Precondition);
                 }
 
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-                entry.Binaries.Set(name, new ProtectedBinary(true, content ?? Array.Empty<byte>()));
-                entry.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Created(name, After(asking, entry)), () =>
-                {
-                    entry.Binaries.Remove(name);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Binaries.Set(name, new ProtectedBinary(true, content ?? Array.Empty<byte>())),
+                    () => VaultWrite.Created(name, After(asking, entry)),
+                    () => entry.Binaries.Remove(name));
             });
         }
 
@@ -1231,18 +1212,11 @@ namespace KeePassGate.Bridge
                     return VaultChange.Unchanged(VaultWrite.Done(tagging.Answers ? tag() : null));
                 }
 
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-
-                entry.Binaries.Set(name, replacement);
-                entry.Touch(true, false);
-
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, entry)), () =>
-                {
-                    entry.Binaries.Set(name, was);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Binaries.Set(name, replacement),
+                    () => VaultWrite.Done(After(asking, entry)),
+                    () => entry.Binaries.Set(name, was));
             });
         }
 
@@ -1281,19 +1255,13 @@ namespace KeePassGate.Bridge
                 }
 
                 var was = entry.Binaries.Get(name);
-                var restore = Restoring(entry);
-                var restoreHistory = Backing(entry);
-
-                entry.Binaries.Remove(name);
-                entry.Touch(true, false);
 
                 // The entry's tag, as a field's removal answers it.
-                return VaultChange.Made(() => VaultWrite.Done(After(asking, entry)), () =>
-                {
-                    entry.Binaries.Set(name, was);
-                    restoreHistory();
-                    restore();
-                });
+                return Altered(
+                    entry,
+                    () => entry.Binaries.Remove(name),
+                    () => VaultWrite.Done(After(asking, entry)),
+                    () => entry.Binaries.Set(name, was));
             });
         }
 
@@ -1392,8 +1360,9 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Keeps the entry as it is now in its own history, and says how to take that revision
-        /// back out again.
+        /// A change inside an entry, made as KeePass's entry dialog makes one: the entry as it was
+        /// kept in its own history, the change, and the entry touched. All of it is taken back
+        /// where any part throws.
         /// </summary>
         /// <remarks>
         /// **Parity with the dialog on the one thing an operator recovers with.** KeePass's own
@@ -1415,12 +1384,25 @@ namespace KeePassGate.Bridge
         /// never lands has to leave the entry holding exactly the revisions it held before. The
         /// copy is shallow: the revisions in it are the same objects, and only the list is new.
         /// </remarks>
-        private Action Backing(PwEntry entry)
+        private VaultChange Altered(PwEntry entry, Action change, Func<VaultWrite> outcome, Action undo)
         {
+            var restore = Restoring(entry);
             var history = entry.History.CloneShallow();
-            entry.CreateBackup(_database);
 
-            return () => entry.History = history;
+            return VaultChange.Made(
+                () =>
+                {
+                    entry.CreateBackup(_database);
+                    change();
+                    entry.Touch(true, false);
+                },
+                outcome,
+                () =>
+                {
+                    undo();
+                    entry.History = history;
+                    restore();
+                });
         }
 
         private static Action Restoring(PwGroup group)
@@ -1559,7 +1541,11 @@ namespace KeePassGate.Bridge
                 () => _store.InTurn(() =>
                 {
                     var made = change();
-                    unrecorded = made != null && made.Changed && made.Outcome != null && made.Outcome.Ok && Unrecorded();
+                    if (made.Undo != null)
+                    {
+                        unrecorded = VaultChange.Guarded(Unrecorded, made.Undo);
+                    }
+
                     return made;
                 }),
                 () => unrecorded));
@@ -2202,8 +2188,7 @@ namespace KeePassGate.Bridge
         /// the bin reaches this, because `FindEntry` finds none, `DESIGN.md` §138, and the bin it
         /// would be found in is the bin `RecycleBin` answers.
         /// </remarks>
-        /// <returns>How to put the entry back where it came from.</returns>
-        private Action Discard(PwEntry entry)
+        private VaultChange Discard(PwEntry entry)
         {
             var parent = entry.ParentGroup;
             var position = parent == null ? -1 : parent.Entries.IndexOf(entry);
@@ -2214,7 +2199,6 @@ namespace KeePassGate.Bridge
             if (bin != null && parent != null)
             {
                 var wasPrevious = entry.PreviousParentGroup;
-                parent.Entries.Remove(entry);
 
                 // The three-argument overload, and the previous parent, which is what KeePass's own
                 // delete records. The two-argument one forwards with `false` and never stamps
@@ -2224,29 +2208,34 @@ namespace KeePassGate.Bridge
                 // leaves the local side alone. Merging from the replica then lifts the deleted
                 // secret back out of the bin, which is exactly what `deleteEntry` promises cannot
                 // happen.
-                entry.PreviousParentGroup = parent.Uuid;
-                bin.AddEntry(entry, true, true);
-
+                //
                 // Touched as `DeleteGroup` touches a group it bins, and for its reason: an entry
                 // stamped as modified here won the next synchronize as the newer content over an
                 // edit made to it on another copy, which the merge then filed in its history.
-                entry.Touch(false, false);
-
-                return () =>
-                {
-                    bin.Entries.Remove(entry);
-                    if (!Stands(entry))
+                return VaultChange.Made(
+                    () =>
                     {
-                        Reinsert(parent, entry, position);
-                        entry.PreviousParentGroup = wasPrevious;
-                        restore();
-                    }
-
-                    if (unmakeBin != null)
+                        parent.Entries.Remove(entry);
+                        entry.PreviousParentGroup = parent.Uuid;
+                        bin.AddEntry(entry, true, true);
+                        entry.Touch(false, false);
+                    },
+                    () => VaultWrite.Done(),
+                    () =>
                     {
-                        unmakeBin();
-                    }
-                };
+                        bin.Entries.Remove(entry);
+                        if (!Stands(entry))
+                        {
+                            Reinsert(parent, entry, position);
+                            entry.PreviousParentGroup = wasPrevious;
+                            restore();
+                        }
+
+                        if (unmakeBin != null)
+                        {
+                            unmakeBin();
+                        }
+                    });
             }
 
             if (parent != null)
@@ -2257,7 +2246,7 @@ namespace KeePassGate.Bridge
             var deleted = new PwDeletedObject(entry.Uuid, DateTime.UtcNow);
             _database.DeletedObjects.Add(deleted);
 
-            return () =>
+            return new VaultChange(VaultWrite.Done(), () =>
             {
                 _database.DeletedObjects.Remove(deleted);
 
@@ -2271,7 +2260,7 @@ namespace KeePassGate.Bridge
                 {
                     unmakeBin();
                 }
-            };
+            });
         }
 
         /// <summary>The recycle bin, made if this database wants one and has not got one yet.</summary>

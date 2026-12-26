@@ -688,18 +688,29 @@ namespace KeePassGate.Bridge
         /// </summary>
         private VaultChange Binned(PwDatabase database, VaultChange made, Func<bool> unrecorded, Action<StoreCompacted> compacted)
         {
-            if (made == null || !made.Changed || made.Undo == null || made.Outcome == null || !made.Outcome.Ok || !unrecorded())
+            if (made?.Undo == null || !unrecorded())
             {
                 return made;
             }
 
+            var recorded = VaultChange.Guarded(() => WithItsBin(database, made, compacted), made.Undo);
+            if (recorded.Undo == null)
+            {
+                made.Undo();
+            }
+
+            return recorded;
+        }
+
+        /// <summary>The change with its bin recorded, or a refusal of the store's.</summary>
+        private VaultChange WithItsBin(PwDatabase database, VaultChange made, Action<StoreCompacted> compacted)
+        {
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
             using (var reading = kdbx.ForWrite())
             {
                 var word = StoreWords.Of(reading.State);
                 if (word != null)
                 {
-                    made.Undo();
                     _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded: "
                               + HeldBack(word, reading));
                     return VaultWrite.Unavailable(word);
@@ -716,7 +727,6 @@ namespace KeePassGate.Bridge
                     var staged = kdbx.Stage(reading, new[] { act });
                     if (staged.Refused != null || staged.Held != null)
                     {
-                        made.Undo();
                         _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded in the plugin's store: "
                                   + (staged.Refused ?? staged.Held));
                         return staged.Held != null ? VaultWrite.Busy(staged.Held)

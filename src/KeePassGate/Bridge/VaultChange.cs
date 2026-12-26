@@ -65,42 +65,56 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// A change already made, whose outcome is asked only once its undo is in hand.
+        /// A change made here, with its undo in hand before anything is touched.
         /// </summary>
         /// <remarks>
-        /// **For an outcome that can throw**, which is one carrying the tag the change left: taking
-        /// it decrypts the kept digest of every protected value in its caller's sight, and
-        /// digests every value and attachment there that has not been digested before, and a
-        /// decryption can fail, through memory protection,
-        /// another plugin's
-        /// `ProtectedBinary.ExtCrypt` or an allocation. Asked as an argument of the constructor, the
-        /// outcome ran before the undo existed, so a tag that threw left the change in memory with
-        /// its history revision, unflagged and unsaved, for the next save to write although its
-        /// client had been told `500`. So an outcome that throws puts the change back first, and the
-        /// exception goes on to whatever was going to see it.
+        /// **Any part can throw.** Keeping an entry's revision measures its history, which decrypts
+        /// every protected value of it, a new protected value is encrypted, a touched node raises
+        /// an event to every other plugin, and an outcome carrying a tag decrypts and digests the
+        /// values its caller sees. A change left half made stood in memory, unmarked, for the next
+        /// save to write although its client was told `500`. So whatever throws puts the change
+        /// back first, and the exception goes on.
         /// </remarks>
-        public static VaultChange Made(Func<VaultWrite> outcome, Action undo)
+        /// <param name="undo">Puts the node back as it was, however far the change came.</param>
+        public static VaultChange Made(Action change, Func<VaultWrite> outcome, Action undo)
         {
+            if (change == null)
+            {
+                throw new ArgumentNullException(nameof(change));
+            }
+
             if (outcome == null)
             {
                 throw new ArgumentNullException(nameof(outcome));
             }
 
+            return Guarded(
+                () =>
+                {
+                    change();
+                    return new VaultChange(outcome(), undo);
+                },
+                undo);
+        }
+
+        /// <summary>The next step after a change, which is taken back where the step throws.</summary>
+        internal static T Guarded<T>(Func<T> step, Action undo)
+        {
             if (undo == null)
             {
                 throw new ArgumentNullException(nameof(undo));
             }
 
-            var made = false;
+            var done = false;
             try
             {
-                var change = new VaultChange(outcome(), undo);
-                made = true;
-                return change;
+                var answer = step();
+                done = true;
+                return answer;
             }
             finally
             {
-                if (!made)
+                if (!done)
                 {
                     undo();
                 }
