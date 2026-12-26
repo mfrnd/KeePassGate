@@ -853,7 +853,6 @@ namespace KeePassGate.Tests
             }
         }
 
-
         [TestCase("busy", "forever", TestName = "an answer forever that KeePass was too busy to take holds for this session and is told")]
         [TestCase("failed", "forever", TestName = "an answer forever whose write could not be made holds for this session and is told")]
         [TestCase("unsaved", "forever", TestName = "an answer forever whose save did not land holds for this session and is told")]
@@ -1316,7 +1315,6 @@ namespace KeePassGate.Tests
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
             }
         }
-
 
         [Test]
         public void A_held_approval_runs_out_with_the_pairing_budget_and_the_dialog_comes_up_again()

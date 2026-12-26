@@ -167,7 +167,6 @@ namespace KeePassGate.Ui
             get { return _records.Acts.Any(act => ProfileActs.About(act) != null); }
         }
 
-
         /// <summary>
         /// Whether an act of the authority's is waiting on the plugin's store: an act holding an
         /// authority or a retirement among its records.

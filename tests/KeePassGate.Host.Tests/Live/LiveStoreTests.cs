@@ -29,7 +29,6 @@ namespace KeePassGate.Host.Tests.Live
     {
         private const int Requests = 10;
 
-
         private LiveSession _session;
         private readonly List<LiveReply> _replies = new List<LiveReply>();
         private bool _exited;

@@ -396,7 +396,6 @@ namespace KeePassGate.Tests
             }
         }
 
-
         /// <summary>An act starting a store under this key, where none stands.</summary>
         private static StoreAct Act(byte[] key, StoreRecord record)
         {

@@ -1914,7 +1914,6 @@ namespace KeePassGate.Ui
             }
         }
 
-
         /// <summary>
         /// A record landed in some database, so what this tab draws from the records is stale.
         /// </summary>

@@ -146,7 +146,6 @@ namespace KeePassGate.Tests
             });
         }
 
-
         [Test]
         public void The_right_button_on_a_row_selects_it_and_opens_its_menu_with_nothing_highlighted()
         {

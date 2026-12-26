@@ -139,6 +139,9 @@ namespace KeePassGate.Store
         /// </summary>
         private readonly HashSet<(string Kind, string Carried)> _restatingUnnamed = new HashSet<(string Kind, string Carried)>();
 
+        /// <summary>The groups held out of reach, <see cref="BinsOutOfReach"/>, or null until they are asked for.</summary>
+        private ISet<string> _binsOutOfReach;
+
         /// <summary>The keep records a summary entry carries, by identifier, each with its item's members.</summary>
         private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _kept =
             new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
@@ -418,7 +421,6 @@ namespace KeePassGate.Store
         /// </summary>
         public int Format { get; private set; }
 
-
         /// <summary>
         /// The identifier of every group the store holds out of the API's reach as a recycle bin
         /// it records, `STORE.md` §619, worked out the first time it is asked for.
@@ -427,8 +429,6 @@ namespace KeePassGate.Store
         {
             get { return _binsOutOfReach ?? (_binsOutOfReach = StoreBins.OutOfReach(this)); }
         }
-
-        private ISet<string> _binsOutOfReach;
 
         /// <summary>
         /// The highest plugin version the store states, as three whole numbers joined by periods,

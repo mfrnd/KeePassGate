@@ -288,7 +288,6 @@ namespace KeePassGate.Store
                     : compactsLate ? "a compaction is written first, before every other act"
                     : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
-
                     : !act.Seals ? act.Why(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
                     : !ReferenceEquals(act, acts[0]) ? "a seal is written first, before every other act"
@@ -342,7 +341,6 @@ namespace KeePassGate.Store
             {
                 return Refusal(leftOut.FirstOrDefault() ?? "a store kept is written first", leftOut);
             }
-
 
             var key = starts ? taken[0].Key() : (byte[])inForce.Key.Bytes.Clone();
             try
@@ -718,7 +716,6 @@ namespace KeePassGate.Store
                     : null,
             };
         }
-
 
         /// <summary>
         /// Adds to these records a version holding out of reach the database's recycle bin, which

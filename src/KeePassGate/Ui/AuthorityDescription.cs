@@ -665,7 +665,6 @@ namespace KeePassGate.Ui
             return new List<string> { string.Join(" ", warnings.ToArray()) };
         }
 
-
         /// <summary>
         /// The longest the page can be under each headline, so that the tab is measured against
         /// what it will ever have to show rather than against what it happens to show today.

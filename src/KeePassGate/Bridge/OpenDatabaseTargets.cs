@@ -1824,7 +1824,6 @@ namespace KeePassGate.Bridge
                 get { return _reading.Material.AuthorityKey; }
             }
 
-
             /// <summary>Takes a reference, for a caller about to use this outside the cache lock.</summary>
             public void Retain()
             {

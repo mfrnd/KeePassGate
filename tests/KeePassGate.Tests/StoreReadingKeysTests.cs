@@ -195,16 +195,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static IEnumerable<TestCaseData> KeyedAndKept()
-        {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
-        }
-
-        [TestCaseSource(nameof(KeyedAndKept))]
+        [TestCaseSource(nameof(Keyed))]
         public void A_store_read_as_if_a_key_found_were_kept_is_judged_under_that_key_alone(string name)
         {
             // `STORE.md` §649: under each key found, the store as it would read once that key is

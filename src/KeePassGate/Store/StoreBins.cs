@@ -211,7 +211,6 @@ namespace KeePassGate.Store
                    + 0.ToString("x4", CultureInfo.InvariantCulture);
         }
 
-
         private static IEnumerable<string> Listed(string list)
         {
             return string.IsNullOrEmpty(list) ? Enumerable.Empty<string>() : list.Split(' ');

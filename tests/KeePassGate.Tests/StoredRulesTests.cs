@@ -99,7 +99,6 @@ namespace KeePassGate.Tests
                         continue;
                     }
 
-
                     var standing = rules["standing"][objectText] == null
                         ? Array.Empty<string>()
                         : ((JArray)rules["standing"][objectText]).Select(text => (string)text).ToArray();
