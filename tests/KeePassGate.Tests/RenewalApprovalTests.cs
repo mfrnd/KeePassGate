@@ -120,8 +120,7 @@ namespace KeePassGate.Tests
                 Array.Empty<string>(), new[] { "gone-a", "gone-b" }, "127.0.0.1:60001", null);
             using (var dialog = New(request))
             {
-                dialog.CreateControl();
-                dialog.PerformLayout();
+                Show(dialog);
                 var notice = ControlTree.FindByName<Label>(dialog, "KpgRenewalNotice");
                 var line = ControlTree.FindByName<Label>(dialog, "KpgRenewalProfilesLine");
 
@@ -609,6 +608,35 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase(Keys.Enter)]
+        [TestCase(Keys.Escape)]
+        public void For_the_first_second_of_the_dialog_the_open_menu_of_Refuse_takes_Enter_and_Escape_for_itself(Keys key)
+        {
+            using (var dialog = New(Request(new[] { "reader" }, 40)))
+            {
+                // The focus first, as a pointer on the arrow would leave it: another window taking
+                // the activation closes an open menu, and the key then reaches the dialog. The
+                // reason the menu closed for is in every message below.
+                var closed = "not closed";
+                Refuse(dialog).Menu.Closed += (sender, e) => closed = e.CloseReason.ToString();
+                ShowHeldBack(dialog);
+                Refuse(dialog).Focus();
+                OffScreenForm.Pump();
+                Refuse(dialog).ShowMenu(false);
+                OffScreenForm.Pump();
+                Assert.That(Refuse(dialog).MenuShown, Is.True, "the menu is open as the key arrives, close reason: " + closed);
+
+                Press(Refuse(dialog), key);
+
+                Assert.That(dialog.Visible, Is.True, "the key refused the request, close reason of the menu: " + closed);
+                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
+                if (Refuse(dialog).MenuShown)
+                {
+                    Press(Refuse(dialog), Keys.Escape);
+                }
+            }
+        }
+
         [Test]
         public void Choosing_until_a_date_from_the_menu_asks_for_a_day_and_refuses_until_it()
         {
@@ -996,6 +1024,7 @@ namespace KeePassGate.Tests
                 // A window, so that closing it is a close rather than a disposal nobody hears.
                 dialog.CreateControl();
                 Assume.That(dialog.Handle, Is.Not.EqualTo(IntPtr.Zero));
+                dialog.EndHeldBack();
 
                 var closedWithIt = false;
                 dialog.AskForADay = asking =>
@@ -1290,7 +1319,15 @@ namespace KeePassGate.Tests
             return item;
         }
 
-        private static void Show(Form dialog)
+        /// <summary>The dialog shown where nobody sees it, with the moment presses are held back over.</summary>
+        private static void Show(ApprovalDialog dialog)
+        {
+            ShowHeldBack(dialog);
+            dialog.EndHeldBack();
+        }
+
+        /// <summary>The dialog shown where nobody sees it, in its first second.</summary>
+        private static void ShowHeldBack(ApprovalDialog dialog)
         {
             dialog.StartPosition = FormStartPosition.Manual;
             dialog.Location = new Point(-4000, -4000);

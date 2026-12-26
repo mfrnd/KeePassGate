@@ -284,7 +284,7 @@ namespace KeePassGate.Host.Tests.Live
             var approval = driver.WaitForWindow("asking to pair", DialogTimeout);
             Assert.That(approval, Is.Not.Null,
                 "The approval dialog never appeared. " + (failed == null ? string.Empty : "The request failed first: " + failed + " ") + driver.Diagnostics);
-            Assert.That(driver.PressButton(approval, GateTab.ApproveButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.PressButton(approval, GateTab.ApproveButtonName), Is.True, driver.Diagnostics);
             Assert.That(asking.Join(DialogTimeout), Is.True, "the client was still waiting after the operator answered");
             Assert.That(failed, Is.Null, "the request failed after the operator answered: " + failed);
             return reply;

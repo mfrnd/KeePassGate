@@ -536,6 +536,9 @@ namespace KeePassGate.Ui
 
         public const string ApproveButtonText = "Approve";
 
+        /// <summary>The caption of Approve while it is held back, `ApprovalDialog.HeldBack`.</summary>
+        public const string ApproveCooldownText = "Approve (cooldown...)";
+
         public const string RefuseButtonText = "Refuse";
 
         /// <summary>

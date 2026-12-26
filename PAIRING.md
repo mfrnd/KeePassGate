@@ -214,8 +214,17 @@ take the next keystroke too: a Tab, a word and an Enter meant for an entry were 
 It comes up on top without being activated, and KeePass's taskbar entry flashes until the operator
 clicks it. Once it has the focus, Enter and Escape refuse wherever the focus is, unless an open list
 takes them first, and Approve has no mnemonic, is never the default button and comes after Refuse
-in the tab order, so a click on it, or Space while it has the focus, is the only way to approve. The
-renewal dialog, §312, is built the same way.
+in the tab order, so a click on it, or Space while it has the focus, is the only way to approve.
+**For the first second from when it comes up Approve is disabled and no key but Enter and Escape
+does anything**, `ApprovalDialog.HeldBack`, twice the 500 milliseconds Windows takes by default for
+a double click: a dialog can come up where another stood, for the next request waiting or for the
+same request again, just after Approve there was pressed, and the second press would approve it
+unread. The caption reads "Approve (cooldown...)" for as long, and the button is as wide from the
+start as that takes, so that nothing moves as the caption changes. **Refuse, Enter, Escape and the
+box that closes the window refuse from the first moment**, since refusing is the safe side: a
+refusal grants nothing, and pressing Refuse in quick succession turns away every request waiting. An
+open list and the open menu of Refuse keep Enter and Escape for themselves. Approve is enabled
+without taking the focus. The renewal dialog, §312, is built the same way.
 
 **The dialog shows what approving a profile brings back.** It is built from the dialog's reading
 of the plugin's store: the names on the list and, for each name asked for off it, the clients that
@@ -264,22 +273,16 @@ highlighted, with the same tooltip and text read out, §311, and brings the firs
 into view. **A row the Refresh makes Approve do more for is unchecked**, `PairingRequest.Unchecks`:
 added or restored where it was not, or regained by a client the row did not show, as a row of a
 dialog shown again opens unchecked; every other row keeps its check, a row with a client fewer
-among them. Approve is enabled again once `PairingApprovalForm.ApproveHeldBack` has passed, as on
-a dialog shown again, and **for that moment no key but Enter and Escape does anything**: no letter
-presses a button by its mnemonic, with Alt or typed on a focused button, no Tab or arrow moves the
-focus, no arrow or page key scrolls the table, and no Space presses a button or toggles a row,
-since the dialog answers a mnemonic, Tab and the arrows before the key reaches the control it is
-typed on. Enter and Escape refuse, as they do wherever the focus is, which is safe: a refusal
-grants nothing, and either key refuses whatever the dialog shows, so that a press of either means
-on the dialog now what it meant on the dialog before; a list opened by a click in that moment
-takes neither until the moment has passed. **A control the dialog disables while it holds the
-focus hands the focus to the view the table's rows scroll in**, with the same moment held back:
-disabling a focused control moves the focus to the next control, so that after Refresh a second
-Space refused and spent the invitation, and after a change disabled Approve a second Space toggled
-a row. A box given the focus there instead showed no sign of it after a click, and a Space checked
-the row a Refresh had just unchecked; on the view, Space checks nothing, the keys that scroll the
-table scroll it, and Tab goes on to the first box. A reading that fails disables Approve and
-Refresh, the words beside Refresh read "The database cannot be read for now.", and the next tick
+among them. **Approve and every key but Enter and Escape are then held back for a second, as when
+the dialog comes up**, §303, so that the press that showed the change neither approves nor checks a
+row the operator has not read. **A control the dialog disables while it holds the focus hands the
+focus to the view the table's rows scroll in**, with the same second held back: disabling a focused
+control moves the focus to the next control, so that after Refresh a second Space refused and spent
+the invitation, and after a change disabled Approve a second Space toggled a row. A box given the
+focus there instead showed no sign of it after a click, and a Space checked the row a Refresh had
+just unchecked; on the view, Space checks nothing, the keys that scroll the table scroll it, and
+Tab goes on to the first box. A reading that fails disables Approve and Refresh, the words beside
+Refresh read "The database cannot be read for now.", and the next tick
 reads again;
 the plugin's log records a reading that fails, with what failed, once as the readings begin to
 fail and once as they read again, held by
@@ -400,7 +403,7 @@ a grown view ends on a cut line too. **The view never shrinks**: rows a Refresh 
 the view's height, with empty room under the last row, and nothing on the dialog moves back up. A
 press aimed at Approve where it stood before a growth lands on what stands there now, the empty
 room beside the lifetime or a client line of the table, and approves nothing: Approve takes no
-press for a moment after the Refresh, and stands lower afterwards. The heights are worked out where
+press for a second after the Refresh, and stands lower afterwards. The heights are worked out where
 the rows change, never in answer to a size or a layout. The wheel scrolls by
 lines, the small turns of a precision touchpad added up, the arrows by a line, Page Up and Page
 Down by the view less a line, and Home and End to either end, while a box or the view the rows
@@ -1041,16 +1044,12 @@ nothing. Held by
 `PairingApprovalFormTests.The_highlight_is_a_light_yellow_legible_with_the_row_s_text_and_a_contrast_theme_s_own_pair_under_high_contrast`
 and, through UI automation,
 `ApprovalTableAutomationTests.A_row_whose_state_changed_is_read_with_the_change_and_no_other_row_is`.
-**Approve on it takes no press for a second** from when it comes
-up, twice the 500 milliseconds Windows takes by default for a double click, since it comes up where
-the dialog before stood just after Approve there was pressed, and a press still on its way would
-otherwise answer it unread; Refuse stays enabled, Enter refuses as on every approval dialog, and no
-focus is taken. It shows "restores the profile", with its tooltip and any client that regains it
+It shows "restores the profile", with its tooltip and any client that regains it
 in its row, for each name off the list whose removal its own reading holds: that reading counts
 with the store key as the write does, so it holds every removal the dialog before held or a write
 of the request found for as long as the store holds it, and its approval is not stale over the
 same removals again, and no later write finds a removal the store no longer holds. A first
-dialog carries no such line, opens with every row checked, and takes a press on Approve at once.
+dialog carries no such line and opens with every row checked.
 **What a request carries from
 one dialog to the next is its own**, in the plugin's memory for as long as the request runs and
 never written to the database or taken from anything a client sends, and it goes with the request:
@@ -1131,9 +1130,9 @@ its fit beside the longest of every other line by
 The rows and the held-back Approve are held by
 `PairingHandlerTests.A_row_whose_mark_changed_opens_unchecked_on_the_dialog_shown_again`,
 `PairingHandlerTests.The_retry_of_a_held_approval_shows_the_removal_its_dialog_held_and_writes_over_it`,
-`PairingApprovalFormTests.Approve_on_a_dialog_shown_again_takes_no_press_for_a_moment_through_the_real_loop`,
-`PairingApprovalFormTests.Enter_and_Escape_on_a_dialog_shown_again_refuse_while_Approve_is_held_back`,
-`PairingApprovalFormTests.A_first_dialog_holds_Approve_back_for_no_moment_and_carries_no_notice`
+`PairingApprovalFormTests.A_first_dialog_carries_no_notice`,
+`ApprovalDialogTests.For_its_first_second_Approve_takes_no_press_and_its_caption_tells_so` and the tests
+beside it
 and, with the visual styles KeePass turns on, by `ThemedApprovalTests` and, through a real KeePass,
 `LivePairingTests.The_dialog_opened_with_every_profile_asked_for_checked`;
 what is asked before a dialog shown again by

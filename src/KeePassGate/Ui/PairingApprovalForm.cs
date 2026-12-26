@@ -910,7 +910,6 @@ namespace KeePassGate.Ui
             };
 
             _approve = approve;
-            Held = request.Again;
 
             // Above the table and before it in the tab order: it answers nothing, and is enabled
             // only while a change of the database waits to be shown. No mnemonic, having no text:
@@ -931,6 +930,7 @@ namespace KeePassGate.Ui
 
             buttons.Controls.Add(refuse);
             buttons.Controls.Add(approve);
+            HoldBack(approve);
             footer.Controls.Add(buttons, 1, 0);
 
             // One column, in reading order. It used to be three docked bands with the list
@@ -1137,7 +1137,7 @@ namespace KeePassGate.Ui
         /// `PairingRequest.Unchecks`, as on a dialog shown again, so that a single Approve grants
         /// no name in a state the operator did not approve it in, and every other row keeps its
         /// check. **The first row the Refresh changed is brought into view**, since the rows it
-        /// changed can be out of sight, and **every key press is held back for a moment**,
+        /// changed can be out of sight, and **Approve is held back for a moment**,
         /// <see cref="ApprovalDialog.Hold"/>, since the press that showed the change could press again.
         /// </remarks>
         public void ShowAsItStands()
@@ -1179,21 +1179,21 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Enables Refresh exactly while a change waits to be shown, Approve while none does and
-        /// the database reads, once its moment held back has passed, and states either in the
-        /// words beside Refresh and in its tooltip. Takes no focus from another window.
+        /// the database reads, unless it is held back, and states either in the words beside
+        /// Refresh and in its tooltip. Takes no focus from another window.
         /// </summary>
         /// <remarks>
         /// **A control about to be disabled while it holds the focus hands the focus to the view
-        /// the table's rows scroll in**, `ProfileTable.TakeFocus`, and every key press is held
-        /// back for a moment, <see cref="ApprovalDialog.Hold"/>: disabling a focused control moves the focus to
-        /// the next control, which after Refresh is Refuse, so that a second Space would refuse
-        /// and spend the invitation, and after Approve is a row, whose check a second Space would
-        /// toggle. On the view, Space checks nothing.
+        /// the table's rows scroll in**, `ProfileTable.TakeFocus`, and the keys are held back for
+        /// a moment, <see cref="ApprovalDialog.Hold"/>: disabling a focused control moves the
+        /// focus to the next control, which after Refresh is Refuse, so that a second Space would
+        /// refuse and spend the invitation, and after Approve is a row, whose check a second Space
+        /// would toggle. On the view, Space checks nothing.
         /// </remarks>
         private void Settle()
         {
             var refreshes = _pending != null && !_unreadable;
-            var approves = !Held && _pending == null && !_unreadable;
+            var approves = !Held && Approves;
             if (Losing(_refresh, refreshes) || Losing(_approve, approves))
             {
                 if (!_profiles.TakeFocus())
@@ -1524,10 +1524,10 @@ namespace KeePassGate.Ui
             };
         }
 
-        /// <summary>Approve and Refresh as they are to stand once the moment held back has passed.</summary>
-        protected override void HeldBackOver()
+        /// <summary>While no change waits to be shown and the database reads.</summary>
+        protected override bool Approves
         {
-            Settle();
+            get { return _pending == null && !_unreadable; }
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -1535,7 +1535,7 @@ namespace KeePassGate.Ui
             var message = msg;
             var answered = WindowHandlers.Run(
                 "a key on the pairing dialog could not be handled",
-                () => (!Held && Refreshing(keyData)) || base.ProcessCmdKey(ref message, keyData),
+                () => base.ProcessCmdKey(ref message, keyData) || Refreshing(keyData),
                 true);
             msg = message;
             return answered;
