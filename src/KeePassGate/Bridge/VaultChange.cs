@@ -44,6 +44,27 @@ namespace KeePassGate.Bridge
         public bool Changed { get; private set; }
 
         /// <summary>
+        /// Whether what was written is still in the database, asked once its save has ended, or
+        /// null for a change that is not asked, <see cref="Proven"/>.
+        /// </summary>
+        public Func<bool> Holds { get; private set; }
+
+        /// <summary>
+        /// The same change, believed only where it is shown to be in the database and in the file
+        /// once its save has ended, and taken back out otherwise.
+        /// </summary>
+        /// <remarks>
+        /// **For an admission**, whose certificate is handed over on the answer: every other change
+        /// over a file that does not read back stays where it is, since nothing knows which of the
+        /// two the file holds.
+        /// </remarks>
+        public VaultChange Proven(Func<bool> holds)
+        {
+            Holds = holds;
+            return this;
+        }
+
+        /// <summary>
         /// A change already made, whose outcome is asked only once its undo is in hand.
         /// </summary>
         /// <remarks>
