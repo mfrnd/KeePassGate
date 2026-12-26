@@ -812,8 +812,9 @@ function Invoke-Test {
 }
 
 # Prints what a failed end to end run leaves behind, because on a hosted runner the console is where
-# a failure is read: the job keeps the tests' results and nothing of the plugin's log, which goes
-# with the machine.
+# a failure is read. The job keeps the tests' results, with the log each fixture printed once its
+# session was over, and the log of a fixture that failed before that goes with the machine.
+#
 # Each failed test's name, message and stack, then the tail of every plugin log a session of this
 # run kept, which a session does when its fixture fails, and what any KeePass it had to end was
 # showing. Bounded, so a cascade reads as its first few failures and a count rather than a flood.
@@ -947,7 +948,7 @@ function Invoke-Live {
     $runIn = Resolve-RunInKeePass
     Write-Host ''
     Write-Host 'The end to end tests start a throwaway KeePass and type into it.' -ForegroundColor Yellow
-    Write-Host 'Leave the desktop alone for about a minute.' -ForegroundColor Yellow
+    Write-Host 'Leave the desktop alone: a batch takes a few minutes, the whole tier about a quarter of an hour.' -ForegroundColor Yellow
     if ($runIn) {
         Write-Host "The plugin and the tests are built against $keePass, and the plugin runs in $runIn." -ForegroundColor Yellow
     }
@@ -1798,9 +1799,8 @@ function Invoke-Run {
     }
 
     Write-Host "KeePass $($process.Id) is running with the $Configuration build." -ForegroundColor Green
-    # This commit is what makes the answer the Tools menu rather than the database settings
-    # dialog: the window it adds says whether the plugin loaded without a database being open
-    # at all, which is the question somebody starting a launcher is asking.
+    # The window under Tools, rather than the database settings dialog, since it answers whether
+    # the plugin loaded with no database open.
     Write-Host 'To check that it loaded, open Tools, KeePassGate (KPG).'
     Write-Host "The plugin writes its log to $log."
 }
