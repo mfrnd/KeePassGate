@@ -127,7 +127,10 @@ namespace KeePassGate.Ui
     ///
     /// **Re-entered rather than serialized.** Work that shows a dialog runs a loop of its own,
     /// which raises Idle, and the turns behind it are served from inside that loop, as posted work
-    /// was. A read holding the thread runs no loop, so nothing is served inside one.
+    /// was. A read holding the thread runs no loop, so nothing is served inside one, and the
+    /// thread waits through Windows itself rather than through .NET: a managed wait on a thread
+    /// with windows hands on the messages sent to them while it waits, and KeePass locks and exits
+    /// on such messages, inside the hold.
     /// </remarks>
     public sealed class ControlUiThread : IUiThread, IReadHold, IDisposable
     {
@@ -175,6 +178,13 @@ namespace KeePassGate.Ui
         private readonly TimeSpan _holdLimit;
         private readonly object _gate = new object();
         private readonly List<Turn> _turns = new List<Turn>();
+
+        /// <summary>
+        /// Set as a read ends, for KeePass's thread to wait on: a single hold stands at a time.
+        /// Never disposed, since a read that outlasted its hold sets it whenever it ends.
+        /// </summary>
+        private readonly AutoResetEvent _ended = new AutoResetEvent(false);
+
         private bool _disposed;
 
         /// <summary>
@@ -302,7 +312,7 @@ namespace KeePassGate.Ui
                 throw new HoldMisused("work was asked of KeePass's thread by a thread holding it still");
             }
 
-            var turn = new Turn(work);
+            var turn = new Turn(work, null);
             if (!Join(turn))
             {
                 // Nothing will serve it: the plugin has stopped, or the window went between the
@@ -378,7 +388,7 @@ namespace KeePassGate.Ui
                 return Inline(read);
             }
 
-            var turn = new Turn(null);
+            var turn = new Turn(null, _ended);
             if (!Join(turn))
             {
                 throw new VaultUnsettled("KeePass's thread is no longer taking reads");
@@ -673,6 +683,7 @@ namespace KeePassGate.Ui
         {
             private readonly object _lock = new object();
             private readonly Action _work;
+            private readonly AutoResetEvent _ended;
 
             private bool _started;
             private bool _withdrawn;
@@ -682,10 +693,12 @@ namespace KeePassGate.Ui
             private Exception _failure;
 
             /// <summary>A turn for this work, or for a read when there is none.</summary>
-            /// <param name="work">What to run, or null for a read.</param>
-            public Turn(Action work)
+            /// <param name="work">The work to run, or null for a read.</param>
+            /// <param name="ended">For a read, the event its end sets.</param>
+            public Turn(Action work, AutoResetEvent ended)
             {
                 _work = work;
+                _ended = ended;
             }
 
             public bool IsRead
@@ -821,8 +834,9 @@ namespace KeePassGate.Ui
                 lock (_lock)
                 {
                     _released = true;
-                    Monitor.PulseAll(_lock);
                 }
+
+                _ended.Set();
             }
 
             /// <summary>
@@ -854,17 +868,28 @@ namespace KeePassGate.Ui
                 {
                     _ready = true;
                     Monitor.PulseAll(_lock);
+                }
 
-                    while (!_released)
+                while (true)
+                {
+                    var left = limit - clock.Elapsed;
+                    lock (_lock)
                     {
-                        var left = limit - clock.Elapsed;
-                        if (left <= TimeSpan.Zero || !Monitor.Wait(_lock, left))
+                        if (_released)
+                        {
+                            return;
+                        }
+
+                        if (left <= TimeSpan.Zero)
                         {
                             // Let go with the read still going, so it is not to be believed.
-                            _lapsed = !_released;
+                            _lapsed = true;
                             return;
                         }
                     }
+
+                    // Again after an event a read of an earlier hold set late.
+                    NativeMethods.WaitForSingleObject(_ended.SafeWaitHandle, (uint)Math.Ceiling(left.TotalMilliseconds));
                 }
             }
         }

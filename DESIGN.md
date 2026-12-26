@@ -1432,7 +1432,10 @@ So the rules here:
 
   **So a read waits for a turn on KeePass's thread, which waits in the turn until the read is
   over.** Measured over the same churn, holding KeePass's thread missed nothing and threw
-  nothing.
+  nothing. It waits through `WaitForSingleObject`: a managed wait on a thread with windows runs
+  the messages other processes send to them, and KeePass locks, exits and opens files on such
+  messages, which happened inside a hold and left the read believed. A message sent to KeePass's
+  window waits for the hold to end, as it waits for anything else that thread does.
 
   **One hold per request, which reverses a ruling.** A hold was one step, a sweep, a lookup or a
   walk up the rules, and between the steps of one request the tree could move as it always
