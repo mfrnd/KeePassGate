@@ -111,6 +111,30 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase("stopped")]
+        [TestCase("damaged")]
+        public void A_question_over_a_store_that_admits_no_client_makes_no_claim_that_nothing_is_lost(string word)
+        {
+            // Neither admits a client whatever admissions it holds, and a count of none was put as
+            // "No client has been admitted yet, so nothing else is lost."
+            if (word == "stopped")
+            {
+                _database = HeldBack.Database(word);
+            }
+            else
+            {
+                StoreSeeds.Damaged(_database.Store);
+            }
+
+            var prompt = new FakePrompt(false);
+            using (var panel = NewPanel(prompt))
+            {
+                panel.StartStoreAgain();
+                Assert.That(prompt.Asked, Is.EqualTo(1));
+                Assert.That(prompt.LastQuestion, Does.Contain("Every client has to be paired again.").And.Not.Contain("nothing else"));
+            }
+        }
+
         [Test]
         public void The_press_holds_the_start_for_OK_and_the_pages_read_the_new_store_with_no_code_handed_out()
         {
@@ -854,7 +878,7 @@ namespace KeePassGate.Tests
 
                 panel.RecreateAuthority();
 
-                Assert.That(prompt.LastQuestion, Does.Contain("No client has been admitted yet"));
+                Assert.That(prompt.LastQuestion, Does.Not.Contain("admitted"));
             }
         }
 
