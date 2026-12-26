@@ -28,10 +28,10 @@ namespace KeePassGate.Tests
     /// database's authority; or, from somebody who holds the database's key, an authority of its
     /// own with a keep record naming the database's key, each with a summary entry.
     ///
-    /// **The two controls are the model's hand-made keeps**: the keep naming nothing in `after`
-    /// (K3e) is written as the model wrote it and leaves the store split; the keep naming the
-    /// standing keys alone (K13) is refused by the product's write, which holds every keep to every
-    /// key found, so the failing form is never written and the sequence ends there.
+    /// **The two controls are the model's hand-made keeps**, each of which leaves the model's store
+    /// split: the keep naming nothing in `after` (K3e) and the keep naming the standing keys alone
+    /// (K13). The product's write refuses both, since it holds every keep to every keep record read
+    /// and to every key found, and the sequence ends there.
     /// </remarks>
     public sealed partial class StoreWriteShapeTests
     {
@@ -104,15 +104,10 @@ namespace KeePassGate.Tests
                         case "Keep store and act":
                             if (Controlled(step))
                             {
-                                if (!KeptByHand(store, step, keys, where))
-                                {
-                                    // The failing form of O1, refused: the sequence ends where the
-                                    // model's copy wrote what the product never writes.
-                                    return;
-                                }
-
-                                played = true;
-                                break;
+                                // Refused: the sequence ends where the model's copy wrote what the
+                                // product never writes.
+                                RefusedByHand(store, step, keys, where);
+                                return;
                             }
 
                             played = KeptOver(store, sequence, step, clients, keys, gives[copy], moment, where);
@@ -290,10 +285,10 @@ namespace KeePassGate.Tests
         };
 
         /// <summary>
-        /// A hand-made keep of the model's: naming nothing in `after`, written as the model
-        /// wrote it, true; naming the standing keys alone, refused by the product's write, false.
+        /// A hand-made keep of the model's, which the product's write refuses: naming nothing in
+        /// `after`, or naming the standing keys alone.
         /// </summary>
-        private static bool KeptByHand(MemoryStore store, JToken step, Dictionary<string, string> keys, string where)
+        private static void RefusedByHand(MemoryStore store, JToken step, Dictionary<string, string> keys, string where)
         {
             var kept = KeptKey(store, step, keys);
             var form = (string)step["act"][3];
@@ -322,16 +317,10 @@ namespace KeePassGate.Tests
                 var handMade = new StoreAct(KeepActs.Name, key, kept, records, null, keeps: true);
                 try
                 {
-                    if (form == "standing")
-                    {
-                        var refused = StoreWrite.Plan(reading, new[] { handMade }, "0.3.0");
-                        Assert.That(refused.Refused, Does.Contain("a store key is found that the keep sets nothing aside for"), where + ": the failing form of O1 refused");
-                        return false;
-                    }
-
-                    var done = store.Write(new[] { handMade });
-                    Assert.That(done.Taken, Is.True, where + ": " + done.Reason);
-                    return true;
+                    Assert.That(
+                        StoreWrite.Plan(reading, new[] { handMade }, "0.3.0").Refused,
+                        Does.Contain(form == "standing" ? "a store key is found that the keep sets nothing aside for" : "the keep does not answer it"),
+                        where);
                 }
                 finally
                 {

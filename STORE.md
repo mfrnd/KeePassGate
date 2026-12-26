@@ -3528,6 +3528,11 @@ beside the key kept (`measured-kept-store` K13, the failing form, which the writ
 lost by hand; the kept key's entry and the stop both deleted by hand serve the store set aside,
 the class §639 accepts for a start (`measured-started-again` 9), for a keep as well.
 
+**A keep pressed on the KPG tab is held at OK to the store found then.** It is left out, and the log
+names it, where another key was found since or where a keep record was read that it does not name,
+as after a synchronize that brings another copy's answer. Written over such a record, the keep would
+leave two stores standing.
+
 **A store is kept only where the plugin may write it**, judged over the planned write rather
 than over the store under the key alone (`measured-kept-store` 11): the write planned with a
 compaction first past the line, applied in memory and read, leaves exactly the key kept standing

@@ -912,9 +912,10 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Why a keep does not apply to the store as this reading found it, or null where it does,
-        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>, and the act names
-        /// every other key found, since a key found that it names nothing for would stand beside
-        /// the key kept.
+        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>; the act names every
+        /// other key found, since a key found that it names nothing for would stand beside the key
+        /// kept; and it names every keep record read, since a keep record it does not name goes on
+        /// setting the key kept aside.
         /// </summary>
         internal static string KeepRefused(StoreReading reading, StoreAct act)
         {
@@ -928,9 +929,17 @@ namespace KeePassGate.Store
                 act.Records.Where(record => record.Kind == StoreKinds.Kept && !Stops(record, act.KeyName)).Select(record => record.Member(StoreKinds.Key)),
                 StringComparer.Ordinal);
             var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => name != act.KeyName && !named.Contains(name));
-            return missing == null
+            if (missing != null)
+            {
+                return "a store key is found that the keep sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
+            }
+
+            var replaced = new HashSet<string>(
+                act.Records.Where(record => record.Kind == StoreKinds.Kept).SelectMany(record => record.Member(StoreKinds.After).Split(' ')),
+                StringComparer.Ordinal);
+            return reading.KeptRead.All(replaced.Contains)
                 ? null
-                : "a store key is found that the keep sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
+                : "a store was kept or started again elsewhere since, and the keep does not answer it";
         }
 
         /// <summary>

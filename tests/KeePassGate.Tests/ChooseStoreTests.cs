@@ -255,6 +255,48 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_keep_is_left_out_at_OK_where_another_copy_kept_a_store_under_the_dialog()
+        {
+            // The other copy was taken before this copy's answer and keeps the same store as it.
+            // Its keep record is unknown to the keep pressed here, which would leave both stores
+            // standing over a store that was whole.
+            var database = new FakeGateDatabase();
+            StoreChooserTests.OwnAndForeign(database.Records, out _own, out _foreign);
+            var other = database.Records.Copy();
+            Keep(database.Records, _own);
+            Keep(other, _own);
+
+            var pending = new PendingDatabase(database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.ChooseStore();
+                Assert.That(((IPendingChanges)pending).KeepWaiting, Is.True);
+            }
+
+            database.Records.Synchronize(other);
+            pending.Apply();
+
+            Assert.That(pending.Kept, Is.Null, "no keep landed");
+            Assert.That(
+                _log.Warnings.Select(entry => entry.Message),
+                Has.Some.Matches<string>(line => line.Contains(KeepActs.Name) && line.Contains("a store was kept or started again elsewhere since")));
+            using (var live = database.Store.Read())
+            {
+                Assert.That(live.State, Is.EqualTo(StoreState.Whole), live.Reason);
+                Assert.That(live.Standing, Is.EqualTo(new[] { _own }));
+            }
+        }
+
+        private static void Keep(MemoryStore store, string name)
+        {
+            using (var reading = store.Read())
+            {
+                Assert.That(new AuthorityService(store, NullGateLog.Instance).KeepStore(name, reading.Found.Select(key => key.Name).ToList(), true).Succeeded, Is.True);
+            }
+        }
+
         /// <summary>The line under the pages, where a press refused is named.</summary>
         private static string Result(Control panel)
         {
