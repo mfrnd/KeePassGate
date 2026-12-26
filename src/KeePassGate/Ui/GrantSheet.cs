@@ -86,7 +86,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The mask the gate grants the profile at the node once OK is written, by the
-        /// versions the row shows: a version that arrived since the press can leave less.
+        /// versions the row shows: a version that arrived since the press can leave less. On an
+        /// inherited row over a limit it is what arrives, and the limit's row holds what is granted.
         /// </summary>
         public string Granted { get; private set; }
 
@@ -912,9 +913,8 @@ namespace KeePassGate.Ui
         {
             var stored = _rule.Row(profile);
             var left = AsLeft(profile, stored.Versions);
-            var renewed = left.Where((seen, at) => seen.Kind != stored.Versions[at].Kind || !seen.Letters.SameAs(new Seen(stored.Versions[at]).Letters)).Any();
-            var rows = Shown(profile, left, stored.Lost, renewed, SwitchAfter(profile, null));
-            if (renewed || !BoxChanged)
+            var rows = Shown(profile, left, stored.Lost, false, SwitchAfter(profile, null));
+            if (!BoxChanged)
             {
                 return rows;
             }

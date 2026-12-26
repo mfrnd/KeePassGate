@@ -827,7 +827,7 @@ namespace KeePassGate.Tests
         {
             // Clearing the box shows each version that takes the rule off with the letters OK
             // writes the version with, changed; the versions stay a group, in a bracket with the
-            // letters they differ in bold, on the light yellow of the change.
+            // letters they differ in bold, and only the version OK writes is on the light yellow.
             var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", "off:deny"), (null, "sw:deny")), Sheets.Arriving(("reader", "RL")));
 
             using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
@@ -838,7 +838,7 @@ namespace KeePassGate.Tests
                 var grid = Grid(panel);
                 var versions = Shown(grid).ToList();
                 Assert.That(panel.Lines, Is.EqualTo(new[] { "reader .R...... " + GrantTab.UnmergedWord, "reader .R...L.. " + GrantTab.RemovedWord }));
-                Assert.That(versions.Select(row => row.DefaultCellStyle.BackColor), Is.EqualTo(new[] { tints.Changed, tints.Changed }));
+                Assert.That(versions.Select(row => row.DefaultCellStyle.BackColor), Is.EqualTo(new[] { tints.Bound, tints.Changed }));
                 Assert.That(versions.All(row => row.Cells[ProfileColumn].Style.Padding.Left == GrantMarks.Room(grid.Font)), Is.True, "in a bracket");
                 Assert.That(GrantMarks.Of(sheet.Rows, sheet.CanEdit).Select(mark => string.Join(",", mark.Bold)), Is.EqualTo(new[] { "5", "5" }));
             }
