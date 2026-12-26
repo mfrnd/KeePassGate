@@ -402,6 +402,18 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
+        /// The store read afresh from these candidates and deletion records, in this reading's tree
+        /// and with its recycle bin, into forms of its own: the store as the KPG tab's buffer holds
+        /// it, which outlives the live reading it was planned over.
+        /// </summary>
+        internal StoreReading AsHeld(IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<byte[]> deletions)
+        {
+            var held = AfreshInTree(candidates, deletions, null, _nodes);
+            held.RecycleBin = RecycleBin;
+            return held;
+        }
+
+        /// <summary>
         /// A reading made afresh into forms of its own, taking the checked forms the lender holds
         /// where a lender is given.
         /// </summary>

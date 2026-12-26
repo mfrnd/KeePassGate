@@ -107,11 +107,10 @@ namespace KeePassGate.Ui
                 if (after != null)
                 {
                     // A reading of its own, which the caller lets go: what is kept stays. With the
-                    // recycle bin the live reading found, which the Store page leaves out of the
-                    // bins it offers to release, `STORE.md` §619.
-                    var fresh = StoreReading.Afresh(after.Candidates, after.Deletions);
-                    fresh.RecycleBin = live.RecycleBin;
-                    return fresh;
+                    // recycle bin the acts were composed over, which the Store page leaves out of
+                    // the bins it offers to release, `STORE.md` §619: the live reading draws the
+                    // identifier of a bin still to make anew each time.
+                    return after.AsHeld(after.Candidates, after.Deletions);
                 }
             }
 
@@ -755,12 +754,10 @@ namespace KeePassGate.Ui
                 }
 
                 var applied = write.Applied(live.Candidates, live.Deletions);
-                var fresh = StoreReading.Afresh(applied.Key, applied.Value);
 
-                // With the recycle bin the live reading found, which an act composed over it
-                // asks, `BinActs.Release`.
-                fresh.RecycleBin = live.RecycleBin;
-                return fresh;
+                // In the tree and with the recycle bin of the live reading, which an act composed
+                // over it asks, `BinActs.Release`.
+                return live.AsHeld(applied.Key, applied.Value);
             }
 
             /// <summary>

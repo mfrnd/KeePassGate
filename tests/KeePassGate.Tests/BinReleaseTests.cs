@@ -204,6 +204,56 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_former_bin_held_by_a_lost_version_alone_stays_offered_while_another_press_waits()
+        {
+            // The lost version names no group; the tree does, by the group whose object it is.
+            StoreSeeds.Authority(_database.Store);
+            StoreRecord version;
+            using (var reading = _database.Store.Read())
+            {
+                var key = (byte[])reading.InForce.Key.Bytes.Clone();
+                version = StoreBins.Compose(key, reading.InForce, FormerId, StoreBins.Held, Array.Empty<string>(), null);
+                Array.Clear(key, 0, key.Length);
+            }
+
+            _database.Records.Delete(version.Identifier);
+            _database.Records.Tree.Add(Former);
+            var records = new PendingRecords(() => _database.Store);
+            using (var reading = records.Read())
+            {
+                Assume.That(BinActs.Releasable(reading).Select(bin => bin.Group), Is.EqualTo(new[] { FormerId }));
+            }
+
+            StoreSeeds.Name(records, "ops");
+            using (var reading = records.Read())
+            {
+                Assert.That(BinActs.Releasable(reading).Select(bin => bin.Group), Is.EqualTo(new[] { FormerId }));
+            }
+
+            records.Discard();
+        }
+
+        [Test]
+        public void The_bin_a_waiting_Create_makes_is_offered_as_no_former_bin()
+        {
+            // The database has no bin, so each reading draws the identifier of the bin to make anew.
+            var drawn = 0;
+            var records = new PendingRecords(() =>
+            {
+                _database.Records.RecycleBin = StoreRecycleBin.Making(StoreComposer.BytesOf((++drawn).ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+                return _database.Store;
+            });
+            StoreSeeds.Authority(records);
+            using (var reading = records.Read())
+            {
+                Assume.That(reading.InForce.BinsOutOfReach, Has.Count.EqualTo(1), "the bin the write makes, recorded");
+                Assert.That(BinActs.Releasable(reading), Is.Empty);
+            }
+
+            records.Discard();
+        }
+
+        [Test]
         public void The_press_lists_the_bins_holds_each_release_for_OK_and_Cancel_drops_it()
         {
             WithAFormerBin();
