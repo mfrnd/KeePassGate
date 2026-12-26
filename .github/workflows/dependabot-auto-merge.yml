@@ -2,11 +2,9 @@
 # other pull request.
 #
 # **Which ones**, by the group `dependabot.yml` puts them in: `prose-tools`, whatever it moves,
-# and `actions` when fetch-metadata names its update a minor or a patch version. Named as those
-# two rather than as anything but a major version, because an update whose kind fetch-metadata
-# cannot tell comes out empty, and that passed as if it were minor. `python` and `libraries` wait
-# for a person, as does any pull request Dependabot opens outside a group, a security update
-# among them.
+# and `actions` when fetch-metadata names every update in it a minor or a patch version.
+# `python` and `libraries` wait for a person, as does any pull request Dependabot opens outside a
+# group, a security update among them.
 #
 # **And no action that only the release's publishing jobs run.** Those are the jobs of
 # `release.yml` holding a write permission, which its check on a pull request skips, so an update
@@ -74,11 +72,7 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: >-
-          steps.meta.outputs.dependency-group == 'prose-tools' ||
-          (steps.meta.outputs.dependency-group == 'actions' &&
-           (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-            steps.meta.outputs.update-type == 'version-update:semver-patch'))
+        if: contains(fromJSON('["prose-tools", "actions"]'), steps.meta.outputs.dependency-group)
         with:
           persist-credentials: false
 
@@ -89,18 +83,14 @@ jobs:
       # person too.
       - id: judge
         name: whether this head may merge itself
-        if: >-
-          steps.meta.outputs.dependency-group == 'prose-tools' ||
-          (steps.meta.outputs.dependency-group == 'actions' &&
-           (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-            steps.meta.outputs.update-type == 'version-update:semver-patch'))
+        if: contains(fromJSON('["prose-tools", "actions"]'), steps.meta.outputs.dependency-group)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           GROUP: ${{ steps.meta.outputs.dependency-group }}
-          NAMES: ${{ steps.meta.outputs.dependency-names }}
+          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
           # Whether both secrets are there, and not what they hold, which no step but the step
           # minting the token is given.
           APP: ${{ secrets.AUTOMERGE_APP_ID != '' && secrets.AUTOMERGE_APP_PRIVATE_KEY != '' }}
@@ -115,7 +105,7 @@ jobs:
           fi
 
           # The actions only a job holding a write permission runs, by the repository each is
-          # in, which is how fetch-metadata names an action. Refused when either kind of job is
+          # in, since one repository can hold several. Refused when either kind of job is
           # missing, since a workflow without both is not the workflow this reads.
           #
           # What yq reads is taken on its own before jq is given it, here and for the paths
@@ -124,11 +114,13 @@ jobs:
           # and that reads as nothing to hold and nothing to wait for. Taken on its own, a yq
           # that fails stops the step.
           if [ "$GROUP" = actions ]; then
-            names=$(printf '%s\n' "$NAMES" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' || true)
-            if [ -z "$names" ]; then
-              leave "fetch-metadata names no action this moves, so whether only the release's publishing jobs run it is not known."
+            kinds=$(jq -r 'length > 0 and all(.[]; .updateType == "version-update:semver-minor"
+              or .updateType == "version-update:semver-patch")' <<< "$UPDATES")
+            if [ "$kinds" != true ]; then
+              leave "not every update in it is known to be a minor or a patch version."
             fi
 
+            names=$(jq -r '.[].dependencyName | split("/")[:2] | join("/")' <<< "$UPDATES")
             jobs=$(yq -o=json '.jobs' .github/workflows/release.yml)
             publishing=$(printf '%s\n' "$jobs" | jq -r '
               def writes: (.permissions // {}) | if type == "object" then any(.[]; . == "write") else . != "read-all" end;
