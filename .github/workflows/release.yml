@@ -13,10 +13,10 @@
 # it from. The tag only picks the commit to release, and a tag naming another version is
 # refused before anything is built, and so is a tag whose changelog heading still reads unreleased
 # or names another half than the half released, a tag on a commit `master` does not hold, and a
-# tag on a commit the gate did not pass on. **That last is refused before the tag exists**, by
-# the tag ruleset `release gate`, which requires GitHub Actions' `gate passed` of the commit a `v`
-# tag names and lets nobody past it, administrators included; `RELEASING.md` lists it among the
-# settings a release needs, and `decide` asks again.
+# tag on a commit the gate or the code scan did not pass on. **That last is refused before the tag
+# exists**, by the tag ruleset `release gate`, which requires GitHub Actions' `gate passed` and
+# `code scanning passed` of the commit a `v` tag names and lets nobody past it, administrators
+# included; `RELEASING.md` lists it among the settings a release needs, and `decide` asks again.
 #
 # **The plugin as a GitHub release, the client on PyPI.** The plugin is installed by putting a zip's
 # contents into KeePass's `plugins`, which no package manager does, so its zip and `SHA256SUMS`
@@ -110,28 +110,34 @@ jobs:
           # `master` asks `gate passed` of a pull request's head, which is not every commit master
           # holds: an earlier commit of a merged pull request never had a run, and a commit pushed
           # past that ruleset had only its push run. The tag ruleset `release gate` refuses a `v`
-          # tag on a commit without that check, before the tag exists, so a release finds it here;
-          # asked again so that a release still holds if that ruleset is ever switched off, and so
-          # that a rehearsal, which pushes no tag, is held to it as well. Read once, never waited
-          # for: a commit whose gate is still running is a tag pushed too early, which the ruleset
-          # refuses as well, and a rehearsal is run again once the gate on master has passed.
+          # tag on a commit without this check and the code scan's, before the tag exists, so a
+          # release finds both here; asked again so that a release still holds if that ruleset is
+          # ever switched off, and so that a rehearsal, which pushes no tag, is held to them as
+          # well. Read once, never waited for: a commit with either still running is a tag pushed
+          # too early, which the ruleset refuses as well, and a rehearsal is run again once both on
+          # master have passed.
+          #
+          # The code scan's verdict is asked for the same way. The scan of a pull request is of
+          # that pull request merged, and the scan of the commit on master is of the commit itself.
           if ($mode -ne 'check') {
             # Errors let through and the exit code read, as for git below. The conclusions are
             # compared here rather than in the filter, since Windows PowerShell hands an
             # argument's double quotes to a program unescaped. GitHub Actions' own, which is what
             # the ruleset asks for: a status anybody can post under the name is not the gate.
-            $ErrorActionPreference = 'Continue'
-            $conclusions = @(& gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?check_name=gate%20passed" `
-              --jq '.check_runs[] | select(.app.id == 15368) | .conclusion' 2>$null)
-            $asked = $LASTEXITCODE -eq 0
-            $ErrorActionPreference = 'Stop'
-            if (-not $asked) {
-              throw "The checks on $env:GITHUB_SHA could not be read, so whether the gate passed on it is not known."
+            foreach ($check in 'gate passed', 'code scanning passed') {
+              $ErrorActionPreference = 'Continue'
+              $conclusions = @(& gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?check_name=$($check -replace ' ', '%20')" `
+                --jq '.check_runs[] | select(.app.id == 15368) | .conclusion' 2>$null)
+              $asked = $LASTEXITCODE -eq 0
+              $ErrorActionPreference = 'Stop'
+              if (-not $asked) {
+                throw "The checks on $env:GITHUB_SHA could not be read, so whether it has '$check' is not known."
+              }
+              if (-not ($conclusions -contains 'success')) {
+                throw "$env:GITHUB_SHA has no '$check', and a release is only ever of a commit that has it. Run this again once that check on master has passed."
+              }
+              Write-Host "$env:GITHUB_SHA has '$check'."
             }
-            if (-not ($conclusions -contains 'success')) {
-              throw "The gate has not passed on $env:GITHUB_SHA, and a release is only ever of a commit it passed on. A rehearsal is run again once the gate on master has passed."
-            }
-            Write-Host "The gate passed on $env:GITHUB_SHA."
           }
 
           # The heading is the version, then the half a patch releases, then unreleased until it

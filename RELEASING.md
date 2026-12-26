@@ -34,16 +34,16 @@ fails at the step that needs it until it is done.
    The `pypi` environment decides which runs may publish; this decides who may make the tag that
    starts one, and keeps a published tag from ever moving. A release does not fail without it,
    which is what makes it the one to forget.
-5. **GitHub**, under the same: `release gate`, for tags matching `v*`, requiring the status check
-   `gate passed` from GitHub Actions, with nobody allowed past it, administrators included. A
-   `v` tag is then refused before it exists on a commit the gate has not passed on: an earlier
-   commit of a merged pull request, a commit pushed past the ruleset on `master`, and the merge
-   itself while its gate is still running. Its own ruleset, because `release tags` lets
-   administrators past everything it holds. The source is named, since a status anybody with
-   write access can post would satisfy the name alone; a workflow given `checks: write` can
-   still make a check run of GitHub Actions under it, so this holds to write access, as the
-   ruleset on `master` does. The release asks the same question again, so it still holds
-   without this, and fails rather than publishing.
+5. **GitHub**, under the same: `release gate`, for tags matching `v*`, requiring the status checks
+   `gate passed` and `code scanning passed` from GitHub Actions, with nobody allowed past it,
+   administrators included. A `v` tag is then refused before it exists on a commit without both: an
+   earlier commit of a merged pull request, a commit pushed past the ruleset on `master`, and the
+   merge itself while one of them is still running. Its own ruleset, because `release tags` lets
+   administrators past everything it holds. The source is named, since a status anybody with write
+   access can post would satisfy the name alone; a workflow given `checks: write` can still make a
+   check run of GitHub Actions under it, so this holds to write access, as the ruleset on `master`
+   does. The release asks the same question again, so it still holds without this, and fails rather
+   than publishing.
 6. **No API token on PyPI**, for the account or the project. Publishing needs none, and one made
    later would be a second way to publish that passes by the tag, the checks before it and the
    reviewer on `pypi`.
@@ -119,9 +119,9 @@ builds and checks everything and publishes nothing.
      - SharpYaml from 2.1.1 to 2.1.5
    ```
 
-2. **Merge it, wait for the gate on `master` to pass on the merge, then tag the merge and push
-   the tag**. `release gate` refuses the push until then, which pushes nothing, and the same
-   push is made again once it has passed:
+2. **Merge it, wait for the gate and the code scan on `master` to pass on the merge, then tag the
+   merge and push the tag**. `release gate` refuses the push until then, which pushes nothing, and
+   the same push is made again once it has passed:
 
    ```powershell
    git fetch origin
@@ -130,8 +130,8 @@ builds and checks everything and publishes nothing.
    ```
 
 3. **Watch the run.** It refuses a patch whose heading names another half than the half it
-   changed, and a commit the gate did not pass on, which `release gate` has already refused. A
-   tag the workflow refuses has published nothing: delete it, locally and with
+   changed, and a commit the gate or the code scan did not pass on, which `release gate` has already
+   refused. A tag the workflow refuses has published nothing: delete it, locally and with
    `git push origin :refs/tags/v<version>`, which only an administrator can, past the tag ruleset,
    and tag the right commit. A run that failed once the release was public is finished with Re-run
    failed jobs, which keeps the release and reads its files back again. A tag that published is
