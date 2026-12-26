@@ -28,9 +28,10 @@ namespace KeePassGate.Pairing
     ///
     /// **The old record is left as it is.** The client revokes it itself, with the old certificate,
     /// once the new one is stored, so an answer lost on the way costs nothing: the old certificate
-    /// still works and the client asks again. A record orphaned by a lost answer expires and is
-    /// pruned, or the operator revokes it. **The new record is the same client**: it carries the
-    /// client key of the record that asked, so the two count as one client while both stand.
+    /// still works and the client asks again. A record orphaned by a lost answer stays
+    /// listed, as expired in the end, until the operator takes the certificate away. **The new
+    /// record is the same client**: it carries the client key of the record that asked, so the two
+    /// count as one client while both stand.
     ///
     /// **Never wider than the record.** The new certificate carries what the operator left checked
     /// of the profiles the old record holds and the database still names, and nothing else, whatever

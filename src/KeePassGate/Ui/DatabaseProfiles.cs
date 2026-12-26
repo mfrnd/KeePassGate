@@ -328,9 +328,8 @@ namespace KeePassGate.Ui
 
                 try
                 {
-                    // Only an admission that gets in: an expired admission regains nothing and
-                    // goes with the plugin's next write, and an admission of another authority,
-                    // not for client use or not yet valid regains nothing either.
+                    // Only an admission that gets in: an expired one, or one of another
+                    // authority, not for client use or not yet valid regains nothing.
                     found.AddRange(GettingIn(reading, stored).Where(record => record.Profiles != null
                                                                             && record.Profiles.Contains(name, StringComparer.Ordinal)));
                 }
