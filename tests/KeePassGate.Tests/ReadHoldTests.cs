@@ -224,6 +224,53 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Work_starts_and_DoEvents_returns_under_a_stream_of_long_reads()
+        {
+            // Holds past the timer's interval, with a read waiting whenever one ends. A tick
+            // already due as a hold ends started the next read ahead of Idle, on which work waits,
+            // and kept a save's `DoEvents` from returning for as long as the reads came.
+            using (var loop = new UiLoop())
+            using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
+            {
+                var stop = 0;
+                var readers = Enumerable.Range(0, 4).Select(_ => Start(() =>
+                {
+                    while (Volatile.Read(ref stop) == 0)
+                    {
+                        ui.Value.Hold(() => Spin(TimeSpan.FromMilliseconds(100)));
+                    }
+                })).ToList();
+
+                try
+                {
+                    Thread.Sleep(300);
+                    var pumped = TimeSpan.Zero;
+
+                    var ran = ui.Value.Run(() =>
+                    {
+                        var clock = Stopwatch.StartNew();
+                        var ending = Start(() =>
+                        {
+                            Thread.Sleep(3000);
+                            Volatile.Write(ref stop, 1);
+                        });
+                        Application.DoEvents();
+                        pumped = clock.Elapsed;
+                        ending.Join(Patience);
+                    }, Patience);
+
+                    Assert.That(ran, Is.True, "work waiting among the reads started");
+                    Assert.That(pumped, Is.LessThan(TimeSpan.FromSeconds(2)), "the pump returned with reads still waiting");
+                }
+                finally
+                {
+                    Volatile.Write(ref stop, 1);
+                    readers.ForEach(reader => reader.Join(Patience));
+                }
+            }
+        }
+
+        [Test]
         public void A_read_asked_for_inside_a_merge_waits_for_the_merge_to_end()
         {
             // The merge pumps from its status logger between a group or an entry and the next,
