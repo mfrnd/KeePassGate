@@ -52,13 +52,14 @@ be photographed and is then chosen by its keys, so the two clicks drawn on it pr
 Create authority is drawn, because the pictures after it are of the written down authority; and so
 is the paste at the client's prompt, since the code reaches the client on its standard input.
 `AnimatedGif` writes the frames, each only the rectangle that changed, with nothing random in it and
-every tie broken by a color's value, so the same frames make the same file. A second run makes the
-same frames on the same machine and account, and not necessarily anywhere else: the display scaling,
-which the fixture checks, and the font smoothing, the regional format and the fonts installed, which
-it does not, all reach the pictures. `AnimatedGifTests`, in the host tier, holds that encoder to
-GDI+'s own decoder, since nothing else reads it until the pictures are retaken, and
-`StoryboardTests` tells `Storyboard` a short story of its own, holding it to the same file however
-long the telling took and to an invented value drawn wherever the real one would have been.
+every tie broken by a color's value, so the same frames make the same file. A second run on the same
+machine and account makes the same frames, but for the menu of the client's row, whose first line
+names the certificate of that run. The display scaling, the font smoothing and the fonts installed
+reach the pictures as well, and the fixture checks none of them. `AnimatedGifTests`, in the host
+tier, holds that encoder to GDI+'s own decoder, since nothing else reads it until the pictures are
+retaken, and `StoryboardTests` tells `Storyboard` a short story of its own, holding it to the same
+file however long the telling took and to an invented value drawn wherever the real one would have
+been.
 
 **No tier runs `build.ps1 -Task Package`**, since it packages only a clean commit. It checks its own
 output instead, every time it runs: the zip is read back against the files it was made from and
