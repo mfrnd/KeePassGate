@@ -460,6 +460,26 @@ none, since it releases both.
   `THIRD-PARTY-NOTICES.md`: the zlib port of JCraft, the bzip2 library of Apache Ant with the Apache
   License, the code of the Falcon Project and a set of Serpent's S boxes. Every earlier release
   names Bouncy Castle's own license alone.
+- **A renewal's error no longer keeps the identity in memory once a program lets it go.** The
+  `StorageError` of a renewal the gate refused to give the kept certificate up for left the clients
+  presenting both identities, and what the renewal had read of their files, the keys among it, in
+  memory until Python's cyclic collector ran. Every earlier release has the fault.
+- **The documentation names limits it left out**:
+  - The gate takes no connection from another machine, but a tunnel on this machine passes such a
+    connection on, and a web page open in a browser on this machine can connect as well.
+  - After **Start store again**, or once one of several stores is kept, the group of a store set
+    aside still holds private keys, which **Delete authority** leaves there.
+    [`docs/getting-started.md`](docs/getting-started.md) has how to remove them.
+  - The clients of an authority that is not kept leave the Clients page at once, so the dialog that
+    asks which to keep is the last place that lists them.
+  - A program that may add to an entry or strip it, as well as change it, can learn which of the
+    entry's custom names hold a protected value.
+  - A create key does not protect an entry across two copies of a database that are both served: a
+    program that sends the create again to the copy that has not met the change can bring back, at
+    the next synchronize, an entry the operator moved, changed or deleted.
+- **The pages under `docs/` on access control, the audit, clients and getting started are corrected
+  against the plugin**, among them what `L` shows, which grant recognizes an entry, what the log
+  has of a refused change, what stops the store and when a removal makes a recycle bin.
 
 ## 0.4.1, the plugin, 2026-12-18
 
