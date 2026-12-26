@@ -939,6 +939,7 @@ namespace KeePassGate.Ui
                 _table.RowCount = 0;
                 foreach (var control in old)
                 {
+                    _tips.SetToolTip(control, null);
                     control.Dispose();
                 }
 

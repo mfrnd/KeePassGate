@@ -103,6 +103,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_row_drawn_again_leaves_no_tooltip_behind_for_the_label_it_replaced()
+        {
+            StoreSeeds.Authority(_database.Store);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                var store = ControlTree.FindByName<StorePanel>(panel, "KpgStoreColumn");
+                var replaced = ControlTree.FindByName<Label>(panel, "KpgFactItemsLabel");
+                Assert.That(store.Tips.GetToolTip(replaced), Is.Not.Empty);
+
+                store.Show(StorePanel.Longest());
+
+                Assert.That(replaced.IsDisposed, Is.True);
+                Assert.That(store.Tips.GetToolTip(replaced), Is.Empty);
+            }
+        }
+
+        [Test]
         public void Each_row_of_the_table_states_what_it_counts_in_its_tooltip_on_its_name_and_its_value()
         {
             StoreSeeds.Authority(_database.Store);
