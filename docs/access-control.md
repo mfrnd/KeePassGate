@@ -253,6 +253,13 @@ writing a rule for it.
 such. So a program holding `D` without `L` can find out whether a group it knows of holds anything,
 though never what.
 
+**A removed group can still be the target of a command in KeePass.** Move to Group lists the groups
+that were there as its menu opened, and Generate Password List and the Duplicate commands take the
+selected group before their dialogs. A program that may delete can remove that group in the seconds
+in between, if it is empty, and the entries then go into the removed group: into the recycle bin
+with it, or, **with the recycle bin off, nowhere, and the next save loses them**. Keeping the
+recycle bin on is the way to get them back.
+
 **A removed entry goes out of the program's reach.** KeePass moves it to the recycle bin
 when the database keeps one, and this API cannot see the bin at all: it is not listed, not
 readable, and not addressable. So a program cannot read something by removing it first, and

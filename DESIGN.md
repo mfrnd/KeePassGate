@@ -1929,6 +1929,11 @@ So the rules here:
   into the tree from inside its OK too, and its database is refused the same way. §124 lists the
   windows watched.
 
+  **KeePass's custom icon picker does the same and is not watched.** Its buttons delete and rename
+  icons in the open database at once. A press handled after the save has written the icons is in
+  memory alone, and the end of the save clears the mark, so closing the database before another save
+  loses that press. An icon or its name is all that can be lost, and any later save writes it.
+
   **A command of KeePass's own can run inside that save as well.** A menu that is open as a write
   begins to save stays open, and the command chosen from it runs in the pump, though the window
   behind it is disabled. Measured with 40,000 entries: an entry deleted that way was gone from
@@ -3066,6 +3071,16 @@ pairing is refused.
 - **KeePass's progress window** holds nothing, and shows that KeePass is part way through an
   operation of its own that pumps messages inside the tree, XML Replace among them, so every
   write is refused while it is open (§119).
+
+**A few commands of KeePass's take a group before they ask anything, and no removal is refused for
+them.** Move to Group offers the groups that were there as its menu opened; Generate Password List
+and the two Duplicate commands take the selected group and then show dialogs of their own. A client
+allowed to delete can remove that group, once it is empty, while the menu or the dialog is open, and
+the command then puts its entries into the removed group. With the recycle bin on they are in that
+group inside the bin. With the recycle bin off the group is in no tree, and the entries are lost
+with the next save, seen in a real KeePass for Move to Group. Both need the same empty group within
+the seconds the menu or the dialog is open, which is why the operator's page names the case and the
+gate guards nothing.
 
 **Database Maintenance is not watched, and no write is refused while it is open** (measured,
 `STORE.md` §626). It puts its copy of the database's own custom data back as it closes, and

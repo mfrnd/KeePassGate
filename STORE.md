@@ -4078,7 +4078,7 @@ modal.
 (measured). A pairing's and a renewal's write, a certificate given up and a standing answer given
 on the renewal dialog each end in a save of the writer's own, and a press of one of that window's
 buttons can be handled inside such a save: read off KeePass 2.62's own types,
-`MainForm.SaveDatabase` pumps KeePass's messages as it blocks and unblocks KeePass's interaction,
+`MainForm.SaveDatabase` pumps KeePass's messages as it blocks KeePass's interaction,
 its status logger pumps while the key is derived on a thread of its own and again after each entry
 written, and the window's own handlers pump nothing, save nothing and set no flag, so a press is
 handled whole and no turn of the writer starts inside a press. Run with the window's own handlers
