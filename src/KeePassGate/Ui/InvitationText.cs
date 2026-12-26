@@ -91,6 +91,13 @@ namespace KeePassGate.Ui
         public const string StoreFull = "The store is full, so no code was made.";
 
         /// <summary>
+        /// A gate that listens nowhere answers no program, and a code does not outlive this
+        /// KeePass, so the window under Tools is where the reason and the port are.
+        /// </summary>
+        public const string NotListening =
+            "The gate is not listening, so no code was made. The " + GateName.Full + " window under Tools gives the reason.";
+
+        /// <summary>
         /// The code that is outstanding, and what an approval dialog will call it, or nothing when
         /// no code is out.
         /// </summary>

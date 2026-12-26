@@ -118,6 +118,9 @@ namespace KeePassGate.Ui
         /// </summary>
         public Func<bool> Saving { get; set; }
 
+        /// <summary>Whether the gate is listening, handed to every panel, or null where there is none.</summary>
+        public Func<bool> Listening { get; set; }
+
         public Control CreatePanel(Form dialog)
         {
             var found = _databases.ForDialog(dialog);
@@ -147,7 +150,8 @@ namespace KeePassGate.Ui
                 session)
             {
                 AuditPath = AuditPath,
-                Saving = Saving
+                Saving = Saving,
+                Listening = Listening
             };
 
             Commit(dialog, found, database, invitations, session);
