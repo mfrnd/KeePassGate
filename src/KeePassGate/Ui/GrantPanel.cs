@@ -1708,6 +1708,9 @@ namespace KeePassGate.Ui
 
                 SelectionMode = DataGridViewSelectionMode.CellSelect,
                 EditMode = DataGridViewEditMode.EditOnEnter,
+
+                // Tab goes on to the next control, not through every cell; the arrows reach each cell.
+                StandardTab = true,
                 BackgroundColor = SystemColors.Window,
                 BorderStyle = BorderStyle.FixedSingle,
             };
