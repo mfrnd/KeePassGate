@@ -114,8 +114,8 @@ and states how many cannot be read.
 
 The list is read from the open database rather than remembered, so it never shows a client that
 has gone or misses one that has arrived. A program that pairs while this dialog is open is added
-to the list as it is approved, without the page having to be left and come back to, and bringing
-the page to the front reads the database again anyway.
+to the list as it is approved, without the page having to be left and come back to, and so are the
+clients a synchronize brings. Bringing the page to the front reads the database again anyway.
 
 ## Assignments
 
