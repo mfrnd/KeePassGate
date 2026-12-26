@@ -585,6 +585,31 @@ namespace KeePassGate.Tests
             }));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_rule_taken_off_that_reached_the_store_under_the_dialog_is_renewed_by_no_press(bool box)
+        {
+            // `STORE.md` §617: the box cleared and a limit settled write anew the versions the tab
+            // showed. A narrower version that landed since is left to limit the profile.
+            var store = Store();
+            if (box)
+            {
+                Put(store, SwitchOf(N), "sw:deny");
+            }
+
+            var seen = Put(store, RowOf(N, "pf"), "off:R");
+            var shown = Shown(store);
+            var landed = Put(store, RowOf(N, "pf"), "off:L");
+
+            var act = Act(store, box ? Box(false, shown, ("pf", "RU")) : Rows(Settle("pf", "RU", shown)));
+
+            Assert.That(
+                Written(act).Where(version => version.Object == RowOf(N, "pf")),
+                Is.EqualTo(new[] { (RowOf(N, "pf"), "off:RU", Sorted(seen.Hex)) }));
+            Write(store, act);
+            Assert.That(Standing(store, RowOf(N, "pf")), Is.EqualTo(new[] { "off:L", "off:RU" }), landed.Hex + " stands beside");
+        }
+
         [Test]
         public void The_box_cleared_renews_off_deny_to_nothing_where_nothing_arrives()
         {
