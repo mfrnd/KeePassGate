@@ -98,15 +98,14 @@ namespace KeePassGate.Transport
         private readonly PacedLine _refusals = new PacedLine(PaceInterval);
 
         /// <summary>
-        /// The line for each reason a connection is dropped before TLS, a pace of its own for each
-        /// so that a run of one reason hides none of the others: see `Dropped`.
+        /// The line for each reason a connection is dropped before TLS that anybody can cause, a
+        /// pace of its own for each so that a run of one hides none of the other: see `Dropped`.
         /// </summary>
         private readonly Dictionary<GateOutcome, PacedLine> _drops =
             new Dictionary<GateOutcome, PacedLine>
             {
                 { GateOutcome.NoName, new PacedLine(PaceInterval) },
                 { GateOutcome.NoMatch, new PacedLine(PaceInterval) },
-                { GateOutcome.Ambiguous, new PacedLine(PaceInterval) },
             };
 
         /// <summary>
@@ -699,15 +698,14 @@ namespace KeePassGate.Transport
         /// errors and incidents with it. A connection that is not TLS at all writes nothing, as it
         /// always did.
         ///
-        /// A pace for each reason rather than a single pace for all of them, so that a run of
-        /// names nobody answers to does not hide the first name that two open databases answer
-        /// to, which is the operator's to act on.
+        /// A name two open databases answer to writes nothing here, since `GateResolver` has
+        /// written a warning of it already, `DESIGN.md` §120.
         /// </remarks>
         private void Dropped(GateOutcome outcome)
         {
-            var since = 0;
+            int since;
             PacedLine line;
-            if (_drops.TryGetValue(outcome, out line) && !line.Due(_clock.Elapsed, out since))
+            if (!_drops.TryGetValue(outcome, out line) || !line.Due(_clock.Elapsed, out since))
             {
                 return;
             }
