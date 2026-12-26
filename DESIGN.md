@@ -2221,8 +2221,8 @@ changed in the handler of that dialog's close, and keeping an authority in the c
 handlers. The message of rules an OK did not keep is posted from that handler through
 `Unattended.Post`, and where KeePass is part way through work of its own it is shown from a
 handler of `Application.Idle` run through `WindowHandlers`, so it adds no place either.
-**That close handler never runs inside a save of the plugin's own.** A modal dialog's
-close is raised by the dialog's own loop and never by a pump running under it, so an OK pressed
+**That close handler never runs inside a save of the plugin's own.** A modal dialog's `FormClosed`
+is raised by the dialog's own loop and never by a pump running under it, so an OK pressed
 while a pairing's save pumps under the settings dialog is handled inside the pump, and the close
 comes once the save has returned: the writer's guard against a write inside a save does not
 meet the tab's OK there, `STORE.md` §627, and no place has to catch a refusal of it. Held by

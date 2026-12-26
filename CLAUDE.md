@@ -1213,13 +1213,15 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **`Button.PerformClick()` does nothing on a form that was never shown**, silently. What a button
   does is public on the form, as it is on the tab, so tests reach the decision rather than the
   control.
-- **A modal dialog's close is raised by the dialog's own loop, never by a pump running under
+- **A modal dialog's `FormClosed` is raised by the dialog's own loop, never by a pump running under
   it.** A press on OK that arrives while `Application.DoEvents` pumps under a modal dialog is
   handled inside that pump, as the button's click, and `FormClosing` and `FormClosed` are raised
-  only once the pump has returned to the dialog's loop. A save of the plugin's own pumps under
-  the settings dialog while a pairing lands, so what the KPG tab does at that dialog's OK always
-  runs after such a save, and the writer's guard against a write inside a save never meets it.
-  Read off the code alone, such an OK looked refused there, with the dialog closing as accepted.
+  only once the pump has returned to the dialog's loop. A close that arrives as `WM_CLOSE`, from the
+  close box, Alt+F4 or `Form.Close`, raises `FormClosing` inside the pump and `FormClosed` after it.
+  A save of the plugin's own pumps under the settings dialog while a pairing lands, so what the KPG
+  tab does at that dialog's OK always runs after such a save, and the writer's guard against a write
+  inside a save never meets it. Read off the code alone, such an OK looked refused there, with the
+  dialog closing as accepted.
   `ModalDialogCloseTests.A_modal_dialog_s_close_is_raised_only_once_a_pump_under_it_has_returned`
   holds the fact over a plain modal form, and
   `TabOkBesideOwnSaveTests.The_tab_s_OK_pressed_inside_a_pairing_s_save_is_made_once_that_save_has_returned`
