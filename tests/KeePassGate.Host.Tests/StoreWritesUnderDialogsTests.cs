@@ -26,8 +26,8 @@ namespace KeePassGate.Host.Tests
     /// for.
     /// </summary>
     /// <remarks>
-    /// Measured as `SnapshotHazardTests` measures the group dialog, in two halves, since a dialog
-    /// can be built outside a running KeePass but not shown. The mechanism is read off the real
+    /// Measured as `SnapshotHazardTests` measures the group dialog, in two halves, since that
+    /// dialog throws when it is shown outside a running KeePass. The mechanism is read off the real
     /// types: which watched window's own code puts an entry's strings, history or attachments
     /// back, and which removes from an entry's lists. The behavior is reproduced with KeePass's own
     /// types for the window that puts back: the entry dialog's copy put back over a write of the

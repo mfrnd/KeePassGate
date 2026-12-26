@@ -287,7 +287,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_write_that_fails_with_a_long_message_is_answered_with_the_message_cut()
         {
-            // The page does not scroll, and the other two pages cut a foreign message the same way.
+            // The page does not scroll, and the other pages cut a foreign message the same way.
             var database = Serving(new FakeGateDatabase());
             database.Records.ThrowOnWrite = new InvalidOperationException(new string('m', 5000));
 

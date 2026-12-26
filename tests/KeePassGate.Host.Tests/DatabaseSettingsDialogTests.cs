@@ -297,7 +297,6 @@ namespace KeePassGate.Host.Tests
             Assert.That(Captions().Count(c => c == GateTab.Text), Is.EqualTo(1));
         }
 
-        /// <summary>Whether any authority stands in the real database's store.</summary>
         [Test]
         public void A_history_limit_typed_on_the_Advanced_tab_is_stated_when_the_KPG_tab_comes_forward_and_left_as_typed()
         {
@@ -421,6 +420,7 @@ namespace KeePassGate.Host.Tests
             return line;
         }
 
+        /// <summary>Whether any authority stands in the real database's store.</summary>
         private bool HoldsAnAuthority()
         {
             using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())
