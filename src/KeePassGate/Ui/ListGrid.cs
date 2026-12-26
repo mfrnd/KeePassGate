@@ -50,6 +50,9 @@ namespace KeePassGate.Ui
             AllowUserToResizeRows = false;
             AllowUserToOrderColumns = false;
             ReadOnly = true;
+
+            // Tab goes on to the next control, not through every cell; the arrows reach each cell.
+            StandardTab = true;
             RowHeadersVisible = false;
             MultiSelect = false;
             SelectionMode = DataGridViewSelectionMode.FullRowSelect;

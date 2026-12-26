@@ -370,6 +370,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Tab_leaves_the_list_instead_of_going_through_its_cells()
+        {
+            using (var grid = new ListGrid("KpgTestList", "Test", "a test"))
+            {
+                Assert.That(grid.StandardTab, Is.True);
+            }
+        }
+
+        [Test]
         public void Every_row_holds_a_line_of_the_font_the_dialog_scales_the_page_to()
         {
             var database = new FakeProfiles();
