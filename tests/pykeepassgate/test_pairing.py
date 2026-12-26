@@ -395,6 +395,11 @@ def test_a_request_with_no_hello_behind_it_cannot_be_built(gate: FakeGate) -> No
         (409, "no invitation", PairingError, "it expired or somebody else spent it"),
         (409, "no exchange", PairingError, "a fresh hello, and the invitation is still good"),
         (409, "unheard of", RouteRefused, "a word this does not know is passed on as it came"),
+        (404, "no such route", PairingError, "the two halves disagree about the wire"),
+        (401, "unpaired", RouteRefused, "a 401 about something other than the proof"),
+        (400, "proof", RouteRefused, "each word belongs to its status"),
+        (400, "no exchange", RouteRefused, "each word belongs to its status"),
+        (400, "no invitation", RouteRefused, "each word belongs to its status"),
         (500, "not recorded", RouteRefused, "the record did not land, so nothing was handed over"),
     ],
 )

@@ -327,6 +327,7 @@ def test_a_condition_that_could_not_be_one_header_line_is_refused_before_anythin
         '"a',
         '"a b"',
         ",",
+        "W/",
     ],
     ids=[
         "no quotes",
@@ -338,6 +339,7 @@ def test_a_condition_that_could_not_be_one_header_line_is_refused_before_anythin
         "no closing quote",
         "a space inside",
         "only a comma",
+        "only the mark of a weak tag",
     ],
 )
 def test_a_condition_the_gate_could_not_match_is_refused_before_anything_is_dialed(

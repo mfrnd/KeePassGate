@@ -175,6 +175,7 @@ def test_the_gate_says_what_each_profile_may_do_at_a_node(
         ({"cleaner": "...S...."}, "SA", True),
         ({"cleaner": "....D..."}, "DP", True),
         ({"reader": ".R....A."}, "SA", False),
+        ({"reader": ".R.S...."}, "RSP", False),
     ],
     ids=[
         "one mask holds both",
@@ -188,6 +189,7 @@ def test_the_gate_says_what_each_profile_may_do_at_a_node(
         "a switch beside a strip",
         "a switch beside a delete",
         "a switch another verb carries",
+        "a switch beside a removal and a verb it qualifies",
     ],
 )
 def test_a_question_about_a_verb_and_a_switch_is_asked_of_one_mask_at_a_time(
@@ -476,6 +478,11 @@ class TestAWithheldValueIsNeverAValue:
         assert Fields({"Title": "x", "URL": ""}) == {"URL": "", "Title": "x"}
         assert Fields({"Title": "x"}) != {"Title": "y"}
         assert Fields({"Title": "x"}) != "x", "and to nothing that is not a mapping"
+
+    def test_strings_that_differ_in_a_value_or_in_a_withheld_name_are_not_equal(self) -> None:
+        assert Fields({"Title": "x"}) != Fields({"Title": "y"})
+        assert Fields({"Title": "x", "Password": None}) != Fields({"Title": "x", "Token": None})
+        assert Fields({"Title": "x", "Password": None}) != Fields({"Title": "x"})
 
     def test_the_strings_print_their_names_and_no_value(self, entry: Entry) -> None:
         # A repr is what a log line or a traceback carries, so it names what is there and which
@@ -1582,3 +1589,26 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
     bare = paired.entry(UUID)
 
     assert (bare.title, bare.url, bare.withheld) == ("", "", ())
+
+
+@pytest.mark.parametrize(
+    "made",
+    [
+        lambda times: Group.read({"uuid": UUID, "name": "x", "notes": "", **times}),
+        lambda times: Group.listed({"uuid": UUID, "name": "x", **times}),
+        lambda times: Entry.listed(
+            {"uuid": UUID, "group": UUID, "title": "x", "url": "", **times}
+        ),
+        lambda times: Entry.read(
+            {"uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": None, **times}
+        ),
+    ],
+    ids=["a read group", "a listed group", "a listed entry", "a read entry"],
+)
+def test_each_time_an_answer_carries_is_read_as_its_own(
+    made: Callable[[dict[str, str]], Group | Entry],
+) -> None:
+    node = made({"created": "2026-03-04T05:06:07Z", "modified": "2026-04-05T06:07:08Z"})
+
+    assert node.created == datetime(2026, 3, 4, 5, 6, 7, tzinfo=UTC)
+    assert node.modified == datetime(2026, 4, 5, 6, 7, 8, tzinfo=UTC)

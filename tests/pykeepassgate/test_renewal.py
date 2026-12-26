@@ -3173,6 +3173,23 @@ def test_an_approval_the_gate_holds_is_asked_for_again_until_it_is_written(
     assert waited == [2.0, 2.0]
 
 
+def test_an_approval_is_not_waited_for_past_the_moment_it_is_held_until(
+    paired: GateClient, gate: FakeGate, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Held for thirty seconds more, and to be asked about in sixty: the wait would end after the
+    # approval has gone, so the refusal comes out at once.
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    until = (datetime.now(UTC) + timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    renewing.renewal = (503, json.dumps({"error": "busy", "heldUntil": until}))
+    gate.retry_after = "60"
+
+    with pytest.raises(GateBusy):
+        paired.renew()
+
+    assert waited == []
+
+
 class GaveUp(Exception):
     """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
 
@@ -3744,6 +3761,35 @@ def test_a_shared_directory_beside_the_identity_is_refused_with_what_mends_it(
 
     assert "remove it or make it this account's alone" in str(refused.value)
     assert [path for path, _, _ in renewing.seen] == [], "nothing was asked"
+
+
+def test_the_flag_for_a_shared_directory_reaches_the_identity_s_own_and_no_other(
+    paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    given: dict[str, bool] = {}
+    prepare = credentials_module.prepare
+
+    def preparing(directory: Path, **options: Any) -> credentials_module.Prepared:
+        given[directory.name] = options["allow_shared_directory"]
+        return prepare(directory, **options)
+
+    monkeypatch.setattr(credentials_module, "prepare", preparing)
+
+    paired.renew(allow_shared_directory=True)
+
+    assert given == {"default": True, "default.renewing": False, "default.retired": False}
+
+
+@pytest.mark.parametrize(("status", "word"), [(500, "not recorded"), (409, "unheard of")])
+def test_a_renewal_refused_with_a_word_of_no_sentence_passes_it_on(
+    paired: GateClient, renewing: Gate, status: int, word: str
+) -> None:
+    renewing.renewal = (status, json.dumps({"error": word}))
+
+    with pytest.raises(RouteRefused) as refused:
+        paired.renew()
+
+    assert (refused.value.status, refused.value.error) == (status, word)
 
 
 def test_a_certificate_that_has_expired_is_not_offered_for_renewal(
