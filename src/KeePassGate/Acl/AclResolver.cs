@@ -484,19 +484,6 @@ namespace KeePassGate.Acl
         {
             var walk = Walked(climb, profile);
             var at = walk.At == null ? null : walk.At.Name;
-            if (walk.Row == null || walk.Row.Refuses)
-            {
-                return new AclDecision(false, walk.Reason, at);
-            }
-
-            // The nearest row about this profile is the answer, so a row that grants the verb but
-            // not the switch refuses here rather than sending the walk on to find a rule further
-            // up that would.
-            var row = walk.Row;
-            if (!row.Grants.Holds(verb))
-            {
-                return new AclDecision(false, Apart(row, "a rule here does not grant it", verb, null), at);
-            }
 
             // Neither switch is asked about for a removal. A switch sets how far the verbs a rule
             // grants see or change inside an entry, and removing something shows nobody anything.
@@ -516,33 +503,57 @@ namespace KeePassGate.Acl
                 }
             }
 
-            if (scope != null && !row.Grants.Holds(scope.Value))
+            Func<AclGrant, bool> held = letters => letters.Holds(verb) && (scope == null || letters.Holds(scope.Value));
+
+            // No letter is held where the walk was refused or met no rule.
+            if (held(walk.Letters))
             {
-                var unreached = scope == AclVerb.Attachments
-                    ? "a rule here does not reach attachments"
-                    : "a rule here does not reach protected values";
-                return new AclDecision(false, Apart(row, unreached, verb, scope), at);
+                return new AclDecision(true, "a rule here grants it", at);
+            }
+
+            if (walk.Row != null && walk.Row.Refuses)
+            {
+                return new AclDecision(false, walk.Reason, at);
+            }
+
+            // The rule of a copy grants it here and the rule of another copy does not, or was
+            // taken off, whether the row answered or the walk went on past it.
+            var apart = walk.Apart.FirstOrDefault(met => met.Value.Versions.Any(version => Gives(version, held))
+                                                         && !met.Value.Versions.All(version => Gives(version, held)));
+            if (apart.Key != null)
+            {
+                return new AclDecision(false, MadeApart, apart.Key.Name);
+            }
+
+            if (walk.Row == null)
+            {
+                return new AclDecision(false, walk.Reason, at);
+            }
+
+            // The nearest row about this profile is the answer, so a row that grants the verb but
+            // not the switch refuses here rather than sending the walk on to find a rule further
+            // up that would.
+            if (!walk.Row.Grants.Holds(verb))
+            {
+                return new AclDecision(false, "a rule here does not grant it", at);
+            }
+
+            if (!held(walk.Row.Grants))
+            {
+                return new AclDecision(
+                    false,
+                    scope == AclVerb.Attachments ? "a rule here does not reach attachments" : "a rule here does not reach protected values",
+                    at);
             }
 
             // Granted where the row stands, and cut on the way to it: the node that took the
             // letters away is what decided, a node whose version recorded what arrived among them.
-            if (!walk.Letters.Holds(verb) || (scope != null && !walk.Letters.Holds(scope.Value)))
-            {
-                return new AclDecision(false, Limited, walk.CutAt(verb, scope) ?? at);
-            }
-
-            return new AclDecision(true, "a rule here grants it", at);
+            return new AclDecision(false, Limited, walk.Cuts.First(cut => !held(cut.Value)).Key.Name);
         }
 
-        /// <summary>
-        /// Why a row that answered does not grant this: a reason of its own where versions made
-        /// apart stand and a single one of them would have granted it.
-        /// </summary>
-        private static string Apart(RowRule row, string reason, AclVerb verb, AclVerb? scope)
+        private static bool Gives(RowVersion version, Func<AclGrant, bool> held)
         {
-            var some = row.Versions.Any(version =>
-                version.Letters.Holds(verb) && (scope == null || version.Letters.Holds(scope.Value)));
-            return row.Versions.Count > 1 && some ? MadeApart : reason;
+            return version.Kind == RowVersionKind.Grants && held(version.Letters);
         }
 
         /// <summary>
@@ -570,6 +581,11 @@ namespace KeePassGate.Acl
                 if (row.Refuses)
                 {
                     return walk.Ended(AclGrant.Nothing, current, row.Lost.Count > 0 ? Lost : OutOfForm, row);
+                }
+
+                if (row.Versions.Count > 1)
+                {
+                    walk.Apart.Add(new KeyValuePair<IAclNode, RowRule>(current, row));
                 }
 
                 if (row.Answers)
@@ -684,6 +700,9 @@ namespace KeePassGate.Acl
             /// <summary>Each node that cut what arrives, nearest first, with the limit left after it.</summary>
             public List<KeyValuePair<IAclNode, AclGrant>> Cuts { get; } = new List<KeyValuePair<IAclNode, AclGrant>>();
 
+            /// <summary>Each row on the way that holds versions made apart, nearest first.</summary>
+            public List<KeyValuePair<IAclNode, RowRule>> Apart { get; } = new List<KeyValuePair<IAclNode, RowRule>>();
+
             public Walk Ended(AclGrant letters, IAclNode at, string reason, RowRule row)
             {
                 Letters = letters;
@@ -691,20 +710,6 @@ namespace KeePassGate.Acl
                 Reason = reason;
                 Row = row;
                 return this;
-            }
-
-            /// <summary>The nearest node whose cut took this verb, or this verb with this switch, away.</summary>
-            public string CutAt(AclVerb verb, AclVerb? scope)
-            {
-                foreach (var cut in Cuts)
-                {
-                    if (!cut.Value.Holds(verb) || (scope != null && !cut.Value.Holds(scope.Value)))
-                    {
-                        return cut.Key.Name;
-                    }
-                }
-
-                return null;
             }
         }
     }

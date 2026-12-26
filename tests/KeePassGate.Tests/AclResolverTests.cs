@@ -449,6 +449,41 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_rule_a_copy_holds_and_another_took_off_is_named_where_a_refusal_comes_of_it()
+        {
+            // The walk goes past the row, and ends above the root or at a group that grants less
+            // or that grants it: the refusal is of the versions made apart each time, at the node
+            // whose tab shows them.
+            var root = TestNode.Root("root");
+            foreach (var above in new[] { root, root.Child("less").Granting("reader", AclVerb.List), root.Child("more").Granting("reader", AclVerb.Read) })
+            {
+                var node = above.Child("node").Holding(Rules.Stored(("reader", "row:R"), ("reader", "off:L")));
+
+                var decision = AclResolver.Decide(node.Child("an entry"), Reader, AclVerb.Read);
+
+                Assert.That(decision.Permitted, Is.False, above.Name);
+                Assert.That(decision.Reason, Is.EqualTo("rules here made apart do not all grant it"), above.Name);
+                Assert.That(decision.DecidedAt, Is.EqualTo("node"), above.Name);
+            }
+
+            var never = AclResolver.Decide(
+                root.Child("node").Holding(Rules.Stored(("reader", "row:R"), ("reader", "off:L"))), Reader, AclVerb.Delete);
+            Assert.That(never.Reason, Is.EqualTo("no rule anywhere grants it"), "a letter no copy's rule grants");
+        }
+
+        [Test]
+        public void A_profile_is_matched_exactly_as_it_is_written()
+        {
+            var node = TestNode.Root("root").Granting("reader", AclVerb.Read, AclVerb.List).Child("node").Holding(Rules.Stored(
+                ("Reader", "row:U"), (null, "sw:inherit READER=R reader=L")));
+
+            Assert.That(Letters(AclResolver.Arrives(node, "Reader")), Is.EqualTo("U"));
+            Assert.That(Letters(AclResolver.Arrives(node, "reader")), Is.EqualTo("L"), "cut to its own letters and no other's");
+            Assert.That(Letters(AclResolver.Arrives(node, "READER")), Is.Empty);
+            Assert.That(AclResolver.Above(node).Profiles, Is.EquivalentTo(new[] { "Reader", "reader" }));
+        }
+
+        [Test]
         public void A_switch_that_refuses_ends_the_walk_by_a_version_a_loss_or_a_text_out_of_form()
         {
             // The third step, for a profile whose row does not answer by itself.
