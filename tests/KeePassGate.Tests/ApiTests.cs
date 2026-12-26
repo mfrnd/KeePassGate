@@ -2812,14 +2812,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_body_declaring_the_media_type_this_api_speaks_is_read_as_usual()
+        public void A_body_declaring_the_media_type_this_api_speaks_is_read_as_usual(
+            [Values("application/json; charset=utf-8", "Application/JSON ;charset=utf-8")] string mediaType)
         {
             // The other half, because a check that refused everything would pass the first test.
             // A parameter after the type is the media type with a charset on it, not another one.
             _vault.Granting(_group, AllButProtected);
 
             var answer = Typed("POST", "/entries/" + _entry + "/fields",
-                "{\"name\":\"invented\",\"value\":\"x\"}", "application/json; charset=utf-8");
+                "{\"name\":\"invented\",\"value\":\"x\"}", mediaType);
 
             Assert.That(answer.Status, Is.EqualTo(201), answer.Json);
         }

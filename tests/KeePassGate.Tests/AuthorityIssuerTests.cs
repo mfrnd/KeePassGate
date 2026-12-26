@@ -442,6 +442,8 @@ namespace KeePassGate.Tests
         public void A_space_inside_a_client_name_is_still_allowed()
         {
             Assert.That(AuthorityIssuer.IsUsableSubjectName("agent fictitious"), Is.True);
+            Assert.That(AuthorityIssuer.IsUsableSubjectName(new string('a', 64)), Is.True);
+            Assert.That(AuthorityIssuer.IsUsableSubjectName(new string('a', 65)), Is.False);
         }
 
         [Test]
