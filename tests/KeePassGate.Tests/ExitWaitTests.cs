@@ -51,6 +51,28 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_two_writers_share_a_single_wait()
+        {
+            // Two seconds on stalled storage and not four: the second is given what the first left,
+            // and is not asked where nothing is left.
+            var given = TimeSpan.Zero;
+            PluginFiles.WaitForQueuedLines(
+                TimeSpan.FromMilliseconds(100),
+                wait =>
+                {
+                    Thread.Sleep(wait);
+                    return false;
+                },
+                wait =>
+                {
+                    given = wait;
+                    return true;
+                });
+
+            Assert.That(given, Is.LessThan(TimeSpan.FromMilliseconds(50)));
+        }
+
+        [Test]
         [NonParallelizable]
         public void Lines_still_queued_as_the_exit_s_wait_runs_out_do_not_hold_the_exit()
         {

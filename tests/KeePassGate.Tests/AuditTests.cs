@@ -888,7 +888,9 @@ namespace KeePassGate.Tests
 
             using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
             {
-                Write(file, Line(older, "aaaa", "eeee") + "\n");
+                // The first line is passed over wherever the reading begins, so the line asked about
+                // is the second.
+                Write(file, "an earlier line\n" + Line(older, "aaaa", "eeee") + "\n");
                 file.SetLength(JsonLinesAudit.RollAt + 4096);
                 file.Seek(0, SeekOrigin.End);
                 Write(file, "\n" + Line(newer, "bbbb", "ffff") + "\n");
