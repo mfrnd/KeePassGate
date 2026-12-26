@@ -1991,10 +1991,16 @@ def _renew(arguments: argparse.Namespace) -> int:
             "removes it, as the next renewal tries to by itself",
         )
     elif unrevoked is not None:
+        # A `503` and `not saved` did nothing. After any other answer, and after none, the gate may
+        # have taken the certificate away before it failed.
+        nothing_done = isinstance(unrevoked, api.GateUnavailable) or (
+            isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not saved"
+        )
+        admitted = "is" if nothing_done else "may be"
         _report(
-            f"the certificate this renewed from is still admitted: {unrevoked}. It is kept in "
-            f"{renewal.retired}, and {giving_up} gives it up and removes it, as the next renewal "
-            "tries to by itself",
+            f"the certificate this renewed from {admitted} still admitted: {unrevoked}. It is kept "
+            f"in {renewal.retired}, and {giving_up} gives it up and removes it, as the next "
+            "renewal tries to by itself",
         )
     else:
         _report(

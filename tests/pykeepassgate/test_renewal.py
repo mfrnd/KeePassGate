@@ -4048,6 +4048,24 @@ def test_the_command_line_does_not_call_a_certificate_the_gate_refuses_admitted(
     assert f"pykeepassgate revoke --directory {where.with_name('kept.retired')}" in said
 
 
+@pytest.mark.parametrize(
+    ("status", "word", "admitted"),
+    [(500, "not saved", "is"), (503, "busy", "is"), (500, "internal error", "may be")],
+)
+def test_the_command_line_calls_a_certificate_admitted_only_where_the_gate_did_nothing(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
+    capsys: pytest.CaptureFixture[str], status: int, word: str, admitted: str,
+) -> None:
+    # `internal error` can follow a revocation that was saved, so whether the certificate is still
+    # admitted is not known then.
+    renewing.revocation = (status, json.dumps({"error": word}))
+    where = tmp_path / "kept"
+    credentials_module.save(where, gate.port, bundle)
+
+    assert cli.main(["renew", "--directory", str(where)]) == cli.FAILED
+    assert f"renewed from {admitted} still admitted: " in capsys.readouterr().err
+
+
 def test_the_command_line_does_not_call_a_certificate_it_could_not_present_admitted(
     tmp_path: Path,
     gate: FakeGate,

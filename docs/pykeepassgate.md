@@ -460,8 +460,10 @@ The client carries on as the new identity, so every call after `renew` presents 
 **`renewal.retired` is where the old identity is still kept**, or `None` when it is gone, and
 `renewal.unrevoked` is the refusal that giving the old certificate up met. A `RouteRefused` whose
 `.error` is `not verified` is a certificate the gate already refuses, whose file the operator
-settles; any other refusal leaves the old certificate admitted. `unrevoked` is `None` when the gate
-took the certificate back and only removing its files failed. In each case `revoke --directory` on
+settles. A `GateUnavailable`, and a `RouteRefused` whose `.error` is `not saved`, leave the old
+certificate admitted. After anything else, a lost answer or `internal error` among it, the gate may
+have taken it away already. `unrevoked` is `None` when the gate took the certificate back and only
+removing its files failed. In each case `revoke --directory` on
 `renewal.retired` tries again, and so does the next renewal before it asks for anything. An
 [`on_wait`](#wait-out-a-refusal-instead-of-reporting-it) that raises while the old certificate is
 given up stops giving it up there, and `renew` returns all the same: `renewal.stopped_by` is what
