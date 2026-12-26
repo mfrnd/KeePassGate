@@ -42,7 +42,9 @@ namespace KeePassGate.Host.Tests
 
             var group = database.RootGroup.Groups.Single(found => StoreFormat.IsGroupIdentifier(found.Uuid.UuidBytes));
             Assert.That(group.Name, Is.EqualTo("KeePassGate (internal state)"));
-            Assert.That(group.Notes, Does.StartWith("KeePassGate's internal state. Do not add, edit or delete anything in this group"));
+            Assert.That(group.Notes, Is.EqualTo(
+                "KeePassGate's internal state. Do not add, edit or delete anything in this group: manage it on the KPG tab of the database "
+                + "settings. Deleting the entries that hold the store key means every client has to pair again and every rule has to be entered again."));
             Assert.That(group.IconId, Is.EqualTo(PwIcon.TerminalEncrypted));
             Assert.That(group.EnableSearching, Is.False);
             Assert.That(group.EnableAutoType, Is.False);

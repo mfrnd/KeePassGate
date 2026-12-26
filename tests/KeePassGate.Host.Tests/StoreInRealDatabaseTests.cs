@@ -171,12 +171,13 @@ namespace KeePassGate.Host.Tests
             Assert.That(log.Infos, Is.Empty);
         }
 
-        [Test]
-        public void A_store_past_half_its_room_with_several_authorities_standing_logs_nothing_as_served()
+        [TestCase(3971, TestName = "A_store_past_half_its_room_with_several_authorities_standing_logs_nothing_as_served")]
+        [TestCase(7941, TestName = "A_store_with_no_room_and_several_authorities_standing_answers_undecided")]
+        public void A_store_short_of_room_with_several_authorities_standing_answers_undecided(int named)
         {
             Add(_group, Authority(One, 'a'));
             Add(_group, Authority(One, 'b'));
-            Add(_group, HeadNaming(3971));
+            Add(_group, HeadNaming(named));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 

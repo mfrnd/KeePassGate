@@ -102,12 +102,13 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        [Test]
-        public void An_admission_missing_from_the_tree_after_its_save_is_taken_back_out_and_hands_nothing_over()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void An_admission_missing_or_changed_in_the_tree_after_its_save_is_taken_back_out_and_hands_nothing_over(bool missing)
         {
             // The read back of a pairing's write is of its own entries: each entry the plan added
             // is in the tree under its identifier, with the strings it was composed with, once the
-            // save has ended. A save that loses the admission and writes the rest is not believed.
+            // save has ended. A save that loses or changes the admission is not believed.
             using (var certificate = IssueClient())
             {
                 var lines = 0;
@@ -119,7 +120,15 @@ namespace KeePassGate.Host.Tests
                     {
                         var admission = new StoredAdmissions(database).Entries("client")
                             .Single(entry => entry.Strings.ReadSafe("KPG.Data").Contains(record.AdmissionKey));
-                        admission.ParentGroup.Entries.Remove(admission);
+                        if (missing)
+                        {
+                            admission.ParentGroup.Entries.Remove(admission);
+                        }
+                        else
+                        {
+                            admission.Strings.Set("KPG.Data", new KeePassLib.Security.ProtectedString(false, "{}"));
+                        }
+
                         database.Save(null);
                     },
                     null,
