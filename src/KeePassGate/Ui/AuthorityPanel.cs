@@ -416,7 +416,7 @@ namespace KeePassGate.Ui
             _copy.Click += (sender, e) =>
                 WindowHandlers.Run("the invitation could not be copied", () => OnCopy(sender, e));
 
-            _tips = new ToolTip();
+            _tips = Tooltips.New();
             Tooltips.Set(_tips, _copy, GateTab.CopyButtonLabel);
             Tooltips.Set(_tips, _token, GateTab.InvitationBoxHelp);
             Tooltips.Set(_tips, _start, GateTab.StartAgainButtonHelp);

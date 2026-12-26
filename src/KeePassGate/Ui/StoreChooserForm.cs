@@ -143,7 +143,6 @@ namespace KeePassGate.Ui
             layout.Controls.Add(ChooserParts.Line("KpgStoreChooserListLabel", GateTab.StoreChooserListLabel + ":", null, tight, _wrap));
             _stores = ChooserParts.NewList(GateTab.StoreChooserListName, GateTab.StoreChooserListLabel, _wrap);
             ChooserParts.AddColumns(_stores, StoreColumns, StoreShares, _wrap);
-            _stores.ShowItemToolTips = true;
             foreach (var option in choice.Options)
             {
                 var row = new ListViewItem(option.ShortName) { Tag = option, ToolTipText = RowTip(option) };
@@ -188,7 +187,6 @@ namespace KeePassGate.Ui
             ChooserParts.AddColumns(_clients, ClientColumns, ClientShares, _wrap);
             _clients.Height = ChooserParts.ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
             _clients.Margin = new Padding(0);
-            _clients.ShowItemToolTips = true;
             layout.Controls.Add(_clients);
 
             var footer = new TableLayoutPanel

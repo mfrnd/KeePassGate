@@ -149,7 +149,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public const int PassedOverNamed = 20;
 
-        private readonly ToolTip _tips = new ToolTip();
+        private readonly ToolTip _tips = Tooltips.New();
         private readonly Label _headline;
         private readonly Label _history;
         private readonly TableLayoutPanel _table;

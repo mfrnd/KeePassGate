@@ -199,9 +199,6 @@ namespace KeePassGate.Ui
             _clients.Height = ChooserParts.ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
             _clients.Margin = new Padding(0);
 
-            // A name and its profiles may be sixty-four characters each, which columns sharing the
-            // list's width cut, so each row's tooltip holds them whole, as on the clients page.
-            _clients.ShowItemToolTips = true;
             layout.Controls.Add(_clients);
 
             var footer = new TableLayoutPanel
