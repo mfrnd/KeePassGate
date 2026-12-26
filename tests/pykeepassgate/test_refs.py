@@ -661,6 +661,32 @@ def test_a_search_is_refused_without_repeating_what_it_searched_for() -> None:
     assert "not-a-real-secret-title" not in str(raised.value)
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "{REF:T@I:{PASSWORD}}",
+        "{REF:T@I:{S:Half}0000000000000000}",
+        "{REF:P@I:" + VAULT + "} {REF:T@I:{REF:P@I:" + VAULT + "}}",
+    ],
+    ids=["a placeholder", "half of it", "another reference"],
+)
+def test_an_identifier_a_replacement_completed_is_neither_asked_for_nor_named(value: str) -> None:
+    # A password of 32 hexadecimal digits was sent to the gate as the name of an entry, which the
+    # audit file records, and the refusal of the `404` named it.
+    secret = "0f1e2d3c4b5a6978" * 2
+    database = Database(
+        [{"uuid": VAULT, "fields": {"Password": secret}, "protected": ("Password",)}]
+    )
+    fields: dict[str, str | None] = {"Password": secret, "Half": secret[:16]}
+    entry = Entry.read(answer(SERVICE, fields, protected=("Password", "Half")))
+
+    with pytest.raises(Unresolved, match="write the identifier itself") as refused:
+        refs.resolve(database, entry, value)
+
+    assert secret[:16] not in str(refused.value)
+    assert database.asked in ([], [VAULT])
+
+
 def test_an_environment_variable_is_left_for_the_machine_keepass_runs_on() -> None:
     entry = Entry.read(answer(SERVICE, {"Title": "Invented Service"}))
 

@@ -687,6 +687,9 @@ out, as `entry.withheld` names it.
 - a reference that searches by anything but a whole identifier, such as `{REF:P@T:...}`, because
   KeePass takes the first match in the whole database and a search through the gate sees only what
   this client may list, so the two could answer with different secrets;
+- a reference whose identifier a placeholder or another reference completes, such as
+  `{REF:T@I:{PASSWORD}}`, because the value would be sent to the gate as the name of an entry and
+  recorded in the audit file;
 - a reference to an entry this client cannot read, since the gate answers one that is not there,
   one in the recycle bin, which the API does not serve though KeePass follows a reference into it,
   and one it may not reach alike;
