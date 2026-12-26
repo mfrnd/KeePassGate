@@ -251,10 +251,14 @@ namespace KeePassGate.Tests
         [Test]
         public void A_body_larger_than_the_cap_is_refused_before_it_is_read()
         {
-            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: " + (_options.MaxBodyBytes + 1) + "\r\n\r\n");
+            foreach (var length in new[] { 1UL + (ulong)_options.MaxBodyBytes, ulong.MaxValue })
+            {
+                var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: " + length + "\r\n\r\n");
 
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(413));
+                Assert.That(result.Ok, Is.False);
+                Assert.That(result.Status, Is.EqualTo(413));
+                Assert.That(result.Announced, Is.GreaterThan(_options.MaxBodyBytes));
+            }
         }
 
         [Test]
@@ -463,6 +467,12 @@ namespace KeePassGate.Tests
             var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\nX-Thing: " + padding);
 
             Assert.That(result.Status, Is.EqualTo(431));
+        }
+
+        [Test]
+        public void An_empty_line_ahead_of_the_request_line_is_refused()
+        {
+            Assert.That(Read("\r\nGET /thing HTTP/1.1\r\nHost: gate\r\n\r\n").Status, Is.EqualTo(400));
         }
 
         [TestCase("HEAD /entries/7b1c/fields/My Field HTTP/1.1\r\nHost: gate\r\n\r\n", "the request line is not three parts")]

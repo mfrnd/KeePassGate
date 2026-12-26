@@ -571,6 +571,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 | --- | --- |
 | An unresolvable SNI | the gate, before any TLS work |
 | Any HTTP version but 1.1, HTTP/1.0 included | the request line, 505 |
+| An empty line ahead of the request line, which RFC 9112 section 2.2 asks a server to pass over: a connection carries one request, so none is left over from an earlier one | the request line, 400 |
 | Any request with `Transfer-Encoding` | header parse, before the body is read |
 | Bodies over 1 MiB | by `Content-Length`, before reading |
 | An `Expect` that is not `100-continue` | before the body, 417 |

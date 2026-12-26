@@ -216,8 +216,7 @@ namespace KeePassGate.Transport
             string lengthHeader;
             if (headers.TryGetValue("Content-Length", out lengthHeader))
             {
-                if (!long.TryParse(lengthHeader, NumberStyles.None, CultureInfo.InvariantCulture, out length) ||
-                    length < 0)
+                if (!TryLength(lengthHeader, out length))
                 {
                     return HttpReadResult.Refused(BadRequest, "the content length is not a number", method, announced);
                 }
@@ -504,10 +503,23 @@ namespace KeePassGate.Transport
                 expecting = expecting || value.Length > 0;
             }
             else if (string.Equals(name, "Content-Length", StringComparison.OrdinalIgnoreCase) &&
-                     long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out given))
+                     TryLength(value, out given))
             {
                 length = Math.Max(length, given);
             }
+        }
+
+        /// <summary>Reads digits as a length, the largest there is where they are more than a long
+        /// holds.</summary>
+        private static bool TryLength(string text, out long length)
+        {
+            if (!long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out length))
+            {
+                length = long.MaxValue;
+                return text.Length > 0 && text.All(digit => digit >= '0' && digit <= '9');
+            }
+
+            return true;
         }
 
         /// <summary>Adds a byte to a line, or reports the line ran past the cap instead.</summary>
