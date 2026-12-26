@@ -282,6 +282,26 @@ none, since it releases both.
 - **The audit and the window that asks which store to keep name a store key by its first 16
   characters**, where they had all 64. A line of the audit names it so in `storeKey` and
   `setAside`. An audit file an earlier version wrote can still hold the whole name.
+- **Approve on a pairing or renewal dialog is disabled for its first second**, and for a second
+  after **Refresh**, and reads **Approve (cooldown...)** for as long. Refusing works from the first
+  moment.
+- **The dialog of Seal store again is reworded.** It lists each lost entry with its owner and its
+  state after sealing.
+- **The dialog of Compact store begins with the changes left** in the store, and about how many are
+  left after compacting.
+- **Choose store and Seal store again are refused while other changes wait for OK**, and a change
+  made on the tab is only written into the store it was made over.
+- **Over a store a newer version of the plugin wrote into, the KPG tab names updating the plugin
+  first.** **Start store again** stays, for staying with the older plugin.
+- **The question of Start store again names Choose store as the way back**, and the states in which
+  an earlier store cannot be kept again.
+- **The list of former recycle bins shows eight rows**, and several bins are released together or not
+  at all.
+- **The window that asks which store to keep** counts the clients of the stores set aside as well,
+  and shows each store's authority and its age whole.
+- **The tooltips of the pages and dialogs stay for 32 seconds.**
+- **The lists of the KPG tab are easier to use without a mouse.** The Tab key leaves
+  them, they follow the high contrast colors of Windows, and a screen reader is told more.
 
 ### Fixed
 
@@ -491,6 +511,43 @@ none, since it releases both.
 - **An entry of the plugin held twice and edited by hand no longer turns off the buttons of the KPG
   tab.**
 - **A listing that took too long no longer slows down the read after it.**
+- **A client's read is no longer answered from a database that was locked or changed while it was
+  read.**
+- **A program no longer waits for the operator because of a press on the KPG tab** inside a save made
+  for it, and other programs' changes go on. The press is refused, with a line that asks for it
+  again.
+- **A client revoked before Choose store on the same dialog is revoked in its own store.** The
+  revocation went into the store chosen, and its own store went on admitting the client.
+- **A renewal that waits for the screen is no longer answered `503 locked`** while its database is
+  open, and a renewal that can no longer be written is no longer shown to the operator.
+- **A long read that meets a change of the database is answered `503 busy`**, where it was answered
+  `500`, or an admitted client was taken for an unknown client.
+- **KeePass asks which store to keep whatever date a merged authority carries.** The database stayed
+  unserved without that question.
+- **A press on a heading of the Profiles page no longer sorts the rows.** The X of a row removed the
+  wrong profile after such a press.
+- **Revoking a client takes back an Allow renewal** pressed on the same dialog.
+- **A change to the authority takes back the pairing code made on the same dialog**, and no code is
+  made while the gate is not listening.
+- **A pairing or renewal dialog that Windows closes at the end of the session counts as
+  unanswered** and no longer as refused, and the log records a dialog as unanswered only where nobody
+  answered it.
+- **The main window of KeePass stays disabled under the dialogs of the plugin**, also when it comes
+  back from the notification area.
+- **The KPG tab is drawn again once a synchronize under the dialog has ended.** Its lists keep their
+  place when they are drawn again.
+- **The window under Tools closes only once OK took the port**, and saves the port it shows. It names
+  another port as a way out where the port cannot be taken.
+- **The tooltip of a store or a client with many profiles is no longer cut off**, and
+  no longer ends in stray characters. It counts the lines it leaves out.
+- **Heavy reading by clients no longer holds back the timers and saves of KeePass.**
+- **Enter and Escape work in the group and entry dialogs again** after a list of the access table
+  failed to open.
+- **The Tab key leaves the access table of a group or an entry**, and a digit of the numeric keypad
+  moves its profile picker.
+- **Clearing the box over a rule held in several versions marks only the rows it changes.**
+- **The line over the invite button no longer promises a pairing** where no authority is left, and
+  the pairing dialog's line on revoking names the client in place of the certificate.
 - **The documentation names limits it left out**:
   - The gate takes no connection from another machine, but a tunnel on this machine passes such a
     connection on, and a web page open in a browser on this machine can connect as well.
