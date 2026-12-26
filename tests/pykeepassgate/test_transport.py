@@ -1215,6 +1215,32 @@ class TestAWaitOnThePeer:
 
         assert not answered_first, "the interrupt was taken only once the peer had answered"
 
+    @pytest.mark.parametrize("interrupted", [True, False])
+    def test_a_handshake_never_answered_ends_with_an_interrupt_or_its_timeout(
+        self, authority: Authority, client_certificate: Issued, interrupted: bool
+    ) -> None:
+        # A peer that takes the connection and stays silent held a Ctrl+C for the whole timeout,
+        # six minutes of it for a pairing.
+        context = transport.paired_context(authority.pem, client_certificate.pem)
+        timer = threading.Timer(0.3, _thread.interrupt_main)
+
+        with socket.create_server(("127.0.0.1", 0)) as silent:
+            started = time.monotonic()
+            if interrupted:
+                timer.start()
+            with pytest.raises(KeyboardInterrupt if interrupted else TransportError), (
+                transport.connect(
+                    silent.getsockname()[1],
+                    context,
+                    "abc.def.kpg",
+                    connection_timeout=10.0 if interrupted else 1.5,
+                )
+            ):
+                pass
+            waited = time.monotonic() - started
+
+        assert waited < 5.0 if interrupted else waited >= 1.4
+
     def test_a_read_still_waits_out_its_whole_timeout(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:

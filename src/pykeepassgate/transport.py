@@ -121,12 +121,12 @@ DEFAULT_CONNECTION_TIMEOUT = 120.0
 #: record for a certificate nobody holds.
 PAIRING_CONNECTION_TIMEOUT = 360.0
 
-#: The longest a read waits on the socket at a stretch, in seconds, so that a Ctrl+C is acted on
-#: within that long. Windows wakes no wait on a socket for a console's Ctrl+C: Python notes the
-#: interrupt and acts on it once the wait returns, and the wait `pair` and `renew` spend on the
-#: operator returned only with the operator's answer, which the interrupt then threw away along
-#: with the identity the gate had just admitted. So a read waits out its timeout in stretches of
-#: this length, and anything arriving ends the stretch it arrives in.
+#: The longest a read or a handshake waits on the socket at a stretch, in seconds, so that a Ctrl+C
+#: is acted on within that long. Windows wakes no wait on a socket for a console's Ctrl+C: Python
+#: notes the interrupt and acts on it once the wait returns, and the wait `pair` and `renew` spend
+#: on the operator returned only with the operator's answer, which the interrupt then threw away
+#: along with the identity the gate had just admitted. So each waits out its timeout in stretches
+#: of this length, and anything arriving ends the stretch it arrives in.
 _LONGEST_UNINTERRUPTED = 0.5
 
 #: How long to go on waiting out a `503 busy`, in seconds, and `None` for not waiting at all, which
@@ -1146,27 +1146,32 @@ class Connection:
                 return bytes(buffer)
 
     def _receive(self) -> bytes:
-        """One read of the socket, waited for in stretches that a Ctrl+C can end between.
+        """One read of the socket, waited for as `_in_stretches` waits."""
+        return _in_stretches(self._socket, lambda: self._socket.recv(65536))
 
-        The timeout is still the read's own, the whole of what the socket was given, so a
-        stretch running out is not the read running out. A read of TLS that ran out of time is
-        taken up where it stopped: OpenSSL leaves it wanting more bytes, and a read wanting more
-        is repeated rather than abandoned. The socket is left with the timeout it was given.
-        """
-        whole = self._socket.gettimeout()
-        left = math.inf if whole is None else whole
-        deadline = time.monotonic() + left
-        try:
-            while True:
-                self._socket.settimeout(min(left, _LONGEST_UNINTERRUPTED))
-                try:
-                    return self._socket.recv(65536)
-                except TimeoutError:
-                    left = deadline - time.monotonic()
-                    if left <= 0:
-                        raise
-        finally:
-            self._socket.settimeout(whole)
+
+def _in_stretches[T](wrapped: ssl.SSLSocket, step: Callable[[], T]) -> T:
+    """One step on the socket, waited for in stretches that a Ctrl+C can end between.
+
+    The timeout is still the step's own, the whole of what the socket was given, so a stretch
+    running out is not the step running out. A read or a handshake that ran out of time is taken
+    up where it stopped: OpenSSL leaves it wanting more bytes, and a step wanting more is repeated
+    rather than abandoned. The socket is left with the timeout it was given.
+    """
+    whole = wrapped.gettimeout()
+    left = math.inf if whole is None else whole
+    deadline = time.monotonic() + left
+    try:
+        while True:
+            wrapped.settimeout(min(left, _LONGEST_UNINTERRUPTED))
+            try:
+                return step()
+            except TimeoutError:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise
+    finally:
+        wrapped.settimeout(whole)
 
 
 @contextmanager
@@ -1240,10 +1245,18 @@ def connect(
         raw.close()
         raise TransportError(f"the socket dial handed back could not be used: {error}") from error
 
+    held = raw
     try:
-        wrapped = context.wrap_socket(raw, server_hostname=server_name)
-    except (OSError, ssl.SSLError) as error:
-        raw.close()
+        # The handshake is a step of its own, so that a Ctrl+C can end the wait for it as well.
+        held = wrapped = context.wrap_socket(
+            raw, server_hostname=server_name, do_handshake_on_connect=False
+        )
+        _in_stretches(wrapped, wrapped.do_handshake)
+    except BaseException as error:
+        held.close()
+        if not isinstance(error, OSError):
+            raise
+
         # The reason is the TLS library's, and it stays in the message because the causes want
         # different things done. Against a paired context: a certificate that does not chain to
         # the authority pinned at pairing, which is something other than the gate on the port,
