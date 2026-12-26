@@ -72,14 +72,19 @@ def test_what_the_documentation_shows_is_enough_to_point_a_client_at_it(tmp_path
 
     with FakeGate(host, authority.pem) as gate:
         gate.handler = lambda path, body, client: (503, '{"error":"busy"}')
-        credentials = api.Credentials(tmp_path, gate.port, "CN=agent-invented", "", (), "", "")
+        client_key = "3a" * 32
+        credentials = api.Credentials(
+            tmp_path, gate.port, "CN=agent-invented", "", (), "", client_key
+        )
         client = api.GateClient(credentials, connection_timeout=PEER_TIMEOUT)
 
         with pytest.raises(GateBusy):
             client.groups()
+        with pytest.raises(GateBusy):
+            client.create_entry(title="x")
 
     # Not the status route, which the client asks first and the stand-in answers itself.
-    assert gate.requests == [("GET", "/groups")]
+    assert gate.requests == [("GET", "/groups"), ("POST", "/groups/root/entries")]
 
 
 def test_a_held_approval_is_answered_as_the_plugin_answers_it() -> None:

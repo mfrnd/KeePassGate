@@ -1706,7 +1706,8 @@ authority.issue("agent-invented", ExtendedKeyUsageOID.CLIENT_AUTH, "identity.pem
 
 with FakeGate(host, authority.pem) as gate:
     gate.handler = lambda path, body, client: (503, '{"error":"busy"}')
-    credentials = api.Credentials(directory, gate.port, "CN=agent-invented", "", (), "", "")
+    client_key = "3a" * 32                  # which create_entry makes an identifier from
+    credentials = api.Credentials(directory, gate.port, "CN=agent-invented", "", (), "", client_key)
     client = api.GateClient(credentials)
     ...     # whatever the program does, which here meets `GateBusy`
 ```
