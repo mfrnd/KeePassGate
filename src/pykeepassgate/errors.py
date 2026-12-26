@@ -508,12 +508,12 @@ class Unresolved(GateError):
     it leaves as text since what they come to is the machine's and that plugin's rather than the
     database's. What it refuses: a reference that searches by anything but a whole
     identifier, which KeePass answers from the whole database and the gate from what this client
-    may see; a reference to an entry this client cannot read, absent, in the recycle bin and
-    refused being one answer; a placeholder KeePass replaces and the resolver does not;
-    references that go round in a circle, or further than KeePass follows; and a value that takes
-    more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. Which name KeePass would
-    read is `AmbiguousName`'s. The message names the reference or the placeholder, and never the
-    value it was found in.
+    may see; a reference to an entry this client cannot read, absent, in the recycle bin or in a
+    group that was the bin, and refused being one answer; a placeholder KeePass replaces and the
+    resolver does not; references that go round in a circle, or further than KeePass follows; and a
+    value that takes more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. A name
+    only KeePass can match is `AmbiguousName`'s. The message names the reference or the placeholder,
+    and never the value it was found in.
     """
 
 

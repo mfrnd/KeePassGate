@@ -701,8 +701,8 @@ change, `resolve_entry` is the call to use, since its `protected` is true for su
   `{REF:T@I:{PASSWORD}}`, because the value would be sent to the gate as the name of an entry and
   recorded in the audit file;
 - a reference to an entry this client cannot read, since the gate answers one that is not there,
-  one in the recycle bin, which the API does not serve though KeePass follows a reference into it,
-  and one it may not reach alike;
+  one in the recycle bin or in a group that was the bin, which the API does not serve though
+  KeePass follows a reference into both, and one it may not reach alike;
 - any other placeholder KeePass replaces, from `{UUID}` and `{URL:HOST}` to `{CMD:...}` and
   `{NEWPASSWORD}`, which `refs.REFUSED` lists, whether the value held it or an earlier replacement
   made it. The start of a placeholder that takes parameters is enough, so `{C:` left open is

@@ -19,19 +19,19 @@ identifier: KeePass takes the first match in the whole database, and a search th
 see only what this client may list, so the two could answer with different secrets. A reference
 whose identifier an earlier replacement put there, since a value would then be sent to the gate as
 the name of an entry. A reference to an entry this client cannot read, since the gate answers one
-that is not there, one in the recycle bin, which the API does not serve though KeePass follows a
-reference into it, and one it may not reach alike. Every other placeholder KeePass replaces, from
-`{UUID}` to `{CMD:...}`, listed in `REFUSED`, and one of those an earlier replacement made, which
-KeePass replaces or leaves as text by where in its own order the placeholder's step falls.
-References that go round in a circle or further than KeePass follows, where KeePass gives up at the
-deepest level and answers that value as empty, keeping the text around it: this refuses the whole
-value rather than give that. And a value that takes more work than `SECONDS` and `CHARACTERS`
-allow, which KeePass would go on with. **And what it refuses with `AmbiguousName`**: a placeholder
-whose name matches a field only when letters beyond ASCII are compared without their case, which is
-a comparison KeePass makes its own way, and a standard string the entry holds under no name spelled
-exactly so while it holds a name beyond ASCII or with a null in it, which KeePass's collation may
-read as that string. A value it may not read, behind a reference or a placeholder, raises
-`Withheld`.
+that is not there, one in the recycle bin or in a group that was the bin, which the API does not
+serve though KeePass follows a reference into both, and one it may not reach alike. Every other
+placeholder KeePass replaces, from `{UUID}` to `{CMD:...}`, listed in `REFUSED`, and one of those an
+earlier replacement made, which KeePass replaces or leaves as text by where in its own order the
+placeholder's step falls. References that go round in a circle or further than KeePass follows,
+where KeePass gives up at the deepest level and answers that value as empty, keeping the text around
+it: this refuses the whole value rather than give that. And a value that takes more work than
+`SECONDS` and `CHARACTERS` allow, which KeePass would go on with. **And what it refuses with
+`AmbiguousName`**: a placeholder whose name matches a field only when letters beyond ASCII are
+compared without their case, which is a comparison KeePass makes its own way, and a standard string
+the entry holds under no name spelled exactly so while it holds a name beyond ASCII or with a null
+in it, which KeePass's collation may read as that string. A value it may not read, behind a
+reference or a placeholder, raises `Withheld`.
 
 **What it leaves as it is.** Braces that name nothing KeePass knows, which are ordinary in a
 generated password, and a reference too malformed for KeePass to read, both as KeePass leaves them.
@@ -655,9 +655,9 @@ class _Resolution:
 
                 raise Unresolved(
                     f"{reference} refers to an entry this client cannot read: it is not there, "
-                    "it is in the recycle bin, which the API does not serve though KeePass follows "
-                    "a reference into it, or the rules do not let "
-                    "this client reach it, which the gate answers alike"
+                    "it is in the recycle bin or in a group that was the bin, which the API does "
+                    "not serve though KeePass follows a reference into both, or the rules do not "
+                    "let this client reach it, which the gate answers alike"
                 ) from refused
 
         return self._read[key]
