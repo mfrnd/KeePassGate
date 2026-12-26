@@ -571,7 +571,7 @@ namespace KeePassGate
                 // closes, and a change not kept is told over the main window once the dialog has
                 // gone and KeePass is not part way through work of its own, asked as the writer
                 // asks it before a write.
-                var dialogs = _groupDialogs;
+                IWriterState writing = _writer;
                 _grants = new GateHost(
                     _windows,
                     new AnyFormMatcher(
@@ -586,7 +586,7 @@ namespace KeePassGate
                             main,
                             _incidents)
                         {
-                            Busy = main == null ? (Func<string>)null : () => Interrupting(main) ?? dialogs.Working(),
+                            Busy = writing == null ? (Func<string>)null : writing.Interrupting,
                         },
                         _log,
                         KeePassContract.NodeFormTabControlName,
@@ -988,13 +988,12 @@ namespace KeePassGate
             // And the message of a standing answer to a renewal that was not kept as given, shown
             // over the main window once no dialog of the prompt stands and KeePass is not part way
             // through work of its own, asked as the writer asks it before a write.
-            var watch = _groupDialogs;
             var prompt = new PairingApprovalPrompt(
                 ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log);
             prompt.Messages = new FreeMessage(
                 mainWindow,
                 new MessageBoxPrompt(),
-                () => prompt.Standing() ?? Interrupting(mainWindow) ?? (watch == null ? null : watch.Working()),
+                () => prompt.Standing() ?? ((IWriterState)writer).Interrupting(),
                 _incidents,
                 _log);
             var router = GateOperations.Router(
