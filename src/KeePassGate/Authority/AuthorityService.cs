@@ -345,12 +345,11 @@ namespace KeePassGate.Authority
         /// stores, and to a store set aside that is wanted back.
         /// </summary>
         /// <remarks>
-        /// **An answer is about the keys it was given among**, and the write is refused once any
-        /// other set is found, as <see cref="AuthorityChange.IsOvertaken"/>, for a caller that puts
-        /// the question again: a synchronize under the question brought a key, or a start made a key.
-        /// **Asked over a split store, it is refused as overtaken where the store is whole by the
-        /// time it is written**, another copy's answer having arrived meanwhile, which the caller
-        /// tells.
+        /// **An answer is about the stores it was given among**, and the write is refused once the
+        /// question would list others, as <see cref="AuthorityChange.IsOvertaken"/>, for a caller
+        /// that puts the question again: a synchronize under the question brought a store or another
+        /// copy's answer, or a start made a store. Written over it, the answer would replace that
+        /// other answer in every copy, and the operator was never shown it.
         ///
         /// **Refused before anything is held or written** where the store under the key cannot be
         /// kept, `KeepActs.Unkept`: stopped for anything but a stop, outdated, or full with no room
@@ -358,7 +357,7 @@ namespace KeePassGate.Authority
         /// caller shows as it is, with nothing put in front of it.
         /// </remarks>
         /// <param name="keyName">The name of the store key to keep, `StoreFormat.KeyName`.</param>
-        /// <param name="listed">The name of every store key the question listed as found.</param>
+        /// <param name="listed">The name of the key of every store the question listed.</param>
         /// <param name="split">Whether the question was asked over a split store.</param>
         public AuthorityChange KeepStore(string keyName, IEnumerable<string> listed, bool split)
         {
@@ -371,10 +370,14 @@ namespace KeePassGate.Authority
             int setAside;
             using (var reading = _store.Read())
             {
-                var found = new HashSet<string>(reading.Judged ? reading.Found.Select(key => key.Name) : Enumerable.Empty<string>(), StringComparer.Ordinal);
-                if (!found.SetEquals(listed) || (split && reading.State != StoreState.Split))
+                // The stores the question listed: over a split store those that stand, and otherwise
+                // every store found. A store decided meanwhile has a single store standing.
+                var offers = !reading.Judged
+                    ? Enumerable.Empty<string>()
+                    : split ? reading.Standing : reading.Found.Select(key => key.Name);
+                if (!new HashSet<string>(offers, StringComparer.Ordinal).SetEquals(listed))
                 {
-                    _log.Info("a store was not kept, because the database no longer holds the store keys the question listed as it did");
+                    _log.Info("a store was not kept, because the database no longer offers the stores the question listed");
                     return AuthorityChange.Overtaken(
                         "The stores this database holds differ from the stores listed, so no store was kept.");
                 }

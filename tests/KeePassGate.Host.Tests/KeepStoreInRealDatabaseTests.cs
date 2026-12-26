@@ -534,6 +534,72 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Another_copy_s_answer_arriving_under_the_question_is_not_replaced_by_an_answer_given_before_it()
+        {
+            // Three stores stand here, and another copy that holds two of them kept one. Merged in
+            // under the question, its answer leaves the store split between two of the three, with
+            // the same keys found, and an answer written over that would replace the other copy's.
+            var ours = Split(out var ourKey, out var theirKey);
+            ours.Save();
+            var other = Opened(ours);
+            KeptAtTheMainWindow(other, theirKey);
+            var third = Seeded();
+            third.RootGroup.Uuid = ours.RootGroup.Uuid;
+            Merge(ours, third, PwMergeMethod.Synchronize);
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                var asked = new List<int>();
+                chooser.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    asked.Add(choice.Options.Count);
+                    if (asked.Count > 1)
+                    {
+                        return null;
+                    }
+
+                    Merge(ours, other, PwMergeMethod.Synchronize);
+                    return ourKey;
+                };
+
+                chooser.AskAll();
+                using (var reading = Store(ours).Read())
+                {
+                    Assert.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                    Assert.That(reading.Standing, Is.EquivalentTo(new[] { theirKey, KeyOf(third) }), "the other copy's answer stands");
+                }
+
+                chooser.AskAll();
+                Assert.That(asked, Is.EqualTo(new[] { 3, 2 }), "the question put again, over the stores that stand");
+            }
+        }
+
+        [Test]
+        public void An_answer_another_copy_gave_as_well_is_told_to_nobody()
+        {
+            var ours = Split(out var ourKey, out _);
+            ours.Save();
+            var other = Opened(ours);
+            KeptAtTheMainWindow(other, ourKey);
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                chooser.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    Merge(ours, other, PwMergeMethod.Synchronize);
+                    return ourKey;
+                };
+
+                chooser.AskAll();
+                Assert.That(_prompt.Told, Is.Null, "the database is as the operator asked for it");
+                using (var reading = Store(ours).Read())
+                {
+                    Assert.That(reading.Standing, Is.EqualTo(new[] { ourKey }));
+                }
+            }
+        }
+
+        [Test]
         public void An_entry_dialog_on_the_kept_store_s_summary_entry_refuses_the_keep_and_the_operator_is_told()
         {
             // The dialog puts its copy of the entry back at its OK, over the summary entry the keep

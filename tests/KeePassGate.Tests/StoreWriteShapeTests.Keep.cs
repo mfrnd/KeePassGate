@@ -233,8 +233,11 @@ namespace KeePassGate.Tests
             bool split;
             using (var reading = store.Read())
             {
-                found = reading.Judged ? reading.Found.Select(key => key.Name).ToList() : new List<string>();
+                // The stores the question lists: over a split store the ones that stand.
                 split = reading.State == StoreState.Split;
+                found = !reading.Judged
+                    ? new List<string>()
+                    : split ? reading.Standing.ToList() : reading.Found.Select(key => key.Name).ToList();
             }
 
             var act = (JArray)step["act"];

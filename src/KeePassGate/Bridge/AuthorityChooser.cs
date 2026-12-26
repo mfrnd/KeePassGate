@@ -487,7 +487,7 @@ namespace KeePassGate.Bridge
         {
             if (store)
             {
-                PutStoreAgain(database);
+                PutStoreAgain(database, chosen);
                 return;
             }
 
@@ -531,7 +531,11 @@ namespace KeePassGate.Bridge
         /// keys than the question listed, or is whole by then: asked again where it is still split,
         /// and otherwise the operator is told what the database serves, as for an authority.
         /// </summary>
-        private void PutStoreAgain(PwDatabase database)
+        /// <remarks>
+        /// Nothing is told where the store that stands is the store chosen, since the database is
+        /// then as the operator asked for it.
+        /// </remarks>
+        private void PutStoreAgain(PwDatabase database, string chosen)
         {
             string served;
             using (var reading = new KdbxStore(database, GateVersion.Current, _log).Read())
@@ -542,6 +546,14 @@ namespace KeePassGate.Bridge
                               "was not written and the question is put again");
                     _targets.AskAgain(new[] { database });
                     Later();
+                    return;
+                }
+
+                if (reading.Standing.Count == 1 && reading.Standing[0] == chosen)
+                {
+                    _log.Info("the database came to hold the store the operator chose alone while the question " +
+                              "stood, so there was nothing left to write");
+                    AuthoritiesNext(database);
                     return;
                 }
 

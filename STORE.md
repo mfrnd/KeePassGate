@@ -3350,14 +3350,14 @@ first 16 characters of the key's name, as the log and the audit name it, the who
 the clients it admits with when the audit last saw each. A
 store from outside is told from the database's own by those columns (`measured-kept-store` 9).
 **Keep this store** takes a press: Enter reaches nothing and Escape cancels. The answer is written
-through the writer, held to the keys listed and to a store still split, marked and not saved, as
+through the writer, held to the stores listed still being those that stand, marked and not saved, as
 an authority kept is (§627), and an audit line `kept` names the key kept, every key set aside and
 how many clients stopped being admitted, which a store set aside before adds none to. An answer a
 synchronize overtook is put again where
 the store is still split, and the operator is told what the database serves where another copy's
-answer decided it. Where the store kept holds several authorities, the question of which authority
-to keep follows a moment later, without waiting for an open, unlock or save (§614). Until the
-operator has answered, a connection is answered as §656 has it.
+answer decided it for another store. When the store kept holds several authorities, the question of
+which authority to keep follows a moment later, without waiting for an open, unlock or save (§614).
+Until the operator has answered, a connection is answered as §656 has it.
 *Held by* `StoreChooserTests`, `StoreChooserKeysTests`, `OpenDatabaseTargetsTests` and
 `AuthorityChooserInRealDatabaseTests`, the question dismissed put again through KeePass's own
 events; over real databases brought together by KeePass's own merge by
