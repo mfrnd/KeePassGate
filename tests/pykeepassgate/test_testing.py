@@ -15,12 +15,12 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
-from pykeepassgate import api
+from pykeepassgate import api, testing
 from pykeepassgate.errors import (
     CreateUncertain,
     GateBusy,
@@ -589,6 +589,17 @@ REFUSED = {
         400,
         "the content length is not a number",
     ),
+    "HTTP/1.0 with an expectation": (
+        request(
+            b"POST /groups HTTP/1.0",
+            HOST,
+            b"Expect: 100-continue\r\n",
+            b"Content-Length: 100000\r\n",
+            body=b"a" * 100000,
+        ),
+        505,
+        "only HTTP/1.1 is accepted",
+    ),
     "no length": (request(POSTED, HOST), 411, "a body needs a content length"),
     "long body": (
         request(POSTED, HOST, b"Content-Length: 1048577\r\n", body=b"a" * 1048577),
@@ -625,14 +636,65 @@ def test_a_request_the_plugin_refuses_is_refused_here_too(
     assert asked == [], "and the handler was never asked"
 
 
+@pytest.mark.parametrize("digits", ["9223372036854775808", "9" * 5000, "0" * 5000 + "1048577"])
+def test_a_length_of_however_many_digits_is_over_the_ceiling(digits: str) -> None:
+    # More than 64 bits hold, and more digits than Python turns into a number. Read from a plain
+    # socket: the body announced never comes, and the stand-in waits for it as the plugin does.
+    peer, served = socket.socketpair()  # cspell:ignore socketpair
+    with peer, served:
+        peer.sendall(request(POSTED, HOST, b"Content-Length: " + digits.encode() + b"\r\n"))
+
+        read = testing._read_request(cast("ssl.SSLSocket", served))
+
+    assert read is not None
+    assert read.refused == (413, "the body is over 1048576 bytes")
+    assert read.unread > 1048576
+
+
+def test_a_refusal_is_the_plugin_s_byte_for_byte(gate: FakeGate, authority: Authority) -> None:
+    assert answered(gate, authority, request(WHOAMI)) == (
+        b"HTTP/1.1 400 Bad Request\r\n"
+        b"Content-Type: application/json; charset=utf-8\r\n"
+        b"Content-Length: 41\r\n"
+        b"Cache-Control: no-store\r\n"
+        b"X-Content-Type-Options: nosniff\r\n"
+        b"Connection: close\r\n"
+        b"\r\n"
+        b'{"error":"a request needs a host header"}'
+    )
+
+
+def test_a_503_carries_its_fields_where_the_plugin_puts_them(
+    gate: FakeGate, authority: Authority
+) -> None:
+    gate.handler = lambda path, body, client: (503, '{"error":"busy"}')
+
+    head = answered(gate, authority).split(b"\r\n\r\n")[0]
+
+    assert head.endswith(b"\r\nConnection: close\r\nRetry-After: 2\r\nKPG-Unavailable: busy")
+
+
+def test_a_503_too_deep_to_read_is_answered_without_its_word(
+    gate: FakeGate, authority: Authority
+) -> None:
+    deep = "[" * 200_000
+    gate.handler = lambda path, body, client: (503, deep)
+
+    head, _, body = answered(gate, authority).partition(b"\r\n\r\n")
+
+    assert b"KPG-Unavailable" not in head
+    assert body == deep.encode()
+
+
 @pytest.mark.parametrize(
     "sent",
     [
         request(b"HEAD /gate/whoami HTTP/1.1", HOST, b"X-Invented: 1\r\n", b"X-Invented: 2\r\n"),
         request(b"HEAD /gate/whoami HTTP/1.1", HOST, b"X-Invented: " + b"a" * 8192 + b"\r\n"),
         request(b"HEAD /gate/whoami HTTP/1.0", HOST),
+        request(b"HEAD /gate/whoami HTTP/1.1 more", HOST),
     ],
-    ids=["repeated", "long head", "HTTP/1.0"],
+    ids=["repeated", "long head", "HTTP/1.0", "four parts"],
 )
 def test_a_head_request_the_plugin_refuses_is_answered_without_content(
     gate: FakeGate, authority: Authority, sent: bytes

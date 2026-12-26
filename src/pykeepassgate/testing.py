@@ -17,11 +17,11 @@ is asked anything. Among them a head over 8 KiB, `431`; a target over 2048 chara
 target that is no path the plugin accepts, a `..` segment or a character RFC 3986 escapes, `400`;
 a version other than HTTP/1.1, `505`; a request without a `Host`, a header sent twice or a header
 value holding a control character, `400`; and a body over 1 MiB, `413`. A refused `HEAD` is
-answered without content, as the plugin's is. And a handler that raises is answered `500
-internal error`, as the plugin answers a defect of its own, with what it raised kept in
-`FakeGate.failures`. To a create, that `500` is a write that may have landed, which
-`create_entry` raises as `CreateUncertain`, so the script's own failure is there and not in
-what the program under test meets.
+answered without content, as the plugin's is. `Expect` is not modeled, since this client never
+sends it. And a handler that raises is answered `500 internal error`, as the plugin answers a defect
+of its own, with what it raised kept in `FakeGate.failures`. To a create, that `500` is a write that
+may have landed, which `create_entry` raises as `CreateUncertain`, so the script's own failure is
+there and not in what the program under test meets.
 
 **And the framing it gives an answer is the plugin's.** The plugin writes every answer that grows
 with what a database holds as it is sent, in chunks: each listing, of groups, of a group's
@@ -590,7 +590,7 @@ class FakeGate:
                     # is taken after the answer, as the plugin takes it, since a socket closed over
                     # unread bytes is reset and the reset can throw the refusal away unread.
                     status, reason = read.refused
-                    refusal = "" if method == "HEAD" else json.dumps({"error": reason})
+                    refusal = "" if method == "HEAD" else _error(reason)
                     wrapped.sendall(_response(status, refusal, "" if method == "HEAD" else None))
                     _discard(wrapped, read.unread)
                     return
@@ -756,11 +756,11 @@ def _read_request(wrapped: ssl.SSLSocket) -> _Read | None:
 
     length = 0
     if "content-length" in headers:
-        given = headers["content-length"]
-        if not given.isascii() or not given.isdigit() or int(given) >= 2**63:
+        given = _length(headers["content-length"])
+        if given is None:
             return refuse(400, "the content length is not a number")
 
-        length = int(given)
+        length = given
         if length > _MAX_BODY:
             return refuse(413, f"the body is over {_MAX_BODY} bytes")
     elif method in ("POST", "PUT", "PATCH"):
@@ -779,6 +779,11 @@ def _read_request(wrapped: ssl.SSLSocket) -> _Read | None:
         return _Read(method, refused=(400, "the body is not utf-8"))
 
     return _Read(method, target, body, headers)
+
+
+def _error(reason: str) -> str:
+    """A refusal's body, written as the plugin writes it."""
+    return json.dumps({"error": reason}, separators=(",", ":"))
 
 
 def _is_token(text: str) -> bool:
@@ -856,24 +861,25 @@ def _decoded(text: str, *, in_query: bool) -> str | None:
 def _announced(lines: list[str]) -> int:
     """How much body a head announced, read as leniently as the plugin's `AnnouncedBy` reads it.
 
-    The largest `Content-Length` that is digits alone, from every header line whether or not the
-    line is refused, and nothing for a request that sent `Expect`, which is waiting to be asked
-    for its body rather than sending it.
+    The largest `Content-Length` that reads as a length, from every header line whether or not the
+    line is refused.
     """
-    length = 0
+    lengths = [0]
     for line in lines:
-        name, colon, value = line.partition(":")
-        value = value.strip(" \t")
-        if not colon:
-            continue
+        name, _, value = line.partition(":")
+        if name.lower() == "content-length":
+            lengths.append(_length(value.strip(" \t")) or 0)
 
-        if name.lower() == "expect" and value:
-            return 0
+    return max(lengths)
 
-        if name.lower() == "content-length" and value.isascii() and value.isdigit():
-            length = max(length, int(value))
 
-    return length
+def _length(text: str) -> int | None:
+    """A `Content-Length` as the plugin reads it, digits however many, or `None`.
+
+    Twenty digits after the zeros in front are far past the ceiling, and more than a few thousand
+    are more than Python turns into a number.
+    """
+    return int(text.lstrip("0")[:20] or "0") if text.isascii() and text.isdigit() else None
 
 
 def _discard(wrapped: ssl.SSLSocket, count: int) -> None:
@@ -923,11 +929,11 @@ def _response(
         + framing
         + "Cache-Control: no-store\r\n"
         "X-Content-Type-Options: nosniff\r\n"
+        "Connection: close\r\n"
         + (f"Retry-After: {retry_after}\r\n" if retry_after is not None else "")
         + (f"KPG-Unavailable: {unavailable}\r\n" if unavailable is not None else "")
         + (f"ETag: {etag}\r\n" if etag is not None else "")
-        + "Connection: close\r\n"
-        "\r\n"
+        + "\r\n"
     )
 
     return head.encode("ascii") + payload
@@ -965,7 +971,7 @@ def _unavailable_word(answer: str) -> str | None:
     """
     try:
         parsed = json.loads(answer)
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
 
     word = parsed.get("error") if isinstance(parsed, dict) else None

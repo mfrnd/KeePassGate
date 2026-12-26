@@ -1819,6 +1819,7 @@ route sees it**, with the plugin's status and reason, and the handler is never a
 accepts, a `..` segment or a character RFC 3986 escapes, `400`, a version other than HTTP/1.1
 `505`, a request without a `Host`, a header sent twice or a header value holding a control
 character `400`, and a body over 1 MiB `413`, among others, and a refused `HEAD` has no content.
+`Expect` is not modeled, since this client never sends it.
 So a name of `..`, or an attachment whose encoding is over the body's limit, is refused here as
 the gate refuses it.
 A handler that raises, `tag` or `written` refusing what is no entity tag among the causes, is
