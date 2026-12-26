@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using KeePassGate.Authority;
 using KeePassGate.Gate;
 using KeePassGate.Store;
 using KeePassGate.Testing;
@@ -60,6 +62,55 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_name_off_the_list_with_no_removal_known_is_marked_removed_where_a_client_holds_it()
+        {
+            // The addition of the name went without a deletion record, as in a copy it never
+            // reached, and the client admitted under it still holds it.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            using (var certificate = Certificate())
+            {
+                StoreSeeds.Admit(store, certificate, Now, "ops");
+                using (var reading = store.Read())
+                {
+                    store.Drop(reading.InForce.Records.Single(record => record.Is(StoreKinds.Profile)).Hex);
+                }
+
+                using (var reading = store.Read())
+                {
+                    Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                    var asked = AskedProfiles.Of(reading, new[] { "ops", "fresh" }, Now);
+
+                    Assert.That(asked.Removed, Is.Empty);
+                    Assert.That(asked.MarkOf("ops"), Is.EqualTo(ProfileMark.Removed));
+                    Assert.That(asked.MarkOf("fresh"), Is.EqualTo(ProfileMark.New));
+                }
+            }
+        }
+
+        [Test]
+        public void An_admission_that_admits_nobody_regains_nothing()
+        {
+            // Two admissions of a certificate admit nobody, and a name put back gives its holder
+            // nothing.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            using (var certificate = Certificate())
+            {
+                StoreSeeds.Admit(store, certificate, Now, "ops");
+                StoreSeeds.Admit(store, certificate, Now.AddMinutes(1), "ops");
+                StoreSeeds.Unname(store, "ops");
+
+                using (var reading = store.Read())
+                {
+                    Assume.That(StoreAdmissions.Listing(reading).Records, Has.Count.EqualTo(2));
+
+                    Assert.That(AskedProfiles.Of(reading, new[] { "ops" }, Now).Returning, Is.Empty);
+                }
+            }
+        }
+
+        [Test]
         public void A_reading_that_does_not_serve_holds_its_word_and_nothing_to_show()
         {
             // A dialog built from it would mark names on the list as new, or as removed where a
@@ -99,6 +150,12 @@ namespace KeePassGate.Tests
             }
 
             Assert.Throws<ArgumentException>(() => AskedProfiles.Of(null, new[] { "ops" }, Now));
+        }
+
+        private static X509Certificate2 Certificate()
+        {
+            var issuer = new AuthorityIssuer();
+            return issuer.IssueClient(issuer.CreateAuthority(), "agent-fictitious", new[] { "ops" }).Read();
         }
     }
 }

@@ -258,6 +258,8 @@ namespace KeePassGate.Tests
                 Assert.That(shown.Lifetime, Is.EqualTo(TimeSpan.FromDays(30)));
                 Assert.That(shown.Peer, Is.EqualTo(Peer));
                 Assert.That(shown.DatabaseId, Is.EqualTo(_authority.DatabaseId));
+                Assert.That(shown.DatabaseName, Is.EqualTo(_authority.DatabaseName).And.Not.Empty);
+                Assert.That(shown.Admitted, Is.EqualTo(_authority.Admission(CertificateDigest.Of(old)).Record.Admitted));
             }
         }
 
@@ -1253,6 +1255,33 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_database_that_shuts_before_the_dialog_answers_a_renewal_locked(bool asTheRouterAsks)
+        {
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                var shut = new DatabaseShut("the database closed under this connection");
+                if (asTheRouterAsks)
+                {
+                    _authority.FrozenThrows = shut;
+                }
+                else
+                {
+                    _authority.UnavailableThrows = shut;
+                }
+
+                var context = Renew(operatorAt, old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
+                Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
+                Assert.That(_authority.Admitted, Is.Null, "nothing is written");
+            }
+        }
+
         [Test]
         public void An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go()
         {
@@ -1606,7 +1635,6 @@ namespace KeePassGate.Tests
                     if (how == "a lock")
                     {
                         ((IApprovalScreen)_held).Locked();
-                        _authority.AdmissionBlocked = null;
                     }
                     else
                     {
@@ -1617,8 +1645,11 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                var spent = System.Diagnostics.Stopwatch.StartNew();
                 var context = Renew(operatorAt, old, "{}");
                 lettingGo.Wait();
+
+                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "answered as the approval goes");
 
                 Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));

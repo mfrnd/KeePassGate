@@ -92,6 +92,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_admission_carrying_bytes_that_are_no_certificate_cannot_be_built()
+        {
+            var bytes = new byte[] { 1, 2, 3 };
+
+            Assert.Throws<ArgumentException>(() => new AdmissionRecord(
+                CertificateDigest.Of(bytes), "CN=agent-fictitious", CertificateDigest.ClientKeyOf(bytes), Admitted, new[] { "ops" }, bytes, Issuer));
+        }
+
+        [Test]
         public void Its_members_are_those_of_the_table_and_read_back_as_they_were_written()
         {
             var record = AdmissionRecord.For(_certificate, Admitted, new[] { "readonly", "ops" }, Issuer);

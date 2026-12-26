@@ -239,13 +239,22 @@ namespace KeePassGate.Tests
 
             using (var listener = Listening(operatorAt, new GateOptions { Port = 0 }))
             using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var other = new TcpClient())
             {
-                operatorAt.Meanwhile = () => listener.CloseAllButAwaiting("a database was locked");
+                // Beside it, a connection that has yet to send anything.
+                other.Connect("127.0.0.1", listener.Port);
+                var closed = 0;
+                operatorAt.Meanwhile = () =>
+                {
+                    SpinWait.SpinUntil(() => listener.Conversations == 2, TimeSpan.FromSeconds(10));
+                    closed = listener.CloseAllButAwaiting("a database was locked");
+                };
 
                 var reply = Renew(listener, old);
 
                 Assert.That(reply.Status, Is.EqualTo(503), reply.ToString());
                 Assert.That(reply.Body, Does.Contain("\"" + LockedTarget.Error + "\""));
+                Assert.That(closed, Is.EqualTo(1), "the lock closed the connection beside it");
             }
         }
 

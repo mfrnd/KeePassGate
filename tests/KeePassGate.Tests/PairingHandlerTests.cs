@@ -923,10 +923,12 @@ namespace KeePassGate.Tests
             _target.AdmitAnswers = AdmissionWrite.Failed("the save did not happen");
             Hello(ClientProof());
 
-            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
+            var approval = Approving();
+            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
 
             Assert.That(context.Status, Is.EqualTo(500));
-            Assert.That(context.Json, Does.Not.Contain("identity"));
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("not recorded")));
+            Assert.That(approval.Asked, Is.EqualTo(1));
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("did not land")), Is.True);
 
             // `approved` always names a key that was admitted. An approval whose record did not
@@ -1045,8 +1047,11 @@ namespace KeePassGate.Tests
             });
             Hello(ClientProof());
 
+            var spent = System.Diagnostics.Stopwatch.StartNew();
             var context = Request("agent-fictitious", Array.Empty<string>(), approval);
             settingAside.Wait();
+
+            Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "answered as the approval goes");
 
             Assert.That(context.Status, Is.EqualTo(409), context.Json);
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
@@ -1096,7 +1101,7 @@ namespace KeePassGate.Tests
             Assert.That(approval.Asked, Is.EqualTo(2), "the operator of the database open again is asked again");
         }
 
-        [TestCase(true, 409, "no invitation", 0,
+        [TestCase(true, 409, "no invitation", 1,
             TestName = "A_held_approval_another_request_wrote_first_is_told_the_invitation_is_gone")]
         [TestCase(false, 503, "busy", 1,
             TestName = "A_held_approval_another_request_used_up_without_spending_anything_asks_again")]
@@ -1127,6 +1132,9 @@ namespace KeePassGate.Tests
                 if (spent)
                 {
                     _book.Burn(_invitation.Id);
+
+                    // An invitation of the same database made since is another client's.
+                    _book.Invite(_target.DatabaseId);
                 }
             };
 
@@ -1139,6 +1147,40 @@ namespace KeePassGate.Tests
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("another request")), Is.True);
             Assert.That(_log.Warnings.Any(w => w.Message.Contains("its time ran out")), Is.False);
             Assert.That(approval.Asked, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_busy_write_whose_approval_is_held_no_longer_promises_no_time()
+        {
+            _target.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
+            _target.BeforeWrite = () => _held.Take(_held.Find(
+                ApprovalBook.Pairing(_invitation.Id, "agent-fictitious", Array.Empty<string>(), null), _target.DatabaseId));
+            Hello(ClientProof());
+
+            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
+
+            Assert.That(context.Status, Is.EqualTo(503));
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("busy")));
+        }
+
+        [Test]
+        public void A_request_whose_invitation_went_after_its_hello_is_told_so_without_asking_the_operator()
+        {
+            var approval = Approving();
+            Hello(ClientProof());
+            _book.Burn(_invitation.Id);
+
+            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
+
+            Assert.That(context.Status, Is.EqualTo(409), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+            Assert.That(approval.Asked, Is.Zero);
+        }
+
+        [Test]
+        public void The_operator_has_two_minutes_to_answer()
+        {
+            Assert.That(new PairingOptions().ApprovalTimeout, Is.EqualTo(TimeSpan.FromMinutes(2)));
         }
 
         [Test]

@@ -632,6 +632,36 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_client_renewed_between_its_revocation_and_the_OK_is_revoked_with_the_certificate_it_got()
+        {
+            var audit = new RecordingAudit();
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var first = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            using (var renewed = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            {
+                var pairing = Admit(first);
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
+
+                string second;
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    Assert.That(panel.Revoke(pairing.ClientKey), Is.Null);
+                    second = Admit(renewed, pairing).AdmissionKey;
+
+                    form.DialogResult = DialogResult.OK;
+                    form.RaiseClosed();
+                }
+
+                Assert.That(Admitted(pairing.AdmissionKey), Is.Null);
+                Assert.That(Admitted(second), Is.Null);
+                Assert.That(audit.Entries.Select(line => line.AdmissionKey), Is.EquivalentTo(new[] { pairing.AdmissionKey, second }));
+            }
+        }
+
+        [Test]
         public void A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted()
         {
             // The client holds a certificate that admits, a certificate under an authority that is

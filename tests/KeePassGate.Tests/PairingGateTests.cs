@@ -223,6 +223,54 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_pairing_is_measured_against_the_pairing_budget_once_its_request_is_read()
+        {
+            // As a renewal is, `RenewalGateTests`, and with that test's numbers: an operator slower
+            // than the sum of the waits loses the client its answer.
+            var deliberate = FakePairingApproval.Approving("ops");
+            deliberate.Thinks = TimeSpan.FromSeconds(3);
+            var options = new GateOptions
+            {
+                Port = 0,
+                Budget = TimeSpan.FromSeconds(5),
+                PairingBudget = TimeSpan.FromSeconds(1)
+            };
+
+            using (var listener = Listening(deliberate, options))
+            {
+                var client = new PairingClient(listener.Port, _invitation.Text);
+                Assert.That(client.Hello().ServerProved, Is.True);
+
+                var reply = client.Request("agent-fictitious", "ops");
+
+                Assert.That(deliberate.Asked, Is.EqualTo(1));
+                Assert.That(reply.Answered, Is.False, reply.ToString());
+            }
+        }
+
+        [Test]
+        public void A_lock_under_the_dialog_leaves_its_connection_to_answer_locked()
+        {
+            GateListener listener = null;
+            var operatorAt = new FakePairingApproval(request =>
+            {
+                listener.CloseAllButAwaiting("a database was locked");
+                return PairingApproval.Locked();
+            });
+
+            using (listener = Listening(operatorAt, new GateOptions { Port = 0 }))
+            {
+                var client = new PairingClient(listener.Port, _invitation.Text);
+                Assert.That(client.Hello().ServerProved, Is.True);
+
+                var reply = client.Request("agent-fictitious", "ops");
+
+                Assert.That(reply.Status, Is.EqualTo(503), reply.ToString());
+                Assert.That(reply.Body, Does.Contain("\"" + LockedTarget.Error + "\""));
+            }
+        }
+
+        [Test]
         public void A_record_whose_save_outlasts_the_pairing_budget_is_still_handed_over()
         {
             // The pairing budget is a sum of waits on a person and on a busy KeePass, and it ends

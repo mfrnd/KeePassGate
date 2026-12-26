@@ -257,6 +257,7 @@ namespace KeePassGate.Tests.Fakes
         }
 
         private string _unavailable;
+        private bool _isFrozen;
 
         /// <summary>
         /// Set to the word a database nobody is served from for now answers with, and null while
@@ -290,7 +291,26 @@ namespace KeePassGate.Tests.Fakes
         /// Set to answer that the store is frozen, `STORE.md` §656, which a request through which
         /// a client writes into the store is answered; false by default.
         /// </summary>
-        public bool IsFrozen { get; set; }
+        public bool IsFrozen
+        {
+            get
+            {
+                if (FrozenThrows != null)
+                {
+                    throw FrozenThrows;
+                }
+
+                return _isFrozen;
+            }
+
+            set
+            {
+                _isFrozen = value;
+            }
+        }
+
+        /// <summary>Set to make asking whether the store is frozen fail, as a database that shut does.</summary>
+        public Exception FrozenThrows { get; set; }
 
         /// <summary>Set to fail the write after it was allowed to start.</summary>
         public AdmissionWrite AdmitAnswers { get; set; }
@@ -308,8 +328,8 @@ namespace KeePassGate.Tests.Fakes
         public Action WhenLanded { get; set; }
 
         /// <summary>
-        /// Run inside the write, where the writer holds its lock, before its plan is made and its
-        /// condition asked: a test stands a revocation or a change to the list there that landed
+        /// Run inside the write, before it is answered as busy, its plan is made or its condition
+        /// is asked: a test stands a revocation or a change to the list there that landed
         /// just before.
         /// </summary>
         public Action BeforeWrite { get; set; }
@@ -398,6 +418,11 @@ namespace KeePassGate.Tests.Fakes
                 throw AdmitThrows;
             }
 
+            if (BeforeWrite != null)
+            {
+                BeforeWrite();
+            }
+
             // Busy and the store's word are what the writer answers before its condition is
             // asked, so a canned answer of either is given without asking it, and so is an issuer
             // the store does not serve, below; every other answer comes after it, as the
@@ -405,11 +430,6 @@ namespace KeePassGate.Tests.Fakes
             if (AdmitAnswers != null && (AdmitAnswers.IsBusy || AdmitAnswers.Word != null))
             {
                 return AdmitAnswers;
-            }
-
-            if (BeforeWrite != null)
-            {
-                BeforeWrite();
             }
 
             if (ClosedUnderTheWrite)
