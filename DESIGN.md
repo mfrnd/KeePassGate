@@ -79,6 +79,7 @@ public interface IGateContext
 
     void Respond(int status, string json);
     void Respond(int status, string json, WebHeaderCollection headers);   // a 405's Allow
+    void Respond(int status, Action<TextWriter> content, WebHeaderCollection headers);   // §143
     bool Answered { get; }
 }
 ```
@@ -159,7 +160,7 @@ availability: §110 sets out what that leaves open, and why it is conceded.
 | Resolve the name to an open database | fixed time, no match drops pre-TLS | `HmacSniProbe` |
 | Terminate TLS 1.3 through a prepending stream | `Org.BouncyCastle.Tls`, replaying the buffered hello | `ManagedTlsProbe` |
 | Parse the request line and headers | see below | |
-| Read the body | `Content-Length`, capped at 1 MB | |
+| Read the body | `Content-Length`, capped at 1 MiB | |
 | Write the response | status line, headers, body, close | |
 
 Owning the stream has a consequence worth naming: **the client-certificate reflection bridge
@@ -349,9 +350,9 @@ and a peer that is gone as well does not put its own failure in its place.
 **Writing the answer is the peer's to slow down, and now holds the reading of the values.**
 The connection's deadline is armed again as an answer is written, `GateListener.Deadline.Writing`,
 since how fast an answer is read is the peer's doing. For these answers that window holds this
-plugin's reading of the values as well. It reads no database, holds no lock and waits on
-nothing of KeePass's, §119, so what the deadline cuts short there is the answer to a read and
-never a change.
+plugin's reading of the values as well. It reads no database, §119, and takes no lock but KeePass's
+own on a protected value, for the copy of a piece, §144, so what the deadline cuts short there is
+the answer to a read and never a change.
 
 **The client's reader is its own, and strict**, the ruling of the same day, over
 `http.client.HTTPResponse`, which was measured to accept a chunk size with a sign, a `0x`, an
@@ -396,15 +397,15 @@ KeePass's may have the buffer standing decrypted at that moment, and the lock he
 a peer would stop KeePass's own save behind a slow client. The gate's own attachments are protected,
 and so are other software's: pykeepass marks an attachment protected unless told otherwise.
 
-**That holds for a read and for a digest, and for nothing else.** KeePass's own reads still
-decrypt the buffer where it stands, a save among them. And `updateAttachment`, for a caller
+**That holds for a read and for a digest made in place, and for nothing else.** KeePass's own reads
+still decrypt the buffer where it stands, a save among them. And `updateAttachment`, for a caller
 that may read the attachment, compares the stored attachment with the replacement through
 KeePass's own `ProtectedBinary.Equals` when their lengths match, which reads both whole: a
-copy bounded by the 512 KiB a write takes, since the lengths have to match first. What the
-gate itself copies of a protected attachment it overwrites: the decrypted piece, the block a
-hasher keeps of what it was fed, and the base64 made of a piece. What was written into an
-answer stays in the buffers of the writer and of the TLS under it until that memory is reused,
-which §136 concedes for a value that is served.
+copy bounded by the 512 KiB a write takes, since the lengths have to match first. What the gate
+itself copies of a protected attachment it overwrites: the decrypted piece, the whole copy where
+KeePass's own read has to be used, below, the block a hasher keeps of what it was fed, and the
+base64 made of a piece. What was written into an answer stays in the buffers of the writer and of
+the TLS under it until that memory is reused, which §136 concedes for a value that is served.
 
 **It rests on what neither KeePass nor Windows promises, and KeePass's own read stands behind
 it.** Private fields of `ProtectedBinary`, and a chaining of blocks that Microsoft does not
@@ -571,7 +572,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 | An unresolvable SNI | the gate, before any TLS work |
 | Any HTTP version but 1.1, HTTP/1.0 included | the request line, 505 |
 | Any request with `Transfer-Encoding` | header parse, before the body is read |
-| Bodies over 1 MB | by `Content-Length`, before reading |
+| Bodies over 1 MiB | by `Content-Length`, before reading |
 | An `Expect` that is not `100-continue` | before the body, 417 |
 | A header block over 8 KB | during the parse |
 | What the grammar does not allow: a control character in a header value, a header folded onto the next line, a character RFC 3986 says to escape arriving bare, a query name sent twice | during the parse, 400 |
@@ -580,7 +581,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 | A path with a segment that is `.` or `..`, escaped or not | during the parse, 400 |
 | WebSocket upgrade | never implemented |
 | Keep-alive | responses always close |
-| Anything the OpenAPI document does not declare | terminal stage, 404 |
+| Anything the OpenAPI document does not declare | terminal stage: 404 to an admitted client and 401 to anybody else, and 405 for a method a declared path does not take |
 | Any route but `/pair/*` without a client certificate and a matching admission record | pipeline, first stage |
 
 **A client can read every refusal written back to it.** A socket closed while the peer's bytes

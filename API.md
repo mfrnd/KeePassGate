@@ -413,14 +413,14 @@ notes are protected.
 answer goes out in chunks, `Transfer-Encoding: chunked`, and nothing of it is kept. So what such a
 read keeps alive inside KeePass is a piece of the value it is writing and a chunk of the answer,
 whatever the entry holds: a protected value is decrypted, decoded and written a piece at a time from
-where KeePass keeps it, as an attachment is, and a value held in the open is written from the string
-KeePass keeps, `DESIGN.md` §145. Everything that can refuse comes before the first byte, in the
-order a read's refusals had already, `404` and then `412`, and the audit line for a withheld value
-with them. A failure once the status has gone out cannot be answered: the connection is closed with
-the last chunk never sent, so a client takes an answer for whole only when its last chunk arrived. A
-`HEAD` of either runs none of it, so no value is read for its answer. It carries the tag, which is
-taken first, and the first tag taken over a value reads that value, as below. `DESIGN.md` §143 has
-the transport's half.
+where KeePass keeps it, wherever it can be read there, as an attachment is, and a value held in the
+open is written from the string KeePass keeps, `DESIGN.md` §145. Everything that can refuse comes
+before the first byte, in the order a read's refusals had already, `404` and then `412`, and the
+audit line for a withheld value with them. A failure once the status has gone out cannot be
+answered: the connection is closed with the last chunk never sent, so a client takes an answer for
+whole only when its last chunk arrived. A `HEAD` of either runs none of it, so no value is read for
+its answer. It carries the tag, which is taken first, and the first tag taken over a value reads
+that value, as below. `DESIGN.md` §143 has the transport's half.
 
 **This reverses a ceiling on reads**, the operator's ruling of 2026-11-14. An answer was built
 whole, at several times the entry's strings in memory inside KeePass, 99 MB alive at once for
@@ -453,11 +453,11 @@ of as many attachments as writes gave the entry.
 
 **An attachment is read at any size, and written at up to 512 KiB.** `readAttachment` is
 written as it is sent as well, and what it sends is read a piece at a time from where KeePass
-keeps the attachment, `DESIGN.md` §144, so a read keeps a piece of the attachment alive and
-none is refused for size. A write is held to 524288 bytes, since it arrives as base64 in a
-request's body. **This reverses a ceiling held alike on reads and writes**, "what the gate hands
-out it can also be given back", the operator's ruling of 2026-11-14: a file attached in KeePass
-is to be readable through the gate whatever its size, and what cannot be written through the
+keeps the attachment, `DESIGN.md` §144, so a read keeps a piece of the attachment alive wherever it
+can be read there, and none is refused for size. A write is held to 524288 bytes, since it arrives
+as base64 in a request's body. **This reverses a ceiling held alike on reads and writes**, "what the
+gate hands out it can also be given back", the operator's ruling of 2026-11-14: a file attached in
+KeePass is to be readable through the gate whatever its size, and what cannot be written through the
 gate is written in KeePass. A read past the ceiling was `413`, since an answer built whole kept
 about eight times the attachment alive at once. A tag covers the bytes of every attachment its
 caller may read, at any size, where it covered them up to the ceiling.
