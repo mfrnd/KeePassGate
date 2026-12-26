@@ -660,6 +660,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_table_that_could_not_be_drawn_again_is_named_on_the_tab_with_the_change_kept()
+        {
+            var sheet = Sheets.Of(Rules.Node(false, ("reader", "R")), null);
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
+            {
+                Grid(panel).RowsAdded += (sender, e) => throw new InvalidOperationException("no row");
+
+                Assert.That(panel.SetGrant("reader", "CR......"), Is.Null);
+
+                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NotDrawn));
+                Assert.That(sheet.Changes.IsEmpty, Is.False);
+            }
+        }
+
+        [Test]
         public void A_box_in_the_mixed_mark_is_on_the_light_red_and_a_pressed_box_on_the_light_yellow()
         {
             using (var panel = Panel(Rules.Stored((null, "sw:deny"), (null, "sw:inherit"), ("ops", "row:RL")), Sheets.Arriving(("reader", "RL"))))
