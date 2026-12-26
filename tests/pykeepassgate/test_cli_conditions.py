@@ -131,12 +131,13 @@ def test_a_read_the_gate_gave_no_tag_for_prints_none(
 def test_fetch_prints_the_tag_of_the_entry_it_read_from(
     gate: FakeGate, kept: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    tagging(gate, {"name": "a.txt", "size": 1, "content": "eA=="}, TAG)
+    conditions = tagging(gate, {"name": "a.txt", "size": 1, "content": "eA=="}, TAG)
 
     target = tmp_path / "out.bin"
     command = ["fetch", UUID, "a.txt", "--to", str(target), "--directory", str(kept), "-o", "json"]
-    assert cli.main(command) == 0
+    assert cli.main([*command, "--if-match", TAG]) == 0
 
+    assert conditions == [TAG]
     assert json.loads(capsys.readouterr().out)["etag"] == TAG
 
 

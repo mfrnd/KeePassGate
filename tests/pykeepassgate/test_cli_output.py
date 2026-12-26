@@ -115,6 +115,10 @@ def test_a_listing_is_one_array_of_what_the_gate_said(
     ]
 
 
+#: Two times of a node, different so that neither can stand for the other.
+TIMES = {"created": "2026-01-02T03:04:05Z", "modified": "2026-02-03T04:05:06Z"}
+
+
 def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -123,6 +127,7 @@ def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
         {
             "entries": [
                 {"uuid": UUID, "group": GROUP, "title": None, "url": "https://invented.invalid"},
+                {"uuid": GROUP, "group": GROUP, "title": "Invented", "url": "", **TIMES},
             ]
         },
     )
@@ -130,7 +135,8 @@ def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
     assert cli.main(["entries", "--directory", str(kept), "-o", "json"]) == 0
 
     assert printed(capsys) == [
-        {"uuid": UUID, "group": GROUP, "url": "https://invented.invalid", "withheld": ["Title"]}
+        {"uuid": UUID, "group": GROUP, "url": "https://invented.invalid", "withheld": ["Title"]},
+        {"uuid": GROUP, "group": GROUP, "title": "Invented", "url": "", **TIMES, "withheld": []},
     ]
 
 
@@ -149,6 +155,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
             },
             "protected": ["Password"],
             "expires": None,
+            **TIMES,
         },
     )
 
@@ -157,6 +164,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
     assert printed(capsys) == {
         "uuid": UUID,
         "group": GROUP,
+        **TIMES,
         "expires": None,
         "expired": False,
         "fields": {"Notes": "first\nsecond", "Title": "Invented Service"},

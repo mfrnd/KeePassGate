@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import codecs
 import io
+import itertools
 import json
 import os
 import re
@@ -30,7 +31,6 @@ from pykeepassgate.testing import (
 )
 from test_cli_output import commands
 from test_credentials import linked
-from timeouts import PEER_TIMEOUT
 
 UUID = "7b1c" * 8
 
@@ -172,33 +172,140 @@ def test_groups_are_printed_one_to_a_line(
     assert "Fictitious" in printed
 
 
-def test_connection_timeout_reaches_the_client_rather_than_being_parsed_and_dropped(
-    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+#: Every command that opens a client, each with the least command line it takes. `FILE` stands for
+#: a file that is there.
+CONNECTING = {
+    "renew": [],
+    "revoke": [],
+    "status": [],
+    "whoami": [],
+    "access": ["--group", UUID],
+    "groups": [],
+    "group": [UUID],
+    "add-group": ["--name", "x"],
+    "update-group": [UUID, "--name", "x"],
+    "remove-group": [UUID],
+    "entries": [],
+    "show": [UUID],
+    "add": [],
+    "update": [UUID, "--title", "x"],
+    "remove": [UUID],
+    "fields": [UUID],
+    "field": [UUID, "Title"],
+    "add-field": [UUID, "x", "--value", "x"],
+    "update-field": [UUID, "x", "--value", "x"],
+    "strip-field": [UUID, "x"],
+    "attachments": [UUID],
+    "fetch": [UUID, "x", "--to", "x"],
+    "add-attachment": [UUID, "x", "--from", "FILE"],
+    "update-attachment": [UUID, "x", "--from", "FILE"],
+    "strip-attachment": [UUID, "x"],
+    "head status": [],
+    "head whoami": [],
+    "head groups": [],
+    "head group": [UUID],
+    "head entries": [],
+    "head entry": [UUID],
+    "head fields": [UUID],
+    "head field": [UUID, "x"],
+    "head attachments": [UUID],
+    "head attachment": [UUID, "x"],
+    "head access": ["--group", UUID],
+}
+
+
+def test_every_command_that_connects_is_among_them() -> None:
+    dialing = {
+        name
+        for name, command in commands().items()
+        if any("--host" in action.option_strings for action in command._actions)
+    }
+
+    assert set(CONNECTING) == dialing - {"pair"}
+
+
+@pytest.mark.parametrize("command", CONNECTING)
+def test_what_a_connection_is_made_with_reaches_the_client(
+    kept: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
 ) -> None:
-    """Every command offers `--connection-timeout` and seven of them used to ignore it.
+    # An option a command takes and does not hand on parses, and changes nothing without a word.
+    # The stand-in ends the command where its client is opened, as a refusal.
+    asked: dict[str, Any] = {}
 
-    Accepted, parsed and thrown away is worse than not offered: a caller who asked for longer got
-    the default and nothing said so, which on a slow database looks like the gate being broken.
-    """
-    answering(gate, {"groups": []})
-    asked: list[float | None] = []
-
-    opened = api.GateClient.open
-
-    def watching(
-        directory: Path | None = None,
-        profile: str = "default",
-        host: str = transport.LOOPBACK,
-        **rest: Any,
-    ) -> Any:
-        asked.append(rest.get("connection_timeout"))
-        return opened(directory, profile, host=host, **rest)
+    def watching(directory: Path, **rest: Any) -> Any:
+        asked.update(rest, directory=directory)
+        raise api.TransportError("nothing is asked of a gate here")
 
     monkeypatch.setattr(api.GateClient, "open", watching)
+    monkeypatch.setattr("sys.stdin", _Line(""))
+    (tmp_path / "file").write_bytes(b"x")
+    arguments = [str(tmp_path / "file") if one == "FILE" else one for one in CONNECTING[command]]
+    options = {
+        "--directory": str(kept),
+        "--host": "127.0.0.2",
+        "--connection-timeout": "7",
+        "--retry-busy-timeout": "8",
+        "--retry-locked-timeout": "9",
+        "--retry-undecided-timeout": "10",
+    }
 
-    given = str(PEER_TIMEOUT)
-    assert cli.main(["groups", "--directory", str(kept), "--connection-timeout", given]) == 0
-    assert asked == [PEER_TIMEOUT]
+    assert cli.main([*command.split(), *arguments, *itertools.chain(*options.items())]) == 1
+
+    with pytest.raises(api.StorageError, match="only at a terminal"):
+        asked.pop("key_password")()
+    asked.pop("max_response_kilobytes")
+    assert asked == {
+        "directory": kept,
+        "host": "127.0.0.2",
+        "connection_timeout": 7.0,
+        "retry_busy_timeout": 8.0,
+        "retry_locked_timeout": 9.0,
+        "retry_undecided_timeout": 10.0,
+    }
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["pair"],
+        ["access"],
+        ["add-group"],
+        ["fetch", UUID, "x"],
+        ["add-attachment", UUID, "x"],
+        ["update-attachment", UUID, "x"],
+    ],
+    ids=lambda command: str(command[0]),
+)
+def test_a_command_missing_what_it_needs_is_an_argument_error(
+    command: list[str], gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main([*command, "--directory", str(kept)])
+
+    assert raised.value.code == 2
+    assert "required" in capsys.readouterr().err
+    assert gate.names == []
+
+
+@pytest.mark.parametrize("profile", ["default", "work"])
+def test_an_identity_is_opened_by_its_profile(
+    gate: FakeGate, bundle: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    profile: str,
+) -> None:
+    # The usual place on each platform: cspell:ignore LOCALAPPDATA
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    where = api.default_directory(profile)
+    credentials_module.save(where, gate.port, bundle)
+    answering(gate, {"ok": True})
+    named = [] if profile == "default" else ["--profile", profile]
+
+    opened = api.GateClient.open() if profile == "default" else api.GateClient.open(profile=profile)
+    assert opened.credentials.directory == where
+    assert cli.main(["identity", *named]) == 0
+    assert cli.main(["remove", UUID, *named]) == 0
+    assert cli.main(["revoke", *named]) == 0
+    assert not (where / credentials_module.IDENTITY_FILE).exists()
 
 
 def test_groups_under_one_group_walks_a_level(gate: FakeGate, kept: Path) -> None:
@@ -1111,6 +1218,38 @@ def test_update_reads_a_new_password_rather_than_arguing_it(
     assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 0
 
     assert sent[-1] == {"Password": "  not a real password, rotated"}
+
+
+@pytest.mark.parametrize(
+    ("command", "path", "sent"),
+    [
+        (
+            [
+                "add", "--group", UUID, "--title", "a", "--username", "b", "--url", "c",
+                "--notes", "d",
+            ],
+            f"/groups/{UUID}/entries",
+            {"Title": "a", "UserName": "b", "URL": "c", "Notes": "d"},
+        ),
+        (
+            ["update", UUID, "--username", "b", "--url", "c", "--notes", "d"],
+            f"/entries/{UUID}",
+            {"UserName": "b", "URL": "c", "Notes": "d"},
+        ),
+        (["update-group", UUID, "--notes", "d"], f"/groups/{UUID}", {"Notes": "d"}),
+    ],
+    ids=["add", "update", "update-group"],
+)
+def test_every_value_a_write_is_given_is_sent(
+    gate: FakeGate, kept: Path, command: list[str], path: str, sent: dict[str, str]
+) -> None:
+    # `add --group` above all: dropped, the entry would be made in the root and reported made.
+    bodies = _created(gate)
+
+    assert cli.main([*command, "--directory", str(kept)]) == 0
+
+    body = {name: value for name, value in bodies[-1].items() if name != "createKey"}
+    assert (gate.requests[-1][1], body) == (path, sent)
 
 
 def test_update_takes_an_expiry_off_with_never(gate: FakeGate, kept: Path) -> None:
