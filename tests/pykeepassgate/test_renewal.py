@@ -1684,8 +1684,7 @@ def test_a_staging_copy_that_could_not_all_be_taken_away_is_written_over_by_the_
 def test_a_staging_copy_without_its_certificate_is_written_over_by_a_renewal(
     gate: FakeGate, paired: GateClient, renewing: Gate, bundle: dict[str, Any]
 ) -> None:
-    # What an earlier release left of a copy it could not take away whole, since it stopped at the
-    # first file held open and took `client.json` last. The certificate's key went with it, so
+    # A removal cut short after `identity.pem` leaves this. The certificate's key went with it, so
     # nothing is there to keep: taken for a renewed identity the gate admits, it stopped every
     # renewal, and the steps offered began with giving up the identity in place.
     where = paired.credentials.directory

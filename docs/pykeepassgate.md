@@ -31,10 +31,9 @@ uv tool install pykeepassgate     # or the command line on its own
 `pip install pykeepassgate` takes the same path. The client is published on
 [PyPI](https://pypi.org/project/pykeepassgate/), and the release to install is a release the plugin
 it talks to is not behind: a client works with a plugin of its own major version whose major and
-minor it does not lead, whatever the patch on either side, so a `0.2` client accepts a `0.2` or a
-`0.3` plugin and refuses a `0.1`, as [Check the gate](#check-the-gate) describes. One dependency,
-`cryptography`, because the gate hands over a PKCS#12 and Python's `ssl` reads PEM. Everything
-else, the command line included, is the standard library.
+minor it does not lead, whatever the patch on either side, as [Check the gate](#check-the-gate)
+describes. One dependency, `cryptography`, because the gate hands over a PKCS#12 and Python's `ssl`
+reads PEM. Everything else, the command line included, is the standard library.
 
 ## Pair
 
@@ -104,8 +103,7 @@ anything else is refused, exit 2 or `ValueError`, rather than stored somewhere n
 keeps out a separator, a colon and `..`, what Windows would change or refuse in a directory's
 name, a trailing dot or space among it, and a device name such as `CON` or `NUL`, on every
 platform. **A dot above all**, because a dot names what this client keeps beside a profile, as a
-renewal of `work` keeps `work.renewing` and `work.retired`. An identity stored under another name
-by 0.1.0 is reached with `--directory` naming its directory, which is what a path is for.
+renewal of `work` keeps `work.renewing` and `work.retired`.
 
 **The directory is checked before the invitation is used**, because afterwards is too late: once the
 gate has answered, the invitation is spent and the record is written, and an identity that could not
@@ -248,14 +246,12 @@ the commit the plugin was built from, or empty for a build that carries none. Tw
 running the same version can be running different builds of it, and the revision names which.
 
 **The client asks for the status before anything else**, and refuses a gate it does not work with: a
-gate of another major version, or a gate whose major and minor it leads, so a `0.3` client refuses a
-`0.2` gate and a `0.2` client accepts a `0.3` gate ([`../API.md`](../API.md) §411), which says
-nothing of what a route answers it. The `0.1` client is the exception that section records: it
-checks no version, and it does not read the answers a `0.2` plugin writes in chunks. The patch is
-never compared. A paired client asks once, before its first request, and pairing reads the version
-the gate's hello carries, before the operator is asked anything. Either raises `IncompatibleGate`
-naming both versions, and the command line exits `1` with it. `pykeepassgate --version` names the
-client's own version, the other half of the comparison, where `status` names the gate's.
+gate of another major version, or a gate whose major and minor it leads
+([`../API.md`](../API.md) §411). The patch is never compared. A paired client asks once, before its
+first request, and pairing reads the version the gate's hello carries, before the operator is asked
+anything. Either raises `IncompatibleGate` naming both versions, and the command line exits `1` with
+it. `pykeepassgate --version` names the client's own version, the other half of the comparison,
+where `status` names the gate's.
 
 `GateClient.open()` reads the credentials pairing stored, or the last renewal. Pass `profile=` where more than one
 identity is kept on the machine. **Every setting is passed by name**: after the identity, which is

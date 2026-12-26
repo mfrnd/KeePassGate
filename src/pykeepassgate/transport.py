@@ -170,12 +170,11 @@ DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 DEFAULT_RETRY_CREATE_TIMEOUT: float | None = 30.0
 
 #: What to wait when the gate refused without saying when to come back. The gate sends
-#: `Retry-After: 2` on every `503`, so what is left is an older gate, a refusal that reached no
-#: response at all (a responder certificate is refused before a request is sent), or a header in
-#: the date form, which this does not read because a date carries a clock the two sides have to
-#: agree about. Not retrying in those cases would make a budget silently do nothing, which is the
-#: failure a caller cannot see; waiting the two seconds the gate asks for everywhere else does
-#: what they asked for.
+#: `Retry-After: 2` on every `503`, so what is left is a refusal that reached no response at all (a
+#: responder certificate is refused before a request is sent), or a header in the date form, which
+#: this does not read because a date carries a clock the two sides have to agree about. Not retrying
+#: in those cases would make a budget silently do nothing, which is the failure a caller cannot see;
+#: waiting the two seconds the gate asks for everywhere else does what they asked for.
 FALLBACK_RETRY_AFTER = 2.0
 
 

@@ -853,8 +853,7 @@ def load(directory: Path) -> Credentials:
     if not isinstance(profiles, list) or not all(isinstance(name, str) for name in profiles):
         raise StorageError(f"{details_path} names its profiles as something other than names")
 
-    # Required like every other member: nothing was ever distributed, so there is no older
-    # `client.json` without it to read.
+    # Required like every other member, since every client writes it.
     client_key = details.get("clientKey")
     if not _is_key(client_key):
         raise StorageError(f"{details_path} names no client key this client wrote")

@@ -361,10 +361,9 @@ class FakeGate:
         self.declare: str | None = None
 
         #: What to put in `Retry-After` on a `503`, which is where the gate sends it and the only
-        #: place: `2` unless a test says otherwise, as the plugin writes it on every one, and
-        #: `None` for a `503` without it, which an older gate or a proxy may send. Set as text
-        #: rather than a number so that a test can be a peer sending the date form, or something
-        #: that is not a delay at all.
+        #: place: `2` unless a test sets another, as the plugin writes it on every one, and `None`
+        #: for a `503` without it, which a proxy may send. Set as text rather than a number so that
+        #: a test can be a peer sending the date form, or something that is not a delay at all.
         self.retry_after: str | None = "2"
 
         #: How many answers to lose, counted down by one for each: the handler is asked and its
