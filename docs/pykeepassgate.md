@@ -682,6 +682,12 @@ back as a `refs.Resolved`, its `value` and whether it is `protected`, which is t
 the database protects and for a string a protected value went into. A withheld string is left
 out, as `entry.withheld` names it.
 
+**A resolved value can hold a password of another entry.** References are followed under the rules
+of the client that resolves them, and whoever may change the entry chooses the reference: a URL can
+hold `{REF:P@I:<uuid>}` for any entry this client may read. Opening, sending or logging the resolved
+URL then gives that password away. `refs.resolve` hands back the bare text. For an entry others may
+change, `resolve_entry` is the call to use, since its `protected` is true for such a URL.
+
 **It refuses rather than guess**, with `Unresolved`, whose message states why:
 
 - a reference that searches by anything but a whole identifier, such as `{REF:P@T:...}`, because

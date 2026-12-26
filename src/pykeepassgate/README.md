@@ -110,12 +110,13 @@ already, which is all the gate knows: call again without a key. A program that h
 own crash makes the key with `pykeepassgate.api.new_create_key()`, stores it with
 `client.entry_uuid(key)`, and passes it in.
 
-**A value comes back as the entry stores it**, a field reference such as `{REF:P@I:...}`
-included, and `pykeepassgate.refs.resolve(client, entry, value)` gives what KeePass would give
-for it instead: it follows a reference by identifier, reading the entry it names under this client's
-rules, and the placeholders for the entry's own strings, and refuses with `Unresolved` what it
-cannot answer as KeePass would, such as a search by title. `pykeepassgate show <uuid> --resolve`
-prints an entry that way.
+**A value comes back as the entry stores it**, a field reference such as `{REF:P@I:...}` included,
+and `pykeepassgate.refs.resolve(client, entry, value)` gives what KeePass would give for it instead:
+it follows a reference by identifier, reading the entry it names under this client's rules, and the
+placeholders for the entry's own strings, and refuses with `Unresolved` what it cannot answer as
+KeePass would, such as a search by title. A resolved value can hold a password of any entry this
+client may read, chosen by whoever may change the entry, and `refs.resolve_entry` tells by
+`protected` which values do. `pykeepassgate show <uuid> --resolve` prints an entry that way.
 
 **A write can wait on the node still holding what was read.** A group, an entry, a field or an
 attachment read on its own carries `etag`, and every write about one takes `if_match=`: the write
