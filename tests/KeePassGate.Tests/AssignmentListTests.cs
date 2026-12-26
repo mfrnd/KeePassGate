@@ -285,6 +285,13 @@ namespace KeePassGate.Tests
                 list.SelectGroup(AssignmentGrouping.Client, new string('0', 64));
 
                 Assert.That(list.SelectedLines, Is.Empty, "a client with no line here selects nothing");
+                Assert.That(list.Stated, Is.EqualTo(AssignmentList.ClientMissingText));
+
+                list.SelectGroup(AssignmentGrouping.Profile, "nobody");
+                Assert.That(list.Stated, Is.EqualTo(AssignmentList.ProfileMissingText));
+
+                list.SelectGroup(AssignmentGrouping.Profile, "reader");
+                Assert.That(list.Stated, Is.Null, "the line goes with the next group");
             }
         }
 
