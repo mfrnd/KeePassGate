@@ -77,7 +77,10 @@ namespace KeePassGate.Gate
         void Closed(IReadOnlyCollection<string> databaseIds);
     }
 
-    /// <summary>Several of them, told in the order they were given.</summary>
+    /// <summary>
+    /// Several of them, told in the order they were given, each whatever an earlier one threw: an
+    /// approval held for a retry goes with the lock although closing the dialog failed.
+    /// </summary>
     public sealed class ApprovalScreens : IApprovalScreen
     {
         private readonly IApprovalScreen[] _screens;
@@ -89,17 +92,28 @@ namespace KeePassGate.Gate
 
         public void Locked()
         {
-            foreach (var screen in _screens.Where(screen => screen != null))
-            {
-                screen.Locked();
-            }
+            Tell(screen => screen.Locked(), 0);
         }
 
         public void Closed(IReadOnlyCollection<string> databaseIds)
         {
-            foreach (var screen in _screens.Where(screen => screen != null))
+            Tell(screen => screen.Closed(databaseIds), 0);
+        }
+
+        private void Tell(Action<IApprovalScreen> told, int from)
+        {
+            if (from == _screens.Length)
             {
-                screen.Closed(databaseIds);
+                return;
+            }
+
+            try
+            {
+                told(_screens[from]);
+            }
+            finally
+            {
+                Tell(told, from + 1);
             }
         }
     }
