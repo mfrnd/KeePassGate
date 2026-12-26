@@ -362,7 +362,7 @@ designing around them.
   client's own, and a client whose last certificate went has no row and is not revoked, STORE.md
   §648. **The buffer holds which client or certificate, and the records are composed in the
   write at OK**, against the store as it stands then with the acts pressed before it planned
-  over it together, as the single write OK makes of them, `AdmissionActs.Again`: a renewal that
+  over it together, as the single write OK makes of them, `StoreAct.Again`: a renewal that
   lands under the dialog is named by the certificate taken away, the second of two presses sees
   the first, and the pages read the store with every act held planned as that single write, so
   the room a page shows is the room OK leaves, STORE.md §627. A certificate that has nothing
@@ -466,8 +466,8 @@ designing around them.
   dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
   the authority chooser, the store chooser beside it, `StoreChooserTests`, the window **Seal
   store again** opens over a stopped store, which
-  lists what was lost and scrolls only downward, `SealFormTests`, and the window **Compact
-  store** opens, `CompactFormTests`.
+  lists what was lost and scrolls only downward, `SealFormTests`, the window **Compact store**
+  opens, `CompactFormTests`, and the window **Former bins** opens, `BinReleaseTests`.
 - **The grant editor is a buffer, applied as the dialog closes with OK**, `STORE.md` §629. A press
   on the KPG tab of a group or entry dialog changes `GrantSheet` and nothing else. The handler of
   the dialog's close, where its result is OK, hands the changes to `DatabaseWriter.ByOperator`,
@@ -534,14 +534,13 @@ designing around them.
   inside it as it always did, and the subset is still small enough that the counts on
   `spikes/json-reading` decide against a library. `DESIGN.md` §118.
 
-  **And nothing here escapes a JSON string.** A response, an audit line, an ACL document, a
-  profile list, a pairing bundle: every value this plugin writes as one goes out through that
-  library, the base64 of an attachment excepted, because two implementations of escaping can
-  only ever be found to disagree by something a caller sent. There was a second one, forty lines
-  on `HttpResponse`, written before anything referenced could do it and deleted the moment
-  something could. The exception is to who writes and not to who escapes: the library writes no
-  string in pieces, so `JsonWriter.Base64` writes the base64 of an attachment itself, a piece at
-  a time between quotes, and base64 holds nothing JSON escapes.
+  **And nothing here escapes a JSON string.** A response, an audit line, a record of the store, a
+  pairing bundle: every value this plugin writes as one is escaped by that library, because two
+  implementations of escaping can only ever be found to disagree by something a caller sent. There
+  was a second one, forty lines on `HttpResponse`, written before anything referenced could do it
+  and deleted the moment something could. The library writes no string in pieces, so `JsonWriter`
+  writes two itself, between quotes of its own: the base64 of an attachment, which holds nothing
+  JSON escapes, and the value of a field, each piece of it escaped by the library.
 - **Every GET declares the HEAD that answers for it**, bound to the same handler and carrying
   the same `x-kpg-verb`. Declared rather than derived, so the document stays the whole account
   of what the API answers; one handler, so the two cannot come to disagree about whether
@@ -570,10 +569,10 @@ designing around them.
   inside one hold of KeePass's thread, a group's tag and answer are made there, and an entry's
   are both made of the view of the entry taken there, so no change lands between the two.
   Attachment
-  digests are kept per `ProtectedBinary` in a `ConditionalWeakTable` of `Lazy` values, so two
-  readers decrypt one once between them, on the strength of KeePass never changing one in place,
-  which `KeePassContractTests` pins. A lookup takes no tag: `VaultEntryView.Tag` and
-  `IVault.GroupTag` are asked only by a route that will hand a tag out.
+  digests are kept per `ProtectedBinary` in a `ConditionalWeakTable` of `Lazy` values once they are
+  made, and two readers asking at once may each decrypt the attachment, on the strength of KeePass
+  never changing one in place, which `KeePassContractTests` pins. A lookup takes no tag:
+  `VaultEntryView.Tag` and `IVault.GroupTag` are asked only by a route that will hand a tag out.
 
   **The key is derived from the host certificate's stored PKCS#12**, `NodeTags.KeyFrom`, never the
   gate key, which every paired client holds. So a tag is the same across a lock, a restart and a
@@ -1508,19 +1507,20 @@ exists and with nobody allowed past it, since `master` holding a commit is not t
 passed on it. `RELEASING.md` lists it among the settings a release needs.
 
 **Pins move in pull requests of their own, proposed rather than noticed.** `.github/dependabot.yml`
-opens one grouped pull request a week for each kind: the actions' commits, `uv.lock`, the prose
-tools, the plugin's libraries and the commit the pre-commit hooks are pinned to, never a library's
-next major version and never a floor in `pyproject.toml`, and each a week after its release. Only
-the prose tools and a minor or patch version of the actions merge themselves, through
-`dependabot-auto-merge.yml`, since a green gate shows that an update breaks nothing and not that it
-is what it claims to be; the libraries, the lock and the hooks wait for a person, and so do the
-actions that workflow's header names. The header also has the reasons for judging every head on its
-own and for merging with a GitHub App's token; without the app's two secrets, which `RELEASING.md`
-lists, nothing merges itself. A security update, which GitHub opens as soon as an advisory is out
-under two settings `RELEASING.md` lists, waits for a person as well. KeePass is pinned where no such
-service reads, so `keepass-watch.yml` opens an issue when it releases a newer version, and moving
-that pin stays a person's job, since `tools/KeePass.ps1` refuses a version until its hash is written
-down, and the person writing it checks the new archive's signature by hand first.
+opens one pull request a week for each kind, grouped but for the hooks: the actions' commits,
+`uv.lock`, the prose tools, the plugin's libraries and the commit the pre-commit hooks are pinned
+to, never a library's next major version and never a floor in `pyproject.toml`, and each a week
+after its release. Only the prose tools and a minor or patch version of the actions merge
+themselves, through `dependabot-auto-merge.yml`, since a green gate shows that an update breaks
+nothing and not that it is what it claims to be; the libraries, the lock and the hooks wait for a
+person, and so do the actions that workflow's header names. The header also has the reasons for
+judging every head on its own and for merging with a GitHub App's token; without the app's two
+secrets, which `RELEASING.md` lists, nothing merges itself. A security update, which GitHub opens as
+soon as an advisory is out under two settings `RELEASING.md` lists, waits for a person as well.
+KeePass is pinned where no such service reads, so `keepass-watch.yml` opens an issue when it
+releases a newer version, and moving that pin stays a person's job, since `tools/KeePass.ps1`
+refuses a version until its hash is written down, and the person writing it checks the new archive's
+signature by hand first.
 
 **CodeQL reads what the gate does not.** `codeql.yml` analyzes the C#, the Python and the workflows
 on every pull request, every push to `master` and once a week, with what
@@ -1584,7 +1584,7 @@ the tools this branch carries.
   **`ruff check` is the gate and `ruff format` is not**, which is a decision rather than an
   omission: most of the Python files have never been through the formatter, and running it would
   rewrite them. What is enforced is what a formatter cannot decide, and `pycodestyle` is in the
-  selected rules, so a line too long or a space in the wrong place still fails. What is left to the
+  selected rules, so a line too long or a trailing space still fails. What is left to the
   author is where a line breaks, which is a judgment this project spends deliberately, including
   inside the fenced examples in `docs/`, where the formatter would take the alignment out of a block
   written to be read. Adopting it means reformatting everything in one commit that changes nothing

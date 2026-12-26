@@ -8,9 +8,9 @@
 # security fix in a pinned action or library reaches a pull request rather than waiting to be
 # noticed.
 #
-# **One pull request per kind a week**, each kind grouped, because a dozen pull requests a week
-# would be read less carefully than a pull request for each kind. A security update is never
-# grouped or delayed: GitHub opens it on its own as soon as the advisory is out, under two
+# **One pull request per kind a week**, each kind but the hooks grouped, because a dozen pull
+# requests a week would be read less carefully than a pull request for each kind. A security update
+# is never grouped or delayed: GitHub opens it on its own as soon as the advisory is out, under two
 # settings `RELEASING.md` lists.
 #
 # **A version is proposed once it is a week old**, the cooldown below. A compromised release is
