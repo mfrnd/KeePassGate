@@ -1495,6 +1495,9 @@ client.update_entry(uuid, password=rotated, if_match=tag, retry_locked_timeout=3
 client.attachment(uuid, "backup.tar", connection_timeout=60)
 ```
 
+Each of these defaults to `api.KEEP`, which stands for the setting the client was built with, so a
+function that passes them on can take the same default.
+
 **`send` and `get` hand back the body alone.** A read's tag travels in a header beside the body,
 so a group, an entry, a field or an attachment read through them carries no `etag`: a read whose
 tag is wanted for a later `if_match` is made with its own method, which takes the three budgets
