@@ -89,9 +89,10 @@ namespace KeePassGate.Authority
         public const string StartThereMakesRoom = "Start store again, on the Certificate Authority page, is the way out.";
 
         /// <summary>
-        /// What the Certificate Authority page states where the page offers no start: nothing the page offers there makes room. The tab as a whole is
-        /// not answered for beyond that, since a write that takes the last of the room leaves a
-        /// frozen store, and the page names what gives it room over that.
+        /// The Certificate Authority page's sentence where it offers no start: nothing the page
+        /// offers there makes room. The tab as a whole is not answered for beyond that, since a
+        /// write that takes the last of the room leaves a frozen store, and the page names what
+        /// gives it room over that.
         /// </summary>
         public const string NothingMakesRoom = "Nothing on this page makes room.";
 

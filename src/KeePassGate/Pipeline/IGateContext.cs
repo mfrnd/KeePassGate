@@ -66,10 +66,11 @@ namespace KeePassGate.Pipeline
         /// </summary>
         /// <remarks>
         /// **For an answer that grows with what the database holds**: an entry's values, which no
-        /// write is refused for the size of, or a listing. Handed over whole, such an answer is
-        /// alive several times over in the password manager's own process; written as it is sent,
-        /// what is alive is the piece of a value being written, wherever the value can be read in
-        /// place, `DESIGN.md` §144. `HttpResponse.Write` has the measurement and the framing.
+        /// write is refused for the size of, an attachment, or a listing. Handed over whole, such
+        /// an answer is alive several times over in the password manager's own process; written as
+        /// it is sent, what is alive is the piece of a value being written, wherever the value can
+        /// be read in place, `DESIGN.md` §144. `HttpResponse.Write` has the measurement and the
+        /// framing.
         ///
         /// **Everything that can refuse comes before this, and this is for no refusal.**
         /// Calling it decides the status, and <paramref name="content"/> runs once that status

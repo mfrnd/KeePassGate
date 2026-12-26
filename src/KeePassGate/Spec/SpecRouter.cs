@@ -946,7 +946,7 @@ namespace KeePassGate.Spec
         /// queue for KeePass's thread, and the change asks again from inside its turn, through
         /// the <see cref="DecidedInside"/> left for it here, which is the answer acted on. Asked
         /// here all the same, so that a request the rules refuse is turned away before its body
-        /// is read and before it costs KeePass's thread a turn.
+        /// is checked and before it costs KeePass's thread a turn.
         ///
         /// **A single hold, as a read is decided in.** The node's lookup and each walk up the
         /// rules take a hold of their own wherever nothing holds KeePass's thread already, and a

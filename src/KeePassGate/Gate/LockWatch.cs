@@ -338,9 +338,7 @@ namespace KeePassGate.Gate
         /// had no entry and the lock answered nothing, and one deleted there still had one and the
         /// lock answered `503 locked` for it. Reading here closes all three. It costs a walk of each
         /// open database's store and a comparison of what stands there, and a key pair only where
-        /// an authority is new. **A database whose authority does not read is parsed in full every
-        /// time**, both PKCS#12 blobs again at every lock, unlock, close, open and save, because
-        /// nothing remembers a target that served nothing.
+        /// an authority is new.
         /// </remarks>
         private void OnClosing(object sender, EventArgs e)
         {
