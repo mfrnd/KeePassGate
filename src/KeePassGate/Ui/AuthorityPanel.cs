@@ -932,8 +932,9 @@ namespace KeePassGate.Ui
         {
             return Paragraphs(
                 "Starting the store again makes a new store under a new key and sets every earlier store of this " +
-                "database aside, for good, in this copy and in every copy that takes the file in. Nothing is " +
-                "carried over.",
+                "database aside, in this copy and in every copy that takes the file in. Nothing is carried " +
+                "over. Choose store on the Store page can keep an earlier store again, unless that store is stopped, " +
+                "outdated or full.",
                 "Every client has to be paired again. Every profile name, every rule, every revocation, every " +
                 "certificate taken away and every standing answer to a renewal has to be entered again, the rules " +
                 "that narrow among them. The entries of the earlier store stay in the database, passed over.",
