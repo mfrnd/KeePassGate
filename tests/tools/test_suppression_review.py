@@ -311,6 +311,18 @@ def test_the_summary_is_written_over_the_one_comment_it_keeps() -> None:
 
 class _Api(BaseHTTPRequestHandler):
     calls: ClassVar[list[tuple[str, str, Any, str]]] = []
+    stumbles: ClassVar[list[str]] = []
+
+    def parse_request(self) -> bool:
+        """The request, unless it is one to drop or to answer with a 5xx instead."""
+        if not super().parse_request():
+            return False
+        if not self.stumbles:
+            return True
+        if self.stumbles.pop(0) == "502":
+            self._answer(502, {"message": "Bad Gateway"})
+        self.close_connection = True
+        return False
 
     def _answer(self, status: int, body: Any, link: str = "") -> None:
         data = json.dumps(body).encode()
@@ -402,6 +414,7 @@ class _Api(BaseHTTPRequestHandler):
 @pytest.fixture
 def api() -> Any:
     _Api.calls = []
+    _Api.stumbles = []
     server = HTTPServer(("127.0.0.1", 0), _Api)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -499,6 +512,26 @@ def test_a_graphql_refusal_reaches_the_caller(api: str, name: str, refusal: str)
         review.GitHub(f"o/{name}", "secret", api).resolved_threads(5)
 
 
+def test_a_read_is_asked_again_after_a_dropped_connection_and_a_5xx(
+        api: str, waits: list[float]) -> None:
+    _Api.stumbles = ["drop", "502"]
+    assert review.GitHub("o/r", "secret", api).review_state(5, 9) == "PENDING"
+    assert waits == list(review.RETRY_WAITS[:2])
+
+
+def test_a_read_never_answered_is_refused_and_a_write_is_sent_once(
+        api: str, waits: list[float]) -> None:
+    github = review.GitHub("o/r", "secret", api)
+    _Api.stumbles = ["drop"] * (len(review.RETRY_WAITS) + 1)
+    with pytest.raises(review.Refused, match=r"^503: no answer from GitHub"):
+        github.review_state(5, 9)
+    waits.clear()
+    _Api.stumbles = ["drop"]
+    with pytest.raises(review.Refused, match=r"^503: no answer from GitHub"):
+        github.write_comment(5, None, "x")
+    assert waits == []
+
+
 def test_a_refusal_reaches_the_caller(api: str) -> None:
     with pytest.raises(review.Refused, match=r"^403: Resource not accessible by integration$"):
         review.GitHub("o/refuse", "secret", api).write_comment(5, None, "x")
@@ -594,8 +627,8 @@ def test_a_pull_request_that_cannot_be_written_to_fails_the_review(
     arguments = ["--analyzed", str(analyzed), "--root", str(history), "--repository", "o/r",
                  "--pull-request", "5", "--commit", "abc"]
     assert review.main(arguments) == 1
-    assert ("::error::the review could not be written to the pull request (403: Resource not "
-            "accessible by integration, request R1)") in capsys.readouterr().out
+    assert ("::error::the review could not be read from or written to the pull request (403: "
+            "Resource not accessible by integration, request R1)") in capsys.readouterr().out
 
 
 def _notes(count: int) -> list[review.Note]:

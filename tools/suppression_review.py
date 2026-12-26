@@ -59,6 +59,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -661,6 +662,19 @@ class GitHub:
         self._token = token
 
     def _call(self, method: str, path: str, body: Any = None) -> tuple[Any, str]:
+        # A read is asked again, since it changes nothing. A write is its caller's to repeat, who
+        # reads back first whether it landed.
+        setbacks = 0
+        while True:
+            try:
+                return self._send(method, path, body)
+            except Refused as refusal:
+                if method != "GET":
+                    raise
+                _setback(refusal, setbacks)
+                setbacks += 1
+
+    def _send(self, method: str, path: str, body: Any) -> tuple[Any, str]:
         data = None if body is None else json.dumps(body).encode()
         request = urllib.request.Request(  # noqa: S310, the scheme is the API's own
             path if path.startswith("http") else self._base + path, data=data, method=method,
@@ -673,6 +687,10 @@ class GitHub:
                 return (json.loads(text) if text else None), response.headers.get("Link", "")
         except urllib.error.HTTPError as answer:
             raise refused(answer) from answer
+        except (OSError, http.client.HTTPException) as lost:
+            # A connection refused, dropped or timed out, which leaves as open as a 5xx does
+            # whether GitHub carried the request out.
+            raise Refused(503, f"no answer from GitHub: {lost!r}") from lost
 
     def _pages(self, path: str) -> list[dict[str, Any]]:
         every: list[dict[str, Any]] = []
@@ -748,7 +766,8 @@ class GitHub:
 
     def change_alert(self, number: int, fields: dict[str, Any]) -> None:
         """One alert dismissed or opened again."""
-        self._call("PATCH", f"/code-scanning/alerts/{number}", fields)
+        _patiently(partial(self._call, "PATCH", f"/code-scanning/alerts/{number}", fields),
+                   lambda: False)
 
     def head(self, ref: str) -> str:
         """The commit a ref, `refs/heads/master` for instance, is at."""
@@ -1006,7 +1025,7 @@ def _on_its_own_file(github: Repository, number: int, commit: str, note: Note,
         posted.nowhere.append((note, refusal.message))
 
 
-def _patiently(send: Callable[[], None], landed: Callable[[], bool]) -> None:
+def _patiently(send: Callable[[], object], landed: Callable[[], bool]) -> None:
     # One request, waited out through refusals for rate and 5xx answers, a 5xx read back first,
     # since GitHub may have carried it out all the same.
     for setbacks in range(len(RETRY_WAITS) + 1):
@@ -1361,7 +1380,7 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         count = post(github, arguments.pull_request, arguments.commit, placed_notes, compose)
     except Refused as refusal:
-        print(f"::error::the review could not be written to the pull request "
+        print(f"::error::the review could not be read from or written to the pull request "
               f"({code_scanning.escape(str(refusal))}), so its warnings would go unseen: "
               f"{len(placed_notes)} note(s).")
         return 1
