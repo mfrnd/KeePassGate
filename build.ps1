@@ -1830,9 +1830,9 @@ function Invoke-Clean {
             Remove-Item $_.FullName -Recurse -Force
         }
 
-    # What the client tier leaves behind, which is the same list `.gitignore` had to learn.
+    # The files the client tier and the gallery fixtures leave behind.
     # A clean that removes half of what a build makes is a clean nobody can rely on.
-    $caches = '.venv', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.coverage'
+    $caches = '.venv', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.coverage', '.gallery'
     foreach ($cache in $caches) {
         $path = Join-Path $root $cache
         if (Test-Path $path) {
@@ -1841,7 +1841,7 @@ function Invoke-Clean {
         }
     }
 
-    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests') -Include '__pycache__' -Recurse -Directory |
+    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests'), (Join-Path $root 'tools') -Include '__pycache__' -Recurse -Directory |
         ForEach-Object {
             Write-Host "removing $($_.FullName)"
             Remove-Item $_.FullName -Recurse -Force
