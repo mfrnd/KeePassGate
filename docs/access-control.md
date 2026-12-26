@@ -309,6 +309,11 @@ nothing. The group the database names as its bin now is not listed: it stays out
 it is the bin. A group chosen as the recycle bin on the same dialog's **Recycle Bin** tab is not
 released at **OK** either, and the log gives the reason.
 
+**Synchronize every copy of the database before a release.** A release reaches the other copies with
+the next synchronize and serves the group there as well, with everything in it by then. A copy that
+still uses the group as its recycle bin goes on deleting into it until that synchronize, and the
+programs then reach what it deleted.
+
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such
 a field nor change or remove it. A field meant for programs needs another name.

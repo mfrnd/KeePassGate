@@ -2939,14 +2939,18 @@ either: the same dialog's General tab can name the group offered as the bin, and
 writes that choice before the tab's buffer is written, so each composition of a release refuses the
 current bin and the bin a start makes, and the log gives that as the reason nothing was written.
 
+**A release holds in every copy it reaches**, for what another copy deleted into the group before it
+took the release as well. Such a copy still has the group as its bin, and records nothing at its
+deletes, since the version the release names holds the group already. `docs/access-control.md`
+therefore asks for a synchronize of every copy before a release.
+
 **Still open** (`measured-bins` 5): a bin no write of the plugin recorded, or recorded only
 under a key set aside whose bins were not taken over, is an ordinary group once the database names
 another bin, and the gate serves it. `docs/access-control.md` lists the examples and what the
-operator does about
-them. Every method of KeePass's import and every program's merge can bring such a group, and no
-merge is needed where the operator chooses another bin before the plugin's next write.
-`RecycleBinRecordTests` pins the bin of a copy taken before the store was, in both directions of a
-merge.
+operator does about them. Every method of KeePass's import and every program's merge can bring such
+a group, and no merge is needed where the operator chooses another bin before the plugin's next
+write. `RecycleBinRecordTests` pins the bin of a copy taken before the store was, in both directions
+of a merge.
 
 **Nothing else is done**, by the operator's rulings: nothing is written at KeePass's delete or at
 any other event of KeePass's window; no bin is recognized by how it was built, by its name, its
