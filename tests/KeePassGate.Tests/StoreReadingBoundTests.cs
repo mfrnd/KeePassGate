@@ -56,6 +56,33 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_file_of_many_statements_under_a_single_identifier_is_read_in_bounded_time()
+        {
+            // A summary entry somebody made: 9,000 items of certificates taken away, each under the
+            // same identifier and naming a renewal of its own. Compared by their identifier alone
+            // they took every hold after the first 3.3 seconds, and by every text 40 milliseconds.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var certificate = new string('c', 64);
+            var items = Enumerable.Range(0, 9000)
+                .Select(index => StoreComposer.Item(
+                    ("certificate", certificate), ("id", new string('7', 32)), ("kind", "withdrawn"), ("renewed", index.ToString("x64", CultureInfo.InvariantCulture))))
+                .ToArray();
+            var candidates = new[] { versions.Candidate(Authority(0)), versions.Candidate(StoreRecords.Head(key, 1, string.Empty, items)) };
+            var first = new StoreKept();
+            StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), first);
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, Array.Empty<byte[]>(), first, new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.StatementsOf(certificate), Has.Count.EqualTo(9000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(1)));
+        }
+
+        [Test]
         [Explicit("a measurement to read, with a bound set from it")]
         public void Past_the_ceiling_a_second_reading_costs_what_the_same_entries_giving_no_key_cost()
         {

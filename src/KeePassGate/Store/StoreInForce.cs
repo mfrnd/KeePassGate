@@ -147,19 +147,13 @@ namespace KeePassGate.Store
         /// The statements that took certificates away, each whole, `STORE.md` §648: what the
         /// room counts and a write restates.
         /// </summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _statements =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
-
-        /// <summary>The statements the items of the summary entries present make: what restates a record.</summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _itemStatements =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
+        private readonly HashSet<StoreCarried> _statements = new HashSet<StoreCarried>();
 
         /// <summary>
-        /// The statements the ledgers present carry, in force or not, `STORE.md` §611 and §648:
-        /// what restates a record beside an item.
+        /// The statements that restate a record: those the items of the summary entries present make,
+        /// and those the ledgers present carry, in force or not, `STORE.md` §611 and §648.
         /// </summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _carried =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
+        private readonly HashSet<StoreCarried> _restatingStatements = new HashSet<StoreCarried>();
 
         /// <summary>The statements, by the certificate each took away.</summary>
         private readonly Dictionary<string, List<StoreStatement>> _statementsOf =
@@ -636,8 +630,7 @@ namespace KeePassGate.Store
                     case StoreRestated.ByStatement:
                         // Only by an item of its identifier holding the same of every member, or
                         // by a ledger present carrying the same under it, `STORE.md` §624.
-                        var statement = StatementOf(record.Hex, record.Form.Members);
-                        if (!_itemStatements.Contains(statement) && !_carried.Contains(statement))
+                        if (!_restatingStatements.Contains(StatementOf(record.Hex, record.Form.Members)))
                         {
                             notRestated.Add(record);
                         }
@@ -1047,19 +1040,9 @@ namespace KeePassGate.Store
         private void TakeStatements(FoundKey key, IReadOnlyDictionary<string, List<StoreId>> byKind)
         {
             var row = StoreKinds.Find(StoreKinds.Withdrawn);
-            var answered = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in Items.Where(item => item.Kind == row.Name))
             {
-                var statement = StatementOf(item.Member(StoreKinds.Id), item.Members);
-                _itemStatements.Add(statement);
-                _statements.Add(statement);
-                answered.Add(statement.Id);
-            }
-
-            foreach (var record in Records.Where(record => record.Is(row.Name)))
-            {
-                _statements.Add(StatementOf(record.Hex, record.Form.Members));
-                answered.Add(record.Hex);
+                _restatingStatements.Add(StatementOf(item.Member(StoreKinds.Id), item.Members));
             }
 
             // A statement a ledger present carries is a statement wherever statements are read,
@@ -1067,22 +1050,21 @@ namespace KeePassGate.Store
             // is, `STORE.md` §648: a ledger out of force was folded into the ledger in force.
             foreach (var ledger in Ledger.Present)
             {
-                foreach (var carried in ledger.Form.Carried)
-                {
-                    var statement = (carried.Id, carried.Certificate, carried.Renewed, carried.From);
-                    _carried.Add(statement);
-                    _statements.Add(statement);
-                    answered.Add(carried.Id);
-                }
+                _restatingStatements.UnionWith(ledger.Form.Carried);
             }
+
+            _statements.UnionWith(_restatingStatements);
+            _statements.UnionWith(Records.Where(record => record.Is(row.Name)).Select(record => StatementOf(record.Hex, record.Form.Members)));
+            var answered = new HashSet<string>(_statements.Select(statement => statement.Id), StringComparer.Ordinal);
 
             // A deletion record that no record present, no item and no ledger answers for stands
             // for a record whose content is nowhere: a statement of its own, which names no renewal.
             var byDeletion = new List<KeyValuePair<string, string>>();
-            foreach (var told in ToldValues(key, byKind[row.Name], row, () => KnownAdmissionKeys(row))
-                         .Where(told => !answered.Contains(told.Identifier)))
+            foreach (var told in ToldValues(key, byKind[row.Name], row, KnownAdmissionKeys)
+                         .Where(told => !answered.Contains(told.Identifier))
+                         .ToList())
             {
-                _statements.Add((told.Identifier, told.Value, string.Empty, null));
+                _statements.Add(new StoreCarried(told.Identifier, told.Value, string.Empty, null));
                 byDeletion.Add(new KeyValuePair<string, string>(told.Identifier, told.Value));
             }
 
@@ -1104,8 +1086,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>A statement of what a record or an item holds, a member absent kept as null.</summary>
-        private static (string Id, string Certificate, string Renewed, string From) StatementOf(
-            string id, IReadOnlyDictionary<string, string> members)
+        private static StoreCarried StatementOf(string id, IReadOnlyDictionary<string, string> members)
         {
             string certificate;
             string renewed;
@@ -1113,7 +1094,7 @@ namespace KeePassGate.Store
             members.TryGetValue(StoreKinds.Certificate, out certificate);
             members.TryGetValue(StoreKinds.Renewed, out renewed);
             members.TryGetValue(StoreKinds.From, out from);
-            return (id, certificate, renewed, from);
+            return new StoreCarried(id, certificate, renewed, from);
         }
 
         /// <summary>
@@ -1143,55 +1124,15 @@ namespace KeePassGate.Store
         /// <summary>
         /// The admission keys the file knows for a certificate taken away, `STORE.md` §623 step
         /// 2: the `certificate` and the `from` of every record of kind `client`, and the
-        /// `certificate`, the `from` and each key in `renewed` of every record and item of the
-        /// kind and of every statement a ledger carries, a text that is no admission key adding
-        /// none.
+        /// `certificate`, the `from` and each key in `renewed` of every statement a record, an item
+        /// or a ledger holds, a text that is no admission key adding none.
         /// </summary>
-        private IEnumerable<string> KnownAdmissionKeys(StoreKind row)
+        private IEnumerable<string> KnownAdmissionKeys()
         {
-            var named = Admissions
+            return Admissions
                 .SelectMany(admission => new[] { admission.Form.Member(StoreKinds.Certificate), admission.Form.Member(StoreKinds.From) })
+                .Concat(_statements.SelectMany(statement => new[] { statement.Certificate, statement.From }.Concat((statement.Renewed ?? string.Empty).Split(' '))))
                 .Where(value => value != null && StoreChecked.InForm(value, StoreForm.Hex));
-            foreach (var value in named)
-            {
-                yield return value;
-            }
-
-            // What a ledger carries is known as an item's is, a text that is no admission key
-            // adding none.
-            foreach (var carried in _carried)
-            {
-                foreach (var value in new[] { carried.Certificate, carried.From }
-                             .Concat((carried.Renewed ?? string.Empty).Split(' '))
-                             .Where(value => value != null && StoreChecked.InForm(value, StoreForm.Hex)))
-                {
-                    yield return value;
-                }
-            }
-
-            var stated = Records.Where(record => record.Is(row.Name)).Select(record => record.Form.Members)
-                .Concat(Items.Where(item => item.Kind == row.Name).Select(item => item.Members));
-            foreach (var members in stated)
-            {
-                string value;
-                if (members.TryGetValue(StoreKinds.Certificate, out value))
-                {
-                    yield return value;
-                }
-
-                if (members.TryGetValue(StoreKinds.From, out value) && StoreChecked.InForm(value, StoreForm.Hex))
-                {
-                    yield return value;
-                }
-
-                if (members.TryGetValue(StoreKinds.Renewed, out value))
-                {
-                    foreach (var renewal in value.Split(' ').Where(renewal => StoreChecked.InForm(renewal, StoreForm.Hex)))
-                    {
-                        yield return renewal;
-                    }
-                }
-            }
         }
 
         /// <summary>
@@ -2178,7 +2119,6 @@ namespace KeePassGate.Store
                 .Select(group => group.First())
                 .Where(statement => StoreChecked.IsHex(statement.Id, StoreId.TextLength) && statement.Certificate != null && statement.Renewed != null)
                 .OrderBy(statement => statement.Id, StringComparer.Ordinal)
-                .Select(statement => new StoreCarried(statement.Id, statement.Certificate, statement.Renewed, statement.From))
                 .ToList();
         }
 
