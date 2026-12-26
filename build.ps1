@@ -474,7 +474,8 @@ function Invoke-Client {
     }
 
     Invoke-Step 'client tests' {
-        uv run --frozen pytest --cov --cov-report=term-missing -q
+        # `-rs` names each skipped test with its reason, as `Assert-Executed` does for the others.
+        uv run --frozen pytest --cov --cov-report=term-missing -q -rs
     }
 
     # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
@@ -556,9 +557,9 @@ function Invoke-Host {
 # ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
 # console's summary leaves it out of its skipped count too, so a test that stopped measuring would
 # have nothing but a line among thousands to show for it. Each is listed here with its reason
-# instead, the cases of one test on one line. Listed rather than refused, since some are meant: a measurement held explicit, and a
-# test that asks the machine for what it may not have, which `Assert.Ignore` answers. A test left
-# inconclusive is refused, by `Assert-Outcomes`.
+# instead, the cases of one test on one line. Listed rather than refused, since some are meant: a
+# measurement held explicit, and a test that asks the machine for what it may not have, which
+# `Assert.Ignore` answers. A test left inconclusive is refused, by `Assert-Outcomes`.
 function Assert-Executed {
     param([string] $Trx, [string] $Tier, [string] $Meaning = 'A tier that ignored itself has not passed.')
 
