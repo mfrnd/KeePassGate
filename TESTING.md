@@ -952,7 +952,7 @@ copied out of them, since KeePass's license is not this repository's.
 
 ## What the client tier is for
 
-PyKeePassGate has four tiers of its own, and the first two draw the same line the C# ones do.
+PyKeePassGate has tiers of its own, and the first two draw the same line the C# ones do.
 
 **Against a gate that is not KeePass.** `pykeepassgate.testing` holds an authority, a host
 certificate under it, and a TLS 1.3 server that answers one request per connection, which is what
@@ -981,23 +981,6 @@ raise, and the one thing it keeps that KeePass changes, an environment variable,
 was. Without that file the resolver would be a reading of KeePass's documentation checked against
 itself.
 
-**Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
-decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
-comments over findings, each analyzed by the CodeQL the workflow pins, with every finding written
-down as suppressed or not. The tool has to reach the same answer for every finding, from the same
-source, and the cases in the file have to be the ones the generator writes, so a case edited
-without being analyzed again fails too. The file is regenerated from CodeQL and never from the
-tool, whenever the pinned version moves, with the bundle of that version, which
-`github/codeql-action` releases as `codeql-bundle-v<version>`:
-
-```powershell
-uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
-```
-
-`--python` names an interpreter for CodeQL's Python extractor, which otherwise asks for the `py`
-launcher, and on Windows a bundle extracted under a long path cannot read its own query packs: a
-drive made with `subst`, or a short folder, keeps every path inside it under 260 characters.
-
 **Against the document the plugin embeds.** `tests/pykeepassgate/test_reference.py` reads the
 same `openapi.yaml` the plugin ships and holds the client to it: a route the document declares
 with no call here fails, and a call here with no route fails. It needs no server and no
@@ -1016,18 +999,37 @@ Castle's server and Python's `ssl`; and the plugin's framing under the client's 
 the one that would show it. It runs where the end to end tier does, so a green client tier
 answers for none of the three.
 
-**Some of them do not run on Windows, and run on Linux in CI.** The client narrows the directory
-and the files it keeps a paired identity in, and a file it fetches, refuses a directory other
-accounts may write to, refuses a link where one of those files is about to go, and reads
-`XDG_CONFIG_HOME` where Windows reads `LOCALAPPDATA`. The tests that ask questions Windows answers
-with an access control list rather than with nine bits, and the one that reads a variable Windows
-does not, are skipped there by the same platform test the code is guarded by, so what is skipped is
+**Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
+decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
+comments over findings, each analyzed by the CodeQL the workflow pins, with every finding written
+down as suppressed or not. The tool has to reach the same answer for every finding, from the same
+source, and the cases in the file have to be the ones the generator writes, so a case edited
+without being analyzed again fails too. The file is regenerated from CodeQL and never from the
+tool, whenever the pinned version moves, with the bundle of that version, which
+`github/codeql-action` releases as `codeql-bundle-v<version>`:
+
+```powershell
+uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
+```
+
+`--python` names an interpreter for CodeQL's Python extractor, which otherwise asks for the `py`
+launcher, and on Windows a bundle extracted under a long path cannot read its own query packs: a
+drive made with `subst`, or a short folder, keeps every path inside it under 260 characters.
+
+**Some of the client's tests do not run on Windows, and run on Linux in CI.** The client
+narrows the directory and the files it keeps a paired identity in, and a file it fetches, refuses a
+directory other accounts may write to, refuses a link where one of those files is about to go, and
+reads `XDG_CONFIG_HOME` where Windows reads `LOCALAPPDATA`. The tests that ask questions Windows
+answers with an access control list rather than with nine bits, the one that reads a variable
+Windows does not, and those of a directory flush, a FIFO and a reader outside Windows, are skipped
+there by the same platform test the code is guarded by, so what is skipped is
 the check rather than the behavior. The tests that need a file link are skipped only where the
 account cannot make one, which on Windows takes Developer Mode or an elevated process, since the
 refusal they test has no platform guard: they run in CI's Windows job and on the machine this is
 developed on, so how many are skipped depends on the account. The checks are not skipped
 everywhere: `build.ps1 -ListGates` gives the client's check a second runner, `ubuntu-latest`, where
-all of them run and the one test about a Windows roaming profile is skipped instead.
+all of them run and the tests about a Windows roaming profile and a console's code page are skipped
+instead.
 
 ```shell
 uv run pytest --cov        # the client, with the coverage floor the gate enforces
