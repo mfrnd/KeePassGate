@@ -203,9 +203,8 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Somebody who reached a database that is served by nobody for now, for the reason the
-        /// word gives: `locked` for a locked database, `undecided` for a database holding several
-        /// authorities, and `busy` for a database whose admission records could not be listed just
-        /// now, which <see cref="ClientCredentials"/> answers.
+        /// word gives: a word of <see cref="Gate.IGateTarget.Unavailable"/>, or the `busy` of
+        /// <see cref="ClientCredentials"/> where the database could not be read just now.
         /// </summary>
         public static ClientIdentity Unavailable(string databaseId, string error)
         {

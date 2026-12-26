@@ -1979,12 +1979,12 @@ So the rules here:
   screen it already had, and is shown once the save is over. The writer's check made from a
   connection thread tells that save apart for the same reason, where it used to turn pairings and
   renewals away for a write that would simply have taken its turn.
-- **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for
-  all of them, written by the response writer rather than by the places that answer, so a refusal
-  added later cannot be the one that forgets. Which refusal it was is in the body, where a client
-  that treats a lock differently from a busy window reads it; the delay is the same because how long
-  any of these lasts is a person's business rather than this gate's, and two numbers would invite
-  reading a meaning into the difference that nothing here measured.
+- **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for all of them,
+  written by the response writer rather than by the places that answer, so a refusal added later cannot be the
+  one that forgets. Which refusal it was is in the body, where a client that treats a lock differently from a
+  busy window reads it; the delay is the same because how long any of these lasts is a person's business
+  rather than this gate's, and two numbers would invite reading a meaning into the difference that nothing
+  here measured.
 - **Pairing and renewal are the two deliberate exceptions, and they are real ones.** `/pair/request`
   and `/gate/renew` exist to ask the operator, and issuance writes the admission record and saves it
   before the certificate is handed over, because a certificate must not leave here until its record

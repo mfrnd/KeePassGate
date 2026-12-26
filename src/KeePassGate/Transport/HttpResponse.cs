@@ -70,13 +70,13 @@ namespace KeePassGate.Transport
             StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// The field every `503` names its refusal in, as its body does: `busy`, `locked` or
-        /// `undecided`.
+        /// The field every `503` names its refusal in, as its body does, with one of the words the
+        /// routing document lists for its header.
         /// </summary>
         /// <remarks>
         /// **For the answer to a HEAD**, which carries no body, so a client asking whether
-        /// something is there could not tell `busy` from `locked`, and waited out neither. RFC 9110 section 9.3.2 asks a HEAD to carry the fields a GET would,
-        /// so a GET carries it too, and a client reads it wherever the body names nothing.
+        /// something is there could not tell `busy` from `locked`, and waited out neither. RFC 9110
+        /// section 9.3.2 asks a HEAD to carry the fields a GET would, so a GET carries it too, and a client reads it wherever the body names nothing.
         ///
         /// **Read back out of the body rather than handed in beside it**, so the two cannot name
         /// different refusals, and written here rather than at every place that answers `503`, as

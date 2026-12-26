@@ -3809,7 +3809,7 @@ raised above it or by a record of a kind it does not know (§652, §621).
 **A store with no room for its next write is frozen, not stopped** (a later decision, §643, which
 reverses the decision that answered it as a stopped store). It is no condition of the list above:
 such a store is whole, and what it lacks is room. So what is in force is read as for any whole
-store, every read and every change of the operator's own entries is served, and a client's write
+store, every read and every change of the operator's own entries alone is served, and a client's write
 into the store is answered `frozen` (§656). The reading judges the room at every hold, after every
 condition above, so a store that is stopped for another reason as well is stopped, and named for
 that reason; the room is no condition the seal's page lists, and the seal is no press over a frozen
@@ -4400,11 +4400,10 @@ plugin's ceiling for a string, or where those items leave no item name for a fur
 alone (this document's own), since a store whose `after` fitted and whose content did not would
 be served while every write into it was refused. So a store that has room takes every write a
 client can ask for, each of which adds a single item at most, and a store without it is frozen,
-which answers each of its clients' writes `frozen` and serves everything else (§656). What the
-gate does with a store that has no room is the project's answer to S35 (§643). A write whose own
-records or items do not fit what is left is refused whole, before anything is added, also where
-the store has room: that is an OK on the tab that carries more than fits, and the log names how
-much fits. **A version is composed only where the
+which answers a request that needs a write into it `frozen` and serves every other (§656). That is
+the project's answer to S35 (§643). A write whose own records or items do not fit what is left is
+refused whole, before anything is added, also where the store has room: that is an OK on the tab
+that carries more than fits, and the log names how much fits. **A version is composed only where the
 item that restates it fits as well** (this document's own; §644 item 31). An item `version` is
 longer than the content of the record it restates, so a version of a rule or of a switch is
 composed only where its content and that item each fit the plugin's ceiling for a string
@@ -5681,7 +5680,7 @@ decision), and they are part of the contract.
 | The state | The word | Answered to |
 | --- | --- | --- |
 | The store is stopped (§624) | `stopped` | every request, until the store is sealed again or started again |
-| Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
+| Several store keys stand (§649) | `split` | every request, until the operator keeps a store or starts the store again |
 | The store was raised above the plugin, was written before the plugin's format, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
 | The store has no room for its next write that a compaction would give it (§643), or for the record of the recycle bin a change to the operator's entries leaves (§619) | `frozen` | a request that needs a write into the store, and no other |
@@ -7486,7 +7485,8 @@ judged by what the next write would name (§627).
 
 **A store that has no room for its next write is frozen** (a later decision, which reverses the
 answer below). It is whole (§624), so it is served for every read and every change of the operator's
-own entries. **Every write of the plugin's own over it compacts it first where a compaction gives it
+own entries that writes nothing into it.
+**Every write of the plugin's own over it compacts it first where a compaction gives it
 room** (below), as where what it lacks is room for the names of its summary entry, so a pairing, a
 renewal, a certificate given up and every press of the operator's are written; **every request
 through which a client writes into the store is answered `frozen`** (§656) only where a compaction
@@ -8443,8 +8443,8 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   different profiles at a node do not meet, and an empty rule and a rule taken off stay apart
   for the operator, the X making the second and the operator choosing the first.
 - **S35. A store that has no room for its next write.** Frozen, §643: served for every read and
-  every change of the operator's own entries, and `frozen` to a pairing, a renewal and a
-  certificate given up, §656, until the operator gives it room. It was served nothing for,
+  every change of the operator's own entries that needs no write into the store, and `frozen` to a
+  pairing, a renewal and a certificate given up, §656, until the operator gives it room. It was served nothing for,
   answered `stopped`, until a compaction existed.
 - **S7. The answer to a renewal.** Fixed for the answers, §618: the object, `renew:` and the
   client key, with any other object of type `renew` the object of nothing; the texts

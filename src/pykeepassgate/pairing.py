@@ -398,7 +398,7 @@ def _refuse(reply: transport.Response) -> None:
         # which it does under the writer's lock. After the burn it answers `500` instead, in as
         # many words, because a client told to come back would be turned away at the name. So a
         # `503` from this route means no certificate was issued and no record was written, and
-        # `locked` and `undecided` are answered before the request is read as well. A `busy`
+        # every word but `frozen` can be answered before the request is read as well. A `busy`
         # after the operator approved carries `heldUntil`: the approval is held until then for
         # exactly this request, which `api.pair` asks for again by itself.
         #

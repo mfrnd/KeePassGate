@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using KeePassGate.Gate;
 using KeePassGate.Pairing;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
@@ -161,9 +160,10 @@ namespace KeePassGate.Tests
             // `busy` that holds an approval, which is the longest of them.
             var held = Moments.Wire(new DateTimeOffset(2026, 11, 7, 10, 0, 0, TimeSpan.Zero));
             Fits("503 busy with heldUntil", 503, PairingHandler.HeldBody(held), null);
-            Fits("503 busy", 503, HttpResponse.ErrorBody("busy"), null);
-            Fits("503 locked", 503, HttpResponse.ErrorBody(LockedTarget.Error), null);
-            Fits("503 undecided", 503, HttpResponse.ErrorBody(HeldBackTarget.Undecided), null);
+            foreach (var word in UnavailableWordsTests.Sent())
+            {
+                Fits("503 " + word, 503, HttpResponse.ErrorBody(word), null);
+            }
 
             // What a read of a node is refused with. A `412` carries no tag: the node's tag goes
             // out on a read that is answered, and in the body of a write that landed.

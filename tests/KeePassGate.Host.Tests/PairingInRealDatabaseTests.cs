@@ -1913,6 +1913,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(StoreWords.Split, 503, StoreWords.Split, "holds the gate back")]
         [TestCase(StoreWords.Outdated, 503, StoreWords.Outdated, "holds the gate back")]
         [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped, "holds the gate back")]
+        [TestCase(StoreWords.Lost, 503, StoreWords.Lost, "holds the gate back")]
         [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
@@ -1964,6 +1965,7 @@ namespace KeePassGate.Host.Tests
         private const string Closed = "closed";
 
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
+        [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped, "holds the gate back")]
         [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
         [TestCase(Closed, 503, LockedTarget.Error, "locked or closed")]

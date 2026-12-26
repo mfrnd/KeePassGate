@@ -441,7 +441,8 @@ has no row, and the rules it answered for are listed each as a rule of its own a
 ## When the store is full
 
 **A store with no room left for its next write is full.** It is whole, so every program is served as
-before, reads and changes to the database's entries alike. **When it lacks room for the names of the
+before, reads and changes to the database's entries alike, except a removal that would make the recycle bin,
+which the store has to record. **When it lacks room for the names of the
 summary entries it replaced**, which is how a store fills, every change of the plugin's
 own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
 certificate given up among them, and so does a store whose items are the statements of certificates
