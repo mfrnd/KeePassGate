@@ -231,6 +231,14 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_document_names_the_port_the_gate_listens_on_by_default()
+        {
+            Assert.That(
+                Written().Servers.Single().Variables["port"].Default,
+                Is.EqualTo(GateOptions.DefaultPort.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        [Test]
         public void The_table_is_the_size_the_design_argues_from()
         {
             // `DESIGN.md` §128 answers "spec-first routing is slower than a switch statement" by

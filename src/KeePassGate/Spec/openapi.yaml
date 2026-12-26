@@ -77,12 +77,12 @@ info:
     holding a control character, a request with no `Host`, a body that ended early or is not
     UTF-8, and a path segment that decodes to `.` or `..`, to a control character, or to bytes
     that are not UTF-8; `411` for a `POST`, `PUT` or `PATCH` with no `Content-Length`; `413` for
-    a body over the ceiling; `414` for a target too long; `417` for an expectation other than
+    a body over 1 MiB; `414` for a target too long; `417` for an expectation other than
     `100-continue`; `431` for a head over its ceiling; `501` for any `Transfer-Encoding`, which
     it does not decode; and `505` for an HTTP version other than 1.1. It refuses no method: any
     method that is a token reaches the router, which answers it as the paragraph above describes.
-    Nor is the `500 internal error` declared that a read would give if the vault behind it broke
-    its own contract, which nothing here does: it shares a status with `500 not saved` and not its
+    Nor is the `500 internal error` declared that any operation answers where the plugin itself
+    fails, which it counts as a defect: it shares a status with `500 not saved` and not its
     meaning, which is why the body names which.
 
     **A field or an attachment is named within its entry, percent encoded, separator included**:
@@ -172,8 +172,9 @@ info:
     field are the same act and are refused alike, as a `404` reading as what each route answers
     for something not there: the `no such route` of `Unreachable` from `updateEntry`, and the
     `no field` of `NoField` from `updateField`, which a name the entry does not hold gets there.
-    So are `createEntry` making a protected value, its password or a field under `fields` marked
-    protected, and `createField` making a protected field, as the `404` of `Unreachable`.
+    So are `createField` making a protected field and `createEntry` naming a standard field the
+    database protects, whatever the value, or a field under `fields` marked protected, as the
+    `404` of `Unreachable`.
 
     **A write is answered once KeePass has saved it**, and two things follow from that a client
     can see. A read sees a change before its save lands: reads take no lock against the writer, so
@@ -190,8 +191,8 @@ info:
     and the gate's alike. No operation reads history, writes it, or clears it.
 
     **An update that asks for nothing writes nothing**, on all four update operations: an
-    entry's, a field's, an attachment's and a group's. Every member of an update body is
-    optional, so `{}` is a body this document allows, and it asks for nothing; so does a body
+    entry's, a field's, an attachment's and a group's. Every member of a group's and an entry's
+    update body is optional, so `{}` asks for nothing there; so does, on all four, a body
     naming only what the node already holds, and the expiry when it names one. The values are
     compared as KeePass compares its own, a string by its text and an attachment by its bytes, and
     not by whether either is protected, which is not something a request names, and a name the
@@ -442,9 +443,9 @@ paths:
         also the answer when the record went between the connection and the request, or while
         the operator was deciding, in which case nothing was issued. `503 busy` covers, beside
         what `Unavailable` names, another pairing or renewal in front of the operator, a wait for
-        the screen that left the dialog under thirty seconds of the pairing budget, a renewal of
-        this same certificate still being answered, which is told so at once, and no screen to
-        ask on. A plugin's store that came
+        the screen that left the dialog under thirty seconds of the pairing budget, a renewal by
+        this same client still being answered, by this certificate or another, which is told so
+        at once, and no screen to ask on. A plugin's store that came
         to hold the gate back since the connection arrived is answered its word under `503`, as
         a connection is, before the dialog, once the operator has answered, or when the write
         comes to it, and a second authority that arrived meanwhile is answered `503 undecided`
@@ -502,10 +503,12 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the certificate ends, RFC 3339 in UTC to the second.
                   profiles:
                     type: array
                     items:
                       type: string
+                    description: The profiles of the admission record, in its order.
         "400":
           $ref: "#/components/responses/Malformed"
         "401":
@@ -614,6 +617,7 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the challenge runs out, RFC 3339 in UTC to the second.
                   version:
                     type: string
                     description: |
@@ -732,10 +736,12 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the certificate ends, RFC 3339 in UTC to the second.
                   profiles:
                     type: array
                     items:
                       type: string
+                    description: The profiles of the admission record, in its order.
         "400":
           description: |
             A request that could never have been issued as asked, answered before anything is
@@ -965,7 +971,9 @@ paths:
   /groups/{uuid}/groups:
     get:
       operationId: listSubgroups
-      summary: The groups directly inside this group, the recycle bin aside.
+      summary: The groups directly inside this group.
+      description: |
+        The groups `listGroups` leaves out are left out here.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1213,9 +1221,9 @@ paths:
       description: |
         Anchored at the root and recursive, for a flat sweep. The entries route on a group is the
         other question: one group, one level. An entry in the recycle bin is left out, as it is out
-        of reach on every route, and so is every entry of the plugin's own store, wherever it sits,
-        as `Unreachable` describes. The entries come group by group in the order `listGroups`
-        answers, each group's own in KeePass's order.
+        of reach on every route, and so are every entry in a group that was the bin and every entry
+        of the plugin's own store, wherever it sits, as `Unreachable` describes. The entries come
+        group by group in the order `listGroups` answers, each group's own in KeePass's order.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/IncludeExpired"
@@ -1486,18 +1494,18 @@ paths:
                     controls and every character drawn as nothing at all, such as the zero-width
                     spaces and joiners, the soft hyphen, the byte order mark, the variation
                     selectors and the Hangul fillers. A name its routes could not carry is
-                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 beyond
-                    ASCII takes three characters of the path, and a route naming it may
-                    not run past the 2048 characters of a target the transport reads. A name the
-                    entry carries, or a name the database cannot tell from a name it carries, is
-                    `409`. Looking like another name in any other way, by a letter of another
-                    script or a space at its end, is not refused. A name beginning `KPG.` is
+                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 but an ASCII
+                    letter, a digit, `-`, `.`, `_` or `~` takes three characters of the path, and a
+                    route naming it may not run past the 2048 characters of a target the transport
+                    reads. A name the entry carries, or a name the database cannot tell from a name
+                    it carries, is `409`. Looking like another name in any other way, by a letter of
+                    another script or a space at its end, is not refused. A name beginning `KPG.` is
                     `400 malformed` too, whether or not the entry carries it, because every route
                     answers such a string as a string the entry does not hold, as `Unreachable`
-                    describes, so no route could name it again. A client the rules do not let
-                    reach the entry is answered `404`, whatever the body names, since the rules
-                    are asked before the body. Each field `createEntry` makes under `fields` is
-                    held to all of this, as `NewEntry` describes, with the same answers.
+                    describes, so no route could name it again. A client the rules do not let reach
+                    the entry is answered `404`, whatever the body names, since the rules are asked
+                    before the body. Each field `createEntry` makes under `fields` is held to all of
+                    this, as `NewEntry` describes, with the same answers.
 
                     A name holding a brace is `400 malformed` too: KeePass reaches a field by its
                     name between two braces, and its own dialog refuses a brace there. The name is a
@@ -1669,10 +1677,11 @@ paths:
         The five standard fields every entry has are emptied with `updateField` rather than taken
         off, and a strip of one is a conflict.
 
-        A removal asks no switch, and a protected field is refused only when the same rule could
-        create in its place and could not have created a protected value there, which is the
-        `404 no field` a name the entry does not hold gets, as `NoField` describes. A rule that may
-        strip and may not create takes a protected field off.
+        A removal asks no switch, and a protected field is refused only while a rule of the client's
+        could create in its place and could not have created a protected value there, whichever rule
+        allows the strip. That is the `404 no field` a name the entry does not hold gets, as
+        `NoField` describes. A client none of whose rules may create there takes a protected field
+        off.
       # The five are emptied because KeePass makes all five on every entry and its editor writes
       # all five back on OK, and an entry left without its title read as an empty title in a
       # listing and as no title at all in a read, which a client cannot tell from a value it was
@@ -1788,13 +1797,13 @@ paths:
                     controls and every character drawn as nothing at all, such as the zero-width
                     spaces and joiners, the soft hyphen, the byte order mark, the variation
                     selectors and the Hangul fillers. A name its routes could not carry is
-                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 beyond
-                    ASCII takes three characters of the path, and a route naming it may
-                    not run past the 2048 characters of a target the transport reads. A name the
-                    entry carries, or a name the database cannot tell from a name it carries, is
-                    `409`. Looking like another name in any other way, by a letter of another
-                    script or a space at its end, is not refused. The name is a text of one line
-                    as well, held to what `UnfitText` describes.
+                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 but an ASCII
+                    letter, a digit, `-`, `.`, `_` or `~` takes three characters of the path, and a
+                    route naming it may not run past the 2048 characters of a target the transport
+                    reads. A name the entry carries, or a name the database cannot tell from a name
+                    it carries, is `409`. Looking like another name in any other way, by a letter of
+                    another script or a space at its end, is not refused. The name is a text of one
+                    line as well, held to what `UnfitText` describes.
                 content:
                   type: string
                   maxLength: 699052
@@ -2024,9 +2033,9 @@ components:
             renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`;
             `no such route` beside `no field` or `no attachment` on a `404` from the routes naming
             a field or an attachment; and `not saved`, `not verified`, `not recorded` and
-            `internal error` on a `500`. The rest
-            are told apart by the status and read by a person. None of them carries anything the
-            caller sent back to it.
+            `internal error` on a `500`; and `conflict` and `already created` on a `409` from
+            `createEntry`. The rest are told apart by the status and read by a person. None of them
+            carries anything the caller sent back to it.
 
     Identity:
       type: object
@@ -2265,11 +2274,11 @@ components:
           description: |
             The custom fields the entry is made with, keyed by name, at most 32. Each is made as
             `createField` makes a field, in the same write as the entry, so the entry is made with
-            every field or with none. A name is held to what `createField` holds its `name` to,
-            with the same answers. A name that is one of the five, or that the database cannot tell
-            from one of the five or from another name here, is `409`. A protected value, marked or a
-            name the database protects, needs `protected` beside `create` in one rule, asked of this
-            group.
+            every field or with none, and all of them share the 1 MiB of the request. A name is held
+            to what `createField` holds its `name` to, with the same answers. A name that is one of
+            the five, or that the database cannot tell from one of the five or from another name
+            here, is `409`. A protected value, marked or a name the database protects, needs
+            `protected` beside `create` in one rule, asked of this group.
 
     # What `createField` takes beside the name, member for member, which `EmbeddedDocumentTests`
     # holds to agreeing with that operation's own body.
@@ -2692,7 +2701,9 @@ components:
         reason; a dialog that is adding something is answered for where it adds, so a group that Add
         Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is
         created in a group whose Add Group dialog is still open, since its Cancel takes the group
-        back out with whatever was put in it. And nothing at all is written to a database the TAN
+        back out with whatever was put in it, and a removal that would make the database's first
+        recycle bin waits while the database settings dialog is open, since its OK puts back the
+        choice of a bin. And nothing at all is written to a database the TAN
         wizard or XML Replace is open on, since the OK of either changes entries from inside
         whatever save is running when it is pressed, and every write ends in a save. Another change
         is already being written, or the user interface did not answer in time: a write waits up to
@@ -2776,6 +2787,10 @@ components:
         client in that database: the next request is answered by the refusal that stands, or
         raises the dialog again where nothing stands. `heldUntil` is there only while an approval
         is held; every other `503` here is `Unavailable`'s.
+
+        `busy` also covers another pairing or renewal in front of the operator, under thirty seconds
+        of the pairing budget left for the dialog, a dialog that did not come up or could not read
+        the store, and no screen to ask on.
       headers:
         Retry-After:
           $ref: "#/components/headers/RetryAfter"
@@ -2917,9 +2932,9 @@ components:
       description: |
         Either the proof did not verify, in which case the invitation is not spent, or this
         connection may not pair at all and is being told what every caller without a certificate is
-        told on every path there is. `proof` is the first and `unpaired` the second, and they are
-        not told apart on purpose: a caller the database does not admit cannot tell a pairing route
-        from a path nobody declared.
+        told on every path there is. `proof` is the first and `unpaired` the second. A caller the
+        database does not admit cannot tell a pairing route from a path nobody declared, on
+        purpose.
       content:
         application/json:
           schema:

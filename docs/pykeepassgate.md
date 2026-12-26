@@ -971,7 +971,8 @@ were. Stripping a field is how an entry is made smaller.
 password, notes, a group's notes and the value of a field of the entry's own, 8192 for a URL, and
 512 for a title, a user name, a group's name and the name of a field or an attachment. A value over
 its ceiling is refused as `400 malformed`, like any body the routing table does not allow, well
-before a body comes near the 1 MiB that is answered `413`.
+before a body comes near the 1 MiB that is answered `413`. A name whose route would run past 2048
+characters once percent-encoded is refused the same way.
 
 Attachments need the `A` switch on the rule as well as the verb, which is what makes "read this
 entry" and "read the files inside it" two separate decisions.

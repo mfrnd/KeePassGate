@@ -1325,8 +1325,8 @@ namespace KeePassGate.Pipeline
         /// **And a name holding a format character**, for the reasons <see cref="Formats"/> gives.
         ///
         /// **And a name too long to travel in a path.** A name goes into the routes naming it
-        /// percent-encoded, three characters for each byte of its UTF-8 beyond ASCII, so nine for
-        /// a Chinese character and twelve for a character beyond the first plane, and the
+        /// percent-encoded, three characters for each byte of its UTF-8 but an unreserved one, so
+        /// nine for a Chinese character and twelve for a character beyond the first plane, and the
         /// transport refuses a target over
         /// <see cref="HttpRequestReader.MaxTargetCharacters"/> before a route is chosen. So a name
         /// of a few hundred such characters, inside the 512 the body allows, was made with `201`

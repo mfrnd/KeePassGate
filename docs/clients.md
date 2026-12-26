@@ -331,7 +331,7 @@ certificate reaches no profile.". With more profiles than the table shows, the r
 is cut in half while the table is at the top of its rows, as on the pairing dialog. Pick how
 long the new certificate lasts, as
 on the pairing dialog. A program that asks again while its dialog is still up is told to wait,
-so the dialog never comes up twice for one certificate.
+so the dialog never comes up twice for one program.
 
 ![The renewal dialog with its Refuse menu open](images/renewal-approval.png)
 

@@ -342,7 +342,8 @@ alone falls short of that where the database protects titles and addresses.
 
 **It governs changing them too.** A rule with `U` and without `P` can correct an address and cannot
 overwrite a password; a rule with `C` and without `P` can add a field and not a protected field, to
-an entry that is there or with an entry it makes. This is worth more than it looks: a program that
+an entry that is there or with an entry it makes, and naming the password there counts whatever
+its value. This is worth more than it looks: a program that
 quietly replaces a password with a password somebody else chose has taken the account, and nothing
 in a log of "an entry was updated" states which happened.
 

@@ -1397,7 +1397,7 @@ authority leaves the answer in the store, about a client that no longer gets in.
 answer going once no admission named its certificate.
 
 The database's answer is read before the session's. The dialog is raised only while neither
-refuses, and a renewal waiting behind another of the same certificate is answered at once rather
+refuses, and a renewal waiting behind another of the same client is answered at once rather
 than kept for a second dialog, so the two meet only when the file comes to hold a stored answer the
 session's was not given over, by a merge, or by opening the file again or another copy of it. Then
 the stored one is what the client is told, since forever tells it
