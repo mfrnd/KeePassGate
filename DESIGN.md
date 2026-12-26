@@ -915,16 +915,17 @@ string's own flag, which is how KeePass holds the value: a string the database p
 alone is held as text, and so is its digest. **Whether a digest was already kept shows in how long a
 tag takes**, for a long value: the first tag after KeePass puts a value in another object digests
 it, and the tags after it do not. KeePass does that when the value changes, and with the value
-unchanged when the database is locked and unlocked or closed and opened again, and when a
-synchronize takes the entry. So a client that sees the value can tell from the timing whether
-anybody has been handed a tag over it since its object was last replaced: that some other client
-that sees it read the entry, that a change was made by a client that sees it, or that the operator
-locked the database or synchronized it in between. The operator ruled on 2026-11-14 to accept that,
-over a digest kept for each client: the attachments' digests and KeePass's own count of a value's
-characters show the same, it is about what clients, the operator and KeePass did and never about a
-value, and no digest is taken for a caller the value is withheld from. **Every value gets a digest,
-whatever its length**, the same ruling: a threshold, with short values digested afresh for every
-tag, would have kept passwords out of the digests kept and was refused as a second way through the
+unchanged when the database is locked and unlocked or closed and opened again, when the operator
+accepts the entry's dialog, and when a synchronize takes the entry. So a client that sees the value
+can tell from the timing whether anybody has been handed a tag over it since its object was last
+replaced: that some other client that sees it read the entry, that a change was made by a client
+that sees it, or that the operator locked the database or synchronized it in between. The operator
+ruled on 2026-11-14 to accept that, over a digest kept for each client: the attachments' digests and
+KeePass's own count of a value's characters show the same, it is about what clients, the operator
+and KeePass did and never about a value, and no digest is taken for a caller the value is withheld
+from. **Every value gets a digest, whatever its length**, the same ruling: a threshold, with short
+values digested afresh for every tag, would have kept passwords out of the digests kept and was
+refused as a second way through the
 tag for the sake of a saving nobody would notice, with the digest of a protected value kept
 encrypted in its place. **Nothing bounds the digests kept and nothing evicts any**: each lives as
 long as its value's object, so they come to no more than the database holds, about 12 MB for ten
@@ -965,10 +966,10 @@ somebody unprotected is not covered, and notes full of secrets that nobody prote
 either. The alternative is this plugin deciding what is confidential on somebody's behalf, which it
 would get wrong in both directions and could not explain.
 
-**`.R...L.P` is the shape this exists for.** An agent that has to recognize an entry from its context
-needs more than `list` gives it and less than a credential: a title, a URL, the field names, the
-unprotected values. `read` on its own overshot that, and `list` undershot it, and there was nothing
-in between to grant.
+**`.R...L..` is the shape this exists for.** An agent that has to recognize an entry from its context
+needs more than `list` gives it and less than a credential: the values nothing protects, beside the
+title, the URL and the field names a listing shows. `read` on its own overshot that, and `list`
+undershot it, and there was nothing in between to grant.
 
 Both are stored alongside the verbs rather than in members of their own, because a rule is one list
 of what it grants and a reader who has to look in three places for one answer will look in one.
@@ -1095,8 +1096,8 @@ the rules in the store two of those ways are gone**, §136: a node dialog holds 
 rule, and an entry's revision holds none, so restoring a revision changes no rule. The page
 counts, for each name, the groups and entries of the tree at which a standing version of its
 rule grants, read from the store, outside the recycle bin and the plugin's own group,
-`STORE.md` §636. **Adding the name back is a full undo** for every rule and
-every record still naming it, so the page asks first, saying how many rules come back into force and
+`STORE.md` §636. **Adding the name back is a full undo** for every rule and every record still
+naming it, so the page asks first, saying how many rules come back into force and
 naming every client that regains the name, each once by its client key, `CA.md` §223, so that a
 client holding two certificates is one client and two that chose one name are two, named apart. A
 client that renewed while the name was off the list was given a record without it,
@@ -1142,15 +1143,15 @@ the rule a read of the entry serves the title and the URL by, so a listing and a
 the same of them.
 
 **Every failure denies**: a version that was lost, a text that cannot be read, an unknown verb, a
-node with no chain to a root or deeper than the walk reaches, a client holding no profiles, a
-database that is not open, a store that is split or stopped. A version lost or out of form
-refuses where it is found rather than being skipped, because carrying on up the tree would answer
-with a permission the broken rule may have been taking away, and the refusal names what it was:
-a rule here was lost, a rule here could not be read, rules here made apart do not all grant it,
-or a limit here does not let it through, each with the node, §120. **A record of a rule that
-fails the store's check is not such a failure at a node**: it stops the store, and every client
-of the database is answered `stopped`, `STORE.md` §624, where a document that would not read
-refused at its node alone.
+node with no chain to a root, a profile that no rule on the node or on the 63 nearest nodes above it
+answers for, a client holding no profiles, a database that is not open, a store that is split or
+stopped. A version lost or out of form refuses where it is found rather than being skipped, because
+carrying on up the tree would answer with a permission the broken rule may have been taking away,
+and the refusal names what it was: a rule here was lost, a rule here could not be read, rules here
+made apart do not all grant it, or a limit here does not let it through, each with the node, §120.
+**A record of a rule that fails the store's check is not such a failure at a node**: it stops the
+store, and every client of the database is answered `stopped`, `STORE.md` §624, where a document
+that would not read refused at its node alone.
 
 **How far in is asked at the same time as what.** An operation reaching an attachment needs the verb
 and the switch from the same rule, so a rule granting `read` without the switch refuses where it is
@@ -1536,8 +1537,9 @@ So the rules here:
   read again in a millisecond, where each key was asked of every version and it took nineteen
   seconds, which every hold would have outlasted. So the walk is what
   grows with the database, as `STORE.md` §620 estimated, and a database in which every entry
-  carries a full history is where it shows: under a tenth of a second of KeePass's thread for a
-  listing, against the five seconds a hold is let run. `FINDINGS.md` has the figures beside the
+  carries a full history is where it shows: under a tenth of a second of KeePass's thread for that
+  listing, against the five seconds a hold is let run. A listing's hold grows with the depth of the
+  tree and with the profiles the client holds as well. `FINDINGS.md` has the figures beside the
   table above.
 
   **A write of the operator's into the store is made on KeePass's thread, in memory**, `STORE.md`
@@ -2097,7 +2099,8 @@ So the rules here:
   that would show an entry that was created or deleted. And it resets the inactivity timer, which
   changes nothing, because `UpdateUIState` inside the save already does. **A redraw that fails
   never fails the request**: by then the change is on disk, and a client told its create failed
-  creates a second one under an identifier it was never given.
+  sends it again, which without a create key makes a second entry under an identifier it was never
+  given.
 
   **A change taken back out is told as well, and only as far as it needs to be.** A save that got
   as far as writing ended in `UpdateUIState` while the change was still in, so the title bar and the
@@ -3099,17 +3102,19 @@ What is given up, and written down so that it is not rediscovered as a defect:
   entry a field at a time.
 - **Nothing bounds what a client holding `update` or `create` adds to an entry** beyond what a
   request carries, 65536 characters in a value and 1 MiB in a body. The entry grows in the
-  database's memory, in the file and in the time every save takes, a request at a time, and each
-  of those writes is in the audit.
+  database's memory, in the file and in the time every save takes, a request at a time, and each of
+  those writes is in the audit. Every hold walks its string names and its history's as well, §119, a
+  few milliseconds for each 100,000 of them. Nothing bounds how many entries and groups such a
+  client makes either.
 - **A tag is taken over a caller's whole view, however large.** Every answer handing a tag out
   covers every value in sight. A value enters by
   a digest taken once for as long as KeePass keeps the value's object, §136, so the first tag
-  over an entry of fifty protected strings of a million characters reads them, sixty to ninety
-  milliseconds with a copy of each made and overwritten, and every tag after it does not. A
-  read's first tag is taken on the connection's own thread once the hold has ended, §119; a
-  change that is the first to take a tag over a value pays for it inside its turn, beside its
-  save, and so does a change that is the first to take a tag over an attachment its caller may
-  read, whatever the attachment's size, §144. No ceiling was added for it.
+  over an entry of fifty protected strings of a million characters reads them a piece at a time,
+  §145, sixty to ninety milliseconds measured while a copy of each was made and overwritten, and
+  every tag after it does not. A read's first tag is taken on the connection's own thread once the
+  hold has ended, §119; a change that is the first to take a tag over a value pays for it inside its
+  turn, beside its save, and so does a change that is the first to take a tag over an attachment its
+  caller may read, whatever the attachment's size, §144. No ceiling was added for it.
 
 Refused as ways to keep the write's refusal, and not to be proposed again without new evidence: a
 floor or a rounding for each string, a ceiling for each protection class, the message without its
