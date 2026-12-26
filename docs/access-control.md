@@ -258,42 +258,40 @@ when the database keeps one, and this API cannot see the bin at all: it is not l
 readable, and not addressable. So a program cannot read something by removing it first, and
 getting a removed entry back is done in KeePass, where it is visible.
 
-**Every group that was the recycle bin stays out of reach, wherever it ends up.** A database names a
-single recycle bin, so when two copies of it each made a bin, a synchronize keeps one copy's choice
-and the other bin stays in the tree as an ordinary group, holding what was deleted into it. The
-plugin records the bin so that such a group stays out of reach: every write of its own records the
-group the database names as its bin, with the recycle bin switched on or off and a program's
-removal that made the bin among them, and creating the authority, or starting the store again,
-makes the bin where the database uses a recycle bin and has no bin yet, so that every copy taken
-from then on deletes into the same recorded bin. A recorded group stays out of reach, with
-everything in it, until it is released on the Store page, and its
-record is kept when the group is deleted for good, so a merge that brings the group back finds it
-recorded still. Keeping one of several stores takes over every former bin the others hold, unless
-the store kept has released that group.
+**A group the plugin recorded as the recycle bin stays out of reach, wherever it ends up.** A
+database names a single recycle bin, so when two copies of it each made a bin, a synchronize keeps
+one copy's choice and the other bin stays in the tree as an ordinary group, holding what was deleted
+into it. The plugin records the bin so that such a group stays out of reach. Every write of its own
+records the group the database names as its bin at that moment, with the recycle bin switched on or
+off, and a program's removal that made the bin is such a write. Creating the authority, or starting
+the store again, makes the bin where the database uses a recycle bin and has no bin yet, so that
+every copy taken from then on deletes into the same recorded bin. A recorded group stays out of
+reach, with everything in it, until it is released on the Store page. Its record is kept when the
+group is deleted for good, so a merge that brings the group back finds it recorded still. Keeping
+one of several stores takes over every former bin the others hold, unless the store kept has
+released that group.
 
-**Some cases stay open, each after a merge or a new start**, and the plugin does not close them:
+**A bin no write of the plugin recorded is served** once it is no longer the database's bin. A
+program then reaches it, and everything deleted into it, under the rules that reach it where it
+sits. Examples are:
 
-- **A copy taken before the authority was created** makes a bin of its own at its first delete.
-  Creating the authority in the other copy makes and records another bin. A synchronize that keeps
-  the recorded bin leaves the older copy's bin an ordinary group, serving what was deleted into it.
-  Bring all copies together before pressing **Create authority**. After synchronizing an older
-  copy, look for a second Recycle Bin group and empty or delete it.
-- **File**, **Import** with **Create new IDs** makes a copy of every group it brings in under a new
-  identifier, a bin among them, and no record names the copy. A program reaches it, and everything
-  deleted into it, under the rules that reach it where it sits: for a bin under the root, the
-  root's. A copy of the same database is brought in with **Synchronize** for this reason among
-  others; after such an import, empty or delete the copy of every bin.
-- **A bin made since the recorded bin was deleted for good** is recorded only at the plugin's next
-  write. A merge before that write, by KeePass's **Synchronize** or by an import with **Overwrite
-  existing**, by a merge in KeePassXC, by Keepass2Android's **Synchronize** or by KeePassDX's
-  merges, can keep the other copy's bin and leave this bin an ordinary group serving what was
-  deleted into it. Keepass2Android deletes its bin for good when the bin itself is deleted, and
-  makes a new bin at its next delete; KeePassDX offers no way to delete its bin. After such a
-  merge, check which group **File**, **Database Settings**, **Recycle Bin** names as the recycle
-  bin, and empty or delete every other group that was a bin.
-- **Starting the store again** passes over every record of the store it sets aside, the records of
-  former bins among them. After starting it again, empty or delete every group that was a bin and
-  is no longer.
+- a group that stopped being the bin before **Create authority**;
+- the bin of a copy taken before **Create authority**, once the copies are merged;
+- a bin chosen in **File**, **Database Settings** and replaced before the plugin's next write;
+- a bin made after the recycle bin was turned on, or after the recorded bin was deleted for good,
+  where a merge comes before the plugin's next write;
+- the bin of another database, brought in by a synchronize or an import;
+- the copy of a bin that **File**, **Import** with **Create new IDs** makes under a new identifier;
+- a former bin recorded in a store that **Start store again** set aside;
+- a former bin recorded in a store shown as `outdated`, once another store is kept;
+- a former bin recorded in a store that was set aside before, in a copy that still used that store,
+  until one of the stores is kept again.
+
+The plugin does not close these cases. Bring all copies of a database together before pressing
+**Create authority**. After creating the authority, after starting the store again, after choosing
+another recycle bin, and after every synchronize or import in any program, check which group
+**File**, **Database Settings**, **Recycle Bin** names as the recycle bin, and empty or delete every
+other group that was a bin.
 
 **A former bin is released on the Store page** of the database's **KPG** tab: **Former bins**, there
 only where the store records such a group, lists every recorded group that is no longer the bin, by

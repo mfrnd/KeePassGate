@@ -2880,8 +2880,8 @@ store at its write (§625).
 decision of 2026-12-12; measured, `measured-bins`). A database names a single recycle bin,
 `RecycleBinUuid`, so where two copies each had a bin before a merge, the merge keeps one copy's bin,
 and the other bin is an ordinary group from then on, holding what was deleted into it
-(`measured-bins` 3.2). The store remembers such a group, so what the operator deleted stays deleted
-for the API whichever bin a merge keeps.
+(`measured-bins` 3.2). The store remembers every group a write of the plugin recorded as the bin, so
+everything deleted into it stays deleted for the API whichever bin a merge keeps.
 
 **A version of an object of its own type**, `bin:` and the group's identifier as 32 lowercase
 hexadecimal characters, with the whole object as its subject and 0 in bytes 9 and 10, as for a
@@ -2956,23 +2956,14 @@ either: the same dialog's General tab can name the group offered as the bin, and
 writes that choice before the tab's buffer is written, so each composition of a release refuses the
 current bin and the bin a start makes, and the log gives that as the reason nothing was written.
 
-**What stays open** (`measured-bins` 5), stated for the operator in `docs/access-control.md`:
-
-- **An import with Create new IDs** makes a copy of a bin under a new identifier, which no record
-  names: an ordinary group the gate serves, as it serves every copy that import makes (§640).
-- **A bin made in a copy taken before the store was.** Its first delete makes a bin of its own,
-  and the write that starts the store in the other copy makes and records another. A merge that
-  keeps the recorded bin leaves the older copy's bin an ordinary group that no record names. That
-  is a merge of the older copy into the copy with the store, or the other way round where the copy
-  with the store decided about its bin later (`RecycleBinRecordTests`). The operator brings the
-  copies together before Create, or empties or deletes the second bin after the merge.
-- **A bin no write recorded before a merge.** A bin made by a delete after the recorded bin was
-  deleted for good is recorded at the plugin's next write. A merge before that write by KeePass's
-  Synchronize or Overwrite existing, by KeePassXC, by Keepass2Android's Synchronize or by
-  KeePassDX's merges can keep the other bin and leave this bin an ordinary group, serving what was
-  deleted into it.
-- **A store started again** passes over every record under the key it sets aside, the records of
-  bins among them (§632).
+**Still open** (`measured-bins` 5): a bin no write of the plugin recorded, or recorded only
+under a key set aside whose bins were not taken over, is an ordinary group once the database names
+another bin, and the gate serves it. `docs/access-control.md` lists the examples and what the
+operator does about
+them. Every method of KeePass's import and every program's merge can bring such a group, and no
+merge is needed where the operator chooses another bin before the plugin's next write.
+`RecycleBinRecordTests` pins the bin of a copy taken before the store was, in both directions of a
+merge.
 
 **Nothing else is done**, by the operator's rulings: nothing is written at KeePass's delete or at
 any other event of KeePass's window; no bin is recognized by how it was built, by its name, its
@@ -6752,11 +6743,8 @@ Synchronize or KeePassDX's merges, which choose the bin as KeePass's Synchronize
 before the merge. *What covers it:* the version every write of the plugin's own adds for the bin,
 kept for good and carried over where another store is kept (§649), and the bin made with the store,
 which every copy taken from then on shares
-(§619). Open: a bin made in a copy taken before the store was; a copy that Create new IDs makes of a
-bin; a bin made after the recorded bin was
-deleted for good and merged away before the plugin's next write; and a store started again, which
-passes over the records under the key set aside (§619). After a synchronize or an import the
-operator checks the Store page's former bins, `docs/access-control.md`. *Measured:* `measured-bins`:
+(§619). Open: a bin no write of the plugin recorded, with the examples and the advice in
+`docs/access-control.md`. *Measured:* `measured-bins`:
 64 of 64 cells closed where both copies' bins were recorded, under every method of KeePassLib but
 Create new IDs and every `keepassxc-cli` release, in both directions; and over the phones' merges,
 16 of 16 cells closed with the bin made with the store, and without it 8 of 32 open, each a first

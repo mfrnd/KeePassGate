@@ -3212,7 +3212,7 @@ later, or under an import that overwrites existing data, and it never brings two
 KeePass stamps `RecycleBinChanged` when the operator changes the bin in Database Settings and not
 when it makes a bin, so two copies that each made a bin tie, and the copy synchronized into keeps
 its own. Either way the group that loses stays in the tree as an ordinary group, holding everything
-removed into it, the operator's deletions as much as a client's. **So the store records every bin**,
+removed into it, the operator's deletions as much as a client's. **So the store records the bin**,
 `STORE.md` §619: every write of the plugin's own records the group `RecycleBinUuid` names where no
 record holds it yet, a client's removal that made the bin among them, Create and Start store again
 make the bin where the database uses a recycle bin and has no bin yet, and record it, and every
@@ -3220,15 +3220,10 @@ group a record holds is out of reach, wherever it sits, with everything in it, a
 record is kept for good, survives the group being deleted and brought back by a merge, and only the
 operator takes it away, by releasing the group on the Store page.
 
-**What the record does not reach is stated rather than closed**, because each would take what the
-operator ruled out: recognizing a bin by how it was built, writing at KeePass's own delete, or
-repairing after a merge. A copy taken before the authority was created makes a bin of its own that
-no record names once the copies meet. An import with Create new IDs brings a copy of a bin under a
-new identifier that no record names. A bin made after the recorded bin was deleted for good is
-recorded
-only at the plugin's next write, and a merge before it can leave it an ordinary group. And a store
-started again passes over every record under the key it sets aside. `docs/access-control.md` names
-the merges and what the operator checks after them.
+**A bin no write of the plugin recorded stays open, and this is stated rather than closed.** Closing
+it would take what the operator ruled out: recognizing a bin by how it was built, writing at
+KeePass's own delete, or repairing after a merge. `docs/access-control.md` lists the examples and
+what the operator checks.
 
 ## What would falsify the design §131
 

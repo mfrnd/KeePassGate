@@ -227,8 +227,9 @@ third of its certificate's life, which is thirty days at most, and anything unre
 Recycle Bin under the root, as KeePass's own first delete would, and the plugin records it, so
 that every copy taken from then on deletes into the same bin and a merge keeps a
 former bin out of every program's reach: [`access-control.md`](access-control.md) states what that
-covers and what it leaves open. A copy taken earlier can hold a bin of its own, so copies are best
-synchronized before the authority is created.
+covers and what it leaves open. A copy taken earlier can hold a bin of its own, and a group that
+stopped being the bin earlier is not recorded. So synchronize the copies before creating the
+authority, and empty or delete every other group that was a bin.
 
 **A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names,
 the rules and the standing answers to a renewal are entries of the plugin's group, which need
