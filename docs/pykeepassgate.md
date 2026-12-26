@@ -32,8 +32,9 @@ uv tool install pykeepassgate     # or the command line on its own
 [PyPI](https://pypi.org/project/pykeepassgate/), and the release to install is a release the plugin
 it talks to is not behind: a client works with a plugin of its own major version whose major and
 minor it does not lead, whatever the patch on either side, as [Check the gate](#check-the-gate)
-describes. One dependency, `cryptography`, because the gate hands over a PKCS#12 and Python's `ssl`
-reads PEM. Everything else, the command line included, is the standard library.
+describes. It needs Python 3.14 or later and one dependency, `cryptography`, because the gate hands
+over a PKCS#12 and Python's `ssl` reads PEM. Everything else, the command line included, is the
+standard library.
 
 ## Pair
 
