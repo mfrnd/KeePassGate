@@ -1,5 +1,10 @@
+using System;
+using System.IO;
+using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using KeePassGate.Authority;
+using Org.BouncyCastle.Pkcs;
+using Org.BouncyCastle.Security;
 
 namespace KeePassGate.Testing
 {
@@ -34,8 +39,37 @@ namespace KeePassGate.Testing
         /// </remarks>
         public static X509Certificate2 WithKeyFile(this CertifiedKey certified)
         {
-            var pkcs12 = certified.ToPkcs12();
-            return new X509Certificate2(pkcs12, (string)null, X509KeyStorageFlags.Exportable);
+            return LoadWithKeyFile(certified.ToPkcs12());
+        }
+
+        /// <summary>
+        /// The certificate in a PKCS#12 without a password, with its key in a container of its own.
+        /// For the caller to dispose.
+        /// </summary>
+        /// <remarks>
+        /// **The entry is renamed first**, because Windows names the container after the entry, and
+        /// the plugin gives every entry one name. Of two keys loaded at one moment under one name,
+        /// the first certificate disposed takes the file of both: with two other threads loading and
+        /// disposing keys, 26 of 244 keys were lost while their certificate was held, and none of
+        /// 277 under names of their own.
+        /// </remarks>
+        public static X509Certificate2 LoadWithKeyFile(byte[] pkcs12)
+        {
+            var store = new Pkcs12StoreBuilder().Build();
+            using (var given = new MemoryStream(pkcs12))
+            {
+                store.Load(given, Array.Empty<char>());
+            }
+
+            var alias = store.Aliases.Single(store.IsKeyEntry);
+
+            var renamed = new Pkcs12StoreBuilder().Build();
+            renamed.SetKeyEntry(Guid.NewGuid().ToString(), store.GetKey(alias), store.GetCertificateChain(alias));
+            using (var saved = new MemoryStream())
+            {
+                renamed.Save(saved, Array.Empty<char>(), new SecureRandom());
+                return new X509Certificate2(saved.ToArray(), (string)null, X509KeyStorageFlags.Exportable);
+            }
         }
     }
 }
