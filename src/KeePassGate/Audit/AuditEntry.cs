@@ -30,8 +30,8 @@ namespace KeePassGate.Audit
     /// the request already read, never read again for the line; the operator's revocation, which no
     /// request asked for, names the client key it revokes, beside each certificate of that client
     /// the copy admitted, read from the store once before the dialog's OK is applied. Null wherever
-    /// no admission stands behind the line: a pairing nobody approved, and a certificate refused
-    /// before or without an admission.
+    /// no admission stands behind the line: a pairing nobody approved, a certificate refused before
+    /// or without an admission, and a line about the store.
     ///
     /// The reason is a phrase this plugin chose from a fixed set, never text a caller sent. A log
     /// that echoed a request would be a log an attacker could write into.
@@ -40,37 +40,31 @@ namespace KeePassGate.Audit
     /// a record, a truncated write costs one record, and appending needs no rewriting of what came
     /// before.
     ///
-    /// **Every value is a string, including the decision**, so that a line says
-    /// `"decision":"refused"` rather than `false`, which is a word a person skimming a file can see
-    /// rather than a flag they have to remember the sense of. The exceptions are the six members
-    /// that can have nothing to say, and `removedProfiles`, the one list, an array of strings. The
-    /// six are `database`, `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt`, each
+    /// **The decision is a word**, so that a line has `"decision":"refused"` rather than `false`,
+    /// which a person skimming a file can read rather than a flag they have to remember the sense
+    /// of.
+    ///
+    /// **Three kinds of line, in one form.** Most state what the rules decided about a request, and
+    /// their decision is `permitted` or `refused`. A line about an admission, which no rule decides,
+    /// carries the operator's word or the act's: a pairing or a renewal `approved`, `refused` or
+    /// `unanswered`, and a revocation `revoked`, the operator's or a client's own. A line about the
+    /// store or its authority carries the act's. Their own words keep `permitted` meaning one
+    /// thing, that the rules allowed something.
+    ///
+    /// **Every line has the first nine members**, `at` to `reason`, and one that does not apply is
     /// written as a bare `null` rather than left out, because a reader that has to tell "absent"
-    /// from "not applicable" is a reader that will guess.
-    ///
-    /// **Two kinds of line, in one form.** Most say what the rules decided about a request, and
-    /// their decision is `permitted` or `refused`. The rest say what happened to an admission, which
-    /// no rule decides: a pairing or a renewal as the operator answered it, `approved`, `refused`
-    /// or `unanswered`, and a revocation, `revoked`, the operator's or a client's own. Their own
-    /// words keep `permitted` meaning one thing, that the rules allowed something.
-    ///
-    /// **Four members are written only where they apply.** `removedProfiles` is a list of names on
-    /// a refusal that profiles the operator removed would have permitted;
-    /// `invitation` names the invitation a pairing arrived on, and `issued` the admission key an
-    /// approval admitted, on a pairing or a renewal; `requested` names the identifier a request
-    /// asked for when it reached no node. None is a question every line answers, and written as
-    /// `null` on every other line each would change every line to explain a few.
+    /// from "not applicable" is a reader that will guess. Every further member belongs to one kind
+    /// of line and is written on it alone: as `null` on every other line each would change every
+    /// line to explain a few. `docs/audit.md` describes each.
     ///
     /// **That null is why `JsonBody` cannot read a line back**, since that reader takes strings and
     /// arrays of strings and nothing else. It is a real cost and it is paid deliberately: the lines
     /// it refuses are exactly the interesting ones, a question that never reached a node, which is
     /// every certificate this authority issued and the gate refused, and nothing in the plugin
-    /// parses a line back: the one reader, `JsonLinesAudit.LastSeen`, finds `at` and
-    /// `admissionKey` by position for the authority chooser. A line with no admission key is a
-    /// pairing, asked for by a program holding no certificate yet and named by its invitation
-    /// instead; any other is written only by a defect, since a caller that proved nothing to this
-    /// authority is not written down at all. The reader this file is written for is whatever the
-    /// operator already greps with.
+    /// parses a line back: the one reader, `JsonLinesAudit.LastSeen`, finds the members it needs
+    /// by position for the choosers. A decision of the rules always names an admission key, since a
+    /// caller that proved nothing to this authority is not written down at all. The reader this
+    /// file is written for is whatever the operator already greps with.
     /// </remarks>
     public sealed class AuditEntry
     {
@@ -474,9 +468,8 @@ namespace KeePassGate.Audit
         /// Always present, including as `null`, because a reader that has to tell "absent" from
         /// "not applicable" is a reader that will guess. A missing member reads as a log written by
         /// a different version; an explicit null reads as a question that did not arise. The
-        /// exceptions are <see cref="RemovedProfiles"/>, <see cref="Invitation"/>,
-        /// <see cref="Issued"/> and <see cref="Requested"/>, for the reason the class gives: each
-        /// belongs to one kind of line, whose reason or decision already says it is there.
+        /// members after `reason` are the exceptions, for the reason the class gives: each belongs
+        /// to one kind of line, whose reason or decision already tells that it is there.
         /// </remarks>
         public string Line()
         {

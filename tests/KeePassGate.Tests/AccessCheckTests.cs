@@ -258,8 +258,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_refused_certificate_is_written_down_by_its_own_key_and_no_client()
         {
-            // No record stands behind it, so there is no client key to name; the admission key is
-            // the one the Clients page revoked.
+            // No record stands behind it, so there is no client key to name.
             ClientIdentity refused;
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {

@@ -23,7 +23,7 @@ namespace KeePassGate.Pipeline
     /// **A refused certificate this authority issued is not anonymous**, and is kept apart from
     /// one that proved nothing. It admits nobody, exactly as a stranger does, but it carries its
     /// admission key and why it was refused, so the router can write the refusal down against the
-    /// key the Clients page revoked. A certificate from somewhere else carries neither: it names
+    /// certificate the operator issued. A certificate from somewhere else carries neither: it names
     /// nobody the operator issued, and recording it would let anybody who reaches the port grow the
     /// audit.
     /// </remarks>
@@ -102,9 +102,10 @@ namespace KeePassGate.Pipeline
         /// keeps. Null for anybody who is not paired.
         /// </summary>
         /// <remarks>
-        /// The key the operator knows a client by, `CA.md` §223, since every count and naming of
-        /// clients on the KPG tab goes by it. <see cref="AdmissionKey"/> is the certificate on this
-        /// connection, which is the one a revocation takes away. Every audit line about this
+        /// The key the operator knows a client by, `CA.md` §217, since every count and naming of
+        /// clients on the KPG tab goes by it, and which a revocation there names, with every
+        /// certificate under it. <see cref="AdmissionKey"/> is the certificate on this connection,
+        /// which is the one the client can give up. Every audit line about this
         /// client names both, under the names `/gate/whoami` answers them by, and this is where
         /// the rules' lines take the client key from, so naming it costs no read of its own.
         /// </remarks>

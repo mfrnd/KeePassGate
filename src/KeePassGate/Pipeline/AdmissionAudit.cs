@@ -22,8 +22,9 @@ namespace KeePassGate.Pipeline
     /// names the admission key of the certificate it issued and the client key made from that
     /// certificate; its asker holds no certificate yet, so it names no certificate that asked, and
     /// a pairing nobody approved names no client either. A renewal names the certificate that asked
-    /// and, approved, the certificate issued in its place. A revocation names the certificate it
-    /// takes away. A line naming a client names it by the client key its record carries, which a
+    /// and, approved, the certificate issued in its place. A certificate taken away, by its client
+    /// or by the operator, is named by its line. The operator's revocation names the client, on a
+    /// line for each certificate it ended, or on a single line naming no certificate. A line naming a client names it by the client key its record carries, which a
     /// renewal copies, so it is the same before and after, and which a pairing makes under a label
     /// as no certificate's admission key. **Never a profile**: none of these lines names what a client
     /// asked for, was approved for or kept, because which profiles a client holds is in its record,

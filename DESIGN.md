@@ -2761,19 +2761,19 @@ which agent read which entry belongs in neither; `KEEPASSGATE_AUDIT_FILE` names 
 eight megabytes keeping one previous file, which is the smallest thing that stops an unbounded file
 while leaving the recent past readable. The size is checked before each pass of the writer rather
 than before each line, so a file set aside has passed eight megabytes by at most the lines of a
-pass, which is well under a megabyte. And **every value it carries is a string**, the decision
-included, so a line says `"decision":"refused"` rather than `false` and a person skimming the file
-reads a word rather than a flag whose sense they have to remember; `removedProfiles`, the one list,
-is an array of strings. A member with nothing to say is written as an explicit `null` rather than
+pass, which is typically well under a megabyte. And **the decision is a word**, so a line has
+`"decision":"refused"` rather than `false` and a person skimming the file
+reads a word rather than a flag whose sense they have to remember. A member every line has is
+written as an explicit `null` where it does not apply rather than
 left out, because a reader that has to tell "absent" from "not applicable" is a reader that will
-guess, and a missing member reads as a log written by a different version.
+guess, and a missing member reads as a log written by a different version; `docs/audit.md` lists
+the members, and those that a single kind of line has.
 
 **That null is why `JsonBody` cannot read a line back**, and this corrects a claim made here
 earlier. The all-strings shape was argued for partly on the plugin being able to read its own audit
 with the reader it already has, and it cannot: that reader takes strings and arrays of strings, so
 the lines it refuses are precisely the interesting ones, a question that never reached a node, which
-every refused certificate is. A line with no admission key is a pairing, whose asker holds no
-certificate yet and which names its invitation instead; any other is written only by a defect,
+every refused certificate is. A decision of the rules always names an admission key,
 since a caller that proved nothing to this authority is not written down at all. The shape is kept
 on its first reason alone. The plugin reads the audit back for one thing only, when each client
 last made a request, which the window asking which authority to keep shows, and it finds `at` and
