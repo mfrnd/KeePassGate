@@ -11,7 +11,13 @@ namespace KeePassGate.Transport
     public sealed class GateOptions
     {
         /// <summary>
-        /// Nothing standard, and nothing a browser reaches by accident. It binds loopback only.
+        /// No standard port. It binds loopback only, which a web page open in a browser on the
+        /// machine reaches as well as a program does.
+        ///
+        /// Inside the range Windows gives out by itself, 49152 to 65535, so another program or a
+        /// block Windows reserves can hold it. The gate then stays down and names the reason, and
+        /// the operator sets another port; a lower default would not be safe either, since the
+        /// range can be moved.
         /// </summary>
         public const int DefaultPort = 51776;
 

@@ -54,6 +54,19 @@ namespace KeePassGate.Tests
             Assert.That(_second.Holders, Is.EqualTo(1));
         }
 
+        [TestCase("localhost")]
+        [TestCase("app.localhost")]
+        [TestCase("0011.2233.kpg")]
+        public void A_name_no_gate_key_makes_is_answered_without_reading_the_open_databases(string name)
+        {
+            var targets = new FakeGateTargets(_first) { Throws = new AssertionException("the open databases were read") };
+
+            using (var resolution = new GateResolver(targets, _log).Resolve(name))
+            {
+                Assert.That(resolution.Outcome, Is.EqualTo(GateOutcome.NoMatch));
+            }
+        }
+
         [Test]
         public void A_name_asked_while_KeePass_cannot_be_read_goes_unanswered_and_is_logged()
         {

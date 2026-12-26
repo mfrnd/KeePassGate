@@ -169,6 +169,17 @@ namespace KeePassGate.Gate
                 return GateResolution.NoName();
             }
 
+            // Before the open databases are read, which holds KeePass's thread still: a web page
+            // open in the operator's browser can have it ask for `https://localhost:<port>/`, and
+            // no name a browser sends has this shape. A program that sends the shape still costs a
+            // hold, `GateListener.Take`.
+            byte[] nonce;
+            byte[] tag;
+            if (!SniName.TryParse(serverName, out nonce, out tag))
+            {
+                return GateResolution.NoMatch();
+            }
+
             IReadOnlyList<IGateTarget> candidates;
             try
             {

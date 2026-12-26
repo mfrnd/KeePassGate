@@ -622,8 +622,10 @@ per-source cap would mean nothing here, since the gate binds loopback and every 
 `127.0.0.1`, whatever arrives through a tunnel included. Closing it
 would mean reserving slots for connections whose name has resolved, or evicting the oldest that
 has not, and that is a decision this design has not taken. What it costs is availability and
-nothing else: no secret and no write is reachable from a slot. `GateListener.Take` carries the same
-concession beside the code.
+nothing else: no secret and no write is reachable from a slot. A name of the gate's shape costs
+KeePass's thread a hold as well, for the read of the open stores the name is compared with, whoever
+sent it; a name of any other shape, `localhost` from a browser among them, is dropped before that
+read. `GateListener.Take` carries the same concession beside the code.
 
 ## 5. Identity, and what a certificate means §111
 

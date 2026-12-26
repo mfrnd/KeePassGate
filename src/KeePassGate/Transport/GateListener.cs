@@ -637,12 +637,14 @@ namespace KeePassGate.Transport
         /// the oldest that has not, and that is a design decision rather than a fix.
         ///
         /// What it costs is the gate's availability and nothing else: no secret is reachable from a
-        /// slot and no write, and since each slot holds a thread of the gate's own, see `Started`,
-        /// none of them holds anything KeePass is waiting on. The ceiling goes on doing what it is
-        /// for, which is bounding how many of those threads a stranger can make. The peer it leaves
-        /// is somebody under another Windows account, or a user on the far end of the tunnel the
-        /// documentation recommends, since local code running as the operator is conceded
-        /// throughout anyway.
+        /// slot and no write, and each slot holds a thread of the gate's own, see `Started`. A
+        /// connection whose name has the gate's shape also holds KeePass's thread still, once and
+        /// for a read of the open databases' stores, before the name is compared, `GateResolver`.
+        /// The ceiling bounds how many of either a stranger can have waiting at once. The peer it
+        /// leaves is somebody under another Windows account, or a user on the far end of the tunnel
+        /// the documentation recommends, since local code running as the operator is conceded
+        /// throughout anyway. A page in the operator's browser can take a slot as well, and holds
+        /// nothing of KeePass's.
         /// </remarks>
         private bool Take(TcpClient client)
         {

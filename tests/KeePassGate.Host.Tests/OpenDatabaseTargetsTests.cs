@@ -645,7 +645,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>A server name no open database answers to, as any peer may send.</summary>
-        private const string Stranger = "stranger.kpg";
+        private static readonly string Stranger = SniName.For(new byte[32]);
 
         /// <summary>The server name a client of this target sends.</summary>
         private static string NameOf(IGateTarget target)
