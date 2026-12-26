@@ -42,10 +42,11 @@ repos:
         # `test_credentials.py` asserts that the identity it wrote holds a private key, and
         # the way it asks is the header this hook looks for. `credentials.py` tells a key held
         # in the clear from an encrypted key by the same headers, and `test_key_password.py`
-        # asserts which of the two a file was written as. A vector or a test that names a
-        # thing is not the thing, which is the same reason `pyproject.toml` carries per-file
-        # ignores for the tests.
-        exclude: '^(src/pykeepassgate/credentials|tests/pykeepassgate/test_(credentials|key_password))\.py$'
+        # asserts which of the two a file was written as. `test_cli_api.py` and
+        # `test_renewal.py` hold the header around text that is no key. A vector or a test that
+        # names a thing is not the thing, which is the same reason `pyproject.toml` carries
+        # per-file ignores for the tests.
+        exclude: '^(src/pykeepassgate/credentials|tests/pykeepassgate/test_(cli_api|credentials|key_password|renewal))\.py$'
 
   - repo: local
     hooks:
