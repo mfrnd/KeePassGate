@@ -406,7 +406,8 @@ Clients and Profiles pages, which read the store as the seal leaves it from the 
 grant editor are worth reading before **OK**: a client back on the list that was revoked, or a name
 back that was removed, is a decision that was lost with no record, and can be taken away again on
 the same dialog. **Seal again** in the window holds the seal, like every other press on the tab, and
-the settings dialog's **OK** writes it, with whatever else the dialog holds, in a single write;
+the settings dialog's **OK** writes it, with whatever else the dialog holds, in a single write, over
+the store as it stands then, with anything a synchronize brought in since;
 **Cancel** on either takes it away. The gate answers `stopped` until **OK**. The audit records the
 seal, [Sealing the store again](audit.md#sealing-the-store-again).
 

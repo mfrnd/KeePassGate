@@ -3863,15 +3863,15 @@ each of which the seal writes the same refusal (L2s there). The press writes no 
 the row or the switch it writes for refused already while its version was lost, so nothing that
 arrives below changes with the press (§617, as run).
 
-**What its page has to state.** Whatever is not on the page when the operator confirms is not in
-the new summary entry, so the press makes a loss permanent in that copy. From the deletion
-records the page can show that a revocation, a removal or a version of a certain rule was
-deleted, since an identifier holds its kind and a keyed hash of its subject, and for those the
-press writes the refusal down. It cannot show a decision lost in both of its carriers with no
-deletion record, as a script, a merge that keeps no record or a file written over leaves it. The
-page states plainly that it cannot know what was deleted without a record and that confirming
-makes the shown state the state, and the tab lists what is in force, so that it can be checked
-first (§636).
+**Its page has to state its limits.** A record missing from the store as OK writes the seal is
+missing from the new summary entry, so the seal makes a loss permanent in that copy. From the
+deletion records the page can show that a revocation, a removal or a version of a certain rule was
+deleted, since an identifier holds its kind and a keyed hash of its subject, and for those the press
+writes the refusal down. It cannot show a decision lost in both of its carriers with no deletion
+record, as a script, a merge that keeps no record or a file written over leaves it. The page states
+plainly that it cannot know what was deleted without a record and that sealing accepts the current
+state, which is the store as OK finds it (§625), and the tab lists what is in force, so that it can
+be checked first (§636).
 
 **What the reading lists of a stopped store** (built; as measured in
 `papers/ground/measured-seal.md` on `spikes/storage-survival`, which listed it with `probe/read.py`
