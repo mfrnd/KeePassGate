@@ -322,7 +322,7 @@ namespace KeePassGate.Host.Tests.Live
             // without asking is not a failure of anything, and neither is lifting it.
             var failures = LiveSession.FailuresIn(_pluginLog);
             var refusals = failures
-                .Where(line => line.Contains("refused a certificate with no admission record: " + old))
+                .Where(line => line.Contains("refused a certificate with no admission in force: " + old))
                 .ToArray();
             var inThisSession = failures
                 .Where(line => line.Contains("a renewal by " + renewed + " was refused in this session"))

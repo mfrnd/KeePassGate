@@ -2876,7 +2876,7 @@ name that will not read stops the store, §139, so no request is decided over a 
 names to damage.
 
 **A certificate this authority issued is written down when an operation refuses it**, by its admission key,
-with the reason the credential check gave and no node. It has no admission record, or is outside
+with the reason the credential check gave and no node. No admission of it is in force, or it is outside
 its dates, or is not a client certificate, so no rule is asked; but a revoked client still trying is
 exactly what the operator who revoked it opens this file to see, and until this it was answered
 `401` and left a line nowhere. A caller with no certificate, or with one from another authority,

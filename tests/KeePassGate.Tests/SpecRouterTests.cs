@@ -961,10 +961,10 @@ namespace KeePassGate.Tests
                 var identity = ClientCredentials.For(certificate, _ours, _log);
 
                 Assert.That(identity.IsPaired, Is.False);
-                Assert.That(_log.Warnings.Any(w => w.Message.Contains("no admission record")), Is.True);
+                Assert.That(_log.Warnings.Any(w => w.Message.Contains("no admission in force")), Is.True);
                 Assert.That(identity.AdmissionKey, Is.EqualTo(CertificateDigest.Of(certificate)),
                     "a certificate this authority issued is still one the audit can name");
-                Assert.That(identity.Refusal, Is.EqualTo("this certificate has no admission record"));
+                Assert.That(identity.Refusal, Is.EqualTo("no admission of this certificate is in force"));
             }
         }
 

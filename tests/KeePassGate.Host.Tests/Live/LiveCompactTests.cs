@@ -276,7 +276,7 @@ namespace KeePassGate.Host.Tests.Live
             // and the certificate given up is refused each time it is presented, as it is meant to be.
             var unexpected = LiveSession.FailuresIn(_pluginLog)
                 .Where(line => !(line.Contains("serving a database whose store is ") && line.Contains("% full")))
-                .Where(line => !line.Contains("refused a certificate with no admission record: " + _givenUpKey))
+                .Where(line => !line.Contains("refused a certificate with no admission in force: " + _givenUpKey))
                 .ToArray();
 
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));

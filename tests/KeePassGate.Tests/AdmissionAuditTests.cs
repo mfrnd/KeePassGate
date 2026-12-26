@@ -442,7 +442,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Refused(Database, certificate, "this certificate has no admission record");
+                return ClientIdentity.Refused(Database, certificate, "no admission of this certificate is in force");
             }
         }
 

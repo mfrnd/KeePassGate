@@ -128,7 +128,7 @@ namespace KeePassGate.Tests
 
             var line = _audit.Entries.Single();
             Assert.That(line.Permitted, Is.False, method + " " + path);
-            Assert.That(line.Reason, Does.Contain("no admission record"), method + " " + path);
+            Assert.That(line.Reason, Does.Contain("no admission of this certificate"), method + " " + path);
         }
 
         [TestCaseSource(nameof(Changes))]

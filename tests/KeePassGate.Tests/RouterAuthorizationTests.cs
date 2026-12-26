@@ -178,7 +178,7 @@ namespace KeePassGate.Tests
             ClientIdentity refused;
             using (var certificate = _minted.IssueClientToRead("agent-fictitious"))
             {
-                refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
+                refused = ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force");
             }
 
             var context = Ask(refused);
@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             Assert.That(recorded.AdmissionKey, Is.EqualTo(refused.AdmissionKey));
             Assert.That(recorded.OperationId, Is.EqualTo("readEntry"));
             Assert.That(recorded.Node, Is.Null);
-            Assert.That(recorded.Reason, Is.EqualTo("this certificate has no admission record"));
+            Assert.That(recorded.Reason, Is.EqualTo("no admission of this certificate is in force"));
         }
 
         [Test]

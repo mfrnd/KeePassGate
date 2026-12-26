@@ -263,7 +263,7 @@ namespace KeePassGate.Tests
             ClientIdentity refused;
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
-                refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
+                refused = ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force");
             }
 
             _check.Refuse(refused, "readEntry");
@@ -392,7 +392,7 @@ namespace KeePassGate.Tests
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 _check.Refuse(
-                    ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record"),
+                    ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force"),
                     "updateEntry",
                     lines);
             }
@@ -400,7 +400,7 @@ namespace KeePassGate.Tests
             _check.Write(lines);
 
             Assert.That(_audit.Entries.Single().Permitted, Is.False);
-            Assert.That(_audit.Entries.Single().Reason, Is.EqualTo("this certificate has no admission record"));
+            Assert.That(_audit.Entries.Single().Reason, Is.EqualTo("no admission of this certificate is in force"));
         }
 
         [Test]

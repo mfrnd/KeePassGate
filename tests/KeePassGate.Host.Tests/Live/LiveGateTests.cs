@@ -159,7 +159,7 @@ namespace KeePassGate.Host.Tests.Live
         public void The_only_thing_reported_was_the_refusal_this_test_asked_for()
         {
             var unexpected = LiveSession.FailuresIn(_pluginLog)
-                .Where(line => !line.Contains("refused a certificate with no admission record"))
+                .Where(line => !line.Contains("refused a certificate with no admission in force"))
                 .ToArray();
 
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));
@@ -171,7 +171,7 @@ namespace KeePassGate.Host.Tests.Live
             // Both halves. The fixed half says a refusal happened; the digest says which
             // certificate, which is the half an operator needs and the half a test that matched
             // only the prefix would never have missed going away.
-            Assert.That(_pluginLog, Does.Contain("refused a certificate with no admission record"));
+            Assert.That(_pluginLog, Does.Contain("refused a certificate with no admission in force"));
             Assert.That(_pluginLog, Does.Contain(_refusedDigest));
         }
 
@@ -182,7 +182,7 @@ namespace KeePassGate.Host.Tests.Live
             // otherwise pass a session in which the record never landed and every single request
             // was refused, which is exactly the failure the admitted half is meant to catch.
             var refusals = LiveSession.FailuresIn(_pluginLog)
-                .Count(line => line.Contains("refused a certificate with no admission record"));
+                .Count(line => line.Contains("refused a certificate with no admission in force"));
 
             Assert.That(refusals, Is.EqualTo(1), _pluginLog);
         }

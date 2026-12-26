@@ -484,6 +484,42 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_store_that_stops_between_reading_the_word_and_the_admission_is_answered_its_word()
+        {
+            using (var certificate = IssueAndAdmit())
+            {
+                var hold = new LockAfterFirstRead(() => DeleteForGood(Entry(StoreKinds.Head)));
+                using (var targets = new OpenDatabaseTargets(delegate { return _open; }, null, hold, _log))
+                using (var target = targets.Current().Single())
+                {
+                    var paired = ClientCredentials.For(certificate, target, _log);
+                    Assume.That(paired.IsPaired, Is.True);
+                    hold.Armed = true;
+
+                    Assert.That(ClientCredentials.For(certificate, target, _log).UnavailableError, Is.EqualTo("stopped"));
+                }
+            }
+        }
+
+        [Test]
+        public void A_client_judged_again_as_its_store_stops_is_answered_the_store_s_word()
+        {
+            using (var certificate = IssueAndAdmit())
+            {
+                var hold = new LockAfterFirstRead(() => DeleteForGood(Entry(StoreKinds.Head)));
+                using (var targets = new OpenDatabaseTargets(delegate { return _open; }, null, hold, _log))
+                using (var target = targets.Current().Single())
+                {
+                    var paired = ClientCredentials.For(certificate, target, _log);
+                    Assume.That(paired.IsPaired, Is.True);
+                    hold.Armed = true;
+
+                    Assert.That(ClientCredentials.Again(paired, target, _log).UnavailableError, Is.EqualTo("stopped"));
+                }
+            }
+        }
+
+        [Test]
         public void A_database_opened_again_is_served_as_itself_before_the_unlock_is_announced()
         {
             // KeePass opens the file into its document and asks its own questions before it raises
