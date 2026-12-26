@@ -319,7 +319,6 @@ namespace KeePassGate.Ui
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(LogicalToDeviceUnits(75), 0),
-                DialogResult = DialogResult.OK,
                 Margin = new Padding(0, 0, LogicalToDeviceUnits(Spacing.Gap), 0)
             };
 
@@ -331,11 +330,12 @@ namespace KeePassGate.Ui
                 {
                     Keep();
 
-                    if (!Applied)
+                    // Refused, the window stays open with the reason written on it, and a defect
+                    // above leaves it open as well: only a port taken closes it, so the button
+                    // carries no `DialogResult` of its own.
+                    if (Applied)
                     {
-                        // Refused. The window stays open, because the reason is written on it and
-                        // closing would be answering the operator by taking the answer away.
-                        DialogResult = DialogResult.None;
+                        DialogResult = DialogResult.OK;
                     }
                 });
             };

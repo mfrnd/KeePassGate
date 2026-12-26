@@ -493,7 +493,7 @@ namespace KeePassGate.Tests
                 Assert.That(window.AcceptButton, Is.SameAs(ok), "Enter takes what is in the box");
                 Assert.That(window.CancelButton, Is.SameAs(cancel), "Escape leaves it alone");
 
-                Assert.That(ok.DialogResult, Is.EqualTo(DialogResult.OK));
+                Assert.That(ok.DialogResult, Is.EqualTo(DialogResult.None), "only a port taken closes the window");
                 Assert.That(cancel.DialogResult, Is.EqualTo(DialogResult.Cancel));
 
                 // Cancel on the outside, OK beside it, which is the order Windows uses and the
