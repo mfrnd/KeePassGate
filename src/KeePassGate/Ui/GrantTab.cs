@@ -353,8 +353,8 @@ namespace KeePassGate.Ui
         /// <summary>What the tab shows where a choice could not be applied; the log holds why.</summary>
         public const string ChoiceNotTaken = "The choice could not be applied. The log holds the reason.";
 
-        /// <summary>What the tab shows where a choice was taken and the table could not be drawn again; the log holds why.</summary>
-        public const string ChoiceNotDrawn = "The choice waits for OK, and the table could not be drawn again. The log holds the reason.";
+        /// <summary>What the tab shows where the table could not be drawn; the log holds why.</summary>
+        public const string NotDrawn = "The table could not be drawn. Changes made still wait for OK. The log holds the reason.";
 
         /// <summary>What the tab shows where a list of choices could not be opened; the log holds why.</summary>
         public const string PickerNotOpened = "The list could not be opened. The log holds the reason.";

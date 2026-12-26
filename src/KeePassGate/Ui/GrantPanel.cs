@@ -74,12 +74,6 @@ namespace KeePassGate.Ui
         /// </summary>
         private int _band = Spacing.Gap;
 
-        /// <summary>
-        /// How many presses the sheet took, so that a failure after a press can tell whether the
-        /// press is on the sheet.
-        /// </summary>
-        private int _pressed;
-
         /// <summary>The masks' own font, built again whenever the panel's changes.</summary>
         private Font _monospace;
 
@@ -380,7 +374,7 @@ namespace KeePassGate.Ui
             var complaint = _sheet.Set(profile, mask);
             if (complaint == null)
             {
-                Pressed(profile);
+                Populate(profile);
             }
 
             return complaint;
@@ -395,7 +389,7 @@ namespace KeePassGate.Ui
         {
             if (!_populating && _sheet.PressBox())
             {
-                Pressed(null);
+                Populate();
             }
         }
 
@@ -425,12 +419,6 @@ namespace KeePassGate.Ui
             Populate();
         }
 
-        /// <summary>A press the sheet took: counted, and the table drawn again on the profile pressed.</summary>
-        private void Pressed(string profile)
-        {
-            _pressed++;
-            Populate(profile);
-        }
 
         /// <summary>
         /// Opens the picker for a row, which is what clicking its rule does.
@@ -1517,7 +1505,6 @@ namespace KeePassGate.Ui
                 {
                     using (drop)
                     {
-                        var pressed = _pressed;
                         try
                         {
                             keys.Dispose();
@@ -1528,10 +1515,9 @@ namespace KeePassGate.Ui
                             // Named rather than swallowed whole, and reported on the tab, because
                             // an ordinary failure of the user interface is no defect for
                             // `WindowHandlers` to record, and the operator at this tab is the one
-                            // to tell. The sentence tells which happened: a choice the sheet took
-                            // before the redraw failed is written at OK.
+                            // to tell. A redraw that failed is told by `Populate` itself.
                             _log.Error("a grant picker could not be closed cleanly", error);
-                            Warn(_pressed > pressed ? GrantTab.ChoiceNotDrawn : GrantTab.ChoiceNotTaken);
+                            Warn(GrantTab.ChoiceNotTaken);
                         }
                     }
                 });
@@ -2063,7 +2049,7 @@ namespace KeePassGate.Ui
         {
             if (row != null && _sheet.Forget(row))
             {
-                Pressed(row.Profile);
+                Populate(row.Profile);
             }
         }
 
@@ -2196,6 +2182,7 @@ namespace KeePassGate.Ui
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
                 _log.Error("the grant table could not be drawn", error);
+                Warn(GrantTab.NotDrawn);
             }
             finally
             {
