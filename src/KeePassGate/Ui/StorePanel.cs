@@ -464,6 +464,10 @@ namespace KeePassGate.Ui
         /// place among them, from 1 for the newest, and is cut where that place is past what is
         /// kept. Only records counting by their history are weighed, each item by
         /// `StoreCandidate.Size`.
+        ///
+        /// **By its place, where KeePass goes by the modification time**: the two part only where an
+        /// entry was edited under a clock behind the clock of an earlier version. The line can then
+        /// be missing, or show where OK stops nothing.
         /// </remarks>
         internal static void Cuts(StoreReading stored, int? items, long? size, out int records, out bool keyLost)
         {
