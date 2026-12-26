@@ -162,6 +162,10 @@ namespace KeePassGate.Host.Tests
                 var written = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, null)
                     .WriteAdmission(database.Database, admission);
                 Assert.That(written.Ok, Is.True, "the pairing was written: " + written.Reason);
+                using (var reading = new KdbxStore(database.Database, GateVersion.Current, null).Read())
+                {
+                    Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EquivalentTo(profiles), "and its profiles with it");
+                }
 
                 if (withAnswer)
                 {

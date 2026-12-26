@@ -427,20 +427,26 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void An_entry_created_through_the_gate_holds_its_password_protected_in_memory()
+        public void An_entry_created_through_the_gate_holds_its_protected_values_protected_in_memory()
         {
             var answer = Asked(
                 "POST",
                 "/groups/{group}/entries",
-                Bodies.Of(("Title", "another invented service"), ("Password", Password)));
+                Bodies.Of(
+                    ("Title", "another invented service"),
+                    ("Password", Password),
+                    ("fields", Bodies.Map(("PIN", new[] { ("value", Password), ("protected", "true") })))));
 
             Assert.That(answer.Status, Is.EqualTo(201), answer.Document());
 
             var created = _group.Entries.Single(entry => !ReferenceEquals(entry, _entry));
-            var password = created.Strings.Get(PwDefs.PasswordField);
-            Assert.That(password.IsProtected, Is.True);
-            Assert.That(KeePassMemory.KeepsText(password), Is.False);
-            Assert.That(Encoding.UTF8.GetString(password.ReadUtf8()), Is.EqualTo(Password));
+            foreach (var name in new[] { PwDefs.PasswordField, "PIN" })
+            {
+                var value = created.Strings.Get(name);
+                Assert.That(value.IsProtected, Is.True, name);
+                Assert.That(KeePassMemory.KeepsText(value), Is.False, name);
+                Assert.That(Encoding.UTF8.GetString(value.ReadUtf8()), Is.EqualTo(Password), name);
+            }
         }
 
         [Test]

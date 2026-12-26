@@ -1973,11 +1973,11 @@ namespace KeePassGate.Host.Tests
             string how, int status, string word, string why)
         {
             // The real form over the real target's reading, standing while a reading serves: a
-            // second authority brought in, the authority retired beside others, or the database
-            // closed, and the form's next reading ends the dialog. The request is answered with the
-            // store's word, as a reading before a dialog is, nothing is spent, and the audit writes
-            // no line: the store's word ended the dialog, not the time, which an unanswered line
-            // records. Nor does the log call the dialog unanswered.
+            // second authority brought in, a store without room, the authority retired, or the
+            // database closed, and the form's next reading ends the dialog. The request is answered
+            // with the store's word, as a reading before a dialog is, nothing is spent, and the
+            // audit writes no line: the store's word ended the dialog, not the time, which an
+            // unanswered line records. Nor does the log call the dialog unanswered.
             var store = new KdbxStore(_database.Database, GateVersion.Current, null);
             StoreSeeds.Name(store, "ops");
             var audit = new Lines();

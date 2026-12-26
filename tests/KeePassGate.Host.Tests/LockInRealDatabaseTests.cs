@@ -870,13 +870,16 @@ namespace KeePassGate.Host.Tests
                         _database.Database.Close();
                         open.Remove(_database.Database);
                         Assert.That(targets.Lock("C:\\invented\\Ideas.kdbx"), Is.True);
+
                         other.Database.Close();
                         open.Remove(other.Database);
-                        Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
+                        Assert.That(targets.Lock("C:\\invented\\ideas.kdbx"), Is.True);
+                        Assert.That(
+                            targets.Current().Count(target => target is LockedTarget), Is.EqualTo(2), "each lock answers for its own database");
 
-                        var answering = targets.Current().Where(target => target is LockedTarget).ToList();
-                        Assert.That(answering, Has.Count.EqualTo(1), "and the lock of the first still answers");
-                        Assert.That(answering[0].DatabaseId, Is.EqualTo(locked));
+                        Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
+                        Assert.That(
+                            targets.Current().Single().DatabaseId, Is.EqualTo(locked), "and the lock of the first still answers");
                     }
                 }
             }

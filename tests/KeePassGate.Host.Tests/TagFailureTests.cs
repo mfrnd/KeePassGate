@@ -75,8 +75,7 @@ namespace KeePassGate.Host.Tests
             _database.Save();
 
             // The entry's tag once before the hook stands, so that the digest kept for the
-            // attachment made above is taken while the gate can still read the attachment, and
-            // kept as that attachment is, outside the hook.
+            // attachment made above is kept as that attachment is, outside the hook.
             _vault.EntryTag(Uuid(_entry));
 
             ProtectedBinary.ExtCrypt = (data, flags, id) =>
@@ -137,10 +136,18 @@ namespace KeePassGate.Host.Tests
             Assert.That(_saves, Is.Zero, "nothing was saved");
         }
 
-        [Test]
-        public void An_attachment_that_failed_to_decrypt_once_is_tagged_once_it_decrypts()
+        [TestCase(false, TestName = "An attachment that failed to decrypt once is tagged once it decrypts")]
+        [TestCase(true, TestName = "A protected string that failed to decrypt once is tagged once it decrypts")]
+        public void A_value_that_failed_to_decrypt_once_is_tagged_once_it_decrypts(bool inAString)
         {
-            Plant("later.txt", "made through the hook");
+            if (inAString)
+            {
+                _entry.Strings.Set("PIN", new ProtectedString(true, Encoding.UTF8.GetBytes("made through the hook")));
+            }
+            else
+            {
+                Plant("later.txt", "made through the hook");
+            }
 
             _refusing = true;
             Assert.Throws<CryptographicException>(() => _vault.EntryTag(Uuid(_entry)));
@@ -155,11 +162,11 @@ namespace KeePassGate.Host.Tests
         [TestCase(true, TestName = "A digest that could not be kept once is taken again by the next tag")]
         public void A_tag_that_failed_once_is_taken_once_nothing_fails(bool keeping)
         {
-            // An attachment made with no hook standing, so the gate reads it. Its digest is kept
-            // as the attachment is, encrypted, in a container of KeePass's, and that container
-            // is made and read through the hook: refused on the way in, no digest is kept, and
-            // refused on the way out, the digest kept is not handed over. Neither failure is
-            // what the next tag is answered with.
+            // An attachment made with no hook standing, so the gate reads it in place. Its digest
+            // is kept as the attachment is, encrypted, in a container of KeePass's, and that
+            // container is made and read through the hook: refused on the way in, no digest is
+            // kept, and refused on the way out, the digest kept is not handed over. Neither failure
+            // is what the next tag is answered with.
             var hook = ProtectedBinary.ExtCrypt;
             ProtectedBinary.ExtCrypt = null;
             try

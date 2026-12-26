@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using KeePassGate.Transport;
+using KeePassLib.Security;
 using KeePassLib.Utility;
 using NUnit.Framework;
 
@@ -65,6 +66,29 @@ namespace KeePassGate.Host.Tests
             Assert.That(JsonBody.IsUsable(pair), Is.True);
             Assert.That(Kept(half), Is.False);
             Assert.That(JsonBody.IsUsable(half), Is.False);
+        }
+
+        [Test]
+        public void A_value_or_a_name_of_whitespace_alone_comes_back_from_the_file_empty()
+        {
+            // The reason a body is refused for it. A protected value is stored encrypted, so it
+            // comes back whole.
+            using (var database = TemporaryDatabase.New())
+            {
+                var entry = new KeePassLib.PwEntry(true, true);
+                entry.Strings.Set("open", new ProtectedString(false, " \t"));
+                entry.Strings.Set("protected", new ProtectedString(true, " \t"));
+                entry.Strings.Set("  ", new ProtectedString(false, "named by whitespace"));
+                database.RootGroup.AddEntry(entry, true);
+                database.Save();
+                database.SaveCloseAndReopen();
+
+                var strings = database.RootGroup.Entries.GetAt(0).Strings;
+                Assert.That(strings.ReadSafe("open"), Is.Empty);
+                Assert.That(strings.ReadSafe("protected"), Is.EqualTo(" \t"));
+                Assert.That(strings.Exists("  "), Is.False);
+                Assert.That(strings.ReadSafe(string.Empty), Is.EqualTo("named by whitespace"));
+            }
         }
 
         /// <summary>Whether KeePass writes a string into a `.kdbx` as it is.</summary>

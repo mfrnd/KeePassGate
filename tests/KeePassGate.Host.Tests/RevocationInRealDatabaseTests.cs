@@ -4,6 +4,7 @@ using System.Threading;
 using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
+using KeePassGate.Store;
 using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
@@ -63,6 +64,13 @@ namespace KeePassGate.Host.Tests
                 .Find(record.AdmissionKey);
 
             Assert.That(found, Is.Null, "the client is admitted again tomorrow");
+            using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())
+            {
+                Assert.That(
+                    reading.InForce.Taken(StoreKinds.Revoked),
+                    Has.Member(record.ClientKey),
+                    "the `revoked` record, which is what a merge carries to another copy, is not in the file");
+            }
         }
 
         [Test]
