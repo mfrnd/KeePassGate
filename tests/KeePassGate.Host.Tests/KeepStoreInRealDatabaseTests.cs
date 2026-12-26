@@ -763,6 +763,78 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void Nothing_is_written_at_an_open_a_read_an_unlock_or_a_synchronize_over_a_store_a_write_would_repair()
+        {
+            // `STORE.md` §630. Each copy holds everything a write sets right: an entry edited, the
+            // key's content unprotected, and a recycle bin no version records.
+            var ours = Seeded();
+            ours.Save();
+            var theirs = Opened(ours);
+            Spoiled(theirs, "edited there");
+            Spoiled(ours, "edited here");
+            ours.Database.Modified = false;
+
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                chooser.AskWhichStoreToKeep = (choice, name) => throw new AssertionException("nothing is to be asked");
+                Untouched(ours, targets, chooser, false);
+
+                Merge(ours, theirs, PwMergeMethod.Synchronize);
+                Untouched(ours, targets, chooser, ours.Database.Modified);
+            }
+
+            Assert.That(_saves, Is.Zero);
+        }
+
+        /// <summary>An entry of the store edited, the key's content unprotected and a recycle bin made.</summary>
+        private static void Spoiled(TemporaryDatabase database, string title)
+        {
+            var name = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Profile);
+            name.CreateBackup(null);
+            name.Strings.Set(StoreComposer.Data, new KeePassLib.Security.ProtectedString(false, title));
+            name.Touch(true, false);
+            var authority = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Authority);
+            authority.Strings.Set(StoreComposer.Data, authority.Strings.Get(StoreComposer.Data).WithProtection(false));
+            var bin = new PwGroup(true, true, "Recycle Bin", PwIcon.TrashBin);
+            database.RootGroup.AddGroup(bin, true);
+            database.Database.RecycleBinEnabled = true;
+            database.Database.RecycleBinUuid = bin.Uuid;
+        }
+
+        /// <summary>That the store is served through every reader of it, and no entry changed.</summary>
+        private static void Untouched(TemporaryDatabase database, OpenDatabaseTargets targets, AuthorityChooser chooser, bool modified)
+        {
+            var before = Entries(database);
+            targets.Unlock(database.Path);
+            chooser.AskAll();
+            using (var served = targets.Current().Single())
+            {
+                Assert.That(served.Unavailable, Is.Null);
+                Assert.That(served.Admission(new string('a', 64)), Is.Null);
+            }
+
+            Assert.That(Entries(database), Is.EqualTo(before));
+            Assert.That(database.Database.Modified, Is.EqualTo(modified), "the database's mark");
+        }
+
+        /// <summary>Every entry with its place, its time, its revisions and its strings, and every deletion record.</summary>
+        private static List<string> Entries(TemporaryDatabase database)
+        {
+            return database.RootGroup.GetEntries(true)
+                .Select(entry => string.Join(
+                    "\n",
+                    new[]
+                    {
+                        entry.Uuid.ToHexString(), entry.ParentGroup.Uuid.ToHexString(),
+                        entry.LastModificationTime.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        entry.History.UCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    }.Concat(entry.Strings.Select(pair => pair.Key + "=" + pair.Value.IsProtected + ":" + pair.Value.ReadString()))))
+                .Concat(database.Database.DeletedObjects.Select(deleted => deleted.Uuid.ToHexString()))
+                .ToList();
+        }
+
         /// <summary>The name of the store key whose authority lies in this group.</summary>
         private static string KeyUnder(TemporaryDatabase database, PwGroup group)
         {
