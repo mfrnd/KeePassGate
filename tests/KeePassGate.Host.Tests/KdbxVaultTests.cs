@@ -2035,6 +2035,33 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void A_change_KeePass_s_thread_did_not_run_in_time_is_logged_once()
+        {
+            var log = new RecordingLog();
+            var vault = new KdbxVault(
+                _database.Database, new DatabaseWriter(new NeverRuns(), Save, null, null, log), TestTags.Fixed, log);
+
+            Assert.That(vault.CreateEntry(vault.RootAlias, Named("an invented service")).IsBusy, Is.True);
+
+            Assert.That(log.Warnings, Has.Count.EqualTo(1));
+            Assert.That(log.Warnings[0], Does.Contain("did not answer in time"));
+        }
+
+        /// <summary>A thread that never takes the turn inside the wait.</summary>
+        private sealed class NeverRuns : IUiThread
+        {
+            public string Stalled
+            {
+                get { return null; }
+            }
+
+            public bool Run(Action work, TimeSpan timeout)
+            {
+                return false;
+            }
+        }
+
         private DatabaseWriter Writer()
         {
             return new DatabaseWriter(CurrentThread.Instance, Save, null, null, null);

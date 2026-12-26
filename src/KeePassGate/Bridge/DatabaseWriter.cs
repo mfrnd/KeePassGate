@@ -728,13 +728,21 @@ namespace KeePassGate.Bridge
                 try
                 {
                     var staged = kdbx.Stage(reading, new[] { act });
-                    if (staged.Refused != null || staged.Held != null)
+                    if (staged.Held != null)
                     {
-                        _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded in the plugin's store: "
-                                  + (staged.Refused ?? staged.Held));
-                        return staged.Held != null ? VaultWrite.Busy(staged.Held)
-                            : staged.Write.NoRoom ? VaultWrite.Unavailable(StoreWords.Frozen)
-                            : VaultWrite.Failed(staged.Refused);
+                        return VaultWrite.Busy(staged.Held);
+                    }
+
+                    if (staged.Refused != null)
+                    {
+                        const string Unrecorded = "the recycle bin the change leaves could not be recorded in the plugin's store: ";
+                        if (!staged.Write.NoRoom)
+                        {
+                            return VaultWrite.Failed(Unrecorded + staged.Refused);
+                        }
+
+                        _log.Warn("a change was not made, since " + Unrecorded + staged.Refused);
+                        return VaultWrite.Unavailable(StoreWords.Frozen);
                     }
 
                     compacted(staged.Write.Compacted);
@@ -1042,7 +1050,6 @@ namespace KeePassGate.Bridge
                         return outcome;
                     }
 
-                    _log.Warn("the user interface did not run the change in time");
                     return VaultWrite.Busy("the user interface did not answer in time");
                 }
 
@@ -1468,7 +1475,8 @@ namespace KeePassGate.Bridge
 
             if (decided == null || decided.Outcome == null || !decided.Outcome.Ok)
             {
-                // Refused before anything was touched, so there is nothing to save and nothing to
+                // Refused with nothing touched, or with the change taken back already where its bin
+                // could not be recorded, so there is nothing to save and nothing to
                 // put back.
                 return decided == null || decided.Outcome == null
                     ? VaultWrite.Failed("nothing was written")
