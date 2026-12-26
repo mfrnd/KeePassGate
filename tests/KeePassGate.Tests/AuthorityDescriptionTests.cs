@@ -82,7 +82,7 @@ namespace KeePassGate.Tests
                 Assert.That(sealable.Details, Is.EqualTo(new[]
                 {
                     AuthorityDescription.HeldBackLine(StoreWords.Stopped), AsSentence(reading.Reason),
-                    "Seal store again lifts the stop. What was lost is shown first.",
+                    "Seal store again lifts the stop. The losses are shown first.",
                 }));
                 Assert.That(sealable.CanSeal, Is.True);
                 Assert.That(new[] { sealable.CanCreate, sealable.CanRecreate, sealable.CanDelete, sealable.CanInvite }, Is.All.False);

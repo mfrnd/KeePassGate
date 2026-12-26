@@ -422,7 +422,7 @@ namespace KeePassGate.Ui
         /// What a screen reader calls that choice, whose own text is the answer rather than the
         /// question.
         /// </summary>
-        public const string ApprovalLifetimeLabel = "How long the certificate lasts";
+        public const string ApprovalLifetimeLabel = "Certificate lifetime";
 
         public const string ApprovalCountdownName = "KpgApprovalCountdown";
 

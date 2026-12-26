@@ -173,7 +173,7 @@ namespace KeePassGate.Ui
         public const string SplitAskLine = "KeePass asks which store to keep.";
 
         /// <summary>The line under a stopped store whose seal the page offers.</summary>
-        public const string SealLine = "Seal store again lifts the stop. What was lost is shown first.";
+        public const string SealLine = "Seal store again lifts the stop. The losses are shown first.";
 
         /// <summary>What the line under a stopped store the seal cannot lift begins with, its reason following.</summary>
         /// <remarks>

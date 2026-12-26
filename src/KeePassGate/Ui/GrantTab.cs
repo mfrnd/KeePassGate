@@ -55,7 +55,7 @@ namespace KeePassGate.Ui
         public const string RulePickerName = "KpgGrantRulePicker";
 
         /// <summary>What a screen reader calls the rule picker, a list with no text of its own.</summary>
-        public const string RulePickerLabel = "What a profile may do here";
+        public const string RulePickerLabel = "Permissions of the profile here";
 
         /// <summary>The list of profiles a rule is added for.</summary>
         public const string ProfilePickerName = "KpgGrantProfilePicker";
@@ -123,10 +123,10 @@ namespace KeePassGate.Ui
         public const string MaskColumnName = "KpgGrantMaskColumn";
 
         /// <summary>What the Permissions column's heading tells the operator, where a rule can be chosen.</summary>
-        public const string MaskColumnHelp = "Click to choose what a profile may do here.";
+        public const string MaskColumnHelp = "Click to choose the permissions of a profile here.";
 
         /// <summary>The same, on a tab where nothing can be changed.</summary>
-        public const string MaskColumnReadOnlyHelp = "What a profile may do here.";
+        public const string MaskColumnReadOnlyHelp = "The permissions of a profile here.";
 
         /// <summary>
         /// What the Permissions column is called on screen. The heading names what the column is
@@ -140,7 +140,7 @@ namespace KeePassGate.Ui
 
         /// <summary>What the State column's heading tells the operator.</summary>
         public const string StateColumnHelp =
-            "Where a rule comes from, and what keeps a rule from being in force as shown.";
+            "The origin of a rule, and anything that keeps the rule from being in force as shown.";
 
         public const string ForgetColumnName = "KpgGrantForgetColumn";
 

@@ -130,7 +130,7 @@ namespace KeePassGate.Ui
         public const string MenuName = "KpgAssignmentMenu";
 
         /// <summary>What a screen reader calls the menu.</summary>
-        public const string MenuLabel = "How the profiles admitted clients hold are grouped";
+        public const string MenuLabel = "Grouping of clients and profiles";
 
         public const string ByClientItemName = "KpgAssignmentsByClient";
 
