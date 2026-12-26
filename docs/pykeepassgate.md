@@ -286,6 +286,10 @@ clock, and states that the gate was not asked. A clock running ahead can be wron
 the operator then takes the certificate away on the Clients page, by the admission key `revoke`
 prints.
 
+A renewal can have kept a second identity in the directory ending `.retired` or `.renewing`, whose
+certificate the gate may still admit. `revoke` leaves both alone, names each that holds an identity,
+and prints the command that gives it up, since no later renewal does so once this identity is gone.
+
 A file that will not go once the certificate is given up, such as a file held open on Windows,
 leaves the revocation standing, and every other file of the four goes all the same, so that what is
 left holds no certificate, or, where the file held is `identity.pem`, a certificate with nothing

@@ -258,6 +258,17 @@ def test_every_name_of_an_identity_is_held_by_the_same_lock(where: Path, name: s
     assert api.load(where)
 
 
+@pytest.mark.usefixtures("waiting")
+def test_revoke_through_a_link_names_what_is_kept_beside_the_directory_itself(
+    where: Path, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    retired = credentials_module.beside(where, "retired")
+    credentials_module.save(retired, api.load(where).port, bundle)
+
+    assert cli.main(["revoke", "--directory", str(linked(where)), "-o", "json"]) == 0
+    assert json.loads(capsys.readouterr().out)["kept"] == [str(retired.resolve())]
+
+
 def test_a_hold_ends_with_the_operation_though_a_program_it_started_has_the_file_open(
     where: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

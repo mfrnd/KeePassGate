@@ -323,6 +323,14 @@ def anchors(authority: bytes) -> list[bytes]:
     ]
 
 
+def stored_key(directory: Path) -> str | None:
+    """The admission key of the certificate a directory holds, or `None` where it holds none."""
+    try:
+        return admission_key_of(certificate_in(directory / IDENTITY_FILE))
+    except StorageError:
+        return None
+
+
 def encrypts_key(identity: bytes) -> bool:
     """Whether the bytes of an `identity.pem` hold a key stored under a password, by its label.
 

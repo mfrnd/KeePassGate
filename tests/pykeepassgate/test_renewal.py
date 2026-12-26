@@ -4002,6 +4002,47 @@ def test_what_was_kept_for_a_revoked_certificate_and_could_not_be_removed_is_nam
     assert "remove that directory" in said
 
 
+def test_revoke_names_the_identity_a_renewal_kept_beside_the_one_given_up(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    renewing: Gate,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # The next renewal gives it up, and there is none once the identity is gone.
+    renewing.revocation = (500, json.dumps({"error": "not saved"}))
+    where = tmp_path / "kept"
+    retired = where.with_name("kept.retired")
+    credentials_module.save(where, gate.port, bundle)
+    assert cli.main(["renew", "--directory", str(where)]) == cli.FAILED
+    renewing.revocation = (200, json.dumps({"ok": True}))
+    capsys.readouterr()
+
+    assert cli.main(["revoke", "--directory", str(where)]) == 0
+    assert f"`pykeepassgate revoke --directory {retired}`" in capsys.readouterr().out
+
+    assert cli.main(["revoke", "--directory", str(retired), "-o", "json"]) == 0
+    assert json.loads(capsys.readouterr().out)["kept"] == []
+
+
+@pytest.mark.usefixtures("renewing")
+def test_revoke_names_no_directory_a_renewal_left_empty(
+    tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # As a renewal killed while it waited for the operator leaves its two directories: the command
+    # named for such a directory found nothing to give up.
+    where = tmp_path / "kept"
+    credentials_module.save(where, gate.port, bundle)
+    for name in ("renewing", "retired"):
+        left = where.with_name(f"kept.{name}")
+        left.mkdir()
+        for file in credentials_module.FILES:
+            (left / file).touch()
+
+    assert cli.main(["revoke", "--directory", str(where), "-o", "json"]) == 0
+    assert json.loads(capsys.readouterr().out)["kept"] == []
+
+
 def test_a_command_a_message_advises_runs_as_it_is_pasted(
     tmp_path: Path,
     gate: FakeGate,

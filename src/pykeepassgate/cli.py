@@ -75,9 +75,14 @@ from .client import (
 )
 from .credentials import (
     IDENTITY_FILE,
+    RENEWING,
+    RETIRED,
     admission_key_of,
+    beside,
     certificate_in,
     profile_name,
+    resolved,
+    stored_key,
     unwritten,
     write_owner_only,
 )
@@ -2021,6 +2026,9 @@ def _revoke(arguments: argparse.Namespace) -> int:
     # leaves the files where they are: `not saved` leaves the client admitted, so they are still
     # its identity.
     where = _where(arguments)
+    # A renewal keeps its two directories beside the directory a link leads to. Read while there is
+    # something for the link to lead to.
+    real = resolved(where)
     # Held from before the identity is read until its files are gone, so that the certificate given
     # up is the certificate whose files are removed.
     with api.exclusive(where, "the revocation"):
@@ -2056,17 +2064,31 @@ def _revoke(arguments: argparse.Namespace) -> int:
         except StorageError as refused:
             left = refused
 
+        # An identity of its own each, which the next renewal would have given up or named, and
+        # there is no next renewal now.
+        kept = [
+            path
+            for path in (beside(real, RENEWING), beside(real, RETIRED))
+            if stored_key(path) is not None
+        ]
+
     document: dict[str, object] = {
         "subject": client.credentials.subject,
         "database": client.credentials.database,
         "admissionKey": key,
         "alreadyRefused": already,
         "expired": expired,
+        "kept": [str(path) for path in kept],
     }
     lines = [outcome, f"admission key: {key}"]
     if left is None:
         document["removed"] = str(where)
         lines.append(f"removed what was stored in {where}")
+    lines.extend(
+        f"a renewal kept another identity in {path}, which the gate may still admit: "
+        f"{advised('revoke', path)} gives it up"
+        for path in kept
+    )
 
     _emit(arguments, document, lines)
     if left is None:
