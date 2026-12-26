@@ -12,6 +12,7 @@ using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassGate.Ui;
 using KeePassLib;
+using KeePassLib.Security;
 using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests
@@ -979,14 +980,15 @@ namespace KeePassGate.Host.Tests
             Assert.That(VerbMask.Of(version.Letters), Is.EqualTo(".R......"), "no longer below the group, and not renewed");
         }
 
-        [TestCaseSource(nameof(Kinds))]
-        public void An_entry_whose_identifier_begins_with_a_kind_s_tag_is_the_store_s_to_the_tree_the_gate_the_write_above_and_the_tab(string kind)
+        [TestCase(false, TestName = "An entry with a field of the store's name is the store's to the tree, the gate, the write above and the tab")]
+        [TestCase(true, TestName = "An entry whose history alone holds a field of the store's name is the store's to the tree, the gate, the write above and the tab")]
+        public void An_entry_that_carries_a_string_of_the_store_is_the_store_s_to_all_four(bool before)
         {
-            // `STORE.md` §633: an entry whose identifier's first three bytes are the tag of a kind
-            // under a key found is the store's wherever it sits, an entry of the operator's in a
-            // group of the operator's among them. All four agree on it: the tree holds no such
-            // node, the gate finds none, the write above renews nothing there, and its tab takes
-            // no press. An entry beside it with an identifier of its own follows the group.
+            // `STORE.md` §633: an entry carrying a string whose name begins `KPG.`, now or in its
+            // history, is the store's wherever it sits, an entry of the operator's in a group of
+            // the operator's among them. All four agree on it: the tree holds no such node, the
+            // gate finds none, the write above renews nothing there, and its tab takes no press.
+            // An entry beside it whose identifier merely begins with a kind's tag follows the group.
             Seed();
             var group = GroupUnderRoot("Fictitious");
             byte[] key;
@@ -995,25 +997,33 @@ namespace KeePassGate.Host.Tests
                 key = (byte[])reading.InForce.Key.Bytes.Clone();
             }
 
-            var tagged = new PwEntry(true, true);
-            var identifier = tagged.Uuid.UuidBytes;
-            Buffer.BlockCopy(StoreFormat.Tag(key, kind), 0, identifier, 0, StoreFormat.TagLength);
-            tagged.Uuid = new PwUuid(identifier);
-            group.AddEntry(tagged, true);
-            var plain = EntryIn(group);
+            // Its rule first, since no rule is written at an entry that carries such a string.
+            var carrying = EntryIn(group);
+            StoreSeeds.TakeOff(Store(), NodeOf(carrying), "reader", "R");
+            carrying.Strings.Set("KPG.Note", new ProtectedString(false, "an invented note"));
+            if (before)
+            {
+                carrying.CreateBackup(null);
+                carrying.Strings.Remove("KPG.Note");
+            }
+
+            var plain = new PwEntry(true, true);
+            var identifier = plain.Uuid.UuidBytes;
+            Buffer.BlockCopy(StoreFormat.Tag(key, StoreKinds.Client), 0, identifier, 0, StoreFormat.TagLength);
+            plain.Uuid = new PwUuid(identifier);
+            group.AddEntry(plain, true);
             StoreSeeds.Rule(Store(), NodeOf(_database.RootGroup), ("reader", "R"));
-            StoreSeeds.TakeOff(Store(), NodeOf(tagged), "reader", "R");
             StoreSeeds.TakeOff(Store(), NodeOf(plain), "reader", "R");
 
             using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())
             {
                 var below = new DatabaseNodes(_database.Database).Tree(reading, StoredRules.Of(reading), _database.RootGroup).Below(NodeOf(_database.RootGroup)).ToList();
                 Assert.That(below, Has.Member(NodeOf(plain)));
-                Assert.That(below, Has.No.Member(NodeOf(tagged)), "the tree holds no such node");
+                Assert.That(below, Has.No.Member(NodeOf(carrying)), "the tree holds no such node");
             }
 
             var vault = new KdbxVault(_database.Database, null, TestTags.Fixed, null);
-            Assert.That(vault.Entry(tagged.Uuid.ToHexString()), Is.Null, "the gate finds no such entry");
+            Assert.That(vault.Entry(carrying.Uuid.ToHexString()), Is.Null, "the gate finds no such entry");
             Assert.That(AclResolver.Permits(vault.Entry(plain.Uuid.ToHexString()).Node, new[] { "reader" }, AclVerb.Read), Is.True);
 
             using (var dialog = GroupDialog(_database.RootGroup))
@@ -1024,18 +1034,12 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(VerbMask.Of(Read().At(NodeOf(plain)).Row("reader").Versions.Single().Letters), Is.EqualTo(".RU....."));
-            Assert.That(VerbMask.Of(Read().At(NodeOf(tagged)).Row("reader").Versions.Single().Letters), Is.EqualTo(".R......"), "the write above renews nothing there");
+            Assert.That(VerbMask.Of(Read().At(NodeOf(carrying)).Row("reader").Versions.Single().Letters), Is.EqualTo(".R......"), "the write above renews nothing there");
 
-            using (var dialog = EntryDialog(tagged, PwEditMode.EditExistingEntry))
+            using (var dialog = EntryDialog(carrying, PwEditMode.EditExistingEntry))
             {
                 Assert.That(Tabs().TabFor(dialog).Sheet.ReadOnlyReason, Is.EqualTo(GrantTab.StoreNode), "its tab takes no press");
             }
-        }
-
-        /// <summary>The name of every kind of record, each of which a tag tells.</summary>
-        private static System.Collections.Generic.IEnumerable<string> Kinds()
-        {
-            return StoreKinds.All.Select(kind => kind.Name);
         }
 
         /// <summary>

@@ -190,8 +190,7 @@ namespace KeePassGate.Store
     /// the first.
     ///
     /// **A kind missing here is a kind the plugin does not know**, which stops the gate for the
-    /// database whose store holds a record of it, `STORE.md` §621, and is a record whose
-    /// identifier the guard cannot tell by its tag.
+    /// database whose store holds a record of it, `STORE.md` §621.
     /// </remarks>
     public static class StoreKinds
     {

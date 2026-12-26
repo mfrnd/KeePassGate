@@ -683,7 +683,7 @@ namespace KeePassGate.Vault
         /// <remarks>
         /// The field kind covers a field the entry does not carry, a string whose name begins
         /// `KPG.`, which is the plugin's own and no part of any entry a route serves, `STORE.md`
-        /// §633, whether or not the entry holds it, and a protected string the caller may not set
+        /// §633, and a protected string the caller may not set
         /// or take away, <see cref="VaultAsking.AllowsField"/>. The attachment kind covers an
         /// attachment the entry does not carry.
         /// </remarks>

@@ -1435,6 +1435,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_change_at_an_entry_that_gained_a_string_of_the_store_is_left_and_told()
+        {
+            // The tab took the press before the field was there: `STORE.md` §633.
+            var store = Store();
+            store.Put(Enumerable.Repeat((byte)0xbb, 16).ToArray(), new Dictionary<string, string> { { "KPG.Note", "x" } });
+            using (var reading = store.Read())
+            {
+                Assert.That(RuleActs.Of(reading, N, _ => Open(), null, Rows(Set("pf", "R", NodeRule.None)), out var left), Is.Null);
+                Assert.That(Told(left), Is.EqualTo(new[] { ("pf", true, RuleLeftReason.OutOfForm) }));
+            }
+        }
+
+        [Test]
         public void Every_change_where_no_store_key_stands_or_the_store_cannot_be_read_as_a_whole_is_left_and_told()
         {
             using (var reading = new MemoryStore().Read())

@@ -241,22 +241,24 @@ namespace KeePassGate.Host.Tests
         public void A_protected_string_of_the_store_leaves_the_lines_a_name_the_entry_does_not_hold_leaves(
             string method, string rule)
         {
-            // A string whose name begins `KPG.` is not there whatever it carries, `STORE.md` §633,
-            // so the flag such a string carries is never asked about. Asked, it wrote a refusal of
-            // protected values that a custom name the entry does not hold never writes, and the
-            // audit, and the pace its lines are written at, told a hidden string from an absent
-            // name behind the same `no field`. `CRUL` may not set a protected value and `CRSL`
-            // could put a value back in the place of a protected string it took away, so each rule
-            // would be refused such a string if it were asked about.
+            // A string whose name KeePass's culture reads as beginning `KPG.` is not there
+            // whatever it carries, `STORE.md` §633, a soft hyphen in this one keeping the entry
+            // from being hidden whole, so the flag such a string carries is never asked about.
+            // Asked, it wrote a refusal of protected values that a custom name the entry does not
+            // hold never writes, and the audit, and the pace its lines are written at, told a
+            // hidden string from an absent name behind the same `no field`. `CRUL` may not set a
+            // protected value and `CRSL` could put a value back in the place of a protected
+            // string it took away, so each rule would be refused such a string if it were asked
+            // about.
             DatabaseRules.Rule(_database.Database, _group, ("agent", rule));
-            _entry.Strings.Set("KPG.Hidden", new ProtectedString(true, "invented"));
+            _entry.Strings.Set("KPG\u00AD.Hidden", new ProtectedString(true, "invented"));
             var body = method == "PUT" ? Bodies.Of(("value", "written by a client")) : string.Empty;
             var fields = "/entries/" + Uuid(_entry) + "/fields/";
 
-            var hidden = Send(CurrentThread.Instance, method, fields + "KPG.Hidden", body);
+            var hidden = Send(CurrentThread.Instance, method, fields + "KPG%C2%AD.Hidden", body);
             var hiddenLines = Described(_lines.Recorded);
             _lines.Recorded.Clear();
-            var absent = Send(CurrentThread.Instance, method, fields + "KPG.Absent", body);
+            var absent = Send(CurrentThread.Instance, method, fields + "KPG%C2%AD.Absent", body);
             var absentLines = Described(_lines.Recorded);
 
             Assert.That(hidden.Status, Is.EqualTo(404), hidden.Json);
@@ -264,7 +266,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(hidden.Json, Is.EqualTo(absent.Json));
             Assert.That(hiddenLines, Is.EqualTo(absentLines), "the same lines for both names");
             Assert.That(hiddenLines, Has.Count.EqualTo(1), "the router's line, and no refusal of protected values");
-            Assert.That(_entry.Strings.ReadSafe("KPG.Hidden"), Is.EqualTo("invented"), "nothing is written");
+            Assert.That(_entry.Strings.ReadSafe("KPG\u00AD.Hidden"), Is.EqualTo("invented"), "nothing is written");
         }
 
         [TestCase("PUT")]

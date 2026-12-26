@@ -86,7 +86,8 @@ namespace KeePassGate.Tests
         /// <summary>Whether a version's check passes under a key, whatever entry holds it.</summary>
         public static bool Passes(byte[] key, IReadOnlyDictionary<string, string> strings)
         {
-            return StoreChecked.Read(new StoreVersions().Version(strings)).Checks(new FoundKey((byte[])key.Clone()), null);
+            var form = StoreChecked.Read(new StoreVersions().Version(strings));
+            return form.Fails == null && form.Checks(key);
         }
 
         /// <summary>

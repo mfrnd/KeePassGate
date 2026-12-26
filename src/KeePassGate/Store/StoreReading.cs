@@ -18,9 +18,9 @@ namespace KeePassGate.Store
     /// a state.
     ///
     /// **It keeps no key.** The keys found are the checked forms' own, held by the forms that
-    /// gave them; what it answers with are the tags they give and the entries that pass under
-    /// them, which is what the API's guard asks, `STORE.md` §633, the records it found, each
-    /// with the form that passes, and the keys found, for a write that starts the store again
+    /// gave them; what it answers with are the entries that carry a string of the store, which is
+    /// what the API's guard asks, `STORE.md` §633, the records it found, each with the form that
+    /// passes, and the keys found, for a write that starts the store again
     /// under a new key: every key is the forms' own and is overwritten when the forms kept are
     /// let go.
     ///
@@ -43,8 +43,7 @@ namespace KeePassGate.Store
     /// </remarks>
     public sealed partial class StoreReading : IDisposable
     {
-        private readonly ISet<int> _tags;
-        private readonly ISet<string> _passing;
+        private readonly ISet<StoreId> _carrying;
         private readonly Func<string, string, bool> _retires;
         private readonly Func<IReadOnlyList<StoreCandidate>> _passedOverOf;
         private IReadOnlyList<StoreCandidate> _passedOver;
@@ -58,20 +57,17 @@ namespace KeePassGate.Store
         private StoreKept _lender;
 
         private StoreReading(
-            ISet<int> tags,
-            ISet<string> passing,
             IReadOnlyList<FoundKey> keys,
             Judgment judged,
             IReadOnlyList<StoreCandidate> candidates,
             IReadOnlyList<byte[]> deletions)
         {
-            _tags = tags;
             _found = keys;
             Standing = judged.Standing;
             KeptRead = judged.KeptRead;
             Candidates = candidates;
             Deletions = deletions;
-            _passing = passing;
+            _carrying = Identifiers(candidates.Select(candidate => candidate.Identifier));
             State = judged.State;
             Reason = judged.Reason;
             Later = judged.Later;
@@ -591,34 +587,23 @@ namespace KeePassGate.Store
                     }
                 }
 
-                // The tags each key keeps once they are made, so that a key costs a hold a few
-                // numbers added to a set and no digest after the reading that first found it.
-                var tags = new HashSet<int>();
-                foreach (var key in keys)
-                {
-                    tags.UnionWith(key.Tags);
-                }
-
                 // Past the ceiling nothing is asked of a version under a key not its own, which
                 // is what grows with the keys times the versions: the store is split, `STORE.md`
-                // §649, and every candidate is the store's to the guard, which leaves out at
-                // least what it would have left out under every key, `StoreFormat.MaxKeys`.
+                // §649, `StoreFormat.MaxKeys`.
                 var beyond = keys.Count > StoreFormat.MaxKeys;
-                var passing = new HashSet<string>(StringComparer.Ordinal);
-                for (var at = 0; at < candidates.Count; at++)
-                {
-                    if (beyond)
-                    {
-                        passing.Add(candidates[at].Hex);
-                        continue;
-                    }
 
+                // Every version asked about every key before anything is judged. The answers stay
+                // with the forms, so a form asked here is read again by no later hold. A form read
+                // again takes the place of the form kept, whose key is overwritten, so no record
+                // may name a form before the last of these.
+                for (var at = 0; at < candidates.Count && !beyond; at++)
+                {
                     for (var index = 0; index < forms[at].Length; index++)
                     {
                         var form = Ready(forms[at], index, candidates[at], keys);
-                        if (Checks(form, keys, candidates[at].Identifier))
+                        foreach (var key in keys)
                         {
-                            passing.Add(candidates[at].Hex);
+                            form.Passes(key, candidates[at].Identifier);
                         }
                     }
                 }
@@ -626,7 +611,7 @@ namespace KeePassGate.Store
                 var judged = beyond
                     ? Judgment.Beyond(keys.Count, candidates.Count)
                     : Judgment.Of(candidates, forms, keys, deletions ?? Array.Empty<byte[]>(), nodes, only);
-                return new StoreReading(tags, passing, keys, judged, candidates, deletions ?? Array.Empty<byte[]>());
+                return new StoreReading(keys, judged, candidates, deletions ?? Array.Empty<byte[]>());
             }
             finally
             {
@@ -649,18 +634,14 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Whether an entry under this identifier is the store's to the API: its first three bytes
-        /// are the tag of a kind under a key found, or some version of it passes its check under
-        /// a key found, `STORE.md` §633.
+        /// Whether an entry under this identifier is the store's to everything but the reading
+        /// itself, `STORE.md` §633: it carries a string of the store, in its current version or in
+        /// its history. No key, no check and nothing of the identifier is asked.
         /// </summary>
         public bool Holds(byte[] identifier)
         {
-            if (identifier == null)
-            {
-                return false;
-            }
-
-            return _tags.Contains(StoreFormat.TagNumber(identifier)) || _passing.Contains(Hex.Of(identifier));
+            StoreId entry;
+            return StoreId.TryOf(identifier, out entry) && _carrying.Contains(entry);
         }
 
         /// <summary>
@@ -679,11 +660,6 @@ namespace KeePassGate.Store
             form = StoreChecked.Read(candidate.Versions[index]);
             forms[index] = form;
             return form;
-        }
-
-        private static bool Checks(StoreChecked form, IEnumerable<FoundKey> keys, byte[] entry)
-        {
-            return keys.Any(key => form.Checks(key, entry));
         }
     }
 }

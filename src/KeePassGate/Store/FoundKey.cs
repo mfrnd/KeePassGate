@@ -41,9 +41,7 @@ namespace KeePassGate.Store
         /// made the first time they are asked for and kept with the key.
         /// </summary>
         /// <remarks>
-        /// Kept, so that a reading pays for them once a key and not once a hold: a file that brings
-        /// a key for each of its entries would otherwise cost every hold a digest for each kind
-        /// under each key. They tell nothing of the key, being what every identifier under it
+        /// Kept, so that a reading pays for them once a key and not once a hold. They tell nothing of the key, being what every identifier under it
         /// already shows.
         /// </remarks>
         public IReadOnlyList<int> Tags

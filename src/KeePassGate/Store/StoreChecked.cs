@@ -80,7 +80,7 @@ namespace KeePassGate.Store
     {
         private static readonly Dictionary<string, string> NoMembers = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        private readonly Dictionary<string, Under> _under = new Dictionary<string, Under>(StringComparer.Ordinal);
+        private readonly Dictionary<string, bool> _under = new Dictionary<string, bool>(StringComparer.Ordinal);
         private HashSet<StoreCarried> _carries;
         private byte[] _text;
 
@@ -234,22 +234,45 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Whether its check is the check its content gives under this key, whatever the entry
-        /// that holds it: what the API's guard hides a copy by, `STORE.md` §633.
-        /// </summary>
-        public bool Checks(FoundKey key, byte[] entry)
-        {
-            return Answer(key, entry).Checks;
-        }
-
-        /// <summary>
         /// Whether it passes under this key as the version of this entry, `STORE.md` §621: the
         /// check, and either a kind it reads as under the identifier its content gives, or a kind
         /// the plugin does not know under that kind's tag and the start of the check.
         /// </summary>
         public bool Passes(FoundKey key, byte[] entry)
         {
-            return Answer(key, entry).Record;
+            if (Fails != null)
+            {
+                // No check passes, and nothing is kept for it, so a failing form is never changed
+                // once it is shared.
+                return false;
+            }
+
+            bool passes;
+            if (_under.TryGetValue(key.Name, out passes))
+            {
+                return passes;
+            }
+
+            if (!Readable)
+            {
+                // Asked of a form kept from an earlier reading about a key it was not asked about
+                // then, which the reading reads again first, `StoreReading`: answering here would
+                // be answering without the text.
+                throw new InvalidOperationException("a kept form was asked about a key without its text");
+            }
+
+            passes = Checks(key.Bytes) && Placed(key.Bytes, entry);
+            _under.Add(key.Name, passes);
+            return passes;
+        }
+
+        /// <summary>
+        /// Whether its check is the check its content gives under this key, whatever entry holds
+        /// it: asked of a form that does not fail and still holds its text.
+        /// </summary>
+        public bool Checks(byte[] key)
+        {
+            return FixedTime.Equals(Hex.Of(Mac(key, _text)), Check);
         }
 
         /// <summary>
@@ -275,35 +298,6 @@ namespace KeePassGate.Store
             {
                 StoreKey.Clear();
             }
-        }
-
-        private Under Answer(FoundKey key, byte[] entry)
-        {
-            if (Fails != null)
-            {
-                // No check passes, and nothing is kept for it, so a failing form is never changed
-                // once it is shared.
-                return Under.No;
-            }
-
-            Under found;
-            if (_under.TryGetValue(key.Name, out found))
-            {
-                return found;
-            }
-
-            if (!Readable)
-            {
-                // Asked of a form kept from an earlier reading about a key it was not asked about
-                // then, which the reading reads again first, `StoreReading`: answering here would
-                // be answering without the text.
-                throw new InvalidOperationException("a kept form was asked about a key without its text");
-            }
-
-            var checks = FixedTime.Equals(Hex.Of(Mac(key.Bytes, _text)), Check);
-            found = new Under(checks, checks && Placed(key.Bytes, entry));
-            _under.Add(key.Name, found);
-            return found;
         }
 
         /// <summary>Whether the entry sits under the identifier this version's content gives.</summary>
@@ -907,22 +901,6 @@ namespace KeePassGate.Store
             {
                 return hmac.ComputeHash(text);
             }
-        }
-
-        /// <summary>What was answered for a key.</summary>
-        private sealed class Under
-        {
-            public static readonly Under No = new Under(false, false);
-
-            public Under(bool checks, bool record)
-            {
-                Checks = checks;
-                Record = record;
-            }
-
-            public bool Checks { get; private set; }
-
-            public bool Record { get; private set; }
         }
     }
 }

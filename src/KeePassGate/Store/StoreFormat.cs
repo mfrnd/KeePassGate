@@ -9,7 +9,7 @@ namespace KeePassGate.Store
 {
     /// <summary>
     /// What tells a node of the plugin's store by what it is: the group by the prefix of its
-    /// identifier, and a record by the keyed tag at the start of its own, `STORE.md` §606 and §609.
+    /// identifier, and an entry by the names of its strings, `STORE.md` §606 and §633.
     /// </summary>
     /// <remarks>
     /// **The bytes of the store, each written once, here**: the names of its strings, the check,
@@ -23,15 +23,11 @@ namespace KeePassGate.Store
     /// and two for the number, S12. A version of a profile's rule takes the form `split` of
     /// `probe/store.py`, which was measured beside the form that was run, S8.
     ///
-    /// **Whether a node is the store's never rests on its own content passing.** A group is the
-    /// plugin's by its identifier alone, and an entry is a record of the store by the first three
-    /// bytes of its identifier, under any store key the file holds: so a record the reading would
-    /// pass over, damaged, under a key the operator did not keep, or stripped of its strings, is
-    /// recognized all the same. What follows is that an ordinary entry whose identifier happens to
-    /// begin with a tag is taken for a record as well, which a random identifier meets about once
-    /// in 17 million entries for each kind and each store key the file holds, `STORE.md` §621, and
-    /// which the maker of a file merged in can choose, §633. A copy of a record is recognized by
-    /// its content instead, since a copy's identifier is new.
+    /// **Whether a node is the store's never rests on its content passing.** A group is the
+    /// plugin's by its identifier alone, and an entry outside it by carrying a string whose name
+    /// begins `KPG.`, in some version: so a record the reading would pass over, damaged, copied or
+    /// under a key the operator did not keep, is recognized all the same, `STORE.md` §633. The tag
+    /// an identifier begins with is the reading's alone, for damage and for deletion records.
     /// </remarks>
     public static class StoreFormat
     {
