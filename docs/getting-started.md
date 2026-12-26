@@ -607,10 +607,10 @@ first, with **No** as the default, and names the cost: every client has to be pa
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried
 over, and no command takes it back. The entries of the earlier store stay in the database, passed
-over, and the new store goes into a group of its own beside them. The new store records the
-database's recycle bin, and makes the bin where the database uses a recycle bin and has no bin yet,
-as Create does; a group that the earlier store recorded as a former bin is served again, so empty or
-delete it.
+over, its authority's private key among them, and the new store goes into a group of its own beside
+them. The new store records the database's recycle bin, and makes the bin where the database uses a
+recycle bin and has no bin yet, as Create does; a group that the earlier store recorded as a former
+bin is served again, so empty or delete it.
 
 **Yes** holds the start, like every other press on the tab: the pages read the new store from the
 press on, its authority and no client, and no invitation is handed out until **OK**. Every other
@@ -648,9 +648,10 @@ under it and, where it cannot be kept, why; the selected store's whole key and f
 clients follow below. A file from outside shows no authority or an authority nobody here made, no
 client and no name. **Keep this store** keeps the selected store: every other store is set aside,
 its clients stop working and pair again, and its rules, names and revocations count for nothing; its
-entries stay in the database, passed over. The answer is written into the open database and marks
-it, and the next save puts it in the file. A store stopped for damage, written by an earlier or a
-later plugin or with no room is listed and cannot be kept; **Start store again** is the way out there.
+entries stay in the database, passed over, its authority's private key among them. The answer is
+written into the open database and marks it, and the next save puts it in the file. A store stopped
+for damage, written by an earlier or a later plugin or with no room is listed and cannot be kept;
+**Start store again** is the way out there.
 
 **Answer on a single copy**, and synchronize before answering on another: copies that keep different
 stores are asked again once the copies meet. **Cancel** serves nothing, and the question comes back
@@ -702,15 +703,17 @@ is no longer let in. A copy of the authority's entry that an import with Create 
 is an entry like any other, which the plugin neither reads nor deletes: delete it in KeePass. Then
 close KeePass and delete `plugins\KeePassGate`.
 
-**The parts that stay in the database grant nothing and hold no private key**, and KeePass's own
-dialogs remove them once the plugin is gone:
+**The parts that stay in the database grant nothing**, and hold no private key unless a store was
+set aside, and KeePass's own dialogs remove them once the plugin is gone:
 
 | | |
 | --- | --- |
 | **The plugin's group** | `KeePassGate (internal state)`, holding a retirement for each authority the database has held, which Delete authority writes on purpose, a revocation for each client that was revoked and a record for each certificate a program gave up, an entry for each profile name added and for each removed, the versions of the rules written on the **KPG** tabs of groups and entries, and the entries that keep the group's own account of what is in it. The retirements are what keeps a copy of the file from before, synchronized in later, from putting the old authority back into service, so delete the group only once the plugin is not coming back. The profile names and the rules go with the group. |
 
-The group is deleted as any group is, into the recycle bin where the database keeps a recycle bin
-enabled, to be emptied from there. Then save the database.
+A database whose store was started again, or in which one of several stores was kept, holds a group
+of that name for each store, and the authority of a store set aside still has its private keys
+there. Delete every group of that name. A group is deleted into the recycle bin where the database
+keeps a recycle bin enabled, to be emptied from there. Then save the database.
 
 **Outside the databases** are the plugin's files, its port and what the programs it let in were
 handed:
