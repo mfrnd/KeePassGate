@@ -78,7 +78,11 @@ namespace KeePassGate.Bridge
         private readonly Dictionary<Form, PwGroup> _open = new Dictionary<Form, PwGroup>();
         private readonly HashSet<Form> _creating = new HashSet<Form>();
         private readonly Dictionary<Form, PwGroup> _filling = new Dictionary<Form, PwGroup>();
-        private readonly HashSet<Form> _wizards = new HashSet<Form>();
+
+        // The dialogs whose own OK changes the tree while it runs, by a group in the tree each
+        // changes.
+        private readonly Dictionary<Form, PwGroup> _changing = new Dictionary<Form, PwGroup>();
+
         private readonly Dictionary<Form, PwEntry> _openEntries = new Dictionary<Form, PwEntry>();
         private readonly Dictionary<Form, string> _editing = new Dictionary<Form, string>();
         private readonly Dictionary<Form, PwDatabase> _openBulk = new Dictionary<Form, PwDatabase>();
@@ -378,15 +382,14 @@ namespace KeePassGate.Bridge
                     return Unnoted;
                 }
 
-                foreach (var form in _wizards)
+                foreach (var pair in _changing)
                 {
-                    PwGroup filled;
-                    if (!_filling.TryGetValue(form, out filled) || filled == null)
+                    if (pair.Value == null)
                     {
                         return "the TAN wizard dialog is open, and which database it adds to could not be read";
                     }
 
-                    if (ReferenceEquals(Top(filled), database.RootGroup))
+                    if (ReferenceEquals(Top(pair.Value), database.RootGroup))
                     {
                         return "the TAN wizard dialog is open on this database, and its OK adds entries inside "
                                + "whatever save is running when it is pressed";
@@ -686,7 +689,7 @@ namespace KeePassGate.Bridge
                 _open.Clear();
                 _creating.Clear();
                 _filling.Clear();
-                _wizards.Clear();
+                _changing.Clear();
                 _openEntries.Clear();
                 _editing.Clear();
                 _openBulk.Clear();
@@ -702,126 +705,73 @@ namespace KeePassGate.Bridge
             // KeePass's progress window announces itself from a thread of its own while plugins
             // load, so nothing before the type checks below may touch the form.
             var form = e == null ? null : e.Form;
+            if (form == null)
+            {
+                return;
+            }
+
             try
             {
-                if (form == null || (!IsGroupDialog(form) && !IsEntryDialog(form)
-                                     && !IsSettingsDialog(form) && !IsTanWizard(form)
-                                     && !IsProgressWindow(form) && !IsAttachmentEditor(form)))
+                switch (form.GetType().FullName)
                 {
-                    return;
-                }
-
-                if (IsAttachmentEditor(form))
-                {
-                    // Read here, because the editor registers itself as it loads and its name is
-                    // set before that, by the code that opened it.
-                    var name = AttachmentBehind(form);
-
-                    lock (_lock)
-                    {
-                        _editing[form] = name;
-                    }
-
-                    return;
-                }
-
-                if (IsProgressWindow(form))
-                {
-                    // Possibly on another thread: KeePass shows it from one of its own while
-                    // plugins load. The lock is all either handler needs, since nothing here
-                    // touches the form.
-                    lock (_lock)
-                    {
-                        _progress.Add(form);
-                    }
-
-                    return;
-                }
-
-                if (IsTanWizard(form))
-                {
-                    var filled = TanStorageBehind(form);
-
-                    lock (_lock)
-                    {
-                        _filling[form] = filled;
-                        _wizards.Add(form);
-                    }
-
-                    return;
-                }
-
-                if (IsSettingsDialog(form))
-                {
-                    var edited = SettingsDatabaseBehind(form);
-
-                    lock (_lock)
-                    {
-                        _openSettings[form] = edited;
-                    }
-
-                    return;
-                }
-
-                // Each kind of window above is a branch of its own that returns, so only a group
-                // dialog or an entry dialog gets this far, and nothing asked inside this branch is
-                // anything but a group dialog: a check for another kind placed in here never
-                // matches, and that kind of window is never recorded.
-                if (IsGroupDialog(form))
-                {
-                    var group = GroupBehind(form);
-                    var creating = Creating(form);
-
-                    lock (_lock)
-                    {
-                        _open[form] = group;
-
-                        if (creating)
+                    case KeePassContract.GroupFormTypeName:
+                        var group = Behind<PwGroup>(form, KeePassContract.GroupFormGroupField);
+                        var creating = Creating(form);
+                        lock (_lock)
                         {
-                            _creating.Add(form);
+                            _open[form] = group;
+                            if (creating)
+                            {
+                                _creating.Add(form);
+                            }
                         }
-                    }
 
-                    return;
-                }
+                        break;
 
-                var bulk = IsBulk(form);
-                if (bulk != false)
-                {
-                    var selected = SelectionDatabaseBehind(form);
+                    case KeePassContract.EntryFormTypeName:
+                        NoteEntryDialog(form);
+                        break;
 
-                    lock (_lock)
-                    {
-                        _openBulk[form] = selected;
-
-                        // Which kind of entry dialog it is could not be told, so it is taken to
-                        // be both: Add Entry fills a group on OK, and which one cannot be said.
-                        if (bulk == null)
+                    case KeePassContract.DatabaseSettingsFormTypeName:
+                        var edited = SettingsDatabaseBehind(form);
+                        lock (_lock)
                         {
-                            _filling[form] = null;
+                            _openSettings[form] = edited;
                         }
-                    }
 
-                    return;
-                }
+                        break;
 
-                var entry = EntryBehind(form);
+                    case KeePassContract.TanWizardFormTypeName:
+                        var filled = Behind<PwGroup>(form, KeePassContract.TanWizardFormGroupField);
+                        lock (_lock)
+                        {
+                            _filling[form] = filled;
+                            _changing[form] = filled;
+                        }
 
-                lock (_lock)
-                {
-                    _openEntries[form] = entry;
+                        break;
 
-                    // Add Entry puts its entry into its parent on OK and not before. An entry that
-                    // could not be read might be one of those, so it is filling any group; one
-                    // with no parent is filling none.
-                    if (entry == null)
-                    {
-                        _filling[form] = null;
-                    }
-                    else if (entry.ParentGroup != null)
-                    {
-                        _filling[form] = entry.ParentGroup;
-                    }
+                    case KeePassContract.StatusProgressFormTypeName:
+                        // Possibly on another thread: KeePass shows it from one of its own while
+                        // plugins load. The lock is all either handler needs, since nothing here
+                        // touches the form.
+                        lock (_lock)
+                        {
+                            _progress.Add(form);
+                        }
+
+                        break;
+
+                    case KeePassContract.DataEditorFormTypeName:
+                        // Read here, because the editor registers itself as it loads and its name
+                        // is set before that, by the code that opened it.
+                        var name = Behind<string>(form, KeePassContract.DataEditorFormNameField);
+                        lock (_lock)
+                        {
+                            _editing[form] = name;
+                        }
+
+                        break;
                 }
             }
             // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events, a kind of catch-all DESIGN.md §141 lists
@@ -863,7 +813,7 @@ namespace KeePassGate.Bridge
                     _open.Remove(form);
                     _creating.Remove(form);
                     _filling.Remove(form);
-                    _wizards.Remove(form);
+                    _changing.Remove(form);
                     _openEntries.Remove(form);
                     _editing.Remove(form);
                     _openBulk.Remove(form);
@@ -885,65 +835,71 @@ namespace KeePassGate.Bridge
             }
         }
 
-        private static bool IsGroupDialog(Form form)
+        /// <summary>One entry's dialog, Edit Entries over several, or Add Entry, which fills a group.</summary>
+        private void NoteEntryDialog(Form form)
         {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.GroupFormTypeName, StringComparison.Ordinal);
-        }
+            var bulk = IsBulk(form);
+            if (bulk != false)
+            {
+                var selected = Behind<PwDatabase>(form, KeePassContract.NodeFormDatabaseField);
 
-        private static bool IsEntryDialog(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.EntryFormTypeName, StringComparison.Ordinal);
-        }
+                lock (_lock)
+                {
+                    _openBulk[form] = selected;
 
-        private static bool IsTanWizard(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.TanWizardFormTypeName, StringComparison.Ordinal);
-        }
+                    // Which kind of entry dialog it is could not be told, so it is taken to
+                    // be both: Add Entry fills a group on OK, and which one cannot be said.
+                    if (bulk == null)
+                    {
+                        _filling[form] = null;
+                    }
+                }
 
-        private static bool IsSettingsDialog(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.DatabaseSettingsFormTypeName, StringComparison.Ordinal);
-        }
+                return;
+            }
 
-        private static bool IsProgressWindow(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.StatusProgressFormTypeName, StringComparison.Ordinal);
-        }
+            var entry = Behind<PwEntry>(form, KeePassContract.EntryFormEntryField);
 
-        private static bool IsAttachmentEditor(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.DataEditorFormTypeName, StringComparison.Ordinal);
+            lock (_lock)
+            {
+                _openEntries[form] = entry;
+
+                // Add Entry puts its entry into its parent on OK and not before. An entry that
+                // could not be read might be one of those, so it is filling any group; one
+                // with no parent is filling none.
+                if (entry == null)
+                {
+                    _filling[form] = null;
+                }
+                else if (entry.ParentGroup != null)
+                {
+                    _filling[form] = entry.ParentGroup;
+                }
+            }
         }
 
         /// <summary>
-        /// Null when it cannot be read, which is taken to mean any attachment at all.
+        /// What a dialog holds in this field of its own, or null when that cannot be read, which
+        /// every question here takes to mean any node or database at all.
         /// </summary>
-        private string AttachmentBehind(Form form)
+        private T Behind<T>(Form form, string name)
+            where T : class
         {
             try
             {
-                var field = form.GetType().GetField(
-                    KeePassContract.DataEditorFormNameField, BindingFlags.NonPublic | BindingFlags.Instance);
-
+                var field = form.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
                 if (field == null)
                 {
-                    _log.Warn("the attachment editor no longer names its attachment in " +
-                              KeePassContract.DataEditorFormNameField +
-                              ", so every write to an entry is refused while an editor is open");
+                    _log.Warn(form.GetType().Name + " has no field " + name + " in this KeePass, so every write " +
+                              "it might take back is refused while it is open");
                     return null;
                 }
 
-                return field.GetValue(form) as string;
+                return field.GetValue(form) as T;
             }
             catch (Exception error) when (Expected.OfReflection(error))
             {
-                _log.Error("the attachment behind the attachment editor could not be read", error);
+                _log.Error(name + " of " + form.GetType().Name + " could not be read", error);
                 return null;
             }
         }
@@ -1019,62 +975,6 @@ namespace KeePassGate.Bridge
             }
         }
 
-        /// <summary>Null when it cannot be read, which is taken to mean any database at all.</summary>
-        /// <remarks>
-        /// **The database and not the selection.** The selection cannot be recovered from
-        /// `m_pwEntry`, and a bulk dialog's selection is always one database's, so refusing every
-        /// entry of that database is exact enough and refuses nothing anywhere else. Refusing every
-        /// entry everywhere, which is what this used to do, turned one operator's bulk edit into a
-        /// `503 busy` for every other database the gate serves.
-        /// </remarks>
-        private PwDatabase SelectionDatabaseBehind(Form form)
-        {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.NodeFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("an entry dialog no longer names its database in " +
-                              KeePassContract.NodeFormDatabaseField +
-                              ", so entry writes are refused everywhere while Edit Entries is open");
-                    return null;
-                }
-
-                return field.GetValue(form) as PwDatabase;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("the database behind an Edit Entries dialog could not be read", error);
-                return null;
-            }
-        }
-
-        /// <summary>Null when it cannot be read, which is taken to mean any entry at all.</summary>
-        private PwEntry EntryBehind(Form form)
-        {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.EntryFormEntryField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("an entry dialog no longer names its entry in " +
-                              KeePassContract.EntryFormEntryField + ", so writes are refused while one is open");
-                    return null;
-                }
-
-                return field.GetValue(form) as PwEntry;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("the entry behind a dialog could not be read", error);
-                return null;
-            }
-        }
-
         /// <summary>
         /// Whether a group dialog is Add Group, and true when that cannot be read.
         /// </summary>
@@ -1084,77 +984,7 @@ namespace KeePassGate.Bridge
         /// </remarks>
         private bool Creating(Form form)
         {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.GroupFormCreatingField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("a group dialog no longer says whether it is adding a group in " +
-                              KeePassContract.GroupFormCreatingField +
-                              ", so nothing is added to a group while one is open on it");
-                    return true;
-                }
-
-                var creating = field.GetValue(form);
-                return !(creating is bool) || (bool)creating;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("whether a group dialog is adding a group could not be read", error);
-                return true;
-            }
-        }
-
-        /// <summary>Null when it cannot be read, which is taken to mean any group at all.</summary>
-        private PwGroup TanStorageBehind(Form form)
-        {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.TanWizardFormGroupField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("the TAN wizard no longer names its group in " +
-                              KeePassContract.TanWizardFormGroupField +
-                              ", so no group is removed while one is open");
-                    return null;
-                }
-
-                return field.GetValue(form) as PwGroup;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("the group behind the TAN wizard could not be read", error);
-                return null;
-            }
-        }
-
-        /// <summary>Null when it cannot be read, which is taken to mean any group at all.</summary>
-        private PwGroup GroupBehind(Form form)
-        {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.GroupFormGroupField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("a group dialog no longer names its group in " +
-                              KeePassContract.GroupFormGroupField +
-                              ", so every write to a group is refused while one is open");
-                    return null;
-                }
-
-                return field.GetValue(form) as PwGroup;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("the group behind a dialog could not be read", error);
-                return null;
-            }
+            return Behind<object>(form, KeePassContract.GroupFormCreatingField) as bool? ?? true;
         }
     }
 }
