@@ -180,6 +180,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(_key);
 
             _detail = ChooserParts.Line(GateTab.StoreChooserDetailLabelName, string.Empty, null, gap, _wrap);
+            _detail.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             layout.Controls.Add(_detail);
 
             layout.Controls.Add(ChooserParts.Line("KpgStoreChooserClientListLabel", GateTab.StoreChooserClientListLabel + ":", null, tight, _wrap));
@@ -428,16 +429,9 @@ namespace KeePassGate.Ui
 
             // Why this store cannot be kept, and nothing otherwise. The line is there either way,
             // so that selecting a row does not make the dialog jump.
-            if (option != null && !option.CanKeep)
-            {
-                _detail.Text = Detail(option);
-                _detail.ForeColor = Color.Firebrick;
-            }
-            else
-            {
-                _detail.Text = string.Empty;
-                _detail.ForeColor = ForeColor;
-            }
+            _detail.Text = option != null && !option.CanKeep
+                ? Detail(option)
+                : string.Empty;
 
             _clients.BeginUpdate();
             try

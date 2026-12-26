@@ -42,8 +42,8 @@ the client, every certificate it holds, so the red is on the client's own row, a
 earlier certificate carries none. Resting the pointer on any of the row's text states which one,
 above the keys: refused forever, until a day, in this session, or refused because an answer was
 deleted from the database or does not read. A screen reader is told the same words as the
-description of the client's name. A selected row keeps the list's own colors, so the red shows only while the row is
-not selected.
+description of the client's name. A selected row keeps the list's own colors, so the red shows only
+while the row is not selected, and under a high contrast setting every name keeps the setting's.
 
 **Each row has a menu**, opened with the right button on the row, or with Shift and F10 or the menu
 key on the selected row. Its first line names the certificate the menu is about, grayed out: the

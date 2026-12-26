@@ -180,7 +180,7 @@ namespace KeePassGate.Ui
                 AutoSize = true,
                 Dock = DockStyle.Top,
                 Padding = new Padding(0, 0, 0, Spacing.Gap),
-                ForeColor = Color.Firebrick,
+                ForeColor = RowTints.Warning(SystemInformation.HighContrast),
 
                 // **Nothing at all when there is nothing to say.** Hidden rather than empty: a
                 // docked control that is not visible is left out of the layout entirely, so the

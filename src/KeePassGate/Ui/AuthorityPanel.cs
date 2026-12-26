@@ -442,7 +442,7 @@ namespace KeePassGate.Ui
             // nothing to say, so the page is not permanently a line shorter for a state most
             // visits are never in.
             _notice = NewTextLabel(GateTab.InviteNoticeName, new Padding(0));
-            _notice.ForeColor = Color.Firebrick;
+            _notice.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             _notice.Visible = false;
             invitation.Controls.Add(_notice);
 

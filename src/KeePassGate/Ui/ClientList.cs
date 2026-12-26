@@ -280,16 +280,6 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string MenuLabel = "Client actions";
 
-        /// <summary>
-        /// The red a client's name is drawn in while an answer to its renewals refuses: the tab's
-        /// own, the notice over the invite button's, 6.68 to 1 on the window's white.
-        /// </summary>
-        /// <remarks>
-        /// The foreground only, so a selected row keeps the grid's own colors, as a dimmed profile
-        /// on a selected row does: red on the selection's blue would be read by nobody.
-        /// </remarks>
-        public static readonly Color StandingColor = Color.Firebrick;
-
         private const int ClientColumn = 0;
         private const int ProfilesColumn = 1;
         private const int AdmittedColumn = 2;
@@ -1369,7 +1359,10 @@ namespace KeePassGate.Ui
                 cell.ToolTipText = tip;
             }
 
-            row.Cells[ClientColumn].Style.ForeColor = answer == null ? Color.Empty : StandingColor;
+            // The foreground only, so a selected row keeps the grid's own colors: red on the
+            // selection's blue would be read by nobody.
+            row.Cells[ClientColumn].Style.ForeColor =
+                answer == null ? Color.Empty : RowTints.Warning(SystemInformation.HighContrast);
         }
 
         /// <summary>

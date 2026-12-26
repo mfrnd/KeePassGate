@@ -190,6 +190,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(_fingerprint);
 
             _detail = ChooserParts.Line(GateTab.ChooserDetailLabelName, string.Empty, null, LogicalToDeviceUnits(Spacing.Gap), _wrap);
+            _detail.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             layout.Controls.Add(_detail);
 
             layout.Controls.Add(ChooserParts.Line("KpgChooserClientListLabel", GateTab.ChooserClientListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight), _wrap));
@@ -453,16 +454,9 @@ namespace KeePassGate.Ui
 
             // Why this one cannot be kept, when it cannot, and nothing otherwise. The line is
             // there either way, so that selecting a row does not make the dialog jump.
-            if (option != null && !option.CanKeep)
-            {
-                _detail.Text = "This one cannot be read, so it cannot be kept: " + option.Problem;
-                _detail.ForeColor = Color.Firebrick;
-            }
-            else
-            {
-                _detail.Text = string.Empty;
-                _detail.ForeColor = ForeColor;
-            }
+            _detail.Text = option != null && !option.CanKeep
+                ? "This one cannot be read, so it cannot be kept: " + option.Problem
+                : string.Empty;
 
             _clients.BeginUpdate();
             try

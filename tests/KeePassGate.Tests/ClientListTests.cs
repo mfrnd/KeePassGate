@@ -903,8 +903,7 @@ namespace KeePassGate.Tests
                 Assert.That(ClientList.AnswerText(standing), Is.EqualTo(said));
                 Assert.That(ClientList.AnswerDetail(standing), Is.EqualTo(detail));
                 Assert.That(list.StandingAt(0), Is.SameAs(standing));
-                Assert.That(row.Cells[0].InheritedStyle.ForeColor, Is.EqualTo(ClientList.StandingColor));
-                Assert.That(ClientList.StandingColor, Is.EqualTo(Color.Firebrick));
+                Assert.That(row.Cells[0].InheritedStyle.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
                 Assert.That(row.Cells[0].InheritedStyle.SelectionForeColor,
                     Is.EqualTo(Grid(list).DefaultCellStyle.SelectionForeColor), "a selected row keeps the grid's colors");
                 for (var column = 1; column < 4; column++)
@@ -952,7 +951,7 @@ namespace KeePassGate.Tests
 
                 Assume.That(list.Rows[0].Own && !list.Rows[1].Own, Is.True, "a group of two rows");
                 Assert.That(list.StandingAt(0), Is.Not.Null);
-                Assert.That(Grid(list).Rows[0].Cells[0].InheritedStyle.ForeColor, Is.EqualTo(ClientList.StandingColor));
+                Assert.That(Grid(list).Rows[0].Cells[0].InheritedStyle.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
                 Assert.That(list.StandingAt(1), Is.Null, "the earlier certificate's row carries no answer");
                 Assert.That(Grid(list).Rows[1].Cells[0].Style.ForeColor, Is.EqualTo(Color.Empty));
                 Assert.That(Plain(Grid(list).Rows[1].Cells[0].ToolTipText), Does.Not.Contain("Renewal refused"));
@@ -1026,7 +1025,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(line, Is.EqualTo(ClientList.StaysRefusedText + "the database is not open"));
                 Assert.That(list.StandingAt(0).Refusal.IsForever, Is.True);
-                Assert.That(Grid(list).Rows[0].Cells[0].Style.ForeColor, Is.EqualTo(ClientList.StandingColor));
+                Assert.That(Grid(list).Rows[0].Cells[0].Style.ForeColor, Is.EqualTo(RowTints.Warning(SystemInformation.HighContrast)));
             }
         }
 
