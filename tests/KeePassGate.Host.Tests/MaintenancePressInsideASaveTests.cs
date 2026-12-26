@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Windows.Forms;
+using KeePass.DataExchange;
 using KeePass.Forms;
 using KeePass.UI;
 using KeePassLib;
@@ -178,6 +179,29 @@ namespace KeePassGate.Host.Tests
             Assert.That(derive, Is.Not.Null, "the key is not derived with a logger");
             Assert.That(KeePassContractTests.Calls(derive, typeof(IStatusLogger).GetMethod(nameof(IStatusLogger.ContinueWork))), Is.True,
                 "the key is derived on a thread of its own while the logger is asked to go on");
+        }
+
+        [Test]
+        public void A_merge_an_export_and_XML_Replace_pump_through_DoEvents_too()
+        {
+            // The start of the gate's work on `Application.Idle` rests on it, `DESIGN.md` §119:
+            // `DoEvents` runs the messages of KeePass's own work without an idle turn.
+            var events = typeof(Application).GetMethod(nameof(Application.DoEvents));
+            var pump = Pump();
+            Assert.That(KeePassContractTests.Calls(pump, events), Is.True, "KeePass's pump is another");
+
+            foreach (var method in new[]
+            {
+                typeof(UIBlockerStatusLogger).GetMethod(nameof(UIBlockerStatusLogger.SetText)),
+                typeof(StatusProgressForm).GetMethod(nameof(StatusProgressForm.ContinueWork)),
+                typeof(StatusProgressForm).GetMethod("SetProgressGlobal", Every),
+                typeof(ExportUtil).GetMethod(nameof(ExportUtil.Export), new[] { typeof(PwExportInfo), typeof(IStatusLogger) }),
+            })
+            {
+                Assert.That(method, Is.Not.Null);
+                Assert.That(KeePassContractTests.Calls(method, pump) || KeePassContractTests.Calls(method, events), Is.True,
+                    method.DeclaringType.Name + "." + method.Name + " pumps nothing");
+            }
         }
 
         /// <summary>KeePass's own pump, `Application.DoEvents` at most every 50 milliseconds unless forced.</summary>
