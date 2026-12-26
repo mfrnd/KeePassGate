@@ -128,7 +128,11 @@ namespace KeePassGate.Tests
             tail.Kept(One, Two);
             tail.Kept(Two, One);
             tail.Kept(One, Three);
-            Assert.That(tail.Read().State, Is.EqualTo(StoreState.Split));
+            using (var reading = tail.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Split));
+                Assert.That(reading.Standing, Is.EquivalentTo(new[] { StoreComposer.KeyName(One), StoreComposer.KeyName(Two) }));
+            }
         }
 
         private static IEnumerable<TestCaseData> Keyed()

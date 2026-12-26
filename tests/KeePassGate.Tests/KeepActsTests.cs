@@ -119,6 +119,36 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_store_stopped_by_a_decision_no_summary_entry_restates_is_not_kept(bool besideAStop)
+        {
+            // `STORE.md` §649: only a stop a start or a keep wrote is lifted by a keep. Restated
+            // by no summary entry, a stop and a revocation stop the store alike, and the record
+            // alone tells them apart.
+            var store = new MemoryStore();
+            var under = new ComposedStore(One);
+            under.Add(StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c')))));
+            Put(store, under);
+            store.Put(StoreRecords.Authority(Two, 'b'));
+            if (besideAStop)
+            {
+                // A stop under each key naming the other, so that both keys stand.
+                foreach (var pair in new[] { (One, Two), (Two, One) })
+                {
+                    var other = StoreComposer.KeyName(pair.Item2);
+                    store.Put(StoreComposer.Record(pair.Item1, "kept", "key:" + other, StoreComposer.Content(("after", string.Empty), ("key", other))));
+                }
+            }
+
+            using (var reading = store.Read())
+            {
+                var refusal = KeepActs.Unkeepable(reading, StoreComposer.KeyName(One), StoreRoom.Line, null);
+                Assert.That(refusal, Is.Not.Null);
+                Assert.That(refusal.Kind, Is.EqualTo(KeepRefusal.Stopped));
+            }
+        }
+
         [Test]
         public void A_store_stopped_for_damage_outdated_or_with_no_room_under_its_key_is_not_kept()
         {

@@ -342,6 +342,16 @@ namespace KeePassGate.Tests
 
             Assert.That(StoreVersions.Passes(One, ledger.Strings), Is.True);
             Assert.That(StoreVersions.Passes(One, changed), Is.False);
+
+            // A record that is no ledger holds none as the plugin writes it: added after the
+            // check was made it fails the check, and with the check made over it the record passes.
+            var added = new SortedDictionary<string, string>(
+                StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c')))).Strings, StringComparer.Ordinal);
+            Assert.That(StoreVersions.Passes(One, added), Is.True);
+            added["KPG.W.0001"] = ledger.Strings["KPG.W.0001"];
+            Assert.That(StoreVersions.Passes(One, added), Is.False);
+            added[StoreComposer.Check] = StoreComposer.CheckOf(One, added);
+            Assert.That(StoreVersions.Passes(One, added), Is.True);
         }
 
         private static StoreComposer.Composed Withdrawn(byte[] key, string certificate, string renewed)
