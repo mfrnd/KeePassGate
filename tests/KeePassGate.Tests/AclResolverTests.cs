@@ -354,6 +354,7 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Node(false, ("reader", "R"))).Child("an entry");
 
             Assert.That(AclResolver.Permits(entry, Reader, AclVerb.None), Is.False);
+            Assert.That(AclVerbs.IsGrantable((AclVerb)999), Is.False, "nor is a value that is no verb");
         }
 
         [Test]

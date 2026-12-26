@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace KeePassGate.Acl
 {
@@ -231,7 +232,7 @@ namespace KeePassGate.Acl
         /// </remarks>
         public static bool IsGrantable(AclVerb verb)
         {
-            return verb != AclVerb.None && verb != AclVerb.Any;
+            return Grantable.Contains(verb);
         }
 
         /// <summary>
