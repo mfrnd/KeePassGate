@@ -115,32 +115,10 @@ namespace KeePassGate.Ui
         private bool _unreadable;
 
         /// <summary>
-        /// Whether Approve may take a press as far as the moment held back goes: from the start on
-        /// a first dialog, and once <see cref="ApproveHeldBack"/> has passed on a dialog shown
-        /// again.
-        /// </summary>
-        private bool _armed;
-
-        /// <summary>
         /// The approval given when Approve was pressed, of the profiles then checked and held to
         /// what the dialog then showed, `PairingRequest.Approve`.
         /// </summary>
         private PairingApproval _approval;
-
-        /// <summary>
-        /// What ends a moment held back once <see cref="ApproveHeldBack"/> has passed: since a
-        /// dialog shown again came up, since a Refresh, or since the focus was moved off a control
-        /// being disabled, <see cref="Hold"/>.
-        /// </summary>
-        private readonly Timer _arming;
-
-        /// <summary>
-        /// Whether a key press is held back: while it is, no key but Enter and Escape does
-        /// anything, no mnemonic, Tab, arrow or Space among them, and Enter and Escape refuse as
-        /// ever, <see cref="ProcessCmdKey"/>, <see cref="ProcessDialogChar"/> and
-        /// <see cref="ProcessKeyPreview"/>.
-        /// </summary>
-        private bool _held;
 
         /// <summary>The answer where a reading under the dialog found the store no longer serving.</summary>
         private PairingApproval _noLongerServed;
@@ -150,21 +128,6 @@ namespace KeePassGate.Ui
         /// stands unreadable until it ends, <see cref="Reading"/>.
         /// </summary>
         private bool _stopped;
-
-        /// <summary>
-        /// How long Approve stays disabled once a dialog shown again comes up: twice the 500
-        /// milliseconds that Windows takes by default for the two presses of a double click.
-        /// </summary>
-        /// <remarks>
-        /// **A dialog shown again comes up where the dialog before stood, just after Approve on it
-        /// was pressed**, so a press still on its way, the second press of a double click or a
-        /// press made as the first dialog closed, would land on the same place and answer the
-        /// dialog shown again unread. Held back for this moment, such a press lands on a button
-        /// that takes none. Fixed rather than read from the system's double click setting, so that
-        /// the moment is the same on every desk; Refuse stays enabled, Enter refuses wherever the
-        /// focus is, as on every approval dialog, and no focus is taken when Approve is enabled.
-        /// </remarks>
-        public static readonly TimeSpan ApproveHeldBack = TimeSpan.FromMilliseconds(1000);
 
         /// <summary>
         /// What approving costs, stated once. Separate from the table above it because this is a
@@ -618,7 +581,6 @@ namespace KeePassGate.Ui
             _allowed = timeout;
             _request = request;
             _busy = busy ?? (() => false);
-            _armed = !request.Again;
             _again = request.Again;
             _picture = picture == null ? null : picture();
 
@@ -948,10 +910,7 @@ namespace KeePassGate.Ui
             };
 
             _approve = approve;
-            _held = request.Again;
-            _arming = new Timer { Interval = (int)ApproveHeldBack.TotalMilliseconds };
-            _arming.Tick += (sender, e) =>
-                WindowHandlers.Run("Approve on the pairing dialog could not be enabled", Arm);
+            Held = request.Again;
 
             // Above the table and before it in the tab order: it answers nothing, and is enabled
             // only while a change of the database waits to be shown. No mnemonic, having no text:
@@ -1179,7 +1138,7 @@ namespace KeePassGate.Ui
         /// no name in a state the operator did not approve it in, and every other row keeps its
         /// check. **The first row the Refresh changed is brought into view**, since the rows it
         /// changed can be out of sight, and **every key press is held back for a moment**,
-        /// <see cref="Hold"/>, since the press that showed the change could press again.
+        /// <see cref="ApprovalDialog.Hold"/>, since the press that showed the change could press again.
         /// </remarks>
         public void ShowAsItStands()
         {
@@ -1226,7 +1185,7 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **A control about to be disabled while it holds the focus hands the focus to the view
         /// the table's rows scroll in**, `ProfileTable.TakeFocus`, and every key press is held
-        /// back for a moment, <see cref="Hold"/>: disabling a focused control moves the focus to
+        /// back for a moment, <see cref="ApprovalDialog.Hold"/>: disabling a focused control moves the focus to
         /// the next control, which after Refresh is Refuse, so that a second Space would refuse
         /// and spend the invitation, and after Approve is a row, whose check a second Space would
         /// toggle. On the view, Space checks nothing.
@@ -1234,7 +1193,7 @@ namespace KeePassGate.Ui
         private void Settle()
         {
             var refreshes = _pending != null && !_unreadable;
-            var approves = _armed && _pending == null && !_unreadable;
+            var approves = !Held && _pending == null && !_unreadable;
             if (Losing(_refresh, refreshes) || Losing(_approve, approves))
             {
                 if (!_profiles.TakeFocus())
@@ -1565,85 +1524,18 @@ namespace KeePassGate.Ui
             };
         }
 
-        /// <summary>
-        /// Starts the moment Approve is held back for on a dialog shown again, from when the dialog
-        /// comes up rather than from when it was built.
-        /// </summary>
-        protected override void OnShown(EventArgs e)
+        /// <summary>Approve and Refresh as they are to stand once the moment held back has passed.</summary>
+        protected override void HeldBackOver()
         {
-            WindowHandlers.Run("Approve on the pairing dialog could not be held back", () =>
-            {
-                base.OnShown(e);
-                if (_held)
-                {
-                    _arming.Start();
-                }
-            });
-        }
-
-        /// <summary>
-        /// Holds Approve and every key press back for <see cref="ApproveHeldBack"/> from now: after
-        /// a Refresh, and after the focus was moved off a control being disabled.
-        /// </summary>
-        /// <remarks>
-        /// **A press made for the control that was there lands on what is there now**: a Space
-        /// that pressed Refresh, pressed again, would refuse or toggle a row where the focus went,
-        /// and a press on Approve as it is enabled again would approve rows the operator has not
-        /// yet seen change. Held back for this moment, such a press does nothing.
-        /// </remarks>
-        private void Hold()
-        {
-            _held = true;
-            _armed = false;
-            _arming.Stop();
-            _arming.Start();
-        }
-
-        /// <summary>Ends the moment held back: enables Approve, and takes no focus.</summary>
-        private void Arm()
-        {
-            _arming.Stop();
-            _armed = true;
-            _held = false;
             Settle();
         }
 
-        /// <summary>
-        /// Ends a moment held back now, as its timer does once <see cref="ApproveHeldBack"/> has
-        /// passed, and does nothing while no moment is held back.
-        /// </summary>
-        /// <remarks>
-        /// Internal so that a test of what follows the moment does not wait the moment out: the
-        /// timer still ends a moment no test ends, and a test of the moment's own length waits
-        /// for it.
-        /// </remarks>
-        internal void EndHeldBack()
-        {
-            if (_arming.Enabled)
-            {
-                Arm();
-            }
-        }
-
-        /// <summary>
-        /// Every key pressed on the dialog goes nowhere while a press is held back,
-        /// <see cref="Hold"/>, but Enter and Escape: asked here before the key reaches the window
-        /// it is typed on, so that no letter, with Alt or without, presses a button by its
-        /// mnemonic, and neither Tab nor an arrow moves the focus.
-        /// </summary>
-        /// <remarks>
-        /// **Enter and Escape refuse, as they do wherever the focus is**, `ApprovalDialog`: a
-        /// refusal grants nothing, and either key refuses whatever the dialog shows, so that a
-        /// press of either means on the dialog now what it meant on the dialog before. A list
-        /// opened in that moment by a click, which takes either key for itself, takes neither
-        /// until the moment has passed, <see cref="ProcessKeyPreview"/>.
-        /// </remarks>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             var message = msg;
             var answered = WindowHandlers.Run(
-                "a key held back on the pairing dialog could not be handled",
-                () => (_held && !Refusing(keyData)) || Refreshing(keyData) || base.ProcessCmdKey(ref message, keyData),
+                "a key on the pairing dialog could not be handled",
+                () => (!Held && Refreshing(keyData)) || base.ProcessCmdKey(ref message, keyData),
                 true);
             msg = message;
             return answered;
@@ -1665,49 +1557,6 @@ namespace KeePassGate.Ui
             return true;
         }
 
-        /// <summary>
-        /// A letter the dialog would answer as a mnemonic, typed on a control that leaves letters
-        /// to the dialog, goes nowhere while a press is held back: the letter of Refuse refused
-        /// there, and the letter of Refresh pressed Refresh, typed on a focused button or with Alt.
-        /// </summary>
-        protected override bool ProcessDialogChar(char charCode)
-        {
-            return WindowHandlers.Run(
-                "a letter held back on the pairing dialog could not be handled",
-                () => _held || base.ProcessDialogChar(charCode),
-                true);
-        }
-
-        /// <summary>
-        /// Every key that reaches the window it is typed on goes nowhere while a press is held
-        /// back, <see cref="Hold"/>: Space on a button or a box among them.
-        /// </summary>
-        protected override bool ProcessKeyPreview(ref Message m)
-        {
-            if (_held && KeyMessages.Contains(m.Msg))
-            {
-                return true;
-            }
-
-            return base.ProcessKeyPreview(ref m);
-        }
-
-        /// <summary>
-        /// Whether a key is Enter or Escape, with Shift or without it and with neither Alt nor
-        /// Control, which refuse as `ApprovalDialog` answers them.
-        /// </summary>
-        private static bool Refusing(Keys keyData)
-        {
-            var key = keyData & Keys.KeyCode;
-            return (keyData & (Keys.Alt | Keys.Control)) == Keys.None && (key == Keys.Enter || key == Keys.Escape);
-        }
-
-        /// <summary>
-        /// The messages of a key reaching a window: a key down and up, and the letter it types,
-        /// each with Alt or without it.
-        /// </summary>
-        private static readonly int[] KeyMessages = { 0x0100, 0x0101, 0x0102, 0x0104, 0x0105, 0x0106 };
-
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -1716,12 +1565,6 @@ namespace KeePassGate.Ui
                 {
                     _clock.Stop();
                     _clock.Dispose();
-                }
-
-                if (_arming != null)
-                {
-                    _arming.Stop();
-                    _arming.Dispose();
                 }
 
                 if (_resting != null)
