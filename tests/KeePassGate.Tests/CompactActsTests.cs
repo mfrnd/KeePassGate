@@ -468,6 +468,29 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_write_with_nothing_left_to_write_compacts_nothing_at_the_line()
+        {
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            StoreAct act;
+            using (var reading = store.Read())
+            {
+                act = ProfileActs.Add(reading, "pf");
+            }
+
+            Assert.That(store.Write(new[] { act }).Taken, Is.True);
+            using (var reading = store.Read())
+            {
+                var write = CompactActs.Planned(reading, new[] { act }, "0.3.0", 1);
+                Assert.That(write.Refused, Is.Null);
+                Assert.That(write.Empty, Is.True, "the store holds the act's record");
+                Assert.That(write.Compacted, Is.Null);
+            }
+
+            act.Forget();
+        }
+
+        [Test]
         public void A_compaction_pressed_beside_acts_is_the_compaction_of_their_write()
         {
             var store = new MemoryStore { Line = 2 };

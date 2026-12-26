@@ -348,6 +348,28 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_seal_of_a_lost_object_settles_what_an_earlier_version_settled()
+        {
+            // The version in force settles B in `lost`, and a further version is lost since. The
+            // seal's version replaces it, so it names both: B would be lost again without it.
+            var row = StoreComposer.RowObject(new string('1', 32), "pf");
+            var settled = StoreComposer.RuleVersion(One, row, "row:R");
+            var standing = StoreComposer.RuleVersion(One, row, "row:U", Array.Empty<string>(), new[] { settled.Hex });
+            var store = new ComposedStore(One);
+            store.Add(standing);
+            store.RestateAll(new[] { ItemOf(standing) });
+            var lost = StoreComposer.IdentifierOf(One, "version", "rule:" + new string('1', 32), StoreComposer.ProfileTag(One, "pf"), new string('5', 64));
+            store.Deleted.Add(settled.Identifier);
+            store.Deleted.Add(lost);
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
+
+            var loss = StoreLosses.Of(store.Read()).Lost.Single();
+
+            Assert.That(loss.Lost, Is.EqualTo(new[] { StoreComposer.HexOf(lost) }));
+            Assert.That(loss.Settles, Is.EqualTo(new[] { StoreComposer.HexOf(lost), settled.Hex }.OrderBy(id => id, StringComparer.Ordinal)));
+        }
+
+        [Test]
         public void An_entry_that_is_damage_is_listed_by_its_title_as_the_entry_holds_it()
         {
             var store = new ComposedStore(One);
