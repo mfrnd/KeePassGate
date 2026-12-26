@@ -1669,8 +1669,9 @@ So the rules here:
   rather than one per subject: it was pairing's alone while pairing was the only thing writing,
   and the database API took the same writer and the same rule rather than a second one.
 
-  **Every turn on KeePass's thread comes from one queue, and starts only when KeePass is idle.**
-  `ControlUiThread` is the queue, served in the order it was joined, one turn at a time, and a turn
+  **Every turn on KeePass's thread comes from one queue, and starts when KeePass is idle.**
+  `ControlUiThread` is the queue, served one turn at a time in the order it was joined, except that
+  inside a pump a read goes ahead of a write queued before it, below. A turn
   starts on `Application.Idle`, which WinForms raises once everything in the thread's queue has been
   handled: posted work, input, repaints and timers. **Posted with `BeginInvoke`, as every write once
   was, a turn goes ahead of all of them**, because Windows hands out a posted message before input
@@ -3020,9 +3021,10 @@ writer, and a read on the connection thread met it as a missed node, an empty sl
 in KeePassLib, without any sign it could check for. And the alternative weighed against it,
 marshaling everything, was not the only one. **So the race is closed now, by holding rather than
 marshaling**, §119: a read still runs on the connection's thread, and KeePass's thread waits in a
-turn of its own until the read is over. What that costs is a turn a read, started only when
-KeePass is idle so that the operator's input and KeePass's timers go first, and a read whose turn
-does not come is answered `503 busy`.
+turn of its own until the read is over. What that costs is a turn a read, started when
+KeePass is idle, or on a timer of the queue's where KeePass runs a loop that never tells it is idle.
+So the operator's input and KeePass's timers wait at most for the read they arrived during, and a
+read whose turn does not come is answered `503 busy`.
 
 **What is added** is the one race that can be closed cheaply: a plugin-wide write lock, so two
 requests cannot interleave mutations of the same entry.
