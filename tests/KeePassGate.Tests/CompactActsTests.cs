@@ -289,7 +289,7 @@ namespace KeePassGate.Tests
             var done = store.Write(new[] { compaction, start });
 
             Assert.That(done.Taken, Is.True, done.Reason);
-            Assert.That(done.LeftOut, Is.EqualTo(new[] { CompactActs.Name + ": the store is started again, which sets aside the store it would compact" }));
+            Assert.That(done.LeftOut, Is.EqualTo(new[] { CompactActs.Name + ": the store is started again, which sets aside the store it was pressed for" }));
         }
 
         [Test]

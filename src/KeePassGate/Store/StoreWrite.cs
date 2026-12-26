@@ -283,10 +283,10 @@ namespace KeePassGate.Store
                 // over a store that act was composed for, `STORE.md` §625. A compaction comes first,
                 // or right after the keep it is planned beside.
                 var compactsLate = act.Compacts && !ReferenceEquals(act, acts[0]) && !(keeps && ReferenceEquals(act, acts[1]));
-                var why = act.Starts ? (keeps ? "a store kept is written first, and a start would set the store kept aside" : StartRefused(reading, act, ground))
+                var why = startsAgain && inForce != null && act.Against == inForce.Key.Name ? "the store is started again, which sets aside the store it was pressed for"
+                    : act.Starts ? (keeps ? "a store kept is written first, and a start would set the store kept aside" : StartRefused(reading, act, ground))
                     : act.Keeps && !ReferenceEquals(act, acts[0]) ? "a store kept is written first, before every other act"
                     : compactsLate ? "a compaction is written first, before every other act"
-                    : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
                     : !act.Seals ? act.Why(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
