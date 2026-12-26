@@ -435,6 +435,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_renewal_approved_once_the_day_of_an_earlier_refusal_has_come_is_written()
+        {
+            // The answer stays in the store past its day and refuses nothing then, at the write as
+            // at the question.
+            var day = _now.AddDays(3);
+            var operatorAt = new FakeRenewalApproval(request =>
+                _now < day ? RenewalApproval.Refused(RenewalRefusal.Until(day)) : RenewalApproval.Approved(request.Profiles));
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
+
+                _now = day;
+                var context = Renew(operatorAt, old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(200), context.Json);
+            }
+        }
+
+        [Test]
         public void A_refusal_forever_is_answered_without_asking_from_then_on()
         {
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever()));

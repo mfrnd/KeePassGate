@@ -259,6 +259,38 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_connection_stays_open_while_the_operator_answers_a_dialog_shown_again()
+        {
+            var dialogs = 0;
+            var slow = new FakePairingApproval(request =>
+            {
+                if (Interlocked.Increment(ref dialogs) == 2)
+                {
+                    Thread.Sleep(TimeSpan.FromSeconds(1));
+                }
+
+                return PairingApproval.Approved(request.Profiles);
+            });
+            _target.BeforeWrite = () =>
+            {
+                _target.BeforeWrite = null;
+                StoreRecords.RemovedApart(_target.Store, "ops");
+            };
+
+            using (var listener = Listening(slow, new GateOptions { Port = 0 }))
+            {
+                var client = new PairingClient(listener.Port, _invitation.Text);
+                Assert.That(client.Hello().ServerProved, Is.True, "the gate did not prove the invitation");
+
+                var reply = client.Request("agent-fictitious", "ops");
+
+                Assert.That(Volatile.Read(ref dialogs), Is.EqualTo(2), "the dialog was shown again");
+                Assert.That(reply.Status, Is.EqualTo(200), reply.Failure ?? reply.Body);
+                Assert.That(client.Identity, Is.Not.Null);
+            }
+        }
+
+        [Test]
         public void A_dialog_shown_again_is_bounded_by_the_pairing_budget_as_the_first_dialog_is()
         {
             // The deadline is dropped where the first approval is handed to the writer. That write

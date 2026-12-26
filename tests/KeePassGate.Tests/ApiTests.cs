@@ -239,6 +239,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_group_no_profile_may_list_is_in_no_listing_and_no_count()
+        {
+            _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "L")));
+            var shut = _vault.Add(_group, "An invented group shut away");
+            _vault.Granting(shut, Rules.Granting(("agent", "")));
+            _vault.Add(shut, "An invented group below it");
+
+            foreach (var path in new[] { "/groups", "/groups/" + _group + "/groups" })
+            {
+                var listed = Get(path);
+
+                Assert.That(listed.Status, Is.EqualTo(200), path);
+                Assert.That(listed.Json, Does.Not.Contain("An invented group"), path);
+                Assert.That(listed.Json, Does.Not.Contain(shut), path);
+                Assert.That(listed.Json, Does.Contain("\"count\":" + (path == "/groups" ? 2 : 0)), path);
+            }
+        }
+
+        [Test]
         public void A_sweep_shows_an_item_through_any_profile_once_some_profile_may_list_the_root()
         {
             _profiles = new[] { "lister", "viewer" };

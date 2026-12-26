@@ -1079,6 +1079,15 @@ namespace KeePassGate.Tests
                     Assert.That(
                         _log.Warnings.Count(w => w.Message.Contains("already being served")), Is.EqualTo(1),
                         "three refusals wrote three lines, so a peer that is refused can write the log");
+
+                    // None of the refused keeps a place: once the connection served has ended, the
+                    // next is served.
+                    foreach (var client in held)
+                    {
+                        client.Close();
+                    }
+
+                    Assert.That(Waited(() => listener.Conversations == 0), Is.True, "a place was kept by a connection that ended");
                 }
                 finally
                 {
