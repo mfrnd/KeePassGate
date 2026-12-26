@@ -441,6 +441,65 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Keeping_an_authority_or_a_store_is_written_while_the_TAN_wizard_is_open(bool store)
+        {
+            // `STORE.md` §626: a keep saves nothing, so the wizard, which fills its group when it
+            // closes with OK, stands in the way of nothing.
+            string[] both = null;
+            string kept = null;
+            if (store)
+            {
+                StoreSeeds.Authority(Store());
+                using (var reading = Store().Read())
+                {
+                    kept = reading.Found.Single().Name;
+                }
+
+                _database.RootGroup.AddEntry(StoreEntries.Of(StoreRecordOfAnotherKey()), true);
+                Assert.That(StateNow(), Is.EqualTo(StoreState.Split));
+            }
+            else
+            {
+                both = StoreSeeds.Undecided(Store());
+            }
+
+            using (var wizard = new TanWizardForm())
+            {
+                wizard.InitEx(_database.Database, _database.RootGroup);
+                GlobalWindowManager.AddWindow(wizard);
+                try
+                {
+                    var written = store
+                        ? _writer.KeepStore(_database.Database, kept, FoundNow())
+                        : _writer.Keep(_database.Database, both[0], both);
+                    Assert.That(written.Succeeded, Is.True, written.Message);
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(wizard);
+                }
+            }
+
+            Assert.That(StateNow(), Is.EqualTo(StoreState.Whole));
+        }
+
+        private static StoreComposer.Composed StoreRecordOfAnotherKey()
+        {
+            var key = StoreComposer.Key("two");
+            var id = new string('b', 64);
+            return StoreComposer.Record(key, "authority", "authority:" + id, StoreComposer.Content(("id", id), ("storeKey", StoreComposer.HexOf(key))));
+        }
+
+        private string[] FoundNow()
+        {
+            using (var reading = Store().Read())
+            {
+                return reading.Found.Select(key => key.Name).ToArray();
+            }
+        }
+
         [TestCase("damaged entry")]
         [TestCase("summary entry")]
         [TestCase("tan wizard")]
