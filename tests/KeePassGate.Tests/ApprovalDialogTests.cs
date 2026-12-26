@@ -457,6 +457,9 @@ namespace KeePassGate.Tests
         /// <summary>What the window menu and the taskbar send straight to the window.</summary>
         private const int WmClose = 0x0010;
 
+        /// <summary>Windows asking every window whether the session may end.</summary>
+        private const int WmQueryEndSession = 0x0011;
+
         [TestCase(WmSysCommand, ScClose, "the close box, and Alt with F4")]
         [TestCase(WmClose, 0, "the window menu and the taskbar")]
         public void Dismissing_the_dialog_rather_than_answering_it_refuses(int message, int command, string how)
@@ -478,6 +481,20 @@ namespace KeePassGate.Tests
                 Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.Refused),
                     "somebody was at the screen, and what they did with " + how + " was refuse");
                 Assert.That(Standing(dialog), Is.Null, "refused once");
+            }
+        }
+
+        [Test]
+        public void A_dialog_Windows_closes_to_end_the_session_is_left_unanswered()
+        {
+            // A restart, a remote shutdown or a sign-out needs nobody at this dialog. KeePass
+            // closing its databases then withdraws the dialog, which has no answer yet.
+            using (var dialog = New())
+            {
+                TestNativeMethods.SendMessage(Windowed(dialog), WmQueryEndSession, IntPtr.Zero, IntPtr.Zero);
+
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+                Assert.That(dialog.Withdraw(databaseClosed: false), Is.True, "still unanswered");
             }
         }
 

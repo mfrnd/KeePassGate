@@ -604,8 +604,9 @@ from when the thing really ends by as much as the clock moved.
 **Closing the dialog is a refusal, not a timeout**, whether by the close box, by Alt with F4, from
 the window menu or from the taskbar. An operator who dismisses the question has answered it, and the
 answer a dismissal means is no: the invitation is spent and the program has to be invited again. Only
-the countdown running out is a timeout, and that is the one case where the dialog closes itself
-rather than being closed.
+the countdown running out is a timeout, where the dialog closes itself rather than being closed. A
+dialog Windows closes to end the session answers nothing: a restart or a remote shutdown needs
+nobody at the screen, so the request goes unanswered, as at an exit of KeePass.
 
 **The settings dialog an invitation was made on takes it back unless that dialog is accepted.**
 The code is good the moment it is shown, so a program can pair before OK, but Cancel, or closing the

@@ -705,7 +705,11 @@ namespace KeePassGate.Ui
                     return;
                 }
 
-                Decide(PairingDecision.Refused, null);
+                if (e.CloseReason != CloseReason.WindowsShutDown)
+                {
+                    Decide(PairingDecision.Refused, null);
+                }
+
                 Abandon();
             });
         }
