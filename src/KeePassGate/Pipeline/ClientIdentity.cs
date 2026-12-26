@@ -98,9 +98,8 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Which client this is: the client key its admission record carries, which a pairing makes
-        /// as a digest of the certificate it issues, under a label of its own, where a record
-        /// written before the label carries its first certificate's admission key, and which a
-        /// renewal keeps. Null for anybody who is not paired.
+        /// as a digest of the certificate it issues, under a label of its own, and which a renewal
+        /// keeps. Null for anybody who is not paired.
         /// </summary>
         /// <remarks>
         /// The key the operator knows a client by, `CA.md` §223, since every count and naming of

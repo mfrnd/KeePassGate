@@ -1046,8 +1046,7 @@ twice. Under the label no client key a pairing makes is any certificate's admiss
 fails at the first pairing. It is derived from the certificate rather than drawn at random so that a
 pairing's client key can be worked out again from the certificate it issued, which the record holds
 until that record goes, and which after that only the pairing's audit line names, by its admission
-key, under `issued`. A record written before the label keeps the key it was written with: nothing
-reads a client key against a certificate, so it goes on naming its client.
+key, under `issued`.
 
 **The gate hands the key over, and that reverses a client that made it**, the operator's ruling of
 2026-12-19. The client worked its key out as the admission key of the certificate the pairing

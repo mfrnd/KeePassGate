@@ -134,33 +134,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_record_written_before_the_label_hands_over_the_key_it_carries()
-        {
-            // A record written before the label carries its first certificate's admission key as
-            // its client key. The renewal copies that key into the new record and hands it over,
-            // which is the key a client paired before the label stored, and what a client that
-            // stores the answer's key in place of its own relies on.
-            using (var old = _authority.IssueClientToRead("agent-fictitious", "reader"))
-            {
-                var carried = CertificateDigest.Of(old);
-                StoreSeeds.Admit(
-                    _authority.Store,
-                    AdmissionRecord.For(old, DateTimeOffset.UtcNow, new[] { "reader" }, _authority.DatabaseId, carried, null));
-
-                var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
-                Assert.That(context.Status, Is.EqualTo(200), context.Json);
-
-                using (var renewed = Identity(context.Json))
-                {
-                    Assert.That(JsonBody.Read(context.Json).Text("clientKey"), Is.EqualTo(carried),
-                        "the key the record that asked carries");
-                    Assert.That(_authority.Admission(CertificateDigest.Of(renewed)).Record.ClientKey, Is.EqualTo(carried),
-                        "the key the new record carries");
-                }
-            }
-        }
-
-        [Test]
         public void A_renewed_certificate_is_the_same_client_however_often_it_renews()
         {
             // The client key is made from the certificate the client paired with and copied from

@@ -25,8 +25,7 @@ namespace KeePassGate.Pipeline
     /// and, approved, the certificate issued in its place. A revocation names the certificate it
     /// takes away. A line naming a client names it by the client key its record carries, which a
     /// renewal copies, so it is the same before and after, and which a pairing makes under a label
-    /// as no certificate's admission key, where a record written before the label carries its first
-    /// certificate's admission key. **Never a profile**: none of these lines names what a client
+    /// as no certificate's admission key. **Never a profile**: none of these lines names what a client
     /// asked for, was approved for or kept, because which profiles a client holds is in its record,
     /// and a second copy of that is the thing worth stealing. The one place the file names profiles
     /// is a refusal of the rules that a removed profile would have permitted, `AccessCheck.Decide`,
