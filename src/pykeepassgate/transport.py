@@ -217,17 +217,22 @@ def port_number(port: int) -> int:
     return port
 
 
+#: The longest socket timeout every platform takes, in whole seconds, close to 25 days: a socket
+#: holds it as a 32 bit count of milliseconds.
+LONGEST_CONNECTION_TIMEOUT = 2147483
+
+
 def connection_limit(connection_timeout: float) -> float:
     """Refuse a socket timeout that cannot bound a wait, and hand back one that can.
 
     Zero makes the socket non-blocking, so the dial fails at once and reads as nothing listening,
-    and a negative number, NaN or infinity leaves `socket` as `ValueError` or `OverflowError`,
-    from deep inside a call rather than where it was given.
+    and a negative number, NaN, infinity or a number over the longest leaves `socket` as
+    `ValueError` or `OverflowError`, from deep inside a call rather than where it was given.
     """
-    if not _finite(connection_timeout) or connection_timeout <= 0:
+    if not _finite(connection_timeout) or not 0 < connection_timeout <= LONGEST_CONNECTION_TIMEOUT:
         raise ValueError(
-            "connection_timeout is a finite number of seconds above zero, "
-            f"not {connection_timeout!r}"
+            "connection_timeout is a number of seconds above zero and at most "
+            f"{LONGEST_CONNECTION_TIMEOUT}, not {connection_timeout!r}"
         )
 
     return connection_timeout

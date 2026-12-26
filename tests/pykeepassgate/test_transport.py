@@ -1859,12 +1859,16 @@ class TestASettingThatCannotWork:
         with pytest.raises(ValueError, match="port"):
             transport.port_number(port)
 
-    @pytest.mark.parametrize("seconds", [0, 0.0, -1.0, math.nan, math.inf, -math.inf, True])
+    @pytest.mark.parametrize("seconds", [0, 0.0, -1.0, math.nan, math.inf, -math.inf, True, 1e10])
     def test_a_socket_timeout_that_bounds_no_wait(self, seconds: Any) -> None:
         # Zero dialed non-blocking and read as nothing listening; the rest left `socket` as a
         # `ValueError` or an `OverflowError` from inside the call.
         with pytest.raises(ValueError, match="connection_timeout"):
             transport.connection_limit(seconds)
+
+    def test_the_longest_socket_timeout_is_one_a_socket_takes(self) -> None:
+        with socket.socket() as taking:
+            taking.settimeout(transport.connection_limit(transport.LONGEST_CONNECTION_TIMEOUT))
 
     @pytest.mark.parametrize("seconds", [-1.0, math.nan, math.inf, -math.inf, True])
     def test_a_budget_that_cannot_be_spent(self, seconds: Any) -> None:

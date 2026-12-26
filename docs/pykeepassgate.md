@@ -1552,20 +1552,19 @@ standard error stays the one sentence of a refusal.
 
 **A setting that cannot work is refused where it is given**, with a `ValueError` naming it, before
 anything is dialed or stored: a budget that is neither `None` nor a finite number of seconds from
-zero, a `connection_timeout` that is not a finite number of seconds above zero, and a port outside
-1 to 65535. The command line refuses the same settings as wrong arguments, exit 2. A budget of
-NaN, for example, would never run out, and the client would ask again for as long as the gate
-refused. A `key_password` that is empty or is neither text, bytes nor a callable is refused the
-same way, by a message that does not repeat it, and so is a password longer than 1023 bytes, text
-counted as UTF-8, which is the most a key can be stored and opened under, or text UTF-8 cannot
-encode. An `on_wait` that cannot be called is refused the same way, where it is given rather
-than at the first wait, which can come minutes later, and so is a coroutine function, a
-generator function, an async generator function, or an object with any of those as its
-`__call__`: the client calls it and never awaits or iterates what it hands back, so its body
-would never run. A callable that hands back a coroutine, a generator, an async generator or
-another awaitable all the same, such as a lambda calling a coroutine function, is found out only
-when it is called, and is a `TypeError` in place of that wait, with the refusal as its
-`__context__` and nothing slept.
+zero, a `connection_timeout` that is not a number of seconds above zero and at most 2147483, close
+to 25 days, and a port outside 1 to 65535. The command line refuses the same settings as wrong
+arguments, exit 2. A budget of NaN, for example, would never run out, and the client would ask again
+for as long as the gate refused. A `key_password` that is empty or is neither text, bytes nor a
+callable is refused the same way, by a message that does not repeat it, and so is a password longer
+than 1023 bytes, text counted as UTF-8, which is the most a key can be stored and opened under, or
+text UTF-8 cannot encode. An `on_wait` that cannot be called is refused the same way, where it is
+given rather than at the first wait, which can come minutes later, and so is a coroutine function, a
+generator function, an async generator function, or an object with any of those as its `__call__`:
+the client calls it and never awaits or iterates what it hands back, so its body would never run. A
+callable that hands back a coroutine, a generator, an async generator or another awaitable all the
+same, such as a lambda calling a coroutine function, is found out only when it is called, and is a
+`TypeError` in place of that wait, with the refusal as its `__context__` and nothing slept.
 
 ## Read a larger answer
 

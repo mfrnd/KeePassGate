@@ -1848,6 +1848,7 @@ REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--connection-timeout", "-1"),
     ("--connection-timeout", "nan"),
     ("--connection-timeout", "inf"),
+    ("--connection-timeout", "1e10"),
     ("--retry-busy-timeout", "-1"),
     ("--retry-busy-timeout", "nan"),
     ("--retry-locked-timeout", "inf"),

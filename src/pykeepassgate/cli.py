@@ -1351,7 +1351,8 @@ def _seconds(text: str) -> float:
         return transport.connection_limit(float(text))
     except ValueError:
         raise argparse.ArgumentTypeError(
-            "a timeout is a finite number of seconds above zero"
+            "a timeout is a number of seconds above zero and at most "
+            f"{transport.LONGEST_CONNECTION_TIMEOUT}"
         ) from None
 
 
