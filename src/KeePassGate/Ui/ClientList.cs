@@ -1213,13 +1213,13 @@ namespace KeePassGate.Ui
             // The name, which is as long as somebody made it, takes whatever the rest leave. The
             // count, the two timestamps and the mark are as wide as their content, because what
             // they hold has one shape and room beyond it is room nothing can use.
-            grid.Columns.Add(Unsorted(ListGrid.Filling("Client")));
+            grid.Columns.Add(ListGrid.Filling("Client"));
 
-            var profiles = Unsorted(ListGrid.Fitted(ProfilesHeader));
+            var profiles = ListGrid.Fitted(ProfilesHeader);
             profiles.ToolTipText = ProfilesTip;
             grid.Columns.Add(profiles);
-            grid.Columns.Add(Unsorted(ListGrid.Fitted(AdmittedHeader)));
-            grid.Columns.Add(Unsorted(ListGrid.Fitted(UntilHeader)));
+            grid.Columns.Add(ListGrid.Fitted(AdmittedHeader));
+            grid.Columns.Add(ListGrid.Fitted(UntilHeader));
             grid.Columns.Add(ListGrid.Removing(RevokeColumnName, RevokeHeading, RevokeMark, RevokeTip));
 
             grid.CellClick += (sender, e) =>
@@ -1232,19 +1232,6 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("the clients list could not be fitted to its font", HoldIndented);
 
             return grid;
-        }
-
-        /// <summary>A column that does not sort at a press on its heading.</summary>
-        /// <remarks>
-        /// **No column sorts at a press on its heading**, which a text column does unless told
-        /// otherwise. A row is acted on by its place in the list as it was filled, so a grid that
-        /// put its rows in another order left every X, every menu and every count of profiles on
-        /// another client's row: the X beside a client revoked another client.
-        /// </remarks>
-        private static DataGridViewTextBoxColumn Unsorted(DataGridViewTextBoxColumn column)
-        {
-            column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            return column;
         }
 
         /// <summary>The heading of the column holding when a certificate was admitted.</summary>

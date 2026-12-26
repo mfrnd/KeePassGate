@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows.Forms;
@@ -326,27 +325,17 @@ namespace KeePassGate.Tests
                 earlier))
             {
                 var grid = Grid(list);
-                Raise(grid, "OnColumnHeaderMouseClick", new DataGridViewCellMouseEventArgs(
-                    0, -1, 0, 0, new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0)));
+                GridPresses.Heading(grid, 0);
 
                 var shown = grid.Rows.Cast<DataGridViewRow>()
                     .Single(row => Convert.ToString(row.Cells[0].Value, CultureInfo.InvariantCulture)
                         .Contains("alpha-fictitious"));
-                Raise(grid, "OnCellClick", new DataGridViewCellEventArgs(
-                    grid.Columns[ClientList.RevokeColumnName].Index, shown.Index));
+                GridPresses.Cell(grid, grid.Columns[ClientList.RevokeColumnName].Index, shown.Index);
 
                 Assert.That(revoked, Is.EqualTo(new[] { earlier.ClientKey }),
                     "the X beside a client revokes that client, whatever was pressed before it");
                 Assert.That(list.Clients, Is.EqualTo(new[] { later }));
             }
-        }
-
-        /// <summary>Raises an event of the grid as its window does for a press of the mouse.</summary>
-        private static void Raise(DataGridView grid, string method, EventArgs pressed)
-        {
-            typeof(DataGridView)
-                .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(grid, new object[] { pressed });
         }
 
         [Test]

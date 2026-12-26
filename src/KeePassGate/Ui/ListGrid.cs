@@ -11,6 +11,11 @@ namespace KeePassGate.Ui
     /// One class for the Clients, the Assignments and the Profiles page, so that a list behaves
     /// the same on each of them.
     ///
+    /// **No column sorts at a press on its heading**, which a text column does unless told
+    /// otherwise. A page acts on a row by its place in the list as the page filled it, so a grid
+    /// that put its rows in another order would leave every X, every menu and every count on
+    /// another row than the one it stands on.
+    ///
     /// **A page may open a menu of its own on it.** `WM_CONTEXTMENU` is what all three gestures
     /// send: the right button released over the grid, Shift and F10, and the menu key, the
     /// keyboard's with no position. Taken here rather than by giving the grid a
@@ -162,6 +167,7 @@ namespace KeePassGate.Ui
             {
                 HeaderText = header,
                 AutoSizeMode = width,
+                SortMode = DataGridViewColumnSortMode.NotSortable,
                 ReadOnly = true
             };
 

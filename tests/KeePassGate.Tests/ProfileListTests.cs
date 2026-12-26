@@ -308,6 +308,40 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_press_on_a_heading_leaves_every_row_on_the_profile_it_shows([Range(0, 2)] int heading)
+        {
+            // Mixed case and counts out of name order, so that a sort by any of the three columns
+            // would move the rows.
+            var database = new FakeProfiles();
+            foreach (var name in new[] { "Zulu", "alpha", "bravo" })
+            {
+                database.Add(name);
+            }
+
+            database.RuleCounts["alpha"] = 7;
+            database.RuleCounts["bravo"] = 2;
+            database.ClientCounts["alpha"] = 7;
+            database.ClientCounts["bravo"] = 2;
+
+            using (var page = new ProfileList(database, null))
+            {
+                var asked = new List<string>();
+                page.AssignmentsAsked += (sender, e) => asked.Add(e.Key);
+
+                var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+                GridPresses.Heading(grid, heading);
+
+                var last = grid.Rows.Count - 1;
+                var shown = (string)grid.Rows[last].Cells[0].Value;
+                GridPresses.CellTwice(grid, 2, last);
+                GridPresses.Cell(grid, grid.Columns[ProfileList.RemoveColumnName].Index, last);
+
+                Assert.That(asked, Is.EqualTo(new[] { shown }), "the double-click asks for the profile on its row");
+                Assert.That(database.Removed, Is.EqualTo(new[] { shown }), "the X removes the profile on its row");
+            }
+        }
+
+        [Test]
         public void A_row_that_is_not_there_is_refused_rather_than_reaching_the_database()
         {
             var database = new FakeProfiles();
