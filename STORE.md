@@ -6040,7 +6040,9 @@ edit does, and in KeePass 2.62, as measured:
   and then while they weigh more than the size limit together, each item weighed by its own
   `GetSize`, over the records counting by their history alone. *Held by* `StorePanelTests` and,
   over the real dialog and a record edited by hand, `DatabaseSettingsDialogTests`, whose OK then
-  stops the store as stated. **As KeePass applies
+  stops the store as stated. The page goes by the place of an item in the history, and KeePass by its
+  modification time: after an edit under a clock set back the note can be missing, or show where OK
+  stops nothing. **As KeePass applies
   the limit** (measured): 0 keeps no item, every value below 0 keeps every item, and the dialog
   writes -1 for a limit switched off and takes nothing below 0; the size limit alike, 0 keeping no
   item, any value below 0 any size, and the dialog writing -1 switched off and whole MB of
