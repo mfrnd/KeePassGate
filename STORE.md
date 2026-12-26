@@ -441,7 +441,7 @@ bytes 11 to 16   the first 6 bytes of the check
 | `retired` | `authority:` and the retired authority's `id` |
 | `client`, `revoked` | `client:` and the client key |
 | `profile`, `removed` | `profile:` and the name |
-| `version` | the object it is a version of. As measured: `rule:` and the node's identifier as 32 hexadecimal characters, or `renew:` and the client key. A rule's object is now a node and a profile, and the switch's a node (§617): for a profile's rule the subject is the object's text before its first `/`, which is `rule:` and the node, and for a switch and an answer to a renewal the whole object (S8, below, and §618) |
+| `version` | the object it is a version of. As measured first: `rule:` and the node's identifier as 32 hexadecimal characters, or `renew:` and the client key. A rule's object is now a node and a profile, and the switch's a node (§617): for a profile's rule the subject is the object's text before its first `/`, which is `rule:` and the node, and for a switch and an answer to a renewal the whole object (S8, below, and §618) |
 | `head` | `store` |
 | `withdrawn` | `certificate:` and the admission key of the certificate taken away (S23) |
 | `kept` | `key:` and the name of the store key not kept, §649 (S23) |
@@ -568,8 +568,9 @@ The list is closed and has no limit. The design paper cut it to the 64 nearest a
 under that cut a copy 65 writes behind ended wider in the model, where without the cut it is
 refused (evaluation 4.1).
 
-The laws of that combination held in every random pair and triple tried, and merges alone
-converged in every history (`measured-store-as-a-whole` 2.1).
+The laws of that combination held in every random pair (`measured-store-as-a-whole` 2.1) and every
+random triple tried (`papers/options/crdt/critique-formal.md`), and merges alone converged in every
+history (`measured-store-as-a-whole` 2.1).
 
 ### The summary entry §611
 
@@ -647,7 +648,7 @@ compaction writes it, and so does the seal (§625, §627).
 | `KPG.Kind` | `replaced` |
 | `KPG.Data` | `nonce` and nothing else; the product writes no `v` (S1) |
 | `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string. A ledger that carries statements and names nothing holds no such string |
-| `KPG.W.nnnn` | the statements it carries (below): each string a flat JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters each, and whose values are arrays of strings, `certificate`, `renewed` and, where the statement holds it, `from`, each text for text as the record holds it; numbered from `KPG.W.0001` with no gap, each string holding at least one statement and at most 262,144 characters, the statements ascending by identifier across the whole record, about 1,090 of a single renewal a string |
+| `KPG.W.nnnn` | the statements it carries (below): each string a flat JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters each, and whose values are arrays of strings, `certificate`, `renewed` and, where the statement holds it, `from`, each text for text as the record holds it; numbered from `KPG.W.0001` with no gap, each string holding at least one statement and at most 262,144 characters, the statements ascending by identifier across the whole record, about 1,100 of a single renewal a string |
 | Identifier | as every record's, with the subject `store` and 0 in bytes 9 and 10 |
 
 Its strings of both families are part of its check as a summary entry's items are (§608), the
@@ -842,8 +843,9 @@ by `StoreReadingWholeTests` for the item `format` and for the form of `height`, 
 
 **The object of a `version` has a type**, which is the text before its first colon: `rule` for a
 profile's rule at a node, `switch` for a node's switch, `renew` for an answer to a renewal, and
-`bin` for a group that was the recycle bin (§619). The measured code wrote `rule` and `renew`,
-and the measured code of `measured-bins` wrote `bin`. **A version, or an item `version`, whose
+`bin` for a group that was the recycle bin (§619). The measured code wrote `rule` and `renew`, that
+of `measured-rules-per-profile` `switch` as well, and that of `measured-bins` `bin`. **A version, or
+an item `version`, whose
 object is of another type is of a kind the plugin does not know**, and stops the gate as §621 has
 it (this document's own). Without that, a later release could add a kind of object, as the
 record of the recycle bin is (§619), that an earlier plugin read as a rule about nothing wherever
@@ -2355,8 +2357,9 @@ store again wrote, and its X takes it off like any row's. **The sequence that th
 decision closed stays closed, by the reading**: with the row taken off as `off:deny` in a copy,
 and the switch turned off in another copy that still held the row, the row lets nothing
 through once the copies meet. Measured (`measured-rules-across-levels` 3 and 4): the sequences
-of a row and a switch changed apart at a single node, W1 to W8 there, on files, every merge
-both ways, with the removal written as the reversed decision had it, taken off at the second
+of a row and a switch changed apart at a single node, W1 to W7 there, and W8, a row taken off at a
+node and the root widened apart, on files, every merge both ways, with the removal written as the
+reversed decision had it, taken off at the second
 removal, and taken off for real, gave nothing beyond both copies in any of their 432 cells,
 and in the model none of 200,000 histories did for any of the three. **It is wider than
 the reversed decision in a single place, by design.** A copy that holds the `off:deny` and
@@ -2412,8 +2415,10 @@ meet; and a version that takes a rule off stating the switch it was made under, 
 reading refusing the profile where the switch has changed since.
 
 **The run confirms it** (`measured-rules-per-profile` 7). With the removal written as an empty
-rule, the profile got nothing at the node after the merge in 18 of 18 cells, in both
-directions, by every KeePassLib method and every KeePassXC release run. Written as the rule
+rule, the profile got nothing at the node after the merge in 17 of 18 cells, in both
+directions, by every KeePassLib method and every KeePassXC release run. The other cell, the import
+with Create new IDs into the copy that turned the switch off, kept that copy's own row, and no cell
+gave more than both copies did. Written as the rule
 taken off, which was run as the control, the profile got read and write from the root, which
 neither copy's table gave, in all 16 cells that are not imports.
 
@@ -2755,8 +2760,9 @@ text no file holds is in the file, and the client's admission is then deleted by
 record and no item names the client key any more, the deletion record tells of nothing, and the
 answer it refused is not refused. The client is admitted nowhere in that copy, since its
 admission is gone, so no renewal of it is asked. The measurement found the class in its random
-histories, apart from the seal, the shortest a lost answer and the admission deleted with its
-deletion record; it is a class of its own beside those of §639, and nothing is built for it.
+histories, apart from the seal, the shortest a lost answer and the admission deleted, with a
+deletion record or with none; it is a class of its own beside those of §639, and nothing is built
+for it.
 
 **What a version names is what its writer was shown** (fixed for the answers, S7):
 
@@ -2889,7 +2895,8 @@ KeePassDX's Merge from and its merge after a change outside it, keep a single bi
 KeePass's Synchronize does, and every entry of the store either copy held that no deletion record
 names, the versions of bins among them, arrived intact in the 48 files they wrote. Every cell they
 left open is a first delete merged before any write of the plugin's own, and with the bin made with
-the store all 16 such cells are closed. Keepass2Android deletes its bin for good when the bin itself
+the store all 16 cells run are closed, the 10 of such a first delete among them. Keepass2Android
+deletes its bin for good when the bin itself
 is deleted, and makes a new bin at its next delete; KeePassDX offers no delete of its bin. In 5 of
 KeePassDX's 18 merges by Merge from an entry KeePass had deleted in the copy it opened came back to
 its group, an ordinary entry again, which no record of a bin reaches (§639 row 9). KeePassDroid has
@@ -3024,8 +3031,8 @@ none, and a request is never judged by an earlier reading.
 objects in memory, Windows PowerShell 5.1, a single machine, the median of 21 runs). The walk
 is what grows with the database: 2.5 ms for 10,000 entries that hold no history, 13 ms where
 each holds three history items, and 51 ms where each holds ten, KeePass's default limit. The
-check of a store as the growth run left it after 1,000 writes (§643), 286 entries and 224,894
-characters, took 0.9 ms with nothing kept and 0.06 ms where every version was kept, and a
+check of a store of 286 entries and 224,894 characters, made for the estimate, took 0.9 ms with
+nothing kept and 0.06 ms where every version was kept, and a
 summary entry at the plugin's own ceilings (§643) 6.8 ms. Holding 2,008 deletion records to the
 tags took 0.02 ms. The hold `DESIGN.md` §119 allows is five seconds, and a listing of 10,000
 entries holds the thread 22 to 26 ms today. So the reading stays within what a request already
@@ -3234,8 +3241,8 @@ date. Only Synchronize brings a copy up to date (§640). Two readings under whic
 count were measured and are not taken: under them a limit taken from a copy outlasted the
 decision that replaced it, deleting the counted copies by hand gave the earlier answer back, and
 a record written from a copy left a file with no store key (`measured-two-readings` 3;
-`measured-copies-extended` 3 to 5). Both reports stay on the branch as measurements of readings
-not taken.
+`measured-copies-extended` 3 to 5). Both stay on the branch as measurements of readings not taken;
+section 2 of the first report is of the rewrite §628 builds.
 
 **Damage** is a candidate with no version that passes under any key found whose identifier begins
 with the tag of some kind the plugin knows under the store key: an entry that sits under an
@@ -3779,11 +3786,13 @@ store. A seal whose own write takes the last of the room leaves the store frozen
 stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a store
 stopped as well stopped) and `StoreInRealDatabaseTests`.
 
-**What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
-cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
-After a summary entry was deleted with its deletion record, Synchronize left both copies
-refusing, and a KeePassXC merge into the unedited copy, which carries no deletion record, left
-that copy as decided (evaluation 6, row 17).
+**Sealing the store again lifts it** (§625). Synchronize and a KeePassXC 2.8.0 merge with an
+unedited copy lifted a stop by an edit in no cell past the history limit; Overwrite existing into
+the edited copy does, by writing the other copy's entry over it (§622). After a summary entry was
+deleted with its deletion record, Synchronize left both copies refusing, and a KeePassXC merge into
+the unedited copy, which carries no deletion record, left that copy as decided (evaluation 6, row
+17). If the other copy has written since, its newer summary entry names the deleted summary entry
+and restates what was lost, so a Synchronize lifts that stop as well.
 
 ### Sealing the store again §625
 
@@ -3888,10 +3897,11 @@ loss that left no trace, it ends wider (§639). **Run before it was built**
 (`papers/ground/measured-seal.md` on `spikes/storage-survival`), in the model and on real files, as
 the design below has it: after a stop by each kind of entry edited past the history limit or with no
 history kept, the seal applied wherever the key was held and left the store whole, what the damaged
-entry held standing where a summary entry carried its text and refusing where none did; R1 to R21
-and R3s, each kind of loss, the seal beside an act in a single write and the seal composed after a
+entry held standing where a summary entry carried its text and refusing where none did; R1 to R21,
+each kind of loss, the seal beside an act in a single write and the seal composed after a
 merge under its dialog, merged by every method both ways, with no file beyond its own ideal outside
-the classes §639 accepts; and random and exhaustive histories of the seal's acts, in which no seal
+the classes §639 accepts, and R3s, a lost version of a switch, printed for the product's test; and
+random and exhaustive histories of the seal's acts, in which no seal
 left its store stopped and no object that refused for a lost version granted after it.
 
 **Where it does not apply.** Where the file holds no store key there is no stop to lift (§632).
@@ -5863,13 +5873,15 @@ edit does, and in KeePass 2.62, as measured:
   closes the dialog with OK; `EntrySaving`, which only the dialog's save raises, is never raised
   (`measured-window-guard` 3). For the store it is an edit like any other, read by the history
   rule (§622).
-- **A duplicate or a paste makes a copy under a new identifier**, with no history and the
-  original's modification time (`measured-hide-and-lock` 4.3). A copy is no record: the reading
+- **A duplicate or a paste makes a copy under a new identifier**, with the original's history where
+  it has any (`measured-desktop-windows` 4.3) and its modification time (`measured-hide-and-lock`
+  4.3). A copy is no record: the reading
   passes it over and the API hides it (§621, §633).
 - **A group above the store takes the store with it.** Delete Group of such a group moved the whole
   store into the recycle bin, where every record still counts (§621); Duplicate Group made a second
   group like the plugin's under a new identifier, with copies of every entry; and Sort Recursively
-  of the root reordered the plugin's group among the root's groups (`measured-window-guard` 5.2).
+  of the root reordered the plugin's group among the root's groups (`measured-window-guard` 5.1,
+  5.2).
   Nothing reads the group's place (§606).
 - **Delete Group of the recycle bin, and Empty Recycle Bin, delete what of the store the bin holds
   for good**, each with a single question (`measured-window-guard` 5.2;
@@ -5964,7 +5976,8 @@ edit does, and in KeePass 2.62, as measured:
   a look at every entry of the store and every item of its history at every drawing, lengths and
   no value; over 9,003 entries with ten history items each, 58 ms on a developer's machine in a
   Debug build, beside 1.7 s for the reading the same drawing makes of that store, and 6.5 ms over
-  1,003 entries. The note is about the database and not the store, so it shows wherever a
+  1,003 entries, in a run that is not kept. The note is about the database and not the store, so it
+  shows wherever a
   database is open, over a store held back, a database with no store yet and a store that takes
   no write in the session, under the headline where the page shows no table. **It follows the
   open dialog** (decided): the limits are read at every drawing off the Advanced tab of the
@@ -6395,7 +6408,7 @@ reports it cites hold the runs.
 | --- | --- | --- |
 | KeePass 2.62 with the plugin | Compatible, with conditions, and the reference | Synchronize is the only way two copies are brought together. Answering "Overwrite" when KeePass reports a changed file loses the other writer's changes, and Save As over the same path writes without asking. A database that keeps little or no history is named as a condition |
 | KeePassXC 2.8.0 | Compatible, with conditions | Its merge carries no deletion record, so what was deleted comes back. "Overwrite", or "Ignore" and then a save, loses the other writer's changes. Its window was measured for 2.8.0 only; four releases were measured through `keepassxc-cli` |
-| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Saves and merges ran on an emulator with the store as built, and an edit and a record edited by hand in its own code compiled for the desktop, in `measured-k2a-store` |
+| Keepass2Android 1.15-r6 and 1.16-r2 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Saves and merges ran on an emulator with the store as built, and an edit and a record edited by hand in its own code compiled for the desktop, in `measured-k2a-store`, and for 1.16-r2 in `measured-k2a-1.16-r2` |
 | KeePassDX 4.5.8 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file at its next save with no question that could stop it, and its merge keeps no deletion record. Saving alone in it keeps every place the store uses |
 | KeePassDroid 2.7 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file without asking and has no merge. Measured on an emulator |
 | Every other program and release | Not measured | Whatever puts an older copy over the file has the effect of the first sequence of §639 |
@@ -6501,7 +6514,11 @@ deletion record, as a script over pykeepass deletes. *What happens:* that copy i
 it admits the revoked client, or gives a narrowed node what it gave before. *What covers it:* a
 Synchronize with a copy that still holds the decision ended as decided. *Measured:* in the model,
 and on real files, where the copy that removed a narrowed rule's new version and summary entry by
-script ended wider (`measured-store-as-a-whole` 2.4; `measured-decided-store` 5).
+script ended wider (`measured-store-as-a-whole` 2.4; `measured-decided-store` 5), both in the
+whole-rule form. With a record for each node and profile the same deletion stops the store where the
+other row's new version is left with nothing to carry it, and ends wider where the narrowing touched
+a single row
+(`measured-rules-cut-parts` 3, 5).
 
 **Every deletion record is removed while a loss of both carriers stands, and a stale copy is then
 synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothing; or an export of
@@ -6540,7 +6557,9 @@ witness, held the revocation's case and is left out (decision 15): a deletion by
 the confirmation is the person's own act, the witness did not travel through a KeePassXC merge
 from another database, and Database Maintenance removes it with every other deletion record
 (`measured-desktop-windows` 3.3, 5.2). *Measured:* in the model (`measured-store-as-a-whole` 2.3,
-2.4), and for an answer to a renewal in the model and on real files
+2.4), a rule in the whole-rule form and, with a record for each node and profile, wider for the
+profile concerned alone (`measured-rules-cut-parts` 3), and for an answer to a renewal in the model
+and on real files
 (`measured-renewal-answers` 5, 7). *Pinned* over real databases by `StoreSealMergeTests`: the seal
 is shown no revocation and restates none, and none is in force after any of KeePass's own merges
 with a copy from before the revocation.
@@ -6629,7 +6648,8 @@ at the gate and in both files after KeePass's Synchronize. The same person can e
 store under a key of their own, with a keep record that names the database's key: that store
 then stands alone and is served, with no dialog (§649, not run). *What covers it:* nothing. The
 key is carried over a Recreate, and no repair runs. *Measured:* on real files, for the holder of the
-key (`measured-decided-store` 2.2).
+key (`measured-decided-store` 2.2, in the whole-rule form; with a record for each node and profile
+it is wider for the profile concerned alone, `measured-rules-cut-parts` 3).
 
 **The operator keeps the wrong store.** *Who:* a file from outside that brings a store key of
 its own, with an authority, admissions and rules under it, merged in by the operator; then the
@@ -6682,9 +6702,9 @@ from a new entry: an import raises no event that a plugin can see, and nothing i
 an entry as a copy (reasoning). *What covers it:* nothing in the store, since the plugin writes
 nothing into the operator's entries and places no record in the operator's groups (§612). The
 operator's documentation advises to grant on groups and not at the root where imported or pasted
-copies must stay unserved, and to narrow on the group, and not on a single entry, for what has to
-stay closed beside a duplicate. *Measured:* on real files and in the model: 22 readings of a
-copied node on files, and up to 17 histories of 20,000 a cell (`measured-store-as-a-whole` 3.2;
+copies must stay unserved, and tells that a copy holds no rule until it is set. *Measured:* on real
+files and in the model: 22 readings of a
+copied node on files, and up to 17 histories of 20,000 a cell (`measured-store-as-a-whole` 3.2, 5;
 `measured-decided-store` 2.1).
 
 **An entry of the store is deleted by hand to take a client or a name away** (row 11). *Who:* a
@@ -6911,7 +6931,8 @@ stands beside the switch that inherits, and the profile gets nothing, which is w
 tables allowed. Removing that empty rule again while the switch still refuses writes nothing,
 since taking the rule off there is the same sequence a step later. *Measured*
 (`measured-rules-per-profile` 6, 7): written as an empty rule, the removal left the profile
-with nothing at the node after the merge in 18 of 18 cells; written as the rule taken off,
+with nothing at the node after the merge in 17 of 18 cells, and with a copy's own row in the import
+with Create new IDs; written as the rule taken off,
 the profile got read and write from the root in the 16 cells of 18 that are not imports. An
 empty rule removed again and written as the rule taken off, beside a copy that turned the
 switch off, ended the same way in 16 of 18 cells, and ended with nothing for the profile where
@@ -7332,7 +7353,8 @@ the `after` of the version and of its item and leaves a deletion record for the 
 replaces (computed from those texts), until a compaction, after which the next answer names only
 the answers given since (§617). The deletion records are not pruned. **What it adds to a hold**
 (`What_a_connection_s_hold_costs_beside_standing_answers`): beside 10,000 entries without
-history, the store the growth run left and a single admission, whose client is among those
+history, a composed store of about as many entries as the growth run left and a single admission,
+whose client is among those
 answered, the hold a connection is judged in took 2.75 ms beside no answer, 3.40 ms beside 100
 clients each holding a standing answer given once and 9.53 ms beside 1,000, the worst 4.22 and
 14.1 ms; each of those answers given ten times, each naming the versions before it, which left
@@ -7385,8 +7407,9 @@ programs, and no item past `KPG.S.9999`. Its reader takes a string of up to 1,04
 characters (§607). The distance between the two is what keeps growth from ever reading as
 damage: records that each fit the first ceiling are each read, however many a merge brings
 together, and only the next write, which names them all, has to fit again. A summary entry's
-`after` holds 33 characters for each summary entry it names, so it reaches 262,144 characters at
-7,943 summary entries named and the reader's ceiling at 31,775. The content that holds it,
+`after` holds 33 characters for each summary entry it names, so 7,943 summary entries named are the
+most that fit in 262,144 characters, and 31,775 the most within the reader's ceiling. The content
+that holds it,
 beside a height of four digits and a nonce, passes the plugin's ceiling at 7,942 named (§627),
 which is about that many writes of the plugin's own into a store.
 
@@ -7407,8 +7430,8 @@ room. Measured on the content rather than the `after` alone, which put the warni
 the line the tab states and the line a write compacts at are one line. That is the condition S13
 set: the store does not reach a ceiling before the operator has been told for as many writes again.
 
-**A write that would pass a ceiling is refused whole, before anything is added**, since no
-listed program was measured with a longer string, and a record beyond the reader's ceiling
+**A write that would pass a ceiling is refused whole, before anything is added**, since no longer
+string was measured through every listed program, and a record beyond the reader's ceiling
 would be damage in every copy it reached. It is judged where the write is built, so the pull
 request that moves the first write onto the store builds it. *Held by* `StoreWriteTests`, with
 that write: a write that fits is written; the same write a character or an item beyond is
@@ -7476,7 +7499,8 @@ more than the summary entries in force, at most a single ledger is present, a le
 carries every statement in force, and a ledger in force names everything a version in force names in
 `after`, as right after a compaction or a seal. A version written since names what no ledger names,
 so a compaction has something to do after any such write, which brings compactions earlier than with
-the lists untrimmed and changes no answer (`measured-trimmed-lists` 11). A second compaction folds
+the lists untrimmed and changes no answer but where a ledger is lost by hand, and in a single
+history beside that (`measured-trimmed-lists` 11, 14.6). A second compaction folds
 the ledger of the first, and carries everything the first carried. On the KPG tab it is composed
 again over the store at OK, so a summary entry that lands under the dialog is named by the ledger
 written there. **Every write after a ledger** names in `after` only what no ledger in force names,
@@ -7517,7 +7541,7 @@ with the compaction as without it, in every copy and after every merge the measu
 answers every renewal as the store with no compaction does. A statement a ledger cannot hold text
 for text, an identifier that is none, a record holding no `renewed`, or two statements under a
 single identifier that differ, is left to an item of its own in the same summary entry. A ledger
-carries about 1,090 statements of a single renewal a string and holds 9,999 strings, so the ceiling
+carries about 1,100 statements of a single renewal a string and holds 9,999 strings, so the ceiling
 on certificates taken away over a store's life is about ten million, where it was the 9,999 items of
 a summary entry. *Held by* `CompactActsTests`, the compaction carrying every statement and its
 summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and D8 to D15 of
@@ -7629,8 +7653,10 @@ each kind given certificates taken away, statements gathered to the ceiling amon
 **Safe wherever the
 line sits** (measured): the compaction composed there is the press's over the write's own reading,
 it changes no answer, and
-beside the act it reads as the two written apart, in every part run; no failing history of the
-searches held a write that compacted first. The line decides only how many names copies apart bring
+beside the act it reads as the two written apart, in every part run; no failing history of
+`measured-auto-compaction`'s searches held a write that compacted first. `measured-carry` 15 counts
+three histories that end wider than a store never compacted, each within the copy's own ideal or in
+a class §639 accepts. The line decides only how many names copies apart bring
 to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
 histories where the authority or its retirement was deleted by hand and a merge by KeePassXC
 followed, the compaction alone would leave no entry holding the store key and a Create's own
@@ -7697,7 +7723,8 @@ that finds a measurement against a decision reports it and does not design aroun
    copies, an edit by pykeepass, a history item changed by a script, Database Maintenance's
    history page, and KeePassLib's other methods and the other KeePassXC releases for an edited
    entry; a rule set again after the loss of the entry that carries the key; an edit that leaves
-   a record's subject intact, three copies and chains of merges; and the model with an entry's
+   a record's subject intact, three copies and chains of merges (`measured-edited-refusals` 8); and
+   the model with an entry's
    history, which it does not hold, so that the history rule was run on files only. The pull
    request that builds the reading runs, over real databases, an edit, the content removed, ten
    edits and the eleventh, a quick edit and a move, a database that keeps no history, the
@@ -7733,12 +7760,14 @@ that finds a measurement against a decision reports it and does not design aroun
    summary entry with a long list and a string of tens of thousands of characters, and what an
    edit of a record leaves in its history there. *Run* on the emulator over two files the
    product wrote, a summary entry of 855 items naming 725 others and strings of up to 25,032
-   characters among their 1,198 entries of the store (`measured-k2a-store`): every save, edit and
-   merge kept every entry of the store and every deletion record, the question came before any
+   characters among their 1,198 entries of the store (`measured-k2a-store`): every save and merge
+   there, and an edit in its own code compiled for the desktop,
+   kept every entry of the store and every deletion record, the question came before any
    write on the phone's storage and over WebDAV, "Yes, merge" read as KeePass's Synchronize of
    the same two files, and a record edited by hand counted by its history and was set back by
-   the product's next write. Keepass2Android's own code ran the kinds of record built since in
-   2,100 saves and 2,400 merges with no difference from KeePassLib's. It overturns nothing, and
+   the product's next write. That code ran the kinds of record built since in 1,050 saves and 1,050
+   edits, which kept every entry as the copy held it, and in 2,400 merges with no difference from
+   KeePassLib's. It overturns nothing, and
    the list names Keepass2Android on it. "No, overwrite", Cancel and "Always merge on conflict"
    were not run on these files, nor a third copy or a history at its limit.
 6. **A rule that waits for the next save**, on files and in the window: the dialog's OK while a
@@ -7964,7 +7993,8 @@ that finds a measurement against a decision reports it and does not design aroun
     deletions that follow. It is a property of the model and no matter of a rule: with that act
     taken out both forms answer alike, and the three histories that fail with a record for each
     profile alone are a store key lost, twice, and a retirement deleted with its summary entry.
-    Beyond the shortest histories, a single failing history holds an act on a row: a row's narrowing
+    Beyond the shortest histories and those of a store key lost, a single failing history holds an
+    act on a row: a row's narrowing
     deleted with a summary entry, which is row 3 of §639 and fails alike in the whole-rule form.
     **`measured-rules-across-levels`**: the record of what arrived and the form considered beside
     it, in the model's draws of each configuration, in longer histories, with a move of the node, on
