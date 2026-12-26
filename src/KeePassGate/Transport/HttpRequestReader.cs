@@ -91,7 +91,7 @@ namespace KeePassGate.Transport
                     // even though what they sent was never a request. Silence is reserved for a
                     // connection that said nothing at all, because that is the one signal the gate
                     // uses to look like a port with nothing behind it.
-                    return HttpReadResult.Refused(BadRequest, "the head ended early");
+                    return HttpReadResult.Refused(BadRequest, "the head ended early", MethodIn(head), 0);
             }
 
             // Before anything in the head is judged, so that every refusal below carries it: the
@@ -546,11 +546,6 @@ namespace KeePassGate.Transport
             target = null;
 
             var parts = line.Split(' ');
-            if (parts.Length != 3)
-            {
-                return HttpReadResult.Refused(BadRequest, "the request line is not three parts", null, announced);
-            }
-
             if (!IsToken(parts[0]))
             {
                 return HttpReadResult.Refused(BadRequest, "the method is not a token", null, announced);
@@ -561,6 +556,11 @@ namespace KeePassGate.Transport
             // else was wrong with the request, and a refusal that lost the method is one the
             // writer measures a body onto.
             method = parts[0];
+
+            if (parts.Length != 3)
+            {
+                return HttpReadResult.Refused(BadRequest, "the request line is not three parts", method, announced);
+            }
 
             if (parts[1].Length == 0 || parts[1][0] != '/')
             {
@@ -755,18 +755,18 @@ namespace KeePassGate.Transport
                 }
                 catch (IOException)
                 {
-                    head = null;
+                    head = buffer.ToArray();
                     return Ended(buffer);
                 }
                 catch (ObjectDisposedException)
                 {
-                    head = null;
+                    head = buffer.ToArray();
                     return Ended(buffer);
                 }
 
                 if (got <= 0)
                 {
-                    head = null;
+                    head = buffer.ToArray();
                     return Ended(buffer);
                 }
 
@@ -796,8 +796,8 @@ namespace KeePassGate.Transport
         /// them, or null when it does not start with one.
         /// </summary>
         /// <remarks>
-        /// For a head refused before its request line is parsed, over the cap or holding a byte
-        /// that is not ASCII, so that the refusal of a HEAD carries no content, which RFC 9110
+        /// For a head refused before its request line is parsed, over the cap, cut short or holding a
+        /// byte that is not ASCII, so that the refusal of a HEAD carries no content, which RFC 9110
         /// section 9.3.2 requires whatever the answer is. Only the characters a method can be made
         /// of, RFC 9110 section 9.1's token, up to the first space: anything else names no method.
         /// </remarks>

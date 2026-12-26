@@ -462,6 +462,17 @@ namespace KeePassGate.Tests
             Assert.That(result.Status, Is.EqualTo(431));
         }
 
+        [TestCase("HEAD /entries/7b1c/fields/My Field HTTP/1.1\r\nHost: gate\r\n\r\n", "the request line is not three parts")]
+        [TestCase("HEAD /entries/7b1c HTTP/1.1\r\nHost: ga", "the head ended early")]
+        public void A_refused_HEAD_is_known_as_a_HEAD_so_that_its_answer_carries_no_content(string request, string reason)
+        {
+            var result = Read(request);
+
+            Assert.That(result.Status, Is.EqualTo(400));
+            Assert.That(result.Reason, Is.EqualTo(reason));
+            Assert.That(result.Method, Is.EqualTo("HEAD"));
+        }
+
         [Test]
         public void What_was_announced_is_dropped_rather_than_kept()
         {

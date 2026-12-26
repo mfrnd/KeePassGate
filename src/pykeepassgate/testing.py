@@ -699,12 +699,13 @@ def _read_request(wrapped: ssl.SSLSocket) -> _Read | None:
     if not head.isascii():
         return refuse(400, "the head is not ascii")
 
+    if not _is_token(first[0]):
+        return refuse(400, "the method is not a token", "")
+
     if len(first) != 3:
-        return refuse(400, "the request line is not three parts", "")
+        return refuse(400, "the request line is not three parts", first[0])
 
     method, target, version = first
-    if not _is_token(method):
-        return refuse(400, "the method is not a token", "")
 
     if not target.startswith("/"):
         return refuse(400, "the target is not an absolute path")
