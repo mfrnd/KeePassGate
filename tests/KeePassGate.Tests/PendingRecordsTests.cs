@@ -884,6 +884,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_OK_whose_write_is_refused_names_each_press_with_the_name_it_is_about()
+        {
+            var live = Keyed("held");
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            Assert.That(new DatabaseProfiles(pending, null).Add("fresh"), Is.Null);
+            live.Records.RefuseWrites = "KeePass is part way through a save";
+
+            Assert.That(pending.Apply(), Is.False);
+            Assert.That(
+                log.Warnings.Select(entry => entry.Message),
+                Has.Some.Matches<string>(message => message.Contains(" fresh): KeePass is part way through a save")));
+        }
+
+        [Test]
         public void A_name_added_and_removed_on_a_dialog_writes_nothing_and_neither_does_a_name_removed_and_added_again()
         {
             // `STORE.md` §627: the buffer holds the operator's last press for each name, and a

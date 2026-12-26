@@ -454,7 +454,7 @@ namespace KeePassGate.Ui
                     else if (written != null)
                     {
                         _log.Warn("what the " + GateName.Product + " tab held for the plugin's store was not written ("
-                                  + string.Join(", ", acts.Select(act => act.Name)) + "): " + written.Reason
+                                  + string.Join(", ", acts.Select(Described)) + "): " + written.Reason
                                   + (written.LeftOut.Count == 0 ? string.Empty : "; " + string.Join("; ", written.LeftOut)));
                     }
                 }
