@@ -947,7 +947,7 @@ namespace KeePassGate.Bridge
                         {
                             _log.Warn("answering " + word + " for the database with authority " +
                                       CertificateDigest.Shorten(remembered.DatabaseId) + " from what it was served with: " +
-                                      Unserved(reading, problems));
+                                      Unserved(reading, problems, remembered));
                         }
 
                         var held = Remembering(database, signature, remembered, readings);
@@ -962,7 +962,7 @@ namespace KeePassGate.Bridge
                     // and the log is where an operator looks for why.
                     if (served != null)
                     {
-                        _log.Warn("stopped serving " + served + ": " + Unserved(reading, problems));
+                        _log.Warn("stopped serving " + served + ": " + Unserved(reading, problems, remembered));
                     }
 
                     return null;
@@ -1140,7 +1140,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>Why a database with nothing to serve has nothing, in the words the log gives.</summary>
-        private static string Unserved(StoreReading reading, IReadOnlyList<string> problems)
+        /// <param name="served">What the database was served with, or null where it was not served.</param>
+        private static string Unserved(StoreReading reading, IReadOnlyList<string> problems, Remembered served)
         {
             if (problems.Count > 0)
             {
@@ -1152,8 +1153,8 @@ namespace KeePassGate.Bridge
                 return "it holds no store key now";
             }
 
-            return reading.InForce != null && reading.InForce.HoldsRetirement
-                ? "every authority it held is retired now"
+            return served != null && reading.Retires(served.DatabaseId, served.Entry)
+                ? "its authority is retired now"
                 : "it holds no authority now";
         }
 

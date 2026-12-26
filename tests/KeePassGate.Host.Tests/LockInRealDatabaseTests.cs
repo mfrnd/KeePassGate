@@ -105,6 +105,22 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_database_whose_authority_is_gone_is_not_logged_as_one_whose_authority_was_retired()
+        {
+            // An earlier authority's retirement holds the store key, so the store stays whole
+            // without the authority that was served, which nobody retired.
+            var authorities = DatabaseAuthority.Of(_database.Database, _log);
+            Assert.That(authorities.Delete().Succeeded, Is.True);
+            Assert.That(authorities.Create().Succeeded, Is.True);
+            Assert.That(_targets.Current().Single().Authority, Is.Not.Null);
+
+            DeleteForGood(Entry(StoreKinds.Authority));
+
+            Assert.That(_targets.Current(), Is.Empty);
+            Assert.That(_log.Warnings, Has.Some.Contains("stopped serving").And.Contains("it holds no authority now"));
+        }
+
+        [Test]
         public void A_connection_that_came_before_KeePass_announced_the_open_is_served_on()
         {
             // KeePass puts a database into its document and asks questions of its own before it
@@ -1074,6 +1090,7 @@ namespace KeePassGate.Host.Tests
         private sealed class RecordingLog : IGateLog
         {
             public List<string> Infos { get; } = new List<string>();
+            public List<string> Warnings { get; } = new List<string>();
 
             public void Info(string message)
             {
@@ -1083,6 +1100,7 @@ namespace KeePassGate.Host.Tests
 
             public void Warn(string message)
             {
+                Warnings.Add(message);
                 TestContext.Out.WriteLine("WARN  " + message);
             }
 

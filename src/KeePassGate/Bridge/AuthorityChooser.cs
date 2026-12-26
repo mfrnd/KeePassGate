@@ -610,7 +610,7 @@ namespace KeePassGate.Bridge
             {
                 // Locked or closed while the choice was being tried again. A box sending the
                 // operator to the tab would be about a question the unlock puts again by itself.
-                _log.Info("the database closed before the authority the operator chose could be kept, " +
+                _log.Info("the database closed before the " + Subject(store) + " the operator chose could be kept, " +
                           "so it is asked about again when it is open");
                 return;
             }
@@ -666,11 +666,11 @@ namespace KeePassGate.Bridge
                                 work();
                             }
                         },
-                        error => _incidents.Record("an authority could not be kept", error));
+                        error => _incidents.Record("an answer could not be kept", error));
                 }
                 catch (Exception error) when (Expected.OfUserInterface(error))
                 {
-                    _log.Error("an authority the operator chose could not be tried again", error);
+                    _log.Error("an answer of the operator's could not be tried again", error);
                 }
             };
             timer.Start();
