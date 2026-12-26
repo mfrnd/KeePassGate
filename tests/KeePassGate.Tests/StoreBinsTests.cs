@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KeePassGate.Authority;
 using KeePassGate.Store;
 using KeePassGate.Testing;
 using Newtonsoft.Json.Linq;
@@ -108,6 +109,40 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.InForce.VersionsOf(StoreBins.ObjectOf(Group)), Has.Count.EqualTo(2));
                 Assert.That(reading.InForce.BinsOutOfReach, Is.EquivalentTo(new[] { Group }));
+            }
+        }
+
+        [Test]
+        public void A_release_beside_a_lost_version_it_does_not_name_leaves_the_group_out_of_reach()
+        {
+            // The release made apart places the deletion record by its own object, with no tree
+            // asked.
+            var store = new ComposedStore(One);
+            var held = BinVersion(Group, StoreBins.Held);
+            store.Deleted.Add(held.Identifier);
+            var released = store.Add(BinVersion(Group, StoreBins.Released));
+            store.Restate(BinItem(released, Group, StoreBins.Released));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.LostOf(StoreBins.ObjectOf(Group)), Is.EqualTo(new[] { held.Hex }));
+                Assert.That(reading.InForce.BinsOutOfReach, Is.EquivalentTo(new[] { Group }));
+            }
+        }
+
+        [Test]
+        public void A_release_names_the_lost_versions_it_was_shown()
+        {
+            var store = new ComposedStore(One);
+            var held = BinVersion(Group, StoreBins.Held);
+            store.Deleted.Add(held.Identifier);
+            store.Tree.Add(StoreComposer.BytesOf(Group));
+            using (var reading = store.Read())
+            {
+                var bin = StoreBins.Recorded(reading.InForce).Single();
+                var act = BinActs.Release(reading, bin.Group, bin.Standing, bin.Lost);
+                Assert.That(act, Is.Not.Null, "a bin only a lost version holds can be released");
+                Assert.That(act.Records.Single().Member(StoreKinds.Lost), Is.EqualTo(held.Hex));
+                act.Forget();
             }
         }
 
