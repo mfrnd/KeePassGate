@@ -299,29 +299,14 @@ namespace KeePassGate.Bridge
 
             lock (_cacheLock)
             {
-                PwDatabase found = null;
-                CachedTarget cached = null;
-
-                foreach (var pair in _cache)
-                {
-                    // The path the entry last saw, which `TargetFor` keeps level with the file and
-                    // `Refresh` brings level just before every lock, since a Save As moves it with
-                    // no connection to notice. Read live here it would be empty: a lock arrives
-                    // after the database is closed.
-                    if (_paths.Equals(pair.Value.Path, path))
-                    {
-                        found = pair.Key;
-                        cached = pair.Value;
-                        break;
-                    }
-                }
+                var found = ClosedAt(path);
 
                 // What the store's readings keep goes at the lock, whatever was served, and so does
                 // whether its split store was asked about: the unlock asks again.
-                LetGoReadings((database, held) => database == found || _paths.Equals(held.Path, path));
-                ForgetSplits(database => database == found || !database.IsOpen);
+                LetGoReadings((database, held) => !database.IsOpen && _paths.Equals(held.Path, path));
+                ForgetSplits(database => !database.IsOpen);
 
-                if (cached == null)
+                if (found == null)
                 {
                     // A connection may have found the database shut before this event arrived, in
                     // which case what it will answer with was kept then rather than dropped.
@@ -345,6 +330,7 @@ namespace KeePassGate.Bridge
                     return false;
                 }
 
+                var cached = _cache[found];
                 var answering = Answering(cached);
                 if (answering != null)
                 {
@@ -489,8 +475,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// A database was opened or unlocked. Anything held for it while it was locked goes, and it
-        /// is read in full again straight away.
+        /// A database was opened or unlocked. Anything held for it while it was locked goes, and
+        /// every open database is read straight away, as <see cref="Refresh"/> does.
         /// </summary>
         /// <remarks>
         /// **Straight away rather than on the next connection**, and that is the whole reason this
@@ -509,7 +495,7 @@ namespace KeePassGate.Bridge
         ///
         /// **It answers the lock it lifted, and nothing else.** A database being opened for the
         /// first time can have been read already, by a connection that got there before the event
-        /// did, and dropping that reading lifts no lock: `LockWatch` closes the connections of a
+        /// did, and that reading stays and lifts no lock: `LockWatch` closes the connections of a
         /// lifted lock, and closing them over a first open is what `LockWatch` records the first
         /// end to end run finding.
         /// </remarks>
@@ -742,25 +728,43 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Drops the served material for this path, if any is still held, and answers the
-        /// authorities it answered for, empty when none was.
+        /// Drops the served material of the database closed at this path, if any is still held, and
+        /// answers the authorities it answered for, empty when none was.
         /// </summary>
         private IReadOnlyList<string> DropCached(string path)
         {
-            foreach (var pair in _cache)
+            var closed = ClosedAt(path);
+            if (closed == null)
             {
-                if (!_paths.Equals(pair.Value.Path, path))
-                {
-                    continue;
-                }
-
-                var dropped = pair.Value.DatabaseIds.ToList();
-                pair.Value.Dispose();
-                _cache.Remove(pair.Key);
-                return dropped;
+                return Array.Empty<string>();
             }
 
-            return Array.Empty<string>();
+            var cached = _cache[closed];
+            var dropped = cached.DatabaseIds.ToList();
+            cached.Dispose();
+            _cache.Remove(closed);
+            return dropped;
+        }
+
+        /// <summary>
+        /// The served database a lock or a close of this path is about, or null: the one KeePass
+        /// has closed. Called with the lock held.
+        /// </summary>
+        /// <remarks>
+        /// **Never a database still open.** Two documents hold one path after a Save As onto
+        /// another's file, and the one that stays open keeps what it is served with, also where
+        /// nothing was served for the one that closed.
+        ///
+        /// By the path the entry last saw, which `TargetFor` keeps level with the file and
+        /// `Refresh` brings level just before every lock, since a Save As moves it with no
+        /// connection to notice. The database itself has none any more once it is closed.
+        /// </remarks>
+        private PwDatabase ClosedAt(string path)
+        {
+            return _cache
+                .Where(pair => !pair.Key.IsOpen && _paths.Equals(pair.Value.Path, path))
+                .Select(pair => pair.Key)
+                .FirstOrDefault();
         }
 
         /// <summary>Called with the lock held.</summary>

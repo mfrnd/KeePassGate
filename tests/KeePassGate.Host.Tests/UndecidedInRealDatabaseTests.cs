@@ -69,6 +69,7 @@ namespace KeePassGate.Host.Tests
         {
             // So that a close ends the connections of either candidate, which is how they resolved,
             // and no other database's.
+            _database.Database.Close();
             _open.Clear();
 
             Assert.That(_targets.Forget(_database.Path), Is.EquivalentTo(_candidates));

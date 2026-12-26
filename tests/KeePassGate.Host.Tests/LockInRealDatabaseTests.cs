@@ -121,6 +121,45 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_lock_or_a_close_of_one_of_two_databases_at_one_path_is_about_the_one_that_closed(
+            [Values] bool locks, [Values] bool served)
+        {
+            // A Save As onto another open database's file leaves both documents at its path.
+            using (var other = TemporaryDatabase.New())
+            {
+                if (served)
+                {
+                    Assert.That(DatabaseAuthority.Of(other.Database, _log).Create().Succeeded, Is.True);
+                }
+
+                other.Database.SaveAs(IOConnectionInfo.FromPath(_database.Path), true, null);
+                _open.Add(other.Database);
+                var targets = _targets.Current();
+                Assert.That(targets, Has.Count.EqualTo(served ? 2 : 1));
+
+                other.Database.Close();
+                _open.Remove(other.Database);
+
+                var closed = targets.Skip(1).Select(target => target.DatabaseId).ToList();
+                if (locks)
+                {
+                    Assert.That(_targets.Lock(_database.Path), Is.EqualTo(served));
+                    Assert.That(_log.Infos.Last(), Does.StartWith(served
+                        ? "locked, answering with the responder: " + CertificateDigest.Shorten(closed[0])
+                        : "locked, but nothing was being served for it"));
+                }
+                else
+                {
+                    Assert.That(_targets.Forget(_database.Path), Is.EqualTo(closed));
+                }
+
+                Assert.That(targets[0].Unavailable, Is.Null, "a request under way on the open one is answered");
+                Assert.That(_targets.Current().Single().DatabaseId, Is.EqualTo(targets[0].DatabaseId),
+                    "the path answers for the document that is open while one is");
+            }
+        }
+
+        [Test]
         public void A_connection_that_came_before_KeePass_announced_the_open_is_served_on()
         {
             // KeePass puts a database into its document and asks questions of its own before it
@@ -678,6 +717,7 @@ namespace KeePassGate.Host.Tests
         {
             var served = _targets.Current().Single().DatabaseId;
 
+            _database.Database.Close();
             _open.Clear();
 
             // Its authority, so that the connections still reading it are closed, as they are at a
@@ -830,6 +870,8 @@ namespace KeePassGate.Host.Tests
                         _database.Database.Close();
                         open.Remove(_database.Database);
                         Assert.That(targets.Lock("C:\\invented\\Ideas.kdbx"), Is.True);
+                        other.Database.Close();
+                        open.Remove(other.Database);
                         Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
 
                         var answering = targets.Current().Where(target => target is LockedTarget).ToList();

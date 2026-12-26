@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
@@ -514,19 +515,18 @@ namespace KeePassGate.Host.Tests
             Assert.That(_targets.Current().Select(target => target.DatabaseId), Is.EqualTo(new[] { DigestOf(_first) }));
         }
 
-        [TestCase("whole", 1, 2, 3, 4, 5)]
-        [TestCase("damaged", 1, 2, 2, 2, 3)]
-        public void An_authority_is_read_again_after_a_lock_an_unlock_a_close_and_a_database_no_longer_open(
+        [TestCase("whole", 1, 2, 2, 3, 4)]
+        [TestCase("damaged", 1, 2, 2, 3, 4)]
+        public void An_authority_is_read_again_after_a_lock_a_close_and_a_database_no_longer_open(
             string document, params int[] expected)
         {
-            // The outcome of reading a damaged authority is kept with the readings of its database,
-            // which an open and a close leave to the connections reading through them for as long
-            // as the database is open.
+            // The outcome of a reading, a damaged authority among them, goes with a database that
+            // is closed. An unlock lets go of nothing a connection read before it was announced.
             //
-            // The database is left open and listed throughout, so that the very objects still stand
-            // after each and only what was remembered could spare a read. KeePass closes a database
-            // before it announces a lock or a close, and opens it from the file again, which makes
-            // new objects whatever is remembered.
+            // The database is shown as closed and keeps its objects, so that only what was
+            // remembered could spare a read. KeePass opens it from the file again, which makes new
+            // objects whatever is remembered.
+            var opened = typeof(PwDatabase).GetField("m_bDatabaseOpened", BindingFlags.Instance | BindingFlags.NonPublic);
             if (document == "whole")
             {
                 CreateAuthorityIn(_first);
@@ -542,17 +542,20 @@ namespace KeePassGate.Host.Tests
             _targets.Refresh();
             reads.Add(_reads);
 
+            opened.SetValue(_first.Database, false);
             _targets.Lock(_first.Path);
+            opened.SetValue(_first.Database, true);
             _targets.Refresh();
             _targets.Refresh();
             reads.Add(_reads);
 
-            // An unlock reads every open database at once.
             _targets.Unlock(_first.Path);
             _targets.Refresh();
             reads.Add(_reads);
 
+            opened.SetValue(_first.Database, false);
             _targets.Forget(_first.Path);
+            opened.SetValue(_first.Database, true);
             _targets.Refresh();
             _targets.Refresh();
             reads.Add(_reads);
