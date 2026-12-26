@@ -62,12 +62,13 @@ from pathlib import Path
 from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
-from .client import IDENTITY_PATH, STATUS_PATH, _naming_renewal, _segment
+from .client import IDENTITY_PATH, STATUS_PATH, _Encrypted, _naming_renewal, _segment, _unasked
 from .credentials import (
     IDENTITY_FILE,
     admission_key_of,
     certificate_in,
     profile_name,
+    unwritten,
     write_owner_only,
 )
 from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
@@ -2004,28 +2005,31 @@ def _revoke(arguments: argparse.Namespace) -> int:
     # leaves the files where they are: `not saved` leaves the client admitted, so they are still
     # its identity.
     where = _where(arguments)
-    client = _open(arguments)
-    # Read before anything is removed, since it is read off the certificate stored there. It is
-    # the key the audit's line for this revocation names.
-    key = client.credentials.admission_key
-    named = f"{client.credentials.subject} with database {client.credentials.database}"
-    try:
-        client.revoke_certificate()
-    except api.NotAdmitted:
-        already = True
-        said = f"the gate already refuses {named}, so there was nothing left to revoke"
-    else:
-        already = False
-        said = f"revoked {named}"
+    # Held from before the identity is read until its files are gone, so that the certificate given
+    # up is the certificate whose files are removed.
+    with api.exclusive(where, "the revocation"):
+        client = _open(arguments)
+        # Read before anything is removed, since it is read off the certificate stored there. It is
+        # the key the audit's line for this revocation names.
+        key = client.credentials.admission_key
+        named = f"{client.credentials.subject} with database {client.credentials.database}"
+        try:
+            client.revoke_certificate()
+        except api.NotAdmitted:
+            already = True
+            outcome = f"the gate already refuses {named}, so there was nothing left to revoke"
+        else:
+            already = False
+            outcome = f"revoked {named}"
 
-    # The certificate is given up whatever happens to the files, so a file that will not go is
-    # reported after the revocation rather than instead of it, as `renew` reports what it kept. A
-    # person or a script would otherwise read a revocation that landed as refused.
-    left: StorageError | None = None
-    try:
-        api.forget(where)
-    except StorageError as refused:
-        left = refused
+        # The certificate is given up whatever happens to the files, so a file that will not go is
+        # reported after the revocation rather than instead of it, as `renew` reports what it kept.
+        # A person or a script would otherwise read a revocation that landed as refused.
+        left: StorageError | None = None
+        try:
+            api.forget(where, held=True)
+        except StorageError as refused:
+            left = refused
 
     document: dict[str, object] = {
         "subject": client.credentials.subject,
@@ -2033,7 +2037,7 @@ def _revoke(arguments: argparse.Namespace) -> int:
         "admissionKey": key,
         "alreadyRefused": already,
     }
-    lines = [said, f"admission key: {key}"]
+    lines = [outcome, f"admission key: {key}"]
     if left is None:
         document["removed"] = str(where)
         lines.append(f"removed what was stored in {where}")
@@ -2050,10 +2054,6 @@ def _revoke(arguments: argparse.Namespace) -> int:
     return FAILED
 
 
-class _Unopened(Exception):
-    """An encrypted key reached, which `identity` does not open, since that takes its password."""
-
-
 def _openable(credentials: api.Credentials) -> None:
     """Read the stored files as opening a client reads them, without asking for a password.
 
@@ -2064,14 +2064,8 @@ def _openable(credentials: api.Credentials) -> None:
     is found only by the password.
     """
     _ = credentials.gate_key
-
-    def unasked() -> bytes:
-        raise _Unopened
-
-    try:
-        transport.paired_context(credentials.authority, credentials.identity, unasked)
-    except _Unopened:
-        return
+    with contextlib.suppress(_Encrypted):
+        transport.paired_context(credentials.authority, credentials.identity, _unasked)
 
 
 def _identity(arguments: argparse.Namespace) -> int:
@@ -2081,7 +2075,7 @@ def _identity(arguments: argparse.Namespace) -> int:
     # read as opening a client reads them, since this is what is run to find out which side a
     # problem is on: an identity printed as sound beside a file that stops every other command
     # sends the search to the gate.
-    with _naming_renewal(where):
+    with _naming_renewal(where), unwritten(where):
         credentials = api.load(where)
         encrypted = credentials.key_encrypted
         certificate = certificate_in(credentials.identity)

@@ -18,7 +18,16 @@ from pathlib import Path
 
 from .client import ROOT, GateClient, NewField, Renewal, Status
 from .create_key import entry_uuid, new_create_key
-from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
+from .credentials import (
+    Credentials,
+    Prepared,
+    default_directory,
+    exclusive,
+    forget,
+    load,
+    prepare,
+    save,
+)
 from .errors import (
     AmbiguousName,
     AuthorityUndecided,
@@ -27,6 +36,7 @@ from .errors import (
     GateBusy,
     GateError,
     GateUnavailable,
+    IdentityInUse,
     IncompatibleGate,
     MalformedToken,
     NoAttachment,
@@ -121,6 +131,7 @@ __all__ = [
     "GateUnavailable",
     "Group",
     "Identity",
+    "IdentityInUse",
     "IncompatibleGate",
     "KeyPassword",
     "MalformedToken",
@@ -159,6 +170,7 @@ __all__ = [
     "Withheld",
     "default_directory",
     "entry_uuid",
+    "exclusive",
     "forget",
     "load",
     "new_create_key",
@@ -244,7 +256,8 @@ def pair(
     `prepare` finds it out first, when a refusal has cost nothing, and holds the four files open
     across every attempt, so the write goes through handles already granted; a pairing that does
     not complete takes away again whatever files opening created. `allow_shared_directory` is
-    passed to it, and accepts a directory other accounts can reach; see `prepare`.
+    passed to it, and accepts a directory other accounts can reach; see `prepare`. The directory
+    is held for the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`.
 
     **`key_password` stores the client's key encrypted under it**: the password, as text or
     bytes, or a callable returning it, which is asked once and before the hello, since a password

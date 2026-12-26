@@ -276,9 +276,9 @@ def test_every_file_a_renewal_writes_is_on_the_disk_before_anything_is_taken_awa
         events.append(f"flushed {directory.name}")
         flush(directory)
 
-    def forgotten(directory: Path) -> None:
+    def forgotten(directory: Path, **options: Any) -> None:
         events.append(f"forgot {directory.name}")
-        forget(directory)
+        forget(directory, **options)
 
     monkeypatch.setattr(os, "fsync", flushed)
     monkeypatch.setattr(credentials_module, "_flush", listed)
@@ -1161,10 +1161,10 @@ def killed_writing(client: GateClient, name: str, cut: str = "half") -> tuple[Pa
             raise Killed
         write(path, descriptor, content)
 
-    def forgetting(directory: Path) -> None:
+    def forgetting(directory: Path, **options: Any) -> None:
         if dead:
             raise Killed
-        forget(directory)
+        forget(directory, **options)
 
     with pytest.MonkeyPatch.context() as patched:
         patched.setattr(credentials_module, "_write", writing)
@@ -3888,10 +3888,10 @@ def test_what_was_kept_for_a_revoked_certificate_and_could_not_be_removed_is_nam
     # and the command line says to remove them, with the failure's exit code.
     forget = credentials_module.forget
 
-    def stuck(directory: Path) -> None:
+    def stuck(directory: Path, **options: Any) -> None:
         if directory.name.endswith(".retired"):
             raise StorageError(f"{directory} could not be emptied")
-        forget(directory)
+        forget(directory, **options)
 
     monkeypatch.setattr(credentials_module, "forget", stuck)
     where = tmp_path / "kept"

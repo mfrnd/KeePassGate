@@ -167,6 +167,11 @@ revoked, or expired, counts as given up, and its files are removed as well. From
 `client.renew()` and `client.revoke_certificate()` ask the gate, and `api.forget(directory)`
 removes the files.
 
+A pairing, a renewal, the command `revoke` and a removal each hold the identity's directory while
+they run, and a second one fails at once with `IdentityInUse`. From a program,
+`api.exclusive(directory, ...)` holds it over a revocation and the removal after it,
+`api.forget(directory, held=True)`.
+
 ## What to catch
 
 Every exception says what to do next rather than what went wrong, because that is the part a caller
@@ -206,6 +211,7 @@ catches whatever this client raises of its own and nothing the standard library 
 | `MalformedToken` | The text handed over is not an invitation, so nothing was sent. Check what was pasted. |
 | `ProtocolError` | Something on the wire is not what the protocol allows: an answer this client cannot read, or a request it will not send. Do not retry an answer it cannot read: the two halves disagree about the wire, which `tests/pykeepassgate/test_protocol.py` exists to stop. An answer longer than the limit it was read under is refused this way too. For a read under `max_response_kilobytes` the message names the setting: raise it, for that read or for the client, rather than retry. An answer of a bounded shape, a pairing's or a write's among them, is read under a limit no setting raises, and its message names none: asking again reads the same answer. |
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
+| `IdentityInUse` | Another pairing, renewal, revocation or removal holds the identity's directory, in another program or on another thread. Nothing was asked of the gate and nothing was changed: try again once it has ended. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message says why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it. |
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, as below, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. `create_entry` sends a create again itself. |
 | `CreateUncertain` | From `create_entry`: the answer to a try that may have reached the gate was lost and the repeats ran out, or would not read, or was a `500` other than `not saved`, so whether the entry was made is not known. A `TransportError` carrying `.create_key` and `.uuid` and no value of the entry: read the entry by `.uuid`, or call `create_entry` again with `create_key=` that key, where `UuidTaken` is an earlier try having made it. |

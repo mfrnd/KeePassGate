@@ -165,6 +165,15 @@ class Renewal:
 
 
 # Python's names for what an `on_wait` must not hand back: cspell:ignore awaitable coroutine
+class _Encrypted(Exception):
+    """An encrypted key reached by a reader that asks nobody for its password."""
+
+
+def _unasked() -> bytes:
+    """A key password that is never given: a key that needs it raises `_Encrypted`."""
+    raise _Encrypted
+
+
 class GateClient:
     """One paired identity, talking to one gate."""
 
@@ -356,20 +365,36 @@ class GateClient:
         them, `_naming_renewal`.
         """
         where = directory or credentials_module.default_directory(profile)
+        asked = transport.key_password_limit(key_password)
+
+        def opened(password: transport.KeyPassword | None) -> GateClient:
+            with credentials_module.unwritten(where):
+                return cls(
+                    credentials_module.load(where),
+                    connection_timeout=connection_timeout,
+                    host=host,
+                    dial=dial,
+                    retry_busy_timeout=retry_busy_timeout,
+                    retry_locked_timeout=retry_locked_timeout,
+                    retry_undecided_timeout=retry_undecided_timeout,
+                    max_response_kilobytes=max_response_kilobytes,
+                    key_password=password,
+                    on_wait=on_wait,
+                    retry_create_timeout=retry_create_timeout,
+                )
+
         with _naming_renewal(where):
-            return cls(
-                credentials_module.load(where),
-                connection_timeout=connection_timeout,
-                host=host,
-                dial=dial,
-                retry_busy_timeout=retry_busy_timeout,
-                retry_locked_timeout=retry_locked_timeout,
-                retry_undecided_timeout=retry_undecided_timeout,
-                max_response_kilobytes=max_response_kilobytes,
-                key_password=key_password,
-                on_wait=on_wait,
-                retry_create_timeout=retry_create_timeout,
-            )
+            if callable(asked):
+                # Asked for with the files let go, since a person may be typing it, and only once
+                # everything else about them and the settings is found usable.
+                with contextlib.suppress(_Encrypted):
+                    client = opened(_unasked)
+                    client._key_password = asked
+                    return client
+
+                asked = transport.key_secret(asked)
+
+            return opened(asked)
 
     @property
     def host(self) -> str:
@@ -513,6 +538,10 @@ class GateClient:
         opened with, or the renewed certificate it became, read once beside the context it presents
         it with, so that a copy beside the identity is told from it whatever the files hold later.
 
+        **The identity's directory is held for the whole of it**, `credentials.exclusive`, so a
+        pairing, a renewal, a revocation or a removal there by anybody else raises `IdentityInUse`,
+        and so does this where another of them is under way, before anything is asked.
+
         **A renewed identity an earlier renewal left in that directory is asked about first.** The
         gate hands a renewed identity over only once its record is saved, so its key may be the only
         key of a certificate the gate admits. The renewal presents it at `GET /gate/whoami`, and
@@ -639,9 +668,16 @@ class GateClient:
         is written without the dialog.
         """
         written = None if lifetime is None else lifetime_text(lifetime)
+        with credentials_module.exclusive(
+            self._credentials.directory, "the renewal", writing=True
+        ):
+            return self._renew(written, allow_shared_directory)
+
+    def _renew(self, written: str | None, allow_shared_directory: bool) -> Renewal:
+        """`renew`, once the identity's directory is held and the lifetime is as the wire has it."""
         directory = self._credentials.directory
-        staging = credentials_module.beside(directory, "renewing")
-        retired = credentials_module.beside(directory, "retired")
+        staging = credentials_module.beside(directory, credentials_module.RENEWING)
+        retired = credentials_module.beside(directory, credentials_module.RETIRED)
 
         held = self._in_place()
         self._unfinished(staging, retired, held)
@@ -656,7 +692,7 @@ class GateClient:
             ):
                 prepared.append(
                     credentials_module.prepare(
-                        where, allow_shared_directory=shared, beside=beside
+                        where, allow_shared_directory=shared, beside=beside, held=True
                     )
                 )
 
@@ -734,7 +770,7 @@ class GateClient:
             del unrevoked, stopped_by
 
         try:
-            credentials_module.forget(retired)
+            credentials_module.forget(retired, held=True)
         except StorageError:
             return Renewal(credentials=renewed, unrevoked=None, retired=retired)
 
@@ -805,7 +841,7 @@ class GateClient:
         if presented and (kept.files == held or kept.found is None):
             # A copy of what is in place, whole or in part, which holds no key the identity in
             # place does not.
-            credentials_module.forget(staging)
+            credentials_module.forget(staging, held=True)
             return
 
         copy = _copy_beside(retired, kept, of=None if presented else self._presenting)
@@ -813,7 +849,7 @@ class GateClient:
             self._refuse_another(kept, held, vouched=copy is not None)
             if _expired(kept):
                 self._confirm(kept, _RENEWED, expired=True)
-                credentials_module.forget(staging)
+                credentials_module.forget(staging, held=True)
                 return
 
             stopped: list[tuple[GateError, Exception]] = []
@@ -824,7 +860,7 @@ class GateClient:
                     # gate, so it is let go as an expired identity is, once the gate admits this
                     # client.
                     self._confirm(kept, _RENEWED, expired=True)
-                credentials_module.forget(staging)
+                credentials_module.forget(staging, held=True)
                 return
 
         finishing = _finishing(
@@ -872,13 +908,13 @@ class GateClient:
         if kept.key == self._presenting:
             # A copy of this client's own identity, which a renewal that put the old identity back
             # left. Presenting it would revoke this client.
-            credentials_module.forget(retired)
+            credentials_module.forget(retired, held=True)
             return
 
         self._refuse_another(kept, held)
         if _expired(kept):
             self._confirm(kept, _RENEWED_FROM, expired=True)
-            credentials_module.forget(retired)
+            credentials_module.forget(retired, held=True)
             return
 
         # Built before anything is asked: what `_present` refuses after a crash or a removal
@@ -909,7 +945,7 @@ class GateClient:
             # collector ran, and with it the client presenting the identity kept.
             del unrevoked
 
-        credentials_module.forget(retired)
+        credentials_module.forget(retired, held=True)
 
     def _refuse_another(
         self, kept: _Kept, held: dict[str, bytes], *, vouched: bool = False
@@ -3005,8 +3041,8 @@ def _stranded(directory: Path) -> str | None:
     or an `UnsupportedAlgorithm` from whatever else reads the disk or a certificate here.
     """
     try:
-        staging = credentials_module.beside(directory, "renewing")
-        retired = credentials_module.beside(directory, "retired")
+        staging = credentials_module.beside(directory, credentials_module.RENEWING)
+        retired = credentials_module.beside(directory, credentials_module.RETIRED)
         renewed = _kept_in(staging)
         if renewed is None or renewed.found is None or _expired(renewed):
             return None
@@ -3165,7 +3201,7 @@ def _put_in_place(
             staging.rmdir()
         if keeping._written:
             with contextlib.suppress(StorageError):
-                credentials_module.forget(retired)
+                credentials_module.forget(retired, held=True)
         else:
             with contextlib.suppress(OSError):
                 retired.rmdir()
@@ -3250,7 +3286,7 @@ def _put_in_place(
         # first, and is written over by the next renewal: failing to take it away is no reason to
         # report a renewal as failed.
         with contextlib.suppress(StorageError):
-            credentials_module.forget(staging)
+            credentials_module.forget(staging, held=True)
 
     if corrected:
         try:

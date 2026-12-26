@@ -119,6 +119,15 @@ class NotPaired(StorageError):
     """
 
 
+class IdentityInUse(StorageError):
+    """Another operation holds the identity directory this one was about to change.
+
+    A pairing, a renewal, a revocation or a removal, in another program or on another thread of
+    this one. Raised at once, before anything is asked of the gate and with nothing changed, so
+    the same call can be made again once the other operation has ended.
+    """
+
+
 class PairingError(GateError):
     """The pairing exchange did not reach a certificate."""
 

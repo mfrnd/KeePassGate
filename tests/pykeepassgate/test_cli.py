@@ -1012,7 +1012,7 @@ def test_a_revocation_whose_files_will_not_go_is_still_reported_as_one(
     where = tmp_path / "kept"
     credentials_module.save(where, gate.port, bundle)
 
-    def held(directory: Path) -> None:
+    def held(directory: Path, **_: object) -> None:
         raise StorageError(f"{directory / 'gate.key'} could not be removed: in use")
 
     monkeypatch.setattr(api, "forget", held)

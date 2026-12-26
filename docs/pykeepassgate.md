@@ -134,6 +134,22 @@ takes the same flag, and `GateClient.renew` the same parameter, for the identity
 which a renewal writes the new identity into; the two directories it makes beside it are its own
 and are never waived.
 
+**One operation at a time changes a directory.** A pairing, a renewal, the command `revoke` and a
+removal each hold it from the first look to the last write, the wait for the operator included, by a
+lock on the file `<directory>.lock` beside it, or beside the directory a link leads to. A second
+operation, in another program or on another thread, fails at once with `IdentityInUse`, exit 1,
+before the gate is asked anything. The operating system frees the lock when the program ends,
+however it ends, and the file stays: removing it while a program runs would let two operations hold
+a lock each. Requests do not take part. Opening an identity waits only while the four files are
+being written, which takes milliseconds.
+
+The lock limits the place: this account has to be able to create a file beside the directory, and
+the file system has to have locks, or the operation fails naming the lock file. An identity can be
+given up all the same where no file can be created beside the directory: no pairing and no renewal
+starts there, so `revoke` and a removal go on without the lock. A Windows share was
+tried and works as a local disk does. No network file system was tried on Linux, so an identity
+there is best changed by one program at a time.
+
 **The key can be kept under a password.** `pair --key-password` asks for one at a terminal, twice
 and without echo, before anything is sent, and stores the client's key encrypted under it. Every
 command that uses the key afterwards asks for it at a terminal, once, and only when the key is
@@ -276,15 +292,17 @@ nothing tells it from the only key of a certificate the gate admits, and removin
 once the file is let go is all there is to do. `revoke` prints what it gave up and the admission key
 all the same, and names on standard error the directory to remove by hand, with exit code 1.
 
-From a program, `revoke_certificate` asks the gate and leaves the files alone, and `forget` removes
-them:
+From a program, `revoke_certificate` asks the gate, holds nothing and leaves the files alone, and
+`forget` removes them. `exclusive` holds the directory for both, so that the files removed are those
+of the certificate given up, and not of an identity another program stored in between:
 
 ```python
 from pykeepassgate import api
 
-client = api.GateClient.open()
-client.revoke_certificate()
-api.forget(client.credentials.directory)
+directory = api.default_directory()
+with api.exclusive(directory, "giving the identity up"):
+    api.GateClient.open(directory).revoke_certificate()
+    api.forget(directory, held=True)
 ```
 
 ## Renew a certificate
@@ -1327,6 +1345,7 @@ except api.RouteRefused:
 | `MalformedToken` | The text handed over is not an invitation, so nothing was sent. Check what was pasted. |
 | `ProtocolError` | Something on the wire is not what the protocol allows: an answer this client cannot read, or a request it will not send, such as an `if_match` that could not be one header line or that the gate could not read, which is refused before anything is dialed. Do not retry an answer it cannot read: the two halves disagree about the wire, which `tests/pykeepassgate/test_protocol.py` exists to stop. An answer longer than the limit it was read under is refused this way too. For a read under `max_response_kilobytes` the message names the setting: raise it, for that read or for the client, rather than retry. An answer of a bounded shape, a pairing's or a write's among them, is read under a limit no setting raises, and its message names none: asking again reads the same answer. |
 | `NotPaired` | Nothing is stored for a paired client where this looked: nothing has paired under that profile, its identity was given up, or the directory named is not the one the pairing used. Pair, or name the profile or the directory it used. A `StorageError`, so catching that catches this as well. |
+| `IdentityInUse` | Another pairing, renewal, revocation or removal holds the identity's directory, in another program or on another thread. Nothing was asked of the gate and nothing was changed: try again once it has ended. A `StorageError`, so catching that catches this as well. |
 | `StorageError` | From `pair`, before anything is sent: the directory cannot hold credentials, and the message states why. Nothing is spent, so fix that and pair again. Afterwards: what is stored for this client will not read, or could not be written, and the message names the file or the directory to look at. A key stored under a password is one of these when no password was given, or the one given does not open it, and the message names `identity.pem`. |
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. A create of an entry is sent again by `create_entry` itself, and is `CreateUncertain` once it may have landed. |
 | `CreateUncertain` | From `create_entry`: a try of the create may have reached the gate and its answer was lost, and the repeats `retry_create_timeout` allows ran out, or its answer would not read, or was a `500` other than `not saved`, so whether the entry was made is not known. A `TransportError`, carrying `.create_key` and `.uuid` and no value of the entry. Read the entry by `.uuid` where the rules allow, or call `create_entry` again with `create_key=` that key: the entry is made if no try made it, and `UuidTaken` is an earlier try having made it, as [Write](#write) explains. |
