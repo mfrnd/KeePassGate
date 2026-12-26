@@ -142,7 +142,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string Consequence =
             "Approve issues a certificate and saves this database. The " + GateName.OnATab +
-            " tab revokes the certificate.";
+            " tab revokes the client.";
 
         /// <summary>
         /// What the table underneath is, named in terms of what the client asked for rather than as
@@ -1411,7 +1411,8 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **Nothing while a change of the database waits to be shown, or the database cannot be
         /// read**, as the button is then disabled: an approval of what the dialog shows would rest
-        /// on a database that no longer holds it.
+        /// on a database that no longer holds it. The moment a press is held back is not asked
+        /// about, so that a test need not wait it out.
         /// </remarks>
         public void Approve()
         {

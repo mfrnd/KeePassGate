@@ -2182,7 +2182,8 @@ The kinds:
   its click, which would bring up that dialog.
 - **The handlers of the plugin's own windows**, through `WindowHandlers`: every handler and every
   override on every window and page of the plugin's own, their pickers and menus among them, and
-  what they post to run later. WinForms runs them with nothing of the plugin's above them, wherever
+  what they post to run later, except a handler or override that only asks WinForms for a repaint or
+  passes the call on. WinForms runs them with nothing of the plugin's above them, wherever
   KeePass pumps, so a click, a timer's tick or a repaint can be handled inside KeePass's own save or
   lock. What a handler names it catches itself and puts on its window; the rest is recorded, and the
   handler's work stops there with the window left standing. A test that sets nothing to record to
