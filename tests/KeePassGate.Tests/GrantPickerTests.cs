@@ -340,6 +340,37 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_picker_whose_showing_throws_what_no_list_names_gives_the_dialog_its_buttons_back()
+        {
+            // The row is off the bottom of the table, so showing its picker scrolls the table,
+            // and the scrolling meets a defect.
+            Cramped((form, panel, grid) =>
+            {
+                var accept = new Button();
+                var cancel = new Button();
+                form.Controls.Add(accept);
+                form.Controls.Add(cancel);
+                form.AcceptButton = accept;
+                form.CancelButton = cancel;
+                IButtonControl during = accept;
+                ScrollEventHandler defect = (sender, e) =>
+                {
+                    during = form.AcceptButton;
+                    throw new NullReferenceException("a defect while a picker is shown");
+                };
+                grid.Scroll += defect;
+
+                Assert.That(() => panel.Press(MoreRulesThanFit - 1, MaskColumn), Throws.InstanceOf<NullReferenceException>());
+
+                grid.Scroll -= defect;
+                Assert.That(during, Is.Null, "the picker had not taken Enter, so nothing below is measured");
+                Assert.That(form.AcceptButton, Is.SameAs(accept));
+                Assert.That(form.CancelButton, Is.SameAs(cancel));
+                Assert.That(panel.Picking, Is.False);
+            });
+        }
+
+        [Test]
         public void A_picker_closed_by_a_click_on_another_rule_leaves_the_table_and_the_dialog_standing()
         {
             // Closed the way an operator closes a picker, by pressing somewhere else, rather than

@@ -1351,6 +1351,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         private void Open(Picker drop, int column, int rowIndex, IDisposable keys)
         {
+            var shown = false;
             try
             {
                 Reveal(rowIndex);
@@ -1359,29 +1360,30 @@ namespace KeePassGate.Ui
                 if (cell.Height <= 0 || cell.Width <= 0)
                 {
                     // Nowhere to put it, which is a table with no room for a row at all rather
-                    // than a row that had to be scrolled to. Said and abandoned, because a
-                    // dropdown at the grid's origin is a dropdown about a row nobody can see.
+                    // than a row that had to be scrolled to. A dropdown at the grid's origin is a
+                    // dropdown about a row nobody can see.
                     _log.Warn("a grant picker had nowhere to open: row " + rowIndex
                         + " cannot be shown");
                     Warn(GrantTab.NoRoomForRow);
-                    Abandon(drop, keys);
                     return;
                 }
 
                 drop.Held = keys;
                 _open = drop;
                 drop.Show(_grid, new Point(cell.Left, cell.Bottom));
-                return;
+                shown = true;
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
                 _log.Warn("a grant picker could not be shown: " + error.Message);
-
-                // Inside the catch, not after it. This class may not let anything reach
-                // KeePass's message loop, and giving the dialog its keys back is itself a
-                // call on a form that may be going away. Nothing has been seen to throw here;
-                // the point is that the promise the class makes should not depend on that.
-                Abandon(drop, keys);
+            }
+            finally
+            {
+                // Whatever it threw: a picker not shown gives the dialog its keys back.
+                if (!shown)
+                {
+                    Abandon(drop, keys);
+                }
             }
         }
 
