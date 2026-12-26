@@ -61,7 +61,7 @@ namespace KeePassGate.Ui
         private const int MostClientRows = 8;
 
         private static readonly string[] StoreColumns = { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" };
-        private static readonly int[] StoreShares = { 3, 3, 4, 2, 2, 2, 2, 3 };
+        private static readonly int[] StoreShares = { 12, 20, 22, 9, 10, 8, 9, 11 };
         private static readonly string[] ClientColumns = { "Client", "Profiles", "Admitted (UTC)", "Last request (UTC)" };
         private static readonly int[] ClientShares = { 3, 3, 4, 4 };
 
@@ -114,7 +114,7 @@ namespace KeePassGate.Ui
             using (var prototype = font == null ? SystemFonts.DefaultFont : new Font(font, font.Style))
             {
                 _titleFont = new Font(prototype, FontStyle.Bold);
-                _wrap = TextRenderer.MeasureText(new string('M', 64), prototype).Width;
+                _wrap = TextRenderer.MeasureText(new string('M', 68), prototype).Width;
             }
 
             // Monospaced, because a key's name and a fingerprint are sixty-four characters
@@ -284,14 +284,16 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The tooltip of a row of the list: the key's name as the log and the audit shorten it, why
-        /// the store cannot be kept, and its profiles.
+        /// The tooltip of a row of the list: the key's name as the log and the audit shorten it, its
+        /// authority and the moment that was made, why the store cannot be kept, and its profiles.
         /// </summary>
         public static string RowTip(StoreOption option)
         {
             return Tooltips.OnARow(
                 "Store key " + CertificateDigest.Shorten(option.Name)
-                    + (option.CanKeep ? string.Empty : Environment.NewLine + Tooltips.Folded(option.Problem)),
+                + (option.Fingerprint == null ? string.Empty : Environment.NewLine + "Authority " + option.Fingerprint)
+                + (option.Created == null ? string.Empty : Environment.NewLine + "Created (UTC) " + ChooserParts.Stamp(option.Created))
+                + (option.CanKeep ? string.Empty : Environment.NewLine + Tooltips.Folded(option.Problem)),
                 option.Profiles.Select(profile => "Profile " + profile));
         }
 

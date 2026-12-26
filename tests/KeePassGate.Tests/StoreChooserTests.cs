@@ -191,8 +191,37 @@ namespace KeePassGate.Tests
                 var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
                 var row = list.Items.Cast<ListViewItem>().Single(item => ((StoreOption)item.Tag).Name == own);
                 Assert.That(row.ToolTipText, Does.Contain("Store key " + own.Substring(0, 16)).And.Not.Contain(own));
+                var kept = (StoreOption)row.Tag;
+                Assert.That(row.ToolTipText, Does.Contain("Authority " + kept.Fingerprint).And.Contain("Created (UTC) " + ChooserParts.Stamp(kept.Created)));
                 Assert.That(row.ToolTipText, Does.Contain("Profile pf"));
                 Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" }));
+            }
+        }
+
+        [TestCase(1.00f)]
+        [TestCase(1.25f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void Every_cell_and_heading_fits_its_column(float scaling)
+        {
+            // The authority and the moment it was made are what tells a store from outside from the
+            // database's own. A list draws a cell with six pixels free on either side.
+            using (var larger = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling, Control.DefaultFont.Style))
+            using (var dialog = new StoreChooserForm(Choice(out _, out _), null, larger))
+            {
+                var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
+                var crowded = new[] { "0a1b2c3d", "undecided (12)", "2026-12-26 08:00", "100", "100", "1000", "10000", "set aside" };
+                foreach (ColumnHeader column in list.Columns)
+                {
+                    foreach (var text in list.Items.Cast<ListViewItem>().Select(item => item.SubItems[column.Index].Text)
+                                 .Concat(new[] { column.Text, crowded[column.Index] }))
+                    {
+                        Assert.That(
+                            column.Width,
+                            Is.GreaterThanOrEqualTo(TextRenderer.MeasureText(text, list.Font).Width + 12),
+                            "\"" + text + "\" is cut under " + column.Text);
+                    }
+                }
             }
         }
 
