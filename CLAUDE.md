@@ -1334,10 +1334,10 @@ A value written to the live group therefore **survives Cancel and is destroyed b
 completely.
 
 Two consequences here. The admission record is checked on every connection precisely so that losing
-one to an entry deleted by hand makes the certificate inert rather than invisible and irrevocable. And
-**testing any `CustomData` work means pressing OK, not just looking**: make the change, press OK,
-reopen the dialog, and only then believe it. Do the same after saving and reloading the file, because
-those are two different failures.
+one to an entry deleted by hand makes the certificate inert rather than invisible and irrevocable.
+And **testing any `CustomData` work means pressing OK, not just looking**: make the change, press
+OK, reopen the dialog, and only then believe it. Do the same after saving and reloading the file,
+because those are two different failures.
 
 **Nothing of the plugin's is on a group or an entry any more**, so the group and entry dialogs'
 copies hold nothing of it: a rule is a record of the store, STORE.md §617, and the grant editor

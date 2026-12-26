@@ -441,22 +441,22 @@ has no row, and the rules it answered for are listed each as a rule of its own a
 ## When the store is full
 
 **A store with no room left for its next write is full.** It is whole, so every program is served as
-before, reads and changes to the database's entries alike, except a removal that would make the recycle bin,
-which the store has to record. **When it lacks room for the names of the
-summary entries it replaced**, which is how a store fills, every change of the plugin's
-own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
-certificate given up among them, and so does a store whose items are the statements of certificates
-taken away, which a compaction moves out of the summary entry. **When it lacks room for an item**
-that a compaction keeps, a revocation's or a rule's, it takes no change that adds an item: a
-pairing, a renewal and a certificate given up, each of which adds an item, are answered
-`503 frozen`. So there a program that gives a certificate up keeps it admitted, and a program whose
-certificate expires is not renewed, until the store has room again. There the Certificate Authority
-page reads, under the authority, **The store is full, and takes no write that needs room. Start
-store again is the way out.**, where it offers the start, and the Store page is headed **The store
-is full, and takes no write that needs room.** A store full for want of names is headed by how full
-it is and what its next change does, as **The store is 100% full; its next write compacts it
-first.**, until that change compacts it. The plugin's log states it once, from the first request
-that finds the store full, and once when the store has room again.
+before, reads and changes to the database's entries alike, except a removal that would make the
+recycle bin, which the store has to record. **When it lacks room for the names of the summary
+entries it replaced**, which is how a store fills, every change of the plugin's own [compacts it
+first](#compacting-the-store) and is written, a pairing, a renewal and a certificate given up among
+them, and so does a store whose items are the statements of certificates taken away, which a
+compaction moves out of the summary entry. **When it lacks room for an item** that a compaction
+keeps, a revocation's or a rule's, it takes no change that adds an item: a pairing, a renewal and a
+certificate given up, each of which adds an item, are answered `503 frozen`. So there a program that
+gives a certificate up keeps it admitted, and a program whose certificate expires is not renewed,
+until the store has room again. There the Certificate Authority page reads, under the authority,
+**The store is full, and takes no write that needs room. Start store again is the way out.**, where
+it offers the start, and the Store page is headed **The store is full, and takes no write that needs
+room.** A store full for want of names is headed by how full it is and what its next change does, as
+**The store is 100% full; its next write compacts it first.**, until that change compacts it. The
+plugin's log states it once, from the first request that finds the store full, and once when the
+store has room again.
 
 **A store full for want of names takes every press on the tab**, since its change at **OK**
 [compacts the store first](#compacting-the-store), and so does every other change of the plugin's

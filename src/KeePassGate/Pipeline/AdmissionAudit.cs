@@ -24,13 +24,14 @@ namespace KeePassGate.Pipeline
     /// a pairing nobody approved names no client either. A renewal names the certificate that asked
     /// and, approved, the certificate issued in its place. A certificate taken away, by its client
     /// or by the operator, is named by its line. The operator's revocation names the client, on a
-    /// line for each certificate it ended, or on a single line naming no certificate. A line naming a client names it by the client key its record carries, which a
-    /// renewal copies, so it is the same before and after, and which a pairing makes under a label
-    /// as no certificate's admission key. **Never a profile**: none of these lines names what a client
-    /// asked for, was approved for or kept, because which profiles a client holds is in its record,
-    /// and a second copy of that is the thing worth stealing. The one place the file names profiles
-    /// is a refusal of the rules that a removed profile would have permitted, `AccessCheck.Decide`,
-    /// and a removed name grants nothing.
+    /// line for each certificate it ended, or on a single line naming no certificate. A line naming
+    /// a client names it by the client key its record carries, which a renewal copies, so it is the
+    /// same before and after, and which a pairing makes under a label as no certificate's admission
+    /// key. **Never a profile**: none of these lines names what a client asked for, was approved
+    /// for or kept, because which profiles a client holds is in its record, and a second copy of
+    /// that is the thing worth stealing. The one place the file names profiles is a refusal of the
+    /// rules that a removed profile would have permitted, `AccessCheck.Decide`, and a removed name
+    /// grants nothing.
     ///
     /// **An approval is written once its record is in the database**, so `approved` always names
     /// a key that was admitted. One that admitted nobody, because the record did not land, the
@@ -41,16 +42,16 @@ namespace KeePassGate.Pipeline
     /// that runs after the write can lose the line about a change that is on the disk.
     ///
     /// **Paced where a client could set the pace.** A renewal's and a self-revocation's lines are
-    /// counted against the same allowance as the client's decisions, kept by client key, because
-    /// a renewal refused by a standing answer is answered at once and could otherwise roll the
-    /// file, and an approved one must not hand the client a fresh allowance. A renewal refused by
-    /// a standing answer is written on the client's own connection and waits there. An approved
+    /// counted against the same allowance as the client's decisions, kept by client key, because a
+    /// renewal refused by a standing answer is answered at once and could otherwise roll the file,
+    /// and an approved one must not hand the client a fresh allowance. A renewal refused by a
+    /// standing answer is written on the client's own connection and waits there. An approved
     /// renewal, a renewal the operator refuses and a self-revocation can be recorded by the writer,
     /// from KeePass's own thread, which must not wait for anything, a client's turn included. So
-    /// these are recorded without waiting, and the client's turn for each is taken by <see cref="TakeTurn"/> once the write returns,
-    /// on its own connection. A pairing's line is not counted, approved or not, because it waits
-    /// on a person, who is its pace. The operator's revocation is recorded from KeePass's own
-    /// thread too.
+    /// these are recorded without waiting, and the client's turn for each is taken by
+    /// <see cref="TakeTurn"/> once the write returns, on its own connection. A pairing's line is
+    /// not counted, approved or not, because it waits on a person, who is its pace. The operator's
+    /// revocation is recorded from KeePass's own thread too.
     ///
     /// **So is the line of a dialog a lock or a close takes away**, by the screen as it takes the
     /// dialog away, and not by the handler once the answer reaches its connection. KeePass's exit

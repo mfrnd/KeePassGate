@@ -558,8 +558,8 @@ client sees its connection end with no answer, `PAIRING.md` §308. The menu is o
 notification icon where the taskbar or its overflow shows it, and otherwise by posting the shell's
 message for a right press to the icon's window.
 
-**The lock under writes that never pause**, in `LiveLockUnderLoadTests`: KeePass set to lock after ten
-seconds without keyboard or mouse input to Windows, and two clients creating entries whose saves
+**The lock under writes that never pause**, in `LiveLockUnderLoadTests`: KeePass set to lock after
+ten seconds without keyboard or mouse input to Windows, and two clients creating entries whose saves
 follow each other. KeePass compares its deadline once a second and not inside a save, so the title
 bar shows the lock only where the gate stopped answering at the deadline.
 

@@ -557,9 +557,9 @@ paths:
             has been taken back out; nothing was handed over, and the old certificate still works.
             The answer is the same when a trigger or another plugin closed the database inside the
             save, and the file may then hold the record, for a certificate nobody was given.
-            `internal error`: no certificate could be issued, or what the record it renews
-            holds could not be read. A defect once the record is saved is answered `internal error` too: the
-            database then holds the record, for a certificate nobody was given.
+            `internal error`: no certificate could be issued, or what the record it renews holds
+            could not be read. A defect once the record is saved is answered `internal error` too:
+            the database then holds the record, for a certificate nobody was given.
           content:
             application/json:
               schema:
@@ -2649,31 +2649,30 @@ components:
         It lasts until the operator creates an authority again at KeePass, after which every
         client pairs again.
 
-        `split` is records of the store under more than one store key, as a synchronize with a
-        copy that made a store of its own leaves them, and it lasts until the operator keeps
-        one store at KeePass or starts the store again. `outdated` is a store that a later release of the plugin raised
-        above the release this gate runs, a store written before this release's format, or a
+        `split` is records of the store under more than one store key, as a synchronize with a copy
+        that made a store of its own leaves them, and it lasts until the operator keeps one store at
+        KeePass or starts the store again. `outdated` is a store that a later release of the plugin
+        raised above the release this gate runs, a store written before this release's format, or a
         store that holds a record of a kind this release does not know, and it lasts until the
         plugin on this machine is updated or the operator starts the store again. `stopped` is a
-        store that is not whole, as a record edited or deleted
-        by hand leaves it, and it lasts until the operator seals the store again at KeePass or
-        starts it again. After a store started again every client pairs again.
+        store that is not whole, as a record edited or deleted by hand leaves it, and it lasts until
+        the operator seals the store again at KeePass or starts it again. After a store started
+        again every client pairs again.
 
         `frozen` is a store with no room for its next write that a compaction would give it, as a
         store with no item left for a further record, which is answered to `pairHello`,
         `pairRequest`, `renewCertificate` and `revokeCertificate`, and to one change to the
-        operator's own entries, named below: a store
-        full for want of the names of its summary entry is compacted first by the write of such a
-        request, which is written, and every
-        other request is served from it, a read among them. It is answered once the route is reached, before a body is checked and before the
-        client's admission is read again, so a pairing meets it at its hello and at its request
-        alike, before the operator is asked and before the invitation is spent, a renewal before
-        its dialog, and a renewal or a certificate given up whose admission went since the
-        connection was made meets it rather than `401 unpaired`; a pairing, a renewal and a
-        certificate given up whose write finds the store frozen, or that the store has no room
-        left to record, are answered it as well, with nothing issued or written. A certificate
-        given up meeting it stays admitted. The change to the operator's own entries that meets
-        it does so from its own write, and is taken back: a change that leaves the
+        operator's own entries, named below: a store full for want of the names of its summary entry
+        is compacted first by the write of such a request, which is written, and every other request
+        is served from it, a read among them. It is answered once the route is reached, before a
+        body is checked and before the client's admission is read again, so a pairing meets it at
+        its hello and at its request alike, before the operator is asked and before the invitation
+        is spent, a renewal before its dialog, and a renewal or a certificate given up whose
+        admission went since the connection was made meets it rather than `401 unpaired`; a pairing,
+        a renewal and a certificate given up whose write finds the store frozen, or that the store
+        has no room left to record, are answered it as well, with nothing issued or written. A
+        certificate given up meeting it stays admitted. The change to the operator's own entries
+        that meets it does so from its own write, and is taken back: a change that leaves the
         database's recycle bin with no record in the store and the store has no room for that
         record, as a removal that makes the first bin can. It lasts until the operator gives the
         store room at KeePass, by starting it again, and a client waits for the operator as for
@@ -2884,18 +2883,18 @@ components:
         it was, and the change has been taken back out again, so it leaves nothing behind that a
         retry would duplicate. `internal error` is usually a change that could not be attempted at
         all, in a database that is still open: KeePass answered the attempt with an error. A
-        database that locks or closes under the request is no failure, §502. **But a defect
-        once the change is saved is answered `internal error` too**, in this plugin or in what
-        KeePass runs after its save, another plugin's handler of the save, and the change is left in
-        place, so a client reads what it changed before sending a change again. This is not the
-        `404` a refusal gives: that answer means the request had nowhere to go, and an absent node
-        and a forbidden node share it. `not verified` is the third and always leaves something
-        behind: the change was made, and the file read back after the save is not as KeePass last
-        read or wrote it, since another program wrote over it or the save failed part way. Nothing
-        knows whether the file holds the change, and it is not taken back out. A retry may make a
-        second copy, and what to do about it is the operator's, for whom the plugin's log records it. A pairing in the same situation is taken back out and answered `not recorded`
-        instead, because a certificate whose record may not be on the disk may open nothing once
-        KeePass restarts.
+        database that locks or closes under the request is no failure, §502. **But a defect once the
+        change is saved is answered `internal error` too**, in this plugin or in what KeePass runs
+        after its save, another plugin's handler of the save, and the change is left in place, so a
+        client reads what it changed before sending a change again. This is not the `404` a refusal
+        gives: that answer means the request had nowhere to go, and an absent node and a forbidden
+        node share it. `not verified` is the third and always leaves something behind: the change
+        was made, and the file read back after the save is not as KeePass last read or wrote it,
+        since another program wrote over it or the save failed part way. Nothing knows whether the
+        file holds the change, and it is not taken back out. A retry may make a second copy, and
+        what to do about it is the operator's, for whom the plugin's log records it. A pairing in
+        the same situation is taken back out and answered `not recorded` instead, because a
+        certificate whose record may not be on the disk may open nothing once KeePass restarts.
 
         A change whose database KeePass closed inside its save, which an operator's trigger on
         saving or another plugin's handler can do, gets no answer at all: the gate closes the
@@ -3096,22 +3095,22 @@ components:
     # §413 sets out.
     AlreadyCreated:
       description: |
-        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a
-        name in the body that is taken, or that the database cannot tell from a name the entry
-        would already hold. `already created` is a `createKey` whose identifier a group or an
-        entry of this database carries, or a node deleted for good carried, and nothing is made.
-        Sent again after a try whose answer never arrived, it means an earlier try landed, and
-        the entry is under the identifier the key gives. Answered to the first try of a create,
-        it means the identifier the key gives is already taken, which is all the gate knows:
-        make a new random key and create again. The answer is about the database KeePass holds:
-        after a `500 not verified`, it does not mean the file holds the entry. It is answered wherever that node is, the
-        recycle bin and nodes this client cannot reach included, since the identifier is
-        derived from this client's own key, and it tells nothing of where the node is or whether
-        it is still there. Decided after every refusal about the body, so a body that can never
-        be made is still `400` or `conflict`, and before whether an Add Group dialog that may take
-        the group back out is open, so that dialog turns it into no `503`. A `503 busy` the
-        writer answers before the write begins, KeePass busy with something of its own or a
-        dialog that would put a copy back, still comes first.
+        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a name
+        in the body that is taken, or that the database cannot tell from a name the entry would
+        already hold. `already created` is a `createKey` whose identifier a group or an entry of
+        this database carries, or a node deleted for good carried, and nothing is made. Sent again
+        after a try whose answer never arrived, it means an earlier try landed, and the entry is
+        under the identifier the key gives. Answered to the first try of a create, it means the
+        identifier the key gives is already taken, which is all the gate knows: make a new random
+        key and create again. The answer is about the database KeePass holds: after a
+        `500 not verified`, it does not mean the file holds the entry. It is answered wherever that
+        node is, the recycle bin and nodes this client cannot reach included, since the identifier
+        is derived from this client's own key, and it tells nothing of where the node is or whether
+        it is still there. Decided after every refusal about the body, so a body that can never be
+        made is still `400` or `conflict`, and before whether an Add Group dialog that may take the
+        group back out is open, so that dialog turns it into no `503`. A `503 busy` the writer
+        answers before the write begins, KeePass busy with something of its own or a dialog that
+        would put a copy back, still comes first.
       content:
         application/json:
           schema:

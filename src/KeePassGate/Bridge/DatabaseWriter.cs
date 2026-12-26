@@ -1135,8 +1135,9 @@ namespace KeePassGate.Bridge
             }
 
             // No window is asked about the database as a whole: a keep saves nothing, so no save
-            // the TAN wizard or XML Replace is inside is met. What a window can take back is an entry the keep
-            // deletes, sets back or protects, asked of each once the plan exists, `STORE.md` §626.
+            // the TAN wizard or XML Replace is inside is met. What a window can take back is an
+            // entry the keep deletes, sets back or protects, asked of each once the plan exists,
+            // `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
             var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);
             if (kept.Succeeded)
@@ -2032,16 +2033,16 @@ namespace KeePassGate.Bridge
         /// without the file being verified, which takes nothing back out.
         ///
         /// **A page that fails to redraw never fails the write.** By the time this runs the
-        /// admission is on the disk and the client is about to be handed its certificate, so a
-        /// page that failed to redraw is a page an operator can bring forward again; failing the
-        /// pairing over it would spend the invitation and give nothing back. What is caught is what
-        /// drawing can throw, the list `Expected.OfUserInterface` keeps. Anything else is a defect
-        /// in the listener and is not caught here, because this is no kind of catch-all
-        /// `DESIGN.md` §141 lists: it reaches the connection thread's, which counts it, and the
-        /// pairing ends with its admission saved and no certificate handed over. A renewal ends the
-        /// same way, and a certificate given up or a standing answer ends in force and answered
-        /// `500`. The audit line is already written, by <see cref="Landed"/> before this ran, so the change on
-        /// the disk is in the audit as well, and the incident the catch-all counts records why its
+        /// admission is on the disk and the client is about to be handed its certificate, so a page
+        /// that failed to redraw is a page an operator can bring forward again; failing the pairing
+        /// over it would spend the invitation and give nothing back. What is caught is what drawing
+        /// can throw, the list `Expected.OfUserInterface` keeps. Anything else is a defect in the
+        /// listener and is not caught here, because this is no kind of catch-all `DESIGN.md` §141
+        /// lists: it reaches the connection thread's, which counts it, and the pairing ends with
+        /// its admission saved and no certificate handed over. A renewal ends the same way, and a
+        /// certificate given up or a standing answer ends in force and answered `500`. The audit
+        /// line is already written, by <see cref="Landed"/> before this ran, so the change on the
+        /// disk is in the audit as well, and the incident the catch-all counts records why its
         /// answer was a failure. The tab listens only once it is whole, so its listener cannot be
         /// told about a page half built.
         /// </remarks>

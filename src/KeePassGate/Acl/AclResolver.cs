@@ -305,11 +305,12 @@ namespace KeePassGate.Acl
         /// can use at this node. That is what the KPG tab shows for the node's rule, and the answer
         /// is what the rules grant here rather than what would succeed.
         ///
-        /// **Per profile, because a switch belongs to its rule.** A switch sets how far the verbs of
-        /// the same rule reach, so one profile's `read` and another's `protected` do not add up to
-        /// reading a protected value, and one grant made of both would claim exactly that. A title
-        /// and a URL are the exception, `DESIGN.md` §137. Each profile is answered on its own, as the router combines them: one is enough by itself,
-        /// and none is ever completed by another.
+        /// **Per profile, because a switch belongs to its rule.** A switch sets how far the verbs
+        /// of the same rule reach, so one profile's `read` and another's `protected` do not add up
+        /// to reading a protected value, and one grant made of both would claim exactly that. A
+        /// title and a URL are the exception, `DESIGN.md` §137. Each profile is answered on its
+        /// own, as the router combines them: one is enough by itself, and none is ever completed by
+        /// another.
         ///
         /// A switch is reported where it reaches a verb the same profile is granted there and a
         /// switch can qualify, which is every verb but the two removals. Those take an entry's

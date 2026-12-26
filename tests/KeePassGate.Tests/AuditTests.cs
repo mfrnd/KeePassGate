@@ -859,10 +859,11 @@ namespace KeePassGate.Tests
         {
             // The admission lines: a pairing names the certificate it issued under `issued` and the
             // client key its record carries under `clientKey`, with `admissionKey` null, so a
-            // certificate is last seen by its first request; a renewal is a request; the
-            // operator's revocation names a certificate under `admissionKey` that made no request,
-            // and that another copy can still admit. Here `aaaa` is paired as the client `eeee` and `bbbb` renews under
-            // that client key, which names no certificate, so no line is a request by `eeee`.
+            // certificate is last seen by its first request; a renewal is a request; the operator's
+            // revocation names a certificate under `admissionKey` that made no request, and that
+            // another copy can still admit. Here `aaaa` is paired as the client `eeee` and `bbbb`
+            // renews under that client key, which names no certificate, so no line is a request by
+            // `eeee`.
             var path = Paths.Join(_directory, "audit.jsonl");
             Directory.CreateDirectory(_directory);
             var older = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);

@@ -1980,12 +1980,12 @@ So the rules here:
   screen it already had, and is shown once the save is over. The writer's check made from a
   connection thread tells that save apart for the same reason, where it used to turn pairings and
   renewals away for a write that would simply have taken its turn.
-- **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for all of them,
-  written by the response writer rather than by the places that answer, so a refusal added later cannot be the
-  one that forgets. Which refusal it was is in the body, where a client that treats a lock differently from a
-  busy window reads it; the delay is the same because how long any of these lasts is a person's business
-  rather than this gate's, and two numbers would invite reading a meaning into the difference that nothing
-  here measured.
+- **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for
+  all of them, written by the response writer rather than by the places that answer, so a refusal
+  added later cannot be the one that forgets. Which refusal it was is in the body, where a client
+  that treats a lock differently from a busy window reads it; the delay is the same because how long
+  any of these lasts is a person's business rather than this gate's, and two numbers would invite
+  reading a meaning into the difference that nothing here measured.
 - **Pairing and renewal are the two deliberate exceptions, and they are real ones.** `/pair/request`
   and `/gate/renew` exist to ask the operator, and issuance writes the admission record and saves it
   before the certificate is handed over, because a certificate must not leave here until its record
@@ -2473,24 +2473,23 @@ first, and so does the turn charged with nothing written, so a full queue holds 
 **The writer is started with the audit and waits for work between passes**, rather than started
 whenever a line found it idle, as it was while KeePass's thread alone handed lines over. Started on
 demand with every line handed over, a thread would start on nearly every request, and a thread
-started for a refused value's line against nothing for an absent name would be a smaller copy of
-the very difference being taken away. One queue and one writer keep the lines in the order they
-were handed over: a pairing's line is handed over inside the write that admits the client, before
-the client holds its certificate, so it is never written after that client's first request. The
-writer is a background thread, so storage that does not answer never keeps KeePass's process alive
-or holds up a logoff. The plugin's unload tells it to end once it has written what it was handed,
-and KeePass's exit waits for it, and for the plugin log's, two seconds at most,
-`PluginFiles.ExitWait`, so that what is recorded as KeePass closes is not lost. The unload also
-comes at a load the plugin refused, which waits as long, and after which KeePass carries on with no
-writer of the plugin's left waiting. A line still queued when the process ends is lost. **So is every line recorded once
-the writer has ended, always**, which it does once the unload has closed the audit and it has
-written every line handed over before: such a line, from a connection the stopping gate did not
-wait for, is counted with the lines that could not be written and stated once in the log, where a
-line recorded that late used to be appended if the process lived long enough. **And so is a line
-still waiting for room in a full queue as the unload closes the audit**: the close lets every
-connection waiting for room go, so that the unload waits for no connection and no connection
-waits on a writer that is ending, and its line is counted and stated in the log the same way, in
-the same single statement.
+started for a refused value's line against nothing for an absent name would be a smaller copy of the
+very difference being taken away. One queue and one writer keep the lines in the order they were
+handed over: a pairing's line is handed over inside the write that admits the client, before the
+client holds its certificate, so it is never written after that client's first request. The writer
+is a background thread, so storage that does not answer never keeps KeePass's process alive or holds
+up a logoff. The plugin's unload tells it to end once it has written what it was handed, and
+KeePass's exit waits for it, and for the plugin log's, two seconds at most, `PluginFiles.ExitWait`,
+so that what is recorded as KeePass closes is not lost. The unload also comes at a load the plugin
+refused, which waits as long, and after which KeePass carries on with no writer of the plugin's left
+waiting. A line still queued when the process ends is lost. **So is every line recorded once the
+writer has ended, always**, which it does once the unload has closed the audit and it has written
+every line handed over before: such a line, from a connection the stopping gate did not wait for, is
+counted with the lines that could not be written and stated once in the log, where a line recorded
+that late used to be appended if the process lived long enough. **And so is a line still waiting for
+room in a full queue as the unload closes the audit**: the close lets every connection waiting for
+room go, so that the unload waits for no connection and no connection waits on a writer that is
+ending, and its line is counted and stated in the log the same way, in the same single statement.
 
 **The writer runs at normal priority throughout, and Windows never raises it above that**, the
 operator's ruling of 2026-12-22: as it starts, it turns off for its own thread the raise Windows
@@ -2776,19 +2775,19 @@ the members, and those that a single kind of line has.
 earlier. The all-strings shape was argued for partly on the plugin being able to read its own audit
 with the reader it already has, and it cannot: that reader takes strings and arrays of strings, so
 the lines it refuses are precisely the interesting ones, a question that never reached a node, which
-every refused certificate is. A decision of the rules always names an admission key,
-since a caller that proved nothing to this authority is not written down at all. The shape is kept
-on its first reason alone. The plugin reads the audit back for one thing only, when each client
-last made a request, which the window asking which authority to keep shows, and it finds the
-members that needs, `at`, `admissionKey` and `operation`, by position rather than with `JsonBody`, in the last
-eight megabytes of each file and no more, since a file that could not be set aside has no bound of
-its own and that window waits on the read. **The read waits on the storage as well**: where the
-audit is on a share or a disk that has stopped answering, KeePass's window stands still from the
-moment that question is composed until the storage answers, which a file in the account's own
-profile, the default, does not meet. A file set aside can have passed eight megabytes by the
-lines of its last pass, so the first of its lines can go unread, and a client seen only there is
-answered as not seen, as it is once a roll has taken its lines away; the reader the file is written
-for is whatever the operator already greps with.
+every refused certificate is. A decision of the rules always names an admission key, since a caller
+that proved nothing to this authority is not written down at all. The shape is kept on its first
+reason alone. The plugin reads the audit back for one thing only, when each client last made a
+request, which the window asking which authority to keep shows, and it finds the members that needs,
+`at`, `admissionKey` and `operation`, by position rather than with `JsonBody`, in the last eight
+megabytes of each file and no more, since a file that could not be set aside has no bound of its own
+and that window waits on the read. **The read waits on the storage as well**: where the audit is on
+a share or a disk that has stopped answering, KeePass's window stands still from the moment that
+question is composed until the storage answers, which a file in the account's own profile, the
+default, does not meet. A file set aside can have passed eight megabytes by the lines of its last
+pass, so the first of its lines can go unread, and a client seen only there is answered as not seen,
+as it is once a roll has taken its lines away; the reader the file is written for is whatever the
+operator already greps with.
 
 **The file is opened with the right to append and no other**, so that an administrator can make it
 append only and every decision is still written. That was measured rather than assumed: on .NET
@@ -2831,14 +2830,15 @@ there included, and with nothing holding it back one client rolled the file twic
 minutes and took every earlier line out of both files, its own earlier reads among them. The threat
 model includes the caller, and a caller covering its tracks is the one the audit exists for. So
 `DecisionPace` lets a client be recorded a thousand times at once and ten times a second after that,
-per client key, and a decision past that **waits** on the caller's own connection rather than
-being dropped or refused: a line left out is the loss being prevented, and a refusal would be a
-status the API does not have. That is a floor rather than a guarantee, since one flooding client now
-needs about half an hour to push a decision out of both files, a file holding about twenty thousand
-lines, and an hour only for a decision written at the start of a file. A refusal naming removed
-profiles is longer, by the names, so a client holding many of them gets there sooner; shipping the lines elsewhere
-is still what makes the record durable. The wait keeps the connection's slot, so a paced client
-with many connections open holds them while it waits, which is conceded, the operator's ruling R6.
+per client key, and a decision past that **waits** on the caller's own connection rather than being
+dropped or refused: a line left out is the loss being prevented, and a refusal would be a status the
+API does not have. That is a floor rather than a guarantee, since one flooding client now needs
+about half an hour to push a decision out of both files, a file holding about twenty thousand lines,
+and an hour only for a decision written at the start of a file. A refusal naming removed profiles is
+longer, by the names, so a client holding many of them gets there sooner; shipping the lines
+elsewhere is still what makes the record durable. The wait keeps the connection's slot, so a paced
+client with many connections open holds them while it waits, which is conceded, the operator's
+ruling R6.
 
 **Per client key, and not per admission key as it first was.** A renewal gives a client a new
 certificate and so a new admission key, and an allowance kept by admission key started again at a
@@ -2882,13 +2882,13 @@ named fewer than it held. The names are records of the plugin's store now, and a
 name that will not read stops the store, §139, so no request is decided over a list that lost
 names to damage.
 
-**A certificate this authority issued is written down when an operation refuses it**, by its admission key,
-with the reason the credential check gave and no node. No admission of it is in force, or it is outside
-its dates, or is not a client certificate, so no rule is asked; but a revoked client still trying is
-exactly what the operator who revoked it opens this file to see, and until this it was answered
-`401` and left a line nowhere. A caller with no certificate, or with one from another authority,
-names nobody the operator issued and is not written down, because a line for it would let anybody
-who reaches the port grow the file.
+**A certificate this authority issued is written down when an operation refuses it**, by its
+admission key, with the reason the credential check gave and no node. No admission of it is in
+force, or it is outside its dates, or is not a client certificate, so no rule is asked; but a
+revoked client still trying is exactly what the operator who revoked it opens this file to see, and
+until this it was answered `401` and left a line nowhere. A caller with no certificate, or with one
+from another authority, names nobody the operator issued and is not written down, because a line for
+it would let anybody who reaches the port grow the file.
 
 **And an admitted certificate turned away on an invitation's connection is written down too**, by
 both its keys, with the reason `this connection arrived on an invitation` and no node. That
@@ -3362,10 +3362,11 @@ Written down so that it is possible to be wrong about this on purpose rather tha
   node did not survive two copies changing rules apart.
 - **If the synchronous marshal on the pairing path proves unusable**, the issuance ordering needs
   replacing rather than adjusting. The wait is there because handing over a certificate before its
-  record is saved would tell a client it is paired that can be refused from then on. It is not the only place a request
-  thread waits on the UI thread, which this bullet once said: every write waits there the same way,
-  for a turn and with a bounded wait (§119), and so does every read now. If that wait cannot be made
-  reliable, the alternative is to issue only from the UI thread outright and let the request poll.
+  record is saved would tell a client it is paired that can be refused from then on. It is not the
+  only place a request thread waits on the UI thread, which this bullet once said: every write waits
+  there the same way, for a turn and with a bounded wait (§119), and so does every read now. If that
+  wait cannot be made reliable, the alternative is to issue only from the UI thread outright and let
+  the request poll.
 - **If our own request parser accumulates cases.** It is justified only while the HTTP subset stays
   trivial. If chunked request bodies, keep-alive or upgrade become necessary, writing it here
   stops being the cheaper trade, and uHttpSharp is the candidate to reopen, with its license the

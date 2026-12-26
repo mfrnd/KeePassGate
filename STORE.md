@@ -3809,13 +3809,13 @@ raised above it or by a record of a kind it does not know (§652, §621).
 **A store with no room for its next write is frozen, not stopped** (a later decision, §643, which
 reverses the decision that answered it as a stopped store). It is no condition of the list above:
 such a store is whole, and what it lacks is room. So what is in force is read as for any whole
-store, every read and every change of the operator's own entries alone is served, and a client's write
-into the store is answered `frozen` (§656). The reading judges the room at every hold, after every
-condition above, so a store that is stopped for another reason as well is stopped, and named for
-that reason; the room is no condition the seal's page lists, and the seal is no press over a frozen
-store. A seal whose own write takes the last of the room leaves the store frozen, which lifts the
-stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a store
-stopped as well stopped) and `StoreInRealDatabaseTests`.
+store, every read and every change of the operator's own entries alone is served, and a client's
+write into the store is answered `frozen` (§656). The reading judges the room at every hold, after
+every condition above, so a store that is stopped for another reason as well is stopped, and named
+for that reason; the room is no condition the seal's page lists, and the seal is no press over a
+frozen store. A seal whose own write takes the last of the room leaves the store frozen, which lifts
+the stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a
+store stopped as well stopped) and `StoreInRealDatabaseTests`.
 
 **Sealing the store again lifts it** (§625). Synchronize and a KeePassXC 2.8.0 merge with an
 unedited copy lifted a stop by an edit in no cell past the history limit; Overwrite existing into
@@ -4049,13 +4049,12 @@ and 184 ms (`FINDINGS.md`, `StoreReadingCostTests`). *Held by* `SealFormTests`,
 
 **The single writer and its save** are those of `DESIGN.md` §119. Every write to the store goes
 through `DatabaseWriter`, in its turn on KeePass's thread. A write for a client or for an approval
-is
-saved through `MainForm.SaveDatabase` and is believed only once `PwDatabase.Modified` is clear and
-the file hashes back, answered `500 not saved` or `500 not verified` otherwise. The other writes of
-the operator's mark the database and wait for the operator's save (§627). `DESIGN.md` §119 holds for
-all of that, `API.md` §408 for what a client is told, and `DESIGN.md` §120 for the audit lines
-the writer writes on its own landed path. No certificate is handed over before its admission and
-the summary entry written with it are in the file, which is the order `PAIRING.md` §307 keeps.
+is saved through `MainForm.SaveDatabase` and is believed only once `PwDatabase.Modified` is clear
+and the file hashes back, answered `500 not saved` or `500 not verified` otherwise. The other writes
+of the operator's mark the database and wait for the operator's save (§627). `DESIGN.md` §119 holds
+for all of that, `API.md` §408 for what a client is told, and `DESIGN.md` §120 for the audit lines
+the writer writes on its own landed path. No certificate is handed over before its admission and the
+summary entry written with it are in the file, which is the order `PAIRING.md` §307 keeps.
 
 **What a write of the plugin's own asks of KeePass's windows** (measured). Read off the real types,
 the code of each window `DESIGN.md` §124 lists and of every type nested in it, the entry dialog is
@@ -5545,8 +5544,7 @@ back but the later release, or the store started again with the command on the t
 
 The store is made of ordinary entries, and the API serves entries. No route reaches custom data, so
 the store of 0.2.0 was out of reach by construction. In entries it is out of reach only if the API
-is
-built to keep it there.
+is built to keep it there.
 
 **What an entry of the store is, for the API.** An entry under an identifier of the store, which
 the keyed tag lets the gate recognize, or a copy of a record whose content passes the check. An
@@ -7671,46 +7669,44 @@ to just below the line meet with room for their next write, however far apart th
 summary entry names at most 7,941 and still fits; measured on the `after` alone, as the half-full
 warning above measures it, the line is 3,972, and two copies at it meet two names over the ceiling,
 frozen (`measured-auto-compaction` 5). Three copies that each write apart up to the line can meet
-over the ceiling whichever measure sets it, and are then a frozen store, which the next write of
-the plugin's own compacts (below). **The trigger**, `CompactActs.Planned`: where the reading of
-the write is whole, frozen or not, the next summary entry names the line or more, or its items
-have reached `StoreRoom.CompactsAt` of the items a summary entry has names for where the items a
+over the ceiling whichever measure sets it, and are then a frozen store, which the next write of the
+plugin's own compacts (below). **The trigger**, `CompactActs.Planned`: where the reading of the
+write is whole, frozen or not, the next summary entry names the line or more, or its items have
+reached `StoreRoom.CompactsAt` of the items a summary entry has names for where the items a
 compaction keeps are below that share, or have no item name left beside a statement a compaction
-moves, `StoreRoom.ItemsDue`, and the compaction has something to compact, the compaction is
-composed over that very reading and written first, as Compact store held before other acts is
-written, in a single write with a single summary entry; never beside Compact store held, which is
-the compaction of that write, nor beside Seal store again, which writes a ledger of its own, or
-Start store again, which sets aside the store it would compact. **A write that does not apply
-compacts nothing**: the acts are planned alone first, a write refused for anything but its room, or
-with nothing left to write, is answered as it was, and the compaction is written only where every
-act the write takes alone is taken beside it. So a store full for want of the names of its summary
-entry, or of items a compaction moves, gives every write of the plugin's own that is planned room,
-and a store full of items a compaction keeps refuses as before. **The items a compaction keeps
-decide the trigger on the items**: where they are below the share, the compaction brings the items
-back under it, and the trigger is met again only once statements written after it cross the share;
-where they have reached the share, a compaction would leave the items past it, so the items call
-for none, and a store whose kept items are past the share is not compacted at each certificate
-taken away, which would write the whole ledger again each time, until it has no item left. The
-trigger on the items is measured in the model in this form (`measured-carry` 15): no write that
-compacted first for its items changes an answer, and over kept items past the share and below
-the ceiling the statements gather as items until the store has no item left, where the next write
-compacts once and moves them all. The share of the items only decides how often a store with many
-statements writes its ledger again. *Held by* `StoreRoomTests` and `CompactActsTests`, a store of
-each kind given certificates taken away, statements gathered to the ceiling among them.
-**Safe wherever the
-line sits** (measured): the compaction composed there is the press's over the write's own reading,
-it changes no answer, and
+moves, `StoreRoom.ItemsDue`, and the compaction has something to compact, the compaction is composed
+over that very reading and written first, as Compact store held before other acts is written, in a
+single write with a single summary entry; never beside Compact store held, which is the compaction
+of that write, nor beside Seal store again, which writes a ledger of its own, or Start store again,
+which sets aside the store it would compact. **A write that does not apply compacts nothing**: the
+acts are planned alone first, a write refused for anything but its room, or with nothing left to
+write, is answered as it was, and the compaction is written only where every act the write takes
+alone is taken beside it. So a store full for want of the names of its summary entry, or of items a
+compaction moves, gives every write of the plugin's own that is planned room, and a store full of
+items a compaction keeps refuses as before. **The items a compaction keeps decide the trigger on the
+items**: where they are below the share, the compaction brings the items back under it, and the
+trigger is met again only once statements written after it cross the share; where they have reached
+the share, a compaction would leave the items past it, so the items call for none, and a store whose
+kept items are past the share is not compacted at each certificate taken away, which would write the
+whole ledger again each time, until it has no item left. The trigger on the items is measured in the
+model in this form (`measured-carry` 15): no write that compacted first for its items changes an
+answer, and over kept items past the share and below the ceiling the statements gather as items
+until the store has no item left, where the next write compacts once and moves them all. The share
+of the items only decides how often a store with many statements writes its ledger again. *Held by*
+`StoreRoomTests` and `CompactActsTests`, a store of each kind given certificates taken away,
+statements gathered to the ceiling among them. **Safe wherever the line sits** (measured): the
+compaction composed there is the press's over the write's own reading, it changes no answer, and
 beside the act it reads as the two written apart, in every part run; no failing history of
 `measured-auto-compaction`'s searches held a write that compacted first. `measured-carry` 15 counts
 three histories that end wider than a store never compacted, each within the copy's own ideal or in
-a class §639 accepts. The line decides only how many names copies apart bring
-to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
-histories where the authority or its retirement was deleted by hand and a merge by KeePassXC
-followed, the compaction alone would leave no entry holding the store key and a Create's own
-authority holds it; the model, which plays the compaction first, writes the Create alone, and the
-plan, which holds the key over the whole write, takes both. That is neither wider nor narrower: the
-store the two leave serves the same authority and answers alike, and differs only in that its
-summary entries are compacted. *Held by*
+a class §639 accepts. The line decides only how many names copies apart bring to a merge. **A
+compaction the key leaves out** (measured, `measured-auto-compaction` 7): in histories where the
+authority or its retirement was deleted by hand and a merge by KeePassXC followed, the compaction
+alone would leave no entry holding the store key and a Create's own authority holds it; the model,
+which plays the compaction first, writes the Create alone, and the plan, which holds the key over
+the whole write, takes both. That is neither wider nor narrower: the store the two leave serves the
+same authority and answers alike, and differs only in that its summary entries are compacted. *Held
+by*
 `CompactActsTests.A_Create_over_a_store_whose_compaction_alone_would_leave_no_key_is_written_with_the_compaction`.
 **Compact store stays a press**: held beside acts, it is the compaction of their write; where a
 write before it compacted already, nothing is left, the Store page offers no press, and a press held
@@ -7725,9 +7721,9 @@ write of the plugin's own, with the counts a pressed compaction names, and the a
 `compacted` line with `automatic` `true`, written by the writer as the write lands: after the line
 of the pairing, the renewal, the certificate given up, the standing answer or the keep it was made
 for, at the KPG tab's OK before the lines the tab writes of what OK wrote, the revocations among
-them, and before the line of a program's change that records the recycle bin, which the router writes
-as it answers. A compaction pressed holds `automatic` `false`, and is written among those lines of
-the tab's. *Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`,
+them, and before the line of a program's change that records the recycle bin, which the router
+writes as it answers. A compaction pressed holds `automatic` `false`, and is written among those
+lines of the tab's. *Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`,
 `AuthorityPanelTests`, `GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
 `tests/Shared/StoreWriteAutoVectors.json`, each played at the sequence's own line, `autoLine`, with
 every step held to how many summary entries the write before it would name, `namedBefore`, and to
@@ -8445,8 +8441,8 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   for the operator, the X making the second and the operator choosing the first.
 - **S35. A store that has no room for its next write.** Frozen, §643: served for every read and
   every change of the operator's own entries that needs no write into the store, and `frozen` to a
-  pairing, a renewal and a certificate given up, §656, until the operator gives it room. It was served nothing for,
-  answered `stopped`, until a compaction existed.
+  pairing, a renewal and a certificate given up, §656, until the operator gives it room. It was
+  served nothing for, answered `stopped`, until a compaction existed.
 - **S7. The answer to a renewal.** Fixed for the answers, §618: the object, `renew:` and the
   client key, with any other object of type `renew` the object of nothing; the texts
   `refuse:forever`, `refuse:until:` and a moment as the wire writes it, and `ask`, each read
