@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Testing;
@@ -339,6 +340,46 @@ namespace KeePassGate.Tests
                 Assert.That(asked, Is.EqualTo(new[] { shown }), "the double-click asks for the profile on its row");
                 Assert.That(database.Removed, Is.EqualTo(new[] { shown }), "the X removes the profile on its row");
             }
+        }
+
+        [Test]
+        public void A_removal_leaves_the_list_where_it_was_scrolled_to()
+        {
+            var database = new FakeProfiles();
+            foreach (var number in Enumerable.Range(10, 40))
+            {
+                database.Add("profile-" + number);
+            }
+
+            using (var page = new ProfileList(database, null))
+            {
+                var grid = ShownAt(page, 20, 18);
+                page.Remove(20);
+
+                Assert.That(grid.FirstDisplayedScrollingRowIndex, Is.EqualTo(18), "the rows moved under the pointer");
+                Assert.That(grid.CurrentCell.RowIndex, Is.EqualTo(20));
+                Assert.That(grid.CurrentRow.Cells[0].Value, Is.EqualTo("profile-31"), "the row after the row that went");
+
+                database.Add("another");
+                page.Describe();
+
+                Assert.That(grid.CurrentRow.Cells[0].Value, Is.EqualTo("profile-31"), "a row added above moved the selection");
+                Assert.That(grid.SelectedRows.Cast<DataGridViewRow>(), Is.EqualTo(new[] { grid.CurrentRow }));
+                Assert.That(grid.FirstDisplayedScrollingRowIndex, Is.EqualTo(19), "and the rows in view");
+            }
+        }
+
+        /// <summary>The page's list, laid out, with a row current and scrolled to another.</summary>
+        private static DataGridView ShownAt(ProfileList page, int current, int first)
+        {
+            page.Size = new System.Drawing.Size(PageWidth, PageHeight);
+            page.CreateControl();
+            page.PerformLayout();
+
+            var grid = ControlTree.FindByName<DataGridView>(page, ProfileList.ListName);
+            grid.CurrentCell = grid.Rows[current].Cells[0];
+            grid.FirstDisplayedScrollingRowIndex = first;
+            return grid;
         }
 
         [Test]

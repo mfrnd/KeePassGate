@@ -458,7 +458,6 @@ namespace KeePassGate.Ui
             try
             {
                 _shown.Clear();
-                _grid.Rows.Clear();
 
                 // Counted once for the whole page and looked up per row: each count is a walk of
                 // the whole database, and a walk per row is what made the page cost its row count
@@ -466,17 +465,21 @@ namespace KeePassGate.Ui
                 var rules = _profiles.Rules();
                 var clients = _profiles.Clients();
 
-                foreach (var name in _profiles.Names())
+                _shown.AddRange(_profiles.Names());
+                _grid.Refill(() =>
                 {
-                    _shown.Add(name);
-                    var added = _grid.Rows[_grid.Rows.Add(name, Counted(rules, name), Counted(clients, name), RemoveMark)];
+                    foreach (var name in _shown)
+                    {
+                        var added = _grid.Rows[_grid.Rows.Add(name, Counted(rules, name), Counted(clients, name), RemoveMark)];
+                        added.Tag = name;
 
-                    // The name whole, and marked left to right like every other tip: a name too
-                    // wide for its column fell back to the grid's own tip for a cut value, which
-                    // carries no marks, so under a right to left KeePass a dash at one end of a
-                    // name was drawn at the other, on the page where names are removed.
-                    added.Cells[NameColumn].ToolTipText = Tooltips.Wrapped(name);
-                }
+                        // The name whole, and marked left to right like every other tip: a name too
+                        // wide for its column fell back to the grid's own tip for a cut value, which
+                        // carries no marks, so under a right to left KeePass a dash at one end of a
+                        // name was drawn at the other, on the page where names are removed.
+                        added.Cells[NameColumn].ToolTipText = Tooltips.Wrapped(name);
+                    }
+                });
             }
             finally
             {

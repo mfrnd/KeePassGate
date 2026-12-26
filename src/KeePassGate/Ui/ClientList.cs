@@ -980,7 +980,6 @@ namespace KeePassGate.Ui
                 _reaches = reaches;
                 _rows.Clear();
                 _standing.Clear();
-                _grid.Rows.Clear();
 
                 // Taken as a listing rather than as admissions, because the difference between a
                 // database that admitted nobody and one that would not say is invisible in the
@@ -1001,11 +1000,19 @@ namespace KeePassGate.Ui
                         }
 
                         _rows.Add(row);
-                        var at = _grid.Rows.Add(Cells(row, reaches, DateTimeOffset.UtcNow));
-                        Shape(_grid.Rows[at], row);
-                        Mark(_grid.Rows[at], row, Standing(row));
                     }
                 }
+
+                _grid.Refill(() =>
+                {
+                    foreach (var row in _rows)
+                    {
+                        var added = _grid.Rows[_grid.Rows.Add(Cells(row, reaches, DateTimeOffset.UtcNow))];
+                        added.Tag = row.Id;
+                        Shape(added, row);
+                        Mark(added, row, Standing(row));
+                    }
+                });
             }
             finally
             {

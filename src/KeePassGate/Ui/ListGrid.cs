@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
+using KeePassGate.Diagnostics;
 
 namespace KeePassGate.Ui
 {
@@ -100,6 +103,74 @@ namespace KeePassGate.Ui
             // One line, so that words nobody sees do not make the heading row taller.
             column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
             return column;
+        }
+
+        /// <summary>
+        /// Takes every row off and has the page put its rows on again, with the current row, the
+        /// selected rows and the rows in view as they were.
+        /// </summary>
+        /// <remarks>
+        /// **A row is known again by its `Tag`**, which the page sets to what the row is about, so
+        /// that a row above it that comes or goes moves neither the selection nor what stands
+        /// under the pointer. Where the row itself went, the row now in its place is taken.
+        /// </remarks>
+        /// <param name="fill">Adds the rows.</param>
+        public void Refill(Action fill)
+        {
+            var current = CurrentCell;
+            var row = current == null ? null : Rows[current.RowIndex];
+            var at = current == null ? -1 : current.RowIndex;
+            var column = current == null ? 0 : current.ColumnIndex;
+            var top = FirstDisplayedScrollingRowIndex;
+            var first = top < 0 ? null : Rows[top].Tag;
+            var selected = new HashSet<object>(SelectedRows.Cast<DataGridViewRow>().Select(chosen => chosen.Tag));
+
+            Rows.Clear();
+            fill();
+
+            if (Rows.Count == 0 || current == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var now = PlaceOf(row.Tag, at);
+                CurrentCell = Rows[now].Cells[Columns[column].Visible ? column : 0];
+                ClearSelection();
+                foreach (DataGridViewRow kept in Rows)
+                {
+                    kept.Selected = selected.Contains(kept.Tag);
+                }
+
+                if (selected.Count > 0 && SelectedRows.Count == 0)
+                {
+                    Rows[now].Selected = true;
+                }
+
+                if (top >= 0)
+                {
+                    FirstDisplayedScrollingRowIndex = PlaceOf(first, top);
+                }
+            }
+            catch (Exception error) when (Expected.OfUserInterface(error))
+            {
+                // A list that will not go back to its place holds the right rows all the same.
+            }
+        }
+
+        /// <summary>The place of the row about this, or of the row now where it was.</summary>
+        private int PlaceOf(object about, int was)
+        {
+            foreach (DataGridViewRow row in Rows)
+            {
+                if (Equals(row.Tag, about))
+                {
+                    return row.Index;
+                }
+            }
+
+            return Math.Min(was, Rows.Count - 1);
         }
 
         /// <summary>

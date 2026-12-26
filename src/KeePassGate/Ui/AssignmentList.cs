@@ -407,7 +407,7 @@ namespace KeePassGate.Ui
                 }
             }
 
-            Select(lines, -1, true);
+            Select(lines);
         }
 
         /// <summary>The lines selected, by their place in the list, in order.</summary>
@@ -482,12 +482,6 @@ namespace KeePassGate.Ui
         /// </remarks>
         private void Redraw()
         {
-            var kept = new HashSet<Tuple<string, string>>(
-                SelectedLines.Where(at => at < _rows.Count).Select(at => PairOf(_rows[at])));
-            var current = _grid.CurrentCell == null || _grid.CurrentCell.RowIndex >= _rows.Count
-                ? null
-                : PairOf(_rows[_grid.CurrentCell.RowIndex]);
-
             // Each pair under its client, or under its profile, the lines of a group ordered by
             // the other column: a client's profiles by name, and a profile's clients by the name
             // they are shown with and then by client key.
@@ -520,35 +514,15 @@ namespace KeePassGate.Ui
             _filling = true;
             try
             {
-                _grid.Rows.Clear();
-                foreach (var row in _rows)
+                _grid.Refill(() =>
                 {
-                    var at = _grid.Rows.Add(Cells(row));
-                    Mark(_grid.Rows[at], row);
-                }
-
-                // The lines that were selected, by pair, wherever the refill put them. A list
-                // where nothing was is left as the grid leaves a list it is given.
-                if (kept.Count > 0 || current != null)
-                {
-                    var selected = new List<int>();
-                    var currentAt = -1;
-                    for (var at = 0; at < _rows.Count; at++)
+                    foreach (var row in _rows)
                     {
-                        var pair = PairOf(_rows[at]);
-                        if (kept.Contains(pair))
-                        {
-                            selected.Add(at);
-                        }
-
-                        if (current != null && pair.Equals(current))
-                        {
-                            currentAt = at;
-                        }
+                        var added = _grid.Rows[_grid.Rows.Add(Cells(row))];
+                        added.Tag = Tuple.Create(row.ClientKey, row.Profile);
+                        Mark(added, row);
                     }
-
-                    Select(selected, currentAt, false);
-                }
+                });
             }
             finally
             {
@@ -560,16 +534,11 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Selects these lines, <paramref name="current"/> or else the first of them the current
-        /// line, or no line where there are none.
+        /// Selects these lines, in order, the first of them the current line, or no line where there
+        /// are none, and brings them into view from the first of them where they are not all in view
+        /// already.
         /// </summary>
-        /// <param name="lines">The lines, in order.</param>
-        /// <param name="current">The line to make current, or -1 for the first of them.</param>
-        /// <param name="reveal">
-        /// Whether to bring the lines into view from the first of them, as a group asked for is,
-        /// where they are not all in view already.
-        /// </param>
-        private void Select(IList<int> lines, int current, bool reveal)
+        private void Select(IList<int> lines)
         {
             try
             {
@@ -581,7 +550,7 @@ namespace KeePassGate.Ui
                 }
 
                 // The current cell first, which a grid selects on its own and scrolls to.
-                _grid.CurrentCell = _grid.Rows[current >= 0 ? current : lines[0]].Cells[ClientColumn];
+                _grid.CurrentCell = _grid.Rows[lines[0]].Cells[ClientColumn];
                 _grid.ClearSelection();
                 foreach (var at in lines)
                 {
@@ -590,7 +559,7 @@ namespace KeePassGate.Ui
 
                 // The group from its first line, where any of it is out of view: a group running
                 // off the bottom of the list is a group whose end is a guess.
-                if (reveal && _grid.IsHandleCreated)
+                if (_grid.IsHandleCreated)
                 {
                     var top = _grid.FirstDisplayedScrollingRowIndex;
                     var shown = _grid.DisplayedRowCount(false);
@@ -656,12 +625,6 @@ namespace KeePassGate.Ui
                 profile.ForeColor = SystemColors.GrayText;
                 profile.SelectionForeColor = ControlPaint.Light(_grid.DefaultCellStyle.SelectionBackColor);
             }
-        }
-
-        /// <summary>The pair a line is of, which is what the selection is kept by.</summary>
-        private static Tuple<string, string> PairOf(AssignmentRow row)
-        {
-            return Tuple.Create(row.ClientKey, row.Profile);
         }
 
         /// <summary>The heading of the column that groups carries the order's arrow, and the other none.</summary>
