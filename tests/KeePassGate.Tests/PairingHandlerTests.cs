@@ -469,6 +469,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_pairing_whose_dialog_its_database_s_close_took_away_is_unanswered_and_writes_nothing()
         {
             // The operator's ruling of 2026-11-08: the dialog goes with its database, as with a

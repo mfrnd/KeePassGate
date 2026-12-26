@@ -5196,6 +5196,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_lock_closes_the_dialog_on_the_screen_as_unanswered()
         {
             // `PAIRING.md` §308. The dialog holds no lock off, so a lock can fall under it, and
@@ -5238,6 +5240,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_lock_of_several_databases_closes_the_dialog_and_logs_it_once()
         {
             // S094. KeePass locks every open database in turn, inside the dialog's own modal loop,
@@ -5278,6 +5282,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_close_of_its_database_closes_the_dialog_on_the_screen_as_unanswered()
         {
             // The operator's ruling of 2026-11-08, "close it with the database". The dialog used to
@@ -5302,6 +5308,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_close_of_another_database_leaves_the_dialog_on_the_screen()
         {
             // R1: a close is about its own database, and every other database is still open.
@@ -5317,6 +5325,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_close_that_names_no_database_closes_the_dialog_on_the_screen()
         {
             // A close whose database nothing could name lets every approval go, and so it takes
@@ -5331,6 +5341,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_dialog_a_lock_or_a_close_takes_away_is_written_down_once_as_it_goes()
         {
             // At KeePass's exit, the close that takes the dialog away runs inside the press that
@@ -5360,6 +5372,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_dialog_answered_before_a_lock_takes_it_away_is_not_written_down_as_unanswered()
         {
             // The operator's answer stands, and the handler writes that down: the lock found it
