@@ -186,8 +186,8 @@ namespace KeePassGate.Host.Tests.Live
             // The summary entry deleted last is listed beside the rule, `StoreLosses.Heads`.
             Assert.That(_sealDialogAppeared, Is.True);
             Assert.That(_rows, Has.Count.EqualTo(2), string.Join(Environment.NewLine, _rows));
-            Assert.That(_rows, Has.Some.StartsWith(SealRows.RuleOfAProfile), string.Join(Environment.NewLine, _rows));
-            Assert.That(_rows, Has.Some.StartsWith(SealRows.SummaryEntry), string.Join(Environment.NewLine, _rows));
+            Assert.That(_rows, Has.Some.StartsWith("Rule for "), string.Join(Environment.NewLine, _rows));
+            Assert.That(_rows, Has.Some.StartsWith(SealSummary.SummaryEntry), string.Join(Environment.NewLine, _rows));
         }
 
         [Test]

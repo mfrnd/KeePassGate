@@ -7,8 +7,8 @@ using System.Windows.Forms;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The pieces the two choosers over KeePass's main window are built of, the authority's and
-    /// the store's, so that the second adds no copy of the first: a line of text held to the
+    /// The pieces the plugin's own dialogs with a list are built of, so that none holds a copy of
+    /// another: a line of text held to the
     /// dialog's width, a list in details view, its columns in shares of that width, and its
     /// height, estimated and then measured.
     /// </summary>

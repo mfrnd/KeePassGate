@@ -412,7 +412,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskToSeal = (shown, rows, kept) => true;
+                    panel.AskToSeal = summary => true;
                     panel.SealAgain();
                     form.DialogResult = answer;
                     form.RaiseClosed();

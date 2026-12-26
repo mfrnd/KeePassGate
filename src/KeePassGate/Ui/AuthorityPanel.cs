@@ -784,11 +784,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Shows what a stopped store lost, its reason, its rows and what the seal keeps, and
-        /// answers whether the operator pressed Seal again. Settable for the reason
-        /// <see cref="AskWhichToKeep"/> is.
+        /// Shows what a stopped store lost and what the seal keeps, and answers whether the operator
+        /// pressed Seal again. Settable for the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
-        internal Func<string, IReadOnlyList<SealRow>, string, bool> AskToSeal { get; set; }
+        internal Func<SealSummary, bool> AskToSeal { get; set; }
 
         /// <summary>
         /// Seals the stopped store again, `STORE.md` §625, once the operator has read what it lost
@@ -804,9 +803,7 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
-                string reason;
-                IReadOnlyList<SealRow> rows;
-                string kept;
+                SealSummary summary;
                 using (var reading = _database.Store.Read())
                 {
                     var losses = StoreLosses.Of(reading);
@@ -824,20 +821,6 @@ namespace KeePassGate.Ui
 
                     try
                     {
-                        // Asked before the dialog opens, as the page asked it at its last redraw:
-                        // a merge since can leave a seal OK could not write, and no dialog is
-                        // shown over it.
-                        string unsealed;
-                        using (var sealedStore = SealActs.Sealed(reading, act, out unsealed))
-                        {
-                            if (sealedStore == null)
-                            {
-                                return AuthorityChange.Refused("The store of this database cannot be sealed again, since " + unsealed + ".");
-                            }
-
-                            kept = SealRows.Kept(sealedStore);
-                        }
-
                         // Every node the tree holds, the recycle bin among them: a rule a store
                         // lost may be about a node removed into the bin, which the database holds.
                         var titles = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -852,21 +835,31 @@ namespace KeePassGate.Ui
                             names[record.ClientKey] = ClientList.Describe(record);
                         }
 
-                        var leftOut = act.LeftOut.Select(line => line.Substring(0, Math.Max(0, line.IndexOf(": ", StringComparison.Ordinal))));
-                        rows = SealRows.Of(
-                            losses,
-                            leftOut,
-                            node =>
+                        // Asked before the dialog opens, as the page asked it at its last redraw:
+                        // a merge since can leave a seal OK could not write, and no dialog is
+                        // shown over it.
+                        string unsealed;
+                        using (var sealedStore = SealActs.Sealed(reading, act, out unsealed))
+                        {
+                            if (sealedStore == null)
                             {
-                                string title;
-                                return titles.TryGetValue(node, out title) ? title : null;
-                            },
-                            client =>
-                            {
-                                string name;
-                                return names.TryGetValue(client, out name) ? name : null;
-                            });
-                        reason = losses.Reason;
+                                return AuthorityChange.Refused("The store of this database cannot be sealed again, since " + unsealed + ".");
+                            }
+
+                            summary = SealSummary.Of(
+                                losses,
+                                sealedStore,
+                                node =>
+                                {
+                                    string title;
+                                    return titles.TryGetValue(node, out title) ? title : null;
+                                },
+                                client =>
+                                {
+                                    string name;
+                                    return names.TryGetValue(client, out name) ? name : null;
+                                });
+                        }
                     }
                     finally
                     {
@@ -874,7 +867,7 @@ namespace KeePassGate.Ui
                     }
                 }
 
-                return AskToSeal(reason, rows, kept) ? _service.Seal() : null;
+                return AskToSeal(summary) ? _service.Seal() : null;
             });
         }
 
@@ -1074,9 +1067,9 @@ namespace KeePassGate.Ui
             }
         }
 
-        private bool ShowSealForm(string reason, IReadOnlyList<SealRow> rows, string kept)
+        private bool ShowSealForm(SealSummary summary)
         {
-            using (var form = new SealForm(reason, rows, kept))
+            using (var form = new SealForm(summary))
             {
                 form.ShowDialog(FindForm());
                 return form.Sealed;

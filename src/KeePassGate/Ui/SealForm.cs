@@ -1,76 +1,55 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The dialog the authority page's Seal store again opens, `STORE.md` §625: why the store
-    /// stopped, what the deletion records show as deleted and what the seal makes of each, what
-    /// cannot be shown, and what the seal keeps; and the press that holds the seal for the
-    /// settings dialog's OK.
+    /// The dialog the authority page's Seal store again opens, `STORE.md` §625: the reason the
+    /// store stopped, the entries lost with the result sealing has for each, and a count of what
+    /// the seal keeps; and the press that holds the seal for the settings dialog's OK.
     /// </summary>
     /// <remarks>
-    /// **A dialog of its own**, sized like the authority chooser, since a list of what was lost
-    /// does not fit the tab's room beside its sentences and its buttons, and a store can have
-    /// lost many versions. The list scrolls vertically and never sideways: its columns share
-    /// the list's width less a scroll bar's.
+    /// **A dialog of its own**, since a list of losses does not fit the tab's room beside its
+    /// sentences and its buttons. Its texts are <see cref="SealSummary"/>'s, and its list is built
+    /// as the choosers' are, <see cref="ChooserParts"/>.
     ///
-    /// **The two sentences about what cannot be shown are on the dialog and never in a tooltip**:
-    /// confirming over a loss with no record is the consequence that can make a security answer
+    /// **The two sentences about losses with no deletion record are on the dialog and never in a
+    /// tooltip**: confirming over such a loss is the consequence that can make a security answer
     /// silently not hold, `STORE.md` §639 row 5.
-    ///
-    /// **A kind in a column of its own, and no legend**: each row's tooltip holds the whole
-    /// identifier of what it tells of and the sentence its third column stands for.
     /// </remarks>
     public sealed class SealForm : Form
     {
         /// <summary>The dialog's title.</summary>
         public const string Title = "Seal the store again";
 
-        /// <summary>What the first line begins with, the store's reason following it.</summary>
-        public const string StoppedStart = "The store of this database is stopped: ";
+        /// <summary>The limit of the list, under it.</summary>
+        public const string Limit = "Entries deleted without a deletion record are missing from this list.";
 
-        /// <summary>The line over the list.</summary>
-        public const string Over = "Deletion records show these as deleted:";
-
-        /// <summary>The line over the list where a start set this store aside, `STORE.md` §632.</summary>
-        public const string OverSetAside = "A start and deletion records show these:";
-
-        /// <summary>The line in the list's place where no deletion record shows a loss.</summary>
-        public const string NoneShown = "No deletion record shows a loss.";
-
-        /// <summary>What cannot be shown and what confirming does, visible under the list.</summary>
+        /// <summary>The consequence of the press, under <see cref="Limit"/>.</summary>
         public const string Consequence =
-            "What was deleted with no deletion record cannot be shown. Sealing makes the state shown the state, " +
-            "in this copy and in every copy that takes the file in.";
+            "Sealing accepts the current state, in this copy and in every copy synchronized with it.";
 
         private const int FewestRows = 3;
         private const int MostRows = 12;
 
-        private static readonly string[] Columns = { "Deleted", "Of", "After sealing" };
-        private static readonly int[] Shares = { 3, 5, 4 };
+        private static readonly string[] Columns = { "Entry", "Belongs to", "After sealing" };
+        private static readonly int[] Shares = { 1, 1, 1 };
 
-        private readonly int _wrap;
         private readonly ListView _list;
-        private readonly int _rows;
 
-        internal SealForm(string reason, IReadOnlyList<SealRow> rows, string kept)
-            : this(reason, rows, kept, null)
+        internal SealForm(SealSummary summary)
+            : this(summary, null)
         {
         }
 
         /// <summary>The same, built at a font other than the system's, as a scaled display builds it.</summary>
-        internal SealForm(string reason, IReadOnlyList<SealRow> rows, string kept, Font font)
+        internal SealForm(SealSummary summary, Font font)
         {
             if (font != null)
             {
                 Font = font;
             }
-
-            rows = rows ?? Array.Empty<SealRow>();
-            _rows = rows.Count;
 
             Name = GateTab.SealFormName;
             Text = Title;
@@ -81,14 +60,10 @@ namespace KeePassGate.Ui
             ShowInTaskbar = false;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-
-            using (var prototype = font == null ? SystemFonts.DefaultFont : new Font(font, font.Style))
-            {
-                _wrap = TextRenderer.MeasureText(new string('M', 56), prototype).Width;
-            }
-
             Padding = new Padding(LogicalToDeviceUnits(Spacing.Window));
 
+            var wrap = TextRenderer.MeasureText(new string('M', 56), Font).Width;
+            var gap = LogicalToDeviceUnits(Spacing.Gap);
             var layout = new FlowLayoutPanel
             {
                 Name = "KpgSealLayout",
@@ -99,67 +74,32 @@ namespace KeePassGate.Ui
                 Dock = DockStyle.Fill
             };
 
-            layout.Controls.Add(Line("KpgSealReason", StoppedStart + Clipped.Message(reason), LogicalToDeviceUnits(Spacing.Gap)));
-
-            _list = new ListView
+            layout.Controls.Add(ChooserParts.Line("KpgSealReason", summary.Reason, null, gap, wrap));
+            if (summary.Rows.Count == 0)
             {
-                Name = GateTab.SealListName,
-                AccessibleName = GateTab.SealListLabel,
-                View = View.Details,
-                FullRowSelect = true,
-                MultiSelect = false,
-                HideSelection = false,
-                ShowItemToolTips = true,
-                Width = _wrap,
-                Margin = new Padding(0, 0, 0, LogicalToDeviceUnits(Spacing.Gap))
-            };
-
-            if (rows.Count == 0)
-            {
-                layout.Controls.Add(Line("KpgSealNoneShown", NoneShown, LogicalToDeviceUnits(Spacing.Gap)));
+                layout.Controls.Add(ChooserParts.Line("KpgSealOver", summary.Over, null, gap, wrap));
             }
             else
             {
-                var setAside = false;
-                foreach (var row in rows)
+                layout.Controls.Add(ChooserParts.Line("KpgSealOver", summary.Over, null, LogicalToDeviceUnits(Spacing.Tight), wrap));
+                _list = ChooserParts.NewList(GateTab.SealListName, GateTab.SealListLabel, wrap);
+                _list.ShowItemToolTips = true;
+                _list.Margin = new Padding(0, 0, 0, gap);
+                ChooserParts.AddColumns(_list, Columns, Shares, wrap);
+                foreach (var row in summary.Rows)
                 {
-                    setAside |= row.Kind == SealRows.SetAside;
+                    _list.Items.Add(new ListViewItem(new[] { row.Entry, row.BelongsTo, row.After }) { ToolTipText = row.Tip });
                 }
 
-                layout.Controls.Add(Line("KpgSealOver", setAside ? OverSetAside : Over, LogicalToDeviceUnits(Spacing.Tight)));
-                AddColumns();
-                foreach (var row in rows)
-                {
-                    var item = new ListViewItem(row.Kind) { ToolTipText = Tooltips.Laid(row.Tip) };
-                    item.SubItems.Add(row.Of);
-                    item.SubItems.Add(row.After);
-                    _list.Items.Add(item);
-                }
-
-                _list.Height = (_list.Font.Height + 5) * (Math.Max(FewestRows, Math.Min(MostRows, rows.Count)) + 1)
-                               + (SystemInformation.BorderSize.Height * 4) + Spacing.Tight;
+                _list.Height = ChooserParts.ListHeight(_list, _list.Items.Count, FewestRows, MostRows);
                 layout.Controls.Add(_list);
             }
 
-            layout.Controls.Add(Line("KpgSealConsequence", Consequence, LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line(GateTab.SealKeptLabelName, kept ?? string.Empty, 0));
+            layout.Controls.Add(ChooserParts.Line("KpgSealLimit", Limit, null, gap, wrap));
+            layout.Controls.Add(ChooserParts.Line("KpgSealConsequence", Consequence, null, gap, wrap));
+            layout.Controls.Add(ChooserParts.Line(GateTab.SealKeptLabelName, summary.Kept, null, gap, wrap));
 
-            var footer = new TableLayoutPanel
-            {
-                Name = "KpgSealFooter",
-                ColumnCount = 2,
-                RowCount = 1,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
-                MinimumSize = new Size(_wrap, 0),
-                Margin = new Padding(0, LogicalToDeviceUnits(Spacing.Gap), 0, 0)
-            };
-
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
+            // Held to the right edge of the widest line above.
             var buttons = new FlowLayoutPanel
             {
                 Name = "KpgSealButtonRow",
@@ -177,7 +117,7 @@ namespace KeePassGate.Ui
                 Text = GateTab.SealConfirmButtonText,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0, 0, LogicalToDeviceUnits(Spacing.Gap), 0)
+                Margin = new Padding(0, 0, gap, 0)
             };
 
             var cancel = new Button
@@ -194,8 +134,7 @@ namespace KeePassGate.Ui
 
             buttons.Controls.Add(seal);
             buttons.Controls.Add(cancel);
-            footer.Controls.Add(buttons, 1, 0);
-            layout.Controls.Add(footer);
+            layout.Controls.Add(buttons);
             Controls.Add(layout);
 
             // Seal again is the default, and Escape cancels.
@@ -230,14 +169,11 @@ namespace KeePassGate.Ui
         {
             WindowHandlers.Run("the seal's dialog could not be fitted to its list", () =>
             {
-                if (_list.IsHandleCreated && _list.Items.Count > 0)
+                int header;
+                int row;
+                if (_list != null && ChooserParts.RowMetrics(new[] { _list }, out header, out row))
                 {
-                    var first = _list.GetItemRect(0);
-                    if (first.Top > 0 && first.Height > 0)
-                    {
-                        var frame = _list.Height - _list.ClientSize.Height;
-                        _list.Height = frame + first.Top + (first.Height * Math.Max(FewestRows, Math.Min(MostRows, _rows)));
-                    }
+                    ChooserParts.Fit(_list, header, row, ChooserParts.RowsFor(_list.Items.Count, FewestRows, MostRows));
                 }
 
                 base.OnLoad(e);
@@ -252,34 +188,6 @@ namespace KeePassGate.Ui
                 base.OnHandleCreated(e);
                 CaptureGuard.Apply(this);
             });
-        }
-
-        /// <summary>Columns in shares of the list's width less a scroll bar's, so nothing scrolls sideways.</summary>
-        private void AddColumns()
-        {
-            var total = 0;
-            foreach (var share in Shares)
-            {
-                total += share;
-            }
-
-            var room = _wrap - SystemInformation.VerticalScrollBarWidth - (SystemInformation.BorderSize.Width * 4);
-            for (var at = 0; at < Columns.Length; at++)
-            {
-                _list.Columns.Add(Columns[at], room * Shares[at] / total);
-            }
-        }
-
-        private Label Line(string name, string text, int below)
-        {
-            return new TextLabel
-            {
-                Name = name,
-                Text = text,
-                AutoSize = true,
-                MaximumSize = new Size(_wrap, 0),
-                Margin = new Padding(0, 0, 0, below)
-            };
         }
     }
 }

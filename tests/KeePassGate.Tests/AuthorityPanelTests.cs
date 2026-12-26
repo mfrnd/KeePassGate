@@ -184,26 +184,22 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
 
-                string shown = null;
-                IReadOnlyList<SealRow> rows = null;
-                string keeps = null;
-                panel.AskToSeal = (reason, listed, kept) =>
+                SealSummary shown = null;
+                panel.AskToSeal = summary =>
                 {
-                    shown = reason;
-                    rows = listed;
-                    keeps = kept;
+                    shown = summary;
                     return false;
                 };
                 panel.SealAgain();
-                Assert.That(shown, Is.EqualTo(_database.Store.Read().Reason), "the dialog shows why the store stopped");
-                Assert.That(rows, Is.Empty, "a summary entry dropped with no record shows no loss");
+                Assert.That(shown.Reason, Is.EqualTo("The store is stopped: it has no valid summary entry."));
+                Assert.That(shown.Rows, Is.Empty, "a summary entry dropped with no record shows no loss");
                 Assert.That(
-                    keeps,
-                    Is.EqualTo("Kept: 1 authority, 0 clients, 0 profile names, 0 ruled nodes, 0 standing answers."),
+                    shown.Kept,
+                    Is.EqualTo("Kept: 1 authority."),
                     "what the seal keeps, counted over the store as its write leaves it");
                 Assert.That(pending.Waiting, Is.False, "Cancel on the dialog holds nothing");
 
-                panel.AskToSeal = (reason, listed, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
 
                 Assert.That(pending.Waiting, Is.True, "Seal again holds the seal");
@@ -235,15 +231,15 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
             {
                 IReadOnlyList<SealRow> rows = null;
-                panel.AskToSeal = (reason, listed, kept) =>
+                panel.AskToSeal = summary =>
                 {
-                    rows = listed;
+                    rows = summary.Rows;
                     return false;
                 };
                 panel.SealAgain();
 
                 Assert.That(rows, Is.Not.Null, "the dialog opened");
-                Assert.That(rows.Single(row => row.Kind == SealRows.RuleOfAProfile).Of, Is.EqualTo("Old banking, ops"));
+                Assert.That(rows.Single(row => row.Entry == "Rule for \"ops\"").BelongsTo, Is.EqualTo("Old banking"));
             }
         }
 
@@ -260,7 +256,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskToSeal = (reason, listed, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
 
                 Assert.That(pending.Waiting, Is.True);
@@ -293,7 +289,7 @@ namespace KeePassGate.Tests
                 // A press that reaches it all the same, as a merge between the redraw and the
                 // press can make it: refused before the dialog opens, with nothing held.
                 var asked = 0;
-                panel.AskToSeal = (reason, listed, kept) =>
+                panel.AskToSeal = summary =>
                 {
                     asked++;
                     return true;

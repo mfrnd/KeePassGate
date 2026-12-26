@@ -28,9 +28,9 @@ namespace KeePassGate.Authority
     /// brought back is no loss there and gets nothing, a further loss gets its version, and over
     /// a store that is whole the act comes to nothing.
     ///
-    /// **A store a start stopped is kept**: for each stop a start wrote under the store key, a keep
+    /// **A store set aside is kept**: for each stop a start or a store kept wrote, a keep
     /// record naming the key the stop names, with the stop in `after`, so that the stop counts for
-    /// nothing and the key the start made, should it come back, meets this store in a circle and
+    /// nothing and that key, should it come back, meets this store in a circle and
     /// the store splits until the operator keeps a store, `KeepActs`, or starts it again,
     /// `STORE.md` §632 and §649.
     ///
@@ -131,8 +131,8 @@ namespace KeePassGate.Authority
                     records.Add(record);
                 }
 
-                // A stop a start wrote, lifted by keeping this store over the key the start made:
-                // a keep record naming that key, with the stop in `after`, which the write's
+                // A stop, lifted by keeping this store over the key the stop names: a keep record
+                // naming that key, with the stop in `after`, which the write's
                 // summary entry restates beside the stop, `STORE.md` §632.
                 foreach (var stop in losses.SetAside)
                 {

@@ -203,7 +203,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskToSeal = (reason, rows, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
                 Assume.That(((IPendingChanges)pending).SealHeld, Is.True, Result(panel));
                 Front(panel);

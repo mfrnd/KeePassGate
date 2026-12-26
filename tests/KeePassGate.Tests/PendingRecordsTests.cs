@@ -1307,7 +1307,7 @@ namespace KeePassGate.Tests
             Assert.That(live.Store.Read().State, Is.EqualTo(StoreState.Whole));
             var line = log.Entries.Select(entry => entry.Message).Single(message => message.StartsWith(SealActs.Name + ": the store was stopped: ", StringComparison.Ordinal));
             Assert.That(line, Does.Contain("; versions granting nothing for none; "), "a keep record is no version");
-            Assert.That(line, Does.Contain("; kept over the keys a start made " + CertificateDigest.Shorten(named) + ";"));
+            Assert.That(line, Does.Contain("; kept over the keys it was set aside for " + CertificateDigest.Shorten(named) + ";"));
         }
 
         [Test]

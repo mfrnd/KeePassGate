@@ -60,7 +60,6 @@ namespace KeePassGate.Tests
                 Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
                 var losses = StoreLosses.Of(reading);
                 Assert.That(losses, Is.Not.Null);
-                Assert.That(losses.Reason, Is.EqualTo(reading.Reason));
 
                 Assert.That(losses.Stops, Is.EqualTo(((JArray)expected["reasons"]).Select(reason => Reasons[(string)reason])), "every condition that holds");
                 Assert.That(
@@ -99,7 +98,6 @@ namespace KeePassGate.Tests
                     // The seal's row for a ledger lost, `STORE.md` §625.
                     Assert.That(losses.LedgerLost, Is.EqualTo((bool)ledger["lost"]), "whether the ledger was lost");
                     Assert.That(losses.LedgerDeletions, Is.EqualTo(Strings(ledger["deletions"])), "the deletion records of ledgers nothing names");
-                    Assert.That(losses.TakenAsOwn, Is.EqualTo((int)ledger["takenAsOwn"]), "the deletion records the seal takes as the plugin's own");
                 }
 
                 Assert.That(
@@ -189,7 +187,6 @@ namespace KeePassGate.Tests
             Assert.That(losses.LedgerLost, Is.True);
             Assert.That(losses.LedgerDeletions, Is.EqualTo(new[] { ledger.Hex }));
             Assert.That(losses.Heads, Is.EqualTo(new[] { before.Hex }));
-            Assert.That(losses.TakenAsOwn, Is.EqualTo(1));
         }
 
         [Test]
@@ -202,7 +199,6 @@ namespace KeePassGate.Tests
 
             Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }));
             Assert.That(losses.LedgerLost, Is.False, "nothing tells of a ledger");
-            Assert.That(losses.TakenAsOwn, Is.EqualTo(0));
             Assert.That(losses.Heads, Is.EqualTo(new[] { before.Hex }));
         }
 

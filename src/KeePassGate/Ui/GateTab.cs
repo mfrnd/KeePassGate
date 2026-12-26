@@ -606,7 +606,7 @@ namespace KeePassGate.Ui
 
         public const string SealListName = "KpgSealList";
 
-        public const string SealListLabel = "What deletion records show as deleted";
+        public const string SealListLabel = "Entries lost";
 
         public const string SealKeptLabelName = "KpgSealKeptLabel";
 

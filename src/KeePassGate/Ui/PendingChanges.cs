@@ -479,7 +479,7 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Logs what the seal that landed wrote, and keeps it for the audit's line: the stop's
-        /// reason, each version granting nothing by its object, each key a start made that the seal
+        /// reason, each version granting nothing by its object, each key the store was set aside for that the seal
         /// keeps this store over by the first characters of its name, each damaged entry deleted by the
         /// first characters of its identifier, each object that refuses after the seal, and each
         /// version left out, `STORE.md` §625. What the write deleted and the stop it lifted are the
@@ -499,9 +499,9 @@ namespace KeePassGate.Ui
             Sealed = new SealLanded(reason, seal.Records.Select(record => record.Hex).ToList(), deleted);
             _log.Info(SealActs.Name + ": the store was stopped: " + (reason ?? "unknown")
                       + "; versions granting nothing for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Version).Select(record => record.Member(StoreKinds.ObjectMember)))
-                      + "; kept over the keys a start made " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Kept).Select(record => CertificateDigest.Shorten(record.Member(StoreKinds.Key))))
+                      + "; kept over the keys it was set aside for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Kept).Select(record => CertificateDigest.Shorten(record.Member(StoreKinds.Key))))
                       + "; damaged entries deleted " + Listed(deleted.Select(CertificateDigest.Shorten))
-                      + "; refusing until set again " + Listed(refusing.Concat(seal.LeftOut)));
+                      + "; still refusing " + Listed(refusing.Concat(seal.LeftOut)));
         }
 
         /// <summary>
