@@ -18,7 +18,7 @@ Open **File**, **Database Settings**, pick the **KPG** tab, then the **Profiles*
 | | |
 | --- | --- |
 | **Profile** | the name, which is what a rule and a certificate both carry |
-| **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed does not count, and nothing in the recycle bin counts, since no rule there decides anything |
+| **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed or is shown as **Missing** or **Unreadable** does not count, and nothing in the recycle bin counts, since no rule there decides anything |
 | **Clients** | how many admitted clients hold it, counting only those the gate lets in: the clients page marks the rest. Double-clicking the count opens the [Assignments](clients.md#assignments) page at the profile, with each of those clients |
 | **X** | removes it |
 
@@ -65,9 +65,8 @@ reader cannot be added to the store as it stands now, so OK will not add it."
 
 **When the plugin cannot write into its own group in this session, the page shows neither the row
 that adds a name nor the X**, and neither while the gate answers `503 split` or `503 outdated` for
-the database: the plugin's group then holds the records of more than a single store, records
-that only a later release of the plugin reads, or a store written before this release. The
-Certificate Authority page states why.
+the database: the plugin's group then holds the records of more than a single store, or records in a
+form this release does not read. The Certificate Authority page states why.
 
 **Removing a profile takes it off this list and touches nothing else**, and from then on it grants
 nothing. A program is given only the profiles its record holds that this list still names, so a
@@ -99,8 +98,7 @@ still holding it regains it, so the page asks first: it states how many rules co
 and names every client that regains the profile, each once by its client key, the key the gate
 assigned when it paired: a program that renewed and has not given the older certificate up is one
 client, and two programs that chose the same name are two, each named with the start of its key,
-"agent (3f2a9c1e)". This replaces naming such a name once with how many certificates it held, which
-could not tell the two apart. A client whose certificate has expired is not named, since it regains
+"agent (3f2a9c1e)". A client whose certificate has expired is not named, since it regains
 nothing: the gate refuses it before its record is read. The one exception is a client that
 [renewed](clients.md#expiry) its certificate while the profile was off the list: the certificate it
 renewed to was recorded without the profile and does not regain it, while the older one, until the
@@ -180,17 +178,19 @@ The eight characters are always in the same order, and a dot means "not this one
 | `C` | create | make a new group or entry here, or add a field or an attachment to an entry |
 | `R` | read | read a group's notes, or what an entry holds |
 | `U` | update | rename a group or change its notes, or change what an entry holds |
-| `S` | strip | take fields and attachments off an entry, though not the five every entry has, which are emptied instead |
+| `S` | strip | take fields and attachments off an entry, though not the five every entry has: emptying one of those is a change, which takes `U` |
 | `D` | delete | **removals are allowed here**: see below, because this one is asked twice |
-| `L` | list | see that something exists, and whether an entry has expired, without reading it |
+| `L` | list | see what a listing shows: the name of a group, the title and the address of an entry unless the database protects them, the names of its fields, the dates of both, and whether an entry has expired |
 | `A` | attachments | **and the attachments too**, for whichever of the above this rule grants |
 | `P` | protected | **and the protected values too**, for whichever of the above this rule grants |
 
 So `.R...L..` is read and list, and nothing else. `.R...LA.` is the same over entries and over the
 attachments inside them. `C.......` is create and nothing else, which is what an append-only program
-wants. It still learns one thing about what is there: adding a field or an attachment under a name
-the entry already holds is refused as taken, so such a program can find out, one guess at a time,
-which names an entry holds. It never learns a value that way.
+wants. It still learns two things about what is there. Adding a field under a name the entry already
+holds is refused as taken, so such a program can find out, one guess at a time, which names an entry
+holds, and with `A` in the rule the names of its attachments. And sending a create again under the
+same create key tells whether the entry it made is still in the database or recorded as deleted. It
+never learns a value either way.
 
 **A program that may change or strip a part of an entry it is not shown learns the same and
 changes nothing doing so.** A tag is the token a program names to change an entry only if nothing
@@ -220,10 +220,7 @@ once and it reads again; a rule widened where nothing new comes into sight, `A` 
 entry with no attachments, leaves the tag as it was. And a program that writes a value it may
 not read, a password it rotates without `P` beside its `R`, is told that somebody else changed
 that value in between only when the change moved the entry's modification time, to the second,
-which every edit made in KeePass does. **This replaces an earlier rule**, under which a tag
-covered the whole entry and went only to a program whose one rule read all of it, attachments and
-protected values included: every entry KeePass makes holds a password, so a program without `P`
-was handed no tag at all and could not write against what it had read.
+which every edit made in KeePass does.
 
 **Nor does writing a value tell such a program what was there.** An update naming only what an
 entry, an attachment or a group already holds writes nothing for a program that may read those
@@ -234,10 +231,7 @@ reading the entry would show it, a protected title or address under `L` with `P`
 **Nor does anything tell a program how long a value it may not read is.** No read and no write
 is refused for an entry's size, so no refusal moves with a value: an entry is read whole
 whatever it holds, with a value the program is withheld left out, and reading that value's
-field alone answers that it is withheld, however long it is. **This replaces an earlier
-rule**, under which a write that would take an entry past a size was refused with the entry's
-whole size in the refusal: a program that may write and not read could fill an entry up to the
-limit and learn from the refusal how long its password was.
+field alone answers that it is withheld, however long it is.
 
 **`L` sits below `R` on purpose.** Knowing that an entry exists is not knowing what is in it.
 
@@ -326,8 +320,8 @@ with `P` and lists under `L` is listed the title it reads. The password and ever
 field still need `R` and `P` in one rule. Without `R` a rule holding `L` with `P` shows the title
 in listings and nothing by reading, since reading is not something it grants.
 
-That is the grant to give a program that has to work out which entry it is looking at. `L` alone
-does not tell it enough to tell two entries apart, and `R` used to tell it everything.
+`.R...L..` is the grant to give a program that has to work out which entry it is looking at. `L`
+alone falls short of that where the database protects titles and addresses.
 
 **It governs changing them too.** A rule with `U` and without `P` can correct an address and cannot
 overwrite a password; a rule with `C` and without `P` can add a field and not a protected field, to
@@ -457,9 +451,7 @@ entry, so a program holding `U` or `C` on an entry can grow it, and the database
 time every save takes with it, a request at a time; the audit names each of those writes.
 Reading such an entry is not refused: the gate writes the answer as it is sent, so a large
 entry costs KeePass little memory, and costs time on the connection that reads it. A program
-holding `S` makes the entry smaller by stripping fields. The gate used to refuse the write
-that would take an entry past a size, and stopped because the refusal told a program how long
-the values it may not read were.
+holding `S` makes the entry smaller by stripping fields.
 
 **An attachment is opened by its name.** A program holding `C` with `A` chooses what an attachment
 is called, and KeePass hands an attachment it cannot show itself to whatever Windows starts for its
@@ -680,8 +672,9 @@ line that states where rules come from:
 
 **The rules changed on the tab are written by the dialog's OK, all of them together, and discarded
 by Cancel, Escape and the close box.** Nothing is written while the dialog is open. KeePass asks
-whether to keep an entry's changes only where the entry itself changed, so **Escape** after
-changing rules alone discards them without a question.
+whether to keep an entry's changes only where the entry itself changed, so **Escape** after changing
+rules alone discards them without a question. **Yes** to that question keeps the rules with the
+entry's changes, and **No** discards both.
 
 **OK puts the rules in force at once and marks the database as changed.** The gate decides its
 next request by them. KeePass's title shows the database as changed, also where nothing else on
@@ -707,11 +700,13 @@ made on the KPG tab was kept." Between them is a line for each cause:
 
 A message that begins "No change made on the KPG tab was kept:" gives the cause after the colon:
 KeePass was part way through something of its own, a dialog was open that would have undone the
-write, or the database stopped taking rules while the dialog was open. Close what is open, open
-the tab and make the change again. A message that begins "A defect stopped the write" is a fault
-of the plugin's own, and the rules may or may not have been kept: open the tab to see.
-[The plugin's log](getting-started.md#the-plugins-log) names the group or entry by the first
-eight characters of its identifier, never by its title, with every rule that was not written.
+write, the database stopped taking rules while the dialog was open, or the plugin's group has no
+room left for the change. Close what is open, open the tab and make the change again. A [full
+store](getting-started.md#when-the-store-is-full) has a section of its own. A message that begins "A
+defect stopped the write" is a fault of the plugin's own, and the rules may or may not have been
+kept: open the tab to see. [The plugin's log](getting-started.md#the-plugins-log) names the group or
+entry by the first eight characters of its identifier, never by its title, with every rule that was
+not written.
 
 The **KPG** tab in the database settings dialog works the same way: both tabs hold every change
 until OK, and OK and Cancel do what they promise.
