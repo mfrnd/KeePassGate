@@ -328,12 +328,12 @@ size stood for its bytes above the largest the gate handed out, while a read was
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
 has it. So nothing outside the gate can compute a tag for a guess, and one content gives one tag
-across a lock, a restart and a reload, until the authority is recreated. **What a tag is made of
+across a lock, a restart and a reload, until the authority served changes. **What a tag is made of
 is no part of the contract.** A client is promised that a tag it was handed matches while what it
 may read of the node is unchanged, and that a tag that does not match is refused `412`; it is
 not promised the bytes. So a version of the plugin may make a tag of other bytes, which changes
-every tag it touches once, and costs a client that kept a tag across the upgrade a `412` and a
-read, as recreating the authority does. That moves no version number by §411, since no program
+every tag it touches once, and costs a client that kept a tag across the upgrade a `412` and a read,
+as a change of the authority served does. That moves no version number by §411, since no program
 that worked has to change: 0.2.0 does it to every entry's tag, which enters a value by a digest
 kept for as long as KeePass keeps the value, `DESIGN.md` §136. **This reverses a key drawn
 when the plugin loaded and kept in memory**, which made every tag change whenever KeePass started:

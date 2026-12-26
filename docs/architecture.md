@@ -137,18 +137,20 @@ access to the database cannot edit the record of what it did.
 changes something ends in KeePass's own save of the database it changed, the same save as pressing
 Save, so anything else in that database that had not been saved yet reaches the disk with it: an
 edit made in KeePass and left unsaved is saved by the next program that writes. While the save
-runs KeePass does not respond, which on a small database is a moment and on a large one with a
-long history is seconds, and changes take their turn, so a program writing often keeps the window
-busy for as long as it writes. A trigger set on saving a database runs for these saves as for any
-other, message boxes included. And each save counts as activity, so a program that writes
+runs KeePass does not respond, which on a small database is a moment and on a large one with a long
+history is seconds, and with a database KeePass opened from a URL is as long as its server takes for
+several downloads and an upload. Changes take their turn, so a program writing often keeps the
+window busy for as long as it writes. A trigger set on saving a database runs for these saves as for
+any other, message boxes included. And each save counts as activity, so a program that writes
 regularly keeps KeePass from locking itself after a period of KeePass inactivity.
 
 **A read holds KeePass still while it decides and takes what it will answer with**, so that
 nothing KeePass does can change the database under it, and whether the program may have the
 answer is decided at that same moment: a rule changed, a profile removed or a client revoked
-while a read waited is what the read is answered by. That is under a millisecond for an entry,
-whose values are read once KeePass is free again, and about thirty to list ten thousand, which
-are written out once KeePass is free again as well.
+while a read waited is what the read is answered by. The hold grows with the database: beside ten
+thousand entries it is about four milliseconds for an entry and forty to list them all, and 25 and
+86 where every entry has ten versions in its history. The values of an entry and the text of a
+listing are written out once KeePass is free again.
 A read waits for KeePass to have nothing else to do first, so what is typed or clicked in
 the window goes ahead of it, and so do KeePass's own timers, among them the one that locks it after
 a period of inactivity. A read that KeePass cannot make room for within ten seconds, because it is
@@ -166,24 +168,22 @@ hands back a tag of what it holds, and a program that hands the tag back with it
 refused, with nothing changed, when that changed in between: for an entry anything in it that the
 program may read, its fields and attachments included, and for a group its own name, notes, place
 and times, but not the groups and entries inside it. The change can be an edit made in KeePass,
-another program's write or a synchronize. A program that does not hand one back writes over
-whatever is there, which is what every write did before, and the entry's history keeps what it
-replaced, as for any change. The program's author chooses between the two, and no rule can require
-either.
+another program's write or a synchronize. A program that does not hand one back writes over whatever
+is there, and the entry's history keeps what it replaced, as for any change. The program's author
+chooses between the two, and no rule can require either.
 
 A tag goes to every program holding `read` on the group or the entry, and an entry's tag covers
-what that program's rules let it read: protected values where the rule holding `read` holds `P`
-too, attachments where it holds `A`, their names and sizes alone where `A` stands beside `list`
+what that program's rules let it read: protected values where the rule holding `read` holds `P` too,
+a protected title or address also where a rule holding `list` holds `P`, attachments where it holds
+`A`, their names and sizes alone where `A` stands beside `list`
 and not beside `read`, and nothing of either otherwise. A program without `read` is
 handed no tag and cannot write under a tag. A tag never covers a value its holder may not read,
-because a tag compared by a program that may not read what it covers would let it test guesses
-at that: this replaces an earlier rule that covered the whole entry and handed the tag only to a
-program whose rule read all of it, which left a program without `P` no tag for any entry holding
-a password. [Access control](access-control.md) has what follows from it. A tag is made with a
+because a tag compared by a program that may not read what it covers would let it test guesses at
+that. [Access control](access-control.md) has what follows from it. A tag is made with a
 secret derived from the database's own host key, so it tells anyone
-else nothing about what is in the entry, and it stays the same when KeePass starts again; recreating
-the database's authority changes every tag, and so can installing a new version of the plugin,
-once.
+else nothing about what is in the entry, and it stays the same when KeePass starts again; any change
+of the authority the database serves changes every tag, and so can installing a new version of the
+plugin, once.
 
 **The lock after global user inactivity is the one writes cannot postpone.** KeePass has two
 timeouts, both under **Tools**, **Options**, **Security**. **Lock workspace after KeePass
@@ -204,6 +204,8 @@ Reading moves neither timeout.
 | Open | everything the record and the rules allow |
 | Locked | every route answers that the database is locked, and nothing else |
 | Undecided | the database holds more than one authority and the operator has not yet kept any of them: every route answers that, and nothing else |
+| Held back by the store | the plugin's group in the database is lost, split between several stores, outdated or stopped: every route answers which, and nothing else, until the operator settles it as [Getting started](getting-started.md) describes |
+| Full store | everything the record and the rules allow, except that pairing, renewing and giving a certificate up can be refused as `503 frozen` |
 | Open twice | two copies of one database holding the same authority, a backup opened beside the original for instance, answer to the same name and cannot be told apart, so neither is served: a connection is dropped before TLS until one of them is closed |
 | Closed | the gate is listening, but nothing resolves, so a connection is dropped before TLS |
 | KeePass not running | nothing is listening |

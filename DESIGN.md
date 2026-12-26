@@ -1490,14 +1490,14 @@ So the rules here:
   hold as before.
 
   **What a whole request holds the thread for is still short.** Over ten thousand entries, through
-  the real router and vault: twenty-two to twenty-six milliseconds to list every entry, which is the
-  sweep and the rules asked of each, and about thirty-one where the database protects titles and
-  addresses, whether or not the caller is shown them, since whether it is shown them is asked of
-  each entry. The 2.3 MB of JSON is written after the hold, which took the listing to fifty-five
-  milliseconds of hold while it was written inside, and to about ninety where a copy of each
-  protected title was decrypted there, §136. A read of an entry holds the thread to find the entry,
-  ask the rules and copy its lists, and no longer for what the entry holds. `FINDINGS.md` has the
-  table, under "Reading while KeePass changes the tree".
+  the real router and vault and without the reading of the store, below: twenty-two to twenty-six
+  milliseconds to list every entry, which is the sweep and the rules asked of each, and about
+  thirty-one where the database protects titles and addresses, whether or not the caller is shown
+  them, since whether it is shown them is asked of each entry. The 2.3 MB of JSON is written after
+  the hold, which took the listing to fifty-five milliseconds of hold while it was written inside,
+  and to about ninety where a copy of each protected title was decrypted there, §136. A read of an
+  entry holds the thread to find the entry, ask the rules and copy its lists, and no longer for what
+  the entry holds. `FINDINGS.md` has the table, under "Reading while KeePass changes the tree".
 
   **The plugin's store is read once for each hold**, `STORE.md` §620, and that reading is part of
   what a request holds the thread for. Every entry of the database is walked with its history,
