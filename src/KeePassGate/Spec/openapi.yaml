@@ -2674,16 +2674,19 @@ components:
         than trusted. That is KeePass busy with something it does not pause in, such as deriving a
         key, rather than a fault here, or KeePass part way through a merge, which no read is started
         inside: a synchronize, an import and XML Replace leave the tree between two databases until
-        they end. A dialog is open on what a write would change, and a change made underneath it is
-        a change the operator's OK destroys. KeePass's attachment editor destroys it as it closes,
-        writing the attachment back onto the entry it came from, and since nothing tells which entry
-        that is, every entry holding an attachment of that name is answered `busy` while it is open,
-        and so is every entry of a database whose OTP Generator Settings dialog is open, for the
-        same reason; a dialog that is adding something is answered for where it adds, so a group
-        that Add Entry or the TAN wizard will fill on OK is not removed while either is open, and
-        nothing is created in a group whose Add Group dialog is still open, since its Cancel takes
-        the group back out with whatever was put in it. And nothing at all is written to a database
-        the TAN wizard or XML Replace is open on, since the OK of either changes entries from inside
+        they end. The gate reads which databases are open the same way, before the handshake, so a
+        connection made more than about ten seconds before KeePass is free again is closed with no
+        certificate and no answer instead, and asking again on a new connection is what to do. A
+        dialog is open on what a write would change, and a change made underneath it is a change the
+        operator's OK destroys. KeePass's attachment editor destroys it as it closes, writing the
+        attachment back onto the entry it came from, and since nothing tells which entry that is,
+        every entry holding an attachment of that name is answered `busy` while it is open, and so
+        is every entry of a database whose OTP Generator Settings dialog is open, for the same
+        reason; a dialog that is adding something is answered for where it adds, so a group that Add
+        Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is
+        created in a group whose Add Group dialog is still open, since its Cancel takes the group
+        back out with whatever was put in it. And nothing at all is written to a database the TAN
+        wizard or XML Replace is open on, since the OK of either changes entries from inside
         whatever save is running when it is pressed, and every write ends in a save. Another change
         is already being written, or the user interface did not answer in time: a write waits up to
         20 seconds for the one ahead of it and up to 30 more for KeePass's own thread to take it,

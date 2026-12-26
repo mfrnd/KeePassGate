@@ -1367,7 +1367,10 @@ because nothing it serves answers to the name this client sent. That covers ever
 database is not open in KeePass, or has not been unlocked since KeePass started; two copies of it
 are open and the gate cannot tell them apart; or **the authority this client paired with has been
 recreated or deleted since**, which takes away the key every name this client sends is built from.
-Open or unlock the database, or close the copy; after a recreate or a delete, pair again.
+Open or unlock the database, or close the copy; after a recreate or a delete, pair again. It can
+also be KeePass staying busy for more than ten seconds with something it does not pause in, such as
+deriving a key or merging: the gate then cannot read which databases are open. Asking again once
+KeePass is free mends that.
 
 **A connection reset before any certificate**, `[WinError 10054]` or `[WinError 10053]` on Windows
 and `ECONNRESET` elsewhere, can be the gate already serving the 32 connections it takes at once: it

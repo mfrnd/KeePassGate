@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using KeePassGate.Diagnostics;
 using KeePassGate.Gate;
 using KeePassGate.Pairing;
 using KeePassGate.Tests.Fakes;
@@ -50,6 +52,22 @@ namespace KeePassGate.Tests
 
             Assert.That(_first.Holders, Is.EqualTo(1));
             Assert.That(_second.Holders, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_name_asked_while_KeePass_cannot_be_read_goes_unanswered_and_is_logged()
+        {
+            // KeePass deriving a key or part way through a merge. No certificate can be chosen
+            // before the open databases are read, so nothing can be answered.
+            var targets = new FakeGateTargets(_first) { Throws = new VaultUnsettled("KeePass is busy") };
+
+            using (var resolution = new GateResolver(targets, _log).Resolve(_first.NewName()))
+            {
+                Assert.That(resolution.Outcome, Is.EqualTo(GateOutcome.NoMatch));
+            }
+
+            Assert.That(_log.Entries.Single().Message, Does.Contain("could not be read just now").And.Contain("KeePass is busy"));
+            Assert.That(_log.Errors, Is.Empty, "KeePass being busy is no defect");
         }
 
         [Test]

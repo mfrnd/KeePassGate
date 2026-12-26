@@ -1602,9 +1602,11 @@ So the rules here:
   **Liveness now depends on KeePass's thread, which is the cost the earlier rule existed to
   avoid**, and it is bounded rather than denied: a hold whose turn has not come in ten seconds,
   and a hold that outlasts five, is answered `503 busy` rather than trusted, a read's and a
-  change's asking before its turn alike. A turn is normally under a millisecond away. With every
-  connection the gate allows reading at once it is as many holds away, of the lengths measured
-  above.
+  change's asking before its turn alike. **The name of a connection is resolved in such a hold too,
+  before TLS**, so where that hold fails the connection is closed with no answer: no certificate can
+  be chosen for a name that was compared with nothing. A turn is normally under a millisecond away.
+  With every connection the gate allows reading at once it is as many holds away, of the lengths
+  measured above.
 
   **An in-memory mutation travels with its save**, which is a correction to an earlier draft of
   this list rather than a refinement of it: the objects belong to no thread, as the reads show,
