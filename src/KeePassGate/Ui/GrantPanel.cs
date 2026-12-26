@@ -1022,6 +1022,10 @@ namespace KeePassGate.Ui
             {
                 first = (char)('0' + (key - Keys.D0));
             }
+            else if (key >= Keys.NumPad0 && key <= Keys.NumPad9)
+            {
+                first = (char)('0' + (key - Keys.NumPad0));
+            }
             else
             {
                 return -1;

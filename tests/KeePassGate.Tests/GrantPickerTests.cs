@@ -201,6 +201,29 @@ namespace KeePassGate.Tests
             });
         }
 
+        [TestCase(Keys.D3)]
+        [TestCase(Keys.NumPad3)]
+        public void A_digit_on_either_side_of_the_keyboard_moves_the_profile_picker_to_its_name(Keys digit)
+        {
+            using (var form = OffScreenForm.New())
+            using (var panel = new GrantPanel(GrantSheet.Of(NodeRule.None, null, new[] { "1st", "2nd", "3rd", "ops" }, null), GrantTab.GroupScope, null, null, null))
+            {
+                form.Controls.Add(panel);
+                form.Show();
+                OffScreenForm.Pump();
+                panel.Press(ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName).NewRowIndex, ProfileColumn);
+                OffScreenForm.Pump();
+
+                Assert.That(panel.Type(digit), Is.True, "nothing took the digit");
+                Assert.That(panel.Type(Keys.Enter), Is.True);
+                OffScreenForm.Pump();
+
+                Assert.That(panel.Lines, Has.Some.StartsWith("3rd "));
+                panel.ClosePicker();
+                OffScreenForm.Pump();
+            }
+        }
+
         [TestCase(3)]
         [TestCase(GrantTab.MostProfileRows)]
         public void A_profile_picker_of_as_many_names_as_fit_is_the_list_it_was(int count)
