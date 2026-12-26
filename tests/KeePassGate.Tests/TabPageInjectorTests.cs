@@ -540,6 +540,56 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_tab_strip_that_throws_on_taking_the_page_is_left_without_it()
+        {
+            using (var form = Dialogs.WithNestedTabControl("General"))
+            {
+                var tabs = Dialogs.TabsOf(form);
+                Control refused = null;
+                ControlEventHandler refusing = (sender, e) =>
+                {
+                    refused = e.Control;
+                    throw new System.InvalidCastException("an invented failure of another plugin");
+                };
+                tabs.ControlAdded += refusing;
+                var injector = new TabPageInjector(_panels, _log);
+
+                Assert.That(() => injector.Attach(form), Throws.InstanceOf<System.InvalidCastException>());
+
+                Assert.That(tabs.TabPages.Count, Is.EqualTo(1));
+                Assert.That(refused.IsDisposed, Is.True);
+                Assert.That(injector.AttachedCount, Is.Zero);
+
+                tabs.ControlAdded -= refusing;
+                Assert.That(injector.Attach(form), Is.True);
+                Assert.That(tabs.TabPages.Count, Is.EqualTo(2), "a second announcement adds a single tab");
+            }
+        }
+
+        [Test]
+        public void A_list_of_icons_put_on_the_strip_after_the_attach_is_left_there()
+        {
+            using (var form = Dialogs.WithNestedTabControl("General"))
+            using (var theirs = new ImageList())
+            {
+                var tabs = Dialogs.TabsOf(form);
+                var injector = new TabPageInjector(
+                    _panels,
+                    _log,
+                    KeePassContract.DatabaseSettingsTabControlName,
+                    GateTab.Text,
+                    GateTab.PageControlName,
+                    () => new System.Drawing.Bitmap(16, 16));
+                Assert.That(injector.Attach(form), Is.True);
+                tabs.ImageList = theirs;
+
+                injector.Detach(form);
+
+                Assert.That(tabs.ImageList, Is.SameAs(theirs));
+            }
+        }
+
+        [Test]
         public void A_panel_that_fails_in_a_way_no_page_expects_is_counted_as_an_incident()
         {
             // A failure of reflection out of a panel being built is a defect, since nothing the

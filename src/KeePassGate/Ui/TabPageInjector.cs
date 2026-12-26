@@ -144,15 +144,21 @@ namespace KeePassGate.Ui
                     return false;
                 }
 
+                // codeql[cs/missed-using-statement] disposed only when the strip did not take it, which no `using` can do
                 var page = BuildPage(form);
+                var added = false;
                 try
                 {
                     tabControl.TabPages.Add(page);
+                    added = true;
                 }
-                catch (Exception error) when (Expected.OfUserInterface(error))
+                finally
                 {
-                    page.Dispose();
-                    throw;
+                    // Whatever it threw, and disposing a page takes it off the strip.
+                    if (!added)
+                    {
+                        page.Dispose();
+                    }
                 }
 
                 var attachment = new Attachment(form, tabControl, page);
