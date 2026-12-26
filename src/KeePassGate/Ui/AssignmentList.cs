@@ -613,11 +613,9 @@ namespace KeePassGate.Ui
 
             if (line.Removed)
             {
-                // Gray on the selection's blue is barely there, so a selected line dims to a light
-                // shade of its own background instead, as the Clients page dimmed it.
-                var profile = row.Cells[ProfileColumn].Style;
-                profile.ForeColor = SystemColors.GrayText;
-                profile.SelectionForeColor = ControlPaint.Light(_grid.DefaultCellStyle.SelectionBackColor);
+                // Not on a selected line, which keeps the selection's own colors: gray on its blue
+                // is barely there, and the word after the name marks the profile on any line.
+                row.Cells[ProfileColumn].Style.ForeColor = SystemColors.GrayText;
             }
         }
 

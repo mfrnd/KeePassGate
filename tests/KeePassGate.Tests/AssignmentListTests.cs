@@ -126,6 +126,8 @@ namespace KeePassGate.Tests
                     new[] { string.Empty, "reader" },
                 }));
                 Assert.That(grid.Rows[0].Cells[1].Style.ForeColor, Is.EqualTo(SystemColors.GrayText));
+                Assert.That(grid.Rows[0].Cells[1].InheritedStyle.SelectionForeColor,
+                    Is.EqualTo(grid.DefaultCellStyle.SelectionForeColor), "a selected line keeps the grid's colors");
                 Assert.That(grid.Rows[1].Cells[1].Style.ForeColor, Is.EqualTo(Color.Empty));
                 Assert.That(list.Rows[0].Removed, Is.True);
             }
