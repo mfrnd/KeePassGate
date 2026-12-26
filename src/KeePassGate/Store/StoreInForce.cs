@@ -1021,7 +1021,7 @@ namespace KeePassGate.Store
                 unnamedDecisions.AddRange(unnamedByDeletion.Select(pair => new StoreUnnamed(row.Name, pair.Value.ToList())));
                 if (removal)
                 {
-                    RemovalsByDeletion = removalsByDeletion.Distinct().ToList();
+                    RemovalsByDeletion = removalsByDeletion;
                 }
             }
 

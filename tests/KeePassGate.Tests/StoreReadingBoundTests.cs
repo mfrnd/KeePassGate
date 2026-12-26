@@ -131,6 +131,29 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_file_of_many_deletion_records_about_a_single_name_is_read_in_bounded_time()
+        {
+            // The first ten bytes of a removal tell the name it is about, and anybody who has
+            // opened the database can put them before any other six. 20,000 such deletion records
+            // compared pair by pair took 45 seconds, and once each 20 milliseconds.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var removal = StoreComposer.Record(key, "removed", "profile:reader", StoreComposer.Content(("name", "reader")));
+            var deletions = Enumerable.Range(0, 20000)
+                .Select(index => removal.Identifier.Take(10).Concat(StoreComposer.BytesOf(index.ToString("x12", CultureInfo.InvariantCulture))).ToArray())
+                .ToList();
+            var candidates = new[] { versions.Candidate(Authority(0)), versions.Candidate(removal), versions.Candidate(StoreRecords.Head(key, 1, string.Empty)) };
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce.RemovalsByDeletion, Has.Count.EqualTo(20000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
+        }
+
+        [Test]
         [Explicit("a measurement to read, with a bound set from it")]
         public void Past_the_ceiling_a_second_reading_costs_what_the_same_entries_giving_no_key_cost()
         {
