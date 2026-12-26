@@ -477,6 +477,23 @@ def test_the_standard_names_an_entry_does_not_hold_come_after_its_own() -> None:
     assert refs.resolve(Database([]), entry, "{S:Brace}URL}") == ""
 
 
+def test_an_entry_s_strings_are_replaced_in_the_order_the_gate_lists_them() -> None:
+    # KeePass lists `a` before `B`, where a sort of the names would not: `{S:a}` is looked for
+    # first, and the replacement of `{S:B}` makes one afterwards, which stays as text.
+    entry = Entry.read(answer(SERVICE, {"a": "x", "B": "a}"}))
+
+    assert refs.resolve(Database([]), entry, "{S:{S:B}") == "{S:a}"
+
+
+def test_a_value_of_exactly_the_characters_a_resolution_may_take_is_given() -> None:
+    entry = Entry.read(answer(SERVICE, {}))
+    full = "{}" + "n" * (refs.CHARACTERS - 2)
+
+    assert refs.resolve(Database([]), entry, full) == full
+    with pytest.raises(Unresolved, match=f"more than {refs.CHARACTERS} characters"):
+        refs.resolve(Database([]), entry, full + "n")
+
+
 def test_a_string_met_on_two_branches_is_no_circle() -> None:
     # The path is popped after each string, so a title both the user name and the password name
     # is compiled twice rather than read as leading back to itself.
