@@ -189,8 +189,9 @@ namespace KeePassGate.Acl
         /// How far up the tree to walk before giving up.
         /// </summary>
         /// <remarks>
-        /// A bound rather than a target. KeePass's own tree is nowhere near this deep, and a node
-        /// whose parent chain is a cycle would otherwise be an unbounded walk on a request thread.
+        /// A node whose parent chain is a cycle would otherwise be an unbounded walk on a request
+        /// thread. KeePass lets groups nest 126 deep, `PwGroup.MaxDepth`, and a rule further above
+        /// a node than this is not reached, which refuses.
         /// </remarks>
         public const int MaxDepth = 64;
 
@@ -306,8 +307,8 @@ namespace KeePassGate.Acl
         ///
         /// **Per profile, because a switch belongs to its rule.** A switch sets how far the verbs of
         /// the same rule reach, so one profile's `read` and another's `protected` do not add up to
-        /// reading a protected value, and one grant made of both would claim exactly that. Each
-        /// profile is answered on its own, as the router combines them: one is enough by itself,
+        /// reading a protected value, and one grant made of both would claim exactly that. A title
+        /// and a URL are the exception, `DESIGN.md` §137. Each profile is answered on its own, as the router combines them: one is enough by itself,
         /// and none is ever completed by another.
         ///
         /// A switch is reported where it reaches a verb the same profile is granted there and a

@@ -320,6 +320,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_removal_two_profiles_are_refused_for_reports_the_first_refusal()
+        {
+            var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
+
+            var refused = new[]
+            {
+                new[] { "reader", "nobody" }, new[] { "nobody", "reader" },
+            }.Select(held => _check.Decide(Client(held), "deleteEntry", AclVerb.Delete, AclReach.Fields, entry).Reason);
+
+            Assert.That(refused, Is.EqualTo(new[] { "a rule here does not grant it", "no rule anywhere grants it" }));
+        }
+
+        [Test]
         public void A_question_of_the_protected_values_is_written_down_only_when_it_refuses()
         {
             // A value handed over is covered by the line the router wrote before dispatch, and the

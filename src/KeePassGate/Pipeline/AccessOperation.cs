@@ -18,7 +18,8 @@ namespace KeePassGate.Pipeline
     ///
     /// **One mask per profile, because a switch belongs to its rule.** One profile's `R` and
     /// another's `P` do not add up to reading a protected value, and a single mask made of both
-    /// would claim that they do. A profile granted nothing at the node is eight dots rather than
+    /// would claim that they do; `DESIGN.md` §137 has the title and the URL as the exception. A
+    /// profile granted nothing at the node is eight dots rather than
     /// left out, so the members are exactly the profiles `getIdentity` reports as held.
     ///
     /// **And whether the node's own rules seal it**, beside the masks rather than in any of them,

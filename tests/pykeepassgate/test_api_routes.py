@@ -193,7 +193,7 @@ def test_the_gate_says_what_each_profile_may_do_at_a_node(
 def test_a_question_about_a_verb_and_a_switch_is_asked_of_one_mask_at_a_time(
     grants: dict[str, str], letters: str, allowed: bool
 ) -> None:
-    # One profile's `R` and another's `P` do not read a protected value, which is why the gate
+    # One profile's `R` and another's `P` are not `R` with `P`, which is why the gate
     # answers a mask per profile rather than one made of all of them. Read as an answer is, so a
     # mask in the table that the gate would never write fails here rather than answering no.
     assert Access.of({"grants": grants, "sealed": False}).allows(letters) is allowed

@@ -556,6 +556,8 @@ For any one profile, the nearest rule wins.
 - A rule on the entry beats every group above it.
 - A rule on a group beats the groups above that one.
 - A profile that no rule names is answered by whatever the groups above state.
+- The search ends after 64 levels, the group or entry itself among them. A rule further up is not
+  found, which refuses, and the **KPG** tab there states **Deeper in the tree than the gate reads**.
 
 Different profiles do not interfere: they are worked out separately and combined, so a program
 holding two profiles may reach what either of them reaches. A change has to be allowed by one

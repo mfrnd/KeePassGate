@@ -140,7 +140,9 @@ may.
 
 **Four reasons point at the State column of a KPG tab.** Most refusals by the rules read `a rule
 here does not grant it`, `a rule here refuses anything it does not name` or `no rule anywhere
-grants it`. Four others arise where copies of the database were synchronized or an entry of the
+grants it`, and `the tree is deeper than this walks` where [the search for a
+rule](access-control.md#nearest-wins) ended first.
+Four others arise where copies of the database were synchronized or an entry of the
 plugin's group was deleted, and for each, `decidedAt` names the group or entry whose **KPG** tab
 shows why:
 

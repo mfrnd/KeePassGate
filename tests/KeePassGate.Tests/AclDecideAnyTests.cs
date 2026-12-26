@@ -40,8 +40,8 @@ namespace KeePassGate.Tests
         public void One_profile_s_switch_never_completes_another_s_verb()
         {
             // The case one mask per profile exists for. `R` from one rule and `P` from another do
-            // not add up to reading a protected value, because `P` reaches only the verbs of its
-            // own rule, and a union of the two masks would say that they do.
+            // not add up to `read` with `protected`, because `P` reaches only the verbs of its own
+            // rule, and a union of the two masks would claim that they do.
             var entry = TestNode.Root("root")
                 .Holding(Rules.Node(false, ("reader", "R"), ("auditor", "LP")))
                 .Child("an entry");
@@ -51,7 +51,18 @@ namespace KeePassGate.Tests
 
             Assert.That(Masks(decision), Is.EqualTo(new[] { "reader .R......", "auditor .....L.P" }));
             Assert.That(AclResolver.Permits(entry, both, AclVerb.Read, AclReach.Protected), Is.False,
-                "and the question a read asks agrees that nobody here may read a protected value");
+                "and the question of `read` with `protected` agrees");
+        }
+
+        [Test]
+        public void The_first_grant_or_else_the_first_refusal_is_the_one_reported()
+        {
+            var below = TestNode.Root("root").Granting("reader", AclVerb.Read)
+                .Child("below").Holding(Rules.Stored(("editor", "row:CU"), ("lost", null)));
+
+            Assert.That(AclResolver.DecideAny(below, new[] { "lost", "reader", "editor" }).DecidedAt, Is.EqualTo("root"));
+            Assert.That(AclResolver.DecideAny(below, new[] { "lost", "nobody" }).Reason, Is.EqualTo("a rule here was lost"));
+            Assert.That(AclResolver.DecideAny(below, new[] { "nobody", "lost" }).Reason, Is.EqualTo("no rule anywhere grants it"));
         }
 
         [Test]

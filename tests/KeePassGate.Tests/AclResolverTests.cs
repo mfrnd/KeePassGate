@@ -466,6 +466,11 @@ namespace KeePassGate.Tests
             Assert.That(apart.Permitted, Is.False);
             Assert.That(apart.Reason, Is.EqualTo("rules here made apart do not all grant it"));
             Assert.That(apart.DecidedAt, Is.EqualTo("node"));
+
+            var scope = AclResolver.Decide(
+                root.Child("scope").Holding(Rules.Stored(("reader", "row:RA"), ("reader", "row:R"))),
+                Reader, AclVerb.Read, AclReach.Attachments);
+            Assert.That(scope.Reason, Is.EqualTo("rules here made apart do not all grant it"), "a switch alone differs");
         }
 
         [Test]
