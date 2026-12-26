@@ -53,6 +53,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import unicodedata
 import warnings
@@ -275,6 +276,12 @@ _PIPED = (
 _NO_LINE = (
     "input ended before a line was read, so there is no value to send: an empty value is an "
     "empty line"
+)
+
+#: The refusal of a value of several lines, piped or pasted.
+_MORE_LINES = (
+    "the input holds more than a line, and a value read from it is a line: only the first would "
+    "be sent, so nothing was"
 )
 
 
@@ -1560,13 +1567,21 @@ def _secret(prompt: str) -> str:
     in PEM piped in was stored as its `BEGIN` line, reported done, and found useless only when
     something tried it. A value over several lines is a program's to send. Asked by reading a
     character past the line, so a producer that never stops is refused at once rather than read
-    for good.
+    for good. At a prompt only Windows can tell: elsewhere `getpass` discards the input past the
+    line as it hands the terminal back. So the length of the line is reported before anything is
+    sent, on every platform.
     """
     if _console():
         try:
-            return getpass.getpass(prompt, echo_char="*")
+            line = _prompted(prompt, "*")
         except EOFError:
             raise _Refused(_NO_LINE) from None
+
+        if os.name == "nt":
+            _held_to_a_line(line)
+
+        _report(f"read a line of {len(line)} characters")
+        return line
 
     if sys.stdin is None:
         # A process started with no standard input at all, as `pythonw` and a detached process
@@ -1588,12 +1603,49 @@ def _secret(prompt: str) -> str:
         raise _Refused(_NO_LINE)
 
     if more:
-        raise _Refused(
-            "standard input holds more than a line, and a value read from it is a line: only the "
-            "first would be sent, so nothing was"
-        )
+        raise _Refused(_MORE_LINES)
 
     return line.removesuffix("\n").removesuffix("\r")
+
+
+def _held_to_a_line(line: str) -> None:
+    """Refuse a value typed at a Windows console that is not what the person meant to give.
+
+    The rest of a paste of several lines waits in the console for its next reader. It is read off,
+    since that reader is the shell, which would run each line. A line break alone is no more input.
+
+    An arrow or an editing key reaches `getpass` as two characters, `à` and a capital letter, and
+    both land in the value. A paste brings the same two for the letters themselves, so the pair is
+    refused and a value that does hold it is piped in.
+    """
+    # Looked up for the reason `_windows_console` looks its names up: cspell:ignore kbhit getwch
+    msvcrt = importlib.import_module("msvcrt")
+    rest = ""
+    while msvcrt.kbhit():
+        rest += msvcrt.getwch()
+
+    if rest.strip("\r\n"):
+        raise _Refused(_MORE_LINES)
+
+    # The second character of each: Home, up, page up, left, right, end, down, page down, insert
+    # and delete, as the C runtime numbers them: cspell:ignore GHIKMOPQRS
+    if re.search("à[GHIKMOPQRS]", line):
+        raise _Refused(
+            "the value holds two characters that an arrow or an editing key leaves at this "
+            "prompt, so nothing was sent: type it again, or pipe in a value that does hold "
+            "à before a capital letter"
+        )
+
+
+def _prompted(prompt: str, echo_char: str | None = None) -> str:
+    """`getpass`, with each character it reads in halves on Windows made whole.
+
+    A character beyond the first 65536, an emoji for one, arrives there as two surrogates, which
+    UTF-8 cannot encode, so a key password holding one opened nothing.
+    """
+    # Python's own name for the handler: cspell:ignore surrogatepass
+    typed = getpass.getpass(prompt, echo_char=echo_char)
+    return typed.encode("utf-16", "surrogatepass").decode("utf-16", "surrogatepass")
 
 
 def _console() -> bool:
@@ -1701,14 +1753,10 @@ def _windows_console(descriptor: int) -> bool:
     return bool(kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
 
 
-def _typed(prompt: str, echo_char: str | None = None) -> str:
-    """One line typed at the terminal, or nothing if input ended at the prompt.
-
-    Nothing is echoed, or `echo_char` for each character when one is given, which `_secret`
-    says when it is.
-    """
+def _typed(prompt: str) -> str:
+    """A key password typed at the terminal, with nothing echoed, or nothing if input ended."""
     try:
-        return getpass.getpass(prompt, echo_char=echo_char)
+        return _prompted(prompt)
     except EOFError:
         # Input ended at the prompt with nothing typed: an empty key password, which opens no
         # key and protects none, and every prompt asking through this refuses an empty key
@@ -1763,6 +1811,11 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
         typed = _typed("Key password: ")
         if not typed:
             raise StorageError(f"{identity} holds an encrypted key, and no password was typed")
+
+        try:
+            transport.key_password_limit(typed)
+        except ValueError as refused:
+            raise StorageError(f"{identity} holds an encrypted key: {refused}") from None
 
         return typed
 

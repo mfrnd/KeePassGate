@@ -724,7 +724,10 @@ rather than stored as other text, and so is input that ends before a line, piped
 empty value is an empty line, which a pipe sends as a line break and a person as Enter on its own.
 Input holding more than a line is refused too, exit 2 with nothing sent, rather than cut to its
 first: [a value over several lines](#what-a-text-may-hold), such as a key in PEM, is a program's to
-send. **So a value piped in is read to the end of input**, and whatever sends it must close the
+send. A prompt on Windows refuses a paste of several lines the same way, along with an arrow or
+an editing key, which would add two characters to the value. On Linux and macOS the terminal hands
+over the first line alone, so check the length `add` and the other commands report on standard
+error for a value typed or pasted. **A value piped in is read to the end of input**, and whatever sends it must close the
 pipe: a producer that sends its line and holds the pipe open holds the command with it. The same
 holds for every value read this way, an invitation and a field's value among them.
 

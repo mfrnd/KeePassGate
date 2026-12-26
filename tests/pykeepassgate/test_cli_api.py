@@ -972,6 +972,76 @@ def test_input_that_ended_at_the_prompt_is_refused_rather_than_sent_empty(
     assert sent == []
 
 
+def _keys(monkeypatch: pytest.MonkeyPatch, line: str, waiting: str = "") -> list[str]:
+    """A Windows console at which `line` was typed, with more input waiting behind it.
+
+    Answers with the input still waiting, for a test to look at afterwards.
+    """
+    # The C runtime's own names: cspell:ignore kbhit getwch
+    left = list(waiting)
+    monkeypatch.setattr("msvcrt.kbhit", lambda: bool(left))
+    monkeypatch.setattr("msvcrt.getwch", lambda: left.pop(0))
+    monkeypatch.setattr("sys.stdin", _Terminal())
+    monkeypatch.setattr("getpass.getpass", lambda prompt, echo_char: line)
+    return left
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only a Windows console holds the rest of a paste")
+@pytest.mark.parametrize(
+    ("line", "waiting", "refusal"),
+    [
+        ("-----BEGIN PRIVATE KEY-----", "MC4CAQ\r-----END\r", "more than a line"),
+        ("secret\u00e0K", "", "an arrow or an editing key"),
+    ],
+    ids=["a paste of several lines", "an arrow key"],
+)
+def test_a_value_the_person_did_not_mean_is_refused_at_a_windows_prompt(
+    gate: FakeGate,
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    line: str,
+    waiting: str,
+    refusal: str,
+) -> None:
+    # Stored, each would read as done. The rest of the paste is taken off the console as well,
+    # since the shell reads it next and would run it.
+    sent = _created(gate)
+    left = _keys(monkeypatch, line, waiting)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 2
+
+    error = capsys.readouterr().err
+    assert refusal in error
+    assert line not in error
+    assert left == []
+    assert sent == []
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only a Windows console hands over halves")
+@pytest.mark.parametrize(
+    ("line", "waiting", "stored"),
+    [("d\u00e0 l\u00e0", "\n", "d\u00e0 l\u00e0"), ("\ud83d\udd11", "", "\U0001f511")],
+    ids=["a letter an arrow key begins with", "an emoji in halves"],
+)
+def test_a_value_typed_at_a_windows_prompt_is_stored_as_meant_and_its_length_reported(
+    gate: FakeGate,
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    line: str,
+    waiting: str,
+    stored: str,
+) -> None:
+    sent = _created(gate)
+    _keys(monkeypatch, line, waiting)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 0
+
+    assert sent[-1]["Password"] == stored
+    assert f"read a line of {len(stored)} characters" in capsys.readouterr().err
+
+
 def test_remove_says_what_it_removed(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
