@@ -1395,7 +1395,7 @@ request and on every push to `master`, because there is one definition of clean 
 file.
 
 ```powershell
-.\build.ps1                # prose, the client, the build, and every test that does not need KeePass
+.\build.ps1                # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task Lint     # markdownlint, cspell and the suppression comments, on their own
 .\build.ps1 -Task Client   # the Python on its own, PyKeePassGate and the tools: ruff, mypy, pytest
 .\build.ps1 -Task All      # the default, then the end to end tests

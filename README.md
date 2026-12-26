@@ -163,7 +163,7 @@ check it defines, or several for a check that takes long, and a last job for the
 up to.
 
 ```powershell
-.\build.ps1                 # prose, the client, the build, and every test that does not need KeePass
+.\build.ps1                 # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task All       # all of that, plus the end to end tests that drive a real KeePass
 .\build.ps1 -Task Deploy    # copy the plugin into plugins\KeePassGate in the provided KeePass
 .\build.ps1 -Task Package   # the plugin as Release, zipped with a SHA256SUMS into dist\, from a clean clone
