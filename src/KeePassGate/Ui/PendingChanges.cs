@@ -459,22 +459,28 @@ namespace KeePassGate.Ui
                     }
                 }
 
-                // On what was written, not on what was asked for. A create and a delete on the same
-                // tab cancel out, and nothing is marked for them here. KeePass marks the database
-                // on the settings dialog's OK in any case, `MarkModified` gives the reason that is
-                // not undone here, so what `changed` decides beyond this is the factory's log line
-                // about what landed.
-                if (changed)
-                {
-                    _database.MarkModified();
-                }
-
-                // The lines as soon as the store holds what was written. A defect writing them
+                // The lines as soon as the store holds what was written, before the mark below
+                // redraws KeePass's window for every plugin listening. A defect writing them
                 // reaches the catch-all above once the buffer is let go, and the caller's own steps
                 // after this run whatever the lines came to.
-                if (wrote && landed != null)
+                try
                 {
-                    landed();
+                    if (wrote && landed != null)
+                    {
+                        landed();
+                    }
+                }
+                finally
+                {
+                    // On what was written, not on what was asked for. A create and a delete on the
+                    // same tab cancel out, and nothing is marked for them here. KeePass marks the
+                    // database on the settings dialog's OK in any case, `MarkModified` gives the
+                    // reason that is not undone here, so what `changed` decides beyond this is the
+                    // factory's log line about what landed.
+                    if (changed)
+                    {
+                        _database.MarkModified();
+                    }
                 }
             }
             finally

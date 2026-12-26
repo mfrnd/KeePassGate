@@ -884,6 +884,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_OK_whose_mark_throws_has_its_lines()
+        {
+            // The mark redraws KeePass's window, and with it whatever another plugin hangs there.
+            var live = new FakeGateDatabase { MarkThrows = new InvalidOperationException("a defect in a redraw") };
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Create().Succeeded, Is.True);
+            var lines = 0;
+
+            Assert.Catch<InvalidOperationException>(() => pending.Apply(() => lines++));
+            Assert.That(lines, Is.EqualTo(1));
+        }
+
+        [Test]
         public void An_OK_whose_write_is_refused_names_each_press_with_the_name_it_is_about()
         {
             var live = Keyed("held");
