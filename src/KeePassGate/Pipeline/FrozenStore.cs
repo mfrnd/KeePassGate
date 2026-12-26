@@ -19,8 +19,10 @@ namespace KeePassGate.Pipeline
     /// **A guard of the operations through which a client writes into the store**, which
     /// `STORE.md` §656 lists, and of no other, `Spec.GateOperations.Guards`: every other route
     /// serves a frozen store as a store with room, a change to the operator's own entries among
-    /// them, since none writes a record of the store. A route added later that writes into the
-    /// store joins that list and is guarded in the change that adds it.
+    /// them. Such a change writes into the store only where it leaves a recycle bin the store does
+    /// not record, §619, and is then taken back and answered `503 frozen` by its write. A route
+    /// added later that writes into the store by itself joins that list and is guarded in the
+    /// change that adds it.
     ///
     /// **Asked once the route is reached**, the order of §656: the connection was answered no
     /// word, the caller reached the route, and a pairing's own guard let it in. It is asked before

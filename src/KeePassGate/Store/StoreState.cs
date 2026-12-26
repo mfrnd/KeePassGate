@@ -25,8 +25,9 @@ namespace KeePassGate.Store
         /// <summary>
         /// The store is whole and has no room for its next write, `STORE.md` §643: served for every
         /// read and every change of the operator's own entries, a client's write into it answered
-        /// `frozen` until a write of the operator's gives it room, §656, and every write that needs
-        /// room, an item more or a longer `after`, refused by the ceilings.
+        /// `frozen` until a write of the operator's gives it room, §656, a change that has to record
+        /// the recycle bin among them, §619, and every write that needs room, an item more or a
+        /// longer `after`, refused by the ceilings.
         /// </summary>
         Frozen,
 
@@ -63,9 +64,9 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The store has no room for its next write and a compaction gives it none, answered to a
-        /// request through which a client writes into the store and to no other, until the operator
-        /// gives the store room, `STORE.md` §656: never by <see cref="Of"/>, since every other
-        /// request is served.
+        /// request through which a client writes into the store, a change that has to record the
+        /// recycle bin among them, and to no other, until the operator gives the store room,
+        /// `STORE.md` §656: never by <see cref="Of"/>, since every other request is served.
         /// </summary>
         public const string Frozen = "frozen";
 

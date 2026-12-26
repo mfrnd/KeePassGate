@@ -1491,7 +1491,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The rows and the switches that deletion records whose content is nowhere tell of,
+        /// The rows, the switches, the recycle bins and the answers to renewals that deletion
+        /// records whose content is nowhere tell of,
         /// `STORE.md` §617 and §620, each lost to every object it tells of where no version in
         /// force of those objects names it in `after`, but to an object a version in force of
         /// which names it in `lost`: a deletion record at the place of a version present first,
@@ -1503,7 +1504,9 @@ namespace KeePassGate.Store
         /// tag of a name in bytes 9 and 10, and so of the row of every name of that tag the file
         /// knows; with 0 there, of the object of that node with no `/` as well, where a version
         /// names it, since the ten keyed bytes tell neither apart, `STORE.md` §609. **It tells of a
-        /// switch** by the subject hash of `switch:` and a node, with 0. A tag that meets no name
+        /// switch** by the subject hash of `switch:` and a node, with 0, **of a recycle bin** by
+        /// that of `bin:` and a node, with 0, and **of an answer** by that of `renew:` and a client
+        /// key the file knows, with 0. A tag that meets no name
         /// the file knows tells of nothing, until the name is known. **Its place**, those ten
         /// bytes, is that of a version present of an object of the same node, type and tag
         /// wherever a version present begins with them, which is how every deletion record of the
@@ -1511,7 +1514,8 @@ namespace KeePassGate.Store
         ///
         /// **What it hashes, each kept with the key**, `FoundKey`: nothing for a deletion record at
         /// the place of a version present; for the rest a subject for each node tried, `rule:` for
-        /// each and `switch:` only where such a deletion record holds 0. Once a deletion record
+        /// each, and `switch:`, `bin:` and `renew:` only where such a deletion record holds 0.
+        /// Once a deletion record
         /// lies at a node's rows, the tag of each name the file knows, read off the identifier of a
         /// row record where one shows the name and hashed otherwise. Whether a version of another
         /// object names a deletion record changes none of this.
@@ -1570,7 +1574,7 @@ namespace KeePassGate.Store
             {
                 _inForce = inForce;
                 _key = key;
-               _objects = new HashSet<string>(
+                _objects = new HashSet<string>(
                     inForce.Versions.Values.Select(version => version.Object).Where(objectText => objectText != null), StringComparer.Ordinal);
 
                 // A version a ledger in force names answers here while it is present, though it is

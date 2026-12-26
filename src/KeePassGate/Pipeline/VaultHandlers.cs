@@ -2360,8 +2360,9 @@ namespace KeePassGate.Pipeline
             if (write.Word != null)
             {
                 // The change would leave the database's recycle bin with no record in a store
-                // that has no room for one, `STORE.md` §619: taken back, and answered the store's
-                // word as a client's write into the store is, §656.
+                // that takes none, for want of room or because it is held back, `STORE.md` §619:
+                // taken back, and answered the store's word as a client's write into the store is,
+                // §656.
                 context.Respond(503, HttpResponse.ErrorBody(write.Word));
                 return;
             }
