@@ -1281,6 +1281,18 @@ def test_a_profile_that_is_no_name_is_an_argument_error(
     assert "not a profile's name" in capsys.readouterr().err
 
 
+def test_an_empty_directory_is_an_argument_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `pair --directory "$UNSET"` stored the key in whatever directory the command ran in.
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as raised:
+        cli.main(["identity", "--directory", ""])
+
+    assert raised.value.code == 2
+    assert "never empty" in capsys.readouterr().err
+
+
 def test_a_pairing_under_a_profile_that_is_a_path_touches_nothing(
     gate: FakeGate, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

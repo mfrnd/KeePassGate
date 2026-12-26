@@ -1164,7 +1164,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
 
     where.add_argument(
         "--directory",
-        type=Path,
+        type=_directory,
         help="where the identity is stored, if not the usual place for this platform",
     )
 
@@ -1398,6 +1398,17 @@ def _profile(text: str) -> str:
         ) from None
 
     return text
+
+
+def _directory(text: str) -> Path:
+    """A directory for an identity, refused when empty, as a variable that was not set leaves it.
+
+    Python reads an empty path as the working directory, so a pairing stored its key there.
+    """
+    if not text:
+        raise argparse.ArgumentTypeError("a directory is never empty, and . is the working one")
+
+    return Path(text)
 
 
 def _expiry(text: str) -> datetime | Literal["auto"]:
