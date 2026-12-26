@@ -172,9 +172,10 @@ namespace KeePassGate.Host.Tests
             Assert.That(retirement.Strings.ReadSafe(PwDefs.NotesField), Does.StartWith("Do not delete this entry."));
         }
 
-        [TestCase(2, 1)]
-        [TestCase(1, 1)]
-        public void A_write_goes_into_the_group_holding_the_most_records_and_the_lowest_identifier_among_equals(int moved, int left)
+        [TestCase(2, 1, false)]
+        [TestCase(1, 1, false)]
+        [TestCase(1, 1, true)]
+        public void A_write_goes_into_the_group_holding_the_most_records_and_the_lowest_identifier_among_equals(int moved, int left, bool secondLowest)
         {
             // `STORE.md` §606 (S11). Create leaves a version record, an authority and a summary
             // entry in a group of the plugin's own; some are moved into a second such group, and
@@ -182,11 +183,10 @@ namespace KeePassGate.Host.Tests
             var database = Database();
             StoreSeeds.Authority(Store(database));
             var first = PluginGroup(database);
-            var second = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted)
-            {
-                Uuid = new PwUuid(StoreFormat.NewGroupIdentifier()),
-            };
+            var second = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(second, true);
+            first.Uuid = Numbered(secondLowest ? (byte)2 : (byte)1);
+            second.Uuid = Numbered(secondLowest ? (byte)1 : (byte)2);
 
             var entries = first.Entries.OrderBy(entry => entry.Strings.ReadSafe("KPG.Kind"), System.StringComparer.Ordinal).ToList();
             foreach (var entry in entries.Take(moved))
@@ -201,15 +201,65 @@ namespace KeePassGate.Host.Tests
                 database.RootGroup.AddEntry(entry, true);
             }
 
-            var expected = moved > left
-                ? second
-                : string.CompareOrdinal(KeePassGate.Hex.Of(first.Uuid.UuidBytes), KeePassGate.Hex.Of(second.Uuid.UuidBytes)) < 0 ? first : second;
+            var expected = moved > left || secondLowest ? second : first;
 
             Assert.That(NameWritten(database), Is.True);
 
             var name = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "profile");
             Assert.That(name.ParentGroup, Is.SameAs(expected));
         }
+
+        /// <summary>An identifier of a group of the plugin's own, ordered by this byte, the first after the prefix `KPG/STOR`.</summary>
+        private static PwUuid Numbered(byte order)
+        {
+            var identifier = StoreFormat.NewGroupIdentifier();
+            identifier["KPG/STOR".Length] = order;
+            return new PwUuid(identifier);
+        }
+
+        [Test]
+        public void An_edited_record_set_back_loses_the_string_the_edit_added_and_has_its_time_moved()
+        {
+            // `STORE.md` §628: every other string of the store goes, or the record would count by
+            // its history for good and be set back by every write.
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var authority = PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority");
+            authority.CreateBackup(database.Database);
+            authority.Strings.Set("KPG.S.0001", new ProtectedString(false, "added by hand"));
+            authority.LastModificationTime = Earlier;
+            using (var edited = Store(database).Read())
+            {
+                Assert.That(edited.ByHistory, Is.EqualTo(1));
+            }
+
+            Assert.That(NameWritten(database), Is.True);
+
+            Assert.That(authority.Strings.Get("KPG.S.0001"), Is.Null);
+            Assert.That(authority.LastModificationTime, Is.GreaterThan(Earlier));
+            using (var after = Store(database).Read())
+            {
+                Assert.That(after.State, Is.EqualTo(StoreState.Whole), after.Reason);
+                Assert.That(after.ByHistory, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void A_content_protected_again_has_its_entry_s_time_moved()
+        {
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var authority = PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority");
+            authority.Strings.Set("KPG.Data", authority.Strings.Get("KPG.Data").WithProtection(false));
+            authority.LastModificationTime = Earlier;
+
+            Assert.That(NameWritten(database), Is.True);
+
+            Assert.That(authority.Strings.Get("KPG.Data").IsProtected, Is.True);
+            Assert.That(authority.LastModificationTime, Is.GreaterThan(Earlier));
+        }
+
+        private static readonly System.DateTime Earlier = new System.DateTime(2026, 1, 2, 3, 4, 5, System.DateTimeKind.Utc);
 
         [Test]
         public void A_write_applied_to_the_database_reads_as_the_write_applied_in_memory_reads()
