@@ -660,12 +660,14 @@ namespace KeePassGate.Store
                     StoreFormat.MaxWritten), leftOut);
             }
 
-            // Step 8, every record that counts only by its history is set back, `STORE.md` §628.
+            // Step 8, every record that counts only by its history is set back, `STORE.md` §628:
+            // each identifier once, since a file can hold an entry twice until KeePass's next save.
             var setBack = starts
                 ? new List<KeyValuePair<string, int>>()
                 : inForce.Records
                     .Where(record => record.ByHistory && !deleting.Contains(record.Hex))
-                    .Select(record => new KeyValuePair<string, int>(record.Hex, record.Index))
+                    .GroupBy(record => record.Hex, StringComparer.Ordinal)
+                    .Select(held => new KeyValuePair<string, int>(held.Key, held.First().Index))
                     .ToList();
 
             // A compaction is the first act of its write, or the second, right after a keep.

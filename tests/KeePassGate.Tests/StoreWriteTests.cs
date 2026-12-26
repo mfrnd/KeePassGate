@@ -952,6 +952,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_record_held_twice_that_counts_by_its_history_is_set_back_once()
+        {
+            // An import can bring an entry under an identifier the file already holds. KeePass
+            // gives the second a new identifier at its next save, and the store is written before.
+            var store = new ComposedStore(One);
+            var revoked = store.Revoked('c');
+            store.Edit(revoked, "{\"client\":\"edited\"}");
+            var once = store.Read();
+            var reading = StoreReading.Afresh(
+                once.Candidates.Concat(once.Candidates.Where(candidate => candidate.Hex == revoked.Hex)).ToList(), once.Deletions);
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.Records.Count(record => record.ByHistory), Is.EqualTo(2));
+
+            var write = StoreWrite.Plan(reading, new[] { Neutral() }, Plugin);
+
+            Assert.That(write.SetBack.Select(pair => pair.Key), Is.EqualTo(new[] { revoked.Hex }));
+            var applied = write.Applied(reading.Candidates, reading.Deletions);
+            Assert.That(StoreReading.Afresh(applied.Key, applied.Value).ByHistory, Is.Zero, "and the write can be read before it is made");
+        }
+
+        [Test]
         public void A_version_replaces_only_versions_of_its_own_object_and_a_write_deletes_no_other()
         {
             // `STORE.md` §617: a version replaces the versions of its own object it names. A
