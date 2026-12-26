@@ -288,7 +288,7 @@ namespace KeePassGate.Tests
                 var peek = ClientHelloReader.Read(stream);
 
                 Assert.That(peek, Is.Not.Null);
-                Assert.That(peek.HasName, Is.False);
+                Assert.That(peek.ServerName, Is.Null);
                 Assert.That(peek.Bytes, Is.EqualTo(hello));
             }
         }

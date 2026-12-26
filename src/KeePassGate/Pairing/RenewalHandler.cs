@@ -969,9 +969,7 @@ namespace KeePassGate.Pairing
                 return;
             }
 
-            _log.Warn("a renewal was abandoned after the record did not land" +
-                      (written.IsBusy ? ", and it might have worked a moment later: " : ": ") +
-                      written.Reason);
+            _log.Warn("a renewal was abandoned after the record did not land: " + written.Reason);
             context.Respond(500, HttpResponse.ErrorBody("not recorded"));
         }
 

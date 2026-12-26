@@ -156,8 +156,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Whether this client may have what this scope covers at this node, written down only
-        /// when it may not.
+        /// Whether this client may have what this scope covers at this node, a refusal's line kept
+        /// after the request's decision, or only the turn that line would take.
         /// </summary>
         /// <remarks>
         /// **The question the handler of a change asks of the protected values inside a body the
@@ -180,28 +180,12 @@ namespace KeePassGate.Pipeline
         /// hold is left out of the question. A refusal asked of some profiles is written as the
         /// rules made it, without asking the removed ones, since restoring a removed profile
         /// changes nothing about what the profiles asked may do.
-        /// </remarks>
-        /// <param name="profiles">The client's profiles to ask with, or null for all of them.</param>
-        public bool Reaches(
-            ClientIdentity client,
-            string operationId,
-            AclVerb verb,
-            AclReach reach,
-            IAclNode node,
-            IReadOnlyList<string> profiles)
-        {
-            return Reaches(client, operationId, verb, reach, node, profiles, null, true);
-        }
-
-        /// <summary>
-        /// The same, with a refusal's line kept after the request's decision rather than written,
-        /// or with only the turn that line would take kept.
-        /// </summary>
-        /// <remarks>
+        ///
         /// **Not written for a case answered as the refusal is with nothing in it to refuse**, a
         /// string the entry does not hold, so that the two are paced alike, `DESIGN.md` §120: a
         /// line recording a refusal of a protected value where there was none would be untrue.
         /// </remarks>
+        /// <param name="profiles">The client's profiles to ask with, or null for all of them.</param>
         /// <param name="lines">
         /// Where a refusal's line is kept, or null to write it now. Never null where nothing is
         /// written, since a turn kept with no line is paid only where kept lines are written.

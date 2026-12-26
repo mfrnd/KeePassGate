@@ -42,9 +42,6 @@ namespace KeePassGate.Pairing
 
         public const string RequestLabel = "kpg-request-proof";
 
-        /// <summary>`HMAC-SHA256` output, so every proof is this long.</summary>
-        public const int Length = 32;
-
         /// <summary>
         /// RFC 5929 `tls-server-end-point` over the certificate the connection is served with.
         /// </summary>

@@ -372,8 +372,7 @@ namespace KeePassGate.Pairing
         {
             return _earlier == null
                    || (_earlier.Profiles.Contains(profile, StringComparer.Ordinal)
-                       && !Widened(_before, profile)
-                       && !(profile != null && _refreshed.ContainsKey(profile)));
+                       && !Widened(_before, profile));
         }
 
         /// <summary>

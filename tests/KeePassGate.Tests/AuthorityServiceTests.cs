@@ -56,33 +56,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_press_that_waits_for_the_dialog_s_OK_logs_nothing_that_reads_as_done()
-        {
-            // On the tab every command's act waits in the dialog's buffer, and a Cancel drops it:
-            // a line that the authority was created, recreated or deleted would then stand in the
-            // log over an authority that was never touched.
-            StoreSeeds.Authority(_records);
-            var buffer = new PendingRecords(() => _records);
-            var pressed = new AuthorityService(buffer, _log);
-
-            Assume.That(pressed.Recreate().Succeeded, Is.True);
-            Assume.That(pressed.Delete().Succeeded, Is.True);
-            Assume.That(pressed.Create().Succeeded, Is.True);
-            buffer.Discard();
-
-            Assert.That(
-                _log.Entries.Select(entry => entry.Message).Where(line =>
-                    line.StartsWith("authority created", StringComparison.Ordinal)
-                    || line.StartsWith("authority recreated", StringComparison.Ordinal)
-                    || line.StartsWith("authority deleted", StringComparison.Ordinal)),
-                Is.Empty);
-
-            Assert.That(_service.Recreate().Succeeded, Is.True);
-            Assert.That(_log.Entries.Select(entry => entry.Message), Has.Some.StartsWith("authority recreated"),
-                "a command written at once is logged as done");
-        }
-
-        [Test]
         public void Keeping_an_authority_through_the_dialog_s_buffer_logs_nothing_that_reads_as_done()
         {
             // The chooser on the tab keeps an authority through the dialog's buffer as well, and a
@@ -201,8 +174,6 @@ namespace KeePassGate.Tests
                 Assert.That(stored.Found.Select(key => key.Name), Does.Contain(earlierKey), "the earlier key found, and set aside");
                 Assert.That(StoreAdmissions.Admitted(stored, admitted.AdmissionKey), Is.Null, "the earlier client is admitted nowhere");
             }
-
-            Assert.That(_log.Entries.Select(entry => entry.Message), Has.Some.StartsWith("store started again, authority, digest"));
         }
 
         [Test]

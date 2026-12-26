@@ -327,12 +327,12 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Granting(("keeper", "RP"), ("reader", "R"))).Child("an entry");
 
             Assert.That(
-                _check.Reaches(Client("keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null),
+                _check.Reaches(Client("keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, null, true),
                 Is.True);
             Assert.That(_audit.Entries, Is.Empty);
 
             Assert.That(
-                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null),
+                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, null, true),
                 Is.False);
             Assert.That(_audit.Entries.Single().Permitted, Is.False);
             Assert.That(_audit.Entries.Single().OperationId, Is.EqualTo("readEntry"));
@@ -452,11 +452,11 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Granting(("keeper", "RP"), ("reader", "R"))).Child("an entry");
 
             Assert.That(
-                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "keeper" }),
+                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "keeper" }, null, true),
                 Is.False, "a name the client does not hold is left out of the question");
             Assert.That(
                 _check.Reaches(
-                    Client("reader", "keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "reader" }),
+                    Client("reader", "keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "reader" }, null, true),
                 Is.False, "and a profile left out of the question does not answer it");
             Assert.That(_audit.Entries.Count, Is.EqualTo(2));
         }

@@ -1136,11 +1136,6 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
-                }
-
                 var refused = Refused(tagging, () => Found(entry, tagging));
                 if (refused != null)
                 {
@@ -1224,11 +1219,6 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
-                }
-
                 var refused = Refused(tagging, () => Found(entry, tagging));
                 if (refused != null)
                 {
@@ -1272,11 +1262,6 @@ namespace KeePassGate.Tests.Fakes
                 if (!HoldsField(entry, name))
                 {
                     return VaultWrite.Lacks(VaultPart.Field);
-                }
-
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
                 }
 
                 var refused = Refused(tagging, () => Found(entry, tagging));
@@ -1499,8 +1484,6 @@ namespace KeePassGate.Tests.Fakes
         /// answering `503` where the vault answers `412`, or the other way round, would let a
         /// handler test pass on an order nothing has. A change that turns out to change nothing is
         /// asked the condition as well, since the real vault asks it before it compares anything.
-        /// A change that measures the entry asks for the dialog itself before it measures, since
-        /// the real vault answers `503` before `413`, so the question here is its second asking.
         /// </remarks>
         private VaultWrite Refused(VaultTagging tagging, Func<string> tag)
         {

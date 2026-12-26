@@ -229,7 +229,6 @@ namespace KeePassGate.Authority
         /// </summary>
         public AuthorityChange Delete()
         {
-            var waits = false;
             using (var reading = _store.Read())
             {
                 var held = HeldBack(reading);
@@ -241,20 +240,13 @@ namespace KeePassGate.Authority
                 var standing = Standing(reading);
                 if (standing.Count > 0)
                 {
-                    var written = Write(Retirements(reading, DeleteName, standing, null), out waits);
+                    var written = Write(Retirements(reading, DeleteName, standing, null), out _);
                     if (written != null)
                     {
                         _log.Warn("the authority could not be deleted: " + written);
                         return AuthorityChange.Refused("The authority could not be deleted: " + written);
                     }
                 }
-            }
-
-            // A press on the tab only waits for the dialog's OK, which a Cancel drops, so nothing
-            // is logged as done there.
-            if (!waits)
-            {
-                _log.Info("authority deleted");
             }
 
             return AuthorityChange.Done();
@@ -723,8 +715,6 @@ namespace KeePassGate.Authority
         {
             byte[] sniKey = null;
             byte[] key = null;
-            string minted;
-            var waits = false;
 
             try
             {
@@ -753,7 +743,6 @@ namespace KeePassGate.Authority
 
                 using (var material = new AuthorityMaterial(authority, host, sniKey))
                 {
-                    minted = material.AuthorityDigest;
                     var issued = StoreRecord.Compose(key, StoreKinds.Authority, AuthorityRecord.Members(material, key));
                     StoreAct act;
                     if (again)
@@ -773,7 +762,7 @@ namespace KeePassGate.Authority
                             ground => ground.Standing.SetEquals(stood) ? null : Overtaken);
                     }
 
-                    var written = Write(act, out waits);
+                    var written = Write(act, out _);
                     if (written != null)
                     {
                         _log.Warn(Subject(verb) + " could not be " + verb + ": " + written);
@@ -797,12 +786,6 @@ namespace KeePassGate.Authority
                 {
                     Array.Clear(key, 0, key.Length);
                 }
-            }
-
-            // Logged as done only where it is done, as a Delete is.
-            if (!waits)
-            {
-                _log.Info((verb == StartedAgain ? "store started again, authority" : "authority " + verb) + ", digest " + minted);
             }
 
             return AuthorityChange.Done();

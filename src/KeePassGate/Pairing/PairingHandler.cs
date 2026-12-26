@@ -1107,11 +1107,8 @@ namespace KeePassGate.Pairing
                     // **Never 503 here, however transient the reason was.** The invitation was
                     // spent inside the write, so a client told to try again would be turned away
                     // at the name before it reached a route at all, and dropped without a word.
-                    // Whether it was worth retrying is something only the operator can act on, so
-                    // that part goes in the log rather than on the wire.
-                    _log.Warn("pairing abandoned after the record did not land" +
-                              (written.IsBusy ? ", and it might have worked a moment later: " : ": ") +
-                              written.Reason);
+                    // The reason goes in the log rather than on the wire.
+                    _log.Warn("pairing abandoned after the record did not land: " + written.Reason);
                     context.Respond(500, HttpResponse.ErrorBody("not recorded"));
                     return true;
                 }

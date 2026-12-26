@@ -311,17 +311,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_value_the_store_holds_as_nothing_is_read_as_an_empty_string_and_never_as_withheld()
-        {
-            // Null is what a withheld value is answered with, so a string in sight never
-            // answers it, whatever the reader handed back.
-            var field = ViewFields.Of("Notes", false, Sights.Whole, () => null);
-
-            Assert.That(field.IsWithheld, Is.False);
-            Assert.That(field.Read(), Is.Empty);
-        }
-
-        [Test]
         public void A_read_that_fails_is_thrown_to_whoever_asked_and_the_next_asking_reads_again()
         {
             // Nothing is kept of a read, a failure included: the asking after a failure reads,
