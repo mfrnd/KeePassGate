@@ -45,9 +45,11 @@ class CreateUncertain(TransportError):
 
     **Settled in either of two ways**: read `uuid`, where this client's rules let it read the
     entry, or call `create_entry` again with `create_key=` this key and the same values, which
-    makes the entry if no try did and raises `UuidTaken` if a try did. It carries the key and the
-    identifier and none of the entry's values, so nothing the entry holds travels in it or in its
-    message. A `TransportError`, so a caller that catches that already catches this.
+    makes the entry if no try did and raises `UuidTaken` if a try did. The second holds only under
+    the pairing that sent the create, since after pairing again the key gives another identifier. It
+    carries the key and the identifier and none of the entry's values, so nothing the entry holds
+    travels in it or in its message. A `TransportError`, so a caller that catches that already
+    catches this.
     """
 
     def __init__(self, create_key: str, uuid: str) -> None:
@@ -264,8 +266,9 @@ class GateBusy(GateUnavailable):
         """Keep what the gate said about coming back, and until when it holds an approval.
 
         `held_until` is set only on `pair` and `renew`, when the operator approved and KeePass
-        was too busy to write it: the gate holds the approval until then, in UTC, and the same
-        request asked again before then is written without the dialog. `None` everywhere else.
+        was too busy to write it: the gate holds the approval until then, in UTC, or until
+        KeePass locks, and the same request asked again before then is written without the dialog.
+        `None` everywhere else.
         """
         super().__init__(message, self.word, retry_after)
         self.held_until = held_until
@@ -435,16 +438,17 @@ class StoreFrozen(GateUnavailable):
 
 
 class NotAdmitted(GateError):
-    """The gate does not admit this certificate: no record, a revoked one, or an expired one.
+    """The gate does not admit this certificate: unknown, revoked, given up or expired.
 
     Every connection is checked against the record, not against the certificate alone, so this is
-    also what a revoked client sees, immediately. A certificate that has expired by the gate's clock
+    also what a revoked client sees, immediately. A certificate given up, or taken away by the
+    operator, is refused the same. A certificate that has expired by the gate's clock
     is refused as one with no record, and this client names it as expired, with the moment, before
     it dials, when this machine's clock is `client.CLOCK_LEEWAY` past the expiry stored with it: a
     clock running behind the gate's dials and meets the `401`. Pairing again is the way back from
-    all three for a client that still wants to reach the gate, because a renewal needs a certificate
-    that is still admitted and has not expired; for one that does not, what is stored protects
-    nothing, and `forget`, or the command line's `revoke`, takes it away.
+    all of these for a client that still wants to reach the gate, because a renewal needs a
+    certificate that is still admitted and has not expired; for one that does not, what is stored
+    protects nothing, and `forget`, or the command line's `revoke`, takes it away.
 
     **Unless the identity's directory holds another certificate by then**, renewed or paired by
     another program while this client was open: the message asks to open the identity again, which
@@ -523,11 +527,10 @@ class AmbiguousName(GateError):
     which beyond ASCII are not Python's. So an entry's `title`, `username`, `password`, `url` and
     `notes`, and a placeholder or a reference standing for such a string, raise this when the
     entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a
-    null in it, and
-    `refs.resolve` raises it for a placeholder that names a field only when letters beyond ASCII
-    are compared without their case. Empty or another field's value could stand where KeePass
-    reads a value, or where the gate withheld a value. The message names the string or the
-    placeholder, and never a value.
+    null in it, and `refs.resolve` and `refs.resolve_entry` raise it for a placeholder that names a
+    field only when letters beyond ASCII are compared without their case. Empty or another field's
+    value could stand where KeePass reads a value, or where the gate withheld a value. The message
+    names the string or the placeholder, and never a value.
     """
 
 

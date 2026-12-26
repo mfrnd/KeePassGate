@@ -1341,10 +1341,10 @@ def _write(path: Path, descriptor: int, content: bytes) -> None:
 def _own(path: Path, mode: int, descriptor: int | None = None) -> None:
     """Narrow what a platform with permissions will honor.
 
-    Suppressed on Windows only, where the inherited ACL is what actually decides and a
-    `chmod` means almost nothing either way. Everywhere else a refusal means the key is
-    still readable by whoever could read it before, which is the one thing this function
-    exists to prevent, so it is reported rather than swallowed.
+    Suppressed on Windows only, where the ACL decides, which `_make` gives a directory of its own
+    and every file inherits, and a `chmod` means almost nothing either way. Everywhere else a
+    refusal means the key is still readable by whoever could read it before, which is the one thing
+    this function exists to prevent, so it is reported rather than swallowed.
     """
     if os.name == "nt":
         with contextlib.suppress(OSError):

@@ -231,8 +231,9 @@ def pair(
     **An approval the gate holds is asked for again by itself.** When the operator approves and
     KeePass is too busy to write it, the gate keeps the approval and answers `GateBusy` with
     `held_until`, and this starts the exchange again, every `Retry-After`, until the approval is
-    written or that moment passes, without spending the busy budget and within the six minutes the
-    gate gives a pairing. The same name, profiles and lifetime are what make it the same request.
+    written, that moment passes or KeePass locks, without spending the busy budget and within the
+    six minutes the gate gives a pairing. The same name, profiles and lifetime are what make it the
+    same request.
 
     **`on_wait` is called before each wait the pairing makes**, as `on_wait(error, delay)`, with
     `error`, the refusal, and `delay`, the seconds about to be waited: every exchange started
@@ -242,12 +243,12 @@ def pair(
     reaches the caller in place of the wait, with nothing kept, as after any pairing that does
     not complete: a `503` is answered before the invitation is spent, so the invitation is still
     good. A callback that raises while the gate holds an approval stops this call from asking for
-    it, and the approval is not lost by that: the gate keeps it until `held_until`, and the same
-    request asked again before then is written without the dialog. `None`, the default, calls
-    nothing. An `on_wait` that cannot be called is a `ValueError`, before anything is asked or
-    prepared, and so is a coroutine function, a generator function, an async generator function,
-    or an object with any of those as its `__call__`, which the pairing would call and never
-    await or iterate. A callable handing back a coroutine, a generator, an async generator or
+    it, and the approval is not lost by that: the gate keeps it until `held_until` or until KeePass
+    locks, and the same request asked again before then is written without the dialog. `None`, the
+    default, calls nothing. An `on_wait` that cannot be called is a `ValueError`, before anything is
+    asked or prepared, and so is a coroutine function, a generator function, an async generator
+    function, or an object with any of those as its `__call__`, which the pairing would call and
+    never await or iterate. A callable handing back a coroutine, a generator, an async generator or
     another awaitable all the same is a `TypeError` at the wait it was called for, in place of
     that wait, with the refusal as its `__context__`.
 

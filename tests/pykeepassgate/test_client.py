@@ -378,7 +378,7 @@ def test_a_revoked_client_and_one_that_never_paired_look_the_same(
     gate.version = None
     gate.handler = lambda path, body, client: (401, json.dumps({"error": "unpaired"}))
 
-    with pytest.raises(NotAdmitted, match="never admitted, it was revoked, or it has expired"):
+    with pytest.raises(NotAdmitted, match="never admitted, it was revoked, given up or taken away"):
         paired.status()
 
 

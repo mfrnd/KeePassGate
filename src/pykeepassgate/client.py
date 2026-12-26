@@ -638,7 +638,8 @@ class GateClient:
         `RenewalRefusedForever` when the operator answered more than this once, and nobody
         answering raises `RenewalUnanswered`; none of them changes anything stored, and this
         client stays what it was. Nor does `500 not recorded`, a `RouteRefused`: the operator
-        approved and the new record did not reach the disk, so nothing was handed over.
+        approved and the gate could not confirm that the file holds the new record, so nothing was
+        handed over.
 
         **A `503` is the gate's, answered before anything is written**, and raised as on every
         route, as the class its word names, or waited out on this client's own budgets where one
@@ -648,13 +649,13 @@ class GateClient:
         minutes to arrive.
         **Except an approval the gate holds**: when the operator approved and KeePass was too busy
         to write it, `GateBusy` carries `held_until`, and this asks again by itself, every
-        `Retry-After`, until the renewal is written without the dialog or that moment passes,
-        within the six minutes the gate gives a renewal and whatever the busy budget. This
-        client's `on_wait` is called before each of those waits as before every other, and a
+        `Retry-After`, until the renewal is written without the dialog, that moment passes or
+        KeePass locks, within the six minutes the gate gives a renewal and whatever the busy budget.
+        This client's `on_wait` is called before each of those waits as before every other, and a
         callback that raises there stops this call from asking again, with nothing stored
-        changed. The approval is not lost by that: the gate keeps it until `held_until`, and the
-        same renewal asked again before then, from the same certificate with the same lifetime,
-        is written without the dialog.
+        changed. The approval is not lost by that: the gate keeps it until `held_until` or until
+        KeePass locks, and the same renewal asked again before then, from the same
+        certificate with the same lifetime, is written without the dialog.
         """
         written = None if lifetime is None else lifetime_text(lifetime)
         with credentials_module.exclusive(
@@ -1119,7 +1120,7 @@ class GateClient:
     def groups(
         self, *, max_response_kilobytes: int | transport.Keep = transport.KEEP
     ) -> list[Group]:
-        """Every group in the database, root first.
+        """Every group in the database, root first, but the recycle bin and the plugin's own.
 
         Anchored at the root, so it needs `list` there. A client granted less asks the group it was
         granted, with `subgroups`.
@@ -1170,7 +1171,7 @@ class GateClient:
         *,
         max_response_kilobytes: int | transport.Keep = transport.KEEP,
     ) -> list[Group]:
-        """The groups directly inside this group, read under the limit `groups` takes."""
+        """The groups directly inside this group, of those `groups` lists, under the same limit."""
         return Group.listing(
             self.get(
                 f"/groups/{_segment(uuid)}/groups", max_response_kilobytes=max_response_kilobytes
@@ -1212,8 +1213,7 @@ class GateClient:
         rule lets this client list with `protected`, its attachments only where it holds
         `attachments`, and their names and sizes alone where `attachments` stands beside `list`
         and not beside `read`, so two clients that see different things of an entry hold different
-        tags
-        for it, and a client writing a value it may not read is not told by its tag that the
+        tags for it, and a client writing a value it may not read is not told by its tag that the
         value changed in between, unless the change moved the entry's `modified`. A client
         without `read` is answered with no tag, `None` here, and any `if_match` it sends is
         `PreconditionFailed`, since a tag it was never given is not one it can name.
@@ -1282,7 +1282,7 @@ class GateClient:
         *,
         max_response_kilobytes: int | transport.Keep = transport.KEEP,
     ) -> list[Entry]:
-        """Every entry, or the ones directly inside a group.
+        """Every entry outside the recycle bin and the plugin's group, or those directly in a group.
 
         With no group this is the flat sweep, anchored at the root and recursive. With one it is
         that group's own entries, one level: a different question rather than the same one narrowed.
@@ -1715,8 +1715,10 @@ class GateClient:
         could not write, which take at most 512 KiB. What bounds the read is
         `max_response_kilobytes`, this call's or the client's own: the whole answer is held in
         memory, the attachment arrives in it as base64, four thirds of its size, and an answer
-        over the limit raises `ProtocolError` naming the setting. So a limit of 65536 kilobytes
-        takes an attachment of a little under 48 MiB, and is given for the read that needs it.
+        over the limit raises `ProtocolError` naming the setting. The gate closes a connection whose
+        answer is not read within 90 seconds, which is a `TransportError`. So a limit of 65536
+        kilobytes takes an attachment of a little under 48 MiB, and is given for the read that needs
+        it.
 
         A name the entry does not hold is `NoAttachment`, and an entry that is not there, or whose
         attachments this client may not read, is `RouteRefused` with `no such route`.
@@ -2472,8 +2474,8 @@ def _may_have_landed(refusal: Exception) -> bool:
     """Whether a refusal of the gate's leaves the write of a create in place, or may: a `500`.
 
     Every word but `not saved`, the one `500` whose write was taken back out: `not verified` is
-    a save that landed and was not read back, and `internal error` usually a write never
-    attempted, but also the answer to a defect once the change is saved, which leaves the
+    a write whose file is not as KeePass last read or wrote it, and `internal error` usually a write
+    never attempted, but also the answer to a defect once the change is saved, which leaves the
     change in place, as `Internal` in `openapi.yaml` sets out.
     """
     return (
@@ -3423,8 +3425,8 @@ def _refuse(reply: transport.Response) -> None:
         # refused the same way, and is named before dialing when this client knows it has; one
         # whose expiry passed by the gate's clock and not yet by this machine's arrives here.
         raise NotAdmitted(
-            "the gate does not admit this certificate: it was never admitted, it was revoked, or "
-            "it has expired. Pair again"
+            "the gate does not admit this certificate: it was never admitted, it was revoked, "
+            "given up or taken away, or it has expired. Pair again"
         )
 
     if reply.status == 404:
