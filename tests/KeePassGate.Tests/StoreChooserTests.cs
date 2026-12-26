@@ -210,7 +210,7 @@ namespace KeePassGate.Tests
             using (var dialog = new StoreChooserForm(Choice(out _, out _), null, larger))
             {
                 var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
-                var crowded = new[] { "0a1b2c3d", "undecided (12)", "2026-12-26 08:00", "100", "100", "1000", "10000", "set aside" };
+                var crowded = new[] { "dddddddd", new string('d', 16), "2026-12-26 08:00", "100", "100", "1000", "10000", "set aside" };
                 foreach (ColumnHeader column in list.Columns)
                 {
                     foreach (var text in list.Items.Cast<ListViewItem>().Select(item => item.SubItems[column.Index].Text)

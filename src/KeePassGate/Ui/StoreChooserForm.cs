@@ -61,7 +61,7 @@ namespace KeePassGate.Ui
         private const int MostClientRows = 8;
 
         private static readonly string[] StoreColumns = { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" };
-        private static readonly int[] StoreShares = { 12, 20, 22, 9, 10, 8, 9, 11 };
+        private static readonly int[] StoreShares = { 12, 22, 22, 9, 10, 8, 9, 11 };
         private static readonly string[] ClientColumns = { "Client", "Profiles", "Admitted (UTC)", "Last request (UTC)" };
         private static readonly int[] ClientShares = { 3, 3, 4, 4 };
 
@@ -114,7 +114,7 @@ namespace KeePassGate.Ui
             using (var prototype = font == null ? SystemFonts.DefaultFont : new Font(font, font.Style))
             {
                 _titleFont = new Font(prototype, FontStyle.Bold);
-                _wrap = TextRenderer.MeasureText(new string('M', 68), prototype).Width;
+                _wrap = TextRenderer.MeasureText(new string('M', 72), prototype).Width;
             }
 
             // Monospaced, because a key's name and a fingerprint are sixty-four characters
