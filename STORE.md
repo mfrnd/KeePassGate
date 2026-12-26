@@ -2916,8 +2916,8 @@ made. A group the store kept has released stays released.
 whose recycle bin is switched on and not there yet, make the bin as KeePass makes it, a group named
 Recycle Bin under
 the root with the trash icon, auto-type and searching off and `RecycleBinChanged` as it was, and
-record it in the same write. So every copy of the database shares a recorded bin from the start,
-and the operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
+record it in the same write. So every copy taken from then on shares a recorded bin, and the
+operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
 taken back takes the bin with it.
 
 **On the phones** (`measured-bins` 3.1, 3.3 and 4.4). Keepass2Android 1.15-r6, KeePassDroid 2.7 and
@@ -2957,6 +2957,12 @@ current bin and the bin a start makes, and the log gives that as the reason noth
 
 - **An import with Create new IDs** makes a copy of a bin under a new identifier, which no record
   names: an ordinary group the gate serves, as it serves every copy that import makes (§640).
+- **A bin made in a copy taken before the store was.** Its first delete makes a bin of its own,
+  and the write that starts the store in the other copy makes and records another. A merge that
+  keeps the recorded bin leaves the older copy's bin an ordinary group that no record names. That
+  is a merge of the older copy into the copy with the store, or the other way round where the copy
+  with the store decided about its bin later (`RecycleBinRecordTests`). The operator brings the
+  copies together before Create, or empties or deletes the second bin after the merge.
 - **A bin no write recorded before a merge.** A bin made by a delete after the recorded bin was
   deleted for good is recorded at the plugin's next write. A merge before that write by KeePass's
   Synchronize or Overwrite existing, by KeePassXC, by Keepass2Android's Synchronize or by
@@ -6727,8 +6733,9 @@ Synchronize or KeePassDX's merges, which choose the bin as KeePass's Synchronize
 *What happens:* clients reach what was deleted, where no write of the plugin's own recorded the bin
 before the merge. *What covers it:* the version every write of the plugin's own adds for the bin,
 kept for good and carried over where another store is kept (§649), and the bin made with the store,
-so every copy shares a recorded bin from the start
-(§619). Open: a copy that Create new IDs makes of a bin; a bin made after the recorded bin was
+which every copy taken from then on shares
+(§619). Open: a bin made in a copy taken before the store was; a copy that Create new IDs makes of a
+bin; a bin made after the recorded bin was
 deleted for good and merged away before the plugin's next write; and a store started again, which
 passes over the records under the key set aside (§619). After a synchronize or an import the
 operator checks the Store page's former bins, `docs/access-control.md`. *Measured:* `measured-bins`:

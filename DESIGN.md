@@ -3220,8 +3220,10 @@ operator takes it away, by releasing the group on the Store page.
 
 **What the record does not reach is stated rather than closed**, because each would take what the
 operator ruled out: recognizing a bin by how it was built, writing at KeePass's own delete, or
-repairing after a merge. An import with Create new IDs brings a copy of a bin under a new
-identifier that no record names. A bin made after the recorded bin was deleted for good is recorded
+repairing after a merge. A copy taken before the authority was created makes a bin of its own that
+no record names once the copies meet. An import with Create new IDs brings a copy of a bin under a
+new identifier that no record names. A bin made after the recorded bin was deleted for good is
+recorded
 only at the plugin's next write, and a merge before it can leave it an ordinary group. And a store
 started again passes over every record under the key it sets aside. `docs/access-control.md` names
 the merges and what the operator checks after them.

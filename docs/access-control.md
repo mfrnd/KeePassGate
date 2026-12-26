@@ -264,15 +264,20 @@ and the other bin stays in the tree as an ordinary group, holding what was delet
 plugin records the bin so that such a group stays out of reach: every write of its own records the
 group the database names as its bin, with the recycle bin switched on or off and a program's
 removal that made the bin among them, and creating the authority, or starting the store again,
-makes the bin where the database uses a recycle bin and has no bin yet, so that every copy deletes
-into the same recorded bin from the start. A recorded
-group stays out of reach, with everything in it, until it is released on the Store page, and its
+makes the bin where the database uses a recycle bin and has no bin yet, so that every copy taken
+from then on deletes into the same recorded bin. A recorded group stays out of reach, with
+everything in it, until it is released on the Store page, and its
 record is kept when the group is deleted for good, so a merge that brings the group back finds it
 recorded still. Keeping one of several stores takes over every former bin the others hold, unless
 the store kept has released that group.
 
-**Three cases stay open, each after a merge**, and the plugin does not close them:
+**Some cases stay open, each after a merge or a new start**, and the plugin does not close them:
 
+- **A copy taken before the authority was created** makes a bin of its own at its first delete.
+  Creating the authority in the other copy makes and records another bin. A synchronize that keeps
+  the recorded bin leaves the older copy's bin an ordinary group, serving what was deleted into it.
+  Bring all copies together before pressing **Create authority**. After synchronizing an older
+  copy, look for a second Recycle Bin group and empty or delete it.
 - **File**, **Import** with **Create new IDs** makes a copy of every group it brings in under a new
   identifier, a bin among them, and no record names the copy. A program reaches it, and everything
   deleted into it, under the rules that reach it where it sits: for a bin under the root, the
