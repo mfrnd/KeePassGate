@@ -1446,8 +1446,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_answer_its_peer_does_not_read_is_cut_off_at_the_budget()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void An_answer_its_peer_does_not_read_is_cut_off_at_the_budget(bool writtenAsItIsSent)
         {
             // How fast an answer is read is the peer's doing, as the pace of its request was. The
             // socket's send timeout bounds one send, which is one TLS record, so a peer reading a
@@ -1463,8 +1464,20 @@ namespace KeePassGate.Tests
                 Budget = TimeSpan.FromSeconds(5),
             };
 
-            using (var listener = new GateListener(
-                options, new GateResolver(_targets, _log), new LargeHandler(16 * 1024 * 1024), _log))
+            const int length = 16 * 1024 * 1024;
+            var piece = new string('a', 64 * 1024);
+            var handler = writtenAsItIsSent
+                ? new WritingHandler(writer =>
+                {
+                    for (var written = 0; written < length; written += piece.Length)
+                    {
+                        writer.Write(piece);
+                    }
+                })
+                : (IGateHandler)new LargeHandler(length);
+            var incidents = new KeePassGate.Diagnostics.GateIncidents(_log);
+
+            using (var listener = new GateListener(options, new GateResolver(_targets, _log), handler, incidents, _log))
             {
                 Assert.That(listener.Start(), Is.True);
 
@@ -1485,6 +1498,7 @@ namespace KeePassGate.Tests
                         Assert.That(
                             Waited(() => _log.Warnings.Any(w => w.Message.Contains("could not be written"))),
                             Is.True, "an answer nobody read held its connection past the budget");
+                        Assert.That(incidents.Count, Is.Zero, "a peer that stops reading is no defect");
                     }
                 }
             }
