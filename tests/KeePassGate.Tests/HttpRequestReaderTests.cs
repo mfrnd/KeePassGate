@@ -186,8 +186,8 @@ namespace KeePassGate.Tests
         [TestCase("GET /a?title=%FF%FE HTTP/1.1\r\nHost: gate\r\n\r\n", 400,
             TestName = "An_escape_that_is_not_utf8_is_refused_rather_than_repaired({0})")]
         // RFC 9110 section 5.5. A bare CR or LF is not a line ending here, so either can sit
-        // inside a value, and a value that trims into a match, like the last case, is exactly
-        // the guess this reader does not make.
+        // inside a value, and a value that trims into a match, like `Expect: 100-continue`
+        // with a line feed, is exactly the guess this reader does not make.
         [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\rb\r\n\r\n", 400,
             TestName = "A_header_value_holding_a_control_character_is_refused(\"X-Thing: a\\rb\")")]
         [TestCase("GET /thing HTTP/1.1\r\nHost: gate\r\nX-Thing: a\nb\r\n\r\n", 400,
@@ -301,10 +301,11 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_escape_is_read_as_utf8_rather_than_one_character_per_byte()
+        [TestCase("caf%C3%A9")]
+        [TestCase("caf%c3%a9")]
+        public void An_escape_is_read_as_utf8_rather_than_one_character_per_byte(string escaped)
         {
-            var result = Read("GET /a?title=caf%C3%A9 HTTP/1.1\r\nHost: gate\r\n\r\n");
+            var result = Read("GET /a?title=" + escaped + " HTTP/1.1\r\nHost: gate\r\n\r\n");
 
             Assert.That(result.Ok, Is.True, result.Reason);
             Assert.That(result.Head.Query["title"], Is.EqualTo("café"));

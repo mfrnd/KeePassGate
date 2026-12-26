@@ -60,6 +60,10 @@ namespace KeePassGate.Tests
             _router.Handle(context);
 
             Assert.That(context.Status, Is.EqualTo(200));
+            Assert.That(
+                Newtonsoft.Json.Linq.JObject.Parse(context.Json).Properties().Select(member => member.Name),
+                Is.EquivalentTo(PairingHandlerTests.DeclaredAnswer("getStatus")),
+                "every member the document declares, and no other");
             Assert.That(context.Json, Does.Contain("\"ok\":true"));
             Assert.That(context.Json, Does.Contain("\"version\":\"9.9.9\""));
         }

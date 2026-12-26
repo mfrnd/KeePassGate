@@ -621,7 +621,15 @@ namespace KeePassGate.Tests
 
             Assert.That(System.Linq.Enumerable.Last(log.Warnings).Message, Does.Contain("1 decision made"),
                 "with its own cost and nothing of the earlier outage's");
-            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(3), "and the lines around them were written");
+
+            // A reader that lets others write costs nothing.
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                audit.Record(Entry("readEntry", true));
+                Written(audit);
+            }
+
+            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(4), "and the lines around them were written");
         }
 
         [Test]
@@ -790,11 +798,10 @@ namespace KeePassGate.Tests
 
             // Held the way anything reading a log holds it, which is how this plugin's own log
             // opens its file. That is enough to stop the previous copy being deleted.
+            var log = new Fakes.RecordingGateLog();
+            var audit = Opened(path, log);
             using (new FileStream(path + ".1", FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
             {
-                var log = new Fakes.RecordingGateLog();
-                var audit = Opened(path, log);
-
                 audit.Record(Entry("readEntry", true));
                 Written(audit);
 
@@ -803,6 +810,10 @@ namespace KeePassGate.Tests
                 Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(1),
                     "and the operator is told once that the file is now growing past its bound");
             }
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+            Assert.That(System.Linq.Enumerable.Select(log.Entries, entry => entry.Message), Has.Some.Contains("within its bound again"));
         }
 
         [Test]

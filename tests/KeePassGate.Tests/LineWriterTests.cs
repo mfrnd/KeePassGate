@@ -210,6 +210,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_line_handed_over_after_the_close_is_written_while_the_writer_is_still_writing()
+        {
+            using (var owner = new HeldOwner())
+            using (var writer = owner.Writer(2, null))
+            {
+                writer.Hand("a", true);
+                owner.Entered();
+                writer.Close();
+
+                Assert.That(writer.Hand("b", true), Is.EqualTo(Handed.Queued), "there is room");
+                Assert.That(writer.Hand("c", false), Is.EqualTo(Handed.Queued), "a caller that may not wait");
+                owner.Release();
+
+                Assert.That(writer.Drain(WriterWait), Is.True, "the writer ended");
+                Assert.That(owner.Passes, Is.EqualTo(new[] { new[] { "a" }, new[] { "b", "c" } }));
+            }
+        }
+
+        [Test]
         public void A_line_handed_over_once_the_writer_has_ended_is_not_queued()
         {
             // Nothing is left to write it, and nothing sets the writer's event once it has let it
