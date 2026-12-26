@@ -6052,33 +6052,32 @@ edit does, and in KeePass 2.62, as measured:
   `OpenDatabaseTests`, `StoreSourcePlacesTests` and `GateTabFitsTests`.
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a page of its own, **Store**, drawn as the Certificate Authority page is: a headline, a
-  table and the button, every explanation in a tooltip. Over a whole store the headline states
-  how full the store is, the fuller of its two measures in whole percent, `StoreRoom.Full`, that
-  it compacts itself at `StoreRoom.CompactsAt` and what a full store takes: `The store is 34%
-  full. It compacts itself at 50%; a full store takes no write that needs room.`; where its names
-  have reached that share, `StoreRoom.CompactsFirst`, that its next write compacts it first, in the
-  place of the share, since that write takes it: `The store is 63% full; its next write compacts it
-  first.`, a store full for want of names among it; and where the items are the fuller past that
-  share and a compaction would leave them past it, `StoreRoom.ItemsPast`, `The store is 63% full in
-  items; compacting leaves it past 50%. A full store takes no write that needs room.`; what whole
-  means in its
-  tooltip, and where the next write compacts the store first, that it does and has room after
-  that; over a store a compaction gives no room it is `The store is full, and takes no write
-  that needs room.`, with what that costs in its tooltip; the
-  table counts the changes left, about how many more changes fit, the smaller of the writes its
-  `after` has room for and the items its summary entry has names for, the summary entries the
-  next summary entry names as replaced, the versions the versions in force name as replaced that
-  no ledger in force names (§617), its items of the most a summary entry has names for, the
-  entries of the store and the deletion records of the database, each row's tooltip stating what
-  it counts; and **Compact store** (§643) states what it does in its tooltip, with a line under
-  the table only where it is off, since a button that is off shows no tooltip. Over a store held
-  back the headline names the word the Certificate Authority page uses, what it means and costs
-  in its tooltip, with no table and no button, and a line names Seal store again under a stopped
-  store where the Certificate Authority page offers the seal; under no key, the headline states
-  that the database has no store yet; and where nothing is written in the session, that and why.
-  The page is drawn only while it is in front, at every redraw of the tab and whenever it comes
-  forward, since its press is planned over the whole store.
-  *Held by* `StorePanelTests`, `CompactFormTests` and `GateTabFitsTests`.
+  table and the button, every explanation in a tooltip, which a screen reader reads as the
+  label's help text. Over a whole store the headline states how full the store is, the fuller of its
+  two measures in whole percent, `StoreRoom.Full`, that it compacts itself at `StoreRoom.CompactsAt`
+  and what a full store takes: `The store is 34% full. It compacts itself at 50%; a full store takes
+  no write that needs room.`; where its names have reached that share, `StoreRoom.CompactsFirst`,
+  that its next write compacts it first, in the place of the share, since that write takes it: `The
+  store is 63% full; its next write compacts it first.`, a store full for want of names among it;
+  and where the items are the fuller past that share and a compaction would leave them past it,
+  `StoreRoom.ItemsPast`, `The store is 63% full in items; compacting leaves it past 50%. A full
+  store takes no write that needs room.`; what whole means in its tooltip, and where the next write
+  compacts the store first, that it does and has room after that; over a store a compaction gives no
+  room it is `The store is full, and takes no write that needs room.`, with what that costs in its
+  tooltip; the table counts the changes left, about how many more changes fit, the smaller of the
+  writes its `after` has room for and the items its summary entry has names for, the summary entries
+  the next summary entry names as replaced, the versions the versions in force name as replaced that
+  no ledger in force names (§617), its items of the most a summary entry has names for, the entries
+  of the store and the deletion records of the database, each row's tooltip stating what it counts;
+  and **Compact store** (§643) states what it does in its tooltip, with a line under the table only
+  where it is off, since a button that is off shows no tooltip. Over a store held back the headline
+  names the word the Certificate Authority page uses, what it means and costs in its tooltip, with
+  no table and no button, and a line names Seal store again under a stopped store where the
+  Certificate Authority page offers the seal; under no key, the headline states that the database
+  has no store yet; and where nothing is written in the session, that and why. The page is drawn
+  only while it is in front, at every redraw of the tab and whenever it comes forward, since its
+  press is planned over the whole store. *Held by* `StorePanelTests`, `CompactFormTests` and
+  `GateTabFitsTests`.
 - **It reports a missing authority**, which is how a lost store key appears (§632).
 - **It holds "Seal again"** for a stopped store, with the page of §625.
 - **It holds the command that starts the store again**, with its warning (§632).
