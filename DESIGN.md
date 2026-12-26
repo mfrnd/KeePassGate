@@ -1894,13 +1894,12 @@ So the rules here:
   screen it already had, and is shown once the save is over. The writer's check made from a
   connection thread tells that save apart for the same reason, where it used to turn pairings and
   renewals away for a write that would simply have taken its turn.
-- **Every `503` this gate sends carries `Retry-After: 2`**, the new one and the ones that were
-  always there: `busy`, `locked`, `undecided` and pairing's own. One number for all of them,
-  written by the response writer rather than by the four places that answer, so a refusal added
-  later cannot be the one that forgets. Which refusal it was is in the body, where a client that treats a lock
-  differently from a busy window reads it; the delay is the same because how long any of these
-  lasts is a person's business rather than this gate's, and two numbers would invite reading a
-  meaning into the difference that nothing here measured.
+- **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for
+  all of them, written by the response writer rather than by the places that answer, so a refusal
+  added later cannot be the one that forgets. Which refusal it was is in the body, where a client
+  that treats a lock differently from a busy window reads it; the delay is the same because how long
+  any of these lasts is a person's business rather than this gate's, and two numbers would invite
+  reading a meaning into the difference that nothing here measured.
 - **Pairing and renewal are the two deliberate exceptions, and they are real ones.** `/pair/request`
   and `/gate/renew` exist to ask the operator, and issuance writes the admission record and saves it
   before the certificate is handed over, because a certificate must not leave here until its record
@@ -2171,13 +2170,12 @@ The kinds:
   with nothing around the call, so that an escape stops the load before any database is opened, to
   its click, which would bring up that dialog.
 - **The handlers of the plugin's own windows**, through `WindowHandlers`: every handler and every
-  override on the window under Tools, the approval dialogs, the question of a day, the authority
-  chooser and the KPG pages with their pickers and menus, and what they post to run later. WinForms
-  runs them with nothing of the plugin's above them, wherever KeePass pumps, so a click, a timer's
-  tick or a repaint can be handled inside KeePass's own save or lock. What a handler names it
-  catches itself and puts on its window; the rest is recorded, and the handler's work stops there
-  with the window left standing. A test that sets nothing to record to sees the failure as it was
-  thrown.
+  override on every window and page of the plugin's own, their pickers and menus among them, and
+  what they post to run later. WinForms runs them with nothing of the plugin's above them, wherever
+  KeePass pumps, so a click, a timer's tick or a repaint can be handled inside KeePass's own save or
+  lock. What a handler names it catches itself and puts on its window; the rest is recorded, and the
+  handler's work stops there with the window left standing. A test that sets nothing to record to
+  sees the failure as it was thrown.
 - **The connection thread**, where an escape ends the process.
 - **Each step of `Terminate`**: KeePass throws away whatever `Terminate` throws, so an escape would
   cost the steps after it, among them what lets go of KeePass's static window events, the socket and
@@ -2212,6 +2210,7 @@ does, once where a kind would record it over and over:
 - `Unattended.Post`, which catches what its posted work throws as the catch-all of the handler that
   posted it, followed across the post to KeePass's message queue, and what its reporter throws, for
   the reason the log does.
+
 **A pairing dialog's reading of the store adds no such place.** It runs at each tick of the
 dialog's countdown, inside a handler of the plugin's own windows, whose catch-all counts what no list
 names: the dialog marks the database unreadable in a `finally` where the reading did not complete,
@@ -2221,18 +2220,18 @@ Approve is taken over a reading nobody made.
 **The plugin's store adds no kind and no such place.** A write the application cannot finish is
 taken back in a `finally`, `StoreEntries.Apply`, so what was thrown goes on untouched to the
 writer's own filters, and every write is made inside a place of a kind already listed: the settings
-dialog's OK in the handler of that dialog's close, the rules a group's or an entry's dialog
-changed in the handler of that dialog's close, and keeping an authority in the chooser's
-handlers. The message of rules an OK did not keep is posted from that handler through
-`Unattended.Post`, and where KeePass is part way through work of its own it is shown from a
-handler of `Application.Idle` run through `WindowHandlers`, so it adds no place either.
-**That close handler never runs inside a save of the plugin's own.** A modal dialog's `FormClosed`
-is raised by the dialog's own loop and never by a pump running under it, so an OK pressed
-while a pairing's save pumps under the settings dialog is handled inside the pump, and the close
-comes once the save has returned: the writer's guard against a write inside a save does not
-meet the tab's OK there, `STORE.md` §627, and no place has to catch a refusal of it. Held by
-`ModalDialogCloseTests` and `TabOkBesideOwnSaveTests`, and for the close of a group's dialog by
-`NodeDialogOkBesideSaveTests`.
+dialog's OK in the handler of that dialog's close, the rules a group's or an entry's dialog changed
+in the handler of that dialog's close, keeping an authority or a store in its chooser's handlers,
+and a write made for a request, which comes back to its connection thread. The message of rules an
+OK did not keep is posted from that handler through `Unattended.Post`, and where KeePass is part way
+through work of its own it is shown from a handler of `Application.Idle` run through
+`WindowHandlers`, so it adds no place either. **That close handler never runs inside a save of the
+plugin's own.** A modal dialog's `FormClosed` is raised by the dialog's own loop and never by a pump
+running under it, so an OK pressed while a pairing's save pumps under the settings dialog is handled
+inside the pump, and the close comes once the save has returned: the writer's guard against a write
+inside a save does not meet the tab's OK there, `STORE.md` §627, and no place has to catch a refusal
+of it. Held by `ModalDialogCloseTests` and `TabOkBesideOwnSaveTests`, and for the close of a group's
+dialog by `NodeDialogOkBesideSaveTests`.
 
 **The message of a standing answer to a renewal that was not kept as given adds no place
 either.** The renewal handler asks for it on the connection thread, a kind already listed, once
