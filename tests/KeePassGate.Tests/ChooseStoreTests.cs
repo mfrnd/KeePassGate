@@ -119,6 +119,23 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_set_aside_is_listed_with_the_clients_keeping_it_would_admit()
+        {
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(new AuthorityService(_database.Store, NullGateLog.Instance).KeepStore(_foreign, reading.Found.Select(key => key.Name).ToList(), false).Succeeded, Is.True);
+            }
+
+            using (var reading = _database.Store.Read())
+            {
+                var set = StoreChoice.From(reading, _database.Store.Line, null, _log).Options.Single(option => option.Name == _own);
+                Assert.That(set.State, Is.EqualTo("set aside"));
+                Assert.That(set.CanKeep, Is.True);
+                Assert.That(set.Clients, Has.Count.EqualTo(1));
+            }
+        }
+
+        [Test]
         public void A_store_is_not_kept_while_a_press_made_over_the_store_that_stands_waits()
         {
             // The revocation or the name pressed over the store that stands would be written into
