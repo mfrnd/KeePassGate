@@ -1355,6 +1355,9 @@ namespace KeePassGate.Pairing
         /// **An approval let go ends the wait at once.** A lock takes every held approval away, so
         /// one still settling when KeePass locks is answered as the lock rather than written into
         /// the database a quick unlock opens again, after that unlock has closed its connection.
+        ///
+        /// **Asked twice a second and no more**, since an ask that finds KeePass free hashes the
+        /// database's file, which for a database opened from a URL downloads it, `DESIGN.md` §119.
         /// </remarks>
         internal static string Settled(
             IGateTarget target, TimeSpan wait, Func<IGateTarget, string> blocked, Func<bool> holding)
@@ -1363,7 +1366,7 @@ namespace KeePassGate.Pairing
             var waited = System.Diagnostics.Stopwatch.StartNew();
             while (answer != null && waited.Elapsed < wait && holding())
             {
-                System.Threading.Thread.Sleep(100);
+                System.Threading.Thread.Sleep(500);
                 answer = blocked(target);
             }
 

@@ -1011,6 +1011,18 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_KeePass_that_stays_busy_is_asked_no_more_than_twice_a_second()
+        {
+            var asked = 0;
+
+            Assert.That(
+                PairingHandler.Settled(null, TimeSpan.FromSeconds(1), target => "busy " + ++asked, () => true),
+                Is.EqualTo("busy " + asked));
+
+            Assert.That(asked, Is.InRange(2, 3), "once at first, and after each half second");
+        }
+
+        [Test]
         public void An_authority_set_aside_while_the_approval_settles_is_answered_no_invitation_with_nothing_spent()
         {
             // KeePass busy as the operator approves, then the authority the invitation was made

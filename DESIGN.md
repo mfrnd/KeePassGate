@@ -1745,7 +1745,7 @@ So the rules here:
   each read of it, and nothing for the whole. For a server that has stopped answering that is
   minutes, for every write and for every other write waiting behind it. A pairing and a renewal read
   the file on their connection thread as well, before the operator is asked and again after the
-  dialog.
+  dialog, at most five times in the two seconds a busy KeePass is given to settle.
 - **A plugin-wide write lock.** It closes the one race this design can close cheaply: two requests
   mutating the same entry at once. It does nothing about a user editing in the UI at the same
   moment, which stays exactly as unprotected as it is today.
