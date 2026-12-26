@@ -252,7 +252,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The row of a rule, a switch, an answer to renewals or a recycle bin.</summary>
-        /// <param name="told">The deletion records that tell of the object; none, and the row carries the object's text.</param>
+        /// <param name="told">The deletion records that tell of the object; none, and the row
+        /// carries the object's text.</param>
         private static SealRow ObjectRow(string objectText, Func<string, string> nodeTitle, Func<string, string> clientName, IReadOnlyList<string> told)
         {
             var identifiers = told.Count == 0 ? new[] { objectText } : told;
@@ -304,7 +305,10 @@ namespace KeePassGate.Ui
             return new[] { value }.Concat(by.TryGetValue(value, out told) ? told : Enumerable.Empty<string>());
         }
 
-        /// <summary>The rows of the decisions of a kind whose subject the database names nowhere, `STORE.md` §611.</summary>
+        /// <summary>
+        /// The rows of the decisions of a kind whose subject the database names nowhere, `STORE.md`
+        /// §611.
+        /// </summary>
         private static IEnumerable<SealRow> Unnamed(StoreLosses losses, string kind, string entry, string after, string sentence)
         {
             return losses.Unnamed

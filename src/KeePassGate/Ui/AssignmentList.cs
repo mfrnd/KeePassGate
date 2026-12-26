@@ -599,8 +599,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// A line's tooltip and the accessible name of the line and of its cells, both halves of its pair whichever cell is empty,
-        /// and a removed profile dimmed where it is shown.
+        /// A line's tooltip and the accessible name of the line and of its cells, both halves of
+        /// its pair whichever cell is empty, and a removed profile dimmed where it is shown.
         /// </summary>
         /// <remarks>
         /// The tooltip is laid out a fact to a line, the client key whole on a line of its own, as

@@ -46,8 +46,8 @@ namespace KeePassGate.Ui
         bool KeepWaiting { get; }
 
         /// <summary>
-        /// The reason a store is not kept and not sealed again now, or null where it can be: each is the
-        /// first press on the dialog, `STORE.md` §625 and §649.
+        /// The reason a store is not kept and not sealed again now, or null where it can be: each
+        /// is the first press on the dialog, `STORE.md` §625 and §649.
         /// </summary>
         string WithheldFirst { get; }
 
@@ -131,7 +131,10 @@ namespace KeePassGate.Ui
             get { return _records; }
         }
 
-        /// <summary>The live tree, read through: nothing on the tab changes a group or an entry of the operator's.</summary>
+        /// <summary>
+        /// The live tree, read through: nothing on the tab changes a group or an entry of the
+        /// operator's.
+        /// </summary>
         public IRuledNodes Nodes
         {
             get { return _database.Nodes; }
@@ -503,12 +506,12 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Logs what the seal that landed wrote, and keeps it for the audit's line: the stop's
-        /// reason, each version granting nothing by its object, each key the store was set aside for that the seal
-        /// keeps this store over by the first characters of its name, each damaged entry deleted by the
-        /// first characters of its identifier, each object that refuses after the seal, and each
-        /// version left out, `STORE.md` §625. What the write deleted and the stop it lifted are the
-        /// write's own, so a merge between the buffer's last reading and the write changes nothing
-        /// of what the line names.
+        /// reason, each version granting nothing by its object, each key the store was set aside
+        /// for that the seal keeps this store over by the first characters of its name, each
+        /// damaged entry deleted by the first characters of its identifier, each object that
+        /// refuses after the seal, and each version left out, `STORE.md` §625. The entries
+        /// the write deleted and the stop it lifted are the write's own, so a merge between the
+        /// buffer's last reading and the write changes nothing the line names.
         /// </summary>
         private void Seal(StoreAct seal, StoreSealed lifted)
         {
@@ -714,7 +717,10 @@ namespace KeePassGate.Ui
         /// <summary>Why the store was stopped, as the store the write was planned over held it.</summary>
         public string Stopped { get; private set; }
 
-        /// <summary>The identifiers of the versions granting nothing and the keep records the seal wrote, without its ledger.</summary>
+        /// <summary>
+        /// The identifiers of the versions granting nothing and the keep records the seal wrote,
+        /// without its ledger.
+        /// </summary>
         public IReadOnlyList<string> Written { get; private set; }
 
         /// <summary>The identifiers of the entries the seal deleted as damage.</summary>

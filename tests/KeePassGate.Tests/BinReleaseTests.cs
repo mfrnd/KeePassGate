@@ -335,8 +335,8 @@ namespace KeePassGate.Tests
         public void A_release_of_the_group_the_database_names_as_its_bin_by_OK_is_not_written_and_the_log_gives_the_reason(bool afterAName)
         {
             // The Recycle Bin tab of the same dialog names the former bin as the bin, which
-            // KeePass's OK writes before the tab's buffer is written; with a name held before the release,
-            // the release is composed over the store the name leaves.
+            // KeePass's OK writes before the tab's buffer is written; with a name held before the
+            // release, the release is composed over the store the name leaves.
             WithAFormerBin();
             var pending = new PendingDatabase(_database, _log);
             if (afterAName)

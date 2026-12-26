@@ -20,8 +20,8 @@ namespace KeePassGate.Tests.Gallery
     /// This page has more bands than any other and they come and go: a database with no authority
     /// shows a line where the facts would be and three buttons of which only Create can be pressed,
     /// and a database with an invitation outstanding grows a code, a box to copy it out of and a
-    /// line on the time it lasts. It is also where the wording is doing the most work, so it is the page where
-    /// a sentence that has grown a line longer than the room shows up first.
+    /// line on the time it lasts. It is also where the wording is doing the most work, so it is the
+    /// page where a sentence that has grown a line longer than the room shows up first.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]

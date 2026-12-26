@@ -41,7 +41,10 @@ namespace KeePassGate.Store
 
             public string Reason { get; private set; }
 
-            /// <summary>Whether a later release wrote what holds the store back, <see cref="StoreReading.Later"/>.</summary>
+            /// <summary>
+            /// Whether a later release wrote what holds the store back,
+            /// <see cref="StoreReading.Later"/>.
+            /// </summary>
             public bool Later { get; private set; }
 
             /// <summary>Every entry that is damage under the key that stands, in the order the entries were walked.</summary>
