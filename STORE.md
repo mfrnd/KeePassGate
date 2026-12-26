@@ -1058,8 +1058,8 @@ over a store with no room left, leaves the store whole with room; a revocation o
 is refused at the press naming the compaction and taken once a compaction is held before it, and
 naming the start over a store with no item left; and over that store Allow renewal, which adds no
 item, is held and written at OK; by `AuthorityPanelTests`, which withholds each button with its
-line, states the line of a full store over the store a Delete left without room and over a frozen
-store, and refuses a Delete there before its question; by `DatabaseProfilesTests`, which refuses a
+line, states the line of a full store over a store with no item left, and refuses a Delete there
+before its question; by `DatabaseProfilesTests`, which refuses a
 name added there; by `StoreWriteTests`, where a store with no item left takes a write that adds
 none; and over real databases by `GrantEditorInRealDialogsTests` and `DatabaseWriterTests`, which
 tell the store full and what makes room. The admissions are

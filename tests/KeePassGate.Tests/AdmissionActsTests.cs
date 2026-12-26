@@ -329,6 +329,36 @@ namespace KeePassGate.Tests
             Assert.That(act.Records.Single().Member("renewed"), Is.Empty, "a certificate that admitted nobody ends nothing renewed from it");
         }
 
+        [TestCase("nothing", true)]
+        [TestCase("a statement that took it away", false)]
+        [TestCase("a deletion record of its admission", false)]
+        [TestCase("a revocation of its client", false)]
+        [TestCase("another certificate's admission alone", false)]
+        public void A_press_on_a_certificate_writes_at_OK_while_something_is_left_to_end(string arrived, bool writes)
+        {
+            var store = new ComposedStore(One);
+            var admission = Admission(_first, Client(_first), null);
+            store.Add(arrived == "another certificate's admission alone" ? Admission(_second, Client(_second), null) : admission);
+            var before = new ComposedStore(One);
+            before.Add(admission);
+            var act = AdmissionActs.TakeAway(before.Read(), Key(_first));
+
+            switch (arrived)
+            {
+                case "a statement that took it away":
+                    store.Add(Withdrawn(_first, string.Empty, Key(_fourth)));
+                    break;
+                case "a deletion record of its admission":
+                    store.Deleted.Add(admission.Identifier);
+                    break;
+                case "a revocation of its client":
+                    store.Add(StoreComposer.Record(One, "revoked", "client:" + Client(_first), StoreComposer.Content(("client", Client(_first)))));
+                    break;
+            }
+
+            Assert.That(act.Again(store.Read()), writes ? Is.Not.Null : (NUnit.Framework.Constraints.IResolveConstraint)Is.Null);
+        }
+
         [Test]
         public void A_store_with_no_key_is_given_no_act()
         {

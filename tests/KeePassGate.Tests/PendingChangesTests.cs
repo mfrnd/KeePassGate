@@ -273,13 +273,7 @@ namespace KeePassGate.Tests
 
             // Made apart, as a copy merged in brings it: it names nothing the press was shown.
             var given = passed ? RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(-1)) : RenewalRefusal.Forever();
-            using (var reading = live.Store.Read())
-            {
-                string refused;
-                var apart = RenewalActs.Refuse(reading, key, given, Array.Empty<string>(), out refused);
-                Assume.That(live.Store.Write(new[] { apart }).Taken, Is.True, refused);
-                apart.Forget();
-            }
+            RefuseApart(live, key, given);
 
             Assert.That(AnswerOf(pending, key).IsForever, Is.EqualTo(!passed),
                 "the page shows the answer given since while the dialog is still open");
@@ -289,6 +283,25 @@ namespace KeePassGate.Tests
             Assert.That(AnswerOf(live, key), Is.Not.Null, "the answer made apart stands");
             Assert.That(log.Warnings.Select(entry => entry.Message),
                 Has.Some.Contains("an answer the press was not shown still stands"));
+        }
+
+        [Test]
+        public void A_second_press_after_an_answer_made_apart_arrived_lifts_what_both_presses_were_shown()
+        {
+            // The first press takes its refusal off the page, so the second is shown the refusal a
+            // merge brought and no other, and the buffer keeps a single press for the client.
+            var live = Keyed();
+            var key = new string('d', 64);
+            StoreSeeds.Refuse(live.Store, key, RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(1)));
+
+            var pending = new PendingDatabase(live, new RecordingGateLog());
+            Assume.That(Lift(pending, key), Is.Null);
+            RefuseApart(live, key, RenewalRefusal.Forever());
+            Assume.That(AnswerOf(pending, key).IsForever, Is.True, "refused again on the page");
+            Assert.That(Lift(pending, key), Is.Null);
+
+            Assert.That(pending.Apply(), Is.True);
+            Assert.That(AnswerOf(live, key), Is.Null, "neither refusal stands");
         }
 
         [Test]
@@ -364,6 +377,18 @@ namespace KeePassGate.Tests
 
             var written = pending.Store.Write(new[] { act });
             return written.Taken ? null : written.Reason;
+        }
+
+        /// <summary>A refusal made apart, as a copy merged in brings it: it names nothing that stands here.</summary>
+        private static void RefuseApart(IGateDatabase live, string key, RenewalRefusal given)
+        {
+            using (var reading = live.Store.Read())
+            {
+                string refused;
+                var apart = RenewalActs.Refuse(reading, key, given, Array.Empty<string>(), out refused);
+                Assume.That(live.Store.Write(new[] { apart }).Taken, Is.True, refused);
+                apart.Forget();
+            }
         }
 
         private static RenewalRefusal AnswerOf(IGateDatabase database, string client)
