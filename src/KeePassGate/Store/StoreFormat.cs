@@ -29,8 +29,9 @@ namespace KeePassGate.Store
     /// pass over, damaged, under a key the operator did not keep, or stripped of its strings, is
     /// recognized all the same. What follows is that an ordinary entry whose identifier happens to
     /// begin with a tag is taken for a record as well, which a random identifier meets about once
-    /// in 17 million entries for each kind and each store key the file holds, `STORE.md` §621. A
-    /// copy of a record is recognized by its content instead, since a copy's identifier is new.
+    /// in 17 million entries for each kind and each store key the file holds, `STORE.md` §621, and
+    /// which the maker of a file merged in can choose, §633. A copy of a record is recognized by
+    /// its content instead, since a copy's identifier is new.
     /// </remarks>
     public static class StoreFormat
     {

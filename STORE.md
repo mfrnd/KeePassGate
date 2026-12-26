@@ -5544,7 +5544,12 @@ leaves out:
 **What follows from telling a record by its tag.** An ordinary entry of the operator's whose
 identifier begins with a tag is absent too: a random identifier meets a given tag about once in 17
 million entries (§621), and the tag of some kind of §658 under a single store key as many times as
-often as the table has kinds.
+often as the table has kinds. **The meeting can also be chosen** (as measured): the maker of a file
+picks its store key, and a million tries, less than a minute, find a key whose tag is the start of
+the identifier of a given entry. Once a merge has brought that file's authority in, the entry is
+absent for the API, also after the operator keeps the database's own store, since the key set aside
+is still a key found. It is back once the entries under that key are deleted for good. A program
+loses sight of an entry this way and gains nothing.
 Where the file holds no key, nothing outside the plugin's groups is told as the store's, and a
 record there reads as an entry holding a title and notes, every string of the store left out.
 
