@@ -105,6 +105,28 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_port_another_program_holds_on_every_address_is_refused_with_the_reason_in_the_window()
+        {
+            // Windows answers access denied here, and address in use for a second listener.
+            // The port is held and not listened on, since listening on every address raises the
+            // question of the Windows firewall, over the whole desktop.
+            using (var holder = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp) { ExclusiveAddressUse = true })
+            {
+                holder.Bind(new IPEndPoint(IPAddress.Any, 0));
+                var held = ((IPEndPoint)holder.LocalEndPoint).Port;
+
+                using (var refused = new GateListener(
+                    new GateOptions { Port = held }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
+                {
+                    Assert.That(refused.Start(), Is.False);
+                    Assert.That(refused.IsListening, Is.False);
+                    Assert.That(refused.Refusal, Does.Contain(held.ToString(CultureInfo.InvariantCulture)));
+                    Assert.That(KeePassGate.Ui.GateStatusForm.Advice(refused), Does.Contain(refused.Refusal));
+                }
+            }
+        }
+
+        [Test]
         [NonParallelizable]
         public void A_port_that_could_not_be_taken_leaves_no_socket_behind()
         {
