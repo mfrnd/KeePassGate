@@ -359,6 +359,40 @@ def test_the_client_carries_on_as_the_new_identity(
     assert paired.credentials.expires == "2127-01-02T03:04:05Z"
 
 
+def test_a_client_that_renewed_goes_by_the_expiry_of_the_new_certificate(
+    tmp_path: Path,
+    gate: FakeGate,
+    authority: Authority,
+    bundle: dict[str, Any],
+    renewing: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Judged by the old certificate, it would refuse its own requests before dialing once that
+    # certificate expired, and advise pairing again.
+    old = authority.issue(
+        "agent-invented",
+        x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH,
+        "short.pem",
+        valid=(timedelta(days=-1), timedelta(minutes=10)),
+    )
+    client = GateClient(
+        credentials_module.save(
+            tmp_path / "kept",
+            gate.port,
+            bundle_for(
+                authority, old, "2126-08-15T09:00:00Z", client_key=bundle["clientKey"]
+            ),
+        ),
+        connection_timeout=PEER_TIMEOUT,
+    )
+    client.renew()
+    passed = old.certificate.not_valid_after_utc + timedelta(minutes=30)
+    monkeypatch.setattr(transport, "now", lambda: passed)
+
+    client.get("/gate/whoami")
+    assert gate.requests[-1] == ("GET", "/gate/whoami")
+
+
 def test_a_client_built_to_read_a_kilobyte_still_renews_and_gives_the_old_certificate_up(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate
 ) -> None:
@@ -1320,13 +1354,15 @@ def test_a_renewed_identity_with_no_copy_beside_it_is_not_named(
     assert str(staging) not in str(refused.value)
 
 
+@pytest.mark.parametrize("cut", [False, True], ids=["whole", "a file cut short"])
 def test_an_identity_paired_again_beside_a_stopped_renewal_is_never_named_to_be_written_over(
-    gate: FakeGate, authority: Authority, paired: GateClient, renewing: Gate
+    gate: FakeGate, authority: Authority, paired: GateClient, renewing: Gate, cut: bool
 ) -> None:
     # Pairing again leaves the directories beside the identity alone, so the renewed identity and
     # the copy a crash left stay beside an identity whose key nothing else holds. A password that
     # does not open that key is no reason to advise copying the renewed identity over it, which
-    # would destroy the key for an identity that may have been taken away since.
+    # would destroy the key for an identity that may have been taken away since. Nor is a file of
+    # the new pairing that is cut short, which alone looks as a stopped renewal leaves one.
     where, staging, retired = killed_writing(paired, credentials_module.DETAILS_FILE)
     again = authority.issue(
         "agent-invented", x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH, "paired-again.pem"
@@ -1337,6 +1373,9 @@ def test_an_identity_paired_again_beside_a_stopped_renewal_is_never_named_to_be_
         bundle_for(authority, again, "2126-06-07T08:09:10Z", client_key="e3" * 32),
         key_password="an invented password",
     )
+    gate_key = where / credentials_module.GATE_KEY_FILE
+    if cut:
+        gate_key.write_bytes(gate_key.read_bytes()[:16])
 
     with pytest.raises(StorageError) as refused:
         GateClient.open(where, connection_timeout=PEER_TIMEOUT, key_password="not that password")
@@ -1668,6 +1707,41 @@ def test_a_copy_of_the_identity_in_place_is_forgotten_rather_than_given_up(
     assert renewal.retired is None
     assert not copy.exists()
     assert [path for _, path in gate.requests] == ["/gate/renew", "/gate/certificate"]
+
+
+@pytest.mark.parametrize(
+    ("beside", "kind"),
+    [
+        ("default.renewing", "a copy of the identity in place"),
+        ("default.renewing", "expired"),
+        ("default.renewing", "refused"),
+        ("default.retired", "a copy of the identity in place"),
+        ("default.retired", "expired"),
+    ],
+)
+def test_a_key_nothing_can_use_is_forgotten_though_the_renewal_is_refused(
+    gate: FakeGate,
+    authority: Authority,
+    paired: GateClient,
+    renewing: Gate,
+    bundle: dict[str, Any],
+    renewed_certificate: Issued,
+    beside: str,
+    kind: str,
+) -> None:
+    # A renewal that succeeds clears both directories in any case, so only a renewal that fails
+    # shows that the key went before the operator was asked.
+    left = {"expired": expired(authority, bundle), "refused": renewing.renewed}.get(kind, bundle)
+    if kind == "refused":
+        renewing.refused.add(der(renewed_certificate))
+    kept = paired.credentials.directory.with_name(beside)
+    credentials_module.save(kept, gate.port, left)
+    renewing.renewal = (403, json.dumps({"error": "refused"}))
+
+    with pytest.raises(RenewalRefused):
+        paired.renew()
+
+    assert not kept.exists()
 
 
 @pytest.mark.parametrize("held", credentials_module.FILES)
