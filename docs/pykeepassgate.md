@@ -38,8 +38,8 @@ standard library.
 
 ## Pair
 
-The operator hands over an invitation from the **KPG** tab ([`pairing.md`](pairing.md)). Pairing blocks
-while they read the dialog, which is the slow half and is meant to be.
+The operator hands over an invitation from the **KPG** tab ([`pairing.md`](pairing.md)). Pairing
+blocks while they read the dialog, which is the slow half and is meant to be.
 
 ```shell
 pykeepassgate pair --name agent-invented --profile-name reader
@@ -254,12 +254,12 @@ anything. Either raises `IncompatibleGate` naming both versions, and the command
 it. `pykeepassgate --version` names the client's own version, the other half of the comparison,
 where `status` names the gate's.
 
-`GateClient.open()` reads the credentials pairing stored, or the last renewal. Pass `profile=` where more than one
-identity is kept on the machine. **Every setting is passed by name**: after the identity, which is
-the credentials for `GateClient`, the directory and the profile for `GateClient.open`, the port and
-the invitation for `Pairing`, and the invitation and the name for `api.pair`, whose port is a
-setting like the rest, everything is keyword only, so a setting added later never changes what an
-argument already written means.
+`GateClient.open()` reads the credentials pairing stored, or the last renewal. Pass `profile=` where
+more than one identity is kept on the machine. **Every setting is passed by name**: after the
+identity, which is the credentials for `GateClient`, the directory and the profile for
+`GateClient.open`, the port and the invitation for `Pairing`, and the invitation and the name for
+`api.pair`, whose port is a setting like the rest, everything is keyword only, so a setting added
+later never changes what an argument already written means.
 
 ## Give up an identity
 
@@ -332,8 +332,9 @@ directory, and then gives the old certificate up by presenting it. `--lifetime` 
 proposal, as on `pair`, and `expires` is what the operator picked. If KeePass is still busy a moment
 after they approve, nothing is issued yet and the gate holds the approval, stating until when:
 `renew` asks again by itself, budget or none, and the renewal is written without the dialog. Only
-once that moment has passed, or KeePass locked in between, is `GateBusy` raised, with
-`held_until` stating when it ran out, and asking again then shows them the dialog again.
+once that moment has passed or is nearer than the pause before the next request, or KeePass locked
+in between, is `GateBusy` raised, with `held_until` stating when it ran out, and asking again then
+shows them the dialog again.
 
 The new identity is written into a directory ending `.renewing` and a copy of the old identity into
 a directory ending `.retired`, both directories made before the operator is asked, so that a
@@ -478,8 +479,8 @@ given up stops giving it up there, and `renew` returns all the same: `renewal.st
 the callback raised, or the `TypeError` for what it handed back, `unrevoked` the refusal it was
 called to wait out, and `retired` where the old identity is kept. `stopped_by` is `None` otherwise.
 A `dial` of the program's own that raises there is reported the same way, with a `TransportError` as
-`unrevoked`. Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the callback raises
-leaves `renew` as it came, with the renewal made all the same.
+`unrevoked`. Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the
+callback raises leaves `renew` as it came, with the renewal made all the same.
 
 ## Reach a KeePass on another machine
 
@@ -768,9 +769,10 @@ first: [a value over several lines](#what-a-text-may-hold), such as a key in PEM
 send. A prompt on Windows refuses a paste of several lines the same way, along with an arrow or
 an editing key, which would add two characters to the value. On Linux and macOS the terminal hands
 over the first line alone, so check the length `add` and the other commands report on standard
-error for a value typed or pasted. **A value piped in is read to the end of input**, and whatever sends it must close the
-pipe: a producer that sends its line and holds the pipe open holds the command with it. The same
-holds for every value read this way, an invitation and a field's value among them.
+error for a value typed or pasted. **A value piped in is read to the end of input**, and whatever
+sends it must close the pipe: a producer that sends its line and holds the pipe open holds the
+command with it. The same holds for every value read this way, an invitation and a field's value
+among them.
 
 **`expires` is when the entry expires**: a moment with its time zone, `"auto"` on a create for
 whatever KeePass's options give every new entry, or `False` for none, which on an update takes an
@@ -1334,20 +1336,20 @@ except api.RouteRefused:
 
 | Exception | Meaning and remedy |
 | --- | --- |
-| `DatabaseLocked` | The database is locked. Wait, and try again. Raised two ways. Before the request is sent, when the certificate the handshake was answered with is the one only a locked database has, so nothing is handed over first. And as the gate's `503 locked`, which it answers to every request while the database is locked: the nodes are still there, and nothing was done. A request under way as the database locks usually meets `TransportError` instead, because the gate closes its connection. |
-| `GateBusy` | The gate cannot serve this right now. A write meets it while a dialog is open on what the write would change, while KeePass waits for an answer to a message box or another window of Windows' own, when KeePass is still part way through something of its own, such as saving, importing, exporting or running XML Replace, after the 30 seconds a write waits for it, when its save would stop to ask the operator something, such as a database file changed on disk, or when other writes kept it waiting more than 20 seconds. A read meets it, and so does a write as it is first asked about, when KeePass's own thread could not be held still for it within ten seconds, which is KeePass busy with something it does not pause in, such as deriving a key. Retry. From `pair` or `renew`, `held_until` set means the operator approved and the gate held the approval until that moment, which has passed: asking again shows the dialog again. |
+| `DatabaseLocked` | The database is locked, or KeePass is due to lock it. Wait, and try again. Raised two ways. Before the request is sent, when the certificate the handshake was answered with is the one only a locked database has, so nothing is handed over first. And as the gate's `503 locked`, which it answers to every request while the database is locked, and from the moment KeePass's own deadline to lock it has passed: the nodes are still there, and nothing was done. A request under way as the database locks usually meets `TransportError` instead, because the gate closes its connection. |
+| `GateBusy` | The gate cannot serve this right now. A write meets it while a dialog is open on what the write would change, the OTP Generator Settings dialog counting for every entry, while the TAN wizard or XML Replace is open on the database, while KeePass waits for an answer to a message box or another window of Windows' own, when KeePass is still part way through something of its own, such as saving, importing, exporting or running XML Replace, after the 30 seconds a write waits for it, when its save would stop to ask the operator something, such as a database file changed on disk, or when other writes kept it waiting more than 20 seconds. A read meets it, and so does a write as it is first asked about, when KeePass's own thread could not be held still for it within ten seconds, which is KeePass busy with something it does not pause in, such as deriving a key, or part way through a merge, which a synchronize, an import and XML Replace run. A read that holds that thread for more than five seconds meets it as well, and can meet it again each time it is asked. Retry. From `pair` or `renew`, `held_until` set means the operator approved and the gate held the approval until that moment, which has passed or is nearer than the pause before the next request: asking again after it shows the dialog again. |
 | `AuthorityUndecided` | The database holds more than one certificate authority, because copies of it that each made an authority of their own met in a synchronize, and the operator has not yet kept any of them. The gate answers this to every request until somebody chooses at KeePass, which asks on its own screen, so it waits on a person rather than ending on its own. It is answered to a client whose own authority is among them. A client whose authority is gone cannot connect to the database any more, and a request of its own that was already under way meets `NotAdmitted`, or `PairingError` on an invitation made under that authority; it pairs again on a new invitation. A client of an authority that is not kept stops reaching the database once another authority is kept, and pairs again. |
 | `StoreLost` | The database's file holds no store key any more, as the entry that carried it, deleted for good in KeePass or by a synchronize, leaves it. Only a gate that was serving the database when the key went answers this, with the host certificate it served with, and only until the database is locked or closed; after that nothing answers. It ends when the operator creates an authority again at KeePass, after which this client pairs again, so nothing here waits it out. |
-| `StoreSplit` | The database holds the plugin's store under more than one store key, because a copy that made a store of its own met this one in a synchronize, and the operator has not yet kept one. The gate answers this to every request, pairing included, until somebody chooses at KeePass, so it waits on a person and nothing here waits it out. A client of the store that is not kept reaches nothing afterwards and pairs again. |
-| `StoreOutdated` | The plugin serving the database does not read its store: a later release raised the store or wrote a record of a kind this release does not know, or the store was written before this release's format. The gate answers this to every request until the plugin on that machine is updated, or the operator starts the store again. Nothing here waits it out. |
-| `StoreStopped` | The database's store is not whole, as a record of the plugin's edited or deleted by hand, or a merge that lost part of it, leaves it. The gate answers this to every request until the operator seals the store again at KeePass. Nothing here waits it out. |
-| `StoreFrozen` | The database's store has no room for its next write, so the gate writes nothing into it, and answers this to pairing, to a renewal and to giving a certificate up, and to a change to the operator's entries only where the change leaves the database's recycle bin with no record and the store has no room for that record, the change taken back: every other route is served as before. A certificate given up meeting it stays admitted, and a renewing client's certificate still works. It ends when the operator gives the store room at KeePass, with Compact store on the KPG tab's Store page or by starting the store again. Nothing here waits it out. |
-| `GateUnavailable` | The base of every class above from `GateBusy` on, so catching it catches every `503`, and raised on its own for a `503` whose word this client does not know, or that names none. A `503` to a `head` names its word as well, in `KPG-Unavailable`, since its answer carries no body, so it is `GateBusy`, `DatabaseLocked` or `AuthorityUndecided` and waited out as a `get` is. `.error` is the word, and `.retry_after` the delay the gate asked for. No budget waits it out, because nothing on this side knows what ends it. |
+| `StoreSplit` | The database holds the plugin's store under more than one store key, because a copy that made a store of its own met this one in a synchronize, and the operator has not yet kept one. The gate answers this to every request, pairing included, until somebody keeps one or starts the store again at KeePass. Nothing here waits it out. A client of a store that is not kept reaches nothing afterwards and pairs again, and so does every client once the store is started again. |
+| `StoreOutdated` | The plugin serving the database does not read its store: a later release raised the store or wrote a record of a kind this release does not know, or the store was written before this release's format. The gate answers this to every request until the plugin on that machine is updated, or the operator starts the store again, after which this client pairs again. Nothing here waits it out. |
+| `StoreStopped` | The database's store is not whole, as a record of the plugin's edited or deleted by hand, or a merge that lost part of it, leaves it. The gate answers this to every request until the operator at KeePass seals the store again, or starts it again, after which this client pairs again. Nothing here waits it out. |
+| `StoreFrozen` | The database's store has no room for its next write, and compacting it would give none, so the gate writes nothing into it, and answers this to pairing, to a renewal and to giving a certificate up, and to a change to the operator's entries only where the change leaves the database's recycle bin with no record and the store has no room for that record, the change taken back: every other route is served as before. A certificate given up meeting it stays admitted, and a renewing client's certificate still works. It ends when the operator starts the store again at KeePass, after which this client pairs again. Nothing here waits it out. |
+| `GateUnavailable` | The base of every class above, so catching it catches every `503`, and raised on its own for a `503` whose word this client does not know, or that names none. A `503` to a `head` names its word as well, in `KPG-Unavailable`, since its answer carries no body, so it raises the class a `get` would. `.error` is the word, and `.retry_after` the delay the gate asked for. No budget waits out a word this client does not know, because nothing on this side knows what ends it. |
 | `NotAdmitted` | The gate does not admit this certificate: it was never admitted, it was revoked, or it has expired. One that has expired by this machine's clock, by more than the five minutes a clock running ahead of the gate's is allowed, is named as expired, with the moment, before anything is dialed, rather than left for the gate to refuse as it refuses a stranger. To go on reaching the gate, pair again: a renewal needs a certificate that has not expired. To give the identity up, `revoke` removes what is stored for it, and `forget` from a program. A client kept open while another program renewed or paired into its directory is told to open the identity again, which is all it takes. |
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. If the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
-| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#what-a-text-may-hold), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#what-a-text-may-hold), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` alone: a value it will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.SECONDS` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |
@@ -1375,7 +1377,7 @@ except api.RouteRefused:
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
 | `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
-**The ones that are worth waiting out state so on the wire.** `GateUnavailable` and the three
+**The ones that are worth waiting out state so on the wire.** `GateUnavailable` and the classes
 beneath it are the gate answering `503`, and every `503` it sends carries `Retry-After: 2`. The same
 number whichever refusal it is, because how long a lock, an import or a choice between two
 authorities lasts is the operator's business rather than the gate's. Nothing waits unless asked to:
@@ -1386,7 +1388,8 @@ KeePass was still busy a moment later: then nothing was issued yet, the gate hol
 exactly that request, and `held_until` states until when. Both ask again by themselves until then,
 every `Retry-After`, whatever the busy budget states and within the six minutes the gate gives them,
 and the approval is written without the dialog. A `GateBusy` with `held_until` that reaches a caller
-is one whose moment passed: asking again puts the dialog in front of the operator a second time.
+is one whose moment has passed or is nearer than that pause: asking again puts the dialog in front
+of the operator a second time.
 
 **`pair`, `renew` and `revoke_certificate` can meet a store's refusal after the gate accepted the
 request.** Each writes into the database, and the gate looks at the plugin's store again as it
@@ -1435,7 +1438,7 @@ for the refusal. That clears as those connections end, so asking again shortly m
 
 ## Wait out a refusal instead of reporting it
 
-Three budgets, in seconds, one for each word a `503` is known to carry, and all three are off
+Three budgets, in seconds, one for each refusal this client waits out, and all three are off
 unless they are given. Each states how long this client will go on asking again, waiting what the
 gate asked for between tries: `retry_busy_timeout` for `GateBusy`, `retry_locked_timeout` for
 `DatabaseLocked` and `retry_undecided_timeout` for `AuthorityUndecided`, and on the command line
@@ -1469,22 +1472,23 @@ own. A write is not affected, since the gate puts the tag it leaves in the body.
 in the middle of something, mostly something of its own that will finish, saving or importing, and
 sometimes something only the operator ends: a dialog open on what the write would change, or a
 database file changed on disk, which KeePass asks about at the next save. **That last busy is what
-a `500 not verified` leaves behind**, since such a write leaves the file disagreeing with what
-KeePass wrote, so until the operator saves the database in KeePass and answers what it asks, every
-write to that database is `GateBusy`, from whichever client, a write that would otherwise have been
-a `404` or a `409` included, and no busy budget outlasts that. A locked KeePass is waiting for a
-person to come back to their desk, and the lock can have arrived on its own from an idle timeout, a
-minimize, a Windows lock or a suspend. An undecided database is waiting for a person to keep one of
-several authorities, which is rare, and can end with this client's authority not kept, after which
-nothing it waits for will come. An agent willing to wait thirty seconds for the first may want to
-wait an hour for the second, and not at all for the third.
+a `500 not verified` leaves behind**, where the file is not as KeePass last read or wrote it. Until
+the operator saves the database in KeePass and answers what it asks, every write to that database is
+`GateBusy`, from whichever client, a write that would otherwise have been a `404` or a `409`
+included, and no busy budget outlasts that. If the file only could not be read back, the next write
+goes through, so a write answered so is looked for before it is sent again. A locked KeePass is
+waiting for a person to come back to their desk, and the lock can have arrived on
+its own from an idle timeout, a minimize, a Windows lock or a suspend. An undecided database is
+waiting for a person to keep one of several authorities, which is rare, and can end with this
+client's authority not kept, after which nothing it waits for will come. An agent willing to wait
+thirty seconds for the first may want to wait an hour for the second, and not at all for the third.
 
 **Nothing else is retried.** A `404`, a `409`, a `400`, a `500` or a `TransportError` is raised the
 moment it arrives: waiting cannot fix any of them, and after two of them a write may have landed,
 a `500 not verified` or `internal error` and a `TransportError` once the request was on its way,
-so sending it again is a decision for the caller rather than for this client. Nor is a `503` whose
-word none of the three names, which is `GateUnavailable` itself: nothing on this side knows what
-ends it. **A create of an entry is the exception**, sent again under a budget of its own,
+so sending it again is a decision for the caller rather than for this client. Nor is any other
+`503`: the store's wait on the operator, and nothing on this side knows what ends a word this client
+does not know. **A create of an entry is the exception**, sent again under a budget of its own,
 `retry_create_timeout`, which waits unless told not to, since its create key makes every try of it
 the same create, and left `CreateUncertain` where it may have landed: [Write](#write) has it.
 
@@ -1501,11 +1505,13 @@ on, and one that goes on answering, however slowly, is not: a program that needs
 whole call puts one around the call. Given for one call, it bounds that call's waits, and the
 status route a client asks before its first request waits the client's own, since it waits on
 nothing. **A refusal is not always quick either**: a pairing's or a renewal's `503 busy` comes
-after the gate waited up to two minutes for the screen and two and a quarter more for KeePass to
-put the dialog up, and a write's after up to twenty seconds for its turn, so a busy budget of ten
-seconds can hold a pairing for six attempts of up to four and a quarter minutes each, the first and
-five more; the budget counts only the pauses between them, two seconds each. A create's
-`retry_create_timeout` alone is read off a clock, as [Write](#write) explains.
+after the gate waited up to two and a quarter minutes for the screen and for KeePass to put the
+dialog up, both together, and a write's after up to fifty seconds for its turn, so a busy budget of
+ten seconds can hold a pairing for six attempts of up to two and a quarter minutes each, the first
+and five more; the budget counts only the pauses between them, two seconds each. A create's
+`retry_create_timeout` alone is read off a clock, as [Write](#write) explains. **A renewal gives
+each of its exchanges the whole budget**: the renewal itself, giving the old certificate up, and any
+check of a certificate an earlier renewal left.
 
 **A program can be told of each wait, and end it there.** `on_wait`, given to `GateClient.open` or
 to `api.pair`, is called before every wait the client makes on a refusal, as `on_wait(error,

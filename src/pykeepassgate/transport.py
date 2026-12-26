@@ -131,7 +131,7 @@ _LONGEST_UNINTERRUPTED = 0.5
 
 #: How long to go on waiting out a `503 busy`, in seconds, and `None` for not waiting at all, which
 #: is what a client does unless it is told otherwise: the refusal is raised, and what to do about it
-#: is the caller's. There is one budget for each word a `503` is known to carry, because the three
+#: is the caller's. There is one budget for each refusal this client waits out, because the three
 #: end differently and an agent willing to wait out one is not necessarily willing to wait out
 #: another, which one number could not say. Busy is KeePass in the middle of something of its own:
 #: an operation ends by itself, while a dialog holding what the write touches ends when the operator
@@ -145,8 +145,8 @@ DEFAULT_RETRY_LOCKED_TIMEOUT: float | None = None
 
 #: The same for a `503 undecided`: a database holding two authorities that nobody has chosen
 #: between yet. It is rare, it lasts until somebody chooses at KeePass, and it can end with the
-#: authority this client belongs to not kept, which no amount of waiting mends. A `503` whose word
-#: this client does not know is waited out by none of the three.
+#: authority this client belongs to not kept, which no amount of waiting mends. Any other `503` is
+#: waited out by none of the three.
 DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 
 #: How long `create_entry` goes on sending a create again whose answer was lost, in seconds from the
@@ -584,11 +584,12 @@ class Budget:
     what the caller was asked about; what the attempts themselves take is bounded separately, one
     wait on the socket at a time, by `connection_timeout`. Measuring elapsed time instead would
     mix the two into one number that answers for neither. **A refusal is not always quick**: a
-    pairing's or a renewal's `503 busy` comes after the gate waited up to two minutes for the
-    screen, and a write's after up to twenty seconds for its turn at the database, so a busy
-    budget of ten seconds can hold a pairing for six attempts of up to two minutes each, the first
-    and five more, with the gate's two seconds between each. The budget bounds the pauses between
-    attempts, and the call is the caller's to bound.
+    pairing's or a renewal's `503 busy` comes after the gate waited up to two and a quarter minutes
+    for the screen and for KeePass to put the dialog up, both together, and a write's after up to
+    fifty seconds for its turn at the database, so a busy budget of ten seconds can hold a pairing
+    for six attempts of up to two and a quarter minutes each, the first and five more, with the
+    gate's two seconds between each. The budget bounds the pauses between attempts, and the call is
+    the caller's to bound.
 
     A budget of `None` is no retry at all, which is the default for every `503`: the refusal is
     raised exactly as it was before any of this existed. **A create's deadline is the one bound
@@ -640,7 +641,9 @@ class Budget:
 
 
 class Retry:
-    """The three budgets, one per word a `503` is known to carry, spent by one call only.
+    """The three budgets, one for each refusal waited out, spent by one exchange only.
+
+    A renewal makes several exchanges, and each has the whole of every budget.
 
     **And a fourth, for an approval the gate is holding**, which only `pair` and `renew` give.
     A `503 busy` carrying `heldUntil` is an operator's approval KeePass was too busy to write,

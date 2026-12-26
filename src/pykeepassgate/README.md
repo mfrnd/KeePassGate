@@ -183,16 +183,17 @@ lists every one with its remedy.
 **The `503`s are the only refusals this client will wait out**, with the lock read off the
 certificate only a locked database answers the handshake with, which is waited out as `503 locked`
 is, and only when a budget is given for its word. Each `503` carries a `Retry-After` giving when to
-come back, the lock two seconds, and each of the three budgets, a budget for each word, is how long
-to go on doing that. All three are off by default, so a refusal is raised exactly where it happened,
-and a word none of them names is raised at once whatever they are set to. Nothing else is retried
-but a create whose answer was lost, as [Use](#use) explains, because waiting fixes none of the rest.
-`on_wait=`, on `GateClient.open` and on `pair`, is called before each wait with the refusal, or the
-`CreateUncertain` a create sent again would end with, and the seconds about to be waited, and what
-it raises ends the waiting and reaches the caller in place of the wait, so a program can log that it
-is waiting or stop at a deadline of its own. While a renewal gives the old certificate up, an
-`Exception` it raises is `stopped_by` on the `Renewal` instead, since the renewal is made by then,
-and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. `docs/` has the whole of it.
+come back, the lock two seconds, and each of the three budgets, for a busy KeePass, a locked
+database and an undecided one, is how long to go on doing that. All three are off by default, so a
+refusal is raised exactly where it happened, and any other `503` is raised at once whatever they are
+set to. Nothing else is retried but a create whose answer was lost, as [Use](#use) explains, because
+waiting fixes none of the rest. `on_wait=`, on `GateClient.open` and on `pair`, is called before
+each wait with the refusal, or the `CreateUncertain` a create sent again would end with, and the
+seconds about to be waited, and what it raises ends the waiting and reaches the caller in place of
+the wait, so a program can log that it is waiting or stop at a deadline of its own. While a renewal
+gives the old certificate up, an `Exception` it raises is `stopped_by` on the `Renewal` instead,
+since the renewal is made by then, and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it
+came. `docs/` has the whole of it.
 
 **`pair`, `renew` and `revoke_certificate` can meet `StoreLost`, `StoreSplit`, `StoreOutdated`,
 `StoreStopped` or `StoreFrozen` after the gate accepted the request**, where the store came to

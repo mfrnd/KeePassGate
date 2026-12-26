@@ -425,11 +425,12 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
     # What the gate answers `busy` for on this route, before the dialog and at the write: work
-    # of KeePass's own, a save that would ask, the TAN wizard, an entry dialog holding an entry
-    # the write touches, another request in front of the operator, and no screen. No group
-    # dialog and not Database Maintenance, so a message guessing at either sends whoever reads
-    # it looking for a window that cannot be the cause; and only the causes that end by
-    # themselves are told so, since a dialog the operator keeps open does not.
+    # of KeePass's own, a save that would ask, the TAN wizard, the XML Replace and the OTP Generator
+    # Settings dialog, an entry dialog holding an entry the write touches, another request in front
+    # of the operator, and no screen. No group dialog and not Database Maintenance, so a message
+    # guessing at either sends whoever reads it looking for a window that cannot be the cause; and
+    # only the causes that end by themselves are told so, since a dialog the operator keeps open
+    # does not.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
     exchange = pairing.hello()
     pairing_gate.refuse_with = (503, "busy")
@@ -441,10 +442,11 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     assert said == (
         "the gate cannot put this pairing to the operator or write it right now: KeePass is in "
         "the middle of something of its own (an operation, a save that would stop to ask the "
-        "operator something, its TAN wizard, or an entry dialog holding an entry the write "
-        "touches), another pairing or renewal is in front of the operator, or there is no screen "
-        "to ask on. An operation and another request end by themselves. The invitation is still "
-        "good, but this exchange is not: start again from a hello"
+        "operator something, its TAN wizard, XML Replace or OTP Generator Settings dialog, or an "
+        "entry dialog holding an entry the write touches), another pairing or renewal is in front "
+        "of the operator, or there is no screen to ask on. An operation and another request end by "
+        "themselves. The invitation is still good, but this exchange is not: start again from a "
+        "hello"
     )
     assert "Database Maintenance" not in said
     assert "group dialog" not in said

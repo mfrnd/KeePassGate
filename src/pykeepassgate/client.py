@@ -644,7 +644,8 @@ class GateClient:
         route, as the class its word names, or waited out on this client's own budgets where one
         is given for that word, since there is no budget given per call here. Waiting one out
         sends the renewal again, and a renewal refused busy waits its turn for the screen again: the
-        operator's dialog comes up again for it, and a busy one can take two minutes to arrive.
+        operator's dialog comes up again for it, and a busy one can take two and a quarter
+        minutes to arrive.
         **Except an approval the gate holds**: when the operator approved and KeePass was too busy
         to write it, `GateBusy` carries `held_until`, and this asks again by itself, every
         `Retry-After`, until the renewal is written without the dialog or that moment passes,
@@ -3344,10 +3345,11 @@ def _refuse_renewal(reply: transport.Response) -> None:
             busy=(
                 "the gate cannot put this renewal to the operator or write it right now: KeePass "
                 "is in the middle of something of its own (an operation, a save that would stop "
-                "to ask the operator something, its TAN wizard, or an entry dialog holding an "
-                "entry the write touches), another pairing or renewal is in front of the "
-                "operator, or there is no screen to ask on. An operation and another request end "
-                "by themselves. Nothing changed, and the certificate this client holds still works"
+                "to ask the operator something, its TAN wizard, XML Replace or OTP Generator "
+                "Settings dialog, or an entry dialog holding an entry the write touches), another "
+                "pairing or renewal is in front of the operator, or there is no screen to ask on. "
+                "An operation and another request end by themselves. Nothing changed, and the "
+                "certificate this client holds still works"
             ),
             undecided=_UNDECIDED,
         )
@@ -3404,10 +3406,10 @@ def _refuse(reply: transport.Response) -> None:
             locked="the database is locked, so every route answers this until it is not",
             busy=(
                 "the gate cannot serve this right now: KeePass is busy, with a dialog open on "
-                "what this would change, with something of its own, or with a save that would "
-                "stop to ask the operator something, such as a database file changed on disk, "
-                "which lasts until the operator saves the database in KeePass. Nothing was done, "
-                "so asking again is safe"
+                "what this would change, with another write, with something of its own, or "
+                "with a save that would stop to ask the operator something, such as a database "
+                "file changed on disk, which lasts until the operator saves the database in "
+                "KeePass. Nothing was done, so asking again is safe"
             ),
             undecided=_UNDECIDED,
         )

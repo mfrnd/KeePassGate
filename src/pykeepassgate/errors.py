@@ -218,8 +218,8 @@ class RenewalUnanswered(RenewalError):
 class GateUnavailable(GateError):
     """The gate answered `503`: not now, and nothing was done.
 
-    The gate refuses with a `503` before it acts, every time, so this is the one refusal that says
-    nothing happened, and the only one this client will wait out. Why is the gate's word, kept as
+    The gate refuses with a `503` before it acts, every time, so nothing was done, and a `503` is
+    the only refusal this client will wait out. Its reason is the gate's word, kept as
     `error`, and each word the gate is known to send has a class of its own below, because each
     ends differently and a caller willing to wait out one is not necessarily willing to wait out
     another. A word this client does not know, or none at all, is this class itself, and it is
@@ -243,11 +243,13 @@ class GateBusy(GateUnavailable):
     """`503 busy`: KeePass is in the middle of something, and this waits until it is not.
 
     A dialog open on the group or entry being written is the usual reason: the plugin refuses a
-    write that the dialog would take straight back off again when it is accepted. A message box open
-    in KeePass, KeePass still part way through a save or an import after the half minute a write
-    waits for it, and a save that would stop to ask the operator something are the others, and a
-    read, or a write as it is first asked about, meets it when KeePass's own thread could not be
-    held still for it, which is KeePass busy with something it does not pause in.
+    write that the dialog would take straight back off again when it is accepted. Another client's
+    write ahead of this one for longer than 20 seconds, a message box open in KeePass, KeePass still
+    part way through a save or an import after the half minute a write waits for it, and a save that
+    would stop to ask the operator something are the others, and a read, or a write as it is first
+    asked about, meets it when KeePass's own thread could not be held still for it, which is KeePass
+    busy with something it does not pause in, or part way through a merge. So does a read that
+    holds that thread for more than five seconds, which can meet it again each time it is asked.
     """
 
     #: The word the gate sends with this refusal.
@@ -270,7 +272,10 @@ class GateBusy(GateUnavailable):
 
 
 class DatabaseLocked(GateUnavailable):
-    """`503 locked`: every route answers this while the database is locked.
+    """`503 locked`: every route answers this while the database is locked, or due to be locked.
+
+    KeePass looks at its lock deadline once a second and never during a save, so the gate answers
+    this from the moment that deadline has passed.
 
     It names the lock and nothing else, deliberately: not which database, not whether the caller
     would have been admitted. A client learns that it should wait, which is the only thing it can
@@ -336,8 +341,8 @@ class StoreSplit(GateUnavailable):
 
     A copy that made a store of its own met this one in a synchronize, and the operator is asked
     at KeePass which store to keep. Every route answers this until somebody answers, pairing
-    included. It ends only when a person chooses, and can end with the store this client belongs
-    to not kept, after which this client reaches nothing and pairs again. Nothing waits it out.
+    included. It ends when the operator keeps a store or starts the store again. A client of a store
+    not kept reaches nothing and pairs again. Nothing waits it out.
     """
 
     #: The word the gate sends with this refusal.
@@ -359,8 +364,9 @@ class StoreOutdated(GateUnavailable):
 
     A later release of the plugin raised the store or wrote a record of a kind this release
     does not know, or the store was written before this release's format. Every route answers
-    this until the plugin on that machine is updated, or the operator starts the store again.
-    Nothing waits it out: what ends it is an install or a store started again.
+    this until the plugin on that machine is updated, or the operator starts the store again, after
+    which this client pairs again. Nothing waits it out: what ends it is an install or a store
+    started again.
     """
 
     #: The word the gate sends with this refusal.
@@ -371,7 +377,7 @@ class StoreOutdated(GateUnavailable):
         super().__init__(
             message
             or "the gate's plugin does not read this database's store, and serves nothing until "
-            "it is updated",
+            "it is updated or the operator starts the store again at KeePass",
             self.word,
             retry_after,
         )
@@ -381,8 +387,9 @@ class StoreStopped(GateUnavailable):
     """`503 stopped`: the database's store is not whole, and the gate serves nothing from it.
 
     A record of the plugin's was deleted or edited by hand, or a merge left the store with
-    something missing. Every route answers this until the operator seals the store again at
-    KeePass, after looking at what it shows. Nothing waits it out.
+    something missing. Every route answers this until the operator at KeePass seals the store again,
+    after looking at what it shows, or starts it again, after which this client pairs again. Nothing
+    waits it out.
     """
 
     #: The word the gate sends with this refusal.
@@ -393,7 +400,7 @@ class StoreStopped(GateUnavailable):
         super().__init__(
             message
             or "the gate found this database's store not whole, and serves nothing until the "
-            "operator seals it again at KeePass",
+            "operator seals it or starts it again at KeePass",
             self.word,
             retry_after,
         )
