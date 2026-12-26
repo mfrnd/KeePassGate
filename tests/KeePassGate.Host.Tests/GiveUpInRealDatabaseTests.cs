@@ -202,7 +202,7 @@ namespace KeePassGate.Host.Tests
                 Own = new SaveOutcome { Landed = true, Changed = true },
             };
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () =>
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ =>
             {
                 lines++;
                 markedAtTheLine = _database.Database.Modified;
@@ -232,7 +232,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.EqualTo(1));
 
@@ -260,7 +260,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.EqualTo(1));
             Assert.That(Admissions().Find(key), Is.Null, "the record the line is about is in force");
@@ -284,7 +284,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.Zero, "a certificate given up and taken back out took nothing away");
             Assert.That(Admissions().Find(key), Is.Not.Null, "the certificate is still admitted");
@@ -298,14 +298,22 @@ namespace KeePassGate.Host.Tests
             var lines = 0;
             var failing = new DatabaseWriter(CurrentThread.Instance, database => { }, null, _dialogs, null);
 
-            Assume.That(failing.GiveUp(_database.Database, Admitted(), _authority, () => lines++).IsUnsaved, Is.True);
+            Assume.That(failing.GiveUp(_database.Database, Admitted(), _authority, _ => lines++).IsUnsaved, Is.True);
             Assert.That(lines, Is.Zero, "a certificate given up and taken back out took nothing away");
 
-            Assume.That(_writer.GiveUp(_database.Database, new string('e', 64), _authority, () => lines++).Ok, Is.False);
+            Assume.That(_writer.GiveUp(_database.Database, new string('e', 64), _authority, _ => lines++).Ok, Is.False);
             Assert.That(lines, Is.Zero, "nor did a certificate nothing admits");
 
-            Assert.That(_writer.GiveUp(_database.Database, Admitted(), _authority, () => lines++).Ok, Is.True);
+            bool? told = null;
+            var landed = _writer.GiveUp(_database.Database, Admitted(), _authority, verified =>
+            {
+                lines++;
+                told = verified;
+            });
+
+            Assert.That(landed.Ok, Is.True, landed.Reason);
             Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.True, "the file holds it");
         }
 
         [Test]
@@ -314,7 +322,7 @@ namespace KeePassGate.Host.Tests
             var key = Admitted();
             _database.Save();
             var theCopyAsItWas = System.IO.File.ReadAllBytes(_database.Path);
-            var lines = 0;
+            var told = new List<bool>();
 
             var writer = new DatabaseWriter(
                 CurrentThread.Instance,
@@ -327,10 +335,10 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, told.Add);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
-            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.EqualTo(new[] { false }), "the line states whether the file was verified to hold it");
         }
 
         [Test]
@@ -379,7 +387,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null) { Own = new SaveOutcome { Landed = false } };
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, _ => lines++);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
             Assert.That(lines, Is.Zero, "nothing holds the record the line would be about");
@@ -395,7 +403,7 @@ namespace KeePassGate.Host.Tests
             // A trigger on Saved database file, which KeePass runs once it has raised `FileSaved`
             // for a save that landed.
             var key = Admitted();
-            var lines = 0;
+            var told = new List<bool>();
             var writer = new DatabaseWriter(
                 CurrentThread.Instance,
                 database =>
@@ -407,10 +415,10 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null) { Own = new SaveOutcome { Landed = true } };
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, told.Add);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
-            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.EqualTo(new[] { false }), "the line states whether the file was verified to hold it");
 
             _database.Reopen();
 

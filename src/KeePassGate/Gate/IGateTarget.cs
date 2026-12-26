@@ -162,9 +162,10 @@ namespace KeePassGate.Gate
         /// <param name="audit">
         /// The audit line, written as <see cref="Admit"/> writes an admission's: once, by the write
         /// itself, whenever the record is left in force, saved and verified or saved and not
-        /// verified, and never otherwise. Null for no line.
+        /// verified, and never otherwise. Told whether the file was verified to hold the record.
+        /// Null for no line.
         /// </param>
-        VaultWrite GiveUp(string admissionKey, Action audit);
+        VaultWrite GiveUp(string admissionKey, Action<bool> audit);
 
         /// <summary>
         /// Writes the operator's standing answer to a client's renewals into the plugin's store,

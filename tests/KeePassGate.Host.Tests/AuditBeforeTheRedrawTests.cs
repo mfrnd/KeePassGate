@@ -68,7 +68,7 @@ namespace KeePassGate.Host.Tests
             PastTheLine();
 
             Assert.Throws<NullReferenceException>(
-                () => _writer.GiveUp(_database.Database, admitted, authority, () => _lines.Add("revoked")));
+                () => _writer.GiveUp(_database.Database, admitted, authority, _ => _lines.Add("revoked")));
 
             Assert.That(_lines, Is.EqualTo(new[] { "revoked", "compacted" }));
         }

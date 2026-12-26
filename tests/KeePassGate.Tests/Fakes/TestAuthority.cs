@@ -576,13 +576,13 @@ namespace KeePassGate.Tests.Fakes
         /// product's own act, with its audit line written as the writer writes it: whenever the
         /// record is left in force, saved and verified or not verified, and never otherwise.
         /// </summary>
-        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action audit)
+        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action<bool> audit)
         {
             if (GiveUpAnswers != null)
             {
                 if (GiveUpAnswers.Ok || GiveUpAnswers.IsUnverified)
                 {
-                    Landed(audit);
+                    Landed(() => audit?.Invoke(GiveUpAnswers.Ok));
                 }
 
                 return GiveUpAnswers;
@@ -608,7 +608,7 @@ namespace KeePassGate.Tests.Fakes
                 }
             }
 
-            Landed(audit);
+            Landed(() => audit?.Invoke(true));
             return KeePassGate.Vault.VaultWrite.Done();
         }
 

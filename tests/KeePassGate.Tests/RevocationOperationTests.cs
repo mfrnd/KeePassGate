@@ -172,6 +172,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_revocation_the_file_was_not_verified_to_hold_is_written_down_as_that()
+        {
+            _authority.GiveUpAnswers = VaultWrite.Unverified("the file does not hold what was written");
+
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                _router.Handle(Revoking(Paired(certificate)));
+
+                var line = _audit.Entries.Single();
+                Assert.That(line.Decision, Is.EqualTo(AuditEntry.Revoked));
+                Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.RevokedItselfUnverifiedReason));
+            }
+        }
+
+        [Test]
         public void A_revocation_names_the_client_the_certificate_belonged_to()
         {
             // A client that renewed gives up a certificate that is not the one it paired with, and

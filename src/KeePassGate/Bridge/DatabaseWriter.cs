@@ -623,7 +623,7 @@ namespace KeePassGate.Bridge
             var written = Change(
                 database,
                 () => AdmissionOnTheUiThread(database, record, condition, made => compacted = made, () => unserved = true),
-                () => Landed(database, compacted, audit));
+                _ => Landed(database, compacted, audit));
 
             return written.Ok ? AdmissionWrite.Done()
                 : unserved ? AdmissionWrite.Unserved(written.Reason)
@@ -681,7 +681,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => Binned(database, change(), unrecorded, made => compacted = made),
-                () => Compacted(database, compacted, true));
+                _ => Compacted(database, compacted, true));
         }
 
         /// <summary>
@@ -793,10 +793,11 @@ namespace KeePassGate.Bridge
         /// is the issuer of the admission that admitted it.
         /// </param>
         /// <param name="audit">
-        /// The audit line for the certificate given up, written here once it stands.
-        /// <see cref="Landed"/> gives when and why here. Null for no line.
+        /// The audit line for the certificate given up, written here once it stands, and told
+        /// whether the file was verified to hold it. <see cref="Landed"/> gives when and why here.
+        /// Null for no line.
         /// </param>
-        public VaultWrite GiveUp(PwDatabase database, string admissionKey, string authority, Action audit = null)
+        public VaultWrite GiveUp(PwDatabase database, string admissionKey, string authority, Action<bool> audit = null)
         {
             if (string.IsNullOrEmpty(admissionKey))
             {
@@ -807,7 +808,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => GiveUpOnTheUiThread(database, admissionKey, authority, made => compacted = made),
-                () => Landed(database, compacted, audit));
+                verified => Landed(database, compacted, audit == null ? (Action)null : () => audit(verified)));
         }
 
         private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority, Action<StoreCompacted> compacted)
@@ -939,7 +940,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => AnswerRenewalOnTheUiThread(database, clientKey, refusal, shown ?? Array.Empty<string>(), made => compacted = made),
-                () => Landed(database, compacted, audit));
+                _ => Landed(database, compacted, audit));
         }
 
         private VaultChange AnswerRenewalOnTheUiThread(
@@ -995,10 +996,10 @@ namespace KeePassGate.Bridge
         /// and left in place because the file could not be verified, which undoes nothing, and so
         /// too when the save ended in an exception nothing expects, before that exception goes on.
         /// Not on any path that took the change back out, nor for a database that closed inside
-        /// its save before KeePass reported a save of it that landed. Null when nothing is drawn
-        /// from what the change wrote.
+        /// its save before KeePass reported a save of it that landed. Told whether the file was
+        /// verified to hold the change. Null when nothing is drawn from what the change wrote.
         /// </param>
-        private VaultWrite Change(PwDatabase database, Func<VaultChange> change, Action landed)
+        private VaultWrite Change(PwDatabase database, Func<VaultChange> change, Action<bool> landed)
         {
             if (change == null)
             {
@@ -1418,7 +1419,7 @@ namespace KeePassGate.Bridge
         }
 
         private VaultWrite ChangeOnTheUiThread(
-            PwDatabase database, Func<VaultChange> change, Action landed)
+            PwDatabase database, Func<VaultChange> change, Action<bool> landed)
         {
             if (!database.IsOpen)
             {
@@ -1561,7 +1562,7 @@ namespace KeePassGate.Bridge
             PwDatabase database,
             VaultChange decided,
             bool wasModified,
-            Action landed,
+            Action<bool> landed,
             Exception failed)
         {
             if (!database.IsOpen)
@@ -1587,7 +1588,7 @@ namespace KeePassGate.Bridge
                 // **Never for a change that has to be proven**, whose certificate is not handed over.
                 if (landed != null && Own != null && Own.Landed && decided.Holds == null)
                 {
-                    landed();
+                    landed(false);
                 }
 
                 return VaultWrite.Unverified("the database closed as its save ended");
@@ -1670,7 +1671,7 @@ namespace KeePassGate.Bridge
 
             if (landed != null)
             {
-                landed();
+                landed(amiss == null);
             }
 
             // Last, and the only place the tree and the list are asked for, when the change is one

@@ -184,7 +184,7 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>Busy, for the same reason: what is held back is read anew.</summary>
-        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action audit)
+        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action<bool> audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }

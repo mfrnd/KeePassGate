@@ -2381,29 +2381,29 @@ the admission key it issued under `issued`; its asker holds no certificate yet, 
 issued in its place when approved, which of the operator's four answers it got when refused, and
 its own reason when an answer given before refused it without asking anybody. A revocation is
 written as `revoked`. A client's own is of the certificate it gave up, and names that key once
-the record is in the database, answered `200` or `500 not verified`. The operator's is of a
-client, and its record names no certificate, `STORE.md` §615, so when the settings dialog's OK
-puts it into the database, which is when it takes effect, it is written as a line for each
-certificate of that client the OK ended in this copy, and as a single line with the client key
-and no `admissionKey` where the copy admitted none, or where the store could not be read as OK
-was applied. A certificate the OK ended is a certificate this copy admitted before it, so an
-admission under an authority that is not served, a certificate several admissions name and a
-record that does not read get no line. The lines are written once the store's write is taken,
-after the log's own line of what that write came to, and what the tab does after them runs in a
-`finally` around them, the lines of the lifts that landed, the answers lifted for this session
-and the invitations kept, with the tab's buffer let go last, so a defect in writing the lines
-loses nothing else of the OK and reaches the catch-all of the dialog's close afterwards, §141.
-A defect inside the write itself, as out of the writer's redraw of KeePass's window, comes
-before any of that order and leaves no line, `STORE.md` §648. This reverses a
-single line for the certificate of the row pressed, which a revocation used to name. **A single
-certificate that the operator took away on the page** is written at the same place and reads
-as a revocation's line does, decision `revoked`: a single line with its `admissionKey`, and
-with the `clientKey` of the admission that admitted the certificate before the OK, or with no
-`clientKey` where the certificate admitted nobody then, so that the operator's act is on
-record and no client is named as having held what admitted nobody. A certificate whose client
-the same OK revokes has the revocation's line and no second line, and a certificate given up
-or taken away before the OK, for which the OK wrote nothing, has none.
-Held by
+the record is in the database, answered `200`, `500 not verified`, or `500 internal error` where a
+defect followed the save; its `reason` adds that the file was not verified to hold it wherever that
+is so, since the next open may admit the certificate again. The operator's is of a client, and its
+record names no certificate, `STORE.md` §615, so when the settings dialog's OK puts it into the
+database, which is when it takes effect, it is written as a line for each certificate of that
+client the OK ended in this copy, and as a single line with the client key and no `admissionKey`
+where the copy admitted none, or where the store could not be read as OK was applied. A certificate
+the OK ended is a certificate this copy admitted before it, so an admission under an authority that
+is not served, a certificate several admissions name and a record that does not read get no line.
+The lines are written once the store's write is taken, after the log's own line of what that write
+came to, and what the tab does after them runs in a `finally` around them, the lines of the lifts
+that landed, the answers lifted for this session and the invitations kept, with the tab's buffer
+let go last, so a defect in writing the lines loses nothing else of the OK and reaches the
+catch-all of the dialog's close afterwards, §141. A defect inside the write itself, as out of the
+writer's redraw of KeePass's window, comes before any of that order and leaves no line, `STORE.md`
+§648. This reverses a single line for the certificate of the row pressed, which a revocation used
+to name. **A single certificate that the operator took away on the page** is written at the same
+place and reads as a revocation's line does, decision `revoked`: a single line with its
+`admissionKey`, and with the `clientKey` of the admission that admitted the certificate before the
+OK, or with no `clientKey` where the certificate admitted nobody then, so that the operator's act
+is on record and no client is named as having held what admitted nobody. A certificate whose client
+the same OK revokes has the revocation's line and no second line, and a certificate given up or
+taken away before the OK, for which the OK wrote nothing, has none. Held by
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
 `GateWiringTests.A_defect_writing_a_revocation_s_lines_loses_nothing_else_of_the_OK`,
@@ -2411,20 +2411,19 @@ Held by
 `GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
 `GateWiringTests.A_certificate_that_admitted_nobody_before_OK_is_written_down_once_with_no_client`
-and
-`GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
-The operator's word, or the act's, is the decision, so `permitted` keeps
-meaning only that the rules allowed something; `node` and `decidedAt` are null, and so is
-`operation` on the operator's revocation, which no route asked for. **`approved` always names a key
-that was admitted.** An approval whose record never landed, whose invitation was spent elsewhere or
-whose certificate could not be issued admitted nobody, was answered as a failure and said so in the
-plugin's log, and gets no line; nor does a request nobody could be asked about. A dialog a lock, a
-close of its database or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's
-thread, since at an exit nothing waits for the connection that would otherwise write it,
-`PAIRING.md` §308. Recreating or deleting the authority, which takes every record away, the
-operator's changes to rules and profiles, **Allow renewal** and the release of a former recycle bin
-are not recorded: they wait for a design of audit levels. Never a profile: the one place the file
-names profiles is a refusal that a removed profile would have permitted, below.
+and `GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
+The operator's word, or the act's, is the decision, so `permitted` keeps meaning only that the
+rules allowed something; `node` and `decidedAt` are null, and so is `operation` on the operator's
+revocation, which no route asked for. **`approved` always names a key that was admitted.** An
+approval whose record never landed, whose invitation was spent elsewhere or whose certificate could
+not be issued admitted nobody, was answered as a failure and said so in the plugin's log, and gets
+no line; nor does a request nobody could be asked about. A dialog a lock, a close of its database
+or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's thread, since at an
+exit nothing waits for the connection that would otherwise write it, `PAIRING.md` §308. Recreating
+or deleting the authority, which takes every record away, the operator's changes to rules and
+profiles, **Allow renewal** and the release of a former recycle bin are not recorded: they wait for
+a design of audit levels. Never a profile: the one place the file names profiles is a refusal that
+a removed profile would have permitted, below.
 
 **Every line names the client as well as the certificate**, under the two names `/gate/whoami`
 answers with, so one word means one thing wherever it is read. `admissionKey` is the certificate on

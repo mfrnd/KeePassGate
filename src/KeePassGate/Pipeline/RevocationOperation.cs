@@ -76,7 +76,7 @@ namespace KeePassGate.Pipeline
             var databaseId = target.DatabaseId;
             var key = client.AdmissionKey;
             var clientKey = client.ClientKey;
-            var written = target.GiveUp(key, () => _audit.RevokedItself(databaseId, key, clientKey));
+            var written = target.GiveUp(key, verified => _audit.RevokedItself(databaseId, key, clientKey, verified));
             if (written == null)
             {
                 context.Respond(500, HttpResponse.ErrorBody(InternalError));

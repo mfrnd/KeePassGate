@@ -1881,7 +1881,7 @@ namespace KeePassGate.Bridge
             /// The line names the certificate by the start of its admission key, as the Clients
             /// page and the audit do, and never by the name it chose, which is somebody's own word.
             /// </remarks>
-            public VaultWrite GiveUp(string admissionKey, Action audit)
+            public VaultWrite GiveUp(string admissionKey, Action<bool> audit)
             {
                 if (_writer == null)
                 {

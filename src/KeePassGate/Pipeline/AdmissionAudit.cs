@@ -95,6 +95,13 @@ namespace KeePassGate.Pipeline
         /// <summary>A client giving up its own admission.</summary>
         public const string RevokedItselfReason = "the client revoked its own certificate";
 
+        /// <summary>
+        /// The same where nothing confirms that the file holds it. The next open may admit the
+        /// certificate again.
+        /// </summary>
+        public const string RevokedItselfUnverifiedReason =
+            "the client revoked its own certificate, and the file was not verified to hold it";
+
         /// <summary>The operator taking a client's admission away on the Clients page.</summary>
         public const string RevokedByOperatorReason = "the operator revoked it";
 
@@ -250,7 +257,8 @@ namespace KeePassGate.Pipeline
         /// Recorded by the writer from KeePass's own thread, so it does not wait: the revocation
         /// takes the client's turn for it with <see cref="TakeTurn"/> once the write returns.
         /// </remarks>
-        public void RevokedItself(string databaseId, string client, string clientKey)
+        /// <param name="verified">Whether the file was verified to hold the revocation.</param>
+        public void RevokedItself(string databaseId, string client, string clientKey, bool verified)
         {
             Write(
                 databaseId,
@@ -258,7 +266,7 @@ namespace KeePassGate.Pipeline
                 clientKey,
                 GateOperations.RevokeCertificate,
                 AuditEntry.Revoked,
-                RevokedItselfReason,
+                verified ? RevokedItselfReason : RevokedItselfUnverifiedReason,
                 null);
         }
 
