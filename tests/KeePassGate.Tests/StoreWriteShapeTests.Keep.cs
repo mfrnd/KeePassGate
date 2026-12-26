@@ -13,9 +13,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The sequences of a store kept among several, K1 to K15 and those beside them, played through
-    /// the product's acts and held to what the measured model wrote and read after each step,
-    /// `STORE.md` §649.
+    /// The sequences of a store kept among several, K1 to K15 but K10 and those beside them, played
+    /// through the product's acts and held to what the measured model wrote and read after each
+    /// step, `STORE.md` §649.
     /// </summary>
     /// <remarks>
     /// **Every act is the product's**, as in the sequences of a store started again: a keep is

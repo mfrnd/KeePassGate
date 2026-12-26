@@ -280,7 +280,8 @@ begin `compacted:` with the ledgers `probe/read.py` found and the seal's row for
 `StoreRecordTests` composes every ledger through the product, `StoreInForceTests` holds the reading
 of each store and its ledgers to them, and `StoreLossesTests` the listing of each stopped store, the
 seal's row among it. The writes of the family are `tests/Shared/StoreWriteCompactionVectors.json`:
-C1 to C16, which `StoreWriteShapeTests` plays as it plays a seal, the compaction pressed on the KPG
+C1 to C16 but C11, which `StoreWriteShapeTests` plays as it plays a seal, the compaction pressed on
+the KPG
 tab's buffer where the model shows it, every step held besides to the ledgers the model's reading
 found, the ledgers deleted that nothing answers by their identifiers, each of the model's ledgers
 taken for the product's ledger the same step brings into the copy; C9 and C9b, which start the

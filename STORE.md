@@ -337,8 +337,9 @@ random (S2).
 every record and read it nowhere. The product writes no such member: the format number of §650
 is the only statement of the store's form, and a constant beside it in every record is a second
 number for a reader to give a meaning to. No count rests on the member, since nothing read it.
-*Held by* `StoreFormatTests`: the vectors of the measured code, which hold the member, pass,
-and a record composed without the member passes and reads alike.
+*Held by* `StoreFormatTests`: the vectors of the measured code, which hold the member, pass, and
+so does a record composed without it; and by `StoreReadingTests`: that record reads as one with
+the member does.
 
 **A reader passes over a member it does not know, in a kind it knows** (S26). A content or an
 item may hold members beside those its kind names, and a reader takes nothing from them. That is
@@ -347,7 +348,7 @@ number (§650), and it is what lets the measured code's records, with their `v`,
 out a reader that fails a version for an unknown member, under which every added member would
 be a new format. A member a reader must not ignore is added only with a new format number.
 *Held by* `StoreReadingTests`: a record with a further member counts, and counts for what it
-counted for without that member.
+counted for without that member; and by `StoreReadingWholeTests` for an item.
 
 **What a reader refuses of a version, whole** (S13). A version fails, and is never read in
 part, where a string its check covers (§608) is longer than 1,048,576 characters, where its content
@@ -527,7 +528,7 @@ do. No write is refused for the height, and a deletion record of a summary entry
 how high, up to that number. It rules out a third byte, which the identifier has no room for
 without taking it from the subject or the check, and a refusal at the last height, which would
 stop a store for its age alone. A store reaches that height only past the ceilings of §643, so
-only after a compaction exists. *Held by* `StoreReadingTests`: a summary entry of height 65,535
+only after a compaction exists. *Held by* `StoreReadingWholeTests`: a summary entry of height 65,535
 that names a summary entry of the same height is in force, and a content whose height is 0,
 above 65,535 or not the number in the identifier fails.
 
@@ -552,7 +553,7 @@ form of a rule's version as a form that may come to use those bytes (S8), and it
 layout is the measured layout for every kind, those two bytes of a rule's version aside, and
 every count of this document is of the measured layout: a count of rules is of the subject hash
 over the whole object, but where its sentence names the tag. *Held by* `StoreFormatTests`,
-against the measured code's own identifiers, and by `StoreReadingTests`: an entry whose
+against the measured code's own identifiers, and by `StoreReadingStatesTests`: an entry whose
 identifier differs from the identifier its content gives in any single byte is no record.
 
 ### The order of decisions §610
@@ -667,7 +668,9 @@ answers. It names identifiers and no height, so a deletion record of a summary e
 copy made and lost is never taken for a summary entry the plugin replaced, which a cut of `after`
 by height did (§643).
 *Held by* `StoreRecordTests`, against the records of the measured code, `StoreReadingStatesTests`,
-`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`.
+`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`, and
+by `StoreCarriedTests`: a ledger with no string of either family, or with a string of statements
+out of form, is damage.
 
 **What a ledger carries** (built; as measured in `papers/ground/measured-carry.md` on
 `spikes/storage-survival`, the record staying where it is, before anything of it was built). A
@@ -917,8 +920,9 @@ document was built into is, and goes at a lock, an unlock or a close, so no conn
 read again. It is kept nowhere as text between two holds (§632). *Held by*
 `StoreAuthoritiesTests`: an authority whose `id` is not the digest of its certificate, whose host
 does not chain, whose key is not its certificate's, or which lacks a member, is damaged, gives
-its key, is not served, and is retired by Recreate; by `StoreRecordTests` against the measured
-code for the content's text, its check and its identifier; and by `OpenDatabaseTargetsTests`: a
+its key and is retired by Recreate; by `StoreRecordTests` against the measured code for the
+content's text, its check and its identifier; and by `OpenDatabaseTargetsTests`: a damaged authority
+is not served, a
 whole and a damaged document are each read once for each change of what stands, and again after
 a lock, an unlock, a close and a database no longer open, and a damaged document once whatever
 a connection names and again after a change of the store's state alone.
@@ -1309,8 +1313,7 @@ admission key. Where those hold other certificates of origin, the act writes a r
 its own origin (rule 4). It rules out a single record with any of the origins, which would drop
 a statement about the others, and it rules out passing over the origin of a record that does
 not read, by which the chain behind that certificate would no longer be asked once its record
-is deleted. *Held by* `StoreAdmissionsTests`, what each act composes, and `StoreWriteTests`,
-what a write that takes such a certificate away holds.
+is deleted. *Held by* `AdmissionActsTests`.
 
 **What it does in the reading** (proposed). A certificate is not admitted while a record of this
 kind names it. Such a record counts as a revocation counts: as an entry wherever it sits, as an
@@ -1668,7 +1671,6 @@ the operator lifted
 *Held by* `PendingRecordsTests.An_OK_whose_lines_throw_after_the_write_landed_lets_the_buffer_go_last`,
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
-
 `GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
@@ -2135,8 +2137,8 @@ not in others, in 16,974,336 of 16,974,336 pairs without a recorded mask and in 
 with it, and through a rule on a group between the root and the node, where a rule taken off
 beside a narrowing version gave what arrives from the group's rule cut to the narrowing letters
 in 16 of 16 cells of each of two sequences (`measured-rules-owed-forms` 3, 4). *Held by*
-`AclResolverTests`, against the meanings of the measured code and, over every pair and every
-triple of masks of a small alphabet with recorded masks, against the condition.
+`StoredRulesTests`, against the meanings of the measured code, and by `AclResolverTests`, over
+every pair and every triple of masks of a small alphabet with recorded masks, against the condition.
 
 **What a write records** (the same decision; as run in the model and on files but where a mark
 differs, `measured-rules-across-levels` 1). Each is the operator's act at the node, in the write
@@ -2614,7 +2616,7 @@ its node's rule, the names and what arrives from above from a single reading as 
 again where a record lands while the dialog stands. The log names a change of rules at a node
 dialog's OK by the first characters of the node's identifier, each profile set or removed and
 the switch, and never by a title, which would put a title into a file outside the database; the
-audit holds no line for a rule changed, `DESIGN.md` §120. *Held by* `StoreReadingBoundTests`,
+audit holds no line for a rule changed, `DESIGN.md` §120. *Held by* `RulesInTheHoldTests`,
 `RouterAuthorizationTests` and `GrantPanelTests`.
 
 **What is built.** The records of this section, their reading, the walk, and the write of a node's
@@ -2658,10 +2660,10 @@ The file knows a name and a node from the items of every summary entry present, 
 section has the items of a summary entry in force; knowing more only lets a deletion record
 refuse. And the log names a change of rules by the node and that the rules were written or not,
 and each change or version that was not written by its profile, its node and its reason, and
-not each profile set or removed. *Held by* `RuleTextTests`; `StoredRulesTests` and
-`AclResolverTests`,
+not each profile set or removed. *Held by* `RuleTextTests`; `StoredRulesTests`,
 against the meanings of the measured code (`tests/Shared/StoreMeaningVectors.json`), by letters and
-by capabilities; `AclInheritanceTests` and `AclDecideAnyTests`; `StoreInForceTests` and
+by capabilities; `AclResolverTests`, `AclInheritanceTests` and `AclDecideAnyTests`;
+`StoreInForceTests` and
 `StoreReadingTests`; `RuleActsTests`, and `StoreWriteShapeTests` against the writes of the measured
 code (`StoreWriteRulesVectors.json`); `RouterAuthorizationTests`, each refusal with its reason and
 node;
@@ -2998,8 +3000,7 @@ deletion record that nothing answers for stays: the deletion record of an ordina
 the tag by chance about once in 17 million (§623 step 6), and a row can refuse in a store that
 is whole until the operator sets it (§657). From then on the groups and entries are walked at
 every hold, each hashed once for as long as the key is kept. What such a hold costs is measured
-with the read in the plugin's own code, which §644 item 24 owes. *Held by* `StoreInForceTests`,
-and by `StoreReadingCostTests` for the cost.
+with the read in the plugin's own code, which §644 item 24 owes. *Held by* `StoreInForceTests`.
 
 **A change of the API's reads the store once as well**, on KeePass's own thread, where every
 other question reads afresh: from the lookup of its node to the change it hands the writer,
@@ -3368,7 +3369,7 @@ deletion record of a keep record still tells which key was set aside and under w
 (§623), and with several it could tell neither. Its item in the summary entry holds its
 identifier, the name and its `after` (§611). The plugin never deletes a keep record. A store
 started again is no kind of its own: the command writes keep records under the new key (§632).
-*Held by* `StoreReadingTests`: a key that a keep record, its item or its deletion record names
+*Held by* `StoreReadingKeysTests`: a key that a keep record, its item or its deletion record names
 is set aside; a keep record that a later keep record names in `after` sets nothing aside; keys
 whose keep records name each other all stand; and a keep record under a key that is set aside
 sets nothing aside.
@@ -3499,8 +3500,8 @@ already stands alone is not kept again. **A keep is held to the keys found at it
 found that it names nothing for refuses the write, which names it, as a start's does. *Held by*
 `KeepActsTests` against the records of `StoreRecordVectors.json` whose names begin `kept,`,
 `StoreWriteTests`, and `StoreWriteShapeTests` against `StoreWriteKeepsVectors.json`, K1 to K15
-and the sequences beside them played through the product's acts, K13 refused and K7 the accepted
-class of §639.
+but K10 and the sequences beside them played through the product's acts, K13 refused and K7 the
+accepted class of §639. `KeepActsTests` holds K10.
 
 ### The history rule §622
 
@@ -4290,7 +4291,7 @@ room for** (this document's own): where the admissions of a certificate given up
 origins the act needs a statement for each (§648), and a store a single item short of the
 ceiling has room for its next write by §643 and none for that write. The plan refuses it for
 the plugin's own ceilings, and the client is answered as for a store that has no room, with
-nothing written. *Held by*
+nothing written. *Held by* `HttpResponseTests`, the word in the field, and by
 `PairingHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`,
 `RenewalHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`
 and `RevocationOperationTests.What_the_write_came_to_is_what_the_client_is_told`, each word,
@@ -7169,8 +7170,9 @@ statement's (below). No write deletes an admission for its age, and the clients 
 admission of an expired certificate as expired until the certificate is taken away, its client
 revoked or its authority retired (§615, §627), which writes a statement the next compaction moves.
 *Held by*
-`PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`
-and `MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody`.
+`PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`,
+`MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody` and, for the
+page, `ClientListTests`.
 
 **What a record for each node and profile does to the sizes** (computed from the strings the
 measured code writes, with no file made, `measured-rules-per-profile` 9; the measured sizes
@@ -7482,8 +7484,9 @@ and deletes an entry present whose identifier a ledger names. The seal writes a 
 (§625), so a stopped store whose `after` has outgrown its room is lifted by the seal, and so is a
 stopped store whose items are statements, which the seal's ledger carries; a stopped store with no
 item left once those are moved is not. *Held by* `CompactActsTests`, `SealActsTests`,
-`StoreWriteTests`, `StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
-`tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
+`StoreWriteTests`, `StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 but C11 of
+`tests/Shared/StoreWriteCompactionVectors.json`, the first holding C11, C9 and C9b, which start the
+store again, among the
 sequences of a store started again, and every sequence that holds Seal again printed with the seal's
 ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, printed with the versions'
 lists trimmed, those of what the seal restates, and T13 to T15 of a store started again; and L1 to
