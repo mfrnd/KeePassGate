@@ -1071,8 +1071,9 @@ a paired database is under **Known limits** at the end.
   whose turn does not come within ten seconds, or whose hold would outlast five, is answered `503
   busy`. The longest such hold measured is about thirty milliseconds, listing ten thousand entries.
   An entry's values are read, its tag taken and a listing written once the hold has ended, from what
-  the database held inside it, so a read does not hold KeePass for longer the more an entry holds or
-  the more a listing writes.
+  the database held inside it, so a read holds KeePass no longer for how long an entry's values are
+  or for the writing of a listing, only for how many strings the entry holds and how many entries
+  are listed.
 - **A client revoked while its request waited for KeePass is answered `401 unpaired`**, as its next
   request is, where the request was served as though still admitted. A database that came to hold
   two authorities in that wait answers `503 undecided` the same way.
