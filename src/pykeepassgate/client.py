@@ -364,9 +364,9 @@ class GateClient:
         it, a renewal included, so no renewal reaches the refusal that states how to finish. Where
         every file in the identity's directory is as the renewed identity in `<dir>.renewing` or
         the copy in `<dir>.retired` holds it, whole or cut short, and a file cut short among them,
-        which takes in whatever such a renewal leaves, the `StorageError` raised here then leads
-        with the renewed identity and how to put it in place, and names what would not open after
-        them, `_naming_renewal`.
+        the `StorageError` raised here then leads with the renewed identity and how to put it in
+        place, and names what would not open after them, `_naming_renewal`. A file a power loss
+        left at its full length with zeros in it is not recognized.
         """
         where = directory or credentials_module.default_directory(profile)
         asked = transport.key_password_limit(key_password)

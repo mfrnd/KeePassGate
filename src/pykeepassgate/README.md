@@ -151,13 +151,12 @@ presenting it. A crash while it writes them over can leave a file cut short, and
 then does not open, a command that reads it fails naming the directory ending `.renewing`, where the
 new identity is whole, and how to put it in place unless it was given up since, wherever its
 certificate has not expired and every file left is as that directory or the directory ending
-`.retired` holds it, whole or cut short, with a file of them cut short, which takes in whatever such
-a crash leaves. `--lifetime` is a proposal, and the new `expires` is what the operator picked. When
-giving the old certificate up does not happen, the renewal has still worked: the old identity is
-kept beside the new identity in a directory ending `.retired`, `renew` states so and exits 1, and
-`revoke --directory` on that directory gives it up. A later `renew` gives it up first itself, and
-forgets it once the gate takes it back, already refuses it or it has expired, and only while the
-gate admits this client.
+`.retired` holds it, whole or cut short, with a file of them cut short. `--lifetime` is a proposal,
+and the new `expires` is what the operator picked. When giving the old certificate up does not
+happen, the renewal has still worked: the old identity is kept beside the new identity in a
+directory ending `.retired`, `renew` states so and exits 1, and `revoke --directory` on that
+directory gives it up. A later `renew` gives it up first itself, and forgets it once the gate takes
+it back, already refuses it or it has expired, and only while the gate admits this client.
 
 `revoke` asks the gate to take away the certificate this client presents, that certificate and
 no other, so a certificate renewed from it stays admitted. Once the gate answers that this is

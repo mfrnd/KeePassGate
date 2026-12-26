@@ -410,9 +410,10 @@ short.** Where the file left reads, as a file missing only its last line break c
 still opens, and the next renewal refuses to start over the new identity in `.renewing`, stating how
 to finish. Where it does not, nothing opens the identity, so no renewal starts to state anything: a
 command that reads it, `identity` among them, fails, and where every file is as `.renewing` or
-`.retired` holds it, whole or cut short, with a file of them cut short, which takes in whatever such
-a crash leaves, it leads with `.renewing` and how to finish by copying its four files over the
-identity's, unless its certificate has expired, and names the file that will not read after that.
+`.retired` holds it, whole or cut short, with a file of them cut short, it leads with `.renewing` and
+how to finish by copying its four files over the identity's, unless its certificate has expired, and
+names the file that will not read after that. A power loss can also leave a file at its full length
+with zeros in it. No command recognizes that, and the same four files in `.renewing` mend it.
 Nothing asks the gate then, since nothing opens, so the steps hold unless the new identity was given
 up since, which `whoami --directory` on `.renewing` asks the gate.
 
