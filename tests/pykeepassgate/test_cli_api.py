@@ -2167,4 +2167,19 @@ def test_an_answer_the_client_cannot_read_is_an_exit_code_rather_than_a_stack_tr
     gate.handler = lambda path, body, client: (201, "{}")
 
     assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == cli.UNCERTAIN
-    assert capsys.readouterr().err.startswith("CreateUncertain: ")
+    assert capsys.readouterr().err.startswith("CreateUncertain: the create was not confirmed: ")
+
+
+def test_a_create_the_gate_answered_names_what_it_answered(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `not verified` asks for the operator to save the database, and was reported as an answer
+    # that was lost.
+    gate.handler = lambda path, body, client: (500, json.dumps({"error": "not verified"}))
+    given = ["--retry-create-timeout", "0", "--directory", str(kept)]
+
+    assert cli.main(["add", "--title", "x", *given]) == cli.UNCERTAIN
+
+    told = capsys.readouterr().err
+    assert "not verified" in told
+    assert "lost" not in told

@@ -214,10 +214,10 @@ def _report(failure: object) -> None:
 def _uncertain(uncertain: CreateUncertain) -> str:
     """A create left uncertain, in the words of this command line rather than the library's."""
     return (
-        "the answer to the create was lost, and whether it made the entry is not known. If it "
-        f"did, the entry is {uncertain.uuid}: read it with show, or run the same add again with "
-        f"--create-key {quoted(uncertain.create_key)}, which makes the entry if nothing did and "
-        f"exits with {TAKEN} if a try did"
+        f"the create was not confirmed: {uncertain.__cause__}. Whether it made the entry is not "
+        f"known. If it did, the entry is {uncertain.uuid}: read it with show, or run the same add "
+        f"again with --create-key {quoted(uncertain.create_key)}, which makes the entry if nothing "
+        f"did and exits with {TAKEN} if a try did"
     )
 
 
