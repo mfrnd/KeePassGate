@@ -2355,6 +2355,10 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// Shared with `DatabaseNodes`, so that what the Profiles page counts and what the vault
         /// leaves out are one bin.
+        ///
+        /// **The root group is no bin**, although a file made elsewhere can name it: KeePass's own
+        /// settings do not offer it, and everything in the database would be out of reach. The next
+        /// removal makes a bin, as it does where the database names none.
         /// </remarks>
         internal static PwGroup Bin(PwDatabase database, PwGroup root)
         {
@@ -2366,7 +2370,8 @@ namespace KeePassGate.Bridge
                 return null;
             }
 
-            return root.FindGroup(database.RecycleBinUuid, true);
+            var bin = root.FindGroup(database.RecycleBinUuid, true);
+            return ReferenceEquals(bin, root) ? null : bin;
         }
 
         /// <summary>

@@ -73,6 +73,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_root_group_named_as_the_recycle_bin_is_no_bin()
+        {
+            // KeePass's settings do not offer the root, and a file made elsewhere can name it.
+            // Everything was out of reach by its identifier, a new entry among it, while the root
+            // alias went on being served.
+            _database.Database.RecycleBinEnabled = true;
+            _database.Database.RecycleBinUuid = _database.RootGroup.Uuid;
+
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+            Assert.That(_vault.Entry(uuid), Is.Not.Null, "an entry made is an entry served");
+
+            Assert.That(_vault.DeleteEntry(uuid, VaultAskings.Free).Ok, Is.True);
+            Assert.That(_vault.Entry(uuid), Is.Null);
+            Assert.That(_database.Database.RecycleBinUuid, Is.Not.EqualTo(_database.RootGroup.Uuid), "the removal made a bin");
+        }
+
+        [Test]
         public void A_group_holds_what_was_put_in_it_and_the_tree_holds_all_of_it()
         {
             var outer = Created(_vault.CreateGroup(_vault.RootAlias, "Outer", null));
