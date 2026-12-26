@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace KeePassGate.Ui
@@ -67,6 +68,22 @@ namespace KeePassGate.Ui
             {
                 list.Columns.Add(headings[i], room * shares[i] / total);
             }
+        }
+
+        /// <summary>
+        /// A client's row: its name, its profiles, when it was admitted and its last request, with
+        /// the name and each profile whole in the tooltip.
+        /// </summary>
+        public static ListViewItem ClientRow(ChoiceClient client, bool lastSeenKnown)
+        {
+            var row = new ListViewItem(client.Name)
+            {
+                ToolTipText = Tooltips.OnARow(client.Name, client.Profiles.Select(profile => "Profile " + profile))
+            };
+            row.SubItems.Add(string.Join(", ", client.Profiles));
+            row.SubItems.Add(Moments.OnScreen(client.Admitted));
+            row.SubItems.Add(AuthorityChooserForm.LastRequest(client, lastSeenKnown));
+            return row;
         }
 
         /// <summary>

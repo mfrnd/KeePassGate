@@ -146,7 +146,7 @@ namespace KeePassGate.Ui
             _stores.ShowItemToolTips = true;
             foreach (var option in choice.Options)
             {
-                var row = new ListViewItem(option.ShortName) { Tag = option, ToolTipText = Tooltips.Laid(RowTip(option)) };
+                var row = new ListViewItem(option.ShortName) { Tag = option, ToolTipText = RowTip(option) };
                 row.SubItems.Add(option.Authority);
                 row.SubItems.Add(ChooserParts.Stamp(option.Created));
                 row.SubItems.Add(option.ClientCount.ToString(CultureInfo.InvariantCulture));
@@ -284,19 +284,15 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The text of a row's tooltip: the key's name as the log and the audit shorten it, the
-        /// profiles, and why the store cannot be kept.
+        /// The tooltip of a row of the list: the key's name as the log and the audit shorten it, why
+        /// the store cannot be kept, and its profiles.
         /// </summary>
         public static string RowTip(StoreOption option)
         {
-            var lines = new List<string> { "Store key " + CertificateDigest.Shorten(option.Name) };
-            lines.AddRange(option.Profiles.Select(profile => "Profile " + profile));
-            if (!option.CanKeep)
-            {
-                lines.Add(option.Problem);
-            }
-
-            return string.Join(Environment.NewLine, lines);
+            return Tooltips.OnARow(
+                "Store key " + CertificateDigest.Shorten(option.Name)
+                    + (option.CanKeep ? string.Empty : Environment.NewLine + Tooltips.Folded(option.Problem)),
+                option.Profiles.Select(profile => "Profile " + profile));
         }
 
         /// <summary>
@@ -444,16 +440,7 @@ namespace KeePassGate.Ui
 
                 foreach (var client in option.Clients)
                 {
-                    var whole = new List<string> { client.Name };
-                    whole.AddRange(client.Profiles.Select(profile => "Profile " + profile));
-                    var row = new ListViewItem(client.Name)
-                    {
-                        ToolTipText = Tooltips.Laid(string.Join(Environment.NewLine, whole))
-                    };
-                    row.SubItems.Add(string.Join(", ", client.Profiles));
-                    row.SubItems.Add(Moments.OnScreen(client.Admitted));
-                    row.SubItems.Add(AuthorityChooserForm.LastRequest(client, _choice.LastSeenKnown));
-                    _clients.Items.Add(row);
+                    _clients.Items.Add(ChooserParts.ClientRow(client, _choice.LastSeenKnown));
                 }
             }
             finally

@@ -469,20 +469,7 @@ namespace KeePassGate.Ui
 
                 foreach (var client in option.Clients)
                 {
-                    var whole = new List<string> { client.Name };
-                    foreach (var profile in client.Profiles)
-                    {
-                        whole.Add("Profile " + profile);
-                    }
-
-                    var row = new ListViewItem(client.Name)
-                    {
-                        ToolTipText = Tooltips.Laid(string.Join(Environment.NewLine, whole))
-                    };
-                    row.SubItems.Add(string.Join(", ", client.Profiles));
-                    row.SubItems.Add(Moments.OnScreen(client.Admitted));
-                    row.SubItems.Add(LastRequest(client, _choice.LastSeenKnown));
-                    _clients.Items.Add(row);
+                    _clients.Items.Add(ChooserParts.ClientRow(client, _choice.LastSeenKnown));
                 }
             }
             finally

@@ -197,6 +197,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_row_of_a_store_with_many_profiles_names_why_it_cannot_be_kept_within_what_the_list_holds()
+        {
+            var profiles = Enumerable.Range(0, 100).Select(at => "profile-" + (100 + at)).ToList();
+            var tip = StoreChooserForm.RowTip(
+                new StoreOption(new string('a', 64), false, StoreOption.StandsAlone) { Profiles = profiles });
+
+            Assert.That(tip.Length, Is.LessThanOrEqualTo(Tooltips.RowLimit));
+            Assert.That(tip, Does.Contain("stands already").And.Contain("Profile profile-100"));
+        }
+
+        [Test]
         public void Escape_cancels_and_Enter_reaches_nothing()
         {
             using (var dialog = new StoreChooserForm(Choice(out _, out _), null))

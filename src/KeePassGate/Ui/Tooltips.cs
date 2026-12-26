@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -42,6 +44,9 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const int Width = 72;
 
+        /// <summary>How many characters the native list holds of a row's tooltip, less the end it needs.</summary>
+        internal const int RowLimit = 1023;
+
         /// <summary>
         /// Marks the ends of a line as left to right, and draws as nothing.
         /// </summary>
@@ -74,6 +79,38 @@ namespace KeePassGate.Ui
         public static string Laid(string text)
         {
             return string.IsNullOrEmpty(text) ? text : LeftToRight(text);
+        }
+
+        /// <summary>
+        /// The tooltip of a row of a `ListView`: its first lines as they are, then as many of the
+        /// lines listed as the tooltip holds, and the number of those left out.
+        /// </summary>
+        /// <remarks>
+        /// The native list holds <see cref="RowLimit"/> characters of a row's tooltip and cuts a
+        /// longer text with no end to it, so the tooltip drawn went on into other memory. The
+        /// lines that matter most go into <paramref name="head"/>.
+        /// </remarks>
+        internal static string OnARow(string head, IEnumerable<string> listed)
+        {
+            // Room for the line that counts the lines left out.
+            const int Rest = 40;
+            const int Longest = RowLimit / 2;
+
+            var tip = new StringBuilder(LeftToRight(head.Length <= Longest ? head : head.Substring(0, Longest) + "..."));
+            var lines = listed.ToList();
+            for (var at = 0; at < lines.Count; at++)
+            {
+                var line = Environment.NewLine + LeftToRight(lines[at]);
+                if (tip.Length + line.Length > RowLimit - Rest)
+                {
+                    tip.Append(Environment.NewLine).Append(LeftToRight("and " + (lines.Count - at).ToString("N0", CultureInfo.CurrentCulture) + " more"));
+                    break;
+                }
+
+                tip.Append(line);
+            }
+
+            return tip.ToString();
         }
 
         /// <summary>
@@ -121,6 +158,12 @@ namespace KeePassGate.Ui
             }
 
             return marked.Append(LeftToRightMark).ToString();
+        }
+
+        /// <summary>The text folded at <see cref="Width"/> with no marks, for a line of <see cref="OnARow"/>.</summary>
+        internal static string Folded(string text)
+        {
+            return Folded(text, Width);
         }
 
         private static string Folded(string text, int width)
