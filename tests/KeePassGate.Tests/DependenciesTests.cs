@@ -31,7 +31,7 @@ namespace KeePassGate.Tests
             // By full name, version included, because a reference binds only to the version it was
             // built against, and that is what makes a replaced one refuse the start too.
             var plugin = typeof(Dependencies).Assembly;
-            var beside = Path.GetDirectoryName(new Uri(plugin.CodeBase).LocalPath);
+            var beside = Path.GetDirectoryName(plugin.Location);
 
             var shipped = plugin.GetReferencedAssemblies()
                 .Where(name => File.Exists(Paths.Join(beside, name.Name + ".dll")))
@@ -41,6 +41,23 @@ namespace KeePassGate.Tests
             var loaded = Dependencies.Load().Select(assembly => assembly.FullName);
 
             Assert.That(loaded, Is.EquivalentTo(shipped));
+        }
+
+        [Test]
+        public void They_are_looked_for_beside_a_plugin_whose_directory_holds_a_hash_sign()
+        {
+            // A second copy of the plugin, loaded by its path, asked which directory it is in.
+            // Kept beside the tests, since a loaded file cannot be deleted.
+            var directory = Paths.Join(TestContext.CurrentContext.TestDirectory, "a#directory");
+            Directory.CreateDirectory(directory);
+            var copy = Paths.Join(directory, "KeePassGate.dll");
+            File.Copy(typeof(Dependencies).Assembly.Location, copy, true);
+
+            var beside = Assembly.LoadFile(copy)
+                .GetType(typeof(Dependencies).FullName, true)
+                .GetMethod("Beside", BindingFlags.Static | BindingFlags.NonPublic);
+
+            Assert.That(beside.Invoke(null, null), Is.EqualTo(directory).IgnoreCase);
         }
 
         [Test]

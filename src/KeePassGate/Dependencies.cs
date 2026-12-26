@@ -99,10 +99,13 @@ namespace KeePassGate
             }
         }
 
-        /// <summary>Where the plugin was loaded from, which is where it ships its own.</summary>
+        /// <summary>
+        /// The directory the plugin was loaded from, which holds its own dependencies: by `Location`,
+        /// since `CodeBase` does not escape a `#` in the path, and a URL made of it ends there.
+        /// </summary>
         private static string Beside()
         {
-            return Path.GetDirectoryName(new Uri(typeof(Dependencies).Assembly.CodeBase).LocalPath);
+            return Path.GetDirectoryName(typeof(Dependencies).Assembly.Location);
         }
 
         /// <summary>A file's version as its resource has it, or null when there is none.</summary>
