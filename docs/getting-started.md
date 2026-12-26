@@ -430,9 +430,12 @@ deletion records of those versions answered by nothing, and every rule they tell
 window lists it a second time, with how many such deletion records there are and **N rules grant
 nothing until set again**. Sealing takes none of them as the plugin's own, since a version deleted
 by hand cannot be told from them, and writes each of those rules as granting nothing, listed as a
-rule of its own below. Each grants nothing from then on, until it is set again in the grant editor
-or, for an answer to a renewal, lifted on the Clients page: setting it puts it back in force at
-once. A ledger deleted with no deletion record has no row, and the rules it answered for are listed
+rule of its own below. Each grants nothing from then on, until it is set again in the grant editor,
+which puts it back in force at once. The ledger names earlier answers to renewals and earlier
+records of recycle bins as well. These are not among the N rules, and each has a row of its own
+below: the renewal is refused until it is allowed again on the Clients page, and the recycle bin
+stays out of reach. A ledger deleted with no deletion record has no row, and the rules it answered
+for are listed
 each as a rule of its own all the same.
 
 ## When the store is full

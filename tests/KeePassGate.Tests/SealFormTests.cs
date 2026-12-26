@@ -177,6 +177,45 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Only_rules_and_switches_are_counted_among_the_rules_that_grant_nothing()
+        {
+            // An answer to a renewal and a recycle bin are held in versions too, and the lost
+            // ledger named an earlier version of each.
+            var client = new string('c', 64);
+            var objects = new Dictionary<string, string>
+            {
+                { StoreComposer.RowObject(Node, "ops"), "row:R" },
+                { StoreComposer.SwitchObject(Node), "sw:deny" },
+                { RenewalText.ObjectOf(client), RenewalText.Forever },
+                { "bin:" + new string('5', 32), StoreBins.Held },
+            };
+            var store = new ComposedStore(One);
+            var trimmed = new List<string>();
+            var items = new List<string>();
+            foreach (var pair in objects)
+            {
+                var earlier = StoreComposer.RuleVersion(One, pair.Key, pair.Value);
+                var standing = StoreComposer.RuleVersion(One, pair.Key, pair.Value, new string('7', 32));
+                store.Deleted.Add(earlier.Identifier);
+                store.Add(standing);
+                trimmed.Add(earlier.Hex);
+                items.Add(StoreComposer.RuleVersionItem(standing, pair.Key, pair.Value, new string('7', 32)));
+            }
+
+            store.RestateAll(items);
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, trimmed.OrderBy(hex => hex, StringComparer.Ordinal).ToArray()));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, key => null);
+                Assert.That(rows.Count(row => row.Kind != "Ledger of replaced entries"), Is.EqualTo(4), "each object in a row of its own");
+                Assert.That(rows.Select(row => row.Of + " | " + row.After), Has.Member("4 deletion records of versions | 2 rules grant nothing until set again"));
+            }
+        }
+
+        [Test]
         public void A_rule_only_some_of_whose_lost_versions_were_deleted_is_counted_among_the_rules_that_grant_nothing()
         {
             // `STORE.md` §617 and §625: a version of the row the lost ledger named is deleted with

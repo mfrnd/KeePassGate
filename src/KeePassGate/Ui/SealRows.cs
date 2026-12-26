@@ -145,13 +145,15 @@ namespace KeePassGate.Ui
 
                 // The deletion records of versions nothing answers, which the ledger may have
                 // named, are taken as nothing: each object such a deletion record tells of refuses,
-                // with a row of its own below, and the seal writes it granting nothing,
-                // `STORE.md` §625. A version present that refuses its object, beside its record
-                // or restated otherwise, is of neither count, its object a row of its own.
+                // with a row of its own below, and the seal writes a rule among them granting
+                // nothing, `STORE.md` §625, so only the rules are counted. A version present that
+                // refuses its object, beside its record or restated otherwise, is of neither
+                // count, its object a row of its own.
                 if (losses.VersionDeletions.Count > 0)
                 {
+                    var rules = losses.LostToDeletions.Count(objectText => NodeOf(objectText) != null);
                     rows.Add(new SealRow(
-                        Ledger, VersionsLine(losses.VersionDeletions.Count), GrantNothingLine(losses.LostToDeletions), GrantNothing, losses.LedgerDeletions.ToArray()));
+                        Ledger, VersionsLine(losses.VersionDeletions.Count), GrantNothingLine(rules), GrantNothing, losses.LedgerDeletions.ToArray()));
                 }
             }
 
@@ -214,8 +216,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The third column of that row: how many rules refuse for those deletion records, each
-        /// written granting nothing, `StoreLosses.LostToDeletions`, worded for any count.
+        /// The third column of that row: how many rules and switches refuse for those deletion
+        /// records, `StoreLosses.LostToDeletions`, worded for any count.
         /// </summary>
         public static string GrantNothingLine(int count)
         {

@@ -206,8 +206,8 @@ namespace KeePassGate.Store
         /// </summary>
         public IReadOnlyList<string> VersionDeletions { get; private set; }
 
-        /// <summary>How many objects of <see cref="Lost"/> refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
-        public int LostToDeletions { get; private set; }
+        /// <summary>The objects of <see cref="Lost"/> that refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
+        public IReadOnlyList<string> LostToDeletions { get; private set; }
 
         /// <summary>
         /// Every object the deletion record of a damaged version would make refuse once the seal
@@ -290,7 +290,7 @@ namespace KeePassGate.Store
                 return StoreId.TryParse(hex, out identifier) && deleted.Contains(identifier);
             };
             losses.VersionDeletions = Ascending(losses.Lost.SelectMany(loss => loss.Lost).Where(isDeleted).Distinct(StringComparer.Ordinal));
-            losses.LostToDeletions = losses.Lost.Count(loss => loss.Lost.Any(isDeleted));
+            losses.LostToDeletions = losses.Lost.Where(loss => loss.Lost.Any(isDeleted)).Select(loss => loss.Object).ToList();
 
             var stops = new List<StoreStop>();
             if (inForce.HeadsInForce.Count == 0)
