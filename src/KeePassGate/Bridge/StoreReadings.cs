@@ -60,6 +60,9 @@ namespace KeePassGate.Bridge
         private long _stamp;
         private StoreReading _reading;
 
+        // The newest hold that asked anything here.
+        private long _newest;
+
         // The change a thread of KeePass's is making, and its reading, `InTurn`.
         private int _turnThread;
         private int _turnDepth;
@@ -336,6 +339,14 @@ namespace KeePassGate.Bridge
         /// hold's, or null where none is: with whether the thread is in a change's turn, and the
         /// stamp of the hold it is inside, 0 in a turn.
         /// </summary>
+        /// <remarks>
+        /// **A read whose hold lapsed ends here**, once a newer hold has asked: KeePass's thread
+        /// is held for a single read at a time, so the older hold is over and its read answers
+        /// `busy` whatever it finds. Read on, it would read the whole store at every question and
+        /// take the reading and the rules kept away from the newer hold, which would then read
+        /// them again with KeePass's thread held.
+        /// </remarks>
+        /// <exception cref="VaultUnsettled">The hold the calling thread is inside lapsed.</exception>
         private StoreReading Made(out bool inTurn, out long stamp)
         {
             var thread = Environment.CurrentManagedThreadId;
@@ -353,13 +364,19 @@ namespace KeePassGate.Bridge
             stamp = _hold.Stamp;
             lock (_gate)
             {
-                if (!inTurn && stamp != 0 && stamp == _stamp && _reading != null)
+                if (inTurn || stamp == 0)
                 {
-                    return _reading;
+                    return null;
                 }
-            }
 
-            return null;
+                if (stamp < _newest)
+                {
+                    throw new VaultUnsettled("the read took longer than KeePass's thread could be held for");
+                }
+
+                _newest = stamp;
+                return stamp == _stamp ? _reading : null;
+            }
         }
 
         /// <summary>

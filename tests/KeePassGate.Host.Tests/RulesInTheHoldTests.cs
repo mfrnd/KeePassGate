@@ -92,6 +92,27 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_read_whose_hold_lapsed_ends_at_its_next_question_and_takes_nothing_from_the_newer_hold()
+        {
+            var database = _database.Database;
+            var hold = new Stamped();
+            using (var readings = new StoreReadings(database, hold, null))
+            {
+                Func<StoredRules> rules = () => readings.Rules(database, database.RootGroup);
+                hold.Hold(() =>
+                {
+                    // KeePass's thread was let go here and holds the next read.
+                    var older = rules();
+                    var first = hold.Next(rules);
+                    Assert.That(first, Is.Not.SameAs(older));
+                    Assert.That(() => rules(), Throws.InstanceOf<VaultUnsettled>());
+                    Assert.That(hold.Same(rules), Is.SameAs(first), "the newer hold keeps the rules it worked out");
+                    return 0;
+                });
+            }
+        }
+
+        [Test]
         public void A_rule_narrowed_between_two_holds_grants_what_it_was_narrowed_to_in_the_second()
         {
             var database = _database.Database;
@@ -379,19 +400,28 @@ namespace KeePassGate.Host.Tests
 
             public T Hold<T>(Func<T> read)
             {
-                if (_stamp != 0)
-                {
-                    return read();
-                }
+                return _stamp != 0 ? read() : Next(read);
+            }
 
-                _stamp = ++_given;
+            /// <summary>Runs a read in a newer hold than any before, beside the hold it is called in.</summary>
+            public T Next<T>(Func<T> read)
+            {
+                _given++;
+                return Same(read);
+            }
+
+            /// <summary>Runs a read in the newest hold again.</summary>
+            public T Same<T>(Func<T> read)
+            {
+                var outer = _stamp;
+                _stamp = _given;
                 try
                 {
                     return read();
                 }
                 finally
                 {
-                    _stamp = 0;
+                    _stamp = outer;
                 }
             }
         }

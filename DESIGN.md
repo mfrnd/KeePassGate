@@ -1514,7 +1514,9 @@ So the rules here:
   KeePass's thread, from the lookup of its node to the change it hands the writer, however many
   questions that turn asks. No thread waits on a reading: a reading takes what is kept without
   waiting, and one beside a lapsed hold reads with nothing kept, so a lock never waits for a
-  reading to end. And the work under each store key a file brings is bounded, `STORE.md` §649:
+  reading to end. A read whose hold lapsed ends at its next question of the store once a newer
+  hold has asked one, answered `503 busy`, so it takes nothing kept away from that hold. And the
+  work under each store key a file brings is bounded, `STORE.md` §649:
   past thirty-two keys nothing is judged and the store is split. The question of which store to
   keep, asked on KeePass's thread over the main window and never at a connection, reads each store
   once as if its key were kept, plans its keep over that reading and reads once what the keep
