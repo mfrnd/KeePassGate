@@ -98,7 +98,7 @@ namespace KeePassGate.Tests
         public void A_kind_the_store_was_not_measured_with_has_the_tag_the_measured_function_gives(
             string kind, string underOne, string underTwo)
         {
-            Assert.That(StoreKinds.Find(kind), Is.Not.Null, kind + " is a kind of the first format");
+            Assert.That(StoreKinds.Find(kind), Is.Not.Null, kind + " is a kind of the format");
             Assert.That(Hex.Of(StoreFormat.Tag(One, kind)), Is.EqualTo(underOne));
             Assert.That(Hex.Of(StoreFormat.Tag(Two, kind)), Is.EqualTo(underTwo));
         }

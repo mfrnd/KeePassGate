@@ -114,8 +114,7 @@ namespace KeePassGate.Store
         /// carries a number of its own, and that is what tells its store apart from the release's.
         /// It moves in the very change that alters the form, and `StoreKindsTests` holds it beside
         /// a description of that form, so the change cannot be made without the description and
-        /// the number being looked at together. Release 0.3.0 states 1, and the object of a
-        /// recycle bin, `STORE.md` §619, moved it to 2. A patch release never moves it.
+        /// the number being looked at together. A patch release never moves it.
         /// </remarks>
         public const int Number = 2;
 
@@ -236,8 +235,8 @@ namespace KeePassGate.Store
         /// <remarks>
         /// Where two kinds' tags meet under a key, a deletion record of the first reads as a
         /// deletion record of the second, and a deletion of an admission the plugin makes would
-        /// read as a revocation of its client. Two tags of the first format meet about once in
-        /// 300,000 draws, so the loop rarely runs twice.
+        /// read as a revocation of its client. Two tags of the kinds the format holds meet about
+        /// once in 250,000 draws, so the loop rarely runs twice.
         /// </remarks>
         internal static byte[] NewKey(Func<byte[]> draw)
         {
