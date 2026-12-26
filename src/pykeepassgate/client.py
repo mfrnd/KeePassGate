@@ -63,7 +63,7 @@ CERTIFICATE_PATH = "/gate/certificate"
 RENEW_PATH = "/gate/renew"
 
 CLOCK_LEEWAY = timedelta(minutes=5)
-"""How long after its stored expiry a certificate is still offered, since the gate's clock decides.
+"""The time an expired certificate is still offered, since the gate's clock decides.
 
 The five minutes the plugin's authority backdates a certificate by, `AuthorityIssuer.Backdate`, for
 a client clock behind the gate's, granted here the other way, to a clock ahead of it.
@@ -237,7 +237,8 @@ class GateClient:
         `TypeError` at the wait it was called for, in place of that wait, with the refusal as its
         `__context__`. **Before `create_entry` sends a create again, `error` is the
         `CreateUncertain` it would raise if it stopped there**, carrying the create key and the
-        identifier, so a program that stops the repeats there knows how to settle the create.
+        identifier, so a program that stops the repeats there knows how to settle the create. **It
+        may make no request on this client**, which would call it again before anything is slept.
 
         `max_response_kilobytes` is how much of its answer a read takes, in kilobytes of 1024
         bytes, unless the read is given its own, and an answer over it fails whole with
@@ -510,7 +511,7 @@ class GateClient:
         nothing: `<dir>.renewing`, which receives the new identity, `<dir>.retired`, which receives
         a copy of the old identity, and the identity's own. Once the new identity is whole in the
         first and the copy in the second, the four files of the identity's own directory are written
-        over with the new files, and the first is taken away. **Only those four files move**:
+        over with the new files, and the first is taken away. **Only those four are written over**:
         anything else a program keeps in the directory stays where it is. A failure while they are
         written over, before the last of the four is, puts the old files back, keeps the copy beside
         them, as a renewal stopped before the write over keeps it, and names where each identity is,
@@ -586,20 +587,20 @@ class GateClient:
         it.
 
         **Then this certificate is given up**, with `revoke_certificate` as the identity it
-        renewed from, because the gate leaves the old record in place: an answer lost on the way
-        costs nothing that way, since the old certificate still works and the renewal can be asked
-        for again. **A revocation that did not happen is reported on what comes back rather than
-        raised**, because the renewal itself succeeded and this client is already the new
-        identity: raising would read as the opposite. The old identity is then kept beside the new
-        identity, at `retired`, since giving it up later takes presenting it. **An `on_wait` that
-        raises while it is given up is reported the same way**, and stops it there: what it raised
-        is `stopped_by` on what comes back, and `unrevoked` the refusal it was called to wait out,
-        so a program can tell from the `Renewal` alone that the old certificate is still admitted,
-        and why. The `TypeError` for an `on_wait` handing back a coroutine, a generator, an async
-        generator or another awaitable there is reported the same way. **Only an `Exception` is
-        carried**: a `KeyboardInterrupt`, a `SystemExit` or anything else that is no `Exception`
-        leaves `renew` as it came, with the renewal made all the same and the old identity kept at
-        `<dir>.retired`.
+        renewed from, because the gate leaves the old record in place: after an answer lost on the
+        way the old certificate still works and the renewal can be asked for again, while the
+        certificate that answer held is the operator's to take away. **A revocation that did not
+        happen is reported on what comes back rather than raised**, because the renewal itself
+        succeeded and this client is already the new identity: raising would read as the opposite.
+        The old identity is then kept beside the new identity, at `retired`, since giving it up
+        later takes presenting it. **An `on_wait` that raises while it is given up is reported the
+        same way**, and stops it there: what it raised is `stopped_by` on what comes back, and
+        `unrevoked` the refusal it was called to wait out, so a program can tell from the `Renewal`
+        alone that the old certificate is still admitted, and why. The `TypeError` for an `on_wait`
+        handing back a coroutine, a generator, an async generator or another awaitable there is
+        reported the same way. **Only an `Exception` is carried**: a `KeyboardInterrupt`, a
+        `SystemExit` or anything else that is no `Exception` leaves `renew` as it came, with the
+        renewal made all the same and the old identity kept at `<dir>.retired`.
 
         **A later renewal gives it up first**, once the gate admits the certificate this client
         presents, which it asks at `GET /gate/whoami`: a renewal would stop at the gate's refusal of

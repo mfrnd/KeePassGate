@@ -414,21 +414,22 @@ def dial_limit(dial: Dial) -> Dial:
 #: returns is not used, so a callable returning something else is taken as well, **unless it hands
 #: back a coroutine, a generator, an async generator or another awaitable**: that is a `TypeError`
 #: in place of the wait, with the refusal as its `__context__`, since the client neither awaits nor
-#: iterates it. **What it raises ends the waiting**: the exception reaches the caller in place of
-#: the wait, nothing is slept and nothing more is asked, which is how a program turns "about to
-#: wait" into a timeout or an exit code of its own. An exception it raises directly has the refusal
-#: as its `__context__`, unless it is the refusal itself; an exception raised inside an `except` of
-#: the callback's own has the exception that `except` caught instead, with the refusal further down
-#: the chain. The refusal raised again keeps the traceback it came with, without the callback's
-#: frame or the frames between the callback and the wait, which each hold it and would otherwise
-#: stay alive with it until the cyclic collector ran, and a traceback the callback gives it, as
-#: `error.with_traceback(tb)` does, is not kept either. **Inside a create that may have reached the
-#: gate**, what it raises ends the call too, and is never taken for a failure of the gate's and sent
-#: again, and a `CreateUncertain` carrying the create key and the identifier is in its chain all the
-#: same: the refusal it was handed, where that is the `CreateUncertain`, and otherwise in the
-#: refusal's place, with the refusal as its `__cause__`. A callback that raises the refusal it was
-#: handed ends such a call with that `CreateUncertain`. Only an `Exception` is treated so: Ctrl+C
-#: and `sys.exit` go through as they are.
+#: iterates it. **It may make no request on the client it was given to**, which would call it again
+#: before anything is charged or slept. **An exception it raises ends the waiting**: the exception
+#: reaches the caller in place of the wait, nothing is slept and nothing more is asked, which is how
+#: a program turns "about to wait" into a timeout or an exit code of its own. An exception it raises
+#: directly has the refusal as its `__context__`, unless it is the refusal itself; an exception
+#: raised inside an `except` of the callback's own has the exception that `except` caught instead,
+#: with the refusal further down the chain. The refusal raised again keeps the traceback it came
+#: with, without the callback's frame or the frames between the callback and the wait, which each
+#: hold it and would otherwise stay alive with it until the cyclic collector ran, and a traceback
+#: the callback gives it, as `error.with_traceback(tb)` does, is not kept either. **Inside a create
+#: that may have reached the gate**, what it raises ends the call too, and is never taken for a
+#: failure of the gate's and sent again, and a `CreateUncertain` carrying the create key and the
+#: identifier is in its chain all the same: the refusal it was handed, where that is the
+#: `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its `__cause__`. A
+#: callback that raises the refusal it was handed ends such a call with that `CreateUncertain`. Only
+#: an `Exception` is treated so: Ctrl+C and `sys.exit` go through as they are.
 OnWait = Callable[[GateUnavailable | CreateUncertain, float], object]
 
 
@@ -1301,8 +1302,9 @@ def _responder(der: bytes) -> bool:
     client accepts nothing the authority did not sign.
 
     An encoding this cannot read is not a responder, which is the direction that keeps an honest
-    connection working: a certificate the authority issued is one this reads, and one it did not
-    issue never gets past the pin.
+    connection working: a certificate the authority issued is one this reads, and on a paired
+    connection one it did not issue never gets past the pin. While pairing nothing is pinned, and
+    the proofs over the certificate in use decide.
     """
     try:
         certificate = x509.load_der_x509_certificate(der)

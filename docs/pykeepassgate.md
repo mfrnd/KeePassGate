@@ -1557,18 +1557,19 @@ the first request, a renewal's waits on an approval the gate holds, and the revo
 certificate a renewal replaced. Given to `pair`, it covers every exchange started again and every
 wait on an approval the gate holds, which is made with no budget given, so a program that gave none
 still hears of it. A refusal no budget waits out is raised without a call, so each call is a wait
-about to happen. **The callback should return promptly**: the time it takes counts toward no budget
-but a create's deadline, which is read off a clock, and an approval the gate holds can run out while
-it runs. The callback's return value is not used and changes nothing, unless it is a coroutine, a
-generator, an async generator or another awaitable, which is refused below. **An exception it raises
-ends the waiting**: nothing is slept, nothing more is asked, and the exception reaches the caller as
-it was raised, but for the one case below where a renewal has renewed already. An exception the
-callback raises directly has the refusal as its `__context__`, unless it is the refusal itself; an
-exception raised inside an `except` of the callback's own has the exception that `except` caught
-instead, with the refusal further down the chain. The refusal raised again keeps the traceback it
-came with, without the callback's frame or the frames between the callback and the wait, since each
-of them holds the refusal and would otherwise stay alive with it until Python's cyclic garbage
-collector ran, and the client with them. A traceback the callback gives it, as
+about to happen. **The callback may make no request on the client it was given to**, which would
+call it again before anything is slept, and it should return promptly: the time it takes counts
+toward no budget but a create's deadline, which is read off a clock, and an approval the gate holds
+can run out while it runs. The callback's return value is not used and changes nothing, unless it is
+a coroutine, a generator, an async generator or another awaitable, which is refused below. **An
+exception it raises ends the waiting**: nothing is slept, nothing more is asked, and the exception
+reaches the caller as it was raised, but for the one case below where a renewal has renewed already.
+An exception the callback raises directly has the refusal as its `__context__`, unless it is the
+refusal itself; an exception raised inside an `except` of the callback's own has the exception that
+`except` caught instead, with the refusal further down the chain. The refusal raised again keeps the
+traceback it came with, without the callback's frame or the frames between the callback and the
+wait, since each of them holds the refusal and would otherwise stay alive with it until Python's
+cyclic garbage collector ran, and the client with them. A traceback the callback gives it, as
 `error.with_traceback(tb)` does, is not kept either: the refusal reaches the caller with the
 traceback it came with. **Inside a create that may have reached the gate**, what the callback raises
 ends the call as well, in a try's own waits too, and is never taken for a failure of the gate's and

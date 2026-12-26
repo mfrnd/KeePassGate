@@ -24,11 +24,13 @@ per guess against a password a person types.
 
 What it does do is refuse to be careless. The files are *created* with owner-only permissions
 where the platform has them, rather than created and then narrowed, a file already there is
-narrowed before anything is written into it, and the key is written once
-rather than through a temporary file that a crash could leave behind. A directory cannot be made
-that way, because `mkdir` gives its mode to the last directory alone, so each one this client
-makes is narrowed straight after it, and one that was already there keeps the mode it had.
-Nothing is written at all until the whole bundle has been read and found to be what it claims.
+narrowed before anything is written into it, and a pairing writes the key once
+rather than through a temporary file that a crash could leave behind. A renewal writes the new
+identity whole into `<dir>.renewing` and a copy of the old identity into `<dir>.retired`, and then
+writes over the four files. A directory cannot be made that way, because `mkdir` gives its mode to
+the last directory alone, so each one this client makes is narrowed straight after it, and one that
+was already there keeps the mode it had. Nothing is written at all until the whole bundle has been
+read and found to be what it claims.
 
 **The four files are opened before the exchange and written through those handles after it**, so
 nothing that could take away the right to write them, a permission or attribute changed or the
@@ -74,7 +76,7 @@ DETAILS_FILE = "client.json"
 
 #: The four files an identity is, in the order they are written, so that `client.json`, which
 #: `load` reads first and refuses without, is the last thing to change. Nothing else in a directory
-#: is this client's: a renewal moves these four and leaves anything beside them where it is.
+#: is this client's: a renewal writes over these four and leaves anything beside them as it is.
 FILES = (IDENTITY_FILE, GATE_KEY_FILE, AUTHORITY_FILE, DETAILS_FILE)
 
 #: The two directories a renewal of `<dir>` keeps beside it, `<dir>.renewing` and `<dir>.retired`.
@@ -278,8 +280,8 @@ class Credentials:
         The plugin keys this client's admission record on the same digest, and its audit file
         names this certificate by it on every line, as `admissionKey`, so a person holding both can
         tell which lines are this certificate's. A renewal changes it, and `client_key` does not.
-        Read off the certificate in `identity.pem` rather than stored beside it, so it cannot
-        disagree with the certificate this client presents, `certificate_in`.
+        Read off the certificate in `identity.pem` now, `certificate_in`, which another program may
+        have renewed since a client was opened.
         """
         return admission_key_of(certificate_in(self.identity))
 
@@ -1309,8 +1311,9 @@ def _write(path: Path, descriptor: int, content: bytes) -> None:
     cache, because a renewal takes the other copies of an identity away once it has written this
     copy, and gives the old certificate up on the gate: written and not flushed, a power loss
     straight after a renewal that reported success could leave the identity's files empty with
-    neither copy left and the old certificate revoked. That is the file's data: its name is the
-    directory's, which `Prepared.write` flushes once all four are written.
+    neither copy left and the old certificate revoked. On macOS the flush reaches the drive and not
+    past the drive's own cache. That is the file's data: its name is the directory's, which
+    `Prepared.write` flushes once all four are written.
     """
     _own(path, _OWNER_ONLY, descriptor)
 

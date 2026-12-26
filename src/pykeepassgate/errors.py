@@ -444,7 +444,7 @@ class NotAdmitted(GateError):
     also what a revoked client sees, immediately. A certificate given up, or taken away by the
     operator, is refused the same. A certificate that has expired by the gate's clock
     is refused as one with no record, and this client names it as expired, with the moment, before
-    it dials, when this machine's clock is `client.CLOCK_LEEWAY` past the expiry stored with it: a
+    it dials, when this machine's clock is `client.CLOCK_LEEWAY` past its expiry: a
     clock running behind the gate's dials and meets the `401`. Pairing again is the way back from
     all of these for a client that still wants to reach the gate, because a renewal needs a
     certificate that is still admitted and has not expired; for one that does not, what is stored
