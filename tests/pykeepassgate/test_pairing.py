@@ -50,6 +50,11 @@ from pykeepassgate.errors import (
     ProtocolError,
     RouteRefused,
     StorageError,
+    StoreFrozen,
+    StoreLost,
+    StoreOutdated,
+    StoreSplit,
+    StoreStopped,
 )
 from pykeepassgate.pairing import Pairing, lifetime_text
 from pykeepassgate.testing import Authority, FakeGate, Issued
@@ -414,6 +419,11 @@ def test_a_request_with_no_hello_behind_it_cannot_be_built(gate: FakeGate) -> No
         (503, "locked", DatabaseLocked, "wait for the operator to unlock it"),
         (503, "busy", GateBusy, "a group dialog is open, so retry"),
         (503, "undecided", AuthorityUndecided, "wait for the operator to keep an authority"),
+        (503, "lost", StoreLost, "the operator looks at the store"),
+        (503, "split", StoreSplit, "the operator chooses which copy to keep"),
+        (503, "outdated", StoreOutdated, "the operator updates the plugin"),
+        (503, "stopped", StoreStopped, "the operator starts the store again"),
+        (503, "frozen", StoreFrozen, "the operator starts the store again"),
         (503, "teapot", GateUnavailable, "a word nobody knows, which nothing waits out"),
         (504, "unanswered", PairingUnanswered, "nobody answered, and nothing is spent"),
         (403, "refused", PairingRefused, "the operator said no, and it is spent"),
