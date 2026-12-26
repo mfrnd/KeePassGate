@@ -1240,7 +1240,10 @@ files would not all go, whose document names no `removed`, and `status` answered
 prints `not serving` in place of `serving`.
 Ctrl+C, the way out of the wait `pair` and `renew` spend on the operator, ends a command with the
 line `interrupted` and exit code 130, as a shell has it, and a reader that stops reading, as
-`head -1` does, ends it with exit code 1 and nothing more on standard error.
+`head -1` does, ends it with exit code 1 and nothing more on standard error. Standard output that
+cannot be written for another reason, such as a full disk, is a sentence and exit code 1. After
+`add` and `add-group` the entry or the group is made by then, so both name it on standard error in
+either case, on the line `uuid: UUID`, and `add` on `create key: KEY` as well.
 
 **Ctrl+C ends only this side of that wait.** The request still stands at KeePass, and approving it
 after the client has gone spends the invitation, or grants the renewal, all the same: the

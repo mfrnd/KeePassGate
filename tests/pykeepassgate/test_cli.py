@@ -57,28 +57,46 @@ def test_ctrl_c_ends_a_command_with_the_shell_s_number_and_a_line(
     assert capsys.readouterr() == ("", "interrupted\n")
 
 
-def test_a_reader_that_stops_reading_ends_the_command_without_a_traceback() -> None:
-    # `entries | head -1`, over a real pipe, since what goes wrong is what the interpreter does
-    # with the closed pipe at exit: a listing longer than a pipe holds, and a reader that takes
-    # a line and goes. On Windows the write raises `EINVAL` rather than `EPIPE`. Every argument
-    # is this test's own, which is what `S603` asks about. cspell:ignore EINVAL EPIPE
+#: Rows a command prints, as Python writes them: some fit into every buffer on the way, and a single
+#: row over a buffer's length is written past it.
+ROWS = {
+    "a row": "['x']",
+    "a long listing": "['a row of a long listing'] * 100000",
+    "a row longer than a buffer": "['x' * (1 << 20)]",
+}
+
+
+def listing(rows: str, output: str) -> list[str]:
+    """Another program running a command that prints these rows."""
     script = (
         "import sys\n"
         "from pykeepassgate import cli\n"
         "def listed(arguments):\n"
-        "    for _ in range(100000):\n"
-        "        print('a row of a long listing')\n"
+        f"    rows = {rows}\n"
+        "    cli._emit(arguments, rows, rows)\n"
         "    return 0\n"
         "cli._identity = listed\n"
-        "sys.exit(cli.main(['identity']))\n"
+        f"sys.exit(cli.main(['identity', '-o', '{output}']))\n"
     )
+    return [sys.executable, "-c", script]
+
+
+@pytest.mark.parametrize("output", cli.OUTPUTS)
+@pytest.mark.parametrize("rows", [ROWS[each] for each in list(ROWS)[1:]], ids=list(ROWS)[1:])
+def test_a_reader_that_stops_reading_ends_the_command_without_a_traceback(
+    rows: str, output: str
+) -> None:
+    # `entries | head -1`, over a real pipe, since what goes wrong is what the interpreter does
+    # with the closed pipe at exit: a listing longer than a pipe holds, and a reader that takes
+    # its beginning and goes. On Windows the write raises `EINVAL` rather than `EPIPE`. Every
+    # argument is this test's own, which is what `S603` asks about. cspell:ignore EINVAL EPIPE
     command = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-c", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        listing(rows, output), stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
     assert command.stdout is not None
     assert command.stderr is not None
 
-    assert command.stdout.readline().strip() == b"a row of a long listing"
+    assert command.stdout.read(1)
     command.stdout.close()
     error = command.stderr.read()
 
@@ -135,7 +153,7 @@ def test_a_reader_gone_points_standard_output_at_the_null_device(
     # In process, for what the pipe above decides out of sight: the descriptor standard output
     # writes to is the null device afterwards, and a stream with no descriptor is left as it is.
     def listed(arguments: object) -> int:
-        print("a row")
+        cli._write("a row\n")
         return 0
 
     with (tmp_path / "out").open("wb") as held:
@@ -147,6 +165,59 @@ def test_a_reader_gone_points_standard_output_at_the_null_device(
             os.write(held.fileno(), b"after")
 
     assert (tmp_path / "out").read_bytes() == b""
+
+
+@pytest.mark.parametrize("rows", ROWS.values(), ids=ROWS)
+def test_standard_output_that_cannot_be_written_is_a_sentence_and_exit_1(
+    tmp_path: Path, rows: str
+) -> None:
+    # Over a real file, since the interpreter's own flush at exit decides the exit code: a range
+    # another handle has locked on Windows, and the device that is always full elsewhere.
+    full = Path("/dev/full")
+    out = full if full.exists() else tmp_path / "out"
+    with out.open("wb") as taken, out.open("wb") as written:
+        if not full.exists():
+            # Windows alone has the module: cspell:ignore msvcrt NBLCK
+            msvcrt = pytest.importorskip("msvcrt")
+            msvcrt.locking(taken.fileno(), msvcrt.LK_NBLCK, 1)
+
+        ended = subprocess.run(  # noqa: S603
+            listing(rows, "plain"),
+            stdout=written,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+
+    assert ended.returncode == 1
+    assert len(ended.stderr.splitlines()) == 1, ended.stderr
+    assert "standard output was not written" in ended.stderr
+
+
+def test_a_node_made_is_named_on_standard_error_where_its_output_is_lost(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    gate.handler = lambda path, body, client: (200, json.dumps({"uuid": "7b1c" * 8}))
+    monkeypatch.setattr(sys, "stdout", _Gone(None, OSError(errno.ENOSPC, "disk full")))
+    key = "0f1e" * 8
+
+    arguments = ["add", "--title", "x", "--create-key", key, "--directory", str(tmp_path / "kept")]
+    assert cli.main(arguments) == 1
+
+    # The platform's name for the error: cspell:ignore ENOSPC
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[:2] == [f"create key: {key}", f"uuid: {'7b1c' * 8}"]
+    assert "disk full" in lines[2]
+
+    assert cli.main(["add-group", "--name", "x", "--directory", str(tmp_path / "kept")]) == 1
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[0] == f"uuid: {'7b1c' * 8}"
+    assert "disk full" in lines[1]
 
 
 def test_pairing_without_a_port_dials_the_one_the_gate_listens_on_by_default() -> None:

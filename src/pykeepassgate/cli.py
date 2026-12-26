@@ -128,11 +128,7 @@ def _command(argv: list[str] | None) -> int:
     arguments = parser.parse_args(argv)
 
     try:
-        code = int(arguments.run(arguments))
-        # Flushed inside the `try`, so that a reader that has gone is met where it is answered,
-        # rather than at exit, where the interpreter's own flush reports an exception it ignored.
-        sys.stdout.flush()
-        return code
+        return int(arguments.run(arguments))
     except KeyboardInterrupt as interrupt:
         # Ctrl+C, which is the way out of the minutes a pairing or a renewal waits on the operator,
         # and of a prompt: a line and the shell's number for an interrupt, 128 and SIGINT's 2,
@@ -170,15 +166,17 @@ def _command(argv: list[str] | None) -> int:
         # covers a profile nothing has paired under, which is `NotPaired`.
         _report(f"{type(error).__name__}: {error}")
         return FAILED
-    except OSError as error:
-        if not _reader_gone(error):
-            raise
-
-        # A reader that stopped reading, `entries | head -1`. What is left goes to the null device,
-        # as Python's documentation on SIGPIPE has it, because the interpreter flushes standard
-        # output again at exit and would meet the same closed pipe.
+    except _Unwritten as lost:
+        # The rest goes to the null device, as Python's documentation on SIGPIPE has it, because
+        # the interpreter flushes standard output again at exit and would meet the same error.
+        # A reader that stopped reading, `entries | head -1`, is no failure to report: a broken
+        # pipe, or on Windows an invalid argument, measured on Python 3.14.
         # The platform's names for signals and errors: cspell:ignore SIGPIPE EINVAL
         _silenced()
+        cause = lost.error
+        if not isinstance(cause, BrokenPipeError) and cause.errno != errno.EINVAL:
+            _report(f"{type(cause).__name__}: standard output was not written: {cause}")
+
         return FAILED
 
 
@@ -223,27 +221,30 @@ class _Unsettled(KeyboardInterrupt):
         self.uuid = uuid
 
 
-def _reader_gone(error: OSError) -> bool:
-    """Whether an error is standard output's reader having gone, as `head` goes once it has read.
+class _Unwritten(Exception):
+    """Output that standard output refused, with the error it refused it with."""
 
-    A broken pipe, or on Windows an invalid argument, which is what a write to a pipe whose reader
-    has closed raises there, measured on Python 3.14. Asked again of standard output itself, which
-    still holds what it could not write, so that the same error raised by anything else is not
-    taken for it: a flush that works is a reader still there.
+    def __init__(self, error: OSError) -> None:
+        """Keep the error, which tells a reader that has gone from a disk that is full."""
+        super().__init__(str(error))
+        self.error = error
+
+
+def _write(text: str = "") -> None:
+    """Write to standard output, the one place that does, and flush it.
+
+    Flushed at once, so that a refusal is met here whatever the length of the text, rather than at
+    exit, where the interpreter reports it. An error raised by anything else is not taken for it.
     """
-    if not isinstance(error, BrokenPipeError) and error.errno != errno.EINVAL:
-        return False
-
     try:
+        sys.stdout.write(text)
         sys.stdout.flush()
-    except OSError as again:
-        return isinstance(again, BrokenPipeError) or again.errno == errno.EINVAL
-
-    return False
+    except OSError as error:
+        raise _Unwritten(error) from error
 
 
 def _silenced() -> None:
-    """Point standard output at the null device, for a reader that has closed its end."""
+    """Point standard output at the null device, for output that can no longer be written."""
     try:
         descriptor = sys.stdout.fileno()
     except (OSError, ValueError):
@@ -953,13 +954,12 @@ def _emit(arguments: argparse.Namespace, document: object, lines: Iterable[str])
     code page holds less than the database does.
     """
     if arguments.output == "json":
-        print(json.dumps(document, indent=2))
+        _write(json.dumps(document, indent=2) + "\n")
         return
 
     printable = [_printable(line) for line in lines]
     _misread(printable)
-    for line in printable:
-        print(line)
+    _write("".join(f"{line}\n" for line in printable))
 
 
 def _misread(lines: Iterable[str]) -> None:
@@ -2197,7 +2197,13 @@ def _add_group(arguments: argparse.Namespace) -> int:
     uuid = client.create_group(arguments.name, parent=arguments.parent, notes=arguments.notes)
 
     # The identifier alone, as `add` prints it, so `$(...)` is what addresses the new group.
-    _emit(arguments, {"uuid": uuid}, [uuid])
+    try:
+        _emit(arguments, {"uuid": uuid}, [uuid])
+    except _Unwritten:
+        # The group is made, as `add` has it, and has no create key to settle it with.
+        _report(f"uuid: {uuid}")
+        raise
+
     return 0
 
 
@@ -2416,7 +2422,14 @@ def _add(arguments: argparse.Namespace) -> int:
         raise _Unsettled(key, uuid) from interrupt
 
     # The identifier alone, so `$(pykeepassgate add ...)` is what addresses the new entry.
-    _emit(arguments, {"uuid": made}, [made])
+    try:
+        _emit(arguments, {"uuid": made}, [made])
+    except _Unwritten:
+        # The entry is made, so a script that cannot read its identifier would make it again.
+        _report(f"create key: {key}")
+        _report(f"uuid: {made}")
+        raise
+
     return 0
 
 
