@@ -1628,6 +1628,34 @@ namespace KeePassGate.Tests
 
         [TestCase("locked")]
         [TestCase("closed")]
+        public void A_lock_or_a_close_while_the_write_waits_for_its_turn_is_answered_locked(string how)
+        {
+            // The turn then finds nothing to write to, before the write's condition is asked.
+            _authority.BeforeWrite = () =>
+            {
+                if (how == "locked")
+                {
+                    ((IApprovalScreen)_held).Locked();
+                }
+                else
+                {
+                    ((IApprovalScreen)_held).Closed(new[] { _authority.DatabaseId });
+                }
+
+                _authority.ClosedUnderTheWrite = true;
+            };
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
+            }
+        }
+
+        [TestCase("locked")]
+        [TestCase("closed")]
         public void A_lock_or_a_close_between_the_operators_answer_and_its_hold_lets_the_answer_go(string how)
         {
             // S083 and D005: the dialog had answered, and the book was emptied before the answer

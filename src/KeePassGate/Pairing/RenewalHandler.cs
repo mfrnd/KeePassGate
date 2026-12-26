@@ -948,6 +948,14 @@ namespace KeePassGate.Pairing
                     return;
             }
 
+            // As for a pairing: a lock or a close let the approval go while the write waited for its
+            // turn, which then found nothing to write to.
+            if (held.Cleared)
+            {
+                Gone(context, held, what);
+                return;
+            }
+
             if (!taken)
             {
                 // Nothing was touched and the approval was not used: the database closed under
