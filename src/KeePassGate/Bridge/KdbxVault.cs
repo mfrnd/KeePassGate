@@ -578,9 +578,12 @@ namespace KeePassGate.Bridge
                     return new VaultChange(VaultWrite.Done(), () =>
                     {
                         bin.Groups.Remove(group);
-                        Reinsert(parent, group, position);
-                        group.PreviousParentGroup = wasPrevious;
-                        restoreGroup();
+                        if (!Stands(group))
+                        {
+                            Reinsert(parent, group, position);
+                            group.PreviousParentGroup = wasPrevious;
+                            restoreGroup();
+                        }
 
                         if (unmakeBin != null)
                         {
@@ -598,8 +601,11 @@ namespace KeePassGate.Bridge
                 return new VaultChange(VaultWrite.Done(), () =>
                 {
                     _database.DeletedObjects.Remove(deleted);
-                    Reinsert(parent, group, position);
-                    restoreGroup();
+                    if (!Stands(group))
+                    {
+                        Reinsert(parent, group, position);
+                        restoreGroup();
+                    }
 
                     if (unmakeBin != null)
                     {
@@ -1433,6 +1439,25 @@ namespace KeePassGate.Bridge
             };
         }
 
+        /// <summary>
+        /// Whether the tree holds this node, removed before, under its identifier again.
+        /// </summary>
+        /// <remarks>
+        /// **A merge inside the save brings a node back** where the other copy's is later than
+        /// the removal, and taking the removal back must not add the node a second time. The
+        /// node the merge brought stays as the merge left it.
+        /// </remarks>
+        private bool Stands(PwGroup group)
+        {
+            return _database.RootGroup.FindGroup(group.Uuid, true) != null;
+        }
+
+        /// <summary>The same for an entry.</summary>
+        private bool Stands(PwEntry entry)
+        {
+            return _database.RootGroup.FindEntry(entry.Uuid, true) != null;
+        }
+
         /// <summary>Puts a group back into its parent at the place it was taken from.</summary>
         /// <remarks>
         /// **`AddGroup` appends**, so a removal taken back out put the group after all its
@@ -2210,9 +2235,12 @@ namespace KeePassGate.Bridge
                 return () =>
                 {
                     bin.Entries.Remove(entry);
-                    Reinsert(parent, entry, position);
-                    entry.PreviousParentGroup = wasPrevious;
-                    restore();
+                    if (!Stands(entry))
+                    {
+                        Reinsert(parent, entry, position);
+                        entry.PreviousParentGroup = wasPrevious;
+                        restore();
+                    }
 
                     if (unmakeBin != null)
                     {
@@ -2233,12 +2261,11 @@ namespace KeePassGate.Bridge
             {
                 _database.DeletedObjects.Remove(deleted);
 
-                if (parent != null)
+                if (parent != null && !Stands(entry))
                 {
                     Reinsert(parent, entry, position);
+                    restore();
                 }
-
-                restore();
 
                 if (unmakeBin != null)
                 {

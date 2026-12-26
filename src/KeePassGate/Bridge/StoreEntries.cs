@@ -197,7 +197,8 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// Each entry deleted, with a deletion record; the undo puts the entries back where they
-        /// were and takes the deletion records away.
+        /// were and takes the deletion records away. An entry that a merge inside the save brought
+        /// back is not put back beside it.
         /// </summary>
         /// <remarks>
         /// **Every entry under an identifier goes**, where the tree holds several, each reading as
@@ -226,6 +227,14 @@ namespace KeePassGate.Bridge
                 }
             }
 
+            // A single undo for every group, since it asks the tree what a merge brought before it
+            // puts anything back: several entries under an identifier are all put back.
+            var putBack = new List<Action<ISet<PwUuid>>>();
+            undo.Push(() =>
+            {
+                var standing = new HashSet<PwUuid>(database.RootGroup.GetEntries(true).Select(entry => entry.Uuid));
+                putBack.ForEach(put => put(standing));
+            });
             foreach (var pair in losing)
             {
                 var group = pair.Key;
@@ -233,7 +242,8 @@ namespace KeePassGate.Bridge
                 var after = before.Where(entry => !pair.Value.Contains(entry)).ToList();
                 group.Entries.Clear();
                 group.Entries.Add(after);
-                undo.Push(() => PutBack(group, before, after));
+                putBack.Add(standing => PutBack(
+                    group, before.Where(entry => !pair.Value.Contains(entry) || !standing.Contains(entry.Uuid)).ToList(), after));
             }
 
             foreach (var hex in identifiers)

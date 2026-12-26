@@ -310,6 +310,26 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void The_undo_of_a_deletion_puts_no_entry_back_beside_the_entry_a_merge_brought_meanwhile()
+        {
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var db = database.Database;
+            var group = PluginGroup(database);
+            var deleted = group.Entries.Take(2).ToList();
+            var undo = new Stack<System.Action>();
+            Application.Delete(
+                db, Tree(database), deleted.Select(entry => KeePassGate.Hex.Of(entry.Uuid.UuidBytes)).ToList(), Application.DeletionsHeld(db), undo);
+            var brought = deleted[0].CloneDeep();
+            db.RootGroup.AddEntry(brought, true);
+
+            Application.Undo(undo);
+
+            Assert.That(db.RootGroup.GetEntries(true).Where(entry => entry.Uuid.Equals(brought.Uuid)), Is.EqualTo(new[] { brought }));
+            Assert.That(group.Entries, Does.Contain(deleted[1]), "the other entry is back");
+        }
+
+        [Test]
         public void A_write_deletes_every_entry_under_an_identifier_it_deletes_and_its_undo_puts_them_all_back()
         {
             // Two entries under a single identifier, each reading as the record: a write that
