@@ -93,7 +93,7 @@ with no database open at all:
 | --- | --- |
 | **Listening** | the address a client connects to, or that nothing is listening. |
 | **Incidents** | only appears if something went wrong in a way nobody predicted, directly under the address. [The plugin's log](#the-plugins-log) states what. |
-| **Listen on** | the addresses the gate binds. There is one, `127.0.0.1`, and it cannot be turned off: nothing off this machine can reach the gate, and the rest of the plugin's security is written on that basis. |
+| **Listen on** | the addresses the gate binds. There is one, `127.0.0.1`, and it cannot be turned off: the gate takes no connection from another machine. A tunnel on this machine still passes such a connection on. |
 | **Listen on port** | the port the next start of KeePass binds: the one chosen here, or while none has been, the one it is listening on. It is the only thing on this window that can be changed. The effect of OK is below. |
 
 **The port is set here too**, and it is the only setting the plugin has. Type a port between 1024

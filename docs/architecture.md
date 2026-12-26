@@ -44,8 +44,8 @@ flowchart TB
 **Everything is inside KeePass.** There is no service, no daemon and no second process. Close
 KeePass and nothing is served.
 
-**The listener is on loopback only.** Nothing off the machine can reach it. The port is the plugin's
-one setting, on the window under **Tools**, **KeePassGate (KPG)**, and it is stored in
+**The listener is on loopback only.** It takes no connection from another machine. The port is the
+plugin's one setting, on the window under **Tools**, **KeePassGate (KPG)**, and it is stored in
 KeePass's configuration rather than in any database: one KeePass runs one gate for every database
 open in it.
 

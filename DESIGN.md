@@ -615,9 +615,10 @@ this process when a tunnel does the same job outside it.
 **Availability is not defended at this boundary, and that is a concession rather than an
 oversight.** A connection takes one of `GateOptions.MaxConnections` slots when its socket is
 accepted, before the ClientHello is read and before any name resolves, so a peer holding no gate
-key, no certificate and no invitation takes one by connecting, and enough of them, reopened as each
-is cut, keep every admitted client out. A per-source cap would mean nothing here, since the gate
-binds loopback and every peer arrives from `127.0.0.1`, whatever arrives through a tunnel included. Closing it
+key, no certificate and no invitation, a web page open in a browser on the machine among them, takes
+one by connecting, and enough of them, reopened as each is cut, keep every admitted client out. A
+per-source cap would mean nothing here, since the gate binds loopback and every peer arrives from
+`127.0.0.1`, whatever arrives through a tunnel included. Closing it
 would mean reserving slots for connections whose name has resolved, or evicting the oldest that
 has not, and that is a decision this design has not taken. What it costs is availability and
 nothing else: no secret and no write is reachable from a slot. `GateListener.Take` carries the same
