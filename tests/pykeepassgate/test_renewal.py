@@ -2643,7 +2643,7 @@ def unusable_ending(directory: Path, key: str, row: str = EARLIER_ROW) -> str:
     """
     return (
         f"A certificate given up already is listed no more, and removing {directory} is then all "
-        f"there is to do. Where it is listed, it is {found_by(key, row)}. {TAKE_AWAY}"
+        f"there is to do. If it is listed, it is {found_by(key, row)}. {TAKE_AWAY}"
     )
 
 

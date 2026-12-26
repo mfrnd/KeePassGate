@@ -38,7 +38,7 @@ def refuse_incompatible(gate: str) -> None:
     if not gate:
         reason = "and every gate this client works with reports a version"
     elif theirs is None:
-        reason = "which is not a version this client can compare"
+        reason = "and that is not a version this client can compare"
     elif ours is None:
         reason = "and this client's own version is not a version it can compare"
     elif ours[0] != theirs[0]:

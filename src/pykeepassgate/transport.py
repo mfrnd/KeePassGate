@@ -1117,7 +1117,7 @@ class Connection:
                     # setting here would send a caller to an option a pairing does not take.
                     raise ProtocolError(
                         f"the answer is over {limit} {unit}, the limit an answer of its shape "
-                        "is held to. No setting raises that limit: what was asked has an answer "
+                        "is held to. No setting raises that limit: this request has an answer "
                         "that does not grow with what the database holds"
                     )
 
@@ -1265,8 +1265,8 @@ def connect(
         # outlasted its ninety days, and unlocking mends; or a peer that will not speak TLS 1.3.
         #
         # The gate also drops a connection before any TLS when nothing it serves answers to the
-        # name it carries, and that ends the handshake here as an EOF. The
-        # client's page lists the causes beside `TransportError`, and what mends each.
+        # name it carries, and that ends the handshake here as an EOF. The client's page
+        # lists the causes beside `TransportError`, and what mends each.
         #
         # And it closes a connection it has no room for, while it already serves the 32 it takes
         # at once, `GateOptions.MaxConnections`, which ends the handshake here as a reset:

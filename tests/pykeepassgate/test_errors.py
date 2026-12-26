@@ -87,7 +87,7 @@ def test_each_table_of_what_to_catch_names_everything_this_client_raises(page: P
     if not page.exists():
         pytest.fail(f"no page at {page} to hold to this module, which is where it is kept")
 
-    section = page.read_text("utf-8").split("## What to catch", 1)[1].split("\n## ", 1)[0]
+    section = page.read_text("utf-8").split("## Errors to catch", 1)[1].split("\n## ", 1)[0]
     rows = set(re.findall(r"^\| `(\w+)` \|", section, flags=re.MULTILINE))
     raised = {
         name

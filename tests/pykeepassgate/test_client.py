@@ -429,7 +429,7 @@ def test_a_certificate_that_has_expired_is_named_as_expired_before_anything_is_d
     assert gate.names == [], "nothing was dialed to learn it"
     # The same refusal is met whatever was asked, so it says what to do for giving the identity up
     # as well as for going on with it.
-    assert "`revoke` does, takes it away" in str(refused.value)
+    assert "`revoke` takes them away" in str(refused.value)
 
 
 def test_a_certificate_expired_only_by_a_clock_ahead_of_the_gate_s_is_still_offered(

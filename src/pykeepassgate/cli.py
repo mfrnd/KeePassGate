@@ -225,7 +225,7 @@ def _taken(taken: UuidTaken) -> str:
     """An identifier taken, in the words of this command line rather than the library's."""
     return (
         f"the identifier {taken.uuid} that the create key gives is taken already, so nothing "
-        "was made. Where the key settles a create left uncertain, that create made the entry; "
+        "was made. If the key settles a create left uncertain, that create made the entry; "
         "otherwise run add again without --create-key, which makes a new key"
     )
 
@@ -428,7 +428,7 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_PORT,
         help=f"the port the gate is listening on, {DEFAULT_PORT} unless its operator chose another",
     )
-    pairing.add_argument("--name", required=True, help="what this client should be called")
+    pairing.add_argument("--name", required=True, help="the name of this client")
     pairing.add_argument(
         "--profile-name",
         action="append",
@@ -442,7 +442,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_days,
         metavar="DAYS",
         help=(
-            "how long the certificate should last, in whole days from "
+            "the lifetime of the certificate, in whole days from "
             f"{api.SHORTEST_LIFETIME.days} to {api.LONGEST_LIFETIME.days}. The operator picks, "
             "and is offered a year when this is left out."
         ),
@@ -500,7 +500,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_days,
         metavar="DAYS",
         help=(
-            "how long the new certificate should last, in whole days from "
+            "the lifetime of the new certificate, in whole days from "
             f"{api.SHORTEST_LIFETIME.days} to {api.LONGEST_LIFETIME.days}. The operator picks, "
             "and is offered a year when this is left out."
         ),
@@ -606,9 +606,12 @@ def _parser() -> argparse.ArgumentParser:
     group.set_defaults(run=_group_read)
 
     add_group = commands.add_parser("add-group", help="create a group inside another")
-    add_group.add_argument("--name", required=True, help="what to call it")
+    add_group.add_argument("--name", required=True, help="the name of the new group")
     add_group.add_argument(
-        "--parent", type=_addressed, default=api.ROOT, help="where to put it, by identifier or root"
+        "--parent",
+        type=_addressed,
+        default=api.ROOT,
+        help="the group it goes into, by identifier or root",
     )
     add_group.add_argument("--notes", help="the notes")
     _shared(add_group)
@@ -619,7 +622,7 @@ def _parser() -> argparse.ArgumentParser:
         "update-group", help="rename a group, or change its notes"
     )
     update_group.add_argument("uuid", type=_addressed, help="the group's identifier, or root")
-    update_group.add_argument("--name", help="what to call it from now on")
+    update_group.add_argument("--name", help="the new name")
     update_group.add_argument("--notes", help="the notes")
     _conditioned(update_group)
     _shared(update_group)
@@ -693,9 +696,9 @@ def _parser() -> argparse.ArgumentParser:
         "--group",
         type=_addressed,
         default=api.ROOT,
-        help="where to put it, by identifier or root",
+        help="the group it goes into, by identifier or root",
     )
-    add.add_argument("--title", help="what to call it")
+    add.add_argument("--title", help="the title")
     add.add_argument("--username", help="the user name")
     add.add_argument("--url", help="the address")
     add.add_argument("--notes", help="the notes")
@@ -768,7 +771,7 @@ def _parser() -> argparse.ArgumentParser:
 
     update = commands.add_parser("update", help="change an entry's standard fields")
     update.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    update.add_argument("--title", help="what to call it")
+    update.add_argument("--title", help="the new title")
     update.add_argument("--username", help="the user name")
     update.add_argument("--url", help="the address")
     update.add_argument("--notes", help="the notes")
@@ -829,7 +832,7 @@ def _parser() -> argparse.ArgumentParser:
 
     add_field = commands.add_parser("add-field", help="add a string the entry does not have")
     add_field.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    add_field.add_argument("name", type=_addressed, help="what to call it")
+    add_field.add_argument("name", type=_addressed, help="the name of the new field")
     _valued(add_field)
     add_field.add_argument(
         "--protected",
@@ -877,7 +880,7 @@ def _parser() -> argparse.ArgumentParser:
     fetch = commands.add_parser("fetch", help="write one attachment to a file")
     fetch.add_argument("uuid", type=_addressed, help="the entry's identifier")
     fetch.add_argument("name", type=_addressed, help="the attachment's name")
-    fetch.add_argument("--to", type=Path, required=True, help="where to write it")
+    fetch.add_argument("--to", type=Path, required=True, help="the file to write")
     _read_conditioned(fetch)
     _shared(fetch)
     _dialed(fetch)
@@ -889,7 +892,7 @@ def _parser() -> argparse.ArgumentParser:
         "add-attachment", help="add an attachment the entry does not have, from a file"
     )
     add_attachment.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    add_attachment.add_argument("name", type=_addressed, help="what to call it")
+    add_attachment.add_argument("name", type=_addressed, help="the name of the new attachment")
     add_attachment.add_argument(
         "--from", dest="source", type=Path, required=True, help="the file to read it from"
     )
@@ -968,7 +971,7 @@ def _parser() -> argparse.ArgumentParser:
 #: What `head` asks about, by the read command each kind is named after.
 HEADS = {
     "status": "the status route",
-    "whoami": "who the gate admits this client as",
+    "whoami": "the identity the gate admits this client under",
     "groups": "the groups listing, or one level under a group",
     "group": "one group",
     "entries": "the entries listing, or a group's own entries",
@@ -977,7 +980,7 @@ HEADS = {
     "field": "one of an entry's strings",
     "attachments": "the names of an entry's attachments",
     "attachment": "one of an entry's attachments",
-    "access": "what this client may do at a group or an entry",
+    "access": "the rights of this client at a group or an entry",
 }
 
 
@@ -989,7 +992,7 @@ def _formatted(parser: argparse.ArgumentParser) -> None:
         choices=OUTPUTS,
         default=OUTPUTS[0],
         help=(
-            "what to print: plain, lines for a person, which is the default, or json, one "
+            "the format to print: plain, lines for a person, which is the default, or json, one "
             "document for a program such as jq"
         ),
     )
@@ -1178,7 +1181,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
         type=_profile,
         default="default",
         help=(
-            "which stored identity to use, by a name of ASCII letters, digits, hyphens and "
+            "the stored identity to use, by a name of ASCII letters, digits, hyphens and "
             "underscores, since a client can pair with more than one database; a path is "
             "--directory"
         ),
@@ -1187,7 +1190,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
     where.add_argument(
         "--directory",
         type=_directory,
-        help="where the identity is stored, if not the usual place for this platform",
+        help="the directory of the identity, if not the usual place for this platform",
     )
 
 
@@ -1202,7 +1205,7 @@ def _dialed(parser: argparse.ArgumentParser) -> None:
         type=_host,
         default=api.LOOPBACK,
         help=(
-            "where to dial, if the gate is not reachable on loopback. It binds to loopback, so "
+            "the host to dial, if the gate is not reachable on loopback. It binds to loopback, so "
             "anything else is the local end of a tunnel somebody put in front of it."
         ),
     )
@@ -1996,7 +1999,7 @@ def _renew(arguments: argparse.Namespace) -> int:
         # keeps it is the operator's to settle. Not "still admitted", which it is not.
         _report(
             f"the certificate this renewed from is refused, and KeePass may not have that in its "
-            f"file: {unrevoked}. Whether the file keeps it is the operator's to settle. What was "
+            f"file: {unrevoked}. The operator settles whether the file keeps it. The identity "
             f"stored for it is kept in {renewal.retired}, and {giving_up} removes it, as the next "
             "renewal does by itself",
         )

@@ -215,7 +215,7 @@ def resolve(
 
     A value with nothing in it KeePass could replace comes back as it is, and nothing is asked.
 
-    **What comes back can hold a password of any entry `client` may read**, chosen by whoever may
+    **The result can hold a password of any entry `client` may read**, chosen by whoever may
     change `entry`. `resolve_entry` marks such a string `protected`, which this cannot.
     """
     _limit(max_response_kilobytes)

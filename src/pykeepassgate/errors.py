@@ -647,7 +647,7 @@ class UuidTaken(GateError):
         """Keep the identifier that is taken, and tell what to do next."""
         super().__init__(
             f"the identifier {uuid} that the create key gives is taken already, so nothing was "
-            "made. Where the key settles a create whose answer was lost, that create made the "
+            "made. If the key settles a create whose answer was lost, that create made the "
             "entry; otherwise create again with a new create key, as create_entry does unless "
             "given a key"
         )

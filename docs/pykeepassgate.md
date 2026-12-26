@@ -10,7 +10,7 @@
 <!-- cspell:ignore PBES -->
 <!-- The error a reset connection carries outside Windows, named the way POSIX names it. -->
 <!-- cspell:ignore ECONNRESET -->
-<!-- What Python calls what an `on_wait` must not hand back, named the way Python names it. -->
+<!-- Python's names for the values an `on_wait` must not hand back. -->
 <!-- cspell:ignore awaitable coroutine -->
 
 PyKeePassGate is the reference client: a Python library and a command line over it. This page is
@@ -128,10 +128,10 @@ key before it pairs, `load(directory).admission_key`. A second program on the ac
 profile of its own. `revoke` before pairing again leaves nothing behind.
 
 **So is a directory another account can reach**, where the platform has file modes: one that already
-existed and belongs to another account, or that another account may write to. That account could
-put a file of its own where the key is about to go, or swap `authority.pem` afterwards for an
-authority it holds the key to. On Windows the directory's ACL decides, and this client cannot read
-it, so nothing is asked there. Where credentials are kept somewhere shared on purpose, state so:
+existed and belongs to another account, or that another account may write to. That account could put
+a file of its own where the key is about to go, or swap `authority.pem` afterwards for an authority
+it holds the key to. On Windows the directory's ACL decides, and this client cannot read it, so
+nothing is asked there. A directory that is shared on purpose is allowed by a flag:
 
 ```shell
 pykeepassgate pair --name agent-invented --directory /srv/agents/kpg --allow-shared-directory
@@ -182,19 +182,19 @@ def key_password() -> str:
 client = GateClient.open(key_password=key_password)
 ```
 
-`renew` stores the new key under the password that opened the old one, and a key stored without
-one renews to a key without one. An encrypted key with no password, or one the password given
-does not open, is a `StorageError` naming `identity.pem`. **What it protects is a copy of the
-directory** taken somewhere else, such as a backup, a disk image or the image of a virtual machine.
-It protects nothing against a process running as the same user, which can read the password as
-the client is given it, or wait for the client to open the key: the design concedes such a process
-throughout, and this does not change that.
+`renew` stores the new key under the password that opened the old one, and a key stored without one
+renews to a key without one. An encrypted key with no password, or one the password given does not
+open, is a `StorageError` naming `identity.pem`. **It protects a copy of the directory** taken
+somewhere else, such as a backup, a disk image or the image of a virtual machine. It protects
+nothing against a process running as the same user, which can read the password as the client is
+given it, or wait for the client to open the key: the design concedes such a process throughout, and
+this does not change that.
 
-**How much it protects a copy is the password's to decide.** The key is PKCS#8 under PBES2, with
+**The password decides how well a copy is protected.** The key is PKCS#8 under PBES2, with
 AES-256-CBC keyed by PBKDF2-HMAC-SHA256 at 2048 iterations, which is OpenSSL's default and the only
-work factor this path offers: `ssl` opens a key from PEM and nothing else, and `cryptography`
-writes PEM PKCS#8 no other way. That is little work per guess, so a password a person types keeps
-a backup from a casual reader rather than a determined one. A program should pass a long random
+work factor this path offers: `ssl` opens a key from PEM and nothing else, and `cryptography` writes
+PEM PKCS#8 no other way. That is little work per guess, so a password a person types keeps a backup
+from a casual reader rather than a determined one. A program should pass a long random
 `key_password`.
 
 ## Check the gate
@@ -228,10 +228,10 @@ certificate this identity holds now, which a renewal changes. The gate hands the
 pairing and again at every renewal, which copies it, and the client stores it beside the identity as
 it came; `identity` prints the stored key. `profiles` are the profiles the rules are asked about
 now, and `removed profiles` are the profiles its record holds that the database no longer names,
-which grant nothing until the operator names them again, which
-[Naming profiles](access-control.md#naming-profiles) is about. What `identity` prints is what the
-operator approved when this identity was issued, at pairing or at its last renewal, so the two
-differ once a profile has been removed since then.
+which grant nothing until the operator names them again, which [Naming
+profiles](access-control.md#naming-profiles) is about. `identity` prints the profiles the operator
+approved when this identity was issued, at pairing or at its last renewal, so the two differ once a
+profile has been removed since then.
 
 ```python
 from pykeepassgate import GateClient
@@ -367,21 +367,21 @@ Ctrl+C there, which prints `interrupted` and leaves the telling to the next rene
 presents the new identity to ask the gate about it first, and where the gate admits it, refuses to
 start rather than write over the only key for it, and states how to finish: by copying its four
 files over the identity's, or, where that leaves a whole identity in place, by giving it up with
-`revoke --directory`. Where the gate refuses it, given up since, the renewal forgets it and goes on,
+`revoke --directory`. If the gate refuses it, given up since, the renewal forgets it and goes on,
 and so it does where its certificate has expired by this machine's clock, but only once the gate
 admits the certificate this client presents: a clock running ahead of the gate's makes a certificate
 the gate admits look expired, and where the old certificate was given up already, the new identity
-is the only identity of this client the gate admits. Where the gate does not admit this client,
-`renew` raises `NotAdmitted` naming `.renewing`, with nothing touched. Where nothing keeps a copy of
-the old identity, the steps give the old certificate up first, or have the operator take it away
-alone, and copy the new identity in after that, since copying over the old identity first would
-leave its certificate admitted with nobody holding its key. Where the identity's own files no longer
-hold that certificate either, the steps ask the operator to keep the new certificate, by its
-admission key, and to take away alone the certificate it renewed from where the clients page still
-lists it, usually the client's earlier row. A row whose certificate a program on another machine
-presents, as a copy of this identity renewed there leaves it, is that program's, and stays. Each
-certificate is named by its admission key, which the tooltip of its row shows, since the order of
-the rows follows the gate's clock.
+is the only identity of this client the gate admits. If the gate does not admit this client, `renew`
+raises `NotAdmitted` naming `.renewing`, with nothing touched. If nothing keeps a copy of the old
+identity, the steps give the old certificate up first, or have the operator take it away alone, and
+copy the new identity in after that, since copying over the old identity first would leave its
+certificate admitted with nobody holding its key. If the identity's own files no longer hold that
+certificate either, the steps ask the operator to keep the new certificate, by its admission key,
+and to take away alone the certificate it renewed from where the clients page still lists it,
+usually the client's earlier row. A row whose certificate a program on another machine presents, as
+a copy of this identity renewed there leaves it, is that program's, and stays. Each certificate is
+named by its admission key, which the tooltip of its row shows, since the order of the rows follows
+the gate's clock.
 
 **A new certificate in `.renewing` that nothing can present stops the renewal too**, with nothing
 asked: a key cut short, or files beside it that do not load as an identity, as a crash while the new
@@ -402,29 +402,29 @@ expires or the operator takes it away alone, as after a renewal
 
 **A file in `.renewing`, `.retired` or the identity's own directory that will not be read stops the
 renewal** with nothing asked, since what it holds may be the only key, and so does a key there in a
-form PyKeePassGate cannot read. What holds no certificate that reads is written over, since no key
-is there to keep.
+form PyKeePassGate cannot read. A directory without a certificate that reads is written over, since
+no key is there to keep.
 
 **A crash or a power loss while the four files are written over can leave a file of the four cut
-short.** Where the file left reads, as a file missing only its last line break can, the identity
-still opens, and the next renewal refuses to start over the new identity in `.renewing`, stating how
-to finish. Where it does not, nothing opens the identity, so no renewal starts to state anything: a
+short.** If the file left reads, as a file missing only its last line break can, the identity still
+opens, and the next renewal refuses to start over the new identity in `.renewing`, stating how to
+finish. If it does not, nothing opens the identity, so no renewal starts to state anything: a
 command that reads it, `identity` among them, fails, and where every file is as `.renewing` or
-`.retired` holds it, whole or cut short, with a file of them cut short, it leads with `.renewing` and
-how to finish by copying its four files over the identity's, unless its certificate has expired, and
-names the file that will not read after that. A power loss can also leave a file at its full length
-with zeros in it. No command recognizes that, and the same four files in `.renewing` mend it.
+`.retired` holds it, whole or cut short, with a file of them cut short, it leads with `.renewing`
+and how to finish by copying its four files over the identity's, unless its certificate has expired,
+and names the file that will not read after that. A power loss can also leave a file at its full
+length with zeros in it. No command recognizes that, and the same four files in `.renewing` mend it.
 Nothing asks the gate then, since nothing opens, so the steps hold unless the new identity was given
 up since, which `whoami --directory` on `.renewing` asks the gate.
 
-**What either directory holds is taken for this client's only when it trusts the authority this
-client trusts and holds this client's certificate or carries this client's key**, as everything a
-renewal leaves there does. The authority is compared as the certificates each `authority.pem`
-holds, so a file a crash left missing its last line break, which still opens, trusts what the whole
-file trusts, while a file holding a second certificate after the first trusts another authority,
-and a file gone or holding none that reads tells nothing either way. A renewal stores the client key
-the gate's answer names in all three directories, which corrects a key stored wrong: the answer
-names the key the record carries. Where it corrects the key, the copy of the old identity is written
+**The files in either directory are taken for this client's only when they trust the authority this
+client trusts and hold this client's certificate or carry this client's key**, as everything a
+renewal leaves there does. The authority is compared as the certificates each `authority.pem` holds,
+so a file a crash left missing its last line break, which still opens, trusts what the whole file
+trusts, while a file holding a second certificate after the first trusts another authority, and a
+file gone or holding none that reads tells nothing either way. A renewal stores the client key the
+gate's answer names in all three directories, which corrects a key stored wrong: the answer names
+the key the record carries. If the answer corrects the key, the copy of the old identity is written
 before the new identity, and otherwise the new identity goes first. So a renewed identity in
 `.renewing` under a key the identity in place does not carry is still this client's when the copy in
 `.retired` carries that key, which is what a renewal stopped before putting it in place leaves.
@@ -493,10 +493,10 @@ leaves `renew` as it came, with the renewal made all the same.
 
 ## Reach a KeePass on another machine
 
-The gate binds to loopback and nothing changes that. What reaches one from somewhere else is a
-tunnel set up separately, and a tunnel has a local end: give that end to `--host`, and to `host=`
-in a program. Everything else is unchanged, because the tunnel moves bytes and the gate still sees
-the same client certificate and the same name.
+The gate binds to loopback and nothing changes that. A gate is reached from somewhere else through a
+tunnel set up separately, and a tunnel has a local end: give that end to `--host`, and to `host=` in
+a program. Everything else is unchanged, because the tunnel moves bytes and the gate still sees the
+same client certificate and the same name.
 
 ```shell
 # On the calling machine, forwarding to the one KeePass runs on. The local end is loopback and
@@ -669,12 +669,12 @@ Without `--resolve`, `show` prints every value as it is stored.
 `refs.resolve` gives what KeePass would give for a value of an entry. It follows a reference by
 identifier, `{REF:P@I:<uuid>}` and the same for `T`, `U`, `A`, `N` and `I`, by reading the entry it
 names through the gate, and the placeholders for the entry's own strings, `{TITLE}`, `{USERNAME}`,
-`{PASSWORD}`, `{URL}`, `{NOTES}` and `{S:<name>}`, in any case. What one stands for is compiled
+`{PASSWORD}`, `{URL}`, `{NOTES}` and `{S:<name>}`, in any case. The value one stands for is compiled
 again in the entry it came from, as KeePass does, so a reference to a reference is followed as far
 as KeePass follows it. **Each entry a reference names is a read of its own**, so the rules on that
-entry decide whether this client may follow it, and the operator's audit records the read. The
-entry the value came from is not read again: a reference to it is answered out of the read the
-caller holds, so a value never mixes two versions of that entry.
+entry decide whether this client may follow it, and the operator's audit records the read. The entry
+the value came from is not read again: a reference to it is answered out of the read the caller
+holds, so a value never mixes two versions of that entry.
 
 `refs.resolve_entry(client, entry)` resolves every string of an entry together, which is what
 `show --resolve` uses: each entry they name is read once for all of them, and each string comes
@@ -721,20 +721,20 @@ entry's `title`, `username`, `password`, `url` and `notes` refuse that second ca
 A value behind a reference or a placeholder that the rule withholds raises `Withheld`, naming the
 reference or the placeholder that stood for it.
 
-**What it leaves as text, KeePass leaves as text too**: braces that name nothing KeePass knows,
+**KeePass leaves as text what the resolver leaves as text**: braces that name nothing KeePass knows,
 which are ordinary in a generated password, and a reference too malformed for KeePass to read.
 **`%NAME%` is the exception.** KeePass replaces it with the environment variable of that name on the
 machine it runs on, which is a fact about that machine rather than about the database, so it stays
 as text here. A placeholder another KeePass plugin adds is unknown here, and stays as text too.
 
-**It is pinned against KeePass's own compiler.** `tests/Shared/ReferenceVectors.json` holds what
-the placeholder engine of the KeePass this repository pins makes of every value in it, and the file
-is regenerated from KeePass, never from this client. Not everything the resolver is tested on is
-in it. A placeholder that acts when KeePass compiles it, running a command, generating a password
-or showing a dialog, is kept out of a test that compiles, and so is a placeholder whose answer is
-the machine's, a time, a path or the clipboard, and so is what only the gate decides, a value the
-rule withholds among it. What the resolver does with those is held to this repository's reading of
-KeePass rather than to KeePass's compiler.
+**It is pinned against KeePass's own compiler.** `tests/Shared/ReferenceVectors.json` holds what the
+placeholder engine of the KeePass this repository pins makes of every value in it, and the file is
+regenerated from KeePass, never from this client. Not everything the resolver is tested on is in it.
+A placeholder that acts when KeePass compiles it, running a command, generating a password or
+showing a dialog, is kept out of a test that compiles, and so is a placeholder whose answer is the
+machine's, a time, a path or the clipboard, and so is what only the gate decides, a value the rule
+withholds among it. The resolver's answers to those are held to this repository's reading of KeePass
+rather than to KeePass's compiler.
 
 ## Write
 
@@ -1000,14 +1000,13 @@ group this client may not reach is `RouteRefused` with `404 no such route` from 
 whatever the body names, since the rules are asked first. On the routes naming one field such a
 name is `NoField`, as a name the entry does not hold is.
 
-**A read of an entry is never refused for its size.** The gate writes the answer to a read of
-an entry, and of a single field, as it is sent, a value at a time and a long value a piece at
-a time, so reading a large entry costs KeePass the piece being written and little more. What
-bounds a read is the client's own
-limit on an answer, 4096 kilobytes of 1024 bytes unless `max_response_kilobytes` raises it for
-that read or for the client, [below](#read-a-larger-answer): an entry whose answer is larger raises
-`ProtocolError`, and is read with the limit raised or a field at a time, `fields` and then
-`field`. A value the client is withheld raises `Withheld` whatever its length.
+**A read of an entry is never refused for its size.** The gate writes the answer to a read of an
+entry, and of a single field, as it is sent, a value at a time and a long value a piece at a time,
+so reading a large entry costs KeePass the piece being written and little more. A read is bounded by
+the client's own limit on an answer, 4096 kilobytes of 1024 bytes unless `max_response_kilobytes`
+raises it for that read or for the client, [below](#read-a-larger-answer): an entry whose answer is
+larger raises `ProtocolError`, and is read with the limit raised or a field at a time, `fields` and
+then `field`. A value the client is withheld raises `Withheld` whatever its length.
 
 **The names are listed whatever they come to.** `fields` lists every name of an entry's strings
 in a single answer, as `pykeepassgate fields` prints it, and the gate writes that answer as it
@@ -1031,15 +1030,14 @@ characters once percent-encoded is refused the same way.
 Attachments need the `A` switch on the rule as well as the verb, which is what makes "read this
 entry" and "read the files inside it" two separate decisions.
 
-**A read of an attachment is held to no size by the gate.** It writes the answer as it is sent,
-a piece of the attachment at a time, so an attachment added in KeePass is fetched at any size,
-a size that cannot be written through the gate included. What bounds a fetch is the client's own
-limit on an answer, 4096 kilobytes unless `max_response_kilobytes` raises it for that read or
-for the client, [below](#read-a-larger-answer), and the client holds the whole answer in memory
-before `fetch` writes the file. An attachment arrives as base64, four thirds of its size, so the
-default takes an attachment of a little under 3 MiB, and a larger attachment raises
-`ProtocolError` until the limit is raised. A limit of 65536 kilobytes takes an attachment of a
-little under 48 MiB:
+**A read of an attachment is held to no size by the gate.** It writes the answer as it is sent, a
+piece of the attachment at a time, so an attachment added in KeePass is fetched at any size, a size
+that cannot be written through the gate included. A fetch is bounded by the client's own limit on an
+answer, 4096 kilobytes unless `max_response_kilobytes` raises it for that read or for the client,
+[below](#read-a-larger-answer), and the client holds the whole answer in memory before `fetch`
+writes the file. An attachment arrives as base64, four thirds of its size, so the default takes an
+attachment of a little under 3 MiB, and a larger attachment raises `ProtocolError` until the limit
+is raised. A limit of 65536 kilobytes takes an attachment of a little under 48 MiB:
 
 ```shell
 pykeepassgate fetch <uuid> big.iso --to ./big.iso --max-response-kilobytes 65536
@@ -1099,14 +1097,13 @@ group's tag covers the group. An entry's covers the entry as the client's rules 
 protected values only where the rule holding `read` holds `P` too, a protected title or URL also
 where a rule lets it list with `P`, its attachments only where it holds `A`, and their names and
 sizes where `A` stands beside `list` and not beside `read`. A value the client may not read is in
-its tag as a mark that a value is there, the same mark whatever the value is. A tag is a digest
-of content, so a tag covering a value its holder may not read would let that holder test guesses
-at the value by writing them where it may write; a tag over what the holder reads holds nothing
-of the value, so it moves the same whether a guess was
-right, with the entry's `modified` and nothing else. This replaces an earlier rule, under
-which a tag covered the whole entry and went only to a client whose one rule read all of it, so
-that a client without `P` had no `etag` for any entry holding a password. What follows from the
-rule as it stands:
+its tag as a mark that a value is there, the same mark whatever the value is. A tag is a digest of
+content, so a tag covering a value its holder may not read would let that holder test guesses at the
+value by writing them where it may write; a tag over what the holder reads holds nothing of the
+value, so it moves the same whether a guess was right, with the entry's `modified` and nothing else.
+This replaces an earlier rule, under which a tag covered the whole entry and went only to a client
+whose one rule read all of it, so that a client without `P` had no `etag` for any entry holding a
+password. The rule as it stands has these consequences:
 
 - **Two clients that see different things of an entry hold different tags for it**, and two that
   see the same hold the same, so a tag one program hands another works only between programs
@@ -1233,12 +1230,12 @@ if not client.group_access(group).sealed:
     raise RuntimeError("the group lets in profiles it does not name")
 ```
 
-It is about that node's own rules alone. A group above that refuses is not reported at what is
-under it, and a node below a sealed group that names a profile itself still grants what its own
-rule grants. The answer names no profile the client does not hold, and nothing about what the
-rules grant such a profile. Where `sealed` is true, a profile the client holds that is granted
-anything there is named by the node's own rules, since nothing from above reaches any other
-profile. An `Access` a program makes for itself is not sealed unless it is given `sealed=True`.
+It is about that node's own rules alone. A group above that refuses is not reported at what is under
+it, and a node below a sealed group that names a profile itself still grants what its own rule
+grants. The answer names no profile the client does not hold, and nothing about what the rules grant
+such a profile. If `sealed` is true, a profile the client holds that is granted anything there is
+named by the node's own rules, since nothing from above reaches any other profile. An `Access` a
+program makes for itself is not sealed unless it is given `sealed=True`.
 
 ## Read what a command prints from a program
 
@@ -1278,13 +1275,12 @@ reads the same in every code page, which makes it the safer form for a script.
 
 **The same rules hold in both.** A value the rule withholds is never printed as empty: `show` and
 `entries` leave it out and name it in `withheld`, as `entry.withheld` does in the library, beside
-`protected` for the values the database protects. What the gate did not state is left out rather
+`protected` for the values the database protects. A member the gate did not send is left out rather
 than printed as nothing, so a listed entry carries no `expires`, and `show` prints `null` when the
-entry never expires. Members are named as the gate names them, so
-`whoami -o json` prints what `GET /gate/whoami` answered. A write prints what it addressed, such as
-`{"uuid": "..."}` from `add`. A read of one group, entry, field or attachment prints its tag as
-`etag`, and a write the tag it left, where the gate gave one, for
-[`--if-match`](#write-against-what-was-read).
+entry never expires. Members are named as the gate names them, so `whoami -o json` prints what `GET
+/gate/whoami` answered. A write prints what it addressed, such as `{"uuid": "..."}` from `add`. A
+read of one group, entry, field or attachment prints its tag as `etag`, and a write the tag it left,
+where the gate gave one, for [`--if-match`](#write-against-what-was-read).
 
 **A refusal is never a document.** It is the sentence on standard error and the exit code, `1` or
 `2`, or from `add` `3` for a create left uncertain and `4` for an identifier taken, whichever
@@ -1316,7 +1312,7 @@ first row of this client on the list: **Take certificate away** in that row's me
 [takes it away alone](clients.md#taking-a-single-certificate-away), where revoking there
 revokes the client with both.
 
-## What to catch
+## Errors to catch
 
 Every exception states what to do next rather than what went wrong, because that is the part a
 caller has to decide. Everything in the table but its last four rows derives from `GateError`, so
@@ -1346,7 +1342,7 @@ except api.RouteRefused:
     ...     # the rules do not allow this. Ask the operator, not the gate.
 ```
 
-| Exception | What it means, and what to do |
+| Exception | Meaning and remedy |
 | --- | --- |
 | `DatabaseLocked` | The database is locked. Wait, and try again. Raised two ways. Before the request is sent, when the certificate the handshake was answered with is the one only a locked database has, so nothing is handed over first. And as the gate's `503 locked`, which it answers to every request while the database is locked: the nodes are still there, and nothing was done. A request under way as the database locks usually meets `TransportError` instead, because the gate closes its connection. |
 | `GateBusy` | The gate cannot serve this right now. A write meets it while a dialog is open on what the write would change, while KeePass waits for an answer to a message box or another window of Windows' own, when KeePass is still part way through something of its own, such as saving, importing, exporting or running XML Replace, after the 30 seconds a write waits for it, when its save would stop to ask the operator something, such as a database file changed on disk, or when other writes kept it waiting more than 20 seconds. A read meets it, and so does a write as it is first asked about, when KeePass's own thread could not be held still for it within ten seconds, which is KeePass busy with something it does not pause in, such as deriving a key. Retry. From `pair` or `renew`, `held_until` set means the operator approved and the gate held the approval until that moment, which has passed: asking again shows the dialog again. |
@@ -1359,7 +1355,7 @@ except api.RouteRefused:
 | `GateUnavailable` | The base of every class above from `GateBusy` on, so catching it catches every `503`, and raised on its own for a `503` whose word this client does not know, or that names none. A `503` to a `head` names its word as well, in `KPG-Unavailable`, since its answer carries no body, so it is `GateBusy`, `DatabaseLocked` or `AuthorityUndecided` and waited out as a `get` is. `.error` is the word, and `.retry_after` the delay the gate asked for. No budget waits it out, because nothing on this side knows what ends it. |
 | `NotAdmitted` | The gate does not admit this certificate: it was never admitted, it was revoked, or it has expired. One that has expired by this machine's clock, by more than the five minutes a clock running ahead of the gate's is allowed, is named as expired, with the moment, before anything is dialed, rather than left for the gate to refuse as it refuses a stranger. To go on reaching the gate, pair again: a renewal needs a certificate that has not expired. To give the identity up, `revoke` removes what is stored for it, and `forget` from a program. A client kept open while another program renewed or paired into its directory is told to open the identity again, which is all it takes. |
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
-| `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. Where the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
+| `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. If the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
 | `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#what-a-text-may-hold), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and until the operator saves the database in KeePass every write to it is `GateBusy`, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the record did not reach the disk and was taken back out, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
@@ -1404,20 +1400,20 @@ is one whose moment passed: asking again puts the dialog in front of the operato
 
 **`pair`, `renew` and `revoke_certificate` can meet a store's refusal after the gate accepted the
 request.** Each writes into the database, and the gate looks at the plugin's store again as it
-writes. Where the store came to hold the gate back meanwhile, as while the operator was reading
-the dialog, the call raises `StoreLost`, `StoreSplit`, `StoreOutdated` or `StoreStopped` there,
+writes. If the store came to hold the gate back meanwhile, as while the operator was reading the
+dialog, the call raises `StoreLost`, `StoreSplit`, `StoreOutdated` or `StoreStopped` there,
 `StoreFrozen` where the store came to have no room for its next write, and `AuthorityUndecided`
 where a second authority arrived in the database meanwhile: nothing was issued or written, an
 invitation is not spent, and the operator's approval is used up, so once the operator has put the
-store right or kept an authority, asking again raises the dialog again.
-`renew` meets the same before its dialog and after it. `NotAdmitted` from `renew` is left for a
-certificate the database no longer admits, as after its authority was recreated or deleted.
+store right or kept an authority, asking again raises the dialog again. `renew` meets the same
+before its dialog and after it. `NotAdmitted` from `renew` is left for a certificate the database no
+longer admits, as after its authority was recreated or deleted.
 
-**A node that may not be reached and a node that is not there answer the same way**, so an absent entry
-and a forbidden one are not distinguishable from here. That is deliberate: telling them apart would
-let a client map a database by asking. **What a reached entry does not carry is told apart**, as
-`NoField` and `NoAttachment`, since a client that reaches the entry learns that the entry is there
-in any case, and a client that may read it is shown the names it carries.
+**A node that may not be reached and a node that is not there answer the same way**, so an absent
+entry and a forbidden one are not distinguishable from here. That is deliberate: telling them apart
+would let a client map a database by asking. **A name a reached entry does not carry is told
+apart**, as `NoField` and `NoAttachment`, since a client that reaches the entry learns that the
+entry is there in any case, and a client that may read it is shown the names it carries.
 
 **A failed handshake states why, in the TLS library's words**, and the reasons want different things
 done. `certificate has expired` is a database that has stayed locked longer than the ninety days the
@@ -1504,9 +1500,9 @@ the same create, and left `CreateUncertain` where it may have landed: [Write](#w
 
 **Pairing repeats the whole exchange, never half of it.** `api.pair` starts again from the hello,
 because a `503` on the pairing routes is answered before the invitation is spent, so the invitation
-is still good. What it will not do is send the approval request a second time: that message is the
-one whose own completion issues a certificate and writes a record, and a client that resent it
-could not know whether the first one had already been approved.
+is still good. It never sends the approval request a second time: that message is the one whose own
+completion issues a certificate and writes a record, and a client that resent it could not know
+whether the first one had already been approved.
 
 **The budget bounds the waiting, not the calling.** `connection_timeout` is a separate number for a
 separate thing, and it bounds each wait on the socket rather than a whole attempt: the dial, the
@@ -1522,49 +1518,48 @@ five more; the budget counts only the pauses between them, two seconds each. A c
 `retry_create_timeout` alone is read off a clock, as [Write](#write) explains.
 
 **A program can be told of each wait, and end it there.** `on_wait`, given to `GateClient.open` or
-to `api.pair`, is called before every wait the client makes on a refusal, as
-`on_wait(error, delay)`. `error` is the refusal, a `GateBusy`, a `DatabaseLocked` or an
-`AuthorityUndecided`: raised by a `503`, or, for a `DatabaseLocked`, read before anything is sent
-off the certificate only a locked database answers the handshake with. Before `create_entry` sends
-a create again, it is the `CreateUncertain` the call would end with, which has no `retry_after` and
-no `error`, with whatever ended the try as its `__cause__`. `delay` is the seconds about to be
-waited. Given to `open`, it covers every request made through the client it opens: every
-method, the status route asked before the first request, a renewal's waits on an approval the gate
-holds, and the revocation of the certificate a renewal replaced. Given to `pair`, it covers every
-exchange started again and every wait on an approval the gate holds, which is made with no budget
-given, so a program that gave none still hears of it. A refusal no budget waits out is raised
-without a call, so each call is a wait about to happen. **The callback should return promptly**: the
-time it takes counts toward no budget but a create's deadline, which is read off a clock, and an
-approval the gate holds can run out while it runs.
-What the callback returns is not used and changes nothing, unless it is a coroutine, a generator, an
-async generator or another awaitable, which is refused below. **What it raises ends the waiting**:
-nothing is slept, nothing more is asked, and the exception reaches the caller as it was raised, but
-for the one case below where a renewal has renewed already. An exception the callback raises
-directly has the refusal as its `__context__`, unless it is the refusal itself; an exception raised
-inside an `except` of the callback's own has the exception that `except` caught instead, with the
-refusal further down the chain. The refusal raised again keeps the traceback it came with, without
-the callback's frame or the frames between the callback and the wait, since each of them holds the
-refusal and would otherwise stay alive with it until Python's cyclic garbage collector ran, and the
-client with them. A traceback the callback gives it, as `error.with_traceback(tb)` does, is not
-kept either: the refusal reaches the caller with the traceback it came with. **Inside a create
-that may have reached the gate**, what the callback raises ends the call as well, in a try's own
-waits too, and is never taken for a failure of the gate's and sent again, and the `CreateUncertain`
-the call would end with is in its chain all the same: the refusal the callback was handed, where
-that is the `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its
-`__cause__`. A callback that raises the refusal it was handed ends such a call with that
-`CreateUncertain`. Only an `Exception` is treated so, and Ctrl+C and `sys.exit` go through as they
-are. A pairing ended that way keeps nothing and leaves the invitation good, and a renewal ended
-while an approval is held leaves the identity as it was. Neither loses the approval: the gate keeps
-it until `held_until`, and the same request asked again before then is written without the dialog.
-**A renewal is not ended by an `Exception` raised while the certificate it replaced is given up**,
-since it has renewed already: what the callback raised there, or the `TypeError` below, stops only
-giving it up, and `renew` returns the `Renewal` with it as `stopped_by`, the refusal it was called
-for as `unrevoked`, the client the new identity and the old identity kept at `<dir>.retired` for the
-next renewal to give up first. Only an `Exception` is carried that way, and a `KeyboardInterrupt` or
-a `SystemExit` leaves `renew` as it came. That next renewal, ended while it presents the identity
-kept there, stops before anything is asked for it, with what the callback raised or with that
-`TypeError`, and leaves that identity where it was. `None`, the default, calls nothing, and every
-wait is made as it was without it.
+to `api.pair`, is called before every wait the client makes on a refusal, as `on_wait(error,
+delay)`. `error` is the refusal, a `GateBusy`, a `DatabaseLocked` or an `AuthorityUndecided`: raised
+by a `503`, or, for a `DatabaseLocked`, read before anything is sent off the certificate only a
+locked database answers the handshake with. Before `create_entry` sends a create again, it is the
+`CreateUncertain` the call would end with, which has no `retry_after` and no `error`, with whatever
+ended the try as its `__cause__`. `delay` is the seconds about to be waited. Given to `open`, it
+covers every request made through the client it opens: every method, the status route asked before
+the first request, a renewal's waits on an approval the gate holds, and the revocation of the
+certificate a renewal replaced. Given to `pair`, it covers every exchange started again and every
+wait on an approval the gate holds, which is made with no budget given, so a program that gave none
+still hears of it. A refusal no budget waits out is raised without a call, so each call is a wait
+about to happen. **The callback should return promptly**: the time it takes counts toward no budget
+but a create's deadline, which is read off a clock, and an approval the gate holds can run out while
+it runs. The callback's return value is not used and changes nothing, unless it is a coroutine, a
+generator, an async generator or another awaitable, which is refused below. **An exception it raises
+ends the waiting**: nothing is slept, nothing more is asked, and the exception reaches the caller as
+it was raised, but for the one case below where a renewal has renewed already. An exception the
+callback raises directly has the refusal as its `__context__`, unless it is the refusal itself; an
+exception raised inside an `except` of the callback's own has the exception that `except` caught
+instead, with the refusal further down the chain. The refusal raised again keeps the traceback it
+came with, without the callback's frame or the frames between the callback and the wait, since each
+of them holds the refusal and would otherwise stay alive with it until Python's cyclic garbage
+collector ran, and the client with them. A traceback the callback gives it, as
+`error.with_traceback(tb)` does, is not kept either: the refusal reaches the caller with the
+traceback it came with. **Inside a create that may have reached the gate**, what the callback raises
+ends the call as well, in a try's own waits too, and is never taken for a failure of the gate's and
+sent again, and the `CreateUncertain` the call would end with is in its chain all the same: the
+refusal the callback was handed, where that is the `CreateUncertain`, and otherwise in the refusal's
+place, with the refusal as its `__cause__`. A callback that raises the refusal it was handed ends
+such a call with that `CreateUncertain`. Only an `Exception` is treated so, and Ctrl+C and
+`sys.exit` go through as they are. A pairing ended that way keeps nothing and leaves the invitation
+good, and a renewal ended while an approval is held leaves the identity as it was. Neither loses the
+approval: the gate keeps it until `held_until`, and the same request asked again before then is
+written without the dialog. **A renewal is not ended by an `Exception` raised while the certificate
+it replaced is given up**, since it has renewed already: what the callback raised there, or the
+`TypeError` below, stops only giving it up, and `renew` returns the `Renewal` with it as
+`stopped_by`, the refusal it was called for as `unrevoked`, the client the new identity and the old
+identity kept at `<dir>.retired` for the next renewal to give up first. Only an `Exception` is
+carried that way, and a `KeyboardInterrupt` or a `SystemExit` leaves `renew` as it came. That next
+renewal, ended while it presents the identity kept there, stops before anything is asked for it,
+with what the callback raised or with that `TypeError`, and leaves that identity where it was.
+`None`, the default, calls nothing, and every wait is made as it was without it.
 
 ```python
 import sys
@@ -1689,13 +1684,13 @@ read. The command line refuses the same as a wrong argument, exit 2.
 ## Test a program against a stand-in gate
 
 `pykeepassgate.testing` is a scripted TLS stand-in for the gate, for testing a program built on this
-client without a KeePass: a certificate authority, a host certificate under it, and a TLS 1.3
-server on loopback that answers one request per connection and then closes, as the plugin does.
-**It answers whatever the test tells it to answer, and it is not a model of the rules.** It knows
-nothing of grants, of what a database holds or of how a pairing is approved, so a program tested
-against it has been tested against its own script and against nothing else. What it is good for is
-what a script can state: that the program sends what it means to, and does the right thing with each
-answer and with each refusal this client raises.
+client without a KeePass: a certificate authority, a host certificate under it, and a TLS 1.3 server
+on loopback that answers one request per connection and then closes, as the plugin does. **It
+answers whatever the test tells it to answer, and it is not a model of the rules.** It knows nothing
+of grants, of what a database holds or of how a pairing is approved, so a program tested against it
+has been tested against its own script and against nothing else. It is good for what a script can
+state: that the program sends what it means to, and does the right thing with each answer and with
+each refusal this client raises.
 
 ```python
 from cryptography.x509.oid import ExtendedKeyUsageOID
@@ -1718,11 +1713,11 @@ with FakeGate(host, authority.pem) as gate:
 
 **One route the stand-in answers itself**: `GET /gate/status`, which the client asks before its
 first request to compare the gate's version with its own. It answers with `gate.version`, this
-client's own version unless a test sets another, so a script need not answer for it, and a test
-of what a program does with a gate the client refuses sets a version the client does not work
-with, which meets `IncompatibleGate`. With `gate.version = None` the route goes to the handler
-like any other, for a test that scripts what the status route answers. What the stand-in answers
-itself is not in `gate.requests`.
+client's own version unless a test sets another, so a script need not answer for it, and a test of
+what a program does with a gate the client refuses sets a version the client does not work with,
+which meets `IncompatibleGate`. With `gate.version = None` the route goes to the handler like any
+other, for a test that scripts what the status route answers. The answers the stand-in gives by
+itself are not in `gate.requests`.
 
 A handler is called with the path, the body as text, and the client certificate as DER, or `None`
 when none was offered, and answers with the status and the body. `gate.method()`, asked from inside
@@ -1741,13 +1736,13 @@ listing asked for with them, `/entries`.
 
 `gate.if_match()` is the request's `If-Match`, as its value arrived, or `None`. `gate.tag(etag)`
 puts an `ETag` on the read being answered, as the plugin tags a read, and `written(etag)` is the
-answer to a write that landed, with the tag it left in the body as `etag`, which is where the
-plugin puts a write's. Each takes any entity tag, visible ASCII between two quotes and no quote
-inside, though the plugin's own are 32 hex digits, and refuses anything else with `ValueError`.
-So a test can play an entry that changes under a program holding its tag.
-Which tag matches is the handler's to decide, since this gate holds no node, and so is whether
-the program is one the plugin would hand a tag to at all, since it holds no rule either: a test of
-one it would not answers without `tag` and answers every `If-Match` with `412`.
+answer to a write that landed, with the tag it left in the body as `etag`, which is where the plugin
+puts a write's. Each takes any entity tag, visible ASCII between two quotes and no quote inside,
+though the plugin's own are 32 hex digits, and refuses anything else with `ValueError`. So a test
+can play an entry that changes under a program holding its tag. The handler decides which tag
+matches and whether the program is one the plugin would hand a tag to at all, since this gate holds
+no node and no rule: a test of one it would not answers without `tag` and answers every `If-Match`
+with `412`.
 
 ```python
 def entry(path: str, body: str, client: bytes | None) -> tuple[int, str]:
@@ -1821,13 +1816,13 @@ without: an expired, not yet valid or foreign one ends the handshake, and the cl
 raises as `NotAdmitted`. To test what a program does with `NotAdmitted`, script the `401` with a
 current certificate.
 
-## What it will not do
+## Limits of the client
 
-**It does not open a `.kdbx`.** There is no file and no master password on this side, by design. Where
-a `pykeepass` object was expected, the `spikes/pykeepass-compatibility` branch measures exactly
-how far the two can be reconciled: 65 of the 122 public members of `PyKeePass`, `Entry`, `Group`
-and `Attachment` are servable over the routes the gate already has, 24 of the 56 on `PyKeePass`
-itself, and the object itself is not one of them.
+**It does not open a `.kdbx`.** There is no file and no master password on this side, by design. For
+a program that expects a `pykeepass` object, the `spikes/pykeepass-compatibility` branch measures
+exactly how far the two can be reconciled: 65 of the 122 public members of `PyKeePass`, `Entry`,
+`Group` and `Attachment` are servable over the routes the gate already has, 24 of the 56 on
+`PyKeePass` itself, and the object itself is not one of them.
 
 **It has no `save`.** The gate writes when told to, and there is no local copy to flush. A
 method that looked like `pykeepass`'s and did something else would be worse than no method.

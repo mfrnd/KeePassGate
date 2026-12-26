@@ -2405,8 +2405,8 @@ class GateClient:
             raise NotAdmitted(
                 f"this client's certificate expired at {self._expires:%Y-%m-%dT%H:%M:%SZ}, so the "
                 "gate refuses it. To go on reaching the gate, pair again, since a renewal needs a "
-                "certificate that has not expired; what is stored for this one protects nothing "
-                "now, and forgetting it, which `revoke` does, takes it away"
+                "certificate that has not expired. The files stored for this one protect nothing "
+                "now, and `revoke` takes them away"
             )
 
         name, _ = sni.new_name(self._gate_key)
@@ -2755,7 +2755,7 @@ def _whole(path: Path, identity: bytes) -> bool:
 def _unread(path: Path, error: OSError) -> StorageError:
     """The refusal to renew beside a file that will not read, which may hold the only key."""
     return StorageError(
-        f"{path} will not read: {error}. What it holds may be the only key of a certificate the "
+        f"{path} will not read: {error}. It may hold the only key of a certificate the "
         "gate admits, so nothing was asked of the gate and nothing there was touched: renew "
         "again once it reads"
     )
@@ -2825,7 +2825,7 @@ def _unusable(kept: _Kept, what: str, row: str, lacking: str) -> StorageError:
         "the gate and nothing there was touched: have the operator take that certificate away "
         f"where the clients page still lists it, and then remove {kept.directory}, which lets the "
         "renewal go on. A certificate given up already is listed no more, and removing "
-        f"{kept.directory} is then all there is to do. Where it is listed, it is "
+        f"{kept.directory} is then all there is to do. If it is listed, it is "
         f"{_row(kept.key, row)}. {_TAKE_AWAY}"
     )
 
@@ -2870,7 +2870,7 @@ def _revoked(
     callback raising `NotAdmitted` as a certificate given up already. What is no `Exception`, a
     `KeyboardInterrupt` or a `SystemExit`, is raised as it came either way.
 
-    **What the program's own `dial` raises is handed back the same way** with `carry`, beside a
+    **An exception of the program's own `dial` is handed back the same way** with `carry`, beside a
     `TransportError` naming it, since the renewal has landed by then.
 
     `stopped` is emptied on the way out, whichever way that is, and nothing handed back stays

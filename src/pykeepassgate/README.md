@@ -2,15 +2,15 @@
 
 <!-- One of Python's built-in functions, named the way Python names it. -->
 <!-- cspell:ignore repr -->
-<!-- What Python calls what an `on_wait` must not hand back, named the way Python names it. -->
+<!-- Python's names for the values an `on_wait` must not hand back. -->
 <!-- cspell:ignore awaitable coroutine -->
 
 The reference client for [KeePassGate](https://github.com/mfrnd/KeePassGate), a KeePass 2.x plugin
 that serves a small specification-defined API over mutual TLS so that automation and AI agents can
 each be given a narrow, revocable, audited slice of a database.
 
-**Reference implementation** means the code here is the second copy of the specification. Where the
-plugin and this disagree, one of them is wrong and a test should already have said so. It also means
+**Reference implementation** means the code here is the second copy of the specification. If the
+plugin and this disagree, one of them is wrong and a test should already have failed. It also means
 what is missing is a statement: a route with no method here is a route the gate does not serve.
 
 ## Install
@@ -30,10 +30,10 @@ the standard library.
 
 ## Pair
 
-The operator presses **Invite** on the **KPG** tab of the database's settings dialog and sends
-the invitation over a second channel. What they see while doing it is
+The operator presses **Invite** on the **KPG** tab of the database's settings dialog and sends the
+invitation over a second channel. The operator's side of it is in
 [`docs/pairing.md`](https://github.com/mfrnd/KeePassGate/blob/master/docs/pairing.md), and worked
-examples of everything below are
+examples of everything below are in
 [`docs/pykeepassgate.md`](https://github.com/mfrnd/KeePassGate/blob/master/docs/pykeepassgate.md).
 It is spent by the first client to use it and it does not survive KeePass closing.
 
@@ -83,15 +83,14 @@ pykeepassgate identity   # what is stored, without connecting
 pykeepassgate whoami     # what the gate admits this client as now
 ```
 
-**What a client may do at a node is something it can ask before trying.**
-`client.entry_access(uuid)` and `client.group_access(uuid)` answer one mask per profile, in the
-notation the operator's tab shows a rule in, and `.allows("RP")` asks whether one of those masks
-reads the protected values there; `pykeepassgate access --entry <uuid>` prints them. A mask is
-what the rules grant at the node rather than which operations would succeed there: removing the
-node asks the group above it for `D` as well. `.sealed` is whether the node's own rules refuse
-every profile they do not name, which a program given a group checks to know that a rule added
-above the group reaches no profile the group does not name. A node where it may do nothing is
-refused as a node that is not there.
+**A client can ask what it may do at a node before trying.** `client.entry_access(uuid)` and
+`client.group_access(uuid)` answer one mask per profile, in the notation the operator's tab shows a
+rule in, and `.allows("RP")` asks whether one of those masks reads the protected values there;
+`pykeepassgate access --entry <uuid>` prints them. A mask is what the rules grant at the node rather
+than which operations would succeed there: removing the node asks the group above it for `D` as
+well. `.sealed` is whether the node's own rules refuse every profile they do not name, which a
+program given a group checks to know that a rule added above the group reaches no profile the group
+does not name. A node where it may do nothing is refused as a node that is not there.
 
 An entry KeePass shows as expired is listed and read like any other, because an expiry is advice
 rather than a control. `client.entries(include_expired=False)` leaves the expired ones out, a read
@@ -173,13 +172,13 @@ they run, and a second one fails at once with `IdentityInUse`. From a program,
 `api.exclusive(directory, ...)` holds it over a revocation and the removal after it,
 `api.forget(directory, held=True)`.
 
-## What to catch
+## Errors to catch
 
 Every exception says what to do next rather than what went wrong, because that is the part a caller
 has to decide. Everything in the table but its last four rows derives from `GateError`, which
 catches whatever this client raises of its own and nothing the standard library raises.
 
-| Exception | What it means, and what to do |
+| Exception | Meaning and remedy |
 | --- | --- |
 | `DatabaseLocked` | The database is locked. Wait, and try again, or hand `retry_locked_timeout=` to the client and let it wait. Raised before anything is sent when the handshake was answered with the certificate only a locked database has, and as the gate's `503 locked` while the database is locked: nothing was done. A request under way as the database locks usually raises `TransportError` instead, because the gate closes its connection. |
 | `GateBusy` | The gate cannot serve this right now: a write under a dialog open on what it would change, under a message box, or while KeePass is busy with something of its own for longer than a write waits, or a read, or a write as it is first asked about, while KeePass could not be held still for it. The same, with `retry_busy_timeout=`. |
@@ -202,9 +201,9 @@ catches whatever this client raises of its own and nothing the standard library 
 | `RenewalUnanswered` | Nobody answered the renewal dialog, and nothing changed. Ask again when somebody is at the screen. |
 | `RenewalError` | The base of the five above, for a caller that only wants to know whether the operator let the renewal happen. Never raised on its own. |
 | `PreconditionFailed` | The gate did not serve a request made with `if_match`, so nothing was read or changed: `412`. Most often the node no longer holds what the tag named: somebody changed it after the tag was taken, another client, the operator in KeePass, a merge or a plugin. Read it again, which hands back its tag as it is now, and decide again. Any `if_match` from a client the gate hands no tag to is answered the same; send none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, is a `ProtocolError` before anything is sent. A `RouteRefused` with `status` `412`, so catching that catches this. |
-| `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. That is a name the entry does not hold, and a name beginning `KPG.`, whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away. Where the entry holds no such name, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create: `create_field`, and `create_entry` among its `fields`, refuse it alike, `RouteRefused` with `400 malformed`. A protected field is the operator's to open. A `RouteRefused` with `status` `404`, so catching that catches this. |
+| `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. That is a name the entry does not hold, and a name beginning `KPG.`, whether or not the entry holds it. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away. If the entry holds no such name, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create: `create_field`, and `create_entry` among its `fields`, refuse it alike, `RouteRefused` with `400 malformed`. A protected field is the operator's to open. A `RouteRefused` with `status` `404`, so catching that catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`. A `RouteRefused` with `status` `404`. |
-| `RouteRefused` | Everything else the gate refuses, carrying the status and the reason it gave, usually one word. A `400 placeholder` is a text KeePass would evaluate, and a `400 control character` a text holding a character it has no use for, such as a line break in a password. A `413` tells in a sentence that the request's body is over the 1 MiB the gate takes. A refused `head` carries the status alone, because its answer has no body to tell anything in, a `503` aside, whose word the gate names in a field as well. A `404` other than `NoField` and `NoAttachment` is deliberately both "no such node" and "not yours", so a client cannot map a database by asking: if the node should be there, the rule is too narrow and the operator has to widen it. |
+| `RouteRefused` | Everything else the gate refuses, carrying the status and the reason it gave, usually one word. A `400 placeholder` is a text KeePass would evaluate, and a `400 control character` a text holding a character it has no use for, such as a line break in a password. A `413` tells in a sentence that the request's body is over the 1 MiB the gate takes. A refused `head` carries the status alone, because its answer has no body to tell anything in, a `503` aside, whose word the gate names in a field as well. A `404` other than `NoField` and `NoAttachment` stands on purpose for a node that is absent and for a node out of reach alike, so a client cannot map a database by asking: if the node should be there, the rule is too narrow and the operator has to widen it. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the rule that lets it read or list the entry does not grant `P`, which the operator can add. Never `None` or an empty string in its place; `entry.withheld` and `field.withheld` name what is kept back without a `try`, so `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `pykeepassgate.refs.resolve` alone: a value it will not give as KeePass would, such as a reference that searches by title or names an entry this client cannot read, a placeholder KeePass replaces and it does not, or a value that takes more work than it spends. The message names which. |
 | `AmbiguousName` | A name only KeePass's own comparison can match: an entry's standard strings, `password` among them, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it that KeePass may read as it, and a placeholder naming a field only in another case beyond ASCII. Never an empty string in its place. |
@@ -267,19 +266,19 @@ program tested against it has been tested against its script, and it imports no 
 [`docs/pykeepassgate.md`](https://github.com/mfrnd/KeePassGate/blob/master/docs/pykeepassgate.md)
 shows a client pointed at one.
 
-## What it does not do
+## Limits of the client
 
 **It does not open a `.kdbx`.** There is no file and no master password on this side of the API, by
-design. What that means for anybody expecting a `pykeepass` object is measured on the
-`spikes/pykeepass-compatibility` branch: 65 of the 122 public members of `PyKeePass`, `Entry`,
-`Group` and `Attachment` are servable over the routes the gate already has, 24 of the 56 on
-`PyKeePass` itself, and the object itself is not one of them.
+design. The difference to a `pykeepass` object is measured on the `spikes/pykeepass-compatibility`
+branch: 65 of the 122 public members of `PyKeePass`, `Entry`, `Group` and `Attachment` are servable
+over the routes the gate already has, 24 of the 56 on `PyKeePass` itself, and the object itself is
+not one of them.
 
 **It defends nothing against local code execution as the user.** The client's key is on the disk,
 because a client has to still be the same client tomorrow. The whole design concedes this
 throughout, and so does this. The key can be stored under a password, with `pair --key-password`,
 which asks at a terminal and takes the password no other way, or with `key_password=` from a
 program, and that protects copies of the directory, such as backups and disk images, and nothing
-against a process running as the user. How well it protects a copy is the password's to decide:
-the key is encrypted with PBKDF2 at OpenSSL's default of 2048 iterations, which is little work per
-guess, so a program should pass a long random one.
+against a process running as the user. The password decides how well a copy is protected: the key is
+encrypted with PBKDF2 at OpenSSL's default of 2048 iterations, which is little work per guess, so a
+program should pass a long random one.
