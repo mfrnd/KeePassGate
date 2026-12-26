@@ -545,8 +545,8 @@ first try, the identifier the key gives is already taken**, which is all the gat
 program makes a new random key and creates again. A key made from what the entry is, its title for
 instance, would have every entry sharing a title with an entry made before refused this way.
 
-**Derived, because an identifier the client chose was refused.** Three things an identifier somebody
-picks would reach. A field reference `{REF:P@I:<uuid>}` left behind by an entry removed would be
+**Derived, because an identifier the client chose was refused.** An identifier somebody picks would
+reach three things. A field reference `{REF:P@I:<uuid>}` left behind by an entry removed would be
 taken over by whoever made an entry under that identifier next, and KeePass would fill every entry
 referring to it from the new entry. An entry living only in another copy of the database would be
 captured by the next synchronize, which matches entries by identifier, so a client could make an
@@ -556,7 +556,10 @@ nodes it cannot see. Each needs an identifier somebody else chose, and reaching 
 through the derivation takes a SHA-256 preimage. The client key is in the input, so no key one
 client sends reaches an identifier another client's keys give, and two clients that happen on the
 same key make two entries. An identifier made from a random key gives nothing away about the key
-either.
+either. **An entry the client made itself is still open to the merge**: its own key gives that
+identifier again, and a gate serving a copy that has not met the entry, or its deletion, makes the
+entry anew. The synchronize that joins the copies keeps the later version, so an entry the operator
+moved, changed or deleted for good in the other copy comes back as the client sent it.
 
 **The client key and not the certificate**, because a renewal keeps the client key and issues a
 new certificate, `CA.md` §217, so a try sent after a renewal is still a try of the same create. A
@@ -581,11 +584,11 @@ objects, a removal with no recycle bin kept and an emptied bin alike, and a crea
 identifier is there is `409 already created` as well, since making the entry again would bring
 back a node the operator removed, under the identifier it was removed by. **That holds only as
 long as the record does**: **Delete** under Deleted objects information in KeePass's Tools,
-Database Maintenance takes it away, and so does a program that saves the file without it, and a
-try sent after that makes the entry again. **Nor does it stop a client that holds `create` from
-making the entry again under another key.** A create key keeps one create from landing twice,
-which is what a client that lost an answer needs, and a client that means to make another entry
-needs no key to do so.
+Database Maintenance takes it away, and so does a program that saves the file without it, a copy
+that has not met the deletion never had it, and a try sent there makes the entry again. **Nor does
+it stop a client that holds `create` from making the entry again under another key.** A create key
+keeps one create from landing twice, which is what a client that lost an answer needs, and a client
+that means to make another entry needs no key to do so.
 
 **Stored nowhere.** The entry holds what the body named and not the key. The audit's line for a
 create names the group, as every create's line does, and neither the key nor the identifier
@@ -598,7 +601,7 @@ are random. So it meets the tags the plugin's store begins its identifiers with,
 rarely as KeePass's own do, and an entry is read as the store's only when it holds a string whose
 name begins `KPG.`, `STORE.md` §621, which no route makes. Copies of the database served by two
 hosts at once, `DESIGN.md` §113, make the entry in each copy where a try lands at each host before
-they meet, and the synchronize that joins them finds one identifier and keeps one entry.
+they meet, and the synchronize that joins them finds one identifier and keeps the later entry.
 
 ## Durability §408
 
