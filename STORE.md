@@ -3439,7 +3439,11 @@ A database the operator keeps holds a handful of keys over its life, one for eac
 again and for each pair of copies that made a first store apart, so the ceiling is several times
 what a real database reaches. Within it, the marking of the keys is over their pairs, the
 deletion records are sorted by their tags once for every key, and every record, item and
-deletion record is looked at once. *Held by*
+deletion record is looked at once. The names of profiles that share a tag of two bytes (§609) are
+the exception: a deletion record at their rows is lost to each of them, so the work grows with the
+number of such names times the number of such records. 300 names against 10,000 records took 2.7
+seconds. Names meet in a tag once in about 65,000 pairs, so only a file made for it holds as many.
+*Held by*
 `StoreReadingBoundTests`: at the ceiling every key is judged, past it none is and the store is
 split with the guard hiding more, and a file of 1,000 such entries is read again in milliseconds;
 explicitly, the second reading of 20,000 such entries, 35 ms, is held to that of 20,000 entries

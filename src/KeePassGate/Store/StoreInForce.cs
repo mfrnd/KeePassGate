@@ -1530,15 +1530,13 @@ namespace KeePassGate.Store
         /// object names a deletion record changes none of this.
         ///
         /// **What a deletion record costs**: a lookup of its identifier among the versions present,
-        /// a lookup of its place, and a search of the lists in force of the objects it tells of
-        /// until a list names it, `after` first and `lost` only where no `after` does, with no
-        /// text made of it unless it is lost. A version holds a `lost` only where it settles a
-        /// loss, so a list of `lost` is searched only where a version holds it. What a place
-        /// tells of, each object and the lists in force of it, is worked out once for the place,
-        /// the first time a deletion record lies there. So a store after many renewals, each a
-        /// deletion record at the place of the version that names it, costs a hold a few lookups
-        /// for each renewal ever made, for good, and builds nothing as large as the names its lists
-        /// hold.
+        /// a lookup of its place, and a search for each object it tells of, in what the versions
+        /// in force of it name in `after` and then in `lost`, with no text made of it unless it is
+        /// lost. The lists of an object are joined once, when a deletion record is first asked of
+        /// it, and a single list is taken as it is. What a place tells of is worked out once for
+        /// the place, the first time a deletion record lies there. So a store after many renewals,
+        /// each a deletion record at the place of the version that names it, costs a hold a few
+        /// lookups for each renewal ever made, for good.
         ///
         /// **What it adds is bounded**: each deletion record is placed once, and added once to the
         /// set of each object it tells of, so K deletion records at a node's rows add at most K for
@@ -1551,8 +1549,6 @@ namespace KeePassGate.Store
             private static readonly string Switches = StoreKinds.SwitchType + StoreKinds.ObjectTypeEnd;
             private static readonly string Renewals = StoreKinds.RenewType + StoreKinds.ObjectTypeEnd;
             private static readonly string Bins = StoreKinds.BinType + StoreKinds.ObjectTypeEnd;
-            private static readonly IReadOnlyList<StoreNames> NoLists = Array.Empty<StoreNames>();
-
             private readonly StoreInForce _inForce;
             private readonly FoundKey _key;
 
@@ -1572,6 +1568,9 @@ namespace KeePassGate.Store
             /// names among them.
             /// </summary>
             private readonly Dictionary<string, List<StoreNames>> _settling = new Dictionary<string, List<StoreNames>>(StringComparer.Ordinal);
+
+            /// <summary>Each object asked about, with its lists joined, once asked.</summary>
+            private readonly Dictionary<string, ObjectTold> _told = new Dictionary<string, ObjectTold>(StringComparer.Ordinal);
 
             /// <summary>What a deletion record at a node's rows tells of, by the node and its number, once asked.</summary>
             private readonly Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>> _atRows = new Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>>();
@@ -1814,15 +1813,25 @@ namespace KeePassGate.Store
                 return objects;
             }
 
-            /// <summary>An object a deletion record tells of, with the lists in force of it.</summary>
+            /// <summary>
+            /// An object a deletion record tells of, with the lists in force of it joined once, so
+            /// that a deletion record is looked for once and not in the list of every version.
+            /// </summary>
             private ObjectTold Of(string objectText)
             {
-                List<StoreNames> answering;
-                List<StoreNames> settling;
-                return new ObjectTold(
-                    objectText,
-                    _answering.TryGetValue(objectText, out answering) ? answering : NoLists,
-                    _settling.TryGetValue(objectText, out settling) ? settling : NoLists);
+                ObjectTold told;
+                if (!_told.TryGetValue(objectText, out told))
+                {
+                    List<StoreNames> answering;
+                    List<StoreNames> settling;
+                    told = new ObjectTold(
+                        objectText,
+                        _answering.TryGetValue(objectText, out answering) ? StoreNames.Union(answering) : StoreNames.None,
+                        _settling.TryGetValue(objectText, out settling) ? StoreNames.Union(settling) : StoreNames.None);
+                    _told[objectText] = told;
+                }
+
+                return told;
             }
 
             /// <summary>
@@ -1864,15 +1873,15 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// An object a deletion record tells of, and the lists in force of it: those in `after`,
-        /// which answer for every object at their place, and those in `lost`, which settle for it.
+        /// An object a deletion record tells of, and what the versions in force of it name: in
+        /// `after`, which answers for every object at the place, and in `lost`, which settles for it.
         /// </summary>
         private sealed class ObjectTold
         {
-            private readonly IReadOnlyList<StoreNames> _answering;
-            private readonly IReadOnlyList<StoreNames> _settling;
+            private readonly StoreNames _answering;
+            private readonly StoreNames _settling;
 
-            public ObjectTold(string objectText, IReadOnlyList<StoreNames> answering, IReadOnlyList<StoreNames> settling)
+            public ObjectTold(string objectText, StoreNames answering, StoreNames settling)
             {
                 Object = objectText;
                 _answering = answering;
@@ -1884,26 +1893,13 @@ namespace KeePassGate.Store
             /// <summary>Whether a version in force of the object names this identifier in `after`.</summary>
             public bool Replaces(StoreId identifier)
             {
-                return Names(_answering, identifier);
+                return _answering.Names(identifier);
             }
 
             /// <summary>Whether a version in force of the object names this identifier in `lost`.</summary>
             public bool Settles(StoreId identifier)
             {
-                return Names(_settling, identifier);
-            }
-
-            private static bool Names(IReadOnlyList<StoreNames> lists, StoreId identifier)
-            {
-                for (var at = 0; at < lists.Count; at++)
-                {
-                    if (lists[at].Names(identifier))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
+                return _settling.Names(identifier);
             }
         }
 

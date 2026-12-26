@@ -153,6 +153,42 @@ namespace KeePassGate.Tests
             Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
         }
 
+        [TestCase(false, TestName = "A_file_of_many_versions_of_a_row_beside_deletion_records_of_others_is_read_in_bounded_time")]
+        [TestCase(true, TestName = "A_file_of_many_versions_of_a_row_beside_deleted_records_of_the_row_is_read_in_bounded_time")]
+        public void Versions_of_a_row_beside_many_deletion_records(bool own)
+        {
+            // 9,000 versions of a single row, each settling a lost version of its own, against
+            // 20,000 deletion records at the row's place, or against 3,000 further versions each
+            // present beside its own deletion record. The list of every version was searched for
+            // each of them, 3.2 seconds for the 20,000.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var row = StoreComposer.RowObject(new string('1', 32), "pf");
+            var place = StoreComposer.RuleVersion(key, row, "row:R").Hex.Substring(0, 20);
+            Func<string, int, string> at = (block, index) => place + block + index.ToString("x8", CultureInfo.InvariantCulture);
+            var items = Enumerable.Range(0, 9000)
+                .Select(index => StoreComposer.Item(
+                    ("after", string.Empty), ("doc", "row:R"), ("id", at("0000", index)), ("kind", "version"), ("lost", at("ffff", index)), ("object", row)))
+                .ToArray();
+            var deleted = Enumerable.Range(0, own ? 3000 : 0).Select(index => StoreComposer.RuleVersion(key, row, "row:R", new[] { at("eeee", index) })).ToList();
+            var candidates = new[] { Authority(0), StoreRecords.Head(key, 1, string.Empty, items) }.Concat(deleted).Select(record => versions.Candidate(record)).ToList();
+            var deletions = own
+                ? deleted.Select(record => record.Identifier).ToList()
+                : Enumerable.Range(0, 20000).Select(index => StoreComposer.BytesOf(at("aaaa", index))).ToList();
+            var first = new StoreKept();
+            StoreReading.Of(candidates, deletions, new StoreKept(), first);
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, first, new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce, Is.Not.Null, reading.Reason);
+            Assert.That(reading.InForce.VersionsOf(row), Has.Count.EqualTo(9000));
+            Assert.That(reading.InForce.LostOf(row), Has.Count.EqualTo(deletions.Count));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(1)));
+        }
+
         [Test]
         [Explicit("a measurement to read, with a bound set from it")]
         public void Past_the_ceiling_a_second_reading_costs_what_the_same_entries_giving_no_key_cost()
