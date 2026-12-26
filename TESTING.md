@@ -5,10 +5,10 @@ fails in a way that names its own cause.
 
 | | Project | Needs | Runs in | What it proves |
 | --- | --- | --- | --- | --- |
-| **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a window station for the fixtures that show a form | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
-| **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a window station for the fixture that shows the plugin's own dialog | a few minutes | the same code against real KeePass types, dialogs and events |
-| **End to end** | the same project, category `Live` | a desktop, and the machine to itself | a few minutes | the plugin loading into a KeePass a user could have started |
-| **Client** | `tests/pykeepassgate`, `tests/tools` | Python, and `uv` to arrange it | about a minute | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced; and the suppression check against vectors CodeQL produced |
+| **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a composited desktop session for the fixtures that show a form or hide a window from captures | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
+| **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a desktop session for the fixtures that show a form | about ten minutes | the same code against real KeePass types, dialogs and events |
+| **End to end** | the same project, category `Live` | a desktop, and the machine to itself | about a quarter of an hour | the plugin loading into a KeePass a user could have started |
+| **Client** | `tests/pykeepassgate`, `tests/tools` | Python, and `uv` to arrange it | under a minute on Linux, two to three minutes on Windows | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced; and the suppression check against vectors CodeQL produced |
 
 ```powershell
 .\build.ps1                     # the prose, the client tier, then unit and host
@@ -17,10 +17,12 @@ fails in a way that names its own cause.
 .\build.ps1 -Task Screenshots   # retake the pictures in docs/
 ```
 
-**One category inside the unit tier draws rather than asserts.** `Gallery` builds each surface at
-the states that change its shape and writes a picture of it, into `.gallery` beside the solution or
+**One category inside the unit tier draws rather than asserts.** `Gallery` builds the authority,
+profiles and clients pages, the grant tab, the authority chooser, the approval and renewal dialogs
+and the window under Tools, each at the states that change its shape, and writes a picture of it,
+into `.gallery` beside the solution or
 wherever `KPG_GALLERY_DIR` names. It runs with the ordinary tests, because it needs no KeePass and
-no network, only a window station to show its forms on, off screen, and because a picture nobody
+no network, only a desktop session to show its forms on, off screen, and because a picture nobody
 generates is a picture nobody looks at. Two things follow from its writing files: `.gallery` is
 gitignored, and every picture in the directory is replaced on every run, so nothing meant to be
 kept belongs there. A directory the gallery writes to is marked as its own with `.kpg-gallery`, and
@@ -750,14 +752,18 @@ is acknowledged; the next renewal is answered `409 this session` with nobody ask
 title shows nothing to save, and File, Exit closes KeePass with no question and no message,
 leaving a file that holds no answer. Only the real window shows where the message stands.
 
+**The store**, in `LiveStoreTests` and `LiveStoreSetBackTests`: a store whose summary entry was
+deleted for good before KeePass opened the file answers every request `503 stopped`, and the log
+names the stop once for all of them; and a record emptied in KeePass's own entry dialog is set back
+by the next OK on the KPG tab, and read out of the file after KeePass has exited.
+
 **The authority chooser**, in `LiveAuthorityChooserTests`: two copies of one database each replace
 the authority they share and admit a client of their own, the copy KeePass opens is merged with the
 other through File, Synchronize, and the dialog that raises is answered through its own buttons. It
-is the one test of the end to end gate that runs what the chooser's timing was read off KeePass to
-be: that a synchronize announces itself only by the save it ends with. The screenshot run raises the
-chooser the same way, when the pictures are retaken. While the dialog is open both clients are told
-`503 undecided`; once one authority is kept it serves at once, the other copy's client reaches
-nothing, and the database is marked changed and left unsaved until the test saves it.
+runs what the chooser's timing was read off KeePass to be, as the store chooser's test below does:
+that a synchronize announces itself only by the save it ends with. While the dialog is open both
+clients are told `503 undecided`; once one authority is kept it serves at once, the other copy's
+client reaches nothing, and the database is marked changed and left unsaved until the test saves it.
 
 **The store chooser**, in `LiveStoreChooserTests`: two copies of one database each make a first
 authority, and so a store under a key of its own, and admit a client of their own; the copy KeePass
@@ -841,8 +847,9 @@ a test whose client is `SslStream`. A test that asks what Windows makes of a PKC
 wrote, one Windows wrote or one crafted for it, loads it itself under `EphemeralKeySet`, and
 `PairingClient` loads the identity a pairing hands over with a key file, as `Certificates` does.
 No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
-key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` signs
-with the key Windows loads from what the plugin stores. The authorities Windows did write are kept
+key, or builds a chain with `X509Chain`, and two sign through `ECDsa`, with a key Windows loaded:
+`CertificateBlobTests`, from what the plugin stores, and `HostCertificateHandshakeTests`, to show
+that the key SChannel refuses still signs. The authorities Windows did write are kept
 for what that makes them, a database written before, which both tiers hold to what it keeps:
 `tests/Shared/SeededAuthority.cs`, and the two in
 `tests/KeePassGate.Host.Tests/Live/SeededCopies.cs` that the authority chooser's picture is taken
@@ -1069,9 +1076,9 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   inconclusive, and the gate refuses a tier in which NUnit left any test inconclusive, by `Assume`
   or by `Assert.Inconclusive`, in the test or in its fixture's setup or teardown. So a precondition
   the test sets up itself is asserted, and so is how fast the machine was, in a test that goes on
-  until it has measured enough. What the machine may lack is answered by `Assert.Ignore`, which the
-  gate lists with its reason and passes. A `[Theory]` is refused for a value its `Assume` leaves
-  out, so its values are written out as cases instead.
+  until it has measured enough. An older test keeps the `Assume` it has. What the machine may lack
+  is answered by `Assert.Ignore`, which the gate lists with its reason and passes. A `[Theory]` is
+  refused for a value its `Assume` leaves out, so its values are written out as cases instead.
 - **A guard runs on the test's own thread.** NUnit records nothing of an `Assume` that fails on
   another thread, or whose exception the test catches, nor of an assertion on a thread started
   without the test's execution context, and the test passes. What
@@ -1140,7 +1147,7 @@ measured.
 **The host tier stays one test after another**, and that is a choice rather than an omission. Its
 fixtures drive KeePass's own statics, which belong to the whole process as much as anything above
 does, and the plugin reads them. A mark forgotten there would fail now and then rather than
-plainly, and the tier takes a few minutes either way.
+plainly, and the tier takes about ten minutes either way.
 
 **And the client tier runs beside both.** `build.ps1` starts it as a process of its own while the
 plugin builds and its tiers run, prints its output once they are done, and fails if either half did.
