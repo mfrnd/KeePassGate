@@ -3023,7 +3023,7 @@ namespace KeePassGate.Ui
         /// </summary>
         private string Hold(string what, Func<StoreReading, StoreAct> compose)
         {
-            return Hold(reading => new[] { compose(reading) }, what, "the database holds no store to write " + what + " into");
+            return Hold(reading => new[] { compose(reading) }, what, "the store cannot take " + what);
         }
 
         /// <summary>The same of several acts, held together or not at all.</summary>
