@@ -556,7 +556,7 @@ function Invoke-Host {
 # ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
 # console's summary leaves it out of its skipped count too, so a test that stopped measuring would
 # have nothing but a line among thousands to show for it. Each is listed here with its reason
-# instead. Listed rather than refused, since some are meant: a measurement held explicit, and a
+# instead, the cases of one test on one line. Listed rather than refused, since some are meant: a measurement held explicit, and a
 # test that asks the machine for what it may not have, which `Assert.Ignore` answers. A test left
 # inconclusive is refused, by `Assert-Outcomes`.
 function Assert-Executed {
@@ -580,18 +580,17 @@ function Assert-Executed {
     }
 
     # By local name, as `Write-LiveEvidence` reads the file, for the reason it gives.
-    $shown = 20
-    $results = @($run.SelectNodes(
-        "*[local-name()='Results']/*[local-name()='UnitTestResult'][@outcome!='Passed' and @outcome!='Failed']"))
-    Write-Host "  $skipped did not run:" -ForegroundColor Yellow
-    foreach ($result in ($results | Select-Object -First $shown)) {
+    $lines = foreach ($result in $run.SelectNodes(
+            "*[local-name()='Results']/*[local-name()='UnitTestResult'][@outcome!='Passed' and @outcome!='Failed']")) {
         $reason = $result.SelectSingleNode("*[local-name()='Output']/*[local-name()='ErrorInfo']/*[local-name()='Message']")
         $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
-        Write-Host "    $($result.GetAttribute('testName'))$why" -ForegroundColor Yellow
+        ($result.GetAttribute('testName') -replace '(?s)\(.*') + $why
     }
 
-    if ($results.Count -gt $shown) {
-        Write-Host "    ... and $($results.Count - $shown) more, named in $Trx." -ForegroundColor Yellow
+    Write-Host "  $skipped did not run:" -ForegroundColor Yellow
+    foreach ($test in $lines | Group-Object) {
+        $times = if ($test.Count -gt 1) { "$($test.Count) x " } else { '' }
+        Write-Host "    $times$($test.Name)" -ForegroundColor Yellow
     }
 }
 
