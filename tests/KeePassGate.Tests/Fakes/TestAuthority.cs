@@ -524,7 +524,7 @@ namespace KeePassGate.Tests.Fakes
         /// A standing answer, written into this fake's store by the product's own act, naming the
         /// versions the handler gives as what the dialog was shown.
         /// </summary>
-        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
         {
             RefusedShown = shown;
             if (WhileRefusing != null)
@@ -547,6 +547,7 @@ namespace KeePassGate.Tests.Fakes
                 }
             }
 
+            Landed(audit);
             return RefuseRenewalLeaves ?? KeePassGate.Vault.VaultWrite.Done();
         }
 

@@ -179,7 +179,12 @@ namespace KeePassGate.Gate
         /// The identifiers of the standing versions of the client's answer that the reading before
         /// the dialog held, which the version written names and nothing else.
         /// </param>
-        VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown);
+        /// <param name="audit">
+        /// The audit line, written as <see cref="GiveUp"/> writes a certificate's: once, by the
+        /// write itself, whenever the answer is left in force, and never otherwise. Null for no
+        /// line.
+        /// </param>
+        VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit);
 
         /// <summary>
         /// What the API reads and changes, or null when there is nothing to reach.

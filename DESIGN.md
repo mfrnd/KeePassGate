@@ -2402,12 +2402,14 @@ read per request for a certificate that reaches nothing, and the revocation's li
 both keys.
 
 **A line about a change that landed is written by the write that landed it.** An approved
-pairing's, an approved renewal's and a client's own revocation's are written by `DatabaseWriter`,
-on its own path for a change left in force and before anything drawn from the records is told, and
-the operation that asked writes none of its own. Written by the operation once the write returned,
-a defect in the Clients page's listener went past every filter to the connection thread's
-catch-all, and the line about a change already on the disk was never written. Catching that defect
-instead would have made a place that catches everything of no kind §141 lists.
+pairing's, an approved renewal's, a standing answer's and a client's own revocation's are written by
+`DatabaseWriter`, on its own path for a change left in force and before anything drawn from the
+records is told, and so are the lines of an authority or a store kept over KeePass's main window.
+The operation that asked writes none of its own, except for a standing answer that did not land.
+Written by the operation once the write returned, a defect in the Clients page's listener went past
+every filter to the connection thread's catch-all, and the line about a change already on the disk
+was never written. Catching that defect instead would have made a place that catches everything of
+no kind §141 lists.
 
 **And nothing that records a line waits on the file**, the operator's ruling of 2026-12-19, which
 reverses writing a connection's lines in place. Every line is handed to the audit's own writer,

@@ -1741,6 +1741,20 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_listener_that_fails_after_a_standing_answer_landed_does_not_lose_its_line()
+        {
+            _authority.WhenLanded = () => { throw new NullReferenceException("a listener's defect"); };
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                Assert.Throws<NullReferenceException>(
+                    () => Renew(new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever())), old, "{}"));
+
+                Assert.That(_audit.Entries.Single().Reason, Is.EqualTo(AdmissionAudit.RefusedForeverReason));
+            }
+        }
+
         [TestCase("once", AdmissionAudit.RefusedOnceReason)]
         [TestCase("in this session", AdmissionAudit.RefusedThisSessionReason)]
         [TestCase("until a date", AdmissionAudit.RefusedUntilReason)]

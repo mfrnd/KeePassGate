@@ -699,18 +699,7 @@ namespace KeePassGate.Bridge
             var written = Change(
                 database,
                 () => AdmissionOnTheUiThread(database, record, condition, made => compacted = made, () => unserved = true),
-                () =>
-                {
-                    if (audit != null)
-                    {
-                        audit();
-                    }
-
-                    // A compaction the write made first is written down after the admission's own
-                    // line, once both stand, `STORE.md` §643.
-                    Compacted(database, compacted, true);
-                    Admitted();
-                });
+                () => Landed(database, compacted, audit));
 
             return written.Ok ? AdmissionWrite.Done()
                 : unserved ? AdmissionWrite.Unserved(written.Reason)
@@ -876,11 +865,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => GiveUpOnTheUiThread(database, admissionKey, authority, made => compacted = made),
-                () =>
-                {
-                    Landed(audit);
-                    Compacted(database, compacted, true);
-                });
+                () => Landed(database, compacted, audit));
         }
 
         private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority, Action<StoreCompacted> compacted)
@@ -984,8 +969,16 @@ namespace KeePassGate.Bridge
         /// The identifiers of the standing versions of the client's answer the reading before the
         /// dialog held: a version that arrived while the dialog stood is named by nothing.
         /// </param>
+        /// <param name="audit">
+        /// The audit line for the answer, written here once it stands, as <see cref="GiveUp"/>
+        /// writes a certificate's. Null for no line.
+        /// </param>
         public VaultWrite AnswerRenewal(
-            PwDatabase database, string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+            PwDatabase database,
+            string clientKey,
+            RenewalRefusal refusal,
+            IReadOnlyCollection<string> shown,
+            Action audit = null)
         {
             if (!CertificateDigest.IsDigest(clientKey) || refusal == null)
             {
@@ -1004,11 +997,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => AnswerRenewalOnTheUiThread(database, clientKey, refusal, shown ?? Array.Empty<string>(), made => compacted = made),
-                () =>
-                {
-                    Admitted();
-                    Compacted(database, compacted, true);
-                });
+                () => Landed(database, compacted, audit));
         }
 
         private VaultChange AnswerRenewalOnTheUiThread(
@@ -1213,15 +1202,16 @@ namespace KeePassGate.Bridge
             {
                 // The tree and the list too: a choice writes entries into the plugin's group.
                 database.Modified = true;
-                Redraw(database, true);
-                Compacted(database, store.Automatic, false);
 
-                // Written once the write stands, as the lines of the tab's OK are, `STORE.md` §614.
+                // Written before the window is redrawn, for the reason `Landed` gives.
                 var audit = AuthorityKeptAudit;
                 if (audit != null)
                 {
                     audit(fingerprint);
                 }
+
+                Compacted(database, store.Automatic, false);
+                Redraw(database, true);
             }
 
             return kept;
@@ -1308,9 +1298,9 @@ namespace KeePassGate.Bridge
             if (kept.Succeeded)
             {
                 database.Modified = true;
-                Redraw(database, true);
-                Compacted(database, store.Automatic, false);
                 Audited(database, store.Kept);
+                Compacted(database, store.Automatic, false);
+                Redraw(database, true);
             }
 
             return kept;
@@ -1404,8 +1394,8 @@ namespace KeePassGate.Bridge
             var written = write();
             if (written.Wrote)
             {
-                Redraw(database, true);
                 Compacted(database, written.Compacted, false);
+                Redraw(database, true);
             }
 
             return written;
@@ -2077,16 +2067,17 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Writes the audit line for an admission or a certificate given up that landed, and then
-        /// tells whatever is drawn from the store that it landed.
+        /// Writes the audit line of a change to an admission that landed, then the line of a
+        /// compaction its write made first, `STORE.md` §643, and then tells whatever is drawn from
+        /// the store.
         /// </summary>
         /// <remarks>
-        /// **The line first, and here, so that nothing after it can lose it.** An approved
-        /// pairing, an approved renewal and a certificate its own client gives up are each written
-        /// to the audit once their change is in force. The operation used to write its line once
-        /// this write had returned, and a defect in a listener below went past every filter on the
-        /// way to the connection thread's catch-all, so a change that was on the disk was never
-        /// written down. Written here, on the path that leaves the change in force and before any
+        /// **The lines first, and here, so that nothing after them can lose them.** An approved
+        /// pairing, an approved renewal, a standing answer to a renewal and a certificate its own
+        /// client gives up are each written to the audit once their change is in force. A defect
+        /// in a listener below goes past every filter on the way to the connection thread's
+        /// catch-all, and a line the operation wrote after that would be lost with it.
+        /// Written here, on the path that leaves the change in force and before any
         /// listener runs, the line is in the audit however the listener ends, and nothing new
         /// catches everything to keep it there. Before KeePass's window is redrawn too, which
         /// raises an event to every other plugin, and on the path a defect in the save itself
@@ -2107,13 +2098,14 @@ namespace KeePassGate.Bridge
         /// `JsonLinesAudit.Record`. An audit swallows what it cannot write, so a full disk fails
         /// nothing here either.
         /// </remarks>
-        private void Landed(Action audit)
+        private void Landed(PwDatabase database, StoreCompacted compacted, Action audit)
         {
             if (audit != null)
             {
                 audit();
             }
 
+            Compacted(database, compacted, true);
             Admitted();
         }
 
@@ -2136,8 +2128,8 @@ namespace KeePassGate.Bridge
         /// in the listener and is not caught here, because this is no kind of catch-all
         /// `DESIGN.md` §141 lists: it reaches the connection thread's, which counts it, and the
         /// pairing ends with its admission saved and no certificate handed over. A renewal ends the
-        /// same way, and a certificate given up ends in force and answered `500`. In all three the
-        /// audit line is already written, by <see cref="Landed"/> before this ran, so the change on
+        /// same way, and a certificate given up or a standing answer ends in force and answered
+        /// `500`. The audit line is already written, by <see cref="Landed"/> before this ran, so the change on
         /// the disk is in the audit as well, and the incident the catch-all counts records why its
         /// answer was a failure. The tab listens only once it is whole, so its listener cannot be
         /// told about a page half built.

@@ -216,7 +216,7 @@ namespace KeePassGate.Host.Tests
             // store split with no authority standing at all is asked about too.
             var store = new KdbxStore(_first.Database, GateVersion.Current, NullGateLog.Instance);
             StoreSeeds.Authority(store);
-            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_first.Database, StoreComposer.Key("from outside"));
             using (var reading = store.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
@@ -232,7 +232,7 @@ namespace KeePassGate.Host.Tests
             var service = new AuthorityService(none, NullGateLog.Instance);
             Assume.That(service.Create().Succeeded, Is.True);
             Assume.That(service.Delete().Succeeded, Is.True);
-            Foreign(_second.Database, StoreComposer.Key("from elsewhere"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_second.Database, StoreComposer.Key("from elsewhere"));
             using (var reading = none.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
@@ -240,38 +240,6 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _second.Database }), "a split store with no authority answering");
-        }
-
-        /// <summary>
-        /// A file from outside merged in: a retirement holding a key of its own and naming no
-        /// authority of the database, a rule version and a summary entry restating both.
-        /// </summary>
-        private static void Foreign(PwDatabase database, byte[] key)
-        {
-            var retired = new string('9', 64);
-            var node = new string('b', 32);
-            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
-            var records = new[]
-            {
-                StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))),
-                version,
-                StoreComposer.Record(
-                    key,
-                    "head",
-                    "store",
-                    StoreComposer.Content(("after", string.Empty), ("height", "1")),
-                    1,
-                    new[]
-                    {
-                        StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")),
-                        StoreComposer.Item(("authority", retired), ("kind", "retired")),
-                        StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf"))),
-                    }),
-            };
-            foreach (var record in records)
-            {
-                database.RootGroup.AddEntry(StoreEntries.Of(record), true);
-            }
         }
 
         [Test]
@@ -615,7 +583,7 @@ namespace KeePassGate.Host.Tests
             _targets.Refresh();
             reads.Add(_reads);
 
-            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_first.Database, StoreComposer.Key("from outside"));
             using (var reading = store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);

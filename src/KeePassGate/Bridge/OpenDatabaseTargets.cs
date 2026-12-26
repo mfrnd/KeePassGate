@@ -1903,14 +1903,14 @@ namespace KeePassGate.Bridge
                 return written;
             }
 
-            public VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+            public VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
             {
                 if (_writer == null)
                 {
                     return VaultWrite.Failed("this database is served without a way to write to it");
                 }
 
-                return _writer.AnswerRenewal(_database, clientKey, refusal, shown);
+                return _writer.AnswerRenewal(_database, clientKey, refusal, shown, audit);
             }
 
             public AdmissionWrite Admit(AdmissionRecord record, Func<IWriteGround, string> condition, Action audit)

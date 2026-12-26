@@ -435,11 +435,7 @@ namespace KeePassGate.Pairing
                     // operator again, or answered with the answer that stands.
                     _held.Refused(target.DatabaseId, record.ClientKey);
                     Refused(context, target, key, record.ClientKey, decision.Standing, Shown(admitted));
-
-                    // Which of the four answers the operator gave, whether or not the standing
-                    // half of it was written: what is written down is what they decided, and the
-                    // client is answered the same refusal either way.
-                    _audit.RenewalRefused(target.DatabaseId, key, record.ClientKey, decision.Standing);
+                    _audit.TakeTurn(record.ClientKey);
                     context.Respond(403, HttpResponse.ErrorBody("refused"));
                     return null;
 
@@ -593,6 +589,10 @@ namespace KeePassGate.Pairing
         /// KeePass wrote**, the answer stays in the open database, in force and marked, as a
         /// change of the API's stays, and the operator is told that the save was not confirmed.
         /// `PAIRING.md` §312.
+        ///
+        /// **The audit line names the answer the operator gave**, whether or not it was written, and
+        /// the client is refused either way. The writer writes the line with an answer that lands,
+        /// and it is written here for every other.
         /// </remarks>
         private void Refused(
             IGateContext context,
@@ -603,8 +603,17 @@ namespace KeePassGate.Pairing
             IReadOnlyCollection<string> shown)
         {
             var what = "a renewal by " + CertificateDigest.Shorten(key);
+            var databaseId = target.DatabaseId;
+            var audited = false;
+            Action audit = () =>
+            {
+                audited = true;
+                _audit.RenewalRefused(databaseId, key, clientKey, standing);
+            };
+
             if (standing == null)
             {
+                audit();
                 _log.Warn(what + " was refused once");
                 return;
             }
@@ -612,6 +621,7 @@ namespace KeePassGate.Pairing
             if (standing.IsThisSession)
             {
                 _session.Refuse(clientKey);
+                audit();
                 _log.Warn(what + " was refused in this session, which holds until KeePass exits");
                 return;
             }
@@ -626,13 +636,18 @@ namespace KeePassGate.Pairing
             Vault.VaultWrite written;
             try
             {
-                written = target.AnswerRenewal(clientKey, standing, shown)
+                written = target.AnswerRenewal(clientKey, standing, shown, audit)
                           ?? Vault.VaultWrite.Failed("nothing was reported");
             }
             catch (Exception error) when (Expected.OfCustomData(error) || Expected.OfUserInterface(error))
             {
                 _log.Error("a standing answer to a renewal could not be written", error);
                 written = Vault.VaultWrite.Failed(error.Message);
+            }
+
+            if (!audited)
+            {
+                audit();
             }
 
             if (written.Ok)

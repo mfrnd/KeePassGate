@@ -42,11 +42,11 @@ namespace KeePassGate.Pipeline
     /// **Paced where a client could set the pace.** A renewal's and a self-revocation's lines are
     /// counted against the same allowance as the client's decisions, kept by client key, because
     /// a renewal refused by a standing answer is answered at once and could otherwise roll the
-    /// file, and an approved one must not hand the client a fresh allowance. A refused one is
-    /// written on the client's own connection and waits there. An approved renewal and a
-    /// self-revocation are recorded by the writer, from KeePass's own thread, which must not
-    /// wait for anything, a client's turn included. So those two are recorded without waiting,
-    /// and the client's turn for each is taken by <see cref="TakeTurn"/> once the write returns,
+    /// file, and an approved one must not hand the client a fresh allowance. A renewal refused by
+    /// a standing answer is written on the client's own connection and waits there. An approved
+    /// renewal, a renewal the operator refuses and a self-revocation can be recorded by the writer,
+    /// from KeePass's own thread, which must not wait for anything, a client's turn included. So
+    /// these are recorded without waiting, and the client's turn for each is taken by <see cref="TakeTurn"/> once the write returns,
     /// on its own connection. A pairing's line is not counted, approved or not, because it waits
     /// on a person, who is its pace. The operator's revocation is recorded from KeePass's own
     /// thread too.
@@ -179,6 +179,11 @@ namespace KeePassGate.Pipeline
         /// <summary>
         /// A renewal the operator refused in the dialog, with which of the four answers they gave.
         /// </summary>
+        /// <remarks>
+        /// Recorded without waiting, since the writer records an answer it saved from KeePass's own
+        /// thread. The renewal takes the client's turn for it with <see cref="TakeTurn"/> once the
+        /// refusal is done.
+        /// </remarks>
         /// <param name="standing">What they said about later renewals too, or null for once only.</param>
         public void RenewalRefused(string databaseId, string client, string clientKey, RenewalRefusal standing)
         {
@@ -187,7 +192,7 @@ namespace KeePassGate.Pipeline
                 : standing.IsForever ? RefusedForeverReason
                 : RefusedUntilReason;
 
-            Renewal(databaseId, client, clientKey, AuditEntry.Refused, reason);
+            Write(databaseId, client, clientKey, GateOperations.RenewCertificate, AuditEntry.Refused, reason, null);
         }
 
         /// <summary>A renewal refused without the dialog, by an answer the operator gave before.</summary>
@@ -257,8 +262,8 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Returns when a client's turn has come for a line written about it without waiting,
-        /// which is <see cref="Renewed"/>, <see cref="RevokedItself"/> and
-        /// <see cref="RenewalWithdrawn"/>.
+        /// which is <see cref="Renewed"/>, <see cref="RenewalRefused"/>,
+        /// <see cref="RevokedItself"/> and <see cref="RenewalWithdrawn"/>.
         /// </summary>
         /// <remarks>
         /// Called on the client's own connection once the write or the dialog has returned, where

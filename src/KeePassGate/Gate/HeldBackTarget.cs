@@ -190,7 +190,7 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>Busy, for the same reason: what is held back is read anew.</summary>
-        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }

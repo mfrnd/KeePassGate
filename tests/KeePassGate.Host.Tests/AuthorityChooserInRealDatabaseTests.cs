@@ -470,7 +470,7 @@ namespace KeePassGate.Host.Tests
         /// A file from outside merged in: a retirement holding a key of its own and naming no
         /// authority of the database, a rule version and a summary entry restating both.
         /// </summary>
-        private static void Foreign(PwDatabase database, byte[] key)
+        internal static void Foreign(PwDatabase database, byte[] key)
         {
             var retired = new string('9', 64);
             var node = new string('b', 32);
