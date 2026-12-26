@@ -473,9 +473,10 @@ def test_the_names_a_save_creates_are_flushed_with_the_directories_holding_them(
     stored = credentials.save(tmp_path / "made" / "kept", 45678, bundle)
 
     # Each directory made into the one above it while it is prepared, and the identity's own
-    # once its four files are in it.
+    # then as well, to learn whether it can be, and once its four files are in it.
     made = [node(tmp_path / "made"), node(tmp_path)]
-    expected = ["file"] * 4 if os.name == "nt" else [*made, *["file"] * 4, node(stored.directory)]
+    kept = node(stored.directory)
+    expected = ["file"] * 4 if os.name == "nt" else [*made, kept, *["file"] * 4, kept]
     assert flushed == expected
 
 
@@ -494,6 +495,24 @@ def test_a_directory_that_cannot_be_flushed_is_refused_in_this_librarys_terms(
 
     with pytest.raises(StorageError, match="could not be flushed to the disk"):
         credentials.save(tmp_path / "kept", 45678, bundle)
+
+
+def test_a_directory_already_there_that_cannot_be_flushed_is_refused_before_it_is_opened(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Only a directory made for the pairing was flushed before the gate was asked, so one already
+    # there was refused once the invitation was spent and the identity stored whole.
+    where = tmp_path / "kept"
+    where.mkdir()
+
+    def refusing(directory: Path) -> None:
+        raise StorageError(f"{directory} could not be flushed to the disk: refused")
+
+    monkeypatch.setattr(credentials, "_flush", refusing)
+
+    with pytest.raises(StorageError, match="could not be flushed"):
+        credentials.prepare(where)
+    assert list(where.iterdir()) == []
 
 
 #: What a member of a damaged bundle is given to mean that it is taken out rather than replaced.

@@ -292,11 +292,14 @@ def test_every_file_a_renewal_writes_is_on_the_disk_before_anything_is_taken_awa
     # The staging and retired copies made beside the identity, flushed into the directory above
     # it, then four files into the staging copy and into the retired copy, the retired copy first
     # where the answer corrected the key, and into the identity's own directory, each directory
-    # flushed once its files are.
+    # flushed as it is prepared and again once its files are.
     first, second = ("retired", "renewing") if corrected else ("renewing", "retired")
     assert events == [
         f"flushed {parent}",
+        "flushed default.renewing",
         f"flushed {parent}",
+        "flushed default.retired",
+        "flushed default",
         *["flushed"] * 4,
         f"flushed default.{first}",
         *["flushed"] * 4,
@@ -1983,14 +1986,16 @@ def flush_refused(
 ) -> None:
     """Make flushing `directory` refuse once, after a write has put its four files there.
 
+    The flush before it, while the directory is prepared, goes through.
+
     With the `StorageError` a refusal to flush raises, or with `raised` where it is given.
     """
     flush = credentials_module._flush
-    left = [1]
+    asked: list[Path] = []
 
     def refusing(where: Path) -> None:
-        if where == directory and left[0] > 0:
-            left[0] -= 1
+        asked.append(where)
+        if where == directory and asked.count(where) == 2:
             if raised is not None:
                 raise raised
             raise StorageError(f"{where} could not be flushed to the disk: input/output error")

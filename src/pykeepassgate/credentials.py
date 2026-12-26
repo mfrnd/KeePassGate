@@ -1070,6 +1070,10 @@ def prepare(
 
     refuse_link(directory)
 
+    # Once for nothing: a file system that refuses this refuses it again after the write, when the
+    # invitation is spent and the identity is stored whole.
+    _flush(directory)
+
     prepared = Prepared(directory)
     if not held:
         prepared.held.enter_context(exclusive(directory, "the pairing", writing=True))
