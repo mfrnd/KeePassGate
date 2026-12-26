@@ -1065,10 +1065,22 @@ def _open_all(prepared: Prepared, allow_shared_directory: bool, beside: bool) ->
     """Check the directory `prepare` holds, and open the four files in it."""
     directory = prepared.directory
 
+    if beside or not allow_shared_directory:
+        refuse_shared(directory, beside)
+
+    for name in FILES:
+        _replaceable(directory / name)
+
+    for name in FILES:
+        prepared.open(name)
+
+
+def refuse_shared(directory: Path, beside: bool) -> None:
+    """Refuse a directory another account owns or may write to, where the platform can tell."""
     # Looked up rather than named: Windows has no `geteuid`, and a type checker told which
     # platform it runs on calls a branch on `os.name` unreachable or its call undefined.
     me = getattr(os, "geteuid", None)
-    if me is not None and (beside or not allow_shared_directory):
+    if me is not None:
         status = directory.stat()
         reason = _shared(status.st_mode, status.st_uid, me())
         if reason and beside:
@@ -1083,12 +1095,6 @@ def _open_all(prepared: Prepared, allow_shared_directory: bool, beside: bool) ->
                 f"{directory} cannot hold credentials: {reason}. If that is intended, "
                 "allow_shared_directory, or --allow-shared-directory on pair or renew, accepts it"
             )
-
-    for name in FILES:
-        _replaceable(directory / name)
-
-    for name in FILES:
-        prepared.open(name)
 
 
 def refuse_link(path: Path) -> None:

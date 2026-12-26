@@ -2670,7 +2670,8 @@ def _kept_in(directory: Path) -> _Kept | None:
     taken `identity.pem`, which `forget` takes first. What is decided here is decided on the bytes
     `_files` read, `client.json` aside, which `credentials.load` reads again to load it, and a file
     that will not read refuses the renewal, and so does a key in a form this client cannot read,
-    `_whole`. A link at the name is refused rather than read through, `credentials.refuse_link`.
+    `_whole`. A link at the name is refused rather than read through, `credentials.refuse_link`, and
+    so is a certificate in a directory another account can change, `credentials.refuse_shared`.
     """
     credentials_module.refuse_link(directory)
     files = _files(directory)
@@ -2678,6 +2679,7 @@ def _kept_in(directory: Path) -> _Kept | None:
     if identity is None:
         return None
 
+    credentials_module.refuse_shared(directory, beside=True)
     try:
         certificate = x509.load_pem_x509_certificate(identity)
     except ValueError:

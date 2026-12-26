@@ -3500,6 +3500,22 @@ def test_a_shared_directory_beside_the_identity_is_refused_with_what_mends_it(
     assert [path for path, _, _ in renewing.seen] == [], "nothing was asked"
 
 
+@pytest.mark.parametrize("beside", ["default.renewing", "default.retired"])
+def test_an_identity_in_a_shared_directory_beside_is_not_presented(
+    gate: FakeGate, paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch,
+    beside: str,
+) -> None:
+    kept = paired.credentials.directory.with_name(beside)
+    credentials_module.save(kept, gate.port, renewing.renewed)
+    monkeypatch.setattr(os, "geteuid", lambda: 4242, raising=False)
+
+    with pytest.raises(StorageError, match=r"cannot hold credentials: .*another account"):
+        paired.renew(allow_shared_directory=True)
+
+    assert gate.requests == []
+    assert (kept / credentials_module.IDENTITY_FILE).exists()
+
+
 def test_the_flag_for_a_shared_directory_reaches_the_identity_s_own_and_no_other(
     paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
