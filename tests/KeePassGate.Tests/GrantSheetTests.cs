@@ -206,9 +206,9 @@ namespace KeePassGate.Tests
 
             Assert.That(Sheets.Lines(sheet), Is.EqualTo(new[]
             {
-                "reader .R...... Version:Unmerged changed",
+                "reader .R...... Version:Unmerged",
                 "reader .R...L.. Version:Removed changed",
-            }));
+            }), "OK writes nothing for the version that grants");
             Assert.That(sheet.Rows.All(row => row.Granted == ".R......"), Is.True, "what the gate grants once OK is written");
         }
 
