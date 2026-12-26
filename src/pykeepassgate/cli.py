@@ -137,38 +137,38 @@ def _command(argv: list[str] | None) -> int:
         # Ctrl+C, which is the way out of the minutes a pairing or a renewal waits on the operator,
         # and of a prompt: a line and the shell's number for an interrupt, 128 and SIGINT's 2,
         # rather than a traceback. Whatever the library was doing has run its own cleanup by now.
-        print("interrupted", file=sys.stderr)
+        _report("interrupted")
         if isinstance(interrupt, _Unsettled):
             # An `add` stopped while it sent its create, which may have landed: what settling it
             # takes, as a create left uncertain prints it.
-            print(f"create key: {interrupt.create_key}", file=sys.stderr)
-            print(f"uuid: {interrupt.uuid}", file=sys.stderr)
+            _report(f"create key: {interrupt.create_key}")
+            _report(f"uuid: {interrupt.uuid}")
 
         return INTERRUPTED
     except _Refused as refusal:
         # Found inside a reader a command calls, where returning 2 is not possible, and the same
         # answer a command gives an argument it cannot use: nothing has been sent.
-        print(str(refusal), file=sys.stderr)
+        _report(refusal)
         return 2
     except CreateUncertain as uncertain:
         # A code of its own, because a script has a create to settle rather than a failure to
         # report, and a line each for what settling it takes, so that it reads them by name.
         # The sentence is the command line's, since the library's names its own arguments.
-        print(f"{type(uncertain).__name__}: {_uncertain(uncertain)}", file=sys.stderr)
-        print(f"create key: {uncertain.create_key}", file=sys.stderr)
-        print(f"uuid: {uncertain.uuid}", file=sys.stderr)
+        _report(f"{type(uncertain).__name__}: {_uncertain(uncertain)}")
+        _report(f"create key: {uncertain.create_key}")
+        _report(f"uuid: {uncertain.uuid}")
         return UNCERTAIN
     except UuidTaken as taken:
         # A code of its own as well, so that a script settling a create tells its earlier try
         # having landed from a refusal, and the identifier on a line of its own to read.
-        print(f"{type(taken).__name__}: {_taken(taken)}", file=sys.stderr)
-        print(f"uuid: {taken.uuid}", file=sys.stderr)
+        _report(f"{type(taken).__name__}: {_taken(taken)}")
+        _report(f"uuid: {taken.uuid}")
         return TAKEN
     except GateError as error:
         # The exception hierarchy already says what happened in a sentence a person can act on, so
         # the command line adds nothing to it beyond the class name for anybody grepping. That
         # covers a profile nothing has paired under, which is `NotPaired`.
-        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        _report(f"{type(error).__name__}: {error}")
         return FAILED
     except OSError as error:
         if not _reader_gone(error):
@@ -180,6 +180,15 @@ def _command(argv: list[str] | None) -> int:
         # The platform's names for signals and errors: cspell:ignore SIGPIPE EINVAL
         _silenced()
         return FAILED
+
+
+def _report(failure: object) -> None:
+    """A line on standard error about what did not work.
+
+    Through `_printable`, since a failure can repeat text the gate sent, and while pairing nothing
+    has been proved yet about the peer that sent it.
+    """
+    print(_printable(str(failure)), file=sys.stderr)
 
 
 def _uncertain(uncertain: CreateUncertain) -> str:
@@ -1715,17 +1724,17 @@ def _new_key_password() -> str | None:
     """
     first = _typed("Key password: ")
     if not first:
-        print("an empty key password protects nothing, so none was taken", file=sys.stderr)
+        _report("an empty key password protects nothing, so none was taken")
         return None
 
     if _typed("The same again: ") != first:
-        print("the two key passwords differ, so neither was taken", file=sys.stderr)
+        _report("the two key passwords differ, so neither was taken")
         return None
 
     try:
         transport.key_password_limit(first)
     except ValueError as refused:
-        print(f"{refused}, so it was not taken", file=sys.stderr)
+        _report(f"{refused}, so it was not taken")
         return None
 
     return first
@@ -1766,10 +1775,9 @@ def _pair(arguments: argparse.Namespace) -> int:
     # that cannot be done as given, with nothing spent. The terminal, not standard input, which
     # may be bringing the invitation.
     if arguments.key_password and not _terminal():
-        print(
+        _report(
             "--key-password asks for the password at a terminal, and there is none here: a "
             "program passes key_password= to api.pair instead",
-            file=sys.stderr,
         )
         return 2
 
@@ -1854,7 +1862,7 @@ def _status(arguments: argparse.Namespace) -> int:
 
     # What the gate answered is printed, since it is what was found, and the failure is the
     # sentence and the exit code beside it, as with every other failure.
-    print("the gate answered that it is not serving this database: ok is false", file=sys.stderr)
+    _report("the gate answered that it is not serving this database: ok is false")
     return FAILED
 
 
@@ -1909,35 +1917,31 @@ def _renew(arguments: argparse.Namespace) -> int:
     if isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not verified":
         # The gate already refuses it: KeePass holds the revocation in memory, and whether the file
         # keeps it is the operator's to settle. Not "still admitted", which it is not.
-        print(
+        _report(
             f"the certificate this renewed from is refused, and KeePass may not have that in its "
             f"file: {unrevoked}. Whether the file keeps it is the operator's to settle. What was "
             f"stored for it is kept in {renewal.retired}, and `pykeepassgate revoke --directory "
             f"{renewal.retired}` removes it, as the next renewal does by itself",
-            file=sys.stderr,
         )
     elif isinstance(unrevoked, StorageError):
         # Refused while the client that would present it was built, so the gate was asked
         # nothing and whether it still admits the certificate is not known here.
-        print(
+        _report(
             f"the certificate this renewed from could not be presented to give it up: "
             f"{unrevoked}. It is kept in {renewal.retired}, and `pykeepassgate revoke "
             f"--directory {renewal.retired}` gives it up and removes it, as the next renewal "
             "tries to by itself",
-            file=sys.stderr,
         )
     elif unrevoked is not None:
-        print(
+        _report(
             f"the certificate this renewed from is still admitted: {unrevoked}. It is kept in "
             f"{renewal.retired}, and `pykeepassgate revoke --directory {renewal.retired}` gives "
             "it up and removes it, as the next renewal tries to by itself",
-            file=sys.stderr,
         )
     else:
-        print(
+        _report(
             f"the certificate this renewed from is revoked, and what was stored for it could not "
             f"be removed from {renewal.retired}: remove that directory",
-            file=sys.stderr,
         )
 
     return FAILED
@@ -1996,11 +2000,10 @@ def _revoke(arguments: argparse.Namespace) -> int:
     if left is None:
         return 0
 
-    print(
+    _report(
         f"the certificate is given up, and what was stored for it could not all be removed from "
         f"{where}: {left}. Nothing can use it now, since the gate refuses the certificate: remove "
         "that directory",
-        file=sys.stderr,
     )
     return FAILED
 
@@ -2202,7 +2205,7 @@ def _update_group(arguments: argparse.Namespace) -> int:
     # Refused before anything is dialed, as `update` refuses it: success for a body naming
     # nothing is one a script cannot tell from a change.
     if arguments.name is None and arguments.notes is None:
-        print("update-group needs something to change: --name or --notes", file=sys.stderr)
+        _report("update-group needs something to change: --name or --notes")
         return 2
 
     client = api.GateClient.open(
@@ -2353,10 +2356,9 @@ def _add(arguments: argparse.Namespace) -> int:
     if not _console() and int(arguments.password) + len(read) > 1:
         # Standard input holds one value, as `_secret` reads it, so a second would be refused only
         # once the first had been read. Named by option, since what was given is the problem.
-        print(
+        _report(
             "without a terminal, standard input holds one value, so only one of --password and a "
             "--protected-field given as a name alone may read it",
-            file=sys.stderr,
         )
         return 2
 
@@ -2374,7 +2376,7 @@ def _add(arguments: argparse.Namespace) -> int:
     try:
         uuid = client.entry_uuid(key)
     except ValueError as unusable:
-        print(f"--create-key: {unusable}", file=sys.stderr)
+        _report(f"--create-key: {unusable}")
         return 2
 
     password = None
@@ -2433,9 +2435,8 @@ def _custom(arguments: argparse.Namespace) -> list[tuple[str, str | None, bool]]
     names: set[str] = set()
     for name, _, _ in given:
         if name in names:
-            print(
+            _report(
                 f"add names the field {name!r} twice, and an entry holds a name once",
-                file=sys.stderr,
             )
             return None
 
@@ -2449,10 +2450,9 @@ def _update(arguments: argparse.Namespace) -> int:
     # and a command that reports success for that is one a script cannot tell from a change.
     named = (arguments.title, arguments.username, arguments.url, arguments.notes, arguments.expires)
     if all(value is None for value in named) and not arguments.password:
-        print(
+        _report(
             "update needs something to change: --title, --username, --url, --notes, --expires "
             "or --password",
-            file=sys.stderr,
         )
         # Exit 2, which a shell reads as the arguments having been wrong.
         return 2
@@ -2670,7 +2670,7 @@ def _fetch(arguments: argparse.Namespace) -> int:
         # an argument that cannot be done as given, which is what exit code 2 means, where the
         # exception reaching `main` would read as a failure of the gate's. The sentence names the
         # path.
-        print(str(error), file=sys.stderr)
+        _report(error)
         return 2
 
     document: dict[str, object] = {
@@ -2745,7 +2745,7 @@ def _attaching(
     try:
         content = arguments.source.read_bytes()
     except OSError as error:
-        print(str(error), file=sys.stderr)
+        _report(error)
         return 2
 
     client = api.GateClient.open(

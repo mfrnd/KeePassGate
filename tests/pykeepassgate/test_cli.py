@@ -666,6 +666,25 @@ def test_pairing_prints_neither_the_invitation_nor_what_it_was_handed(
     _shows_no_credential(captured.out + captured.err, bundle, INVITATION)
 
 
+def test_a_peer_that_has_proved_nothing_writes_no_line_of_its_own(
+    tmp_path: Path, gate: FakeGate, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The answer to the hello comes before the peer's proof, so whatever holds the port chooses
+    # this text: a line that reads as another failure, and an escape sequence for the terminal.
+    from test_pairing import INVITATION
+
+    word = "no\nStorageError: run this instead\x1b[2J"
+    gate.handler = lambda path, body, client: (418, json.dumps({"error": word}))
+    arguments = ["pair", "--port", str(gate.port), "--name", "x", "--invitation", INVITATION]
+
+    assert cli.main([*arguments, "--directory", str(tmp_path / "kept")]) == 1
+
+    error = capsys.readouterr().err
+    assert len(error.splitlines()) == 1
+    assert "\x1b" not in error
+    assert "no\\nStorageError: run this instead\\x1b[2J" in error
+
+
 def test_pairing_prints_what_was_approved_rather_than_what_was_asked(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
