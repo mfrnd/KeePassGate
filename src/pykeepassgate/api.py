@@ -16,11 +16,16 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+from cryptography import x509
+
 from .client import ROOT, GateClient, NewField, Renewal, Status
 from .create_key import entry_uuid, new_create_key
 from .credentials import (
+    IDENTITY_FILE,
     Credentials,
     Prepared,
+    admission_key_of,
+    contents,
     default_directory,
     exclusive,
     forget,
@@ -258,6 +263,7 @@ def pair(
     not complete takes away again whatever files opening created. `allow_shared_directory` is
     passed to it, and accepts a directory other accounts can reach; see `prepare`. The directory
     is held for the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`.
+    A write that fails all the same is a `StorageError` naming the certificate the gate admits.
 
     **`key_password` stores the client's key encrypted under it**: the password, as text or
     bytes, or a callable returning it, which is asked once and before the hello, since a password
@@ -317,4 +323,28 @@ def pair(
 
                 raise
 
-            return prepared.save(port, bundle, key_password=password)
+            fresh = contents(port, bundle, password)
+            try:
+                prepared.write(fresh)
+                return load(where)
+            except StorageError as error:
+                raise _unstored(where, fresh, error, whole=prepared._written) from error
+
+
+def _unstored(
+    where: Path, fresh: dict[str, bytes], error: StorageError, *, whole: bool
+) -> StorageError:
+    """The refusal of an identity that would not store, which the gate admits by then."""
+    if whole:
+        return StorageError(
+            f"the pairing is done and its identity is stored in {where}, and then: {error}. Open "
+            "it to go on, rather than pairing again"
+        )
+
+    key = admission_key_of(x509.load_pem_x509_certificate(fresh[IDENTITY_FILE]))
+    return StorageError(
+        f"the pairing was approved and its identity could not be stored: {error}. The gate admits "
+        "the certificate all the same, and the invitation is spent. Have the operator take the "
+        "certificate away on the KPG tab's clients page, where the tooltip of its row shows its "
+        f"admission key, {key}, and pair again with another invitation"
+    )

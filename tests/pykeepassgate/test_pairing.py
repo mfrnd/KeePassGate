@@ -32,6 +32,7 @@ import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from pykeepassgate import __version__, api, proofs, sni, transport
+from pykeepassgate import credentials as credentials_module
 from pykeepassgate import pairing as pairing_module
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import (
@@ -896,6 +897,43 @@ def test_a_refused_pairing_leaves_no_empty_identity_behind(
         api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
 
     assert list(where.iterdir()) == [], "the files opening created are taken away again"
+
+
+@pytest.mark.parametrize("whole", [False, True], ids=["a file", "the flush after them"])
+def test_an_approved_identity_that_will_not_store_names_what_the_gate_admits(
+    gate: FakeGate,
+    host: Issued,
+    client_certificate: Issued,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    whole: bool,
+) -> None:
+    # The refusal of the file alone told nobody that the invitation is spent and that the gate
+    # admits a certificate nobody holds.
+    gate.handler = Gate(gate, host, bundle=bundle)
+    where = tmp_path / "kept"
+    name = "_flush" if whole else "_write"
+    real = getattr(credentials_module, name)
+
+    def full(path: Path, *rest: Any) -> None:
+        if gate.requests:
+            raise StorageError(f"{path} could not be written: no space")
+        real(path, *rest)
+
+    monkeypatch.setattr(credentials_module, name, full)
+
+    with pytest.raises(StorageError, match="no space") as refused:
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    key = credentials_module.admission_key_of(client_certificate.certificate)
+    if whole:
+        assert str(refused.value).startswith("the pairing is done")
+        assert api.load(where).admission_key == key
+    else:
+        assert key in str(refused.value)
+        assert "the invitation is spent" in str(refused.value)
+        assert list(where.iterdir()) == []
 
 
 def test_an_interrupt_while_the_operator_reads_ends_the_pairing_with_nothing_kept(
