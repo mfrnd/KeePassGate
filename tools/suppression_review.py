@@ -746,10 +746,9 @@ class GitHub:
         query = f"ref={urllib.parse.quote(ref, safe='')}&state={state}&tool_name=CodeQL"
         return self._pages(f"/code-scanning/alerts?{query}")
 
-    def change_alert(self, number: int, fields: dict[str, Any]) -> dict[str, Any]:
-        """One alert dismissed or opened again, and what GitHub made of it."""
-        changed: dict[str, Any] = self._call("PATCH", f"/code-scanning/alerts/{number}", fields)[0]
-        return changed
+    def change_alert(self, number: int, fields: dict[str, Any]) -> None:
+        """One alert dismissed or opened again."""
+        self._call("PATCH", f"/code-scanning/alerts/{number}", fields)
 
     def _graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         # GraphQL answers a refusal with 200 and its errors, so those are raised as REST's would

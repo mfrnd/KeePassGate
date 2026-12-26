@@ -459,7 +459,7 @@ def test_the_client_finds_reads_and_deletes_its_pending_reviews(api: str) -> Non
 def test_the_client_asks_for_alerts_by_ref_and_changes_one(api: str) -> None:
     github = review.GitHub("o/r", "secret", api)
     assert github.alerts("refs/heads/master", "open") == [{"number": 9}]
-    assert github.change_alert(9, {"state": "open"}) == {"id": 7}
+    github.change_alert(9, {"state": "open"})
     asked = urllib.parse.urlsplit(_Api.calls[0][1])
     assert (_Api.calls[0][0], asked.path) == ("GET", "/repos/o/r/code-scanning/alerts")
     assert urllib.parse.parse_qs(asked.query) == {

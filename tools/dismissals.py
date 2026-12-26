@@ -8,7 +8,8 @@ which is the record a pull request's upload leaves out.
 **It is kept exact by opening again what it dismissed and the code no longer suppresses.** GitHub
 leaves an alert dismissed when its finding goes away, noting only when, so without this the list
 would keep every suppression that ever was. Opened again, an alert whose finding is gone settles as
-fixed at once, and one whose finding stayed when its comment went is open, as it should be. Only
+fixed at once, and one whose finding stayed when its comment went is open, as it should be. A
+dismissal whose reason was reworded in the code is made again with the new one. Only
 dismissals this made are touched, which its comments begin with `Suppressed in code:` to mark; one
 somebody made by hand stays theirs.
 
@@ -43,8 +44,8 @@ class Alerts(Protocol):
     def alerts(self, ref: str, state: str) -> list[dict[str, Any]]:
         """Every CodeQL alert in one state on one ref."""
 
-    def change_alert(self, number: int, fields: dict[str, Any]) -> dict[str, Any]:
-        """One alert dismissed or opened again, and what GitHub made of it."""
+    def change_alert(self, number: int, fields: dict[str, Any]) -> None:
+        """One alert dismissed or opened again."""
 
 
 def reasons(scanned: Iterable[suppressions.Scanned]) -> dict[tuple[str, int, str], str]:
@@ -73,27 +74,24 @@ def sync(github: Alerts, ref: str, commit: str, category: str,
          ) -> tuple[list[int], list[int]]:
     """Dismiss what one language's analysis suppresses, and open again what it no longer does."""
     dismissed: list[int] = []
-    for alert in github.alerts(ref, "open"):
-        instance = alert["most_recent_instance"]
-        if instance.get("category") != category or instance.get("commit_sha") != commit:
-            continue
-        place = _place(alert)
-        if place in suppressed:
-            comment = (PREFIX + _reason(given, place))[:LIMIT]
-            github.change_alert(alert["number"], {"state": "dismissed",
-                                                  "dismissed_reason": "won't fix",
-                                                  "dismissed_comment": comment})
-            dismissed.append(alert["number"])
     opened: list[int] = []
-    for alert in github.alerts(ref, "dismissed"):
-        instance = alert["most_recent_instance"]
-        ours = str(alert.get("dismissed_comment") or "").startswith(PREFIX)
-        if not ours or instance.get("category") != category:
-            continue
-        if instance.get("commit_sha") == commit and _place(alert) in suppressed:
-            continue
-        github.change_alert(alert["number"], {"state": "open"})
-        opened.append(alert["number"])
+    for state in ("open", "dismissed"):
+        for alert in github.alerts(ref, state):
+            instance = alert["most_recent_instance"]
+            standing = str(alert.get("dismissed_comment") or "") if state == "dismissed" else PREFIX
+            if instance.get("category") != category or not standing.startswith(PREFIX):
+                continue
+            place = _place(alert)
+            comment = (PREFIX + _reason(given, place))[:LIMIT]
+            if instance.get("commit_sha") != commit or place not in suppressed:
+                if state == "dismissed":
+                    github.change_alert(alert["number"], {"state": "open"})
+                    opened.append(alert["number"])
+            elif standing != comment:
+                github.change_alert(alert["number"], {"state": "dismissed",
+                                                      "dismissed_reason": "won't fix",
+                                                      "dismissed_comment": comment})
+                dismissed.append(alert["number"])
     return dismissed, opened
 
 

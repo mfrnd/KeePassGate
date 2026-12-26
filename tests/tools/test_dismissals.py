@@ -42,9 +42,8 @@ class FakeAlerts:
         assert ref == "refs/heads/master"
         return self.by_state[state]
 
-    def change_alert(self, number: int, fields: dict[str, Any]) -> dict[str, Any]:
+    def change_alert(self, number: int, fields: dict[str, Any]) -> None:
         self.changes.append((number, fields))
-        return {"number": number, "state": fields["state"]}
 
 
 def _sync(github: FakeAlerts, suppressed: set[tuple[str, int, str]],
@@ -89,8 +88,15 @@ def test_a_dismissal_still_suppressed_stays_and_one_no_longer_is_opened_again() 
     finding_gone = _alert(3, 4, commit="o" * 40, comment="Suppressed in code: was")
     by_hand = _alert(4, 12, comment="a person's own reason")
     github = FakeAlerts([], [kept, comment_gone, finding_gone, by_hand])
-    assert _sync(github, {("A.cs", 4, "cs/a")}) == ([], [2, 3])
+    assert _sync(github, {("A.cs", 4, "cs/a")}, {("A.cs", 4, "cs/a"): "still"}) == ([], [2, 3])
     assert github.changes == [(2, {"state": "open"}), (3, {"state": "open"})]
+
+
+def test_a_reason_reworded_in_the_code_reaches_its_dismissal() -> None:
+    github = FakeAlerts([], [_alert(1, 4, comment="Suppressed in code: as it was")])
+    assert _sync(github, {("A.cs", 4, "cs/a")}, {("A.cs", 4, "cs/a"): "as it is"}) == ([1], [])
+    assert github.changes == [(1, {"state": "dismissed", "dismissed_reason": "won't fix",
+                                   "dismissed_comment": "Suppressed in code: as it is"})]
 
 
 def test_the_reasons_come_from_every_marker_by_the_line_it_covers() -> None:
