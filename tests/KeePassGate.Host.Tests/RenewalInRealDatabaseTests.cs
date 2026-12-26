@@ -581,7 +581,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(renewal.Told, Is.EqualTo(new[]
                 {
                     "The save of the answer to the renewal could not be confirmed: the file on disk does not hold " +
-                    "what KeePass wrote to it.",
+                    "what KeePass last read or wrote.",
                 }));
 
                 var again = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);

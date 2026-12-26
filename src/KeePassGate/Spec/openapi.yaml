@@ -398,16 +398,17 @@ paths:
           $ref: "#/components/responses/Unpaired"
         "500":
           description: |
-            The gate failed, and the body names how. `not saved` is a write that was made and never
-            reached the disk, and has been taken back out: the certificate is still admitted, and
-            asking again is safe. `not verified` is a write saved to a file KeePass then read back
-            as something else: it is kept in the database in memory, which stays marked as
-            changed, so the certificate is already refused and asking again is answered `401`, and
-            whether the file keeps it is the operator's to settle. `internal error` is usually a
-            write that could not be attempted at all, the database having closed under the request,
-            or that went wrong before anything was saved: KeePass answered the attempt with an
-            error. A defect once the write is saved is answered `internal error` too, with the
-            certificate refused already, and asking again is then answered `401`.
+            The gate failed, and the body names how. `not saved` is a write whose save failed and
+            left the file as it was, and it has been taken back out: the certificate is still
+            admitted, and asking again is safe. `not verified` is a write after which the file is
+            not as KeePass last read or wrote it, a save that failed part way among the causes: it
+            is kept in the database in memory, which stays marked as changed, so the certificate is
+            already refused and asking again is answered `401`, and whether the file keeps it is the
+            operator's to settle. `internal error` is usually a write that could not be attempted at
+            all, the database having closed under the request, or that went wrong before anything
+            was saved: KeePass answered the attempt with an error. A defect once the write is saved
+            is answered `internal error` too, with the certificate refused already, and asking again
+            is then answered `401`.
           content:
             application/json:
               schema:
@@ -548,8 +549,8 @@ paths:
         "500":
           description: |
             One of two, and the body names which. `not recorded`: the operator approved and the new
-            record did not land, or was saved to a file KeePass then read back as something else,
-            and it has been taken back out; nothing was handed over, and the old certificate still
+            record did not land, or the file is not as KeePass last read or wrote it, and the
+            record has been taken back out; nothing was handed over, and the old certificate still
             works. `internal error`: no certificate could be issued, or the record it renews would
             not say what it holds.
           content:
@@ -758,7 +759,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "500":
           description: |
-            One of two, and the body names which. `not recorded`: the record did not land, so
+            One of two, and the body names which. `not recorded`: the record did not land, or the
+            file is not as KeePass last read or wrote it, and it has been taken back out, so
             nothing was handed over and the invitation is spent. `internal error`: the operator
             approved and no certificate could be issued, because the authority's key would not
             sign or the authority has outlived its hundred years; the invitation is not spent, and
@@ -2854,22 +2856,23 @@ components:
     Internal:
       description: |
         The gate failed, rather than the request being wrong or the node being out of reach. Three
-        things reach this. `not saved` means the change was made and the save never got to the
-        disk, and it has been taken back out again, so it leaves nothing behind that a retry would
-        duplicate. `internal error` is usually a change that could not be attempted at all, in a
-        database that is still open: KeePass answered the attempt with an error. A database that
-        locked or closed under the request is `503 locked` instead. **But a defect once the change
-        is saved is answered `internal error` too**, in this plugin or in what KeePass runs after
-        its save, another plugin's handler of the save, and the change is left in place, so a
-        client reads what it changed before sending a change again. This is not the `404` a
-        refusal gives: that answer means the request had nowhere to go, and an absent node and a
-        forbidden node share it. `not verified` is the third and always leaves something
-        behind: the change was made and saved, and the file KeePass hashed back afterwards is not
-        the one it wrote, so nothing knows whether the file holds the change and it is not taken
-        back out. A retry may make a second copy, and what to do about it is the operator's, whom
-        KeePass has warned when writing failed. A pairing in the same situation is refused instead,
-        because a record that may not be on the disk is a certificate nobody can see and nobody can
-        revoke.
+        things reach this. `not saved` means the change was made, its save failed and the file is as
+        it was, and the change has been taken back out again, so it leaves nothing behind that a
+        retry would duplicate. `internal error` is usually a change that could not be attempted at
+        all, in a database that is still open: KeePass answered the attempt with an error. A
+        database that locked or closed under the request is `503 locked` instead. **But a defect
+        once the change is saved is answered `internal error` too**, in this plugin or in what
+        KeePass runs after its save, another plugin's handler of the save, and the change is left in
+        place, so a client reads what it changed before sending a change again. This is not the
+        `404` a refusal gives: that answer means the request had nowhere to go, and an absent node
+        and a forbidden node share it. `not verified` is the third and always leaves something
+        behind: the change was made, and the file read back after the save is not as KeePass last
+        read or wrote it, since another program wrote over it or the save failed part way. Nothing
+        knows whether the file holds the change, and it is not taken back out. A retry may make a
+        second copy, and what to do about it is the operator's, whom KeePass has warned when writing
+        failed. A pairing in the same situation is taken back out and answered `not recorded`
+        instead, because a record that may not be on the disk is a certificate nobody can see and
+        nobody can revoke.
 
         A change whose database KeePass closed inside its save, which an operator's trigger on
         saving or another plugin's handler can do, gets no answer at all: the gate closes the

@@ -497,7 +497,8 @@ namespace KeePassGate.Vault
         public bool IsUnsaved { get; private set; }
 
         /// <summary>
-        /// The change was made and saved, and the file does not hold what KeePass wrote to it.
+        /// The change was made, and after its save the file does not hold what KeePass last read or
+        /// wrote.
         /// </summary>
         /// <remarks>
         /// Its own state rather than <see cref="IsUnsaved"/>, because the two say opposite things

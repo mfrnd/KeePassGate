@@ -779,40 +779,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_record_the_file_did_not_keep_leaves_the_database_marked_even_if_the_file_then_reads_whole()
-        {
-            // Two reads of the file: the verification, and the undo's question whether the file is
-            // as KeePass left it. A copy that is part way through at the first and done by the
-            // second disagrees and then agrees, which the hash KeePass verifies against, set aside
-            // after the save, stands in for here.
-            using (var certificate = IssueClient())
-            {
-                _database.Save();
-
-                var writer = new DatabaseWriter(
-                    CurrentThread.Instance,
-                    database =>
-                    {
-                        Save(database);
-                        typeof(PwDatabase)
-                            .GetField("m_pbHashOfLastIO", BindingFlags.NonPublic | BindingFlags.Instance)
-                            .SetValue(database, new byte[32]);
-                    },
-                    null,
-                    _dialogs,
-                    _log);
-
-                var record = Record(certificate, "ops");
-                var result = writer.WriteAdmission(_database.Database, record);
-
-                Assert.That(result.Ok, Is.False);
-                Assert.That(Stored(record.AdmissionKey), Is.False);
-                Assert.That(_database.Database.Modified, Is.True,
-                    "memory lost a record the file may hold, so KeePass asks before discarding it");
-            }
-        }
-
-        [Test]
         public void A_save_that_wrote_the_record_and_then_threw_still_admits_the_client()
         {
             // `MainForm.SaveDatabase` raises `FileSaved` to every other plugin after the file has

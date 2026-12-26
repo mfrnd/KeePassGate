@@ -1831,6 +1831,13 @@ So the rules here:
   save leaves the database saying it has changes to save, which is what a write is believed on, so
   the change is taken back out and answered `500 not saved`.
 
+  **A save that failed is `not saved` only where it left the file as it was.** KeePass writes some
+  files directly, truncating them first, and a save that stops part way there leaves a file that
+  opens and may hold the change or half of it. The file is hashed back after every save, and one
+  that is not as KeePass last read or wrote it is answered `500 not verified`: the change stays in
+  memory, the database stays marked as unsaved, and the window shows both. An admission is taken
+  back out all the same and answered `500 not recorded`, with the mark left up.
+
   **Either can close the database inside the save**, a trigger with Close active database on
   either event or a handler that closes it, and nothing in KeePass refuses that while a save is
   running. A lock of KeePass's own never does: the save pumps only while its block is up, and a

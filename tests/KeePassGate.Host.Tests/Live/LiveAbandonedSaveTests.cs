@@ -14,13 +14,14 @@ namespace KeePassGate.Host.Tests.Live
 {
     /// <summary>
     /// A write whose save KeePass abandoned before writing, over a file another program rewrote,
-    /// and what the main window shows once the change is taken back out.
+    /// and what the main window shows of the change kept in memory.
     /// </summary>
     /// <remarks>
     /// **What only this proves** is the window. `MainForm.SaveDatabase` returns without
     /// `UpdateUIState` when its own look at the file finds it rewritten and the operator cancels,
-    /// so the flag the change raised was never drawn, and the put back leaves it up over a file
-    /// that is not what KeePass read. The host tier counts the redraw; this reads the title bar.
+    /// so the flag the change raised was never drawn. The file is not what KeePass read, so the
+    /// change stays in the database with the flag up, and the writer has the window redrawn. The
+    /// host tier counts the redraw; this reads the title bar.
     ///
     /// **A second plugin is the other program**, compiled here and installed beside the gate. It
     /// appends to the database file from `FileSavingPre`, which KeePass raises after the writer's
@@ -29,8 +30,8 @@ namespace KeePassGate.Host.Tests.Live
     /// what it stands for, and no timing on the test's side could land in the gap reliably.
     ///
     /// **The file is put back before the session ends**, byte for byte, so that the save the test
-    /// makes finds the file KeePass read and goes through without a question, and KeePass exits
-    /// without asking about a change nobody wants.
+    /// makes finds the file KeePass read and goes through without a question, puts the change into
+    /// it, and KeePass exits without asking about it.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -88,6 +89,7 @@ namespace KeePassGate.Host.Tests.Live
         private string _titleAfterTheWrite;
         private string _titleAfterSaving;
         private bool _exited;
+        private bool _fileHoldsTheEntry;
         private string _shutDown;
         private string _pluginLog;
 
@@ -143,6 +145,7 @@ namespace KeePassGate.Host.Tests.Live
                 TestContext.Out.WriteLine(driver.Diagnostics);
             }
 
+            _fileHoldsTheEntry = keePass.ReadEntries().Any(entry => entry.Strings.ReadSafe("Title") == "Invented");
             _pluginLog = keePass.ReadPluginLog();
             TestContext.Out.WriteLine("Plugin log:");
             TestContext.Out.WriteLine(_pluginLog);
@@ -164,16 +167,16 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_client_was_told_its_write_was_not_saved()
+        public void The_client_was_told_its_write_was_not_verified()
         {
             Assert.That(_write.Status, Is.EqualTo(500), _write.Failure ?? _write.Body);
-            Assert.That(_write.Body, Does.Contain("not saved"));
+            Assert.That(_write.Body, Does.Contain("not verified"));
         }
 
         [Test]
         public void The_database_was_left_marked_unsaved()
         {
-            Assert.That(_pluginLog, Does.Contain("is being left saying it has unsaved changes"));
+            Assert.That(_pluginLog, Does.Contain("so the database is marked as having unsaved changes"));
         }
 
         [Test]
@@ -191,6 +194,12 @@ namespace KeePassGate.Host.Tests.Live
             // With the driver's account of the exit, since what the set up prints reaches neither
             // the result file nor the console.
             Assert.That(_exited, Is.True, "KeePass did not exit cleanly: " + _shutDown);
+        }
+
+        [Test]
+        public void And_that_save_puts_the_change_into_the_file()
+        {
+            Assert.That(_fileHoldsTheEntry, Is.True, "the change was not kept in memory for the operator's own save");
         }
 
         /// <summary>

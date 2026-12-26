@@ -538,131 +538,50 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the file on disk holds what the save just wrote.
+        /// What is wrong with the file on disk after a save, or null where it is the file KeePass
+        /// last wrote, or last read where the save failed.
         /// </summary>
         /// <remarks>
-        /// `PostSavingEx`'s own question, asked through the same two values, because a client told
-        /// that something was saved has to be able to believe it and `Modified` going false is not
-        /// enough to make that true. `PwDatabase.Save` clears that flag as soon as it has committed
-        /// the bytes, and KeePass then hashes the file again and compares it with what it wrote.
-        /// When they differ it shows "the new file's content does not match the data that KeePass
-        /// has written, i.e. writing to the file has failed and it might be corrupted now", and
-        /// that is the whole of what it does: it throws nothing, and it leaves `Modified` false.
-        /// So without this the request is answered `201` with an identifier for something the file
-        /// may not hold, and the next lock, close or exit throws the copy that does hold it away
-        /// without asking.
+        /// **After a save that landed**, this is `PostSavingEx`'s own question. `PwDatabase.Save`
+        /// clears `Modified` as soon as it has committed the bytes, and KeePass then hashes the
+        /// file again. If the two differ, it warns that the file might be corrupted, throws
+        /// nothing and leaves `Modified` false, so a client would be answered `201` for something
+        /// the file may not hold. Asked whether or not `VerifyWrittenFileAfterSaving` is on, since
+        /// that setting is about warning the operator of their own save.
         ///
-        /// **Asked whatever the operator has set**, rather than only when
-        /// `VerifyWrittenFileAfterSaving` is on. That setting decides whether KeePass warns
-        /// somebody about their own save; it is not a decision about what this gate promises a
-        /// program that cannot see the screen. It costs one read of the file per write that landed,
-        /// which is what having an answer rather than an assumption costs; for a database opened
-        /// from a URL that read is a download, which `Asking` says more about.
-        ///
-        /// **A file that cannot be read is not a file that holds anything**, so unreadable answers
-        /// false here, as it does in <see cref="TheFileIsAsKeePassLeftIt"/> and for the same
-        /// reason. A save that recorded no hash at all is a different case and answers true: the
-        /// value is written by `PwDatabase.Save` itself, one statement before it clears the flag
-        /// this is reached through, so inside KeePass there is no save that cleared one and not the
-        /// other. Outside it there is no save either. A database closed after its save has no hash
-        /// either, since `PwDatabase.Close` clears it, and that case is asked before this is.
-        /// </remarks>
-        private static bool TheFileHoldsWhatWasWritten(PwDatabase database)
-        {
-            var written = database.HashOfLastIO;
-            if (written == null)
-            {
-                return true;
-            }
-
-            var connection = database.IOConnectionInfo;
-            if (connection == null || string.IsNullOrEmpty(connection.Path))
-            {
-                return true;
-            }
-
-            var current = KeePass.Util.WinUtil.HashFile(connection);
-            return current != null && KeePassLib.Utility.MemUtil.ArraysEqual(current, written);
-        }
-
-        /// <summary>
-        /// Whether the file on disk is still the one KeePass last read or wrote.
-        /// </summary>
-        /// <remarks>
-        /// Asked on the way out of a save that did not land, and the only thing that makes it safe
-        /// to tell KeePass the database has nothing unsaved. `PwDatabase.Save` leaves `Modified`
-        /// set when it throws, and that flag is the whole of what makes `MainForm.CloseDocument`
-        /// ask before a lock, a close or an exit discards the copy in memory. Clearing it over a
-        /// damaged file takes the question away: the intact copy goes without anybody being asked,
-        /// and what opens next time is the damage.
-        ///
-        /// **A failed save does not always leave the file alone.** KeePass promises that only for
-        /// a transacted write committed by an atomic move. It writes the file directly, truncating
-        /// it first, when the path is a reparse point such as a symbolic link, when `File.Exists`
-        /// cannot see it, as on a share that has just gone, for ftp, and when the operator has
-        /// turned file transactions off; and a transacted commit without TxF, which is every UNC
-        /// path and every mapped or FAT drive, deletes the old file before it renames the new one.
-        /// A save that stops part way there leaves a file that is shorter than it was or is not
-        /// there at all, and a truncated kdbx opens again without an error, holding whatever
+        /// **After a save that failed**, it is whether the failure left the file alone. KeePass
+        /// promises that only for a transacted write committed by an atomic move. It writes the
+        /// file directly, truncating it first, when the path is a reparse point such as a symbolic
+        /// link, when `File.Exists` cannot see it, as on a share that has just gone, for ftp, and
+        /// when the operator has turned file transactions off; and a transacted commit without
+        /// TxF, which is every UNC path and every mapped or FAT drive, deletes the old file before
+        /// it renames the new one. A truncated kdbx opens again without an error, holding whatever
         /// reached the disk. Stopping part way is a full disk, a share that drops, or the tray
         /// menu's Cancel, which KeePass offers during every save.
         ///
-        /// **The same comparison `Asking` makes, and the opposite answer to its nulls.** A file
-        /// that cannot be read cannot be shown to be intact, and a commit that got as far as
-        /// deleting the old file is exactly that case, so unreadable refuses here where it allows
-        /// there. The two are not the same question: that one asks whether KeePass would stop to
-        /// ask somebody, and this one asks whether the only undamaged copy may be thrown away.
-        /// A database that has never been read from or written to its path has no earlier state
-        /// for the file to disagree with, and there is nothing there to protect.
+        /// **Compared with `HashOfFileOnDisk`**, which KeePass sets as it reads and as it saves,
+        /// and restores after a copy it writes elsewhere. `HashOfLastIO` keeps the hash of such a
+        /// copy, which a trigger that synchronizes to a second place makes inside this very save.
+        ///
+        /// **A file that cannot be read cannot be shown to hold anything**, and a commit that got
+        /// as far as deleting the old file is exactly that case. That is the opposite of the
+        /// answer <see cref="Asking"/> gives before a save, which is about to put the file back.
+        /// It costs one read of the file per write, a download for a database opened from a URL. A
+        /// database with no hash has no earlier state for the file to disagree with.
         /// </remarks>
-        /// <param name="database">The database whose file is read back.</param>
-        /// <param name="what">
-        /// When it is not, what was measured: that the file could not be read, or that it was read
-        /// and is something else. Said apart, because a file another program is holding is intact
-        /// and only unreadable, and calling it damaged sends the operator after damage that is not
-        /// there.
-        /// </param>
-        private static bool TheFileIsAsKeePassLeftIt(PwDatabase database, out string what)
+        private static string FileAmiss(PwDatabase database)
         {
-            what = null;
-
             var known = database.HashOfFileOnDisk;
-            if (known == null)
-            {
-                return true;
-            }
-
             var connection = database.IOConnectionInfo;
-            if (connection == null || string.IsNullOrEmpty(connection.Path))
+            if (known == null || connection == null || string.IsNullOrEmpty(connection.Path))
             {
-                return true;
+                return null;
             }
 
             var current = KeePass.Util.WinUtil.HashFile(connection);
-            if (current == null)
-            {
-                what = "could not be read back, so it cannot be shown to be intact";
-                return false;
-            }
-
-            if (!KeePassLib.Utility.MemUtil.ArraysEqual(current, known))
-            {
-                what = "is neither what it was nor what was written";
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// Says in the log that a save which failed is being left marked as unsaved, and what was
-        /// measured of the file that makes it so.
-        /// </summary>
-        private void LeftUnsaved(string what, Exception cause)
-        {
-            _log.Error("after the save failed the file on disk " + what + ", so the database is being left " +
-                       "saying it has unsaved changes: KeePass has to ask before its next lock, close or " +
-                       "exit throws away what may be the only undamaged copy", cause);
+            return current == null ? "could not be read back, so it cannot be shown to be intact"
+                : KeePassLib.Utility.MemUtil.ArraysEqual(current, known) ? null
+                : "does not hold what KeePass last read or wrote";
         }
 
         /// <summary>
@@ -1621,27 +1540,6 @@ namespace KeePassGate.Bridge
             Action landed,
             Exception failed)
         {
-            if (decided.Holds != null && database.IsOpen && !decided.Holds())
-            {
-                return PutBack(database, decided, wasModified, VaultWrite.Failed("the change did not survive being written"), failed);
-            }
-
-            if (database.Modified)
-            {
-                // KeePass tells a caller nothing about whether a save worked. This is what it does
-                // say: a database it has saved has no unsaved changes left. When `_save` returned
-                // rather than threw, this is the live path, because `SaveDatabase` shows its own
-                // warning and returns.
-                return PutBack(
-                    database,
-                    decided,
-                    wasModified,
-                    VaultWrite.Unsaved(failed == null
-                        ? "the database still has unsaved changes, so nothing is on disk"
-                        : failed.Message),
-                    failed);
-            }
-
             if (!database.IsOpen)
             {
                 // **Closed inside its save**, which an operator's trigger on Saving database file
@@ -1649,10 +1547,9 @@ namespace KeePassGate.Bridge
                 // `FileSavingPre`, `FileSaving` or `FileSaved` handler can do. Never a lock KeePass
                 // handles of its own accord: `MainForm.SaveDatabase` pumps only while its block is
                 // up, and refuses a lock arriving then. `PwDatabase.Close` clears the flag, the
-                // file's hashes and the connection, so the flag above read as a save that worked,
-                // whether it had or not, and the hash below would read as verified on its null.
-                // Nothing knows whether the file holds the change, which is what this answer is:
-                // not taken back out, there being no database left in memory to take it out of.
+                // file's hashes and the connection, so nothing below can be asked, and nothing
+                // knows whether the file holds the change. It is not taken back out, there being
+                // no database left in memory to take it out of.
                 //
                 // **Written down as a change left in place only when KeePass reported a save of it
                 // that landed**, which a close after the file was written follows and a close
@@ -1672,65 +1569,65 @@ namespace KeePassGate.Bridge
                 return VaultWrite.Unverified("the database closed as its save ended");
             }
 
-            if (failed != null)
+            // KeePass tells a caller nothing about whether a save worked. This is the sign it does
+            // give: a database it has saved has no unsaved changes left. `SaveDatabase` shows its
+            // own warning and returns, so a save that returned is asked as well.
+            var unsaved = database.Modified;
+            var amiss = FileAmiss(database);
+            if (amiss != null)
+            {
+                // KeePass then asks before a lock, a close or an exit discards the copy in memory.
+                database.Modified = true;
+                _log.Error("the file on disk " + amiss + ", so the database is marked as having unsaved " +
+                           "changes: the copy in memory may be the only undamaged copy", failed);
+            }
+            else if (failed != null && !unsaved)
             {
                 // **An exception out of `_save` with nothing unsaved left is not a save that
                 // failed.** `PwDatabase.Save` clears that flag as the last thing it does, and
                 // `MainForm.SaveDatabase` catches everything the save itself throws; what is left
                 // to throw is what runs after it, outside that try, with the file already written:
                 // its window redrawn, which raises `UIStateUpdated` to every other plugin loaded,
-                // its `FileSaved` event and the triggers. So an exception here means one of those
-                // failed after this change reached the disk, and taking the change back out over
-                // it would leave the database in
-                // memory disagreeing with the file KeePass just wrote: the client is told `500 not
-                // saved` and retries, the next unlock reads the file and brings the first copy
-                // back beside the second, and the operator's next save writes the undone state
-                // over the top instead. Decided by the flag rather than by the exception's type
-                // for the same reason every other question here is asked of the database: the type
-                // says which code threw, and the flag says what happened to the file.
+                // its `FileSaved` event and the triggers. Taking the change back out then would
+                // leave memory disagreeing with the file, and the client's retry would make a
+                // second copy beside the first.
                 _log.Error("the change was saved and something KeePass runs after its save " +
                            "failed, another plugin's handler, a trigger or KeePass's own window: " +
                            "the change is on the disk and is being left there", failed);
             }
 
-            if (!TheFileHoldsWhatWasWritten(database))
+            var proven = decided.Holds != null;
+            if (proven && !decided.Holds())
             {
-                // Not put back, and this is the one failure here that leaves the change where it
-                // is. The file disagrees with what KeePass wrote, which says nothing about which
-                // of the two it holds, so undoing would be as likely to make memory wrong as to
-                // make it right. What can be done is to stop claiming it landed and to put the
-                // flag back up, so that KeePass asks before a lock, a close or an exit discards
-                // the copy that certainly does hold the change.
-                database.Modified = true;
-
-                _log.Error("the file on disk is not what KeePass wrote to it, so a change that " +
-                           "may not be stored is not being reported as stored", null);
-
-                if (decided.Holds != null)
-                {
-                    // An admission that may not be on the disk is a credential nobody can see and
-                    // nobody can revoke. Taken back out rather than left in place, because refusing
-                    // a pairing costs an invitation and admitting a client that was never stored
-                    // costs a client nobody can take away. The flag stays up: the operator's own
-                    // unsaved edits have just been written to a file that did not keep them either.
-                    return PutBack(database, decided, true, VaultWrite.Failed("the file on disk does not hold what KeePass wrote to it"), null);
-                }
-
-                // Left in place, so it is in force, and it is written down and what is drawn from
-                // the records is told as a change that landed is: a revocation kept here refuses
-                // the client from its next request, and a page still listing that client would be
-                // listing one every request refuses. The window is not redrawn, as it is not for a
-                // change that may not be stored; the clients page is about who is refused, which
-                // this decides.
-                if (landed != null)
-                {
-                    landed();
-                }
-
-                return VaultWrite.Unverified(
-                    "the file on disk does not hold what KeePass wrote to it");
+                return PutBack(database, decided, wasModified, amiss, VaultWrite.Failed("the change did not survive being written"), failed);
             }
 
+            // Taken back out where the file is as it was, so memory and file agree again. An
+            // admission is taken back out whatever became of the file: a certificate that may not
+            // be on the disk is a credential nobody can see and nobody can revoke, and refusing a
+            // pairing costs an invitation.
+            if (unsaved && (amiss == null || proven))
+            {
+                return PutBack(
+                    database,
+                    decided,
+                    wasModified,
+                    amiss,
+                    VaultWrite.Unsaved(failed == null
+                        ? "the database still has unsaved changes, so nothing is on disk"
+                        : failed.Message),
+                    failed);
+            }
+
+            if (amiss != null && proven)
+            {
+                return PutBack(database, decided, wasModified, amiss, VaultWrite.Failed("the file on disk " + amiss), null);
+            }
+
+            // In force from here on, also where the file is amiss. Nothing knows then whether the
+            // file holds the change, and undoing it would be as likely to make memory wrong as to
+            // make it right.
+            //
             // The line before the window. `Redraw` is KeePass's `UpdateUI`, which raises
             // `UIStateUpdated` to every other plugin loaded, and while the window was redrawn
             // first, a defect there reached the connection thread with a client's revocation of
@@ -1738,7 +1635,7 @@ namespace KeePassGate.Bridge
             // window as it was, which is a repaint an operator can ask for again.
             //
             // The mark before both, for the same reason.
-            if (ChangedInside)
+            if (ChangedInside && amiss == null)
             {
                 // The file holds this change and may not hold the other, which the save had
                 // perhaps walked past. The client's answer is about its own change.
@@ -1753,14 +1650,13 @@ namespace KeePassGate.Bridge
             }
 
             // Last, and the only place the tree and the list are asked for, when the change is one
-            // they show. Every path above either changed nothing or has just put its change back,
-            // and in both cases they already show the database as it now is: neither is rebuilt
-            // between the change and the undo, since nothing on this thread reads a `PwGroup` again
-            // until something asks it to. What a put back does leave wrong is the mark that there
-            // is something to save, which `PutBack` redraws on its own, from the flag it leaves.
+            // they show. Every path above has put its change back, and they show the database as
+            // it now is: neither is rebuilt between the change and the undo, since nothing on this
+            // thread reads a `PwGroup` again until something asks it to. A put back leaves only the
+            // mark that there is something to save wrong, which `PutBack` redraws.
             Redraw(database, true);
 
-            return decided.Outcome;
+            return amiss == null ? decided.Outcome : VaultWrite.Unverified("the file on disk " + amiss);
         }
 
         /// <summary>
@@ -1811,14 +1707,14 @@ namespace KeePassGate.Bridge
         /// failure on top of the first.
         ///
         /// **And the modified flag goes back only over a file the save left alone**, which
-        /// <see cref="TheFileIsAsKeePassLeftIt"/> is. Putting the change back makes the database in
+        /// <paramref name="amiss"/> is null for. Putting the change back makes the database in
         /// memory what it was; it does not make the file on disk what it was, and a save that
         /// failed part way through writing it directly leaves it truncated. Telling KeePass there
         /// is nothing unsaved over a file like that is what lets its next lock, close or exit throw
         /// the undamaged copy away without asking anybody.
         /// </remarks>
         private VaultWrite PutBack(
-            PwDatabase database, VaultChange change, bool wasModified, VaultWrite answer, Exception cause)
+            PwDatabase database, VaultChange change, bool wasModified, string amiss, VaultWrite answer, Exception cause)
         {
             if (change.Undo == null)
             {
@@ -1837,17 +1733,9 @@ namespace KeePassGate.Bridge
 
                 // Another party's unsaved change keeps the flag up, whether it was there before
                 // this write or came in while its save ran.
-                if (!wasModified && !ChangedInside)
+                if (!wasModified && !ChangedInside && amiss == null)
                 {
-                    string what;
-                    if (TheFileIsAsKeePassLeftIt(database, out what))
-                    {
-                        database.Modified = false;
-                    }
-                    else
-                    {
-                        LeftUnsaved(what, cause);
-                    }
+                    database.Modified = false;
                 }
 
                 // Drawn from the flag as it now stands, whichever branch set it: the window last

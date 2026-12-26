@@ -520,10 +520,10 @@ ceiling was added for it.
 ## A create can be sent again §413
 
 **The answer to a create can be lost.** A connection that breaks once the request is sent, a client
-that stops waiting, or a `500` other than `not saved`, which alone is taken back out, leaves a
-program not knowing whether its entry was made, and sending the create again made a second entry
-beside the first. A client holding `list` could look. A client holding `create` and nothing else,
-which is what an operator grants an agent that should add and never see, cannot.
+that stops waiting, or a `500` other than `not saved`, which alone is taken back out with the file
+as it was, leaves a program not knowing whether its entry was made, and sending the create again
+made a second entry beside the first. A client holding `list` could look. A client holding `create`
+and nothing else, which is what an operator grants an agent that should add and never see, cannot.
 
 **So `createEntry` takes a `createKey`**, and makes the entry under an identifier derived from it,
 the operator's ruling of 2026-12-18: SHA-256 over the ASCII label `kpg-entry-uuid`, the client key

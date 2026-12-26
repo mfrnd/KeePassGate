@@ -256,10 +256,11 @@ private key kept for a certificate nobody accepts protects nothing. Pairing agai
 back, into the same place. Revoking a client on the Clients page is another act, the operator's:
 it refuses every certificate the client holds.
 
-When the gate does not confirm it, nothing is removed. `not saved` means the change was taken
-back out and this client is still admitted, so running `revoke` again is safe. `not verified` means
-KeePass holds the change in memory and may not have it in the file, so the certificate is
-already refused, `status` states so, and what the file keeps is the operator's to settle.
+When the gate does not confirm it, nothing is removed. `not saved` means the file is as it was, the
+change was taken back out and this client is still admitted, so running `revoke` again is safe.
+`not verified` means KeePass holds the change in memory and may not have it in the file, so the
+certificate is already refused, `status` states so, and what the file keeps is the operator's to
+settle.
 
 A certificate the gate already refuses counts as given up, since that is what `revoke` asks for:
 a certificate of a client the operator revoked on the Clients page, a certificate an earlier
@@ -782,8 +783,8 @@ a later try leaves the create uncertain, a dial that fails included: a `503` and
 failed are tried again, and a handshake TLS refuses or any other answer of the gate's ends the
 call at once. **An answer that will not read, a `201`'s among them, and a `500` other than
 `not saved` leave the create uncertain on any try**, the first included, since the write may have
-landed, and end the call at once. `500 not saved` is a write the gate took back out, and is
-`RouteRefused` as from any write.
+landed, and end the call at once. `500 not saved` is a write whose save failed and left the file as
+it was, which the gate took back out, and is `RouteRefused` as from any write.
 
 **When the repeats run out, the call raises `CreateUncertain`**, a `TransportError`, carrying
 `create_key` and `uuid` and never a value of the entry. Whether the entry was made is not known, and

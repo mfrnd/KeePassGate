@@ -1382,12 +1382,12 @@ from the one queue on that thread, with a bounded wait, never `Invoke`, which ha
 **`Modified` alone turned out to be too generous, and a write is now believed on two things.**
 KeePass clears the flag from what it did in memory, so a save that wrote the file and then failed
 its own verification, or never reached the disk at all, still reads as done. So the file is hashed
-back against `PwDatabase.HashOfLastIO` after a landed write, and a disagreement answers
+back against `PwDatabase.HashOfFileOnDisk` after every save, and a disagreement answers
 `500 not verified`, which is deliberately not `500 not saved`: the second has been taken back out,
 so a retry duplicates nothing, while the first has not, because nothing knows whether the file holds
 the change. The same asymmetry decides the null case: `Asking` lets an unreadable file through
-because the next save is about to put it back, and both of these refuse it, since a commit that got
-as far as deleting the old file is exactly the unreadable case.
+because the next save is about to put it back, and the check after the save refuses it, since a
+commit that got as far as deleting the old file is exactly the unreadable case.
 
 ## Build and toolchain
 
