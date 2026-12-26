@@ -875,6 +875,32 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_record_that_lands_under_an_open_picker_is_read_once_the_picker_has_closed()
+        {
+            var sheet = Sheets.Of(Rules.Node(false, ("reader", "R"), ("ops", "R")), null);
+            var reading = new GrantReading(Rules.Node(false, ("reader", "R"), ("ops", "RL")), null, Sheets.Names, null);
+            using (var form = OffScreenForm.New())
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, () => reading, null))
+            {
+                panel.Dock = DockStyle.Fill;
+                form.Controls.Add(panel);
+                form.Show();
+                OffScreenForm.Pump();
+
+                panel.Press(1, MaskColumn);
+                OffScreenForm.Pump();
+                Assert.That(panel.Picking, Is.True, "nothing opened, so nothing below is measured");
+
+                panel.Resync();
+                Assert.That(panel.Lines, Does.Contain("ops .R......"), "the rows stay under the open picker");
+
+                panel.ClosePicker();
+                OffScreenForm.Pump();
+                Assert.That(panel.Lines, Does.Contain("ops .R...L.."));
+            }
+        }
+
+        [Test]
         public void A_closing_pickers_work_that_fails_is_shown_on_the_tab_as_a_choice_not_applied()
         {
             // What a picker's close does runs a message later, posted, and what the user interface
