@@ -181,20 +181,12 @@ namespace KeePassGate.Host.Tests
             // nothing, which is worth being told about rather than carrying.
             var type = KeePassAssembly.GetType(KeePassContract.DatabaseSettingsFormTypeName, false);
 
-            var combo = type.GetField(
-                KeePassContract.DatabaseSettingsFormRecycleBinComboField,
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            var groups = type.GetField(
-                KeePassContract.DatabaseSettingsFormRecycleBinGroupsField,
-                BindingFlags.NonPublic | BindingFlags.Instance);
+            var combo = type.GetField("m_cmbRecycleBin", BindingFlags.NonPublic | BindingFlags.Instance);
+            var groups = type.GetField("m_dictRecycleBinGroups", BindingFlags.NonPublic | BindingFlags.Instance);
 
-            Assert.That(combo, Is.Not.Null,
-                KeePassContract.DatabaseSettingsFormRecycleBinComboField + " is gone, so that dialog no "
-                + "longer offers the choice the refusal exists for.");
+            Assert.That(combo, Is.Not.Null, "that dialog no longer offers the choice the refusal exists for");
             Assert.That(combo.FieldType, Is.EqualTo(typeof(ComboBox)));
-            Assert.That(groups, Is.Not.Null,
-                KeePassContract.DatabaseSettingsFormRecycleBinGroupsField + " is gone, so which item "
-                + "means which group is decided somewhere else now.");
+            Assert.That(groups, Is.Not.Null, "which item means which group is decided somewhere else now");
         }
 
         [Test]

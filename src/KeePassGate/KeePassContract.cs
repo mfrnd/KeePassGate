@@ -6,9 +6,11 @@ using KeePassLib.Serialization;
 namespace KeePassGate
 {
     /// <summary>
-    /// The names inside KeePass that this plugin reaches for. They are constants in one place
-    /// because they are the parts most likely to move under a KeePass upgrade, and because the
-    /// host tests assert every one of them against the KeePass build actually installed.
+    /// The names inside KeePass that this plugin reaches for, beside the private fields
+    /// `StoredBinaries` and `StoredStrings` read a value through and name themselves. They are
+    /// constants in one place because they are the parts most likely to move under a KeePass
+    /// upgrade, and because the host tests assert every one of them against the KeePass build
+    /// actually installed.
     /// </summary>
     public static class KeePassContract
     {
@@ -16,7 +18,7 @@ namespace KeePassGate
         /// <remarks>
         /// It puts no entry back, which is what makes the KPG tab's own buttons safe there, since
         /// the plugin's store is entries, `StoreWritesUnderDialogsTests`, and it does hold the
-        /// recycle bin choice: the combo below is filled from `RecycleBinUuid` when the dialog
+        /// recycle bin choice: its combo is filled from `RecycleBinUuid` when the dialog
         /// loads, and its OK writes the choice back, setting `RecycleBinUuid` to `PwUuid.Zero` when
         /// the combo is on the item that names no group. A database with no bin yet opens that
         /// dialog with the combo on exactly that item, so a removal that makes the first bin
@@ -24,19 +26,6 @@ namespace KeePassGate
         /// under the root. See <see cref="Bridge.GroupDialogs"/>.
         /// </remarks>
         public const string DatabaseSettingsFormTypeName = "KeePass.Forms.DatabaseSettingsForm";
-
-        /// <summary>The combo on that dialog naming the group the recycle bin is.</summary>
-        public const string DatabaseSettingsFormRecycleBinComboField = "m_cmbRecycleBin";
-
-        /// <summary>
-        /// What that combo's selected index means, which is the dialog's own copy of the choice.
-        /// </summary>
-        /// <remarks>
-        /// The item naming no group is the first, which this holds as `PwUuid.Zero`, so OK on that
-        /// item zeroes `RecycleBinUuid`; an index this does not hold, which only a page that never
-        /// loaded is on, zeroes it too.
-        /// </remarks>
-        public const string DatabaseSettingsFormRecycleBinGroupsField = "m_dictRecycleBinGroups";
 
         /// <summary>
         /// The tab strip on that dialog. A name rather than a position, and the injector falls
@@ -128,7 +117,7 @@ namespace KeePassGate
         /// <remarks>
         /// Read directly rather than found by name, so the compiler already pins that it exists, and
         /// `nameof` makes this constant the name the read binds to rather than a second copy of it.
-        /// Listed so that this list is the whole of what the plugin reaches for, and so that the
+        /// Listed so that the
         /// host tests pin what it means, which no compiler can: switched off unless somebody switched
         /// it on, and a number of days rather than anything else.
         /// </remarks>
@@ -210,8 +199,7 @@ namespace KeePassGate
         /// <remarks>
         /// Called directly rather than found by name, so the compiler already pins that it exists,
         /// and `nameof` makes this constant the name the call binds to rather than a second copy of
-        /// it. Listed here so that this list is the whole of what the plugin reaches for, and so
-        /// that the host tests pin what it answers, which no compiler can.
+        /// it. Listed here so that the host tests pin what it answers, which no compiler can.
         /// </remarks>
         public const string MainFormInteractionBlockedMethod =
             nameof(KeePass.Forms.MainForm.UIIsInteractionBlocked);
