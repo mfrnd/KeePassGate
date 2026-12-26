@@ -626,6 +626,28 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>The string type the one common name in a name is written as.</summary>
+        [Test]
+        public void An_authority_from_outside_dated_at_the_end_of_time_still_has_a_moment_it_was_made()
+        {
+            // Five minutes later is a moment no `DateTime` holds, ahead of UTC and in UTC: adding
+            // them threw out of the question of which store to keep.
+            using (var key = ECDsa.Create(ECCurve.NamedCurves.nistP256))
+            {
+                var request = new CertificateRequest("CN=outside", key, HashAlgorithmName.SHA256);
+                var last = new DateTimeOffset(9999, 12, 31, 23, 59, 59, TimeSpan.Zero);
+                using (var authority = request.CreateSelfSigned(last, last))
+                {
+                    Assert.That(AuthorityIssuer.MadeAt(authority), Is.GreaterThanOrEqualTo(authority.NotBefore));
+                }
+
+                var today = DateTimeOffset.UtcNow;
+                using (var authority = request.CreateSelfSigned(today, today.AddDays(1)))
+                {
+                    Assert.That(AuthorityIssuer.MadeAt(authority), Is.EqualTo(authority.NotBefore + AuthorityIssuer.Backdate));
+                }
+            }
+        }
+
         private static Type CommonNameType(Org.BouncyCastle.Asn1.X509.X509Name name)
         {
             var sequence = (Asn1Sequence)Asn1Object.FromByteArray(name.GetEncoded());

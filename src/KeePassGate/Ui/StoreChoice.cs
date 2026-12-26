@@ -129,7 +129,7 @@ namespace KeePassGate.Ui
                     {
                         option.Fingerprint = authority.Material.AuthorityDigest;
                         option.Authority = AuthorityShown.Of(option.Fingerprint);
-                        option.Created = authority.Material.Authority.NotBefore + AuthorityIssuer.Backdate;
+                        option.Created = AuthorityIssuer.MadeAt(authority.Material.Authority);
 
                         // Under this authority rather than under the authority served: a store a
                         // keep set aside reads as stopped, which serves none, until it is kept.
