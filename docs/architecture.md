@@ -3,8 +3,8 @@
 <!-- A policy option of KeePass's own, named the way KeePass names it. -->
 <!-- cspell:ignore Unhide -->
 
-What the pieces are and how a request gets through them. [`../DESIGN.md`](../DESIGN.md) is the
-argument for all of it; this is the shape.
+This page describes the pieces and the path of a request through them.
+[`../DESIGN.md`](../DESIGN.md) has the reasons.
 
 ## The parts
 
@@ -44,12 +44,12 @@ flowchart TB
 **Everything is inside KeePass.** There is no service, no daemon and no second process. Close
 KeePass and nothing is served.
 
-**The listener is on loopback only.** Nothing off the machine can reach it. Which port it uses is
-the plugin's one setting, on the window under **Tools**, **KeePassGate (KPG)**, and it is stored in
+**The listener is on loopback only.** Nothing off the machine can reach it. The port is the plugin's
+one setting, on the window under **Tools**, **KeePassGate (KPG)**, and it is stored in
 KeePass's configuration rather than in any database: one KeePass runs one gate for every database
 open in it.
 
-## What the database holds
+## The contents of the database
 
 Every database is its own certificate authority, stored inside itself. A malicious `.kdbx` therefore
 vouches for nothing but itself.
@@ -168,8 +168,8 @@ program may read, its fields and attachments included, and for a group its own n
 and times, but not the groups and entries inside it. The change can be an edit made in KeePass,
 another program's write or a synchronize. A program that does not hand one back writes over
 whatever is there, which is what every write did before, and the entry's history keeps what it
-replaced, as for any change. Which kind a program is, is its author's choice rather than something
-a rule can require.
+replaced, as for any change. The program's author chooses between the two, and no rule can require
+either.
 
 A tag goes to every program holding `read` on the group or the entry, and an entry's tag covers
 what that program's rules let it read: protected values where the rule holding `read` holds `P`
@@ -199,7 +199,7 @@ Reading moves neither timeout.
 
 ## The states of a database
 
-| State | What is served |
+| State | Answer |
 | --- | --- |
 | Open | everything the record and the rules allow |
 | Locked | every route answers that the database is locked, and nothing else |
@@ -234,7 +234,7 @@ save, where KeePass is set to lock for it, and has KeePass lock once the program
 answer. The screen is locked by then, since Windows locks it whatever KeePass does, so this happens
 behind it. After a failed save that is once the warning is answered.
 
-## What this deliberately does not defend against
+## Deliberately not defended against
 
 **A program running as the same account.** It can read the database file, the plugin's memory and
 anything else that account can reach. Conceded throughout the design.

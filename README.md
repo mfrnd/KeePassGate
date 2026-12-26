@@ -17,7 +17,7 @@ the invitation's identifier, and the terminal shows the program's client key and
 certificate's expiry and the directory it keeps them in as patterned stand-ins, so the recording
 comes out the same each time it is made on the same machine.*
 
-## Why it exists
+## Purpose
 
 An agent that needs one API key should not need a whole password manager. Handing over the `.kdbx`
 and the password gives it everything, for good, with no record of what it read. KeePassGate leaves
@@ -35,7 +35,7 @@ the database where it is and lets the agent in through a door the operator contr
 - **Keys stay inside the database.** Each database is its own certificate authority, stored in the
   encrypted file itself, and the plugin never writes a private key to the Windows user profile.
 
-## How it fits together
+## Overview
 
 Everything runs inside KeePass. There is no service and no extra process: the plugin listens on
 loopback, and programs connect over mutual TLS with a certificate issued by the database itself.
