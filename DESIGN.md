@@ -1711,13 +1711,16 @@ So the rules here:
   provokes one holds its thread and the writer's lock until somebody presses OK. Nothing here
   bounds that, and pretending otherwise is what this paragraph used to do.
 
-  **For a database KeePass opened from a URL, the work is the network's.** The writer's check
-  before the save reads the file, the save reads it again, uploads it and by default reads it
-  back, and the writer's check after it reads it once more: each a download or an upload on
-  KeePass's thread, under the writer's lock, bounded only by the network timeouts KeePass gives
-  it. For a server that has stopped answering that is minutes, for every write and for every
-  other write waiting behind it, and a pairing makes the first read on its connection thread as
-  well, before the operator is asked.
+  **For a database KeePass opened from a URL, the work is the network's.** The writer's check before
+  the save reads the file. The save reads it again, uploads it beside the old file and by default
+  reads it back, asks whether the old file exists, deletes it and moves the upload over it, so that
+  for a moment the URL holds no database. The writer's check after the save reads the file once
+  more. Each is a request on KeePass's thread, under the writer's lock, bounded by the timeout the
+  operator set on the connection, or else by the framework's: 100 seconds for an answer and 300 for
+  each read of it, and nothing for the whole. For a server that has stopped answering that is
+  minutes, for every write and for every other write waiting behind it. A pairing and a renewal read
+  the file on their connection thread as well, before the operator is asked and again after the
+  dialog.
 - **A plugin-wide write lock.** It closes the one race this design can close cheaply: two requests
   mutating the same entry at once. It does nothing about a user editing in the UI at the same
   moment, which stays exactly as unprotected as it is today.
