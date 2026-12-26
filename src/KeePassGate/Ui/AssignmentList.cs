@@ -419,7 +419,7 @@ namespace KeePassGate.Ui
 
             Select(lines);
             Tell();
-            if (lines.Count == 0 && _rows.Count > 0)
+            if (lines.Count == 0 && _rows.Count > 0 && _readable)
             {
                 Tell(grouping == AssignmentGrouping.Client ? ClientMissingText : ProfileMissingText);
             }
