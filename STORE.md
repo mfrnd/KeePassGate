@@ -1658,8 +1658,10 @@ under an authority that is not served, a certificate that several admissions nam
 that does not read admitted nobody, and get no line. Which certificates those are is read from
 the store before OK is applied, since the write that revokes deletes the admissions it refuses;
 where the store cannot be read then, the single line with the client key alone is written.
-**The lines are written once the store's write is taken**, and the database is marked before
-them, so a revocation the store holds has its lines, and what the lines threw reaches the
+**The lines are written once the store's write is taken**, before the tab marks the database,
+which redraws KeePass's main window, so a revocation the store holds has its lines whatever that
+redraw throws
+(`PendingRecordsTests.An_OK_whose_mark_throws_has_its_lines`), and what the lines threw reaches the
 catch-all of the dialog's close once the buffer is let go, so a defect there loses nothing else
 of the OK, a name and a lift written in the same write among it
 (`GateWiringTests.A_defect_writing_a_revocation_s_lines_loses_nothing_else_of_the_OK`). **The
