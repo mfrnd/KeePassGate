@@ -25,7 +25,7 @@ from pykeepassgate.client import ROOT, GateClient, NewField
 from pykeepassgate.errors import ProtocolError, RouteRefused, Withheld
 from pykeepassgate.model import Access, Attachment, Entry, Field, Fields, Group, Identity
 from pykeepassgate.testing import FakeGate, identified
-from test_reference import operations, routing_table
+from test_reference import listing_of, operations, routing_table
 from timeouts import PEER_TIMEOUT
 
 UUID = "7b1c" * 8
@@ -225,7 +225,7 @@ def test_an_access_made_by_hand_is_not_sealed_unless_told() -> None:
 
 
 def test_groups_are_listed_read_and_walked(gate: FakeGate, paired: GateClient) -> None:
-    answering(gate, {"groups": [{"uuid": UUID, "name": "Fictitious", "parent": None}]})
+    answering(gate, listing_of("groups", {"uuid": UUID, "name": "Fictitious", "parent": None}))
 
     listed = paired.groups()
 
@@ -247,7 +247,7 @@ def test_a_listed_group_has_no_notes_rather_than_empty_ones(
 ) -> None:
     # A listing is what `list` gives, and the notes need `read`: absent, so that no caller
     # takes a group it only listed for one whose notes are blank.
-    answering(gate, {"groups": [{"uuid": UUID, "name": "Fictitious", "parent": None}]})
+    answering(gate, listing_of("groups", {"uuid": UUID, "name": "Fictitious", "parent": None}))
 
     listed = paired.groups()[0]
 
@@ -281,7 +281,7 @@ def test_a_group_is_made_changed_and_removed(gate: FakeGate, paired: GateClient)
 
 
 def test_entries_are_swept_or_asked_of_one_group(gate: FakeGate, paired: GateClient) -> None:
-    answering(gate, {"entries": [], "count": 0})
+    answering(gate, listing_of("entries"))
 
     paired.entries()
     assert gate.requests[-1] == ("GET", "/entries")
@@ -297,12 +297,10 @@ def test_a_listed_entry_has_no_password_because_it_was_never_asked_for(
     # built. A client that read a blank string here would report a database of blank passwords.
     answering(
         gate,
-        {
-            "entries": [
-                {"uuid": UUID, "group": OTHER, "title": "an invented service", "url": "https://invented"}
-            ],
-            "count": 1,
-        },
+        listing_of(
+            "entries",
+            {"uuid": UUID, "group": OTHER, "title": "an invented service", "url": "https://invented"},
+        ),
     )
 
     listed = paired.entries()[0]
@@ -654,19 +652,17 @@ def test_a_title_a_listing_withholds_raises_rather_than_reading_as_none(
     # listing answers to.
     answering(
         gate,
-        {
-            "entries": [
-                {
-                    "uuid": UUID,
-                    "group": OTHER,
-                    "title": None,
-                    "url": None,
-                    "created": "2026-03-04T05:06:07Z",
-                    "modified": "2026-03-04T05:06:07Z",
-                },
-            ],
-            "count": 1,
-        },
+        listing_of(
+            "entries",
+            {
+                "uuid": UUID,
+                "group": OTHER,
+                "title": None,
+                "url": None,
+                "created": "2026-03-04T05:06:07Z",
+                "modified": "2026-03-04T05:06:07Z",
+            },
+        ),
     )
 
     listed = paired.entries()[0]
@@ -1311,7 +1307,7 @@ def test_a_listed_entry_says_nothing_about_when_it_expires(
     gate: FakeGate, paired: GateClient
 ) -> None:
     """Absent rather than never: a listing does not carry it, so a listed entry has none."""
-    listing = {"entries": [{"uuid": UUID, "group": OTHER, "title": "x", "url": ""}], "count": 1}
+    listing = listing_of("entries", {"uuid": UUID, "group": OTHER, "title": "x", "url": ""})
     answering(gate, listing)
 
     listed = paired.entries()[0]
@@ -1329,7 +1325,7 @@ def test_a_listed_entry_says_nothing_about_which_strings_are_protected(
     A listed entry that answered `()` named nothing protected beside a `withheld` title, which
     contradicts itself, and `'Password' in entry.protected` answered `False` for every entry.
     """
-    listing = {"entries": [{"uuid": UUID, "group": OTHER, "title": None, "url": ""}], "count": 1}
+    listing = listing_of("entries", {"uuid": UUID, "group": OTHER, "title": None, "url": ""})
     answering(gate, listing)
 
     listed = paired.entries()[0]
@@ -1381,7 +1377,7 @@ def test_an_expiry_this_client_cannot_read_is_refused_rather_than_read_as_never(
 
 def test_a_listing_can_leave_expired_entries_out(gate: FakeGate, paired: GateClient) -> None:
     """Kept unless asked, and asked in the one word the gate reads."""
-    answering(gate, {"entries": [], "count": 0})
+    answering(gate, listing_of("entries"))
 
     paired.entries()
     assert gate.requests[-1] == ("GET", "/entries"), "the default asks nothing of the query"
@@ -1470,9 +1466,12 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
     ("a null uuid", {"uuid": None}, lambda c: c.create_group("x")),
     ("a uuid that is a number", {"uuid": 7}, lambda c: c.create_group("x")),
     ("names rather than groups", {"groups": ["root"]}, lambda c: c.groups()),
-    ("a group with no parent", {"groups": [{"uuid": UUID, "name": "x"}]}, lambda c: c.groups()),
-    ("a group with no name", {"groups": [{"uuid": UUID, "parent": None}]}, lambda c: c.subgroups()),
-    ("an entry with no group", {"entries": [{"uuid": UUID, "title": "x"}]}, lambda c: c.entries()),
+    ("a group with no parent", listing_of("groups", {"uuid": UUID, "name": "x"}),
+     lambda c: c.groups()),
+    ("a group with no name", listing_of("groups", {"uuid": UUID, "parent": None}),
+     lambda c: c.subgroups()),
+    ("an entry with no group", listing_of("entries", {"uuid": UUID, "title": "x"}),
+     lambda c: c.entries()),
     (
         "fields that are a list",
         {"uuid": UUID, "group": OTHER, "fields": ["Title"], "protected": [], "expires": None},
@@ -1491,7 +1490,7 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
      lambda c: c.field(UUID, "x")),
     (
         "a listed title that is a number",
-        {"entries": [{"uuid": UUID, "group": OTHER, "title": 7, "url": ""}]},
+        listing_of("entries", {"uuid": UUID, "group": OTHER, "title": 7, "url": ""}),
         lambda c: c.entries(),
     ),
     ("a size that is a word", {"attachments": [{"name": "a.txt", "size": "big"}]},
@@ -1574,7 +1573,7 @@ def test_a_listed_entry_holds_no_custom_fields_rather_than_none(
 ) -> None:
     # The second rule: absent rather than empty. An empty dictionary here would report every
     # entry a listing returned as having no custom fields, which nobody asked.
-    answering(gate, {"entries": [{"uuid": UUID, "group": OTHER, "title": "x", "url": ""}]})
+    answering(gate, listing_of("entries", {"uuid": UUID, "group": OTHER, "title": "x", "url": ""}))
 
     with pytest.raises(AttributeError, match="listed rather than read"):
         paired.entries()[0].custom()

@@ -235,8 +235,9 @@ def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]
     `200` and `{"ok":true}`, or `201` and the `uuid` that addresses what a create made, with
     `etag` beside either when there is one: the plugin puts a write's tag in the body, quoted as
     `ETag` writes one, and only for a client holding `read` on the node, over what that client
-    may read. A handler returns it, as it would any answer. A tag that is not an entity tag, as
-    `FakeGate.tag` holds a tag to, is refused with `ValueError`.
+    may read. A group or an entry just made carries none. A handler returns it, as it would any
+    answer. A tag that is not an entity tag, as `FakeGate.tag` holds a tag to, is refused with
+    `ValueError`.
     """
     document: dict[str, object] = {"ok": True} if uuid is None else {"uuid": uuid}
     if etag is not None:

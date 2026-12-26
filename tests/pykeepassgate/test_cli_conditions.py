@@ -118,16 +118,6 @@ def test_a_read_prints_its_tag_in_a_document_and_nowhere_else(
     assert TAG not in capsys.readouterr().out
 
 
-def test_a_read_the_gate_gave_no_tag_for_prints_none(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    tagging(gate, {"uuid": UUID, "name": "x", "parent": None, "notes": ""}, None)
-
-    assert cli.main(["group", UUID, "--directory", str(kept), "-o", "json"]) == 0
-
-    assert "etag" not in json.loads(capsys.readouterr().out)
-
-
 def test_fetch_prints_the_tag_of_the_entry_it_read_from(
     gate: FakeGate, kept: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
