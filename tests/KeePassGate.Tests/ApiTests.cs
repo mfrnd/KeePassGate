@@ -2562,6 +2562,7 @@ namespace KeePassGate.Tests
             Assert.That(single.Status, Is.EqualTo(200));
             Assert.That((string)Newtonsoft.Json.Linq.JObject.Parse(single.Json)["value"] == big, Is.True);
         }
+
         [TestCase("L")]
         [TestCase("RL")]
         public void A_listing_of_fields_is_a_single_answer_whatever_its_names_come_to(string mask)

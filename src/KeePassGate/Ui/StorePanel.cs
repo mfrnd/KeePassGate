@@ -882,7 +882,8 @@ namespace KeePassGate.Ui
                 OffLine(StoreWrite.LeavesNoKey),
                 OffLine(CompactActs.StillFull),
                 OffLine("the compacted store would be stopped: " + Thrown),
-                AuthorityDescription.ReasonLine(Thrown),            };
+                AuthorityDescription.ReasonLine(Thrown),
+            };
             var rows = new List<Fact>
             {
                 new Fact(RowNames[0], Count(most)),

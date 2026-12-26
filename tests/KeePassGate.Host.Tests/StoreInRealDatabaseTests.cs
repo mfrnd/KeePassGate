@@ -633,6 +633,7 @@ namespace KeePassGate.Host.Tests
                 Warnings.Add(message);
             }
         }
+
         /// <summary>
         /// KeePass's own thread, which every question reads afresh on: counting each time a
         /// reading asks which hold it is in, which is once for each reading made.
