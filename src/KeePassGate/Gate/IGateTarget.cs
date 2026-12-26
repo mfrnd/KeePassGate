@@ -192,17 +192,6 @@ namespace KeePassGate.Gate
         IVault Vault { get; }
 
         /// <summary>
-        /// Whether this database is locked, in which case it can answer a connection and do
-        /// nothing else.
-        /// </summary>
-        /// <remarks>
-        /// Asked rather than inferred. A locked database has no authority, so every caller is a
-        /// stranger anyway, but a stranger and a locked database deserve different answers: one is
-        /// told to pair and the other is told to wait. `PAIRING.md` §308.
-        /// </remarks>
-        bool IsLocked { get; }
-
-        /// <summary>
         /// The word a connection to this database under this target's authority is answered
         /// with under `503`, or null when it is served.
         /// </summary>

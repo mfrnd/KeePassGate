@@ -66,7 +66,7 @@ namespace KeePassGate.Host.Tests
         {
             var target = _targets.Current().Single();
 
-            Assert.That(target.IsLocked, Is.False);
+            Assert.That(target, Is.Not.InstanceOf<LockedTarget>());
             Assert.That(target.Authority, Is.Not.Null);
         }
 
@@ -222,7 +222,7 @@ namespace KeePassGate.Host.Tests
 
             var after = _targets.Current().Single();
 
-            Assert.That(after.IsLocked, Is.True);
+            Assert.That(after, Is.InstanceOf<LockedTarget>());
             Assert.That(after.DatabaseId, Is.EqualTo(databaseId), "it is the same database, just locked");
             Assert.That(SniName.Matches(SniName.For(after.GateKey), gateKey), Is.True,
                 "the gate resolves names before any TLS work, so the gate key has to survive a lock");
@@ -446,7 +446,7 @@ namespace KeePassGate.Host.Tests
 
             using (var target = targets[0])
             {
-                Assert.That(target.IsLocked, Is.False, "the database it is, rather than the responder it was");
+                Assert.That(target, Is.Not.InstanceOf<LockedTarget>(), "the database it is, rather than the responder it was");
             }
 
             Assert.That(_targets.Unlock(_database.Path), Is.Not.Empty, "and the unlock still lifts the lock");
@@ -458,13 +458,13 @@ namespace KeePassGate.Host.Tests
             using (var certificate = IssueAndAdmit())
             {
                 Lock();
-                Assume.That(_targets.Current().Single().IsLocked, Is.True);
+                Assume.That(_targets.Current().Single(), Is.InstanceOf<LockedTarget>());
 
                 Unlock();
 
                 var after = _targets.Current().Single();
 
-                Assert.That(after.IsLocked, Is.False);
+                Assert.That(after, Is.Not.InstanceOf<LockedTarget>());
                 Assert.That(after.Authority, Is.Not.Null);
                 Assert.That(ClientCredentials.For(certificate, after, _log).IsPaired, Is.True,
                     "the client that was admitted before the lock is admitted again after it");
@@ -518,7 +518,7 @@ namespace KeePassGate.Host.Tests
             Lock();
 
             var locked = _targets.Current().Single();
-            Assert.That(locked.IsLocked, Is.True);
+            Assert.That(locked, Is.InstanceOf<LockedTarget>());
             Assert.That(locked.Host, Is.Not.Null, "the lock answered with no responder at all");
             Assert.That(locked.Host.CertificateDer, Is.EqualTo(held), "the lock answered with a responder other than the one held");
         }
@@ -619,7 +619,7 @@ namespace KeePassGate.Host.Tests
 
             var after = _targets.Current().Single();
 
-            Assert.That(after.IsLocked, Is.True);
+            Assert.That(after, Is.InstanceOf<LockedTarget>());
             Assert.That(after.DatabaseId, Is.EqualTo(databaseId), "it is the same database, just locked");
             Assert.That(after.Host, Is.Not.Null,
                 "without the responder a locked database cannot complete a handshake at all");
@@ -690,7 +690,7 @@ namespace KeePassGate.Host.Tests
                         Assert.That(targets.Lock("C:\\invented\\Ideas.kdbx"), Is.True);
                         Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
 
-                        var answering = targets.Current().Where(target => target.IsLocked).ToList();
+                        var answering = targets.Current().Where(target => target is LockedTarget).ToList();
                         Assert.That(answering, Has.Count.EqualTo(1), "and the lock of the first still answers");
                         Assert.That(answering[0].DatabaseId, Is.EqualTo(locked));
                     }
@@ -754,7 +754,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(_targets.Lock(moved), Is.True, "the lock is announced under the path it has now");
 
             var locked = _targets.Current().Single();
-            Assert.That(locked.IsLocked, Is.True);
+            Assert.That(locked, Is.InstanceOf<LockedTarget>());
             Assert.That(locked.DatabaseId, Is.EqualTo(databaseId));
         }
 
@@ -796,7 +796,7 @@ namespace KeePassGate.Host.Tests
                 _open.Remove(later.Database);
 
                 Assert.That(_targets.Lock(later.Path), Is.True);
-                Assert.That(_targets.Current().Count(target => target.IsLocked), Is.EqualTo(1),
+                Assert.That(_targets.Current().Count(target => target is LockedTarget), Is.EqualTo(1),
                     "a database locked before anybody connected answers 503 like any other");
             }
         }

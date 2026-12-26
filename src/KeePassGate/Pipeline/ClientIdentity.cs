@@ -32,7 +32,6 @@ namespace KeePassGate.Pipeline
         private static readonly string[] Nothing = Array.Empty<string>();
 
         private readonly bool _isPaired;
-        private readonly bool _isLocked;
         private readonly string _subject;
         private readonly string _admissionKey;
         private readonly string _databaseId;
@@ -45,7 +44,6 @@ namespace KeePassGate.Pipeline
 
         private ClientIdentity(
             bool isPaired,
-            bool isLocked,
             string subject,
             string admissionKey,
             string databaseId,
@@ -60,8 +58,7 @@ namespace KeePassGate.Pipeline
             _expires = expires;
             _clientKey = clientKey;
             _isPaired = isPaired;
-            _isLocked = isLocked;
-            _unavailable = unavailable ?? (isLocked ? Gate.LockedTarget.Error : null);
+            _unavailable = unavailable;
             _subject = subject;
             _admissionKey = admissionKey;
             _databaseId = databaseId;
@@ -81,7 +78,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public bool IsLocked
         {
-            get { return _isLocked; }
+            get { return _unavailable == Gate.LockedTarget.Error; }
         }
 
         /// <summary>The certificate's subject, answered by `/gate/whoami`. Null for a stranger.</summary>
@@ -177,7 +174,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public static ClientIdentity Stranger(string databaseId)
         {
-            return new ClientIdentity(false, false, null, null, databaseId, Nothing, null);
+            return new ClientIdentity(false, null, null, databaseId, Nothing, null);
         }
 
         /// <summary>
@@ -192,7 +189,7 @@ namespace KeePassGate.Pipeline
             }
 
             return new ClientIdentity(
-                false, false, null, CertificateDigest.Of(certificate), databaseId, Nothing, reason);
+                false, null, CertificateDigest.Of(certificate), databaseId, Nothing, reason);
         }
 
         /// <summary>
@@ -201,7 +198,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public static ClientIdentity Locked(string databaseId)
         {
-            return new ClientIdentity(false, true, null, null, databaseId, Nothing, null);
+            return Unavailable(databaseId, Gate.LockedTarget.Error);
         }
 
         /// <summary>
@@ -217,9 +214,7 @@ namespace KeePassGate.Pipeline
                 throw new ArgumentException("An unavailable database says why.", nameof(error));
             }
 
-            return error == Gate.LockedTarget.Error
-                ? Locked(databaseId)
-                : new ClientIdentity(false, false, null, null, databaseId, Nothing, null, error);
+            return new ClientIdentity(false, null, null, databaseId, Nothing, null, error);
         }
 
         /// <summary>
@@ -261,7 +256,6 @@ namespace KeePassGate.Pipeline
             var admissionKey = CertificateDigest.Of(certificate);
             return new ClientIdentity(
                 true,
-                false,
                 certificate.Subject,
                 admissionKey,
                 databaseId,
@@ -294,7 +288,6 @@ namespace KeePassGate.Pipeline
 
             return new ClientIdentity(
                 true,
-                false,
                 _subject,
                 _admissionKey,
                 _databaseId,
@@ -313,7 +306,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public ClientIdentity AsRefused(string reason)
         {
-            return new ClientIdentity(false, false, null, _admissionKey, _databaseId, Nothing, reason);
+            return new ClientIdentity(false, null, _admissionKey, _databaseId, Nothing, reason);
         }
     }
 }

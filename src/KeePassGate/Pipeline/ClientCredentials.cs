@@ -57,19 +57,14 @@ namespace KeePassGate.Pipeline
             var logger = log ?? NullGateLog.Instance;
             var databaseId = target.DatabaseId;
 
-            if (target.IsLocked)
-            {
-                // Nothing about this caller can be established: the authority that would validate
-                // its certificate went with the database. Saying so is not the same as calling it a
-                // stranger, because a stranger can pair and this one cannot do anything at all.
-                return ClientIdentity.Locked(databaseId);
-            }
-
-            // The same for a database holding several authorities, where none is loaded to judge a
-            // certificate with, because loading one would be choosing between them, and for a
-            // database whose store holds the gate back. Read once, and on its own: answering it
-            // reads the store with KeePass's thread held, and a reading that could not be made is
-            // a database to ask again or one that shut, never a stranger, who could pair.
+            // Nothing about the caller can be established where the database is locked: the authority
+            // that would validate its certificate went with it. The answer is not a stranger's,
+            // because a stranger can pair and this caller has to wait. The same holds for a
+            // database holding several authorities, where loading one to judge a certificate would
+            // be choosing between them, and for a database whose store holds the gate back. Read
+            // once, and on its own: answering it reads the store with KeePass's thread held, and a
+            // reading that could not be made is a database to ask again or one that shut, never a
+            // stranger.
             string unavailable;
             try
             {
@@ -212,11 +207,6 @@ namespace KeePassGate.Pipeline
 
             var logger = log ?? NullGateLog.Instance;
             var databaseId = client.DatabaseId;
-
-            if (target.IsLocked)
-            {
-                return ClientIdentity.Locked(databaseId);
-            }
 
             // Read once and on its own, for the reason `For` gives: a database that shut is locked,
             // and a reading that could not be made is thrown on as `VaultUnsettled`, which the

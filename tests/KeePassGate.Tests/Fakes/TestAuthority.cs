@@ -256,12 +256,6 @@ namespace KeePassGate.Tests.Fakes
             get { return null; }
         }
 
-        /// <summary>Never: a locked database is a `LockedTarget`, which this is not.</summary>
-        public bool IsLocked
-        {
-            get { return false; }
-        }
-
         private string _unavailable;
 
         /// <summary>

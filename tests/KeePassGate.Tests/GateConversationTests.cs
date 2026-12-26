@@ -362,7 +362,7 @@ namespace KeePassGate.Tests
             bytes.Add(0xE9);
             bytes.AddRange(System.Text.Encoding.ASCII.GetBytes("\r\n\r\n"));
             var notAscii = new ConversationStream(bytes.ToArray());
-            GateConversation.Locked(notAscii, _options, _log);
+            GateConversation.Unavailable(notAscii, GateConversation.LockedError, _options, _log);
 
             Assert.That(notAscii.Status, Is.EqualTo(503), "a locked database answers before the head is judged");
             Assert.That(notAscii.Response, Does.Not.Contain("Content-Length"));
@@ -392,7 +392,7 @@ namespace KeePassGate.Tests
         {
             var stream = new ConversationStream(request);
 
-            GateConversation.Locked(stream, _options, _log);
+            GateConversation.Unavailable(stream, GateConversation.LockedError, _options, _log);
 
             Assert.That(stream.Status, Is.EqualTo(503));
             Assert.That(stream.Response, Does.Not.Contain("Content-Length"));

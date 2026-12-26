@@ -989,7 +989,7 @@ namespace KeePassGate.Transport
                                 // and six minutes more. That is the harm the locked case was
                                 // guarded against, and it was reachable against an unlocked
                                 // database all along. The locked case cannot reach this at all
-                                // now, because `GateConversation.Locked` answers `503` without
+                                // now, because `GateConversation.Unavailable` answers `503` without
                                 // reading a request, so the guard is the shape of the code rather
                                 // than a condition beside it.
                                 //
@@ -1526,21 +1526,12 @@ namespace KeePassGate.Transport
                 }
 
                 var client = ClientCredentials.For(server.PresentedCertificate, target, _log);
-                if (client.IsLocked)
-                {
-                    // Here rather than in the router, so that nothing of what the client asked is
-                    // read: see `GateConversation.Locked`. The identity is still built first,
-                    // because building one is what refuses to look at the certificate at all.
-                    _log.Info("connection to " + CertificateDigest.Shorten(target.DatabaseId) +
-                              " while it is locked");
-                    GateConversation.Locked(protocol.Stream, _options, _log);
-                    return;
-                }
-
                 if (client.UnavailableError != null)
                 {
-                    // Served by nobody for now, for the reason the word gives, and answered the
-                    // same way as a lock and for the same reason.
+                    // Locked, or served by nobody for now for another reason the word gives.
+                    // Answered here rather than in the router, so that nothing of the client's
+                    // request is judged: see `GateConversation.Unavailable`. The identity is built
+                    // first, because building it is what refuses to look at the certificate at all.
                     _log.Info("connection to " + CertificateDigest.Shorten(target.DatabaseId) +
                               " while it is " + client.UnavailableError);
                     GateConversation.Unavailable(protocol.Stream, client.UnavailableError, _options, _log);

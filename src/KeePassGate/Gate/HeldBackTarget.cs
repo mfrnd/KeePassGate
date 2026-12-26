@@ -199,11 +199,6 @@ namespace KeePassGate.Gate
             get { return null; }
         }
 
-        public bool IsLocked
-        {
-            get { return false; }
-        }
-
         /// <summary>Never: every connection to a target held back is answered its word first.</summary>
         public bool IsFrozen
         {

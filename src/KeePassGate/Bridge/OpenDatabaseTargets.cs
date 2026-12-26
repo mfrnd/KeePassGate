@@ -1914,12 +1914,6 @@ namespace KeePassGate.Bridge
                 return _writer.WriteAdmission(_database, record, audit, condition);
             }
 
-            /// <summary>Never: a locked database is served by <see cref="LockedTarget"/> instead.</summary>
-            public bool IsLocked
-            {
-                get { return false; }
-            }
-
             /// <summary>
             /// The word a connection to the database is answered with, read now in a hold of
             /// KeePass's thread, `STORE.md` §656, or null while it is served: the store's word, and

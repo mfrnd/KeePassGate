@@ -170,11 +170,6 @@ namespace KeePassGate.Gate
             get { return null; }
         }
 
-        public bool IsLocked
-        {
-            get { return true; }
-        }
-
         public string Unavailable
         {
             get { return Error; }
