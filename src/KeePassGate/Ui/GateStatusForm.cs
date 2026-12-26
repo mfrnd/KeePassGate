@@ -605,8 +605,9 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **A gate that is down is down for the session**, because the port is bound once at
         /// startup and never rebound, so this is the sentence that has to carry both halves: what
-        /// went wrong, and that only starting KeePass again will change it. The other half matters
-        /// as much: nothing else about the plugin has stopped, and an operator who reads "not
+        /// went wrong, and what mends it. Starting KeePass again is needed and is not enough: a port
+        /// Windows has reserved, or one a program goes on holding, is refused at the next start the
+        /// same way. The other half matters as much: nothing else about the plugin has stopped, and an operator who reads "not
         /// listening" and closes the window would never find out that everything on it still works.
         /// </remarks>
         public static string Advice(IGateStatus gate)
@@ -618,9 +619,8 @@ namespace KeePassGate.Ui
                     : Sentence(gate.Refusal);
 
                 return why
-                    + " Nothing reaches any database until KeePass is started again. Everything else "
-                    + "here still works: settings, authorities and profiles can all be changed, and "
-                    + "they are waiting for the next start too.";
+                    + " Choose another port here, or free this one, and start KeePass again. Until "
+                    + "then nothing reaches any database. Everything else still works.";
             }
 
             return "A database is served only once it has an authority, which is set up on the "

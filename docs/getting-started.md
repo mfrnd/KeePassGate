@@ -122,10 +122,11 @@ revoked on the [clients page](clients.md).
 
 **If the port cannot be taken**, nothing listens for the whole of that run of KeePass. Another
 program or a second KeePass holds the port, or Windows has reserved it. The plugin states so when it
-starts and this window repeats it, with the reason. Everything else still works: settings,
-authorities and profiles can all be changed, and they are waiting for the next start along with the
-port. But no client can connect until the port is free or another is chosen, and KeePass is started
-again.
+starts and this window repeats it, with the reason. No client can connect until the port is freed or
+another port is chosen on this window, and KeePass is started again. Access permissions as the
+reason mean a port that Windows has reserved or that another program holds for itself, and another
+port is the way out there. Everything else still works: settings, authorities and profiles can all
+be changed.
 
 **A port can come from the environment instead**, as `KEEPASSGATE_PORT`, which is read when KeePass
 starts and only when no port has been chosen on this window. It has to name a port from 1024 to
