@@ -967,9 +967,9 @@ def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     expired: bool,
     asked: list[tuple[str, str]],
 ) -> None:
-    # Revoked on the Clients page, left refused by an earlier `not verified`, or expired, which is
-    # not dialed at all: what was asked for has happened, and a key kept for a certificate the gate
-    # refuses protects nothing, so it goes as it would after a `200`.
+    # Revoked on the Clients page, left refused by an earlier `not verified`, or expired by this
+    # machine's clock, which is not dialed at all and not reported as the gate's answer: a key kept
+    # for such a certificate protects nothing, so it goes as it would after a `200`.
     gate.handler = lambda path, body, client: (401, json.dumps({"error": "unpaired"}))
     where = tmp_path / "kept"
     stored = credentials_module.save(where, gate.port, bundle)
@@ -982,7 +982,9 @@ def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     printed = capsys.readouterr().out
     assert code == 0
     assert gate.requests == asked
-    assert "the gate already refuses CN=agent-invented" in printed
+    refused = "the gate already refuses CN=agent-invented"
+    assert (refused in printed) is not expired
+    assert ("by this machine's clock, so the gate was not asked" in printed) is expired
     assert f"removed what was stored in {where}" in printed
     assert not where.exists()
 

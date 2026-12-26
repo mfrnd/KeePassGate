@@ -63,6 +63,7 @@ from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
 from .client import (
+    CLOCK_LEEWAY,
     IDENTITY_PATH,
     STATUS_PATH,
     _Encrypted,
@@ -2028,13 +2029,22 @@ def _revoke(arguments: argparse.Namespace) -> int:
         # the key the audit's line for this revocation names.
         key = client.credentials.admission_key
         named = f"{client.credentials.subject} with database {client.credentials.database}"
+        expires = certificate_in(client.credentials.identity).not_valid_after_utc
+        expired = expires + CLOCK_LEEWAY < transport.now()
+        already = False
         try:
             client.revoke_certificate()
         except api.NotAdmitted:
-            already = True
-            outcome = f"the gate already refuses {named}, so there was nothing left to revoke"
+            if expired:
+                # Refused by this client, which asks the gate nothing with such a certificate.
+                outcome = (
+                    f"the certificate of {named} expired at {_moment(expires)} by this machine's "
+                    "clock, so the gate was not asked to take it away"
+                )
+            else:
+                already = True
+                outcome = f"the gate already refuses {named}, so there was nothing left to revoke"
         else:
-            already = False
             outcome = f"revoked {named}"
 
         # The certificate is given up whatever happens to the files, so a file that will not go is
@@ -2051,6 +2061,7 @@ def _revoke(arguments: argparse.Namespace) -> int:
         "database": client.credentials.database,
         "admissionKey": key,
         "alreadyRefused": already,
+        "expired": expired,
     }
     lines = [outcome, f"admission key: {key}"]
     if left is None:
@@ -2063,8 +2074,7 @@ def _revoke(arguments: argparse.Namespace) -> int:
 
     _report(
         f"the certificate is given up, and what was stored for it could not all be removed from "
-        f"{where}: {left}. Nothing can use it now, since the gate refuses the certificate: remove "
-        "that directory",
+        f"{where}: {left}. Nothing uses it any more: remove that directory",
     )
     return FAILED
 

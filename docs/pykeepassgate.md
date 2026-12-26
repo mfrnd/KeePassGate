@@ -279,9 +279,12 @@ certificate is already refused, `status` states so, and what the file keeps is t
 settle.
 
 A certificate the gate already refuses counts as given up, since that is what `revoke` asks for:
-a certificate of a client the operator revoked on the Clients page, a certificate an earlier
-`not verified` left refused, and a certificate that has expired, which is not dialed at all.
-`revoke` then removes the files as well, states the gate already refused it, and exits 0.
+a certificate of a client the operator revoked on the Clients page, and a certificate an earlier
+`not verified` left refused. `revoke` then removes the files as well, states the gate already
+refused it, and exits 0. It does the same for a certificate that has expired by this machine's
+clock, and states that the gate was not asked. A clock running ahead can be wrong about that, and
+the operator then takes the certificate away on the Clients page, by the admission key `revoke`
+prints.
 
 A file that will not go once the certificate is given up, such as a file held open on Windows,
 leaves the revocation standing, and every other file of the four goes all the same, so that what is

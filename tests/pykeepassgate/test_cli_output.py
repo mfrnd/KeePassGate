@@ -19,13 +19,14 @@ import subprocess
 import sys
 import types
 import warnings
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from cryptography.hazmat.primitives import serialization
 
-from pykeepassgate import __version__, cli
+from pykeepassgate import __version__, cli, transport
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.testing import FakeGate, Issued
 
@@ -377,6 +378,24 @@ def test_revoke_says_when_the_gate_refused_the_certificate_already(
     assert cli.main(["revoke", "--directory", str(kept), "-o", "json"]) == 0
 
     assert printed(capsys)["alreadyRefused"] is True
+
+
+def test_revoke_does_not_answer_for_the_gate_about_a_certificate_only_this_clock_calls_expired(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A clock running ahead of the gate's makes a certificate the gate admits look expired, and
+    # the gate, which was never asked, was reported as refusing it.
+    answering(gate, {"ok": True})
+    expires = credentials_module.certificate_in(kept / "identity.pem").not_valid_after_utc
+    monkeypatch.setattr(transport, "now", lambda: expires + timedelta(minutes=6))
+
+    assert cli.main(["revoke", "--directory", str(kept), "-o", "json"]) == 0
+
+    shown = printed(capsys)
+    assert shown["alreadyRefused"] is False
+    assert shown["expired"] is True
+    assert gate.requests == []
+    assert not kept.exists()
 
 
 @pytest.mark.parametrize(

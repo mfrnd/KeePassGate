@@ -163,7 +163,8 @@ gate admits this client.
 no other, so a certificate renewed from it stays admitted. Once the gate answers that this is
 saved, `revoke` removes what is stored for the certificate. When the gate does not confirm it,
 nothing is removed. A certificate the gate already refuses, taken away, of a client the operator
-revoked, or expired, counts as given up, and its files are removed as well. From a program,
+revoked, counts as given up, and so does a certificate that has expired by this machine's clock,
+which the gate is not asked about. The files of either are removed as well. From a program,
 `client.renew()` and `client.revoke_certificate()` ask the gate, and `api.forget(directory)`
 removes the files.
 
