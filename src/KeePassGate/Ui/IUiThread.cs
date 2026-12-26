@@ -237,24 +237,6 @@ namespace KeePassGate.Ui
             get { return t_holds > 0; }
         }
 
-        /// <summary>
-        /// Answers whether the calling thread may not wait for a file: it is KeePass's own, or it
-        /// is holding KeePass's thread still.
-        /// </summary>
-        /// <remarks>
-        /// What the audit asks of every line, to tell whether it may wait for room in the queue.
-        /// KeePass's window waits for its own thread, and for as long as a read holds that thread
-        /// it waits for the reader as well, so a line that waited on slow or unreachable storage
-        /// inside a hold held the window for that file, up to the hold's limit, and then cost the
-        /// request its answer. A request that changes nothing is decided inside one hold, and a
-        /// caller can make that record a decision as often as it asks.
-        /// </remarks>
-        /// <param name="keePass">The thread KeePass's windows belong to.</param>
-        internal static Func<bool> MayNotWait(Thread keePass)
-        {
-            return () => Thread.CurrentThread == keePass || Holding;
-        }
-
         public string Stalled
         {
             get

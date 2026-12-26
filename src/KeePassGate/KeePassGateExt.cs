@@ -471,11 +471,12 @@ namespace KeePassGate
                 // and nothing of the plugin's.
                 //
                 // The log hands every line to a writer of its own and waits for nothing. KeePass
-                // calls this on its own thread, which may not wait for a file, and neither may a
-                // thread holding it still for a read: a line the audit is given on either is queued
-                // for the audit's writer past the bound a connection's line waits at.
+                // calls this on its own thread, which may not wait for a file: a line the audit is
+                // given on it is queued for the audit's writer past the bound a connection's line
+                // waits at.
                 _log = new TraceGateLog();
-                var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
+                var keePass = System.Threading.Thread.CurrentThread;
+                Func<bool> mayNotWait = () => System.Threading.Thread.CurrentThread == keePass;
                 _incidents = new GateIncidents(_log);
 
                 // KeePass's own icons, lent to the tabs for as long as this plugin is loaded. The

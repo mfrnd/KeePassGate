@@ -2626,11 +2626,10 @@ answering, or for as long as a burst outruns the writer. Every line held to it i
 answered that a crash would lose: the bound is what that cost is counted in. A thousand is the burst
 a single client is allowed at once, so a client spending its whole burst against a writer that has
 stopped meets the bound and goes no further, and a thousand lines are well under a megabyte.
-**KeePass's own thread waits for nothing**, and nor does a thread holding it still for a read: what
-either records is queued past the bound at once, since a window waiting on the file is what handing
-lines over took away. That covers a pairing's, a renewal's and a client's own revocation's line as
-each lands, the operator's revocation at OK, a dialog taken away unanswered and every line about the
-store or an authority kept, and the audit asks `ControlUiThread.MayNotWait`, below. A pairing's line
+**KeePass's own thread waits for nothing**: what it records is queued past the bound at once, since a
+window waiting on the file is what handing lines over took away. That covers a pairing's, a
+renewal's and a client's own revocation's line as each lands, the operator's revocation at OK, a
+dialog taken away unanswered, and every line about the store or an authority kept. A pairing's line
 is queued that way before its client holds its certificate, so it still comes before that client's
 first request.
 
@@ -2651,13 +2650,9 @@ the loss the ruling refuses: the oldest takes a line already answered out of the
 newest leaves a request answered with no line at all. **A queue with no bound** answers every client
 while it grows, and loses every line in it to a crash, however many that has become.
 
-**A thread holding KeePass's thread still for a read may not wait on a file either**, since the
-window waits for the reader as it waits for its own thread. So the router keeps the lines of a
-request decided inside a hold, §119, and hands them over once the hold has ended, and they wait for
-room there. `ControlUiThread.MayNotWait` is the question the audit asks of every line it is given:
-KeePass's thread, or a thread inside a hold, queues its line past the bound rather than waiting for
-room, above. The plugin's log asked it as well, for the lines it then handed to a writer of its
-own, until it handed every line over, below.
+**No line is handed to the audit while a thread holds KeePass's thread still**, since the window
+waits for the reader as it waits for its own thread. The router keeps the lines of a request decided
+inside a hold, §119, and hands them over once the hold has ended, and they wait for room there.
 
 **The plugin's log waits for nothing, and past a bound of its own it drops lines and counts them**,
 the operator's ruling of 2026-12-21, which reverses a concession made with the audit's bound. Each
