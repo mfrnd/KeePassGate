@@ -56,6 +56,32 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_file_of_many_ledgers_and_deletion_records_is_read_in_bounded_time()
+        {
+            // A store under a key of its own that somebody made: thousands of ledgers, each naming
+            // a single identifier, and tens of thousands of deletion records under the tag of a
+            // version. It reads as any store does, and KeePass's thread is held for it. With each
+            // ledger asked about each identifier it took 7 seconds, and with a single list of
+            // their names a quarter of a second.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var tag = StoreComposer.Tag(key, "version");
+            var deletions = Enumerable.Range(0, 80000).Select(index => tag.Concat(Unplaced(index).Take(13)).ToArray()).ToList();
+            var candidates = new[] { versions.Candidate(Authority(0)) }
+                .Concat(Enumerable.Range(0, 8000).Select(index => versions.Candidate(
+                    StoreComposer.Ledger(key, new[] { Hex.Of(deletions[index]) }, Array.Empty<(string, string, string, string)>()))))
+                .ToList();
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce.Ledger.Present, Has.Count.EqualTo(8000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
+        }
+
+        [Test]
         public void A_file_of_many_statements_under_a_single_identifier_is_read_in_bounded_time()
         {
             // A summary entry somebody made: 9,000 items of certificates taken away, each under the
