@@ -1954,7 +1954,6 @@ def _status(arguments: argparse.Namespace) -> int:
 
 def _renew(arguments: argparse.Namespace) -> int:
     client = _open(arguments)
-    held = client.credentials.client_key
     renewal = client.renew(
         lifetime=arguments.lifetime, allow_shared_directory=arguments.allow_shared_directory
     )
@@ -1965,17 +1964,11 @@ def _renew(arguments: argparse.Namespace) -> int:
     document = _stored(renewed) | {
         "retired": None if renewal.retired is None else str(renewal.retired)
     }
-    lines = [f"renewed {renewed.subject} with database {renewed.database}"]
-    if renewed.client_key != held:
-        # The answer named a key other than the key stored for this client, and the renewal
-        # stored the answer's, which is the key the record carries: printed, since it is no
-        # longer the key `pair` or an earlier renewal printed. A key that stayed is not.
-        lines.append(f"client key:    {renewed.client_key}")
     _emit(
         arguments,
         document,
         [
-            *lines,
+            f"renewed {renewed.subject} with database {renewed.database}",
             # A new certificate is a new key, which the audit's line for this renewal names as
             # issued.
             f"admission key: {renewed.admission_key}",

@@ -78,12 +78,10 @@ the client stores it as it came, as `credentials.client_key`. A program compares
 computes it. The **admission key** is SHA-256 over the certificate the client was issued, in hex,
 which the audit names that certificate by, as `issued` on the line recording the approval and as
 `admissionKey` from its first request onwards, and which a renewal changes. Between them they are
-how the person running the client and the person at KeePass name the same program. `identity`
-prints both again later without connecting. `renew` prints the new certificate's admission key,
-and the client key above it when the gate's answer named a key other than the key stored, which
-the renewal then stores. `revoke` prints the admission key of the certificate it gave up. From a
-program the admission key is `credentials.admission_key`, read off the stored certificate, and
-`whoami` asks the gate for both.
+how the person running the client and the person at KeePass name the same program. `identity` prints
+both again later without connecting. `renew` prints the new certificate's admission key. `revoke`
+prints the admission key of the certificate it gave up. From a program the admission key is
+`credentials.admission_key`, read off the stored certificate, and `whoami` asks the gate for both.
 
 **Ask for a shorter certificate when a year is too long.** `--lifetime 30` on the command line, or
 `lifetime=timedelta(days=30)` from a program, asks for one that lasts thirty days. Anything from a
@@ -422,15 +420,10 @@ client trusts and hold this client's certificate or carry this client's key**, a
 renewal leaves there does. The authority is compared as the certificates each `authority.pem` holds,
 so a file a crash left missing its last line break, which still opens, trusts what the whole file
 trusts, while a file holding a second certificate after the first trusts another authority, and a
-file gone or holding none that reads tells nothing either way. A renewal stores the client key the
-gate's answer names in all three directories, which corrects a key stored wrong: the answer names
-the key the record carries. If the answer corrects the key, the copy of the old identity is written
-before the new identity, and otherwise the new identity goes first. So a renewed identity in
-`.renewing` under a key the identity in place does not carry is still this client's when the copy in
-`.retired` carries that key, which is what a renewal stopped before putting it in place leaves.
-Another client's identity kept in either directory, by a `--directory` naming that path, stops the
-renewal with nothing asked and nothing there touched, since presenting it would revoke it on the
-gate and forgetting it would remove its files.
+file gone or holding none that reads tells nothing either way. Another client's identity kept in
+either directory, by a `--directory` naming that path, stops the renewal with nothing asked and
+nothing there touched, since presenting it would revoke it on the gate and forgetting it would
+remove its files.
 
 **Renew before the certificate runs out.** The gate renews only a certificate it still admits, and
 one that has expired by the gate's clock is refused as it refuses a stranger. So this client asks

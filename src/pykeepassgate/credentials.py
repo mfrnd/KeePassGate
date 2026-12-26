@@ -803,28 +803,6 @@ def contents(
     }
 
 
-def carrying(held: dict[str, bytes], client_key: str) -> dict[str, bytes]:
-    """The four files of an identity as `held`, with `client.json` naming this client key.
-
-    For a renewal, which stores the key its answer names in the copy of the identity it renews
-    from, and the key stored before in the renewed identity when that copy cannot be made. The
-    other three files are left as they are, and so is a `client.json` that names the key already,
-    so that the files are then `held` byte for byte, and a `client.json` that does not read as an
-    object, which holds no key to correct: `load` refuses the copy as it refuses the original, and
-    a renewal that has its answer by then raises nothing of its own over it.
-    """
-    try:
-        details = json.loads(held[DETAILS_FILE].decode("utf-8"))
-    except (ValueError, RecursionError):
-        return held
-
-    if not isinstance(details, dict) or details.get("clientKey") == client_key:
-        return held
-
-    corrected = json.dumps(details | {"clientKey": client_key}, indent=2).encode("utf-8") + b"\n"
-    return held | {DETAILS_FILE: corrected}
-
-
 def load(directory: Path) -> Credentials:
     """Read back what `save` wrote.
 
