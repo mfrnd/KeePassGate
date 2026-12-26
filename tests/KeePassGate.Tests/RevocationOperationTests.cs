@@ -117,6 +117,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_revocation_whose_database_closed_under_it_is_answered_locked()
+        {
+            _authority.GiveUpAnswers = VaultWrite.Failed("the database closed");
+            var vault = new FakeVault();
+            vault.Lock();
+
+            using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                var context = new GateContext(Head("DELETE", 0), string.Empty, Paired(certificate));
+                new ServedDatabase(vault, _authority).PutOn(context);
+
+                _router.Handle(context);
+
+                Assert.That(context.Status, Is.EqualTo(503));
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
+            }
+        }
+
+        [Test]
         public void A_frozen_store_answers_a_certificate_given_up_frozen_and_takes_nothing_away()
         {
             // `STORE.md` §656: the certificate stays admitted until the operator gives the store
@@ -334,7 +353,7 @@ namespace KeePassGate.Tests
                 case "unverified":
                     return VaultWrite.Unverified("the file does not hold what was written");
                 case "failed":
-                    return VaultWrite.Failed("the database closed");
+                    return VaultWrite.Failed("KeePass answered the attempt with an error");
                 case "missing":
                     return VaultWrite.Missing();
                 default:

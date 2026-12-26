@@ -121,7 +121,12 @@ namespace KeePassGate.Pipeline
 
             if (written.IsFailed)
             {
-                context.Respond(500, HttpResponse.ErrorBody(InternalError));
+                // As every other write is answered where its database closed under it.
+                if (!ServedDatabase.TryAnswerLocked(context))
+                {
+                    context.Respond(500, HttpResponse.ErrorBody(InternalError));
+                }
+
                 return;
             }
 

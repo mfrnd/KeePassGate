@@ -405,11 +405,10 @@ paths:
             not as KeePass last read or wrote it, a save that failed part way among the causes: it
             is kept in the database in memory, which stays marked as changed, so the certificate is
             already refused and asking again is answered `401`, and whether the file keeps it is the
-            operator's to settle. `internal error` is usually a write that could not be attempted at
-            all, the database having closed under the request, or that went wrong before anything
-            was saved: KeePass answered the attempt with an error. A defect once the write is saved
-            is answered `internal error` too, with the certificate refused already, and asking again
-            is then answered `401`.
+            operator's to settle. `internal error` is usually a write that went wrong
+            before anything was saved: KeePass answered the attempt with an error. A defect once the
+            write is saved is answered `internal error` too, with the certificate refused already,
+            and asking again is then answered `401`.
           content:
             application/json:
               schema:
