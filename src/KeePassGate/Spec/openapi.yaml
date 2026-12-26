@@ -202,7 +202,9 @@ info:
     expiry once more, to the second, the first time. Such a request is checked
     as any update is, so a dialog open on the node still makes it `503 busy`, and then it writes
     nothing: no modification time, no usage count, no history revision, no save, and the same
-    `200`, because the node holds what the request asked it to hold. The comparison is made on
+    `200`, because the node holds what the request asked it to hold. That `200` is about the
+    database KeePass holds, which may hold an unsaved change of the operator's, and tells nothing
+    of the file. The comparison is made on
     KeePass's thread under the writer's lock, where the change itself would be made, so a write
     landing in between cannot make the answer wrong.
 
@@ -553,8 +555,9 @@ paths:
             has been taken back out; nothing was handed over, and the old certificate still works.
             The answer is the same when a trigger or another plugin closed the database inside the
             save, and the file may then hold the record, for a certificate nobody was given.
-            `internal error`: no certificate could be issued, or the record it renews would not say
-            what it holds.
+            `internal error`: no certificate could be issued, or what the record it renews
+            holds could not be read. A defect once the record is saved is answered `internal error` too: the
+            database then holds the record, for a certificate nobody was given.
           content:
             application/json:
               schema:
@@ -768,7 +771,9 @@ paths:
             record, for a certificate nobody was given. `internal error`: the operator approved and
             no certificate could be issued, because the authority's key would not sign or the
             authority has outlived its hundred years; the invitation is not spent, and the client
-            starts again from a hello.
+            starts again from a hello. A defect once the record is saved is answered `internal
+            error` too: the database then holds the record, for a certificate nobody was given,
+            and the invitation is spent.
           content:
             application/json:
               schema:
@@ -2874,8 +2879,7 @@ components:
         behind: the change was made, and the file read back after the save is not as KeePass last
         read or wrote it, since another program wrote over it or the save failed part way. Nothing
         knows whether the file holds the change, and it is not taken back out. A retry may make a
-        second copy, and what to do about it is the operator's, whom KeePass has warned when writing
-        failed. A pairing in the same situation is taken back out and answered `not recorded`
+        second copy, and what to do about it is the operator's, for whom the plugin's log records it. A pairing in the same situation is taken back out and answered `not recorded`
         instead, because a certificate whose record may not be on the disk may open nothing once
         KeePass restarts.
 
@@ -3084,7 +3088,8 @@ components:
         Sent again after a try whose answer never arrived, it means an earlier try landed, and
         the entry is under the identifier the key gives. Answered to the first try of a create,
         it means the identifier the key gives is already taken, which is all the gate knows:
-        make a new random key and create again. It is answered wherever that node is, the
+        make a new random key and create again. The answer is about the database KeePass holds:
+        after a `500 not verified`, it does not mean the file holds the entry. It is answered wherever that node is, the
         recycle bin and nodes this client cannot reach included, since the identifier is
         derived from this client's own key, and it tells nothing of where the node is or whether
         it is still there. Decided after every refusal about the body, so a body that can never

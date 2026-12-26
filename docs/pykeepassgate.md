@@ -862,7 +862,8 @@ Each of these needs the matching verb on the node it touches: `C` to create, `U`
 delete. See [`access-control.md`](access-control.md).
 
 **Each of these saves the whole database before it answers**, as KeePass's own Save does, so an
-answer is a change on the disk rather than one in memory. On a large database that save takes
+answer is a change on the disk rather than one in memory. An update naming only what the database
+holds already saves nothing. On a large database that save takes
 seconds, during which KeePass does not respond, and writes take their turn: one kept waiting more
 than 20 seconds behind others is `GateBusy`.
 [`architecture.md`](architecture.md#how-one-request-is-decided) states what else a save carries with

@@ -613,9 +613,9 @@ them finds one identifier and keeps the later entry.
 Every write goes through the plugin's single writer: it takes one lock, marshals to the thread that
 owns the database, makes the change, calls KeePass's own save, and does not answer until KeePass says
 there is nothing unsaved. A `200` that meant "in memory, maybe" would be a lie an agent cannot
-detect. What a client sees of that, a read meeting a change before its save lands and the revision
-a change leaves, is said to the client in the routing document's own description, `openapi.yaml`
-§501.
+detect. An update that asks for nothing new saves nothing, and its `200` is about the database
+KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a client
+meets that: a read that finds a change before its save lands, and the revision a change leaves.
 
 ## The version is the contract's §411
 
