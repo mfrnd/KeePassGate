@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -84,6 +85,20 @@ namespace KeePassGate.Tests
                     "Moves the names of replaced summary entries and of replaced versions into a record of their own, which "
                     + "takes in any earlier such record, and gives the store its room back under the key it has. Nothing a client "
                     + "reaches changes.")));
+            }
+        }
+
+        [Test]
+        public void The_table_s_gaps_are_the_page_s_scaled_ones()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            using (var panel = NewPanel())
+            {
+                panel.Scale(new SizeF(2F, 2F));
+                Front(panel);
+
+                Assert.That(ControlTree.FindByName<Label>(panel, "KpgFactItemsLabel").Margin.Right, Is.EqualTo(Spacing.Gap * 2));
             }
         }
 

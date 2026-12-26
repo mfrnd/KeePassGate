@@ -934,6 +934,20 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_earlier_certificate_is_indented_by_the_page_s_scaled_gap()
+        {
+            var first = Record("agent-fictitious", "ops");
+
+            using (var list = new ClientList(Allows, Allows, Allows))
+            {
+                list.Scale(new SizeF(2F, 2F));
+                list.Fill(new AdmissionListing(new[] { Renewal(first), first }, true), null, null, null);
+
+                Assert.That(Grid(list).Rows[1].Cells[0].Style.Padding.Left, Is.EqualTo(Spacing.Gap * 4));
+            }
+        }
+
+        [Test]
         public void The_answer_is_on_the_client_s_own_row_and_an_earlier_certificate_carries_none()
         {
             // `STORE.md` §648: an answer is about the client, so its red and its line are on the

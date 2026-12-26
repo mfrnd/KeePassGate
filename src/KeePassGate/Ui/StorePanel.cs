@@ -835,7 +835,7 @@ namespace KeePassGate.Ui
                 _history.Text = page.History;
                 _history.Visible = page.History.Length > 0;
                 _tableShown = page.Rows != null;
-                _history.Margin = new Padding(_tableShown ? Spacing.Gap : 0, 0, 0, Spacing.Gap);
+                _history.Margin = new Padding(_tableShown ? _table.Margin.Bottom : 0, 0, 0, _history.Margin.Bottom);
                 Tooltips.Set(_tips, _history, page.HistoryHelp);
                 _line.Text = page.Line;
                 _line.Visible = page.Line.Length > 0;
@@ -944,7 +944,8 @@ namespace KeePassGate.Ui
                 _table.RowCount = rows.Count;
                 for (var at = 0; at < rows.Count; at++)
                 {
-                    var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, Spacing.Gap, 0), AnchorStyles.Left);
+                    // The table's own gap, which was scaled with the page: these cells are made after.
+                    var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, _table.Margin.Bottom, 0), AnchorStyles.Left);
                     var value = Cell(rows[at].ControlName(true), rows[at].Value, new Padding(0), AnchorStyles.Right);
                     var named = RowNames.ToList().IndexOf(rows[at].Name);
                     var help = rows[at].Help ?? (named < 0 ? null : RowHelp[named]);

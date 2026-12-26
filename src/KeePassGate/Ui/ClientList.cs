@@ -1176,7 +1176,7 @@ namespace KeePassGate.Ui
         /// A row's shape: indented under its client where it is not the client's own row, and an X
         /// only where pressing it revokes a client.
         /// </summary>
-        private static void Shape(DataGridViewRow row, ClientListRow listed)
+        private void Shape(DataGridViewRow row, ClientListRow listed)
         {
             if (!listed.Own)
             {
@@ -1190,9 +1190,13 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How far a further row of a group is indented under the client's own row.
+        /// The indent of a further row of a group under the client's own row: twice the page's own
+        /// gap, which was scaled with the page.
         /// </summary>
-        private const int Indent = Spacing.Gap * 2;
+        private int Indent
+        {
+            get { return Padding.Top * 2; }
+        }
 
         private ListGrid BuildGrid()
         {
