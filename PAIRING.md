@@ -1353,15 +1353,15 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   Approve part ways**: an approval that meets a busy KeePass or a busy writer is held and written
   when the client asks again, while a refusal has no later request to be written on, the client
   being answered `403 refused` at once, so every cause above holds it for this session alike. The
-  operator is told at once, by a message of the plugin's own under its name, shown once the dialog
-  has closed and KeePass is not part way through work of its own: "The answer to the renewal was not
-  written: " and the writer's reason, then "Renewal stays refused until KeePass exits." **Where the
-  save ran and the file does not hold what KeePass wrote**, the answer is not taken back out: it
-  stays in the open database, in force, with the database marked, as a change made through the API
-  stays, and the message reads "The save of the answer to the renewal could not be confirmed: " and
-  the reason. The client is answered `403 refused` whatever came of the write, and nothing waits for
-  a later save: no listener on KeePass's saves writes an answer, and nothing is told at exit. Held
-  by `RenewalHandlerTests` and
+  operator is told at once, by a message of the plugin's own under its name, shown once no dialog of
+  a request stands and KeePass is not part way through work of its own: "The answer to the renewal
+  was not written: " and the writer's reason, then "Renewal stays refused until KeePass exits."
+  **Where the save ran and the file does not hold what KeePass wrote**, the answer is not taken back
+  out: it stays in the open database, in force, with the database marked, as a change made through
+  the API stays, and the message reads "The save of the answer to the renewal could not be
+  confirmed: " and the reason. The client is answered `403 refused` whatever came of the write, and
+  nothing waits for a later save: no listener on KeePass's saves writes an answer, and nothing is
+  told at exit. Held by `RenewalHandlerTests` and
   `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told`.
   **This reverses holding an answer the database could not take in the plugin's memory for the next
   save of its database**, the plugin's own writes from 2026-10-14 and every save from 2026-11-04,

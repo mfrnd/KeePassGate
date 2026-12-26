@@ -559,11 +559,9 @@ namespace KeePassGate.Bridge
         /// changed under the plugin, and never from a connection: a connection noticing the state
         /// answers `503` and raises nothing.
         ///
-        /// **Every database is marked before any is asked about**, so that a round started while
-        /// a chooser is open, which its modal loop allows, finds nothing to ask on top of it. A
-        /// round that ends part way through gives the mark back with <see cref="AskAgain"/>, and
-        /// so does a round that finds a new state under a question still standing about the
-        /// state before it.
+        /// **Every database is marked before any is asked about**, and a round that ends part way
+        /// through, or comes while a question stands, gives the marks of the databases it did not
+        /// reach back with <see cref="AskAgain"/>.
         /// </remarks>
         public IReadOnlyList<PwDatabase> Unasked()
         {

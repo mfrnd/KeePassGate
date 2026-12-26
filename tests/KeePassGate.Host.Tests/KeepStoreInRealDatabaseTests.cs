@@ -53,6 +53,7 @@ namespace KeePassGate.Host.Tests
             _dialogs = new GroupDialogs(_windows, NullGateLog.Instance);
             _dialogs.Start();
             _owner = new Form();
+            _ = _owner.Handle;
             _prompt = new TellingPrompt();
             _saves = 0;
         }
@@ -435,12 +436,23 @@ namespace KeePassGate.Host.Tests
                     return ourKey;
                 };
 
-                Assert.That(chooser.Ask(ours.Database), Is.Null);
+                chooser.AskAll();
                 Assert.That(_prompt.Told, Is.Null);
                 using (var reading = Store(ours).Read())
                 {
                     Assert.That(reading.State, Is.EqualTo(StoreState.Split), "nothing was kept");
                 }
+
+                // KeePass left this database open, its save question canceled, so the question has
+                // to come back without an unlock.
+                var again = 0;
+                chooser.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    again++;
+                    return null;
+                };
+                chooser.AskAll();
+                Assert.That(again, Is.EqualTo(1), "asked again at the next round");
             }
         }
 
@@ -476,7 +488,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(reading.Standing, Has.Count.EqualTo(3));
                 }
 
-                chooser.AskAll();
+                AuthorityChooserInRealDatabaseTests.Comes(() => asked.Count == 2, "the chooser asks again by itself");
                 Assert.That(asked, Is.EqualTo(new[] { 2, 3 }), "the question put again, over three keys");
                 using (var reading = Store(ours).Read())
                 {

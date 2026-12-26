@@ -62,6 +62,7 @@ namespace KeePassGate.Host.Tests
                 delegate { return new List<PwDatabase> { _database.Database }; }, _writer, NullGateLog.Instance);
 
             _owner = new Form();
+            _ = _owner.Handle;
             _prompt = new TellingPrompt();
             _chooser = new AuthorityChooser(
                 new NoEvents(), _targets, _writer, _owner, null, _prompt, null, NullGateLog.Instance);
@@ -544,8 +545,16 @@ namespace KeePassGate.Host.Tests
                 "nothing was kept");
             Assert.That(_prompt.Told, Is.Null);
 
+            // KeePass left this database open, its save question canceled, so the question has to
+            // come back without an unlock.
+            _chooser.AskWhichToKeep = (choice, name) =>
+            {
+                _asked++;
+                return null;
+            };
             ((IApprovalScreen)_chooser).Locked();
-            Assert.That(_chooser.Ask(_database.Database), Is.Null, "a lock with no question standing closes nothing");
+            _chooser.AskAll();
+            Assert.That(_asked, Is.EqualTo(2), "asked again at the next round");
         }
 
         [Test]
@@ -570,6 +579,8 @@ namespace KeePassGate.Host.Tests
         public void Cancel_serves_nothing_and_is_not_asked_again_for_the_same_authorities()
         {
             _chooser.AskAll();
+            _chooser.AskAll();
+            StoreSeeds.Name(Store(), "agent");
             _chooser.AskAll();
 
             Assert.That(_asked, Is.EqualTo(1), "once per state: the tab is where it is asked again");
@@ -622,8 +633,7 @@ namespace KeePassGate.Host.Tests
                 "and nothing else is, since the answer was about a database that is no longer there");
             Assert.That(_prompt.Told, Is.Null, "the operator is asked again rather than sent to the tab");
 
-            // The round a moment later.
-            _chooser.AskAll();
+            Comes(() => listed.Count == 2, "the round a moment later");
 
             Assert.That(listed.Count, Is.EqualTo(2), "the authorities the database holds now are asked about");
             Assert.That(listed[1], Is.EquivalentTo(new[] { first, second, third }));
@@ -656,7 +666,7 @@ namespace KeePassGate.Host.Tests
             };
 
             _chooser.AskAll();
-            _chooser.AskAll();
+            Comes(() => listed.Count == 2, "the round a moment later");
             _chooser.AskAll();
 
             Assert.That(listed, Is.EqualTo(new[] { 2, 3 }), "each set once, the set that arrived among them");
@@ -742,8 +752,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(Retired(second), Is.False);
                 Assert.That(_prompt.Told, Is.Null);
 
-                chooser.AskAll();
-
+                Comes(() => listed.Count == 2, "no round was announced, so the chooser asks again by itself");
                 Assert.That(listed, Is.EqualTo(new[] { 2, 3 }));
             }
         }
@@ -853,7 +862,7 @@ namespace KeePassGate.Host.Tests
                 {
                     Assert.Throws<InvalidOperationException>(() => chooser.AskAll(), "not caught on the way");
 
-                    chooser.AskAll();
+                    Comes(() => asked == 2, "the round a moment later");
                     Assert.That(asked, Is.EqualTo(2), "the database the failed round never reached is asked");
 
                     chooser.AskAll();
@@ -1063,8 +1072,9 @@ namespace KeePassGate.Host.Tests
         public void KeePass_busy_with_something_of_its_own_is_waited_for_rather_than_asked_through()
         {
             // The writer's own question, which is what the answer would be refused on.
+            var busy = "KeePass is synchronizing";
             var writer = new DatabaseWriter(
-                CurrentThread.Instance, database => { }, () => "KeePass is synchronizing", null, null, _dialogs,
+                CurrentThread.Instance, database => { }, () => busy, null, null, _dialogs,
                 NullGateLog.Instance);
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance);
@@ -1077,9 +1087,116 @@ namespace KeePassGate.Host.Tests
             using (chooser)
             {
                 chooser.AskAll();
-            }
+                Assert.That(_asked, Is.Zero);
 
+                busy = null;
+                Comes(() => _asked == 1, "asked once KeePass is free, with nothing announced");
+            }
+        }
+
+        [Test]
+        public void An_approval_dialog_standing_is_waited_for_rather_than_asked_over()
+        {
+            // The approval dialog is in front of the operator with a countdown running. A question
+            // over it disables it, so that it can be neither answered nor leave at its end.
+            var standing = "a request is in front of the operator";
+            _chooser.Approving = () => standing;
+
+            _chooser.AskAll();
             Assert.That(_asked, Is.Zero);
+
+            standing = null;
+            Comes(() => _asked == 1, "asked once the dialog has gone, with nothing announced");
+        }
+
+        [Test]
+        public void A_question_about_another_database_waits_for_the_question_standing_and_for_its_message()
+        {
+            // A modal question over a modal question: the later question took the place of the
+            // earlier in the chooser's own account, so a lock closed only the later. An entry's
+            // dialog open on an authority not kept has the first answer refused and told.
+            using (var second = TemporaryDatabase.New())
+            {
+                Undecided(second);
+                second.Save();
+
+                var databases = new List<PwDatabase> { _database.Database };
+                var asked = new List<string>();
+                var over = new List<string>();
+                using (var targets = new OpenDatabaseTargets(delegate { return databases.ToList(); }, _writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(new NoEvents(), targets, _writer, _owner, null, _prompt, null, NullGateLog.Instance))
+                {
+                    _database.Database.Name = "First";
+                    second.Database.Name = "Second";
+                    chooser.AskWhichToKeep = (choice, name) =>
+                    {
+                        asked.Add(name);
+                        if (asked.Count == 1)
+                        {
+                            databases.Add(second.Database);
+                            chooser.AskAll();
+                            Pumped(AuthorityChooser.Retry + AuthorityChooser.Retry);
+                            over.AddRange(asked.Skip(1));
+                            return _candidates[0];
+                        }
+
+                        return null;
+                    };
+                    chooser.After = Waited;
+                    _prompt.Telling = () =>
+                    {
+                        Pumped(AuthorityChooser.Retry + AuthorityChooser.Retry);
+                        over.AddRange(asked.Skip(1));
+                    };
+
+                    using (var icons = new ImageList())
+                    using (var form = new PwEntryForm())
+                    {
+                        form.InitEx(
+                            _database.RootGroup.FindEntry(EntryOf(_candidates[1]), true),
+                            PwEditMode.EditExistingEntry, _database.Database, icons, false, false);
+                        GlobalWindowManager.AddWindow(form);
+                        try
+                        {
+                            chooser.AskAll();
+                        }
+                        finally
+                        {
+                            GlobalWindowManager.RemoveWindow(form);
+                        }
+                    }
+
+                    Assert.That(_prompt.Told, Does.Contain("was not kept"));
+                    Assert.That(over, Is.Empty, "nothing came up over the question or over its message");
+                    Comes(() => asked.Count == 2, "and the second database is asked about afterwards");
+                    Assert.That(asked, Is.EqualTo(new[] { "First", "Second" }));
+                }
+            }
+        }
+
+        [Test]
+        public void A_choice_refused_for_a_moment_is_tried_again_on_the_chooser_s_own_timer()
+        {
+            // The timer itself, which every other test replaces.
+            var refused = 0;
+            var writer = new DatabaseWriter(
+                CurrentThread.Instance, database => { }, () => _asked > 0 && refused++ == 0 ? "KeePass is saving" : null,
+                null, null, _dialogs, NullGateLog.Instance);
+            using (var chooser = new AuthorityChooser(new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
+            {
+                chooser.AskWhichToKeep = (choice, name) =>
+                {
+                    _asked++;
+                    return _candidates[0];
+                };
+                chooser.AskAll();
+                Assert.That(Retired(_candidates[1]), Is.False, "refused at first");
+                Comes(() => Retired(_candidates[1]), "and kept at the next try");
+
+                Third();
+                chooser.AskAll();
+                Assert.That(_asked, Is.EqualTo(2), "an answer that landed holds no later question back");
+            }
         }
 
         [Test]
@@ -1108,8 +1225,7 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            // The round a moment later, with the synchronize over.
-            _chooser.AskAll();
+            Comes(() => _asked == 1, "the round a moment later, with the synchronize over");
 
             Assert.That(_asked, Is.EqualTo(1));
             Assert.That(_prompt.Told, Is.Null);
@@ -1133,8 +1249,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(_asked, Is.Zero, "nobody is asked inside a merge");
             Assert.That(Retired(_candidates[1]), Is.False);
 
-            // The round a moment later, with the merge over.
-            _chooser.AskAll();
+            Comes(() => _asked == 1, "the round a moment later, with the merge over");
 
             Assert.That(_asked, Is.EqualTo(1));
             Assert.That(Retired(_candidates[1]), Is.True);
@@ -1272,6 +1387,35 @@ namespace KeePassGate.Host.Tests
                 release.Set();
                 other.Join(TimeSpan.FromSeconds(10));
             }
+        }
+
+        /// <summary>Pumps KeePass's thread, where the chooser's own timers tick, for this long.</summary>
+        private static void Pumped(TimeSpan time)
+        {
+            Comes(time, () => false);
+        }
+
+        /// <summary>Pumps until the chooser itself has brought this about.</summary>
+        internal static void Comes(Func<bool> about, string expected)
+        {
+            Assert.That(Comes(TimeSpan.FromSeconds(10), about), Is.True, expected);
+        }
+
+        private static bool Comes(TimeSpan within, Func<bool> about)
+        {
+            var spent = System.Diagnostics.Stopwatch.StartNew();
+            while (!about())
+            {
+                if (spent.Elapsed > within)
+                {
+                    return false;
+                }
+
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+
+            return true;
         }
 
         /// <summary>The chooser's timer, as a wait where the test stands.</summary>

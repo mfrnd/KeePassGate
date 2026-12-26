@@ -104,7 +104,6 @@ namespace KeePassGate.Bridge
         private readonly IOperatorPrompt _prompt;
         private readonly GateIncidents _incidents;
         private readonly IGateLog _log;
-        private readonly HashSet<PwDatabase> _asking = new HashSet<PwDatabase>();
 
         /// <summary>
         /// The databases whose store's question was dismissed, each asked again at the next open,
@@ -115,6 +114,16 @@ namespace KeePassGate.Bridge
         private readonly HashSet<Timer> _shortly = new HashSet<Timer>();
 
         private Timer _later;
+
+        /// <summary>
+        /// The question standing, and the work on its answer still waiting for a timer, counted:
+        /// nothing else is asked until both are over.
+        /// </summary>
+        private int _asking;
+
+        /// <summary>The reason the last round waited for, logged once for as long as it lasts.</summary>
+        private string _waitsFor;
+
         private bool _started;
         private bool _disposed;
 
@@ -224,61 +233,73 @@ namespace KeePassGate.Bridge
         /// </summary>
         public void AskAll()
         {
-            // The writer's own question about KeePass, the progress window among its answers, so
-            // that what holds the question back and what refuses its answer cannot differ.
-            var busy = ((IWriterState)_writer).Interrupting();
+            var busy = Busy();
             if (busy != null)
             {
-                // Asked again shortly rather than now, because a choice made now would be refused
-                // for exactly this reason and the operator would be asked for nothing.
-                _log.Info("the authority chooser waits, because " + busy);
+                // Asked again shortly rather than now. An answer given while KeePass is part way
+                // through something would be refused for exactly that, and a question over an
+                // approval dialog would hold the dialog's answer and its countdown.
+                if (!string.Equals(busy, _waitsFor, StringComparison.Ordinal))
+                {
+                    _log.Info("the authority chooser waits, because " + busy);
+                }
+
+                _waitsFor = busy;
                 Later();
                 return;
             }
 
+            _waitsFor = null;
+
+            // Nothing is asked on top of a question standing, of an answer still being tried or of
+            // a message about either, whichever database each is about.
             var unasked = _targets.Unasked();
-            for (var next = 0; next < unasked.Count; next++)
+            var next = 0;
+            try
             {
-                if (_dismissed.Contains(unasked[next]))
+                while (next < unasked.Count && _asking == 0)
                 {
-                    // A store's question the operator dismissed: its mark back, and asked again at
-                    // the next open, unlock or save, which clears this.
-                    _targets.AskAgain(new[] { unasked[next] });
-                    continue;
-                }
-
-                if (_asking.Contains(unasked[next]))
-                {
-                    // The authorities changed under a question that is standing, or under an
-                    // answer still being tried. Nothing is asked on top of either, so the new
-                    // state gets its mark back and is asked about a moment from now, and a
-                    // moment after that for as long as the earlier question lasts.
-                    _targets.AskAgain(new[] { unasked[next] });
-                    Later();
-                    continue;
-                }
-
-                var asked = false;
-                try
-                {
-                    Ask(unasked[next]);
-                    asked = true;
-                }
-                finally
-                {
-                    // Nothing is caught here: what was thrown reaches `Unattended`, which counts it
-                    // as an incident, as it always did. The databases after this database were
-                    // marked with it and never asked, so they get the mark back and are asked a
-                    // moment from now, while this database waits for its state to change, as a
-                    // Cancel does.
-                    if (!asked)
+                    var database = unasked[next++];
+                    if (_dismissed.Contains(database))
                     {
-                        _targets.AskAgain(unasked.Skip(next + 1));
-                        Later();
+                        // A store's question the operator dismissed: its mark back, and asked again
+                        // at the next open, unlock or save, which clears this.
+                        _targets.AskAgain(new[] { database });
+                        continue;
                     }
+
+                    Ask(database);
+                }
+            }
+            finally
+            {
+                // The databases not reached were marked with the others, so they get the mark back
+                // and are asked a moment from now: an earlier question has yet to end, or a defect
+                // ended the round. Nothing catches the defect here: it reaches `Unattended`, which counts
+                // it, and the database it was about waits for its state to change, as a Cancel does.
+                if (next < unasked.Count)
+                {
+                    _targets.AskAgain(unasked.Skip(next));
+                    Later();
                 }
             }
         }
+
+        /// <summary>
+        /// The reason nothing is put in front of the operator now, or null: the writer's own question
+        /// about KeePass, the progress window among its answers, so that a question is held back for
+        /// the reason its answer would be refused for, and an approval dialog.
+        /// </summary>
+        private string Busy()
+        {
+            return ((IWriterState)_writer).Interrupting() ?? Approving?.Invoke();
+        }
+
+        /// <summary>
+        /// Whether a pairing or a renewal is in front of the operator, as a reason to wait, or null.
+        /// Settable since the prompt is no part of what a test of the chooser is about.
+        /// </summary>
+        internal Func<string> Approving { get; set; }
 
         /// <summary>
         /// Asks about one database, and writes the answer through the writer.
@@ -286,12 +307,12 @@ namespace KeePassGate.Bridge
         /// <returns>What happened, or null when nothing was chosen or nothing was asked.</returns>
         public AuthorityChange Ask(PwDatabase database)
         {
-            if (database == null || !database.IsOpen || !_asking.Add(database))
+            if (database == null || !database.IsOpen || _asking > 0)
             {
                 return null;
             }
 
-            var trying = false;
+            _asking++;
             try
             {
                 IReadOnlyList<string> offered;
@@ -316,10 +337,9 @@ namespace KeePassGate.Bridge
                 {
                     // Tried again rather than told at once: the writer refuses while another write
                     // holds it or KeePass is busy, and neither is something the operator should
-                    // have to choose again for. The database stays marked as being asked about, so
-                    // nothing asks it again in the meantime.
+                    // have to choose again for. The question counts as standing until then, so that
+                    // nothing is asked in the meantime.
                     _log.Info(Because(store, "the " + Subject(store) + " the operator chose could not be kept yet, so it is tried again", kept));
-                    trying = true;
                     TryAgain(database, chosen, offered, store, kept, Elapsed());
                 }
 
@@ -327,11 +347,25 @@ namespace KeePassGate.Bridge
             }
             finally
             {
-                if (!trying)
-                {
-                    _asking.Remove(database);
-                }
+                _asking--;
             }
+        }
+
+        /// <summary>More work on an answer a moment from now, the question standing until it ran.</summary>
+        private void AfterAWhile(Action work)
+        {
+            _asking++;
+            After(KeepEvery, () =>
+            {
+                try
+                {
+                    work();
+                }
+                finally
+                {
+                    _asking--;
+                }
+            });
         }
 
         /// <summary>
@@ -375,13 +409,12 @@ namespace KeePassGate.Bridge
                 return;
             }
 
-            After(KeepEvery, () =>
+            AfterAWhile(() =>
             {
                 var kept = database.IsOpen ? Kept(database, chosen, offered, store) : last;
                 if (kept.Succeeded)
                 {
                     _log.Info("the " + Subject(store) + " the operator chose was kept once the writer was free");
-                    _asking.Remove(database);
                     if (store)
                     {
                         AuthoritiesNext(database);
@@ -452,7 +485,6 @@ namespace KeePassGate.Bridge
         /// </remarks>
         private void PutAgain(PwDatabase database, string chosen, bool store)
         {
-            _asking.Remove(database);
             if (store)
             {
                 PutStoreAgain(database);
@@ -539,15 +571,15 @@ namespace KeePassGate.Bridge
         /// as long as it was left, and the file was written the moment it was closed. So the
         /// message waits, asking the writer's own question about KeePass every
         /// <see cref="KeepEvery"/>. Nothing is tried again meanwhile: the answer was given up when
-        /// <see cref="KeepTrying"/> passed, and the database stays marked as being asked about
-        /// until the operator has been told.
+        /// <see cref="KeepTrying"/> passed, and the question counts as standing until the operator
+        /// has been told, so that no other question comes up over the message.
         /// </remarks>
         /// <param name="waiting">
         /// Whether this is a later look at a message already held back.
         /// </param>
         private void NotKept(PwDatabase database, AuthorityChange kept, bool store, bool waiting)
         {
-            if (database.IsOpen && ((IWriterState)_writer).Interrupting() != null)
+            if (database.IsOpen && Busy() != null)
             {
                 if (!waiting)
                 {
@@ -558,11 +590,9 @@ namespace KeePassGate.Bridge
                         kept));
                 }
 
-                After(KeepEvery, () => NotKept(database, kept, store, true));
+                AfterAWhile(() => NotKept(database, kept, store, true));
                 return;
             }
-
-            _asking.Remove(database);
 
             if (!database.IsOpen)
             {
@@ -677,32 +707,47 @@ namespace KeePassGate.Bridge
             }
 
             offered = choice.Offered;
+            var chosen = Answered(database, false, name => AskWhichToKeep(choice, name));
+            if (chosen == null && !_withdrawn)
+            {
+                _log.Info("the operator kept no authority, so the database is still not served");
+            }
 
+            return chosen;
+        }
+
+        /// <summary>
+        /// The answer to a question put about this database, or null where the operator gave none
+        /// or a lock or a close took the question away.
+        /// </summary>
+        /// <remarks>
+        /// **A question taken away gives the database's mark back**, since the lock that took it
+        /// need not have locked this database: KeePass leaves a database open whose save question
+        /// was canceled or whose save failed, and nothing else would ask about it again.
+        /// </remarks>
+        private string Answered(PwDatabase database, bool store, Func<string, string> ask)
+        {
             string chosen;
             _standing = database;
             _withdrawn = false;
             try
             {
-                chosen = AskWhichToKeep(choice, new OpenDatabase(database).Name);
+                chosen = ask(new OpenDatabase(database).Name);
             }
             finally
             {
                 _standing = null;
             }
 
-            if (_withdrawn)
+            if (!_withdrawn)
             {
-                _log.Info("the question of which authority to keep was closed by a lock or a close, " +
-                          "so it is asked again when the database is open");
-                return null;
+                return chosen;
             }
 
-            if (chosen == null)
-            {
-                _log.Info("the operator kept no authority, so the database is still not served");
-            }
-
-            return chosen;
+            _targets.AskAgain(new[] { database });
+            _log.Info("the question of which " + Subject(store) + " to keep was closed by a lock or a close, " +
+                      "so it is asked again at the next open, unlock or save");
+            return null;
         }
 
         /// <summary>
@@ -715,26 +760,8 @@ namespace KeePassGate.Bridge
             offered = choice.Listed;
             _log.Info("the store chooser asks which of " + choice.Options.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " stores to keep");
 
-            string chosen;
-            _standing = database;
-            _withdrawn = false;
-            try
-            {
-                chosen = AskWhichStoreToKeep(choice, new OpenDatabase(database).Name);
-            }
-            finally
-            {
-                _standing = null;
-            }
-
-            if (_withdrawn)
-            {
-                _log.Info("the question of which store to keep was closed by a lock or a close, " +
-                          "so it is asked again when the database is open");
-                return null;
-            }
-
-            if (chosen == null)
+            var chosen = Answered(database, true, name => AskWhichStoreToKeep(choice, name));
+            if (chosen == null && !_withdrawn)
             {
                 Dismissed(database);
                 _log.Info("the operator kept no store, so the database is still not served; it is asked again " +

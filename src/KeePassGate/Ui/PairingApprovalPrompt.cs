@@ -345,6 +345,19 @@ namespace KeePassGate.Ui
         internal const string Untold = "the operator could not be told of an answer to a renewal that was not kept as given";
 
         /// <summary>
+        /// The reason another window of the plugin's own waits, or null: a dialog here is in front
+        /// of the operator. Asked on KeePass's thread, where every dialog is shown.
+        /// </summary>
+        /// <remarks>
+        /// A message or a question raised over the dialog would disable it, so that it could be
+        /// neither answered nor leave at the end of its countdown.
+        /// </remarks>
+        internal string Standing()
+        {
+            return _showing == null ? null : "a request is in front of the operator";
+        }
+
+        /// <summary>
         /// KeePass is locking: the dialog on the screen, if any, closes as unanswered.
         /// </summary>
         /// <remarks>

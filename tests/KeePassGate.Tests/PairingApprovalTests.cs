@@ -5081,6 +5081,7 @@ namespace KeePassGate.Tests
         {
             // `PAIRING.md` §308. The dialog holds no lock off, so a lock can fall under it, and
             // it used to stay up offering an Approve over a locked database.
+            string standing = null;
             var prompt = new PairingApprovalPrompt(CurrentThread.Instance, _log);
             prompt.RenewalDialog = (request, timeout) =>
             {
@@ -5095,6 +5096,7 @@ namespace KeePassGate.Tests
                         timer.Tick += delegate
                         {
                             timer.Stop();
+                            standing = prompt.Standing();
                             prompt.Locked();
                         };
 
@@ -5108,6 +5110,8 @@ namespace KeePassGate.Tests
 
             var answer = prompt.Ask(Renewal(), Timeout, Ample);
 
+            Assert.That(standing, Is.Not.Null, "a message or a question of the plugin's waits for the dialog");
+            Assert.That(prompt.Standing(), Is.Null, "and no longer once it has gone");
             Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Locked));
             Assert.That(answer.Shown, Is.True, "a dialog the lock closed was put to the operator");
             Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("closed unanswered"));

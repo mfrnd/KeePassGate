@@ -986,19 +986,17 @@ namespace KeePassGate
             // dialog a lock or a close takes away is written down by the prompt as it goes. And
             // KeePass's own picture for Synchronize, which Refresh on the pairing dialog shows.
             // And the message of a standing answer to a renewal that was not kept as given, shown
-            // over the main window once the dialog has closed and KeePass is not part way through
-            // work of its own, asked as the writer asks it before a write.
+            // over the main window once no dialog of the prompt stands and KeePass is not part way
+            // through work of its own, asked as the writer asks it before a write.
             var watch = _groupDialogs;
             var prompt = new PairingApprovalPrompt(
-                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
-            {
-                Messages = new FreeMessage(
-                    mainWindow,
-                    new MessageBoxPrompt(),
-                    () => Interrupting(mainWindow) ?? (watch == null ? null : watch.Working()),
-                    _incidents,
-                    _log),
-            };
+                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log);
+            prompt.Messages = new FreeMessage(
+                mainWindow,
+                new MessageBoxPrompt(),
+                () => prompt.Standing() ?? Interrupting(mainWindow) ?? (watch == null ? null : watch.Working()),
+                _incidents,
+                _log);
             var router = GateOperations.Router(
                 GateVersion.Current,
                 GateVersion.Revision,
@@ -1045,7 +1043,10 @@ namespace KeePassGate
                 () => _audit == null ? null : _audit.Path,
                 new MessageBoxPrompt(),
                 _incidents,
-                _log);
+                _log)
+            {
+                Approving = prompt.Standing,
+            };
 
             // The listener is asked for each time rather than handed over once. That is about
             // construction order rather than about rebinding, which never happens: the port is

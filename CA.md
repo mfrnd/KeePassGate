@@ -350,6 +350,10 @@ KeePass's own thread, as the queue of turns does, `DESIGN.md` §119. A merge ano
 raises none of KeePass's signals and pumps as any merge does, and the answer to this question is
 the one write that takes no turn, so nothing else kept it, or the question, out of such a merge.
 
+**The dialog waits for the plugin's own windows as well**: for an approval dialog, which a question
+over it would disable while its countdown runs, for a question about another database, and for the
+message that an answer was not kept. A lock therefore has a single question to close.
+
 **An answer retires nothing the dialog did not list.** KeePass raises a periodic trigger under a
 dialog the plugin does not register, so a synchronize can run while the dialog stands and bring an
 authority it does not list, or a retirement, which is another copy's answer. Keeping wrote to
