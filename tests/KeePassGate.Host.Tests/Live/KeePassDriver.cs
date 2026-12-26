@@ -847,18 +847,25 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Presses a button by its caption. Safe through the accessibility tree because these
-        /// buttons open no modal dialog of their own.
+        /// Presses a button by its control name, or by its caption where the button is not the
+        /// plugin's own. Safe through the accessibility tree because these buttons open no modal
+        /// dialog of their own. Waited for until it is enabled, since Approve on an approval dialog
+        /// takes no press for its first second and has another caption for as long.
         /// </summary>
-        public bool PressButton(AutomationElement dialog, string caption)
+        public bool PressButton(AutomationElement dialog, string wanted)
         {
             var button = Uia.WaitForOrNull(
-                () => Uia.Descendant(dialog, ControlType.Button, name => Strip(name) == caption),
+                () =>
+                {
+                    var found = Uia.ById(dialog, ControlType.Button, wanted)
+                                ?? Uia.Descendant(dialog, ControlType.Button, name => Strip(name) == wanted);
+                    return found != null && found.Current.IsEnabled ? found : null;
+                },
                 TimeSpan.FromSeconds(10));
 
             if (button == null)
             {
-                _diagnostics.AppendLine("no button called '" + caption + "'. Buttons: " +
+                _diagnostics.AppendLine("no enabled button called '" + wanted + "'. Buttons: " +
                                         Uia.Describe(dialog, ControlType.Button));
                 return false;
             }

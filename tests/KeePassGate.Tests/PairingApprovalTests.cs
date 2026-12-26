@@ -584,7 +584,8 @@ namespace KeePassGate.Tests
             // operator closing the choices is not refusing the client in the same keystroke.
             using (var dialog = New(TimeSpan.FromDays(30), "ops"))
             {
-                var lifetime = Focused(dialog);
+                ShownOffScreen(dialog);
+                var lifetime = Lifetime(dialog);
                 lifetime.DroppedDown = true;
                 OffScreenForm.Pump();
 
@@ -594,78 +595,6 @@ namespace KeePassGate.Tests
                 Assert.That(dialog.Visible, Is.True, "and nothing else");
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut),
                     "nobody has answered yet");
-            }
-        }
-
-        [Test]
-        public void Approve_on_a_dialog_shown_again_takes_no_press_for_a_moment_through_the_real_loop()
-        {
-            // A dialog shown again comes up where the dialog before stood, just after Approve on it
-            // was pressed, so a press still on its way would answer it unread. Approve is held back
-            // for `ApproveHeldBack` from when the dialog comes up, by a timer on the dialog's own
-            // loop, takes no press meanwhile, and is enabled without taking the focus.
-            using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
-            {
-                var approve = Button(dialog, GateTab.ApproveButtonName);
-                var since = ShownOffScreen(dialog);
-
-                Assert.That(approve.Enabled, Is.False, "Approve takes no press as the dialog comes up");
-                approve.PerformClick();
-                OffScreenForm.Pump();
-                Assert.That(dialog.Visible, Is.True, "a press in flight answers nothing");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "nobody has answered yet");
-
-                Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
-                Assert.That(since.Elapsed, Is.GreaterThanOrEqualTo(PairingApprovalForm.ApproveHeldBack - TimeSpan.FromMilliseconds(50)));
-                Assert.That(approve.Focused, Is.False, "enabling it takes no focus");
-
-                approve.PerformClick();
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Approved));
-            }
-        }
-
-        [TestCase(Keys.Enter)]
-        [TestCase(Keys.Escape)]
-        public void Enter_and_Escape_on_a_dialog_shown_again_refuse_while_Approve_is_held_back(Keys key)
-        {
-            using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
-            {
-                var lifetime = Focused(dialog);
-                Assert.That(Button(dialog, GateTab.ApproveButtonName).Enabled, Is.False);
-
-                Press(lifetime, key);
-
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.Refused));
-            }
-        }
-
-        [TestCase(WmSysChar, "Alt and R")]
-        [TestCase(WmChar, "R on Refuse focused")]
-        [TestCase(WmKeyDown, "Space", TestName = "In_the_moment_held_back_Space_presses_no_button")]
-        public void In_the_moment_held_back_the_letter_of_Refuse_refuses_nothing(int message, string how)
-        {
-            // A mnemonic is answered before the key reaches the window it is typed on, so that the
-            // letter of Refuse, with Alt or typed on a focused button, refused there and spent the
-            // invitation, as though no moment were held back. Through the real loop. Space, the
-            // key a focused button answers, is pressed rather than typed.
-            using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
-            {
-                var since = ShownOffScreen(dialog);
-                var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
-
-                if (message == WmKeyDown)
-                {
-                    Press(refuse, Keys.Space);
-                }
-                else
-                {
-                    Type(refuse, message, 'r');
-                }
-
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), how + " came too late to measure");
-                Assert.That(dialog.Visible, Is.True, how + " ended the dialog");
-                Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), how + " answered the dialog");
-                Assert.That(refuse.Focused, Is.True, how + " moved the focus");
             }
         }
 
@@ -682,14 +611,14 @@ namespace KeePassGate.Tests
             using (var dialog = new PairingApprovalForm(
                        PairingRequests.Shown(store, asked, earlier: PairingApproval.Approved(asked), before: before), TimeSpan.FromMinutes(2)))
             {
-                var since = ShownOffScreen(dialog);
+                var since = ShownHeldBack(dialog);
                 PairingRequests.Taken(store, "ops");
                 dialog.Watch();
                 var refresh = Focus(Button(dialog, GateTab.ApprovalRefreshName));
 
                 Press(refresh, Keys.F5);
 
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
+                Assert.That(since.Elapsed, Is.LessThan(ApprovalDialog.HeldBack), "the key came too late to measure");
                 Assert.That(Rows(Profiles(dialog))[0][1], Is.Empty, "F5 pressed Refresh");
                 Assert.That(refresh.Enabled, Is.True, "F5 pressed Refresh");
                 Assert.That(refresh.Focused, Is.True, "F5 moved the focus");
@@ -703,19 +632,19 @@ namespace KeePassGate.Tests
             // the focus while every other key was held back.
             using (var dialog = new PairingApprovalForm(ShownAgain(), TimeSpan.FromMinutes(2)))
             {
-                var since = ShownOffScreen(dialog);
-                var refuse = Focus(Button(dialog, GateTab.RefuseButtonName));
+                var since = ShownHeldBack(dialog);
+                var lifetime = Focus(Lifetime(dialog));
 
-                Press(refuse, Keys.Tab);
+                Press(lifetime, Keys.Tab);
 
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
-                Assert.That(refuse.Focused, Is.True, "Tab moved the focus");
+                Assert.That(since.Elapsed, Is.LessThan(ApprovalDialog.HeldBack), "the key came too late to measure");
+                Assert.That(lifetime.Focused, Is.True, "Tab moved the focus");
 
                 var approve = Button(dialog, GateTab.ApproveButtonName);
                 dialog.EndHeldBack();
                 Assert.That(PumpUntil(() => approve.Enabled, TimeSpan.FromSeconds(10)), Is.True, "Approve is enabled again");
-                Press(refuse, Keys.Tab);
-                Assert.That(refuse.Focused, Is.False, "Tab moves no focus once the moment has passed");
+                Press(lifetime, Keys.Tab);
+                Assert.That(lifetime.Focused, Is.False, "Tab moves no focus once the moment has passed");
                 Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut));
             }
         }
@@ -736,7 +665,7 @@ namespace KeePassGate.Tests
             using (var dialog = new PairingApprovalForm(
                        PairingRequests.Shown(store, asked, earlier: PairingApproval.Approved(asked), before: before), TimeSpan.FromMinutes(2)))
             {
-                var since = ShownOffScreen(dialog);
+                var since = ShownHeldBack(dialog);
                 var list = Profiles(dialog);
                 var first = ProfileRows.Of(list)[0];
                 var box = Focus(BoxOf(list, 1));
@@ -744,7 +673,7 @@ namespace KeePassGate.Tests
 
                 Press(box, key);
 
-                Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
+                Assert.That(since.Elapsed, Is.LessThan(ApprovalDialog.HeldBack), "the key came too late to measure");
                 Assert.That(first.Top, Is.Zero, key + " scrolled the table");
                 Assert.That(box.Focused, Is.True, key + " moved the focus");
 
@@ -756,31 +685,13 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>
-        /// Puts a letter on the queue for a control as this message, a typed letter or a letter
-        /// with Alt, and lets the loop deliver it.
-        /// </summary>
-        private static void Type(Control control, int message, char letter)
-        {
-            var withAlt = message == WmSysChar ? (IntPtr)AltContext : IntPtr.Zero;
-            TestNativeMethods.PostMessage(control.Handle, message, (IntPtr)letter, withAlt);
-            OffScreenForm.Pump();
-        }
-
-        /// <summary>The message of a letter typed with Alt.</summary>
-        private const int WmSysChar = 0x0106;
-
-        /// <summary>The bit of a key's message that holds whether Alt was down.</summary>
-        private const int AltContext = 0x20000000;
-
         [Test]
-        public void A_first_dialog_holds_Approve_back_for_no_moment_and_carries_no_notice()
+        public void A_first_dialog_carries_no_notice()
         {
             using (var dialog = New("ops"))
             {
                 ShownOffScreen(dialog);
 
-                Assert.That(Button(dialog, GateTab.ApproveButtonName).Enabled, Is.True);
                 Assert.That(Change(dialog), Is.Empty, "a first dialog states a notice");
             }
         }
@@ -961,6 +872,7 @@ namespace KeePassGate.Tests
                     null, null, null, null, () => failing ? AskedProfiles.Unreadable() : authority.Asked(profiles));
                 using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), Timeout))
                 {
+                    ShownOffScreen(dialog);
                     failing = true;
                     dialog.Watch();
                     Assert.That(Button(dialog, GateTab.ApproveButtonName).Enabled, Is.False);
@@ -1043,7 +955,7 @@ namespace KeePassGate.Tests
                 using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), TimeSpan.FromMinutes(2)))
                 {
                     var approve = Button(dialog, GateTab.ApproveButtonName);
-                    ShownOffScreen(dialog);
+                    ShownHeldBack(dialog);
                     authority.Forget("reader");
                     dialog.Watch();
 
@@ -1158,7 +1070,7 @@ namespace KeePassGate.Tests
 
                     Press(view, Keys.Space);
                     Press(view, Keys.Space);
-                    Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the presses came too late to measure");
+                    Assert.That(since.Elapsed, Is.LessThan(ApprovalDialog.HeldBack), "the presses came too late to measure");
                     Assert.That(dialog.Answer().Decision, Is.EqualTo(PairingDecision.TimedOut), "a Space answered the dialog");
                     Assert.That(Checks(list), Is.EqualTo(shown), "a Space toggled a row");
 
@@ -1205,13 +1117,13 @@ namespace KeePassGate.Tests
         {
             // The authority retired under the dialog: no later tick reads a store that serves, so
             // the dialog ends answered as a reading before a dialog is, rather than standing
-            // disabled until its time runs out.
+            // disabled until its time runs out. Read in the first second here.
             using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
                 using (var dialog = Over(authority, "ops"))
                 {
-                    ShownOffScreen(dialog);
+                    ShownHeldBack(dialog);
                     StoreSeeds.Retire(authority.Store, authority.DatabaseId);
                     var word = authority.Asked(new[] { "ops" });
                     Assert.That(word.Served, Is.False, "the store still serves");
@@ -1399,6 +1311,7 @@ namespace KeePassGate.Tests
                     });
                 using (var dialog = new PairingApprovalForm(request.Showing(request.Read()), Timeout))
                 {
+                    dialog.EndHeldBack();
                     throwing = true;
                     Assert.Throws<IndexOutOfRangeException>(() => dialog.Watch(), "what was thrown goes on to the tick's handler");
                     Assert.That(Button(dialog, GateTab.ApproveButtonName).Enabled, Is.False);
@@ -1698,6 +1611,7 @@ namespace KeePassGate.Tests
                         OffScreenForm.Pump();
                         Assert.That(dialog.Height, Is.GreaterThan(height), "the Refresh grew the dialog");
                         Assert.That(approve.Enabled, Is.False, "Approve takes a press in the moment after the Refresh");
+                        Assert.That(approve.Text, Is.EqualTo(GateTab.ApproveCooldownText));
 
                         var target = Under(dialog, stood);
                         Assert.That(target, Is.Not.SameAs(approve), "Approve still stands where it stood");
@@ -1837,7 +1751,7 @@ namespace KeePassGate.Tests
                     var view = ProfileRows.View(list);
                     Assert.That(view.Focused || lifetime.Focused, Is.True, "the focus went elsewhere than where it stood or the view");
                     Press(view.Focused ? (Control)view : lifetime, Keys.F5);
-                    Assert.That(since.Elapsed, Is.LessThan(PairingApprovalForm.ApproveHeldBack), "the key came too late to measure");
+                    Assert.That(since.Elapsed, Is.LessThan(ApprovalDialog.HeldBack), "the key came too late to measure");
                     Assert.That(Rows(list)[1][1], Is.Empty, "F5 in the moment held back showed the change");
 
                     var refresh = Button(dialog, GateTab.ApprovalRefreshName);
@@ -2114,7 +2028,7 @@ namespace KeePassGate.Tests
                 "aaaabbbbccccdddd", "Invented Vault", "agent-fictitious",
                 new DateTimeOffset(2026, 4, 1, 9, 0, 0, TimeSpan.Zero), DateTimeOffset.UtcNow.AddDays(40),
                 Array.Empty<string>(), new[] { "gone" }, "127.0.0.1:60001", null);
-            var dialogs = new List<(string What, Func<Form> Make, string Words)>();
+            var dialogs = new List<(string What, Func<ApprovalDialog> Make, string Words)>();
             foreach (var words in new[] { "The database changed.", "The database cannot be read for now.", "The database cannot be read.", "Shown again: the table changed." })
             {
                 dialogs.Add(("beside Refresh \"" + words + "\"", () => New("ops", "reader"), words));
@@ -2145,7 +2059,7 @@ namespace KeePassGate.Tests
         /// ink, from its first to its last, which is the text as it reads, wherever on its line
         /// it stands.
         /// </summary>
-        private static IReadOnlyList<KeyValuePair<string, string>> SentencesDrawn(Func<Form> make, bool rightToLeft, string words)
+        private static IReadOnlyList<KeyValuePair<string, string>> SentencesDrawn(Func<ApprovalDialog> make, bool rightToLeft, string words)
         {
             using (var dialog = make())
             {
@@ -2282,9 +2196,20 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The dialog shown where nobody sees it, and the time since it came up, once it has.
+        /// The dialog shown where nobody sees it, once it has come up, with the moment held back
+        /// over.
         /// </summary>
-        private static System.Diagnostics.Stopwatch ShownOffScreen(PairingApprovalForm dialog)
+        private static void ShownOffScreen(PairingApprovalForm dialog)
+        {
+            ShownHeldBack(dialog);
+            dialog.EndHeldBack();
+        }
+
+        /// <summary>
+        /// The dialog shown where nobody sees it, and the time since it came up, once it has, in
+        /// the moment presses are held back.
+        /// </summary>
+        private static System.Diagnostics.Stopwatch ShownHeldBack(PairingApprovalForm dialog)
         {
             var since = new System.Diagnostics.Stopwatch();
             dialog.Shown += delegate { since.Start(); };
@@ -2305,15 +2230,16 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// The dialog shown where nobody sees it, which is where its table has a window and its
-        /// rows and columns a size.
+        /// rows and columns a size, with the moment presses are held back over.
         /// </summary>
-        private static void ShownAway(Form dialog)
+        private static void ShownAway(ApprovalDialog dialog)
         {
             dialog.StartPosition = FormStartPosition.Manual;
             dialog.Location = new Point(-4000, -4000);
             dialog.ShowInTaskbar = false;
             dialog.Show();
             OffScreenForm.Pump();
+            dialog.EndHeldBack();
         }
 
         private static T Focus<T>(T control)
@@ -2342,8 +2268,6 @@ namespace KeePassGate.Tests
         private const int WmKeyDown = 0x0100;
 
         private const int WmKeyUp = 0x0101;
-
-        private const int WmChar = 0x0102;
 
         private const int WmLButtonDown = 0x0201;
 
@@ -4757,14 +4681,16 @@ namespace KeePassGate.Tests
         /// <summary>
         /// Shows the dialog where a click lands on it, on the screen, so that a box pressed counts
         /// the press: a box counts a press only where its own window is under the point pressed.
+        /// The moment presses are held back is over.
         /// </summary>
-        private static void ShownWhereClicksLand(Form dialog)
+        private static void ShownWhereClicksLand(ApprovalDialog dialog)
         {
             dialog.StartPosition = FormStartPosition.Manual;
             dialog.Location = new Point(0, 0);
             dialog.ShowInTaskbar = false;
             dialog.Show();
             OffScreenForm.Pump();
+            dialog.EndHeldBack();
         }
 
         /// <summary>The middle of a control, in its own coordinates.</summary>

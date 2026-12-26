@@ -1057,7 +1057,7 @@ namespace KeePassGate.Host.Tests.Live
             // Refused, not approved. The dialog is what this picture is of; the client in the list
             // below comes from the seed, and approving as well would put two in a list the
             // documentation describes as holding one.
-            Assert.That(driver.PressButton(approval, GateTab.RefuseButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.PressButton(approval, GateTab.RefuseButtonName), Is.True, driver.Diagnostics);
             Assert.That(asking.Join(TimeSpan.FromSeconds(60)), Is.True,
                 "the client was still waiting after the operator answered");
         }

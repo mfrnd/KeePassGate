@@ -448,6 +448,7 @@ namespace KeePassGate.Ui
 
             buttons.Controls.Add(_refuse);
             buttons.Controls.Add(approve);
+            HoldBack(approve);
             footer.Controls.Add(buttons, 1, 0);
             layout.Controls.Add(footer);
 

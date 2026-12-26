@@ -372,7 +372,7 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(Uia.Describe(dialog, ControlType.Text), Does.Contain("agent-fictitious"),
                 "the dialog does not say who is asking");
 
-            Assert.That(driver.PressButton(dialog, GateTab.ApproveButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.PressButton(dialog, GateTab.ApproveButtonName), Is.True, driver.Diagnostics);
             Assert.That(asking.Join(TimeSpan.FromSeconds(60)), Is.True,
                 "the client was still waiting after the operator answered");
             Assert.That(failed, Is.Null, "the renewal failed after the operator answered: " + failed);
@@ -585,7 +585,7 @@ namespace KeePassGate.Host.Tests.Live
                 (failed == null ? string.Empty : "The request failed first: " + failed + " ") +
                 driver.Diagnostics);
 
-            Assert.That(driver.PressButton(dialog, GateTab.RefuseButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.PressButton(dialog, GateTab.RefuseButtonName), Is.True, driver.Diagnostics);
             Assert.That(renewing.Join(TimeSpan.FromSeconds(60)), Is.True,
                 "the client was still waiting after the operator answered");
             Assert.That(failed, Is.Null, "the renewal failed after the operator answered: " + failed);
