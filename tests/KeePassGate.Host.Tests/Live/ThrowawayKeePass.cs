@@ -1911,6 +1911,9 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
+        /// <summary>The benchmarks of the key derivation, of which the fastest counts.</summary>
+        private const int KeyMeasurements = 3;
+
         /// <summary>
         /// Makes deriving the database's key take about <paramref name="time"/> on this machine,
         /// before KeePass is started.
@@ -1921,9 +1924,12 @@ namespace KeePassGate.Host.Tests.Live
         /// KeePassLib's own benchmark rather than given as a number of rounds, which one machine
         /// gets through in no time and another takes far longer over. AES-KDF, whose rounds were
         /// measured to go at the same speed with KeePass's native library beside KeePassLib and
-        /// without it, so that what this process calibrates is what KeePass spends. **Every open
-        /// and save of the file after this takes that long as well**, this process's own among
-        /// them, so a fixture reads what it needs from the file first.
+        /// without it, so that what this process calibrates is what KeePass spends. Measured
+        /// <see cref="KeyMeasurements"/> times and the most rounds kept, since a benchmark that
+        /// shares the processor with other programs counts too few, and the save is then over
+        /// sooner than asked. **Every open and save of the file after this takes that long as
+        /// well**, this process's own among them, so a fixture reads what it needs from the file
+        /// first.
         /// </remarks>
         public void DeriveTheKeyFor(TimeSpan time)
         {
@@ -1931,7 +1937,10 @@ namespace KeePassGate.Host.Tests.Live
             try
             {
                 database.Open(IOConnectionInfo.FromPath(DatabasePath), NewKey(), null);
-                database.KdfParameters = new AesKdf().GetBestParameters((uint)time.TotalMilliseconds);
+                database.KdfParameters = Enumerable.Range(0, KeyMeasurements)
+                    .Select(_ => new AesKdf().GetBestParameters((uint)time.TotalMilliseconds))
+                    .OrderByDescending(measured => measured.GetUInt64(AesKdf.ParamRounds, 0))
+                    .First();
                 database.Save(null);
             }
             finally
