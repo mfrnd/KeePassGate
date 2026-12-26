@@ -583,7 +583,7 @@ namespace KeePassGate.Ui
                                     _unanswered = null;
                                 }
                             },
-                            wait + Grace);
+                            wait - waiting.Elapsed + Grace);
                     }
                     catch (Exception error) when (Expected.OfUserInterface(error))
                     {
