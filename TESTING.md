@@ -164,8 +164,8 @@ of a profile's rule and of a node's switch and the tags of the profiles' names a
 decided and the model's profiles and letters. They are regenerated there and never from this
 side, offline, by
 `uv run --no-project python -I -X utf8 spikes/storage/probes/store-as-a-whole/vectors.py`, and the
-JSON file is that command's output with `--readings`, byte for byte, so a reader checks it with
-the one command. The three words of the measured reading's status are written as the product's
+JSON file is that command's output with `--bins --readings`, byte for byte, so a reader checks it
+with the one command. The three words of the measured reading's status are written as the product's
 states by the script's `STATES` table. `tests/Shared/StoreMeaningVectors.json`, small stores and
 what the measured reading found in force in each, and stores of rules in a tree with what the
 model gives at each node, is the same script's output with `--meanings`, byte for byte, at its
@@ -192,7 +192,13 @@ and synchronized, ends with the names the model named and the same records in bo
 merge in the fourth is held by what is present after it rather than by what it deleted, since the
 model derives a summary entry's identifier from its height and the product does not.
 
-**The three files as they stand are the refinement's**, in which a version names in `lost` the
+**Every file as it stands is printed at the commit `9d488737` with `--bins`**, which plays and reads
+everything at format 2 with the records of a recycle bin: beside `--readings`, `--meanings`,
+`--records`, `--carried` and `--trimmed` for the files of those names, and beside `--writes --split`
+and a directory for the files of the writes, where the seal's takes `--trim-writes` as well. The
+options and commits named beside each family are those that first made it.
+
+**The three files hold the refinement**, in which a version names in `lost` the
 lost versions it settles apart from the versions it replaces in `after`: the same script's output
 with `--lost` beside `--records`, `--meanings` and `--writes`, byte for byte, at its commit
 `c0c17f01`, which reads and plays every vector with `model/crdt_model.py` and `probe/read.py` as
@@ -237,17 +243,19 @@ KeePass's tree they come in and the path of the group each sits in, made when as
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
 and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
-`answers`, `seal`, `starts`, `restates`, `compaction` or `auto` and a comma. They are what the same
-script writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and
-answers as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`,
+`answers`, `seal`, `starts`, `restates`, `compaction`, `auto` or `keeps` and a comma. They are what
+the same script writes with `--writes --split`: `Acts` and the families of rules, form, lost
+versions and answers as `--restates` writes them at its commit `dc0ef020`, into its record
+`recorded-families`,
 where `compare_families.py` holds each sequence to be the same bytes as in the single file
 `--writes` prints; the families of the seal, of a store started again, of what the seal restates and
 of the compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
-`recorded-seal-ledger`; and the family of the compaction at the plugin's own write as `--auto`
-writes it, into its record `recorded-auto`. Each file's `about` is the text every family shares and
-the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the writes
-`tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays a
-sequence twice.
+`recorded-seal-ledger`; the family of the compaction at the plugin's own write as `--auto` writes
+it, into its record `recorded-auto`; and the family of a store kept among several as `--keep-stops`
+writes it, into its record `recorded-keeps-stop`. Each file's `about` is the text every family
+shares and the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the
+writes `tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays
+a sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
