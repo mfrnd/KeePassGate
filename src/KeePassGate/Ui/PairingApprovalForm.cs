@@ -1661,6 +1661,9 @@ namespace KeePassGate.Ui
         /// arrives looking exactly like a press on the title bar and would spend the invitation of
         /// an operator who was never there. What separates them is whether an answer has already
         /// been given, which is what `Decide` records.
+        ///
+        /// **Windows ending the session needs nobody at the screen**, so that close, the only one
+        /// `CloseReason` does tell apart, answers nothing.
         /// </remarks>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -1675,7 +1678,10 @@ namespace KeePassGate.Ui
                     return;
                 }
 
-                Decide(PairingDecision.Refused);
+                if (e.CloseReason != CloseReason.WindowsShutDown)
+                {
+                    Decide(PairingDecision.Refused);
+                }
             });
         }
 
