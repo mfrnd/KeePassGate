@@ -245,7 +245,7 @@ namespace KeePassGate.Ui
                 // A gap above and below, like the first thing on every other page of this tab. The
                 // nudge comes off the top, because what has to sit a gap below the page's edge is
                 // the label's text rather than the row holding it: added to it instead, this page
-                // opens five pixels lower than the other two and the tab reads ragged as the
+                // opens five pixels lower than the others and the tab reads ragged as the
                 // pages are changed.
                 Padding = new Padding(0, Spacing.Gap - Nudge, 0, Spacing.Gap)
             };

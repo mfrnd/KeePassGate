@@ -24,7 +24,8 @@ namespace KeePassGate.Ui
     ///
     /// **A text whose every line was laid out by hand is handed to <see cref="Laid"/>**, which
     /// folds nothing: a key of sixty-four characters has no space to fold at, and folded onto a
-    /// line of its own leaves its label behind.
+    /// line of its own leaves its label behind. The tooltip of a row of a `ListView` is Windows'
+    /// own, which folds at 400 pixels, so there a key does go onto the line below its label.
     ///
     /// Folded on characters rather than on measured pixels, because a tooltip is drawn in whatever
     /// font the desktop gives it and this has no window to ask. What that costs is a ragged right

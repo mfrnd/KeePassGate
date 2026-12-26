@@ -1686,8 +1686,8 @@ namespace KeePassGate.Ui
         /// **And one name is not always one client**: a client chooses its own name when it pairs,
         /// and nothing holds two programs to different ones, such as one program on two machines.
         /// Those are two clients, and where two of them share a name each is named with the start
-        /// of its client key as the Clients page shows it, "agent (3f2a9c1e)", so a sentence naming
-        /// them names two clients the operator can tell apart.
+        /// of its client key, "agent (3f2a9c1e)", as the Assignments page names them, so a sentence
+        /// naming them names two clients the operator can tell apart.
         /// </remarks>
         internal static IReadOnlyList<string> ClientNames(IEnumerable<AdmissionRecord> records)
         {

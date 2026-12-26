@@ -91,7 +91,7 @@ namespace KeePassGate.Ui
     ///
     /// **A group is kept by the client key, never by the name.** A name is the program's own
     /// choice and need not be unique, so two clients under one name are two groups, each named with
-    /// the start of its client key, "agent (3f2a9c1e)", the way the Clients page tells them apart.
+    /// the start of its client key, "agent (3f2a9c1e)". The Clients page has the key in its tooltip.
     ///
     /// **The group's key is on its first line only**, so that where one group ends is seen down
     /// the column, and a line is drawn under each group so that it is seen across it as well. What

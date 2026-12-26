@@ -22,13 +22,9 @@ namespace KeePassGate.Ui
         /// Tells the operator something there is no answer to, and waits for them to acknowledge it.
         /// </summary>
         /// <remarks>
-        /// Asked for a gate that could not take its port, a port the operator has just changed on
-        /// the window under Tools, an authority the operator chose that could not be kept, rules
-        /// an OK on a group or entry dialog did not keep, and a standing answer to a renewal that
-        /// the database did not take, or whose save was not confirmed, once the renewal dialog has
-        /// closed. None is a question, because nothing the operator can answer here would change
-        /// the outcome, and none is a log line either, because the consequence lasts and the
-        /// person it affects is the person in front of the screen.
+        /// For an outcome that lasts and that no answer given here would change, such as a port the
+        /// gate could not take or a choice of the operator's that could not be kept. A line in the
+        /// log alone would not reach the operator, who is in front of the screen.
         /// </remarks>
         void Tell(string title, string news);
     }

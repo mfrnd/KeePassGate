@@ -129,9 +129,9 @@ namespace KeePassGate.Ui
         private bool _authorityHeld;
 
         /// <summary>
-        /// Why the store keeps the invite button off, as the band over it states it, or null: a
-        /// full store, which the gate answers a pairing `frozen` over, and a compaction waiting
-        /// over a full store, `STORE.md` §643. Kept for the reason <see cref="_offered"/> is.
+        /// The line in the band while a full store keeps the invite button off, or null: the gate
+        /// answers a pairing `frozen` over it, `STORE.md` §643. Kept for the reason
+        /// <see cref="_offered"/> is.
         /// </summary>
         private string _storeNotice;
 
@@ -1390,10 +1390,6 @@ namespace KeePassGate.Ui
             {
                 using (var ground = CompactionGround(stored))
                 {
-                    // Choose store is hidden while a store started again or a seal waits: the
-                    // pages read the new store, and a keep would keep a store the start sets aside;
-                    // a seal and a keep are each written first, and neither behind the other,
-                    // `STORE.md` §625 and §649.
                     // The history limits read at every drawing, as the store is: as the dialog's
                     // Advanced tab shows them once its tabs have been switched, where its controls
                     // are found, and otherwise as the database holds them, `OnDialogTabChanged`.
@@ -1511,16 +1507,8 @@ namespace KeePassGate.Ui
                 _invite.Enabled = _invitations != null && description.CanInvite
                     && !AuthorityIsWaiting && !ProfilesAreWaiting && _storeNotice == null;
 
-                // A code that is no longer outstanding is a code that has been spent, has run out,
-                // or belonged to an authority that has since been deleted or replaced. In every one
-                // of those the box stops showing it: leaving it there put a code on screen beside a
-                // line saying there is none, and the one on screen was the one that no longer
-                // works, which is exactly the string somebody would copy and hand over.
-                //
-                // **Asked of the invitations rather than of the sentence.** Comparing the line
-                // against one of the things it can say missed the other two, and the case it missed
-                // by name was a deleted authority, where the box kept a code for something that no
-                // longer exists.
+                // The codes the box and its line show are the codes of the authority the gate
+                // serves, which is not the authority a change waiting on this dialog leaves.
                 _authorityHeld = reading != null && reading.IsPresent;
                 if (!AuthorityIsWaiting)
                 {
@@ -1599,7 +1587,7 @@ namespace KeePassGate.Ui
                 // The profiles page only while it is the page in front. It counts every rule in the
                 // tree and every record, which on a large database is the slowest thing on the tab,
                 // and like every page it is read again whenever it is brought forward. Drawn on
-                // every redraw, it was counted for each button on the other two pages and twice as
+                // every redraw, it was counted for each button on the other pages and twice as
                 // the dialog was built, once by its own constructor and once by this panel's.
                 if (InFront(GateTab.ProfilesPageName))
                 {
@@ -1619,9 +1607,9 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **One band, whichever reason applies**, because they answer one question and the page
-        /// is 449 by 314. Three kinds share it: an authority waiting for this dialog's OK, a store
-        /// the gate answers a pairing `frozen` over, full or waiting for a compaction at OK, and a
-        /// profile list waiting for OK. Each is shown, because a dead button with no sentence
+        /// is 449 by 314. Three kinds share it: an authority waiting for this dialog's OK, a full
+        /// store the gate answers a pairing `frozen` over, and a profile list waiting for OK. Each
+        /// is shown, because a dead button with no sentence
         /// anywhere on the tab about it leaves the operator nothing to act on.
         ///
         /// The authority comes first, because it is the one that stops a code resolving at all.
@@ -2874,9 +2862,8 @@ namespace KeePassGate.Ui
         /// whatever its record says. The clients page asked the first alone, and a record
         /// carrying this authority's own host certificate, or a certificate not valid yet, was
         /// listed as a client admitted until next year: a page promising access nobody has. Such
-        /// records arrive by a recreate or a delete landing while a pairing does, by a merge or a
-        /// partial restore carrying records past the authority that made sense of them, by a file
-        /// edited by hand, and, for the dates, by a clock that is wrong on one of two machines
+        /// records arrive by a merge or a partial restore carrying records past the authority that
+        /// made sense of them, by a file edited by hand, and, for the dates, by a clock that is wrong on one of two machines
         /// sharing a file. The last date, the end, is the one the list shows, and it says
         /// "expired" through `CertificateValidity` as the gate does.
         ///

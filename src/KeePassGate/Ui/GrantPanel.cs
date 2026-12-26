@@ -1908,10 +1908,9 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            // The heading is a bin rather than a word. What the column is for is one idea, and a
-            // picture carries it in the width the column already has; a word would be a word the
-            // column then has to be wide enough for, on a table whose other two are the ones with
-            // something to say. The words it holds are its name to a screen reader, and are never
+            // The heading is a bin rather than a word: a picture carries the column's one idea in
+            // the width the column already has, and a word would take its width from the columns
+            // that hold text. The words it holds are its name to a screen reader, and are never
             // drawn, bin or no bin.
             if (e.RowIndex < 0)
             {
