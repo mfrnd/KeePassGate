@@ -982,7 +982,11 @@ namespace KeePassGate.Host.Tests
             return new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
                 After = Waited,
-                AskWhichToKeep = (choice, name) => throw new AssertionException("no authority is asked about over a split store"),
+                AskWhichToKeep = (choice, name) =>
+                {
+                    Assert.Fail("no authority is asked about over a split store");
+                    return null;
+                },
             };
         }
 
