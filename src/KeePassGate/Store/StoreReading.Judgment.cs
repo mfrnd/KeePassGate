@@ -340,8 +340,8 @@ namespace KeePassGate.Store
                 if (damage.Count > 0)
                 {
                     return Stopped(
-                        damage.Count.ToString(CultureInfo.InvariantCulture)
-                        + " entries of the store have no version that passes, the first " + Short(damage[0].Hex),
+                        "entries of the store have no version that passes (" + damage.Count.ToString(CultureInfo.InvariantCulture)
+                        + "), the first " + Short(damage[0].Hex),
                         inForce);
                 }
 
