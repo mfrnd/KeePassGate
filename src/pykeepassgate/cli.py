@@ -62,7 +62,16 @@ from pathlib import Path
 from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
-from .client import IDENTITY_PATH, STATUS_PATH, _Encrypted, _naming_renewal, _segment, _unasked
+from .client import (
+    IDENTITY_PATH,
+    STATUS_PATH,
+    _Encrypted,
+    _naming_renewal,
+    _segment,
+    _unasked,
+    advised,
+    quoted,
+)
 from .credentials import (
     IDENTITY_FILE,
     admission_key_of,
@@ -201,8 +210,8 @@ def _uncertain(uncertain: CreateUncertain) -> str:
     return (
         "the answer to the create was lost, and whether it made the entry is not known. If it "
         f"did, the entry is {uncertain.uuid}: read it with show, or run the same add again with "
-        f"--create-key {uncertain.create_key}, which makes the entry if nothing did and exits "
-        f"with {TAKEN} if a try did"
+        f"--create-key {quoted(uncertain.create_key)}, which makes the entry if nothing did and "
+        f"exits with {TAKEN} if a try did"
     )
 
 
@@ -1963,29 +1972,29 @@ def _renew(arguments: argparse.Namespace) -> int:
     # what is left behind wants doing something about: a later renewal will not start until it
     # is gone.
     unrevoked = renewal.unrevoked
+    giving_up = advised("revoke", renewal.retired)
     if isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not verified":
         # The gate already refuses it: KeePass holds the revocation in memory, and whether the file
         # keeps it is the operator's to settle. Not "still admitted", which it is not.
         _report(
             f"the certificate this renewed from is refused, and KeePass may not have that in its "
             f"file: {unrevoked}. Whether the file keeps it is the operator's to settle. What was "
-            f"stored for it is kept in {renewal.retired}, and `pykeepassgate revoke --directory "
-            f"{renewal.retired}` removes it, as the next renewal does by itself",
+            f"stored for it is kept in {renewal.retired}, and {giving_up} removes it, as the next "
+            "renewal does by itself",
         )
     elif isinstance(unrevoked, StorageError):
         # Refused while the client that would present it was built, so the gate was asked
         # nothing and whether it still admits the certificate is not known here.
         _report(
             f"the certificate this renewed from could not be presented to give it up: "
-            f"{unrevoked}. It is kept in {renewal.retired}, and `pykeepassgate revoke "
-            f"--directory {renewal.retired}` gives it up and removes it, as the next renewal "
-            "tries to by itself",
+            f"{unrevoked}. It is kept in {renewal.retired}, and {giving_up} gives it up and "
+            "removes it, as the next renewal tries to by itself",
         )
     elif unrevoked is not None:
         _report(
             f"the certificate this renewed from is still admitted: {unrevoked}. It is kept in "
-            f"{renewal.retired}, and `pykeepassgate revoke --directory {renewal.retired}` gives "
-            "it up and removes it, as the next renewal tries to by itself",
+            f"{renewal.retired}, and {giving_up} gives it up and removes it, as the next renewal "
+            "tries to by itself",
         )
     else:
         _report(

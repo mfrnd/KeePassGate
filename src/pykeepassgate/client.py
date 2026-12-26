@@ -17,6 +17,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import json
+import re
 import ssl
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
@@ -946,7 +947,7 @@ class GateClient:
                 raise StorageError(
                     f"{retired} holds the identity an earlier renewal renewed from, and giving it "
                     f"up did not happen now either: {unrevoked}. Give it up first, with "
-                    f"`pykeepassgate revoke --directory {retired}`"
+                    f"{advised('revoke', retired)}"
                 )
         finally:
             # Its traceback leads back to this frame through the frames that gave it up, so held
@@ -1098,8 +1099,7 @@ class GateClient:
             raise NotAdmitted(
                 f"{refusing}, so {what}, kept in {kept.directory}, {letting_go}: it may be the "
                 "identity of this client the gate admits, which "
-                f"`pykeepassgate whoami --directory {kept.directory}` asks the gate. Nothing there "
-                "was touched"
+                f"{advised('whoami', kept.directory)} asks the gate. Nothing there was touched"
             ) from refused
         finally:
             stopped.clear()
@@ -2906,6 +2906,20 @@ def _revoked(
     return None, None
 
 
+def quoted(value: str) -> str:
+    """An argument of a command a message advises, in double quotes where a shell would split it.
+
+    cmd, PowerShell and the shells of POSIX all take a path or a key so quoted. A space in a
+    Windows account's name puts a space in every default path.
+    """
+    return value if re.fullmatch(r"[\w\\/:.~-]+", value) else f'"{value}"'
+
+
+def advised(command: str, directory: Path) -> str:
+    """A command over an identity's directory, as a message advises it and a person runs it."""
+    return f"`pykeepassgate {command} --directory {quoted(str(directory))}`"
+
+
 #: How many characters of an admission key the first line of a row's menu shows on the clients
 #: page, `ClientList.ShortKeyLength`, which a test reads off the plugin's source to hold this to.
 _MENU_KEY_LENGTH = 8
@@ -2984,7 +2998,7 @@ def _finishing(
     `_row`.
     """
     putting = f"copy the four files in {staging} over the files in {directory} and remove {staging}"
-    giving = f"give the renewed identity up with `pykeepassgate revoke --directory {staging}`"
+    giving = f"give the renewed identity up with {advised('revoke', staging)}"
     if copied:
         kept = (
             f"A copy of the identity it renewed from is whole in {retired}: leave it there. A "
@@ -3001,7 +3015,7 @@ def _finishing(
     if former is not None:
         return (
             "first give up the certificate it renewed from, since no copy of its identity is kept "
-            f"for a later renewal to give up: with `pykeepassgate revoke --directory {directory}`, "
+            f"for a later renewal to give up: with {advised('revoke', directory)}, "
             f"which takes the four files in {directory} away, or by having the operator take it "
             f"away alone. {_taking_away(former, row=_EARLIER_ROW)}. Then copy the four files in "
             f"{staging} into {directory}, which the copy makes again where the revocation took it "
@@ -3101,7 +3115,7 @@ def _stranded(directory: Path) -> str | None:
         f"{staging} holds a renewed identity, {renewed.subject}, which an earlier renewal was "
         f"given and left there, while {directory} holds parts of it or of the identity it renewed "
         "from, and neither whole. Unless it was given up since, which "
-        f"`pykeepassgate whoami --directory {staging}` asks the gate, put it in place rather than "
+        f"{advised('whoami', staging)} asks the gate, put it in place rather than "
         f"pairing again. To do that, {finishing}"
     )
 

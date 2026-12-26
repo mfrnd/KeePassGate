@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import socket
 import stat
 import threading
@@ -3999,6 +4000,30 @@ def test_what_was_kept_for_a_revoked_certificate_and_could_not_be_removed_is_nam
     said = capsys.readouterr().err
     assert "is revoked, and what was stored for it could not be removed from" in said
     assert "remove that directory" in said
+
+
+def test_a_command_a_message_advises_runs_as_it_is_pasted(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    renewing: Gate,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # A space in the path, as every default path has where the account's name has one, split it
+    # into two arguments, and nothing was given up.
+    renewing.revocation = (500, json.dumps({"error": "not saved"}))
+    where = tmp_path / "an account" / "kept"
+    credentials_module.save(where, gate.port, bundle)
+    assert cli.main(["renew", "--directory", str(where)]) == cli.FAILED
+
+    advised = re.search(r"`(pykeepassgate revoke [^`]*)`", capsys.readouterr().err)
+    assert advised is not None
+    renewing.revocation = (200, json.dumps({"ok": True}))
+    # Read as a shell reads it: the quotes go, and the backslashes of a path stay.
+    arguments = shlex.split(advised[1].replace("\\", "\\\\"))[1:]
+
+    assert cli.main(arguments) == 0
+    assert not where.with_name("kept.retired").exists()
 
 
 def test_the_command_line_does_not_call_a_certificate_the_gate_refuses_admitted(
