@@ -4382,8 +4382,8 @@ the ceiling. The same holds of a version of the act's own that does not fit (thi
 it is not composed, its row stays as it stood, the log names it, and the operator is shown the
 message of §629 for the rows that were not written. *Held by* `RuleActsTests` and `StoreWriteTests`.
 From `StoreRoom.CompactsAt` of either ceiling the reading states how far the store has grown, for
-the log where a reading first finds a store it serves there and at every write, and for the tab
-(§643). *Held by* `StoreRoomTests`: a store at each ceiling has no room, the same store a summary
+the log where a reading first finds a store it serves there, and for the tab (§643). *Held by*
+`StoreRoomTests`: a store at each ceiling has no room, the same store a summary
 entry or an item short of it has room, and two stores that each have room, synchronized, are judged
 by what the next write would name.
 
@@ -7385,10 +7385,11 @@ which is about that many writes of the plugin's own into a store.
 
 **The operator is told from `StoreRoom.CompactsAt` of either ceiling**, 50%. From a summary entry
 whose content would reach 131,072 characters, which is 3,970 summary entries named,
-`StoreRoom.Line`, or which holds 5,000 items, the log states at every write how far the store has
-grown and what it has room for, and when a reading first finds a store it serves there how full it
-is and, as the tab does, that its next write compacts it first, or where the items are the fuller
-that a compaction keeps them; and the KPG tab states how full the store is beside its size (§636):
+`StoreRoom.Line`, or which holds 5,000 items, the log states how full the store is, how far it has
+grown and what it has room for, when a reading first finds a store it serves there: once, and again
+only after the store fell below that share. As the tab does, it adds that the next write compacts
+the store first, or where the items are the fuller that a compaction keeps them. The KPG tab states
+how full the store is beside its size (§636):
 the Store page in its headline over every whole store, and the Certificate Authority page in a line
 from that share on, `The store is 50% full; its next write compacts it first.`, or the line of the
 items above. Each line is true of the store it is drawn over: below the share it states the share
