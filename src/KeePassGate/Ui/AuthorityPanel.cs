@@ -2692,9 +2692,10 @@ namespace KeePassGate.Ui
         /// away in what the dialog holds of the plugin's memory. Both land when the dialog is
         /// accepted, and Cancel leaves the gate refusing as it did.
         ///
-        /// **Both, where both stand**, which only a merge bringing in another copy's answer does:
-        /// the gate asks the store's first and the session's after it, so lifting one alone would
-        /// leave the client refused by the other and the row red after the press. **A stored
+        /// **Both, where both stand**, as after a merge brings in another copy's answer, or a file
+        /// holding a stored answer is opened again: the gate asks the store's first and the
+        /// session's after it, so lifting one alone would leave the client refused by the other and
+        /// the row red after the press. **A stored
         /// answer that cannot be lifted lifts nothing**, where the store takes no write in the
         /// session among it, `STORE.md` §636, and the reason is the answer.
         ///

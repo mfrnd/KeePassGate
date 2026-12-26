@@ -73,7 +73,7 @@ namespace KeePassGate.Ui
     /// **This reverses a decision, and the reason is what an operator expects a dialog to mean.**
     /// Every button on the KPG tab used to write at once and mark the database as having
     /// something to save. That was safe, because KeePass's database settings dialog keeps no copy
-    /// of anything this plugin writes and therefore never undid any of it, and it was wrong anyway: a
+    /// of anything the tab wrote and therefore never undid any of it, and it was wrong anyway: a
     /// dialog with OK and Cancel on it says that nothing has happened yet, and a tab inside one that
     /// has already happened is a tab lying about the buttons around it. Cancel now means Cancel.
     ///
@@ -363,7 +363,7 @@ namespace KeePassGate.Ui
                     // by hand; a name already where the press would put it; an Add that a
                     // removal of its name the press did not see overtook; a lift or a release
                     // every version of whose press was replaced since; and a release of a group
-                    // the database names as its recycle bin by then, as the General tab's choice
+                    // the database names as its recycle bin by then, as the Recycle Bin tab's choice
                     // of bin, which KeePass's OK writes first, leaves it.
                     var held = _records.Acts;
                     var composed = _records.Composed();
