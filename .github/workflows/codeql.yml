@@ -66,6 +66,11 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    env:
+      # On a pull request the action otherwise has most data-flow queries leave out what is not
+      # near a changed line, and the verdict is over the whole code. `init` reads it as well as
+      # `analyze`, so it is the job's. `tools/code_scanning.py` refuses an analysis cut that way.
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: false
     strategy:
       # Every language reports for itself, as the gate's checks do.
       fail-fast: false

@@ -92,6 +92,14 @@ def test_an_analysis_that_wrote_nothing_is_refused(tmp_path: Path) -> None:
         code_scanning.verdict(tmp_path / "empty")
 
 
+def test_an_analysis_of_changed_lines_alone_is_refused(tmp_path: Path) -> None:
+    log = _log()
+    log["runs"][0]["properties"] = {"incrementalMode": "diff-informed"}
+    _write(tmp_path, "csharp.sarif", log)
+    with pytest.raises(SystemExit, match="diff-informed analysis"):
+        code_scanning.verdict(tmp_path)
+
+
 def test_an_annotation_escapes_what_a_workflow_command_would_read() -> None:
     finding = code_scanning.Finding("cs/x", "src/a,b:c.cs", 7, "100% sure\n2nd line", None, False)
     assert code_scanning.annotation(finding) == (
