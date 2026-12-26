@@ -2681,12 +2681,12 @@ whichever thread logs it, rather than waited for. **The two answers differ becau
 An audit line is evidence, and holding a request for room is the price of keeping it; a log line is
 a diagnostic the trace has already had, and a thread held for a log line was the fault. The bound
 counts the lines the writer is writing, as the audit's does, and the count is kept on the line
-queued last and not yet taken by a pass, which the dropped lines would have followed. Where every
+queued last and not yet taken by a pass, which the dropped lines would have followed. When every
 line queued is in the pass being written, the next line is queued past the bound to carry the count,
 so a full queue holds a line more than its bound at most. Once the file takes the line keeping the
 count it is followed by a single line naming how many were dropped and when the first of them was
 logged, stamped as the last was, in the same append, so the file reads in the order its lines were
-handed over and setting the file aside never parts the two. Where the file refuses that line, the
+handed over and setting the file aside never parts the two. If the file refuses that line, the
 count is carried to the next pass it takes and written ahead of that pass's lines, since every line
 it counts was handed over before them; a count still carried when the writer can no longer write is
 lost, which is only as the process ends with the file still refusing. Each append gives the file its
@@ -3023,7 +3023,7 @@ writer, and a read on the connection thread met it as a missed node, an empty sl
 in KeePassLib, without any sign it could check for. And the alternative weighed against it,
 marshaling everything, was not the only one. **So the race is closed now, by holding rather than
 marshaling**, §119: a read still runs on the connection's thread, and KeePass's thread waits in a
-turn of its own until the read is over. What that costs is a turn a read, started when
+turn of its own until the read is over. The cost is a turn a read, started when
 KeePass is idle, or on a timer of the queue's where KeePass runs a loop that never tells it is idle.
 So the operator's input and KeePass's timers wait at most for the read they arrived during, and a
 read whose turn does not come is answered `503 busy`.

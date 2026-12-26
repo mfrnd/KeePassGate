@@ -42,8 +42,8 @@ namespace KeePassGate.Bridge
     /// **At the second try that finds no save running.** A lock closes every connection the gate is
     /// holding, and the request whose save delayed it is still building its answer as the save
     /// ends, so a lock made at once could cut off the answer to a write that landed, and a client
-    /// retrying a create it was never told about makes a second entry. The second try leaves that
-    /// answer a second.
+    /// retrying a create it was never told about, without a create key, makes a second entry. The
+    /// second try leaves that answer a second.
     ///
     /// **Only this plugin's saves, and only the session's events.** A lock KeePass drops during an
     /// operation of its own, which the operator started, is KeePass's behavior and stays so.

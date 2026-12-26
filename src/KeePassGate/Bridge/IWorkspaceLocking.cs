@@ -3,7 +3,7 @@ using KeePass.Util;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// What <see cref="WorkspaceLock"/> asks of KeePass about locking its workspace.
+    /// The questions <see cref="WorkspaceLock"/> asks of KeePass about locking its workspace.
     /// </summary>
     public interface IWorkspaceLocking
     {

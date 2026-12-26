@@ -1401,7 +1401,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_still_drops_a_lock_asked_for_while_its_interaction_is_blocked()
         {
-            // What `WorkspaceLock` exists for: every save blocks it, the plugin's among them.
+            // The reason `WorkspaceLock` exists: every save blocks it, the plugin's among them.
             var locking = typeof(MainForm).GetMethod(nameof(MainForm.LockAllDocuments), Type.EmptyTypes);
 
             Assert.That(locking, Is.Not.Null);

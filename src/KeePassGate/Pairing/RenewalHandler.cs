@@ -20,9 +20,11 @@ namespace KeePassGate.Pairing
     /// `PAIRING.md` §312. **Pairing's request, with the client already known.** No invitation and
     /// no proofs, because the certificate on the connection is the proof: the router has checked it
     /// chains, is current and has a record. What is left is the order that makes pairing safe, kept
-    /// exactly: refused before the operator is disturbed while a dialog would take the record back,
-    /// asked again once they have answered, then issued, written and saved, and only then handed
-    /// over. A certificate whose record never landed is handed to nobody.
+    /// exactly: refused before the operator is disturbed while KeePass is part way through work of
+    /// its own, the TAN wizard or XML Replace is open on the database or the save would stop to ask
+    /// something, asked again once the operator has answered, then issued, written and saved, and
+    /// only then handed over. A dialog holding an entry the write touches is met at the write, with the
+    /// approval held. A certificate whose record never landed is handed to nobody.
     ///
     /// **The old record is left as it is.** The client revokes it itself, with the old certificate,
     /// once the new one is stored, so an answer lost on the way costs nothing: the old certificate
@@ -479,13 +481,13 @@ namespace KeePassGate.Pairing
         /// </summary>
         /// <remarks>
         /// **The database's answer is asked first, and the session's after it.** The dialog is
-        /// raised only while neither refuses, so the two stand together only when a merge has
-        /// brought in an answer from another copy of the file, and then the stored one is the
-        /// better thing to tell the client: forever tells it that nothing short of the operator
-        /// allowing renewal again, or pairing again, helps, which an answer about this session
-        /// would leave it to find out after KeePass next starts. A stored until-date is told there
-        /// too, and once its day begins the session's answer takes over, so its `notBefore` is not
-        /// then a moment the operator is asked again.
+        /// raised only while neither refuses, so the two stand together only where a merge, or a
+        /// file opened again or in another copy, brought in a stored answer under the session's,
+        /// and then the stored answer is the better thing to tell the client: forever tells it that
+        /// nothing short of the operator allowing renewal again, or pairing again, helps, which an
+        /// answer about this session would leave it to find out after KeePass next starts. A stored
+        /// until-date is told there too, and once its day begins the session's answer takes over,
+        /// so its `notBefore` is not then a moment the operator is asked again.
         ///
         /// **The database's answer is the reading's that found the record**, `Admitted.Renewal`,
         /// so the record renewed and the answer refusing it are of a single store, and a reading

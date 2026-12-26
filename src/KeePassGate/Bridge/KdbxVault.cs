@@ -870,7 +870,7 @@ namespace KeePassGate.Bridge
             {
                 foreach (var field in fields)
                 {
-                    // What was there, so a save that never lands can put it back. A name the
+                    // The value there before, so a save that never lands can put it back. A name the
                     // entry did not carry is recorded as a null, which the undo reads as
                     // "take it off again" rather than "write an empty one".
                     before.Add(new KeyValuePair<string, ProtectedString>(
@@ -1330,9 +1330,9 @@ namespace KeePassGate.Bridge
         ///
         /// **So the tree is held still instead.** The read waits for its turn on KeePass's thread,
         /// which then waits for the read: measured, the empty slots and the misses went to none,
-        /// for a sweep of ten thousand entries holding the thread for about seventeen
-        /// milliseconds. A turn that does not come, or a read that outlasts the hold, is answered
-        /// as busy, which is something a caller can act on. `DESIGN.md` §119 has the rest.
+        /// and `FINDINGS.md` has how long the thread is held. A turn that does not come, or a read
+        /// that outlasts the hold, is answered as busy, which is something a caller can act on.
+        /// `DESIGN.md` §119 has the rest.
         /// </remarks>
         private T Reading<T>(Func<T> read)
         {

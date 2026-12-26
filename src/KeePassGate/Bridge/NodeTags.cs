@@ -29,10 +29,10 @@ namespace KeePassGate.Bridge
     /// key, which leaves the database for nobody: the certificate alone is handed to every client
     /// in every handshake, and the private key beside it is what no client holds. So nothing
     /// outside the gate can compute a tag for a guess, and one content gives one tag for as long as
-    /// the authority stands: across a lock, a restart and a reload alike. Recreating the authority
-    /// changes every tag, which costs a `412` and never an overwrite, and so can a version of
-    /// the plugin that makes a tag of other bytes: what a tag is made of is no part of the
-    /// contract, `API.md` §410.
+    /// the authority stands: across a lock, a restart and a reload alike. Any change of the
+    /// authority served changes every tag, which costs a `412` and never an overwrite, and so can a
+    /// version of the plugin that makes a tag of other bytes: what a tag is made of is no part of
+    /// the contract, `API.md` §410.
     ///
     /// **The key is overwritten when the database stops being served**, by <see cref="Clear"/>, as
     /// every other array the plugin keeps of the host's material is, `CA.md` §208. A tag asked for
@@ -132,16 +132,16 @@ namespace KeePassGate.Bridge
     /// `StoredStrings`; a long value KeePass holds in the open is encoded a piece at a time,
     /// <see cref="Pieces"/>, with no second copy of it made.
     ///
-    /// **Whether a digest was already kept shows in how long a tag takes**, for a long value:
-    /// the first tag after KeePass puts a value in another object digests it, and the tags
-    /// after it do not. KeePass does that when the value changes, and also with the value
-    /// unchanged: when the database is locked and unlocked or closed and opened again, and
-    /// when a synchronize takes the entry. So a client that sees the value can tell from the
-    /// timing whether anybody was handed a tag over it since its object was last replaced,
-    /// which is about what other clients, the operator or KeePass did, and never about a
-    /// value. The operator's ruling of 2026-11-14 accepts that over a digest kept for each
-    /// client: the attachments' digests and KeePass's own count of a value's characters show
-    /// the same, and a value out of a caller's sight is never digested for that caller.
+    /// **Whether a digest was already kept shows in how long a tag takes**, for a long value: the
+    /// first tag after KeePass puts a value in another object digests it, and the tags after it do
+    /// not. KeePass does that when the value changes, and also with the value unchanged: when the
+    /// database is locked and unlocked or closed and opened again, when the operator accepts the
+    /// entry's dialog, and when a synchronize takes the entry. So a client that sees the value can
+    /// tell from the timing whether anybody was handed a tag over it since its object was last
+    /// replaced, which is about what other clients, the operator or KeePass did, and never about a
+    /// value. The operator's ruling of 2026-11-14 accepts that over a digest kept for each client:
+    /// the attachments' digests and KeePass's own count of a value's characters show the same, and
+    /// a value out of a caller's sight is never digested for that caller.
     /// </remarks>
     public sealed class NodeTags
     {

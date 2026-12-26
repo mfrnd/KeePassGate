@@ -464,7 +464,7 @@ namespace KeePassGate.Pipeline
         /// keeps up, and past the queue's bound the line waits for room first. A turn charged with
         /// nothing written waits for room the same way and queues nothing,
         /// <see cref="IGateAudit.WaitForRoom"/>, so a full queue holds the two alike. What this
-        /// thread runs for the two differs by the hand-off alone; what the hand-off costs, and
+        /// method runs for the two differs by the hand-off alone; what the hand-off costs, and
         /// what the scheduler does around it, `DESIGN.md` §120 states.
         /// </remarks>
         public void Write(DecisionLines lines)

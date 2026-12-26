@@ -203,7 +203,7 @@ namespace KeePassGate.Acl
         private const string TooDeep = "the tree is deeper than this walks";
 
         /// <summary>
-        /// How many levels a walk has already walked where it starts at the parent of the node the
+        /// The levels a walk has already walked when it starts at the parent of the node the
         /// question is about: a node being edited, or a node about to be made.
         /// </summary>
         private const int FromTheParent = 1;

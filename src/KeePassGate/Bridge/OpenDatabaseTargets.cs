@@ -394,9 +394,10 @@ namespace KeePassGate.Bridge
         {
             if (cached.Target == null)
             {
-                // Several authorities and none chosen, so no responder was minted: minting one
-                // would be choosing. A lock answers nothing, which `CA.md` §208 accepts for a
-                // database with no responder.
+                // Several authorities and none chosen, where minting a responder would be choosing,
+                // or a database answered from what it was last served with, which has no authority
+                // to mint one under. A lock answers nothing, as `CA.md` §208 has it for a database
+                // with no responder.
                 return null;
             }
 
@@ -1439,7 +1440,10 @@ namespace KeePassGate.Bridge
                 _undecided = undecided ?? new List<HeldBackTarget>();
             }
 
-            /// <summary>What is served, or null while the database holds several authorities.</summary>
+            /// <summary>
+            /// The authority served, or null while the database holds several authorities or is
+            /// answered from the authority it was last served with.
+            /// </summary>
             public MaterialTarget Target
             {
                 get { return _target; }

@@ -240,11 +240,12 @@ namespace KeePassGate.Vault
         /// time: nothing for a value of no characters, and nothing when it is withheld.
         /// </summary>
         /// <remarks>
-        /// **Read every time it is asked, and kept nowhere here.** An answer is written a value
-        /// at a time as it is sent, `HttpResponse.Write`, and a value a piece at a time, so
-        /// that what is alive of an entry is the piece being written; a view that kept each
-        /// value it had read would hold the whole entry for as long as the answer took. So a
-        /// caller asks once, where it writes the value, and asking again reads again.
+        /// **Read every time it is asked, and kept nowhere here.** An answer is written a value at
+        /// a time as it is sent, `HttpResponse.Write`, and a value a piece at a time, so that what
+        /// is alive of an entry is the piece being written, wherever a value can be read in place;
+        /// a view that kept each value it had read would hold the whole entry for as long as the
+        /// answer took. So a caller asks once, where it writes the value, and asking again reads
+        /// again.
         ///
         /// Whether a value is withheld is <see cref="IsWithheld"/>, which is asked ahead of
         /// this by whatever has to tell a withheld value from a value of no characters.
@@ -362,7 +363,7 @@ namespace KeePassGate.Vault
         /// <remarks>
         /// **Read every time it is asked, and kept nowhere here**, as a string's value is: an
         /// answer writes each piece as it is handed over, so that what is alive of an
-        /// attachment is the piece being written.
+        /// attachment is the piece being written, wherever it can be read in place.
         /// </remarks>
         /// <param name="piece">
         /// Handed an array, an offset into it and a count, to read where it is handed over

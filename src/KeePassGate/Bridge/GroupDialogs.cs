@@ -887,8 +887,8 @@ namespace KeePassGate.Bridge
                 {
                     _openBulk[form] = selected;
 
-                    // Which kind of entry dialog it is could not be told, so it is taken to
-                    // be both: Add Entry fills a group on OK, and which one cannot be said.
+                    // The kind of entry dialog could not be told, so it is taken to
+                    // be both: Add Entry fills a group on OK, and that group cannot be told.
                     if (bulk == null)
                     {
                         _filling[form] = null;
@@ -919,7 +919,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a dialog holds in this field of its own, or null when that cannot be read, which
+        /// The value a dialog holds in this field of its own, or null when that cannot be read, which
         /// every question here takes to mean any node or database at all.
         /// </summary>
         private T Behind<T>(Form form, string name)

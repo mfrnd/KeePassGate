@@ -24,14 +24,14 @@ namespace KeePassGate.Audit
     /// thing wherever it is read. `admissionKey` is the certificate on the connection, or a
     /// certificate the operator's revocation ended, and a renewal changes it. `clientKey` is the
     /// client it belongs to, which each of its admissions carries and a renewal keeps, so every
-    /// line a client ever caused is found under one value however often it renewed. A pairing makes
-    /// it as a digest of the certificate it issues under a label of its own, which keeps it apart
-    /// from that certificate's admission key. Taken from the admission the request already read,
-    /// never read again for the line; the operator's revocation, which no request asked for, names
-    /// the client key it revokes, beside each certificate of that client the copy admitted, read
-    /// from the store once before the dialog's OK is applied. Null wherever no admission stands
-    /// behind the line: a pairing nobody approved, and a certificate refused before or without an
-    /// admission.
+    /// line a client caused while it was admitted is found under one value however often it
+    /// renewed. A pairing makes it as a digest of the certificate it issues under a label of its
+    /// own, which keeps it apart from that certificate's admission key. Taken from the admission
+    /// the request already read, never read again for the line; the operator's revocation, which no
+    /// request asked for, names the client key it revokes, beside each certificate of that client
+    /// the copy admitted, read from the store once before the dialog's OK is applied. Null wherever
+    /// no admission stands behind the line: a pairing nobody approved, and a certificate refused
+    /// before or without an admission.
     ///
     /// The reason is a phrase this plugin chose from a fixed set, never text a caller sent. A log
     /// that echoed a request would be a log an attacker could write into.

@@ -485,12 +485,14 @@ namespace KeePassGate.Bridge
         /// `SaveForceSync`, inside the request, holding the writer's lock until it is answered.
         /// `DESIGN.md` §119 names the gap beside the two warnings that remain.
         ///
-        /// **For a database opened from a URL that read is a download**, on this thread and under
-        /// the writer's lock, bounded only by the network timeouts KeePass gives it, which for a
-        /// server that has stopped answering is minutes. The save's own read, its upload and the
-        /// read after it are the same, so a write to such a database holds KeePass and every other
-        /// write for as long as the network does. A download that fails answers null, which is
-        /// what `PreSaveValidate` makes of it as well, as below.
+        /// **For a database opened from a URL that read is a download**, on KeePass's thread and
+        /// under the writer's lock where a write asks, and on the connection's own thread where
+        /// `Blocked` does. Each request ends at the timeout the operator set on the connection or
+        /// else at the framework's, 100 seconds for an answer and 300 for a read, and nothing
+        /// bounds the whole. The save's own requests and the read after it are the same, so a write
+        /// to such a database holds KeePass and every other write for as long as the network does.
+        /// A download that fails answers null, which is what `PreSaveValidate` makes of it as well,
+        /// as below.
         ///
         /// **Two of its questions stay, and both are a save that has already gone wrong**:
         /// `MessageService.ShowSaveWarning` when `PwDatabase.Save` throws, and the verification
@@ -541,7 +543,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What is wrong with the file on disk after a save, or null where it is the file KeePass
+        /// The fault of the file on disk after a save, or null where it is the file KeePass
         /// last wrote, or last read where the save failed.
         /// </summary>
         /// <remarks>
@@ -1035,8 +1037,8 @@ namespace KeePassGate.Bridge
                         // It ran, just not in time to be waited for, which `Run` reports the same
                         // way as never having started. A late answer is still the truth about the
                         // database, and the alternative is telling a client to retry a create that
-                        // already landed. That retry duplicates the entry and loses the identifier
-                        // it was never given.
+                        // already landed. Without a create key that retry makes a second entry, and
+                        // the client never learns the identifier of the first.
                         return outcome;
                     }
 
@@ -1685,8 +1687,8 @@ namespace KeePassGate.Bridge
         ///
         /// **A window that will not redraw never fails the request.** By the time this runs the
         /// change is made and the file is written, and a client told its write failed writes again:
-        /// that is a second entry under an identifier it was never given. A repaint that did not
-        /// happen is a log line and an operator pressing something.
+        /// without a create key that is a second entry. A repaint that did not happen is a log line
+        /// and an operator pressing something.
         /// </remarks>
         private void Redraw(PwDatabase database, bool lists)
         {
@@ -1710,8 +1712,8 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// The caller has been told the write did not land, and a change left in the database
         /// KeePass is holding makes that untrue on the operator's next save: it commits something
-        /// its author was told had not happened, under a `uuid` the client was never given, and a
-        /// retry that already made a second copy. An admission left there would be a client on the
+        /// its author was told had not happened, under a `uuid` the client was not told, and beside
+        /// the entry a retry made meanwhile. An admission left there would be a client on the
         /// clients page that never existed, admitted by a certificate nobody holds.
         ///
         /// **A failed undo is reported and not thrown.** By this point the request is already being

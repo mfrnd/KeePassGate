@@ -20,10 +20,11 @@ namespace KeePassGate.Audit
     /// read it.
     ///
     /// **A failed write is reported, never fatal.** A full disk, a file somebody opened
-    /// exclusively, a directory that has gone away: none of those may stop the gate answering,
-    /// because a plugin that refused every request when it could not write a log would be a denial
-    /// of service anybody could arrange. A failure is logged when it begins and the decisions it
-    /// costs are counted, so one broken path does not turn into a line of noise per request.
+    /// exclusively, a drive that has gone away: none of those may stop the gate answering, because
+    /// a plugin that refused every request when it could not write a log would be a denial of
+    /// service anybody could arrange. A failure is logged when it begins and the decisions it costs
+    /// are counted, so one broken path does not turn into a line of noise per request. A directory
+    /// somebody deleted is made again, and the file begins anew with nothing reported.
     ///
     /// **And the end of a failure is logged too, because not every failure lasts.** A program
     /// reading the file without letting anybody write to it stops every append for exactly as long
@@ -31,7 +32,7 @@ namespace KeePassGate.Audit
     /// failure states how many decisions went unrecorded in between, and the next failure is
     /// reported in its turn rather than lost behind the first: reporting only ever once claimed
     /// that nothing would be recorded from then on, which was false as soon as the reader let go,
-    /// and it left a later failure that did last, a full disk or a directory taken away, with
+    /// and it left a later failure that did last, a full disk or a drive taken away, with
     /// nothing reported at all. The same holds for setting the file aside.
     ///
     /// **It rolls at a size rather than growing without end.** One previous file is kept, which is

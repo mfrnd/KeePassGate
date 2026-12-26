@@ -8,7 +8,8 @@ namespace KeePassGate.Pipeline
 {
     /// <summary>
     /// Writes down what happens to a database's admissions: every pairing and renewal the operator
-    /// answers, and every revocation, the operator's and a client's own.
+    /// answers, every revocation, the operator's and a client's own, and every authority kept and
+    /// store started, kept, sealed or compacted, which decide which admissions count.
     /// </summary>
     /// <remarks>
     /// **No rule decides any of these, and the audit is still where they belong.** It is the one
