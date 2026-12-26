@@ -90,6 +90,22 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_title_or_URL_the_entry_does_not_hold_is_listed_as_one_nobody_withholds()
+        {
+            // The database protects the name and the entry, made by another program, holds no such
+            // string. Listed as withheld, it disagreed with a read, which leaves the field out.
+            _database.Database.MemoryProtection.ProtectTitle = true;
+            _database.Database.MemoryProtection.ProtectUrl = true;
+            var bare = new PwEntry(true, true);
+            _database.RootGroup.AddEntry(bare, true);
+            var titled = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+
+            Assert.That(_vault.Entry(Hex(bare.Uuid)).TitleProtected, Is.False);
+            Assert.That(_vault.Entry(Hex(bare.Uuid)).UrlProtected, Is.False);
+            Assert.That(_vault.Entry(titled).TitleProtected, Is.True, "a title the entry holds is withheld as before");
+        }
+
+        [Test]
         public void A_group_holds_what_was_put_in_it_and_the_tree_holds_all_of_it()
         {
             var outer = Created(_vault.CreateGroup(_vault.RootAlias, "Outer", null));

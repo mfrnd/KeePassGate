@@ -2608,8 +2608,8 @@ namespace KeePassGate.Bridge
                 When(entry.CreationTime),
                 When(entry.LastModificationTime),
                 KdbxNodes.Of(entry, _hold, Rules),
-                Guards(entry, PwDefs.TitleField),
-                Guards(entry, PwDefs.UrlField),
+                title != null && Guards(PwDefs.TitleField, title),
+                url != null && Guards(PwDefs.UrlField, url),
                 entry.Expires ? When(entry.ExpiryTime) : (DateTimeOffset?)null);
         }
 
