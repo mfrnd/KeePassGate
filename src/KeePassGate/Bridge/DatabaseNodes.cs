@@ -82,7 +82,7 @@ namespace KeePassGate.Bridge
             foreach (var entry in root.GetEntries(true).Where(entry => !Left(entry.ParentGroup, bins)
                                                                        && (store == null || !store.Holds(entry))))
             {
-                yield return new Node(entry.Uuid, () => entry.Strings.ReadSafe(PwDefs.TitleField));
+                yield return new Node(entry.Uuid, () => StoredStrings.Read(entry.Strings.Get(PwDefs.TitleField)));
             }
         }
 

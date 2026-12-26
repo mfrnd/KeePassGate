@@ -93,6 +93,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_protected_title_is_read_and_left_protected_in_KeePass_s_memory()
+        {
+            // KeePass's own read of a protected string keeps the text and lets the protected bytes
+            // go, and the seal's dialog asks for every title of the tree.
+            var database = Tree();
+            var held = new ProtectedString(true, System.Text.Encoding.UTF8.GetBytes("a protected title"));
+            database.RootGroup.Entries.Single().Strings.Set(PwDefs.TitleField, held);
+
+            Assert.That(new DatabaseNodes(database).Held(null).Select(node => node.Title), Has.Member("a protected title"));
+
+            string text;
+            ProtectedBinary bytes;
+            Assert.That(StoredStrings.Found(held, out text, out bytes), Is.True);
+            Assert.That(bytes, Is.Not.Null, "KeePass still holds it as protected bytes");
+        }
+
+        [Test]
         public void Nothing_of_the_plugin_s_store_is_walked_wherever_its_entries_sit()
         {
             // The vault hides the store as it hides the bin, `STORE.md` §633: its group and the
