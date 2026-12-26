@@ -112,6 +112,12 @@ namespace KeePassGate.Ui
         /// </summary>
         public Func<string> AuditPath { get; set; }
 
+        /// <summary>
+        /// Whether a save of the plugin's own is running, handed to every panel, or null where
+        /// there is no writer.
+        /// </summary>
+        public Func<bool> Saving { get; set; }
+
         public Control CreatePanel(Form dialog)
         {
             var found = _databases.ForDialog(dialog);
@@ -140,7 +146,8 @@ namespace KeePassGate.Ui
                 _admissions,
                 session)
             {
-                AuditPath = AuditPath
+                AuditPath = AuditPath,
+                Saving = Saving
             };
 
             Commit(dialog, found, database, invitations, session);

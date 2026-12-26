@@ -947,6 +947,33 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_press_inside_a_save_of_the_plugin_s_own_asks_nothing_and_changes_nothing()
+        {
+            // KeePass pumps during a save, and a question opened inside it would hold the save,
+            // the client's answer and every other write until the operator answered.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "gone");
+            StoreSeeds.Unname(_database.Store, "gone");
+            var prompt = new FakePrompt(true);
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, prompt, _log, new InvitationBook(_log), new DatabaseProfiles(pending, null)))
+            {
+                var saving = true;
+                panel.Saving = () => saving;
+
+                panel.DeleteAuthority();
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo("A client's change is being saved. Press again once it is."));
+                Assert.That(ControlTree.FindByName<ProfileList>(panel, ProfileList.ControlName).Add("ops"), Is.EqualTo(AuthorityPanel.SavingLine));
+                Assert.That(prompt.Asked, Is.EqualTo(0));
+                Assert.That(pending.Waiting, Is.False);
+
+                saving = false;
+                panel.DeleteAuthority();
+                Assert.That(prompt.Asked, Is.EqualTo(1));
+            }
+        }
+
+        [Test]
         public void Deleting_does_nothing_when_the_answer_is_no()
         {
             var prompt = new FakePrompt(false);

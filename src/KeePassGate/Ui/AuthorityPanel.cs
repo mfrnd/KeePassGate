@@ -458,7 +458,7 @@ namespace KeePassGate.Ui
 
             // The names a rule can grant to, which is neither of the other two subjects: what this
             // database can issue, and who holds what it issued.
-            _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt);
+            _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt) { Saving = InASave };
             _tabs.TabPages[GateTab.ProfilesPageName].Controls.Add(_profiles);
 
             // The clients and the profiles read together, pair by pair, and a double-click on a
@@ -1094,6 +1094,26 @@ namespace KeePassGate.Ui
         /// from, or null for a tab with no audit behind it.
         /// </summary>
         public Func<string> AuditPath { get; set; }
+
+        /// <summary>
+        /// Whether a save of the plugin's own is running, `IWriterState.Saving`, or null where no
+        /// writer is behind the tab.
+        /// </summary>
+        /// <remarks>
+        /// KeePass handles messages during a save, so a press on this dialog can arrive inside a
+        /// save made for a client. A question or a dialog the press opened there would hold that
+        /// save, the client's answer and every other write until the operator answered, so the
+        /// press is refused.
+        /// </remarks>
+        public Func<bool> Saving { get; set; }
+
+        /// <summary>The line answering a press that arrived inside a save of the plugin's own.</summary>
+        internal const string SavingLine = "A client's change is being saved. Press again once it is.";
+
+        private bool InASave()
+        {
+            return Saving != null && Saving();
+        }
 
         private string ShowChooser(AuthorityChoice choice, string databaseName)
         {
@@ -3100,6 +3120,12 @@ namespace KeePassGate.Ui
         {
             if (_service == null)
             {
+                return;
+            }
+
+            if (InASave())
+            {
+                Said(SavingLine);
                 return;
             }
 

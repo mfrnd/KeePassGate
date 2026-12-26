@@ -150,6 +150,9 @@ namespace KeePassGate.Ui
 
         private bool _writable = true;
 
+        /// <summary>Whether a save of the plugin's own is running, <see cref="AuthorityPanel.Saving"/>.</summary>
+        public Func<bool> Saving { get; set; }
+
         /// <summary>The Profiles page, over one database's list of names.</summary>
         /// <param name="prompt">
         /// Asks the operator before a name comes back that rules still name. Null answers no, so a
@@ -164,6 +167,7 @@ namespace KeePassGate.Ui
 
             _profiles = profiles;
             _prompt = prompt;
+            Saving = () => false;
 
             Name = ControlName;
             Dock = DockStyle.Fill;
@@ -389,6 +393,11 @@ namespace KeePassGate.Ui
             if (wanted.Length == 0)
             {
                 return Said("Type a name first.");
+            }
+
+            if (Saving())
+            {
+                return Said(AuthorityPanel.SavingLine);
             }
 
             // Asked before the name goes on the list, because putting it there is what brings back
