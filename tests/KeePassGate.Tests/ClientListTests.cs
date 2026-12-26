@@ -861,24 +861,24 @@ namespace KeePassGate.Tests
         private static IEnumerable<TestCaseData> Answers()
         {
             yield return new TestCaseData(new ClientAnswer(RenewalRefusal.Forever(), false, false), "Renewal refused forever", null)
-                .SetName("forever");
+                .SetName("{m}(forever)");
             yield return new TestCaseData(new ClientAnswer(RenewalRefusal.ThisSession(), false, false), "Renewal refused in this session", null)
-                .SetName("in this session");
+                .SetName("{m}(in this session)");
 
             // A day the operator chose, which begins at midnight where they are.
             var day = new DateTime(2031, 12, 28, 0, 0, 0, DateTimeKind.Local);
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Until(new DateTimeOffset(day)), false, false), "Renewal refused until 2031-12-28", null)
-                .SetName("until a date");
+                .SetName("{m}(until a date)");
 
             // `STORE.md` §618: a lost version and a text that does not read refuse forever, and
             // the row tells which, with what lifts it.
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Forever(), true, false), "Renewal refused: answer lost", ClientList.LostDetail)
-                .SetName("lost");
+                .SetName("{m}(lost)");
             yield return new TestCaseData(
                     new ClientAnswer(RenewalRefusal.Forever(), false, true), "Renewal refused: answer unreadable", ClientList.UnreadableDetail)
-                .SetName("unreadable");
+                .SetName("{m}(unreadable)");
         }
 
         [TestCaseSource(nameof(Answers))]
