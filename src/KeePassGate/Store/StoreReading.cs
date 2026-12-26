@@ -424,7 +424,7 @@ namespace KeePassGate.Store
             string only,
             StoreKept lender = null)
         {
-            var owned = new StoreKept();
+            var owned = new StoreKept(lender);
             StoreReading reading = null;
             try
             {

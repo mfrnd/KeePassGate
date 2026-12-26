@@ -320,7 +320,20 @@ namespace KeePassGate.Tests
                 Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "what is in force");
                 Assert.Throws<InvalidOperationException>(() => one.Answering.Count.ToString(CultureInfo.InvariantCulture), "the authorities answering");
                 Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a'), string.Empty), "the retirements");
-                Assert.That(applied.Found, Has.Count.EqualTo(2), "the reading made from it stands, and answers");
+                Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading made from it");
+            }
+        }
+
+        [Test]
+        public void A_reading_made_from_a_reading_as_if_kept_answers_nothing_once_that_is_let_go()
+        {
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            using (var reading = Afresh(store))
+            using (var one = reading.AsIf(StoreComposer.KeyName(One)))
+            using (var applied = one.AsApplied(one.Candidates, one.Deletions))
+            {
+                Assert.That(applied.Found, Has.Count.EqualTo(2), "answered while the reading it is made from stands");
 
                 one.Dispose();
                 Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading let go");
