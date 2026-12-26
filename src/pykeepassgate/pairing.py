@@ -88,11 +88,11 @@ class Pairing:
     pairing family. `PAIRING.md` asks the client library to name that possibility,
     because it is otherwise indistinguishable from nothing listening.
 
-    **Every refusal `request` can meet from the gate comes after the challenge
-    is taken, or says the invitation is gone.** The gate checks the name and the
-    profiles before it takes the challenge, and `_usable` refuses those here
-    first. So recovery from a refusal that spares the invitation is a fresh
-    `hello`, never a second `request`.
+    **Every refusal of the request itself comes after the challenge is taken, or
+    names the invitation as gone**, and a `503` answered before the request is
+    judged spends nothing. The gate checks the name and the profiles before it takes
+    the challenge, and `_usable` refuses those here first. So recovery from a
+    refusal that spares the invitation is a fresh `hello`, never a second `request`.
 
     **Only `hello` waits out a `503`, and that asymmetry is the whole of what the
     retry budgets mean here.** Phase 3 spends nothing and carries nothing forward,
@@ -438,14 +438,6 @@ def _refuse(reply: transport.Response) -> None:
 
     if reply.status == 401 and error == "proof":
         raise ProofRefused("the gate refused the proof, so that is not the token it is holding")
-
-    if reply.status == 404:
-        # A path under `/pair/` that is neither hello nor request. Not what a connection
-        # that lost its invitation gets: that name resolves to nothing and the gate drops
-        # the connection without a word, so it arrives here as a `TransportError`.
-        raise PairingError(
-            "the gate has no such pairing route, so these two halves disagree about the wire"
-        )
 
     if reply.status == 409 and error == "no exchange":
         # The challenge is what is gone, not the invitation: it ran out, a second hello took it
