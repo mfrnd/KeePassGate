@@ -52,6 +52,7 @@ namespace KeePassGate.Bridge
         private readonly object _work = new object();
         private readonly IReadHold _hold;
         private readonly IGateLog _log;
+        private readonly Func<bool> _lockDue;
 
         /// <summary>The database read, or null once the cache let go of the readings: nothing is kept from then on.</summary>
         private PwDatabase _database;
@@ -83,7 +84,12 @@ namespace KeePassGate.Bridge
         private StoreState _logged = StoreState.Whole;
         private bool _loggedHalf;
 
-        public StoreReadings(PwDatabase database, IReadHold hold, IGateLog log)
+        /// <summary>The readings of a database, asked in holds of KeePass's thread.</summary>
+        /// <param name="lockDue">
+        /// Whether KeePass is about to lock, `WorkspaceLock.Due`, or null where nothing locks,
+        /// which is a test.
+        /// </param>
+        public StoreReadings(PwDatabase database, IReadHold hold, IGateLog log, Func<bool> lockDue = null)
         {
             if (database == null)
             {
@@ -98,12 +104,22 @@ namespace KeePassGate.Bridge
             _database = database;
             _hold = hold;
             _log = log ?? NullGateLog.Instance;
+            _lockDue = lockDue ?? (() => false);
+        }
+
+        /// <summary>
+        /// Whether KeePass is about to lock, which every request is answered `locked` for, asked in
+        /// a hold of KeePass's thread.
+        /// </summary>
+        private bool LockDue
+        {
+            get { return _lockDue(); }
         }
 
         /// <summary>
         /// The word a request to this database that belongs to this authority is answered with
         /// under `503`, or null, read now in a hold of KeePass's thread, `STORE.md` §656:
-        /// <see cref="WordOf"/>.
+        /// `locked` where KeePass is about to lock, and otherwise <see cref="WordOf"/>.
         /// </summary>
         /// <remarks>
         /// **A reading that could not be made is no answer**, and never a store that is whole:
@@ -218,6 +234,11 @@ namespace KeePassGate.Bridge
 
         private string WordNow(string authority)
         {
+            if (LockDue)
+            {
+                return LockedTarget.Error;
+            }
+
             var reading = Now();
             var word = StoreWords.Answered(reading.State);
             var answer = WordOf(reading, authority);

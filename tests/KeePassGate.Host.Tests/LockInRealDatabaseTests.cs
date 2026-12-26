@@ -598,6 +598,41 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_database_KeePass_is_about_to_lock_answers_locked_and_is_served_again_once_no_lock_is_due(bool undecided)
+        {
+            // Asked in every reading, so a request that arrived before the deadline is answered so
+            // at its turn, and nothing is left behind once somebody is back at the desk.
+            var due = false;
+            var writer = new DatabaseWriter(CurrentThread.Instance, database => { }, null, null, null) { LockDue = () => due };
+            using (var targets = new OpenDatabaseTargets(delegate { return _open; }, writer, _log))
+            {
+                if (undecided)
+                {
+                    new StoredAdmissions(_database.Database).HoldBack(HeldBackTarget.Undecided);
+                }
+
+                var target = targets.Current()[0];
+                var otherwise = undecided ? HeldBackTarget.Undecided : null;
+                Assert.That(target.Unavailable, Is.EqualTo(otherwise));
+
+                due = true;
+
+                Assert.That(target.Unavailable, Is.EqualTo("locked"), "at the turn of a request that arrived before");
+                Assert.That(targets.Current()[0].Unavailable, Is.EqualTo("locked"), "and as a request arrives");
+                if (!undecided)
+                {
+                    Assert.That(target.Asked(new[] { "ops" }).Served, Is.True, "a dialog that stands is left to the lock itself");
+                }
+
+                due = false;
+
+                Assert.That(target.Unavailable, Is.EqualTo(otherwise));
+                Assert.That(target.Asked(new[] { "ops" }).Word, Is.EqualTo(otherwise));
+            }
+        }
+
         [Test]
         public void A_connection_that_lands_between_the_close_and_the_lock_leaves_it_answering()
         {

@@ -706,7 +706,7 @@ namespace KeePassGate.Pairing
                     var ending = decision.Shown ? what + " was taken off the screen" : notPut;
                     if (decision.Word != null)
                     {
-                        _log.Warn(ending + ", since " + Why(decision.Word));
+                        _log.Warn(ending + ", since " + HeldBackTarget.Why(decision.Word));
                         context.Respond(503, HttpResponse.ErrorBody(decision.Word));
                         return null;
                     }
@@ -1315,12 +1315,6 @@ namespace KeePassGate.Pairing
                     }
                 }
             }
-        }
-
-        /// <summary>Why a request answered this word under `503` was not put to the operator.</summary>
-        private static string Why(string word)
-        {
-            return word == LockedTarget.Error ? "the database is locked or closed" : HeldBackTarget.Why(word);
         }
 
         /// <summary>

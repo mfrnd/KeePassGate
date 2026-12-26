@@ -192,6 +192,12 @@ namespace KeePassGate
             nameof(KeePass.Forms.MainForm.UIIsInteractionBlocked);
 
         /// <summary>
+        /// The moments KeePass's main window locks at, in universal time and `DateTime.MaxValue`
+        /// for never: after KeePass inactivity, and after global user inactivity.
+        /// </summary>
+        public static readonly string[] MainFormLockDeadlineFields = { "m_dtLock", "m_dtLockGlobal" };
+
+        /// <summary>
         /// How many message boxes KeePass is waiting on, and whether an export is running. The other
         /// thing a write asks.
         /// </summary>

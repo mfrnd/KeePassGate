@@ -190,12 +190,20 @@ timeouts, both under **Tools**, **Options**, **Security**. **Lock workspace afte
 inactivity** counts from the last thing KeePass did on its own screen, and a save made for a
 program is one. **Lock workspace after global user inactivity** counts from the last time Windows
 saw the keyboard or the mouse, which KeePass asks Windows for every second, and nothing that comes
-through the gate moves it. A lock that falls due while a change is being saved is applied once the
-save is over, and one that falls due while KeePass has a question of its own on the screen waits for
-the answer, as below. The plugin's pairing and renewal dialogs are not such a question: a lock goes
-through under one and closes it as unanswered, and the program is told the database is locked.
-Reading moves neither timeout.
+through the gate moves it. KeePass compares both with the clock once a second, and not while it
+saves. From the moment either has passed, the gate answers every request that the database is
+locked, so that no further change is saved and KeePass can lock at its next check. A change being
+saved at that moment is finished and answered first. A lock that falls due while KeePass has a
+question of its own on the screen waits for the answer, as below. The plugin's pairing and renewal
+dialogs are not such a question: a lock goes through under one and closes it as unanswered, and the
+program is told the database is locked. Reading moves neither timeout.
 [`getting-started.md`](getting-started.md#locking-while-a-program-writes) states which to set.
+
+**The answer can be wrong for a second, in both directions.** Programs that read without a pause
+can delay KeePass's check, and with it the lock, by a few seconds, during which they are answered
+that the database is locked. And an operator who comes back to the desk in the second between the
+deadline and KeePass's check keeps the database open, while a program asking in that second is told
+it is locked. The next request is served.
 
 ## The states of a database
 

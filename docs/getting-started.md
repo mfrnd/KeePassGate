@@ -695,7 +695,10 @@ Reading does not count.
 **Lock workspace after global user inactivity** counts from the last time Windows saw the keyboard
 or the mouse, and nothing a program does through the gate moves that. It is the one lock writes
 cannot postpone, so it is the one to set when the database has to lock once nobody is at the desk,
-whatever the programs reaching it are doing. A lock that falls due during a save is applied when the
+whatever the programs reaching it are doing. From the moment it falls due, every program is answered
+that the database is locked, and KeePass locks within a second or so, or within a few seconds under
+heavy reading. An operator who touches the keyboard or the mouse in that moment keeps the database
+open, and the next request is served again. A lock that falls due during a save is applied when the
 save is over, and one that falls due while KeePass is waiting for an answer to a question of its own
 waits for the answer: [`architecture.md`](architecture.md) states when that happens. A program's
 question is not one of those: a lock that falls due while a pairing or renewal dialog is up closes
@@ -705,8 +708,8 @@ answers every request that it is locked, until somebody unlocks it.
 **Locking when Windows locks, when the user switches or when the computer is suspended** are under
 the same tab, and all three are off until they are turned on. KeePass ignores such a lock while it
 is saving, and a program's write is a save, so the plugin catches a lock that arrives during its
-own save and has KeePass lock a second or two after that save. Windows has locked the screen by
-then, so this happens behind it.
+own save and has KeePass lock a second or two after that save, and programs are answered that the
+database is locked from then on. Windows has locked the screen by then, so this happens behind it.
 
 ## Removing the plugin
 

@@ -1782,7 +1782,7 @@ So the rules here:
   since every save blocks interaction for as long as it runs, and this plugin saves whenever a
   client writes. Measured on a running KeePass set to lock when Windows does: the message Windows
   sends when the session locks, arriving during a write's save, left KeePass unlocked and the
-  gate answering, and the same message with KeePass idle locked it at once. So `DroppedLocks`
+  gate answering, and the same message with KeePass idle locked it at once. So `WorkspaceLock`
   hears the same events through a `SessionLockNotifier` of its own, notes a lock asked for while
   the writer's own save is running and whose trigger the operator turned on, and makes it with
   KeePass's own `LockAllDocuments` once the save is over, so that
@@ -1797,6 +1797,23 @@ So the rules here:
   `KeePass.exe --lock-all` and the lock on minimize during any save, since neither reaches the
   notifier. KeePassXC defers a lock asked for during a save the same way, retrying until the save is
   over.
+
+  **From the moment a lock is due, every request is answered `locked`**, the operator's ruling of
+  2026-12-26. A lock is due while a dropped lock is still to be made, above, and once a deadline of
+  KeePass's own has passed: after KeePass inactivity or after global user inactivity.
+  `MainForm.OnTimerMainTick` compares both with the clock once a second and does nothing inside a
+  save, so two clients whose saves follow each other kept a database open for as long as they went
+  on, measured at 45 seconds with a deadline of ten. Nothing waits for the lock and nothing counts
+  inactivity here. `WorkspaceLock.Due` reads the two moments out of KeePass's own fields and asks
+  what KeePass asks beside them, whether its interaction is blocked and whether every window can be
+  closed. It is asked where a request reads whether the database is served, as it arrives and again
+  at its turn, at the write of an admission and of a certificate given up, and before an approval
+  dialog comes up. It is never asked about anything the operator does at KeePass. Reads without a
+  pause can still delay KeePass's check by a few seconds, during which they are answered `locked`,
+  and somebody who comes back between the deadline and the check has a request answered `locked`
+  over a database that stays open. The next request is served, since the answer is worked out afresh
+  for each. In a KeePass without either field every write and every pairing is refused, as in one
+  without a dialog the plugin watches, §124.
 
   **And the operator's own triggers run inside the save**, which makes them the one dialog a
   request can raise that somebody asked for. `SaveDatabase` raises KeePass's Saving database file
@@ -2177,7 +2194,7 @@ next pumps, inside its save or lock, and on the connection thread a client choos
 The kinds:
 
 - **The handlers of KeePass's own events**, the close of the settings dialog and of every dialog
-  the plugin puts a tab on among them, and the timer `DroppedLocks` makes a lock from, whose tick
+  the plugin puts a tab on among them, and the timer `WorkspaceLock` makes a lock from, whose tick
   arrives the same way. KeePass raises its events with nothing around them, so an
   escape stops KeePass's own work where it was: a lock of every database stops at the database being
   closed and leaves the databases after it unlocked, and a lock the inactivity timer began leaves
@@ -2979,7 +2996,8 @@ in a group whose Add Group dialog is still open, since its Cancel takes the grou
 whatever was put in it.
 
 These are the windows of KeePass's that the plugin watches, and what each refuses. A KeePass that
-lacks any of them starts no watch, and every write and every pairing is refused.
+lacks any of them, or a deadline of its lock, §119, starts no watch, and every write and every
+pairing is refused.
 
 - **The group dialog**, Edit Group and Add Group, puts its copy of the group's name, notes and
   custom data back on OK, so a write to that group is refused. Add Group has put its group into the

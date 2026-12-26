@@ -1323,12 +1323,14 @@ namespace KeePassGate.Host.Tests
         [TestCase("split")]
         [TestCase("outdated")]
         [TestCase("frozen")]
+        [TestCase("locked")]
         public void An_admission_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_anything_is_asked(
             string word)
         {
             // The store read in the write's own turn, `STORE.md` §627, and answered as a connection
             // to the database is answered, `STORE.md` §656: before the plan, the condition and the
-            // save, so an approval and an invitation are spent on nothing.
+            // save, so an approval and an invitation are spent on nothing. `locked` is KeePass
+            // about to lock.
             AnsweredBeforeAnythingIsAsked(word);
         }
 
@@ -1351,7 +1353,15 @@ namespace KeePassGate.Host.Tests
                 var record = Record(certificate, "ops");
                 var lines = 0;
                 var asked = 0;
-                new StoredAdmissions(_database.Database).HoldBack(word);
+                if (word == "locked")
+                {
+                    _writer.LockDue = () => true;
+                }
+                else
+                {
+                    new StoredAdmissions(_database.Database).HoldBack(word);
+                }
+
                 var before = Snapshot();
 
                 var result = _writer.WriteAdmission(_database.Database, record, () => lines++, ground =>
@@ -2044,6 +2054,45 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_log.Warnings, Has.Some.Contains("pairing on invitation " + invitation.Id)
                     .And.Contains("was taken off the screen").And.Contains(why));
                 Assert.That(_log.Warnings.Concat(_log.Infos), Has.None.Contains("unanswered"), "the log calls the ending unanswered");
+            }
+        }
+
+        [Test]
+        public void A_lock_that_falls_due_under_the_open_dialog_leaves_it_to_the_lock_and_an_Approve_writes_nothing()
+        {
+            // The lock closes the dialog as unanswered and writes its line. Taken away by its own
+            // reading a moment before, the dialog left no line at all.
+            var store = new KdbxStore(_database.Database, GateVersion.Current, null);
+            StoreSeeds.Name(store, "ops");
+            var audit = new Lines();
+            using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
+            using (var targets = Targets())
+            using (var target = targets.Current().Single())
+            {
+                var invitation = book.Invite(target.DatabaseId);
+                var standing = PairingDecision.Unserved;
+                var operatorAt = new Answering(shown =>
+                {
+                    using (var dialog = new PairingApprovalForm(shown, TimeSpan.FromMinutes(2)))
+                    {
+                        dialog.EndHeldBack();
+                        _writer.LockDue = () => true;
+                        dialog.Watch();
+                        standing = dialog.Answer().Decision;
+                        dialog.Approve();
+                        return dialog.Answer();
+                    }
+                });
+
+                var answered = Pair(new PairingHandler(book, operatorAt, new AdmissionAudit(audit), _log), target, invitation, "agent-fictitious", new[] { "ops" });
+
+                Assert.That(standing, Is.EqualTo(PairingDecision.TimedOut), "the dialog's own reading ended it");
+                Assert.That(answered.Status, Is.EqualTo(503), answered.Json);
+                Assert.That(answered.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
+                Assert.That(book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
+                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
+                Assert.That(audit.Decisions, Is.Empty, "a line stands for an approval that was not written");
+                Assert.That(_log.Warnings, Has.Some.Contains("was approved and not written"));
             }
         }
 

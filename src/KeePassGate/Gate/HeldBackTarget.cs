@@ -63,7 +63,8 @@ namespace KeePassGate.Gate
         /// </summary>
         public static string Why(string word)
         {
-            return word == Undecided ? "several authorities stand and the operator has kept none"
+            return word == LockedTarget.Error ? "the database is locked or closed, or KeePass is about to lock"
+                : word == Undecided ? "several authorities stand and the operator has kept none"
                 : word == StoreWords.Frozen ? "the plugin's store has no room for its next write, and a compaction gives it none: " + word
                 : "the plugin's store holds the gate back: " + word;
         }

@@ -596,13 +596,15 @@ namespace KeePassGate.Host.Tests
         [TestCase("outdated")]
         [TestCase("lost")]
         [TestCase("frozen")]
+        [TestCase("locked")]
         public void A_certificate_given_up_over_a_store_that_holds_the_gate_back_is_answered_its_word_with_nothing_written(
             string word)
         {
             // The store read in the write's own turn, `STORE.md` §627, and answered as a connection
             // to the database is answered, `STORE.md` §656: `lost` for a file whose key went, the
             // store's own word otherwise, and `frozen` for a store with no room for its next
-            // write, which a client's write into the store is answered.
+            // write, which a client's write into the store is answered. `locked` is KeePass about
+            // to lock.
             AnsweredWithNothingWritten(word);
         }
 
@@ -641,7 +643,15 @@ namespace KeePassGate.Host.Tests
         private void AnsweredWithNothingWritten(string word)
         {
             var key = Admitted();
-            Admissions().HoldBack(word);
+            if (word == "locked")
+            {
+                _writer.LockDue = () => true;
+            }
+            else
+            {
+                Admissions().HoldBack(word);
+            }
+
             var before = Admissions().Snapshot();
 
             var result = _writer.GiveUp(_database.Database, key, _authority);

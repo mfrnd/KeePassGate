@@ -892,10 +892,12 @@ namespace KeePassGate.Host.Tests
         public void A_standing_answer_is_saved_by_its_own_write_and_believed_on_the_flag_and_the_file()
         {
             // Saved as an approval's record is, before the client is answered, so that nothing is
-            // left for a later save to keep.
+            // left for a later save to keep. A lock about to come refuses nothing the operator
+            // does.
             Keyed();
             var saves = 0;
             var writer = Writer(new RunsUiThread(), db => { saves++; db.Save(null); });
+            writer.LockDue = () => true;
 
             var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
 

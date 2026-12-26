@@ -7,10 +7,18 @@ using Timer = System.Windows.Forms.Timer;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// A lock KeePass was asked for while this plugin's own save was running, which KeePass drops,
-    /// made once the save is over.
+    /// Whether KeePass is about to lock its workspace, and the lock KeePass was asked for during
+    /// this plugin's own save, which KeePass drops, made once the save is over.
     /// </summary>
     /// <remarks>
+    /// **A lock comes about for two reasons**, and <see cref="Due"/> answers for both: a lock of
+    /// this plugin's to make, below, or KeePass's own deadline having passed. KeePass compares its
+    /// deadlines once a second and not inside a save, and it closes a database only when its
+    /// thread is free, so a gate that served until the database closed could go on answering and
+    /// saving past the deadline. A request is answered `locked` from the deadline on. Nothing
+    /// is kept from one question to the next: a deadline KeePass moved, because somebody touched
+    /// the mouse or a dialog opened, has requests served again at once.
+    ///
     /// **KeePass locks on a Windows lock, a user switch, a suspend or a change of remote control
     /// only where the operator turned that on, and not while it blocks its own interaction**:
     /// `LockAllDocuments` then returns without locking and without noting that a lock was wanted.
@@ -42,7 +50,7 @@ namespace KeePassGate.Bridge
     /// `KeePass.exe --lock-all` and a minimize set to lock are dropped during this plugin's save as
     /// during any other, since neither reaches the notifier.
     /// </remarks>
-    public sealed class DroppedLocks : IDisposable
+    public sealed class WorkspaceLock : IDisposable
     {
         private readonly Func<bool> _saving;
         private readonly IWorkspaceLocking _workspace;
@@ -61,7 +69,7 @@ namespace KeePassGate.Bridge
         private const int None = -1;
 
         /// <summary>Made on KeePass's thread, where the tries run.</summary>
-        public DroppedLocks(Func<bool> saving, IWorkspaceLocking workspace, GateIncidents incidents, IGateLog log)
+        public WorkspaceLock(Func<bool> saving, IWorkspaceLocking workspace, GateIncidents incidents, IGateLog log)
         {
             if (saving == null)
             {
@@ -80,8 +88,22 @@ namespace KeePassGate.Bridge
             _tries.Tick += delegate { Guarded(Try); };
         }
 
-        /// <summary>Whether a lock is owed, for a test and for the log.</summary>
-        public bool Owed
+        /// <summary>
+        /// Whether KeePass is about to lock: every request is answered `locked` then, as it
+        /// arrives and again at its turn. On KeePass's thread, or while that thread is held.
+        /// </summary>
+        /// <remarks>
+        /// **Not on a deadline while KeePass blocks its own interaction**, as its own check does
+        /// not lock then: a warning of a failed save can stand for an hour with a deadline long
+        /// past, and nothing would lock.
+        /// </remarks>
+        public bool Due()
+        {
+            return Owed || (!_workspace.Blocked && _workspace.TimeUp);
+        }
+
+        /// <summary>Whether a lock KeePass dropped is still to be made.</summary>
+        internal bool Owed
         {
             get { return Volatile.Read(ref _owed) != None; }
         }

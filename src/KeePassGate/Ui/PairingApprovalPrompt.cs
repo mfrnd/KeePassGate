@@ -228,6 +228,10 @@ namespace KeePassGate.Ui
         /// of KeePass's own: a request waits for the screen as long as another request stands in
         /// front of the operator, and a reading taken before that wait could be minutes old.
         ///
+        /// **No dialog where KeePass is about to lock**, as a renewal's `Stands` has it, and never
+        /// asked of a dialog that stands: the lock closes that dialog as unanswered,
+        /// <see cref="Locked"/>, which writes its line.
+        ///
         /// **A dialog shown again comes up only where a row differs from the dialog before**,
         /// `PairingRequest.Differs`, so that its notice is true wherever it stands. Where every row
         /// reads as before, a change that went back between the write and this reading, or a
@@ -237,6 +241,11 @@ namespace KeePassGate.Ui
         /// </remarks>
         private PairingApproval Shown(PairingRequest request, TimeSpan allowed, Action up)
         {
+            if (_writes != null && _writes.LockDue)
+            {
+                return PairingApproval.Unserved(LockedTarget.Error);
+            }
+
             var content = request.Read();
             if (content.Failed)
             {

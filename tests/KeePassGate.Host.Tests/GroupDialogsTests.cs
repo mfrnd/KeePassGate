@@ -79,22 +79,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Every_dialog_it_watches_for_is_in_the_KeePass_it_runs_in()
+        public void Everything_a_write_needs_is_in_the_KeePass_it_runs_in()
         {
             // The same names the contract tests pin, asked the way `Start` asks them: of the KeePass
             // that is loaded rather than of the constants.
-            Assert.That(GroupDialogs.Watched, Has.Count.EqualTo(6));
-            Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Watched, null), Is.Empty);
+            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(8));
+            Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Needed, null), Is.Empty);
         }
 
-        [Test]
-        public void A_dialog_this_KeePass_does_not_have_leaves_every_question_refusing()
+        [TestCase("KeePass.Forms.GroupEditForm")]
+        [TestCase("m_dtLockAt")]
+        public void A_dialog_or_a_deadline_this_KeePass_does_not_have_leaves_every_question_refusing(string missing)
         {
             // A KeePass that renamed one of these would open it under a name nothing compares
             // against: never recorded, so every question answered that nothing was open while the
             // watch reported that it was running. That is allowing the very write this class
             // exists to refuse, so a name that is not there is a watch that never starts.
-            var renamed = new[] { KeePassContract.GroupFormTypeName, "KeePass.Forms.GroupEditForm" };
+            var renamed = new[] { KeePassContract.GroupFormTypeName, missing };
 
             using (var windows = new GlobalWindowManagerWindows())
             using (var watch = new GroupDialogs(windows, null, NullGateLog.Instance, renamed))

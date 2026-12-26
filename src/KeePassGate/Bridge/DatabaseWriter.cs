@@ -919,7 +919,7 @@ namespace KeePassGate.Bridge
                 // authorities stand, the connection's own among them, and `frozen` where the store
                 // has no room for its next write that a compaction gives it, `STORE.md` §656, as
                 // for a pairing.
-                var word = StoreReadings.WriteWordOf(reading, authority);
+                var word = WordNow(reading, authority);
                 if (word != null)
                 {
                     _log.Warn("a certificate given up was not written, since " + HeldBack(word, reading));
@@ -1904,6 +1904,27 @@ namespace KeePassGate.Bridge
         /// </remarks>
         public Func<bool> Merging { get; set; }
 
+        /// <summary>
+        /// Whether KeePass is about to lock, `WorkspaceLock.Due`: asked by the writes a client
+        /// causes, by the targets for a request's arrival and turn, and before a pairing's dialog
+        /// comes up. Never of what the operator does at KeePass. False unless set, which is a test.
+        /// </summary>
+        public Func<bool> LockDue { get; set; } = () => false;
+
+        bool IWriterState.LockDue
+        {
+            get { return LockDue(); }
+        }
+
+        /// <summary>
+        /// The word a client's write is answered with in its own turn, or null: `locked` where
+        /// KeePass is about to lock, and otherwise `StoreReadings.WriteWordOf`.
+        /// </summary>
+        private string WordNow(StoreReading reading, string authority)
+        {
+            return LockDue() ? LockedTarget.Error : StoreReadings.WriteWordOf(reading, authority);
+        }
+
         /// <summary>What an admission's write is held to, read in its own turn.</summary>
         private sealed class Ground : IWriteGround
         {
@@ -1988,7 +2009,7 @@ namespace KeePassGate.Bridge
                 // served, `undecided` where several authorities stand, the record's issuer among
                 // them, and `frozen` where the store has no room for its next write that a
                 // compaction gives it: before anything is planned, asked or spent.
-                var word = StoreReadings.WriteWordOf(reading, record.Issuer);
+                var word = WordNow(reading, record.Issuer);
                 if (word != null)
                 {
                     _log.Warn("an admission was not written, since " + HeldBack(word, reading));

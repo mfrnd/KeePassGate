@@ -5393,6 +5393,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_pairing_dialog_comes_up_once_KeePass_is_about_to_lock()
+        {
+            var shown = 0;
+            var prompt = new PairingApprovalPrompt(new FakeUiThread(), new ScriptedWrites { LockDue = true }, _log)
+            {
+                Dialog = (request, timeout) =>
+                {
+                    shown++;
+                    return PairingApproval.Approved(new[] { "ops" });
+                }
+            };
+
+            var answer = prompt.Ask(Request(), Timeout, Ample);
+
+            Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Unserved));
+            Assert.That(answer.Word, Is.EqualTo("locked"));
+            Assert.That(shown, Is.Zero);
+        }
+
+        [Test]
         public void KeePass_part_way_through_its_own_work_is_answered_busy_at_once_and_shows_nothing()
         {
             // Its own save, an import, a message box: not this plugin's to wait for, and answered
@@ -5534,6 +5554,8 @@ namespace KeePassGate.Tests
 
             /// <summary>What KeePass is part way through, or null for nothing.</summary>
             public string Busy { get; set; }
+
+            public bool LockDue { get; set; }
 
             /// <summary>Whether the write in flight ends within the wait.</summary>
             public bool Quiets { get; set; }
@@ -5759,6 +5781,8 @@ namespace KeePassGate.Tests
             {
                 return Interrupting;
             }
+
+            public bool LockDue { get; set; }
 
             public bool Quiet(TimeSpan wait)
             {

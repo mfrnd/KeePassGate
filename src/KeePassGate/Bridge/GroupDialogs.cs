@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 using KeePassLib;
@@ -94,7 +95,7 @@ namespace KeePassGate.Bridge
         private const string Unnoted =
             "a dialog KeePass opened could not be noted, so nothing is written until it closes";
 
-        private readonly IReadOnlyList<string> _watched;
+        private readonly IReadOnlyList<string> _needed;
 
         private bool _started;
 
@@ -104,13 +105,13 @@ namespace KeePassGate.Bridge
         }
 
         public GroupDialogs(IWindowEventSource windows, GateIncidents incidents, IGateLog log)
-            : this(windows, incidents, log, Watched)
+            : this(windows, incidents, log, Needed)
         {
         }
 
         /// <summary>The same, made to look for dialogs by other names, for a test.</summary>
         internal GroupDialogs(
-            IWindowEventSource windows, GateIncidents incidents, IGateLog log, IReadOnlyList<string> watched)
+            IWindowEventSource windows, GateIncidents incidents, IGateLog log, IReadOnlyList<string> needed)
         {
             if (windows == null)
             {
@@ -120,11 +121,14 @@ namespace KeePassGate.Bridge
             _windows = windows;
             _log = log ?? NullGateLog.Instance;
             _incidents = incidents ?? new GateIncidents(_log);
-            _watched = watched ?? Watched;
+            _needed = needed ?? Needed;
         }
 
-        /// <summary>The dialogs this watches for, by the names KeePass gives their types.</summary>
-        internal static readonly IReadOnlyList<string> Watched = new[]
+        /// <summary>
+        /// The parts of KeePass a write needs: the dialogs this watches for, by the names KeePass
+        /// gives their types, and the deadlines of KeePass's lock, by the names of their fields.
+        /// </summary>
+        internal static readonly IReadOnlyList<string> Needed = new[]
         {
             KeePassContract.GroupFormTypeName,
             KeePassContract.EntryFormTypeName,
@@ -132,13 +136,13 @@ namespace KeePassGate.Bridge
             KeePassContract.TanWizardFormTypeName,
             KeePassContract.StatusProgressFormTypeName,
             KeePassContract.DataEditorFormTypeName,
-        };
+        }.Concat(KeePassContract.MainFormLockDeadlineFields).ToArray();
 
         /// <summary>
         /// Why nothing is written where the watch did not start, in the words the plugin's load
         /// logs it in.
         /// </summary>
-        public const string NotWatched = "the dialogs that would take a write back could not be watched";
+        public const string NotWatched = "the dialogs or the lock of KeePass could not be watched";
 
         /// <summary>Whether the watch started and still runs.</summary>
         public bool Watching
@@ -167,6 +171,10 @@ namespace KeePassGate.Bridge
         /// answer this class already gives when it cannot tell. The host tests pin the names
         /// against the KeePass they build with; this is the same question asked of the KeePass
         /// the plugin is running in.
+        ///
+        /// **The deadlines of KeePass's lock are looked for with them**, since a client's write
+        /// saves, and a save after the deadline puts the lock off: where a deadline cannot be
+        /// read, nothing would keep a client from holding the database open.
         /// </remarks>
         public bool Start()
         {
@@ -177,12 +185,12 @@ namespace KeePassGate.Bridge
                     return true;
                 }
 
-                var missing = Unrecognized(typeof(KeePass.Forms.MainForm).Assembly, _watched, _log);
+                var missing = Unrecognized(typeof(KeePass.Forms.MainForm).Assembly, _needed, _log);
                 if (missing.Count > 0)
                 {
                     _log.Error(
-                        "this KeePass has no dialog called " + string.Join(", ", missing) +
-                        ", so the dialogs are not watched and every write they would take back is refused",
+                        "this KeePass has no " + string.Join(", ", missing) +
+                        ", so its dialogs and its lock are not watched and every write is refused",
                         null);
                     return false;
                 }
@@ -203,7 +211,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// The names in <paramref name="names"/> that <paramref name="keePass"/> has no type by.
+        /// The names in <paramref name="names"/> that <paramref name="keePass"/> has no type by,
+        /// and its main window no deadline.
         /// </summary>
         /// <remarks>
         /// A name that cannot be looked up is counted as missing, since the question is whether a
@@ -217,7 +226,7 @@ namespace KeePassGate.Bridge
             {
                 try
                 {
-                    if (keePass.GetType(name, false) != null)
+                    if (keePass.GetType(name, false) != null || MainWindowLocking.Deadline(name) != null)
                     {
                         continue;
                     }

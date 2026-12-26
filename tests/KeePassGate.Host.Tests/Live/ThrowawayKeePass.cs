@@ -977,6 +977,21 @@ namespace KeePassGate.Host.Tests.Live
         /// </remarks>
         public void LockWhenWindowsLocks()
         {
+            LockBy("<LockOnSessionSwitch>true</LockOnSessionSwitch>");
+        }
+
+        /// <summary>
+        /// Turns on KeePass's lock after this many seconds with no keyboard or mouse input to
+        /// Windows, before KeePass is started.
+        /// </summary>
+        public void LockAfterGlobalInactivity(int seconds)
+        {
+            LockBy("<LockAfterGlobalTime>" + seconds.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                   "</LockAfterGlobalTime>");
+        }
+
+        private void LockBy(string setting)
+        {
             var path = Paths.Join(_root, "KeePass.config.xml");
             var configuration = File.ReadAllText(path);
             const string Before = "  <Integration>\r\n";
@@ -991,7 +1006,7 @@ namespace KeePassGate.Host.Tests.Live
                     Before,
                     "  <Security>\r\n" +
                     "    <WorkspaceLocking>\r\n" +
-                    "      <LockOnSessionSwitch>true</LockOnSessionSwitch>\r\n" +
+                    "      " + setting + "\r\n" +
                     "    </WorkspaceLocking>\r\n" +
                     "  </Security>\r\n" +
                     Before),

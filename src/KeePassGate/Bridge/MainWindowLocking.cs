@@ -1,6 +1,9 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using KeePass.App.Configuration;
 using KeePass.Forms;
+using KeePass.UI;
 using KeePass.Util;
 
 namespace KeePassGate.Bridge
@@ -15,10 +18,18 @@ namespace KeePassGate.Bridge
     /// session ending and a user switch ask `LockOnSessionSwitch`; a suspend asks `LockOnSuspend`.
     /// `KeePassContractTests` pins that it still reads those three and still locks through
     /// `LockAllDocuments`, which still refuses while interaction is blocked.
+    ///
+    /// **The deadlines are private fields of the main window**, read by name as `GroupDialogs`
+    /// reads the fields of KeePass's dialogs: after KeePass inactivity, and after global user
+    /// inactivity. `MainForm.OnTimerMainTick` compares both once a second and moves both, so the
+    /// plugin compares the same two values and keeps no clock of its own. A KeePass without both
+    /// fields is a KeePass the plugin does not write in, `GroupDialogs.Start`, and the deadline it
+    /// still has is compared.
     /// </remarks>
     public sealed class MainWindowLocking : IWorkspaceLocking
     {
         private readonly MainForm _mainWindow;
+        private readonly FieldInfo[] _deadlines;
 
         public MainWindowLocking(MainForm mainWindow)
         {
@@ -28,6 +39,14 @@ namespace KeePassGate.Bridge
             }
 
             _mainWindow = mainWindow;
+            _deadlines = KeePassContract.MainFormLockDeadlineFields.Select(Deadline).Where(field => field != null).ToArray();
+        }
+
+        /// <summary>The field of the main window's that holds this deadline, or null.</summary>
+        internal static FieldInfo Deadline(string name)
+        {
+            var field = typeof(MainForm).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            return field != null && field.FieldType == typeof(DateTime) ? field : null;
         }
 
         public bool Asks(SessionLockReason reason)
@@ -61,6 +80,16 @@ namespace KeePassGate.Bridge
         public bool Blocked
         {
             get { return _mainWindow.UIIsInteractionBlocked(); }
+        }
+
+        public bool TimeUp
+        {
+            get
+            {
+                var now = DateTime.UtcNow;
+                return _deadlines.Any(field => now >= (DateTime)field.GetValue(_mainWindow))
+                    && GlobalWindowManager.CanCloseAllWindows;
+            }
         }
 
         public bool AnyOpen

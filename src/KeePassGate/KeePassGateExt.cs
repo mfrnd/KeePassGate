@@ -42,7 +42,7 @@ namespace KeePassGate
         private AuthorityChooser _chooser;
         private SaveReports _saveReports;
         private SessionAnswerNotice _sessionAnswers;
-        private DroppedLocks _droppedLocks;
+        private WorkspaceLock _workspaceLock;
         private InvitationBook _invitations;
 
         /// <summary>
@@ -670,10 +670,10 @@ namespace KeePassGate
 
             Attempt("failed to stop watching for the locks KeePass drops", () =>
             {
-                if (_droppedLocks != null)
+                if (_workspaceLock != null)
                 {
-                    _droppedLocks.Dispose();
-                    _droppedLocks = null;
+                    _workspaceLock.Dispose();
+                    _workspaceLock = null;
                 }
             });
 
@@ -969,11 +969,12 @@ namespace KeePassGate
             _sessionAnswers = new SessionAnswerNotice(
                 _sessionRefusals, mainWindow, _admissions.Raise, _incidents, _log);
 
-            // A lock KeePass was asked for while the writer's own save was running, which KeePass
-            // drops, made once the save is over: `DroppedLocks` gives the reason.
-            _droppedLocks = new DroppedLocks(
+            // Whether KeePass is about to lock, asked for every request, and the lock KeePass
+            // drops during the writer's own save, made once the save is over.
+            _workspaceLock = new WorkspaceLock(
                 () => writer.Saving, new MainWindowLocking(mainWindow), _incidents, _log);
-            _droppedLocks.Start();
+            _workspaceLock.Start();
+            writer.LockDue = _workspaceLock.Due;
 
             _targets = new OpenDatabaseTargets(
                 delegate { return mainWindow.DocumentManager.GetOpenDatabases(); },

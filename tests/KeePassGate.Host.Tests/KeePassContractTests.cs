@@ -1362,13 +1362,34 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_still_drops_a_lock_asked_for_while_its_interaction_is_blocked()
         {
-            // What `DroppedLocks` exists for: every save blocks it, the plugin's among them.
+            // What `WorkspaceLock` exists for: every save blocks it, the plugin's among them.
             var locking = typeof(MainForm).GetMethod(nameof(MainForm.LockAllDocuments), Type.EmptyTypes);
 
             Assert.That(locking, Is.Not.Null);
             Assert.That(Calls(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked))), Is.True,
                 "KeePass's lock no longer asks whether its interaction is blocked, so a lock during a save may "
-                + "no longer be dropped, and DroppedLocks may be locking twice");
+                + "no longer be dropped, and WorkspaceLock may be locking twice");
+        }
+
+        [Test]
+        public void KeePass_still_locks_at_the_deadlines_the_plugin_reads()
+        {
+            // `MainWindowLocking.TimeUp` compares what this tick compares, so a field renamed or
+            // filled another way leaves requests served until the database closes.
+            var tick = typeof(MainForm).GetMethod("OnTimerMainTick", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            Assert.That(tick, Is.Not.Null, "KeePass no longer has the tick it locks from");
+            foreach (var name in KeePassContract.MainFormLockDeadlineFields)
+            {
+                var field = typeof(MainForm).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+
+                Assert.That(field, Is.Not.Null, name + " is gone");
+                Assert.That(field.FieldType, Is.EqualTo(typeof(DateTime)), name);
+                Assert.That(Reads(tick, field), Is.True, "the tick no longer compares " + name);
+            }
+
+            Assert.That(Calls(tick, typeof(GlobalWindowManager).GetProperty("CanCloseAllWindows").GetGetMethod()), Is.True,
+                "the tick no longer asks whether every window can be closed");
         }
 
         [Test]

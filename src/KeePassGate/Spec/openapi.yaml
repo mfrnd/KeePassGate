@@ -2594,6 +2594,11 @@ components:
         writer finds nothing open to change, and the answer is `locked`, because nothing was
         attempted and the same request is worth sending again once the database is open.
 
+        A database KeePass is about to lock is `locked` as well, as a request arrives and again at
+        its turn: KeePass compares its lock deadlines with the clock once a second and not while it
+        saves, so requests served past a deadline could keep it open. Somebody back at the keyboard
+        within that second keeps the database open after all, and the next request is served.
+
         `undecided` is a database holding more than one certificate authority that nobody has
         chosen between, which is copies that each made an authority of their own meeting in a
         synchronize. It is answered before a route is chosen too, with each authority's own host

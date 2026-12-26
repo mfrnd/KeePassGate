@@ -367,6 +367,12 @@ namespace KeePassGate.Bridge
             }
         }
 
+        /// <summary>Whether KeePass is about to lock, as the writer asks it.</summary>
+        private bool LockDue
+        {
+            get { return _writer != null && _writer.LockDue(); }
+        }
+
         /// <summary>
         /// What this database answers with once it is locked, built from what is cached for it.
         /// Null when there is no responder to answer with at all. Called with the lock held.
@@ -1260,7 +1266,7 @@ namespace KeePassGate.Bridge
             HeldReadings held;
             if (!_readings.TryGetValue(database, out held))
             {
-                held = new HeldReadings(new StoreReadings(database, _hold, _log));
+                held = new HeldReadings(new StoreReadings(database, _hold, _log, () => LockDue));
                 _readings[database] = held;
             }
 
@@ -1723,7 +1729,7 @@ namespace KeePassGate.Bridge
             /// <summary>
             /// What the store holds now of the profiles a pairing asks for, `STORE.md` §616, read
             /// afresh with the store key, and where the store does not serve this target's
-            /// authority, nothing but the word the write answers the same store with,
+            /// authority nothing but the word the write is answered with then,
             /// `AskedProfiles.Unserved`. Throws `DatabaseShut` where the database has gone, as
             /// `Unavailable` does.
             /// </summary>
@@ -1731,6 +1737,9 @@ namespace KeePassGate.Bridge
             /// **Asked on KeePass's thread**, by the turn that puts the dialog up and by the dialog
             /// itself, where a hold is simply run; a hold asked from any other thread holds
             /// KeePass's thread still for it, so that the tree never moves under the reading.
+            ///
+            /// **A lock KeePass is about to make is not asked for here.** The prompt asks before
+            /// the dialog comes up, and a dialog that stands is closed by the lock itself.
             /// </remarks>
             public AskedProfiles Asked(IReadOnlyCollection<string> profiles)
             {
