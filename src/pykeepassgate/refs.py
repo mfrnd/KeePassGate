@@ -253,8 +253,8 @@ def resolve_entry(
     no string and a reference to its own entry, answer out of two versions of one entry. Each
     string keeps a reference cache of its own, as KeePass gives each value a context of its own, and
     all of them share `SECONDS` and `CHARACTERS`. A string the rule withholds is left out, as
-    `withheld` names it, and the first string that cannot be given raises, with nothing given.
-    `max_response_kilobytes` is `resolve`'s, for every entry read on the way.
+    `withheld` names it, and the first string that cannot be given raises, naming that string, with
+    nothing given. `max_response_kilobytes` is `resolve`'s, for every entry read on the way.
     """
     _limit(max_response_kilobytes)
     fields = _fields(entry)
@@ -265,9 +265,14 @@ def resolve_entry(
             continue
 
         stored = fields[name]
-        value, borrowed = (
-            resolution.resolved(stored, entry) if _might_change(stored) else (stored, False)
-        )
+        try:
+            value, borrowed = (
+                resolution.resolved(stored, entry) if _might_change(stored) else (stored, False)
+            )
+        except (AmbiguousName, Unresolved, Withheld) as refused:
+            refused.args = (f"{name!r} cannot be given: {refused}",)
+            raise
+
         given[name] = Resolved(value, borrowed or name in entry.protected)
 
     return given
@@ -496,7 +501,8 @@ class _Resolution:
             placeholder = "{" + name + "}" if name in STANDARD else "{S:" + name + "}"
             found = _present(folded, wide, placeholder)
             if found:
-                value = self._compiled(entry, name, placeholder, level)
+                spelled = text[found[0] : found[0] + len(placeholder)]
+                value = self._compiled(entry, name, spelled, level)
                 text = _splice(text, found, len(placeholder), value)
                 folded = _splice(folded, found, len(placeholder), _fold(value))
                 wide = _splice(wide, found, len(placeholder), _wide(value))
@@ -629,14 +635,13 @@ class _Resolution:
                 "recorded, which a value must never be: write the identifier itself"
             )
 
-        target = self._entry(search, wanted)
+        target = self._entry(search, reference)
         if wanted == "I":
             return self.compile(target.uuid.upper(), target, level + 1)
 
-        through = "{REF:" + wanted + "@I:" + search + "}"
-        return self._compiled(target, WANTED[wanted], through, level)
+        return self._compiled(target, WANTED[wanted], reference, level)
 
-    def _entry(self, uuid: str, wanted: str) -> Entry:
+    def _entry(self, uuid: str, reference: str) -> Entry:
         """The entry a reference names, read once, or a refusal for one this client cannot read."""
         key = uuid.upper()
         if key not in self._read:
@@ -647,9 +652,9 @@ class _Resolution:
                     raise
 
                 raise Unresolved(
-                    "{REF:" + wanted + "@I:" + uuid + "} refers to an entry this client cannot "
-                    "read: it is not there, it is in the recycle bin, which the API does not "
-                    "serve though KeePass follows a reference into it, or the rules do not let "
+                    f"{reference} refers to an entry this client cannot read: it is not there, "
+                    "it is in the recycle bin, which the API does not serve though KeePass follows "
+                    "a reference into it, or the rules do not let "
                     "this client reach it, which the gate answers alike"
                 ) from refused
 
@@ -687,8 +692,10 @@ def _refuse(text: str, refused: tuple[str, ...], made: bool = False) -> None:
     """
     folded = _fold(text)
     for placeholder in refused:
-        if _fold(placeholder) in folded:
-            named = f"{placeholder}{'' if placeholder.endswith('}') else '...}'}"
+        at = folded.find(_fold(placeholder))
+        if at >= 0:
+            spelled = text[at : at + len(placeholder)]
+            named = spelled if spelled.endswith("}") else spelled + "...}"
             if made:
                 raise Unresolved(
                     f"{named} is a placeholder this client does not follow, and it is here after "

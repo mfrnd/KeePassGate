@@ -254,10 +254,10 @@ ABSENT = "A3000000000000000000000000000001"
 
 def test_a_withheld_value_a_placeholder_stands_for_raises_withheld() -> None:
     # Never the empty string, and never the placeholder left as it was: either would be a value.
-    # Named as KeePass spells the placeholder, which is the field's own name in braces.
+    # Named as the value spells the placeholder, so that a search of the entry finds it.
     entry = Entry.read(answer(SERVICE, {"Title": "Invented Service", "Password": None}))
 
-    with pytest.raises(Withheld, match=r"'Password', which \{Password\} stands for") as raised:
+    with pytest.raises(Withheld, match=r"'Password', which \{PASSWORD\} stands for") as raised:
         refs.resolve(Database([]), entry, "pw={PASSWORD}")
 
     assert raised.value.name == "Password"
@@ -676,6 +676,19 @@ def test_an_entry_s_strings_are_resolved_together_reading_each_entry_once() -> N
         "Notes": "n of Invented Service",
     }, "a withheld string is left out, as `withheld` names it"
     assert database.asked == [VAULT], "the other entry once, and this entry not again"
+
+
+def test_a_string_of_an_entry_that_cannot_be_given_is_named() -> None:
+    withholding = Entry.read(answer(SERVICE, {"Notes": "{password}", "Password": None}))
+
+    entry = Entry.read(answer(SERVICE, {"Title": "Invented Service", "Notes": "{db_name}"}))
+    with pytest.raises(Unresolved, match=r"^'Notes' cannot be given: \{db_name\} "):
+        refs.resolve_entry(Database([]), entry)
+
+    with pytest.raises(
+        Withheld, match=r"^'Notes' cannot be given: 'Password', which \{password\} stands for"
+    ):
+        refs.resolve_entry(Database([]), withholding)
 
 
 def test_a_string_a_protected_value_goes_into_is_protected() -> None:
