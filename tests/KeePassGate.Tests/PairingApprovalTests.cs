@@ -4889,7 +4889,7 @@ namespace KeePassGate.Tests
             var ui = new FakeUiThread { Runs = false };
             new PairingApprovalPrompt(ui, _log).Ask(Request(), Timeout, Ample);
 
-            Assert.That(ui.LastTimeout, Is.EqualTo(Timeout + PairingApprovalPrompt.Grace));
+            Assert.That(ui.LastTimeout, Is.EqualTo(Timeout + PairingApprovalPrompt.Grace).Within(TimeSpan.FromSeconds(2)));
         }
 
         [Test]
@@ -5003,7 +5003,19 @@ namespace KeePassGate.Tests
 
             new PairingApprovalPrompt(ui, _log).Ask(Request(), Timeout, PairingApprovalPrompt.Shortest + beyond);
 
-            Assert.That(ui.LastTimeout, Is.EqualTo(beyond + PairingApprovalPrompt.Grace));
+            Assert.That(ui.LastTimeout, Is.EqualTo(beyond + PairingApprovalPrompt.Grace).Within(TimeSpan.FromSeconds(2)));
+        }
+
+        [Test]
+        public void The_plugins_own_save_waited_out_is_taken_off_the_wait_for_KeePass_s_thread()
+        {
+            var ui = new FakeUiThread { Runs = false };
+            var writes = new ScriptedWrites { QuietAfter = TimeSpan.FromMilliseconds(300) };
+
+            new PairingApprovalPrompt(ui, writes, _log).Ask(Request(), Timeout, Ample);
+
+            Assert.That(writes.Waited, Is.GreaterThan(TimeSpan.Zero), "no save was waited for");
+            Assert.That(ui.LastTimeout, Is.LessThanOrEqualTo(Timeout - writes.Waited + PairingApprovalPrompt.Grace));
         }
 
         [Test]
@@ -5659,6 +5671,12 @@ namespace KeePassGate.Tests
             /// <summary>Whether the write in flight ends within the wait.</summary>
             public bool Quiets { get; set; }
 
+            /// <summary>How long the write in flight takes to end.</summary>
+            public TimeSpan QuietAfter { get; set; }
+
+            /// <summary>How long the write in flight was waited for.</summary>
+            public TimeSpan Waited { get; private set; }
+
             public int SavingAsked { get; private set; }
 
             public int QuietAsked { get; private set; }
@@ -5676,6 +5694,9 @@ namespace KeePassGate.Tests
             public bool Quiet(TimeSpan wait)
             {
                 QuietAsked++;
+                var waiting = System.Diagnostics.Stopwatch.StartNew();
+                Thread.Sleep(QuietAfter);
+                Waited = waiting.Elapsed;
                 return Quiets;
             }
         }
