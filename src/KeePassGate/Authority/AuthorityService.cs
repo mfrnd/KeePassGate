@@ -408,7 +408,7 @@ namespace KeePassGate.Authority
             // is logged as done there.
             if (!waits)
             {
-                _log.Info("store " + keyName.Substring(0, 8) + " kept, keys set aside: " + setAside.ToString(CultureInfo.InvariantCulture));
+                _log.Info("store " + CertificateDigest.Shorten(keyName) + " kept, keys set aside: " + setAside.ToString(CultureInfo.InvariantCulture));
             }
 
             return AuthorityChange.Done();
@@ -542,7 +542,8 @@ namespace KeePassGate.Authority
         /// write puts first under the new key, and a summary entry of height 1, in a single write
         /// that deletes nothing. Taken whatever the store's state,
         /// with room or without, wherever keys are found and judged; refused where no key is found,
-        /// which Create starts, and past `StoreFormat.MaxKeys`, where no key can be named.
+        /// which Create starts, past `StoreFormat.MaxKeys`, where no key can be named, and at it,
+        /// where the new key would be a key too many, `StoreWrite.StartsOver`.
         /// </summary>
         /// <remarks>
         /// **Composed once, at the press**, as every command on the authority is, and held at the
@@ -562,6 +563,14 @@ namespace KeePassGate.Authority
                 {
                     return AuthorityChange.Refused(
                         "The store of this database cannot be started again, since no store key can be set aside: " + reading.Reason + ".");
+                }
+
+                if (!StoreWrite.StartsOver(reading))
+                {
+                    return AuthorityChange.Refused(string.Format(
+                        CultureInfo.InvariantCulture,
+                        "The store of this database cannot be started again: it holds {0} store keys, and another key is one too many.",
+                        reading.Found.Count));
                 }
 
                 return Issue(StartedAgain, reading, Array.Empty<string>());
@@ -872,9 +881,9 @@ namespace KeePassGate.Authority
         /// <summary>
         /// Whether the Certificate Authority page offers Start store again over this reading of a
         /// whole store, frozen or not, `STORE.md` §632: beside a Recreate where a single authority
-        /// stands or is damaged and a key is found and judged, and never beside a Create, which
-        /// holds the place a start takes, nor beside the chooser, which takes it where several
-        /// authorities stand. The single answer to the question, which the page,
+        /// stands or is damaged and a start is taken, `StoreWrite.StartsOver`, and never beside a
+        /// Create, which holds the place a start takes, nor beside the chooser, which takes it
+        /// where several authorities stand. The single answer to the question, which the page,
         /// `AuthorityDescription.Under`, and every refusal naming the start ask.
         /// </summary>
         /// <remarks>
@@ -884,7 +893,7 @@ namespace KeePassGate.Authority
         /// </remarks>
         internal static bool StartOffered(StoreReading reading)
         {
-            return reading != null && reading.Judged && reading.Found.Count > 0 && Standing(reading).Count == 1;
+            return reading != null && StoreWrite.StartsOver(reading) && Standing(reading).Count == 1;
         }
 
         /// <summary>

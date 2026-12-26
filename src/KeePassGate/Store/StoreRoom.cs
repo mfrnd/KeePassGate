@@ -59,8 +59,7 @@ namespace KeePassGate.Store
             Height = height;
             Items = items;
             Movable = movable;
-            After = named == 0 ? 0 : (named * Listed) - 1;
-            Content = After + Beside(height);
+            Content = (named == 0 ? 0 : (named * Listed) - 1) + Beside(height);
         }
 
         /// <summary>
@@ -71,8 +70,9 @@ namespace KeePassGate.Store
         public int Movable { get; private set; }
 
         /// <summary>
-        /// How many further items the summary entry after a compaction has names for, `STORE.md`
-        /// §643: a compaction moves the statements into its ledger and keeps every other item.
+        /// The number of further items the summary entry after a compaction has names for at the least,
+        /// `STORE.md` §643: a compaction moves the statements into its ledger. It can drop items of
+        /// replaced versions as well, which are not counted here.
         /// </summary>
         public int ItemsLeftCompacted
         {
@@ -109,10 +109,7 @@ namespace KeePassGate.Store
         /// <summary>How high the next summary entry is, `STORE.md` §611.</summary>
         public int Height { get; private set; }
 
-        /// <summary>The characters of the next summary entry's `after`.</summary>
-        public int After { get; private set; }
-
-        /// <summary>The characters of the next summary entry's content, which holds that `after`.</summary>
+        /// <summary>The characters of the next summary entry's content, which holds its `after`.</summary>
         public int Content { get; private set; }
 
         /// <summary>How many items the next summary entry holds, its item `format` among them.</summary>
@@ -231,9 +228,9 @@ namespace KeePassGate.Store
             {
                 return string.Format(
                     CultureInfo.InvariantCulture,
-                    "its next summary entry names {0} summary entries in an after of {1} characters, of the {2} the plugin writes a string of the store with, and holds {3} of the {4} items a summary entry has names for: about {5} more writes fit, and {6} more items",
+                    "its next summary entry names {0} summary entries in a content of {1} characters, of the {2} the plugin writes a string of the store with, and holds {3} of the {4} items a summary entry has names for: about {5} more writes fit, and {6} more items",
                     Named,
-                    After,
+                    Content,
                     StoreFormat.MaxWritten,
                     Items,
                     StoreFormat.MaxItems,

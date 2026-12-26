@@ -32,9 +32,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> Stores()
         {
-            return ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                .Where(store => store.Name.StartsWith("renewals:", StringComparison.Ordinal))
-                .Select(store => new TestCaseData(store.Name).SetArgDisplayNames(store.Name));
+            return RuleVectors.Stores(store => store.Name.StartsWith("renewals:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Stores))]

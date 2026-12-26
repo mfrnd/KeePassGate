@@ -126,6 +126,7 @@ namespace KeePassGate.Tests
         [TestCase("made apart", "rules here made apart do not all grant it", "a group")]
         [TestCase("limited", "a limit here does not let it through", "a group")]
         [TestCase("lost switch", "a rule here was lost", "a group")]
+        [TestCase("refusing switch", "a rule here refuses anything it does not name", "a group")]
         public void A_refusal_the_store_s_rules_make_is_written_down_where_it_was_made_and_answered_as_an_absent_node(
             string how, string reason, string decidedAt)
         {
@@ -145,6 +146,9 @@ namespace KeePassGate.Tests
                     break;
                 case "limited":
                     group.Holding(Rules.Stored(("reader", "off:U")));
+                    break;
+                case "refusing switch":
+                    group.Holding(Rules.Stored((null, "sw:deny")));
                     break;
                 default:
                     group.Holding(Rules.Stored((null, null)));

@@ -20,7 +20,7 @@ namespace KeePassGate.Store
     /// is measured from, its versions as `StoreReplaced` settles them with the acts' own versions,
     /// and the acts' own items beside them. A version of the acts takes the place of what it
     /// replaces or keeps it, so a store judged to have room is never refused a write that adds an
-    /// item at most, and a store judged to have none is frozen, which the ceilings refuse a write
+    /// item at most, and a store judged to have none is frozen: the ceilings refuse it a write
     /// that adds an item.
     /// </remarks>
     internal sealed class StoreWrite
@@ -37,6 +37,8 @@ namespace KeePassGate.Store
             Delete = Array.Empty<string>();
             Deletions = Array.Empty<string>();
             SetBack = Array.Empty<KeyValuePair<string, int>>();
+            Under = Array.Empty<string>();
+            Carriers = Array.Empty<string>();
             LeftOut = Array.Empty<string>();
             Taken = Array.Empty<StoreAct>();
         }
@@ -70,6 +72,19 @@ namespace KeePassGate.Store
 
         /// <summary>The records that count by their history, each with the version that passes, `STORE.md` §628.</summary>
         public IReadOnlyList<KeyValuePair<string, int>> SetBack { get; private set; }
+
+        /// <summary>
+        /// The records found under the key the write is made under: for a keep the records of the
+        /// store kept, and none for a start. The write goes into the group that holds the most of
+        /// them, `STORE.md` §606.
+        /// </summary>
+        public IReadOnlyList<string> Under { get; private set; }
+
+        /// <summary>
+        /// The records of <see cref="Under"/> that hold the store key and stay after the write,
+        /// each protected again where its protection went, `STORE.md` §628.
+        /// </summary>
+        public IReadOnlyList<string> Carriers { get; private set; }
 
         /// <summary>The acts taken.</summary>
         public IReadOnlyList<StoreAct> Taken { get; private set; }
@@ -187,7 +202,7 @@ namespace KeePassGate.Store
 
                 using (var made = kept == null ? reading.AsIf(acts[0].KeyName) : null)
                 {
-                    var write = PlanOver(kept ?? made, acts, plugin, true);
+                    var write = PlanOver(kept ?? made, acts, plugin, reading.BinsBeside(kept ?? made));
                     if (write.Refused != null || write.Empty)
                     {
                         return write;
@@ -212,16 +227,21 @@ namespace KeePassGate.Store
                 }
             }
 
-            return PlanOver(reading, acts, plugin, false);
+            return PlanOver(reading, acts, plugin, null);
         }
 
         /// <summary>
         /// The plan of writing these acts into the store as this reading holds it: the store as
         /// found, or, for a keep, the store under the key kept read as if that key stood alone.
         /// </summary>
-        /// <param name="keeps">Whether the first act keeps the store this reading holds under its key.</param>
-        private static StoreWrite PlanOver(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, bool keeps)
+        /// <param name="bins">
+        /// The groups the stores set aside hold out of reach, `StoreReading.BinsBeside`, for a
+        /// write whose first act keeps the store this reading holds; null for any other write.
+        /// </param>
+        private static StoreWrite PlanOver(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, IEnumerable<string> bins)
         {
+            var keeps = bins != null;
+
             // Step 1, the state, `STORE.md` §627: a store started where no key stands, or started
             // again over keys found and judged, whatever its state, with room or without, §632; a
             // whole store, frozen or not; and a stopped store whose write is sealed again, the seal
@@ -268,7 +288,6 @@ namespace KeePassGate.Store
                     : compactsLate ? "a compaction is written first, before every other act"
                     : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
-
                     : !act.Seals ? act.Why(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
                     : !ReferenceEquals(act, acts[0]) ? "a seal is written first, before every other act"
@@ -323,11 +342,10 @@ namespace KeePassGate.Store
                 return Refusal(leftOut.FirstOrDefault() ?? "a store kept is written first", leftOut);
             }
 
-
             var key = starts ? taken[0].Key() : (byte[])inForce.Key.Bytes.Clone();
             try
             {
-                return Planned(reading, inForce, starts, seals, keeps, key, taken, leftOut, plugin);
+                return Planned(reading, inForce, starts, seals, bins, key, taken, leftOut, plugin);
             }
             finally
             {
@@ -384,20 +402,24 @@ namespace KeePassGate.Store
             return new KeyValuePair<IReadOnlyList<StoreCandidate>, IReadOnlyList<byte[]>>(next, nextDeletions);
         }
 
-        /// <summary>Steps 3 to 8 of `STORE.md` §627, once the acts taken are known.</summary>
+        /// <summary>The rest of the plan, `STORE.md` §627, once the acts taken are known: steps 3 to 8 as numbered here.</summary>
         /// <param name="seals">Whether the write seals a stopped store again, its first act the seal.</param>
-        /// <param name="keeps">Whether the write keeps a store among several keys found, its first act the keep.</param>
+        /// <param name="bins">
+        /// The groups the stores set aside hold out of reach, for a write whose first act keeps a
+        /// store among several keys found; null for any other write.
+        /// </param>
         private static StoreWrite Planned(
             StoreReading reading,
             StoreInForce inForce,
             bool starts,
             bool seals,
-            bool keeps,
+            IEnumerable<string> bins,
             byte[] key,
             IReadOnlyList<StoreAct> taken,
             IReadOnlyList<string> leftOut,
             string plugin)
         {
+            var keeps = bins != null;
             var added = taken.SelectMany(act => act.Records).ToList();
 
             // An authority this write adds and retires again reaches no database, and neither does
@@ -452,10 +474,10 @@ namespace KeePassGate.Store
 
             // The database's recycle bin, `STORE.md` §619: a version holding it out of reach where
             // no version in force holds it, and a start makes it where the database keeps a bin
-            // and has none.
-            // The version is part of the write, and the ceilings below refuse the write it does
+            // and has none. A keep adds a version for every bin of the stores it sets aside.
+            // The versions are part of the write, and the ceilings below refuse a write they do
             // not fit, `STORE.md` §643.
-            var madeBin = Binned(reading.RecycleBin, starts ? null : inForce, starts, key, added);
+            var madeBin = Binned(reading.RecycleBin, bins, starts ? null : inForce, starts, key, added);
 
             // A decision the store holds with no subject is carried as it is, a record of this
             // write naming its subject among them, `STORE.md` §611: the write after it reads the
@@ -471,7 +493,7 @@ namespace KeePassGate.Store
             // version of this write names of its own object, deleted only where no answer changes
             // for it. A version that only a version out of force names stands, §623 step 3, so it
             // is not among them.
-            var replaced = StoreReplaced.Of(key, starts ? null : inForce, added, present, held);
+            var replaced = StoreReplaced.Of(starts ? null : inForce, added, present, held);
             if (replaced.NamesItsOwn)
             {
                 return Refusal("a version of the write names a version the same write adds", leftOut);
@@ -585,16 +607,13 @@ namespace KeePassGate.Store
 
             // The versions as the write settles them: every standing version, and every version
             // replaced that stays and that no record in force carries, `StoreReplaced`. No item for
-            // a statement a ledger of this write carries, as for a statement a ledger in force
-            // carries, `STORE.md` §611: the ledger is in force once the write is made.
-            var ledgerCarried = new HashSet<string>(
-                added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(record => record.Carried),
-                StringComparer.Ordinal);
+            // a statement the ledger in force after the write carries, `STORE.md` §611: this write's
+            // own ledger, or the ledgers in force where it writes none.
             if (!starts)
             {
-                items.AddRange(inForce.Restated()
+                var ledger = added.FirstOrDefault(record => record.Kind == StoreKinds.Replaced);
+                items.AddRange(inForce.Restated(ledger?.Carried)
                     .Where(item => item.Kind != StoreKinds.Format && item.Kind != StoreKinds.Version)
-                    .Where(item => item.Kind != StoreKinds.Withdrawn || !ledgerCarried.Contains(item.Member(StoreKinds.Id)))
                     .Select(Members));
                 items.AddRange(replaced.Restated.Select(id => Members(new StoreItem(StoreKinds.Version, inForce.Versions[id].Members))));
             }
@@ -654,13 +673,17 @@ namespace KeePassGate.Store
                     StoreFormat.MaxWritten), leftOut);
             }
 
-            // Step 8, every record that counts only by its history is set back, `STORE.md` §628.
+            // Step 8, every record that counts only by its history is set back, `STORE.md` §628:
+            // each identifier once, since a file can hold an entry twice until KeePass's next save.
             var setBack = starts
                 ? new List<KeyValuePair<string, int>>()
                 : inForce.Records
                     .Where(record => record.ByHistory && !deleting.Contains(record.Hex))
-                    .Select(record => new KeyValuePair<string, int>(record.Hex, record.Index))
+                    .GroupBy(record => record.Hex, StringComparer.Ordinal)
+                    .Select(held => new KeyValuePair<string, int>(held.Key, held.First().Index))
                     .ToList();
+
+            var under = starts ? Array.Empty<FoundRecord>() : inForce.Records;
 
             // A compaction is the first act of its write, or the second, right after a keep.
             var compaction = taken.Take(keeps ? 2 : 1).FirstOrDefault(act => act.Compacts);
@@ -671,6 +694,8 @@ namespace KeePassGate.Store
                 Delete = delete,
                 Deletions = deletions,
                 SetBack = setBack,
+                Under = under.Select(record => record.Hex).ToList(),
+                Carriers = under.Where(record => record.Form.StoreKey != null && !deleting.Contains(record.Hex)).Select(record => record.Hex).ToList(),
                 Taken = taken,
                 LeftOut = leftOut,
                 _madeBin = madeBin,
@@ -692,43 +717,39 @@ namespace KeePassGate.Store
             };
         }
 
-
         /// <summary>
-        /// Adds to these records a version holding the database's recycle bin out of reach, where
-        /// the database keeps a bin, no version in force holds it, and no record added is of its
-        /// object, `STORE.md` §619; answering the identifier of the bin a start makes where the
-        /// database has none, or null.
+        /// Adds to these records a version holding out of reach the database's recycle bin, which
+        /// the reading found or a start makes, and every bin of the stores a keep sets aside,
+        /// where no version in force holds the group and no record added is of its object,
+        /// `STORE.md` §619; answering the identifier of the bin a start makes, or null.
         /// </summary>
+        /// <param name="beside">The groups the stores a keep sets aside hold out of reach, or null for any other write.</param>
         /// <param name="inForce">What is in force in the store written into, or null for a store a start makes.</param>
-        private static byte[] Binned(StoreRecycleBin bin, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
+        private static byte[] Binned(
+            StoreRecycleBin bin, IEnumerable<string> beside, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
         {
-            if (bin == null)
+            var making = bin != null && bin.Current == null && starts ? bin.ToMake : null;
+            var current = making != null ? Hex.Of(making) : bin == null ? null : bin.Current;
+            var groups = new HashSet<string>(beside ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
+            if (current != null)
             {
-                return null;
+                groups.Add(current);
             }
 
-            var making = bin.Current == null && starts ? bin.ToMake : null;
-            var group = making != null ? Hex.Of(making) : bin.Current;
-            if (group == null || StoreBins.HoldsOutOfReach(inForce, group))
+            groups.ExceptWith(added.Where(record => record.Kind == StoreKinds.Version)
+                .Select(record => StoreBins.GroupOf(record.Member(StoreKinds.ObjectMember))));
+            foreach (var group in groups.Where(group => !StoreBins.HoldsOutOfReach(inForce, group)))
             {
-                return null;
+                // A version of the object that stands, a release, is replaced by the bin's.
+                added.Add(StoreBins.Compose(
+                    key,
+                    inForce,
+                    group,
+                    StoreBins.Held,
+                    inForce == null ? null : inForce.VersionsOf(StoreBins.ObjectOf(group)).Select(standing => standing.Id),
+                    null));
             }
 
-            var objectText = StoreBins.ObjectOf(group);
-            if (added.Any(record => record.Kind == StoreKinds.Version
-                                    && string.Equals(record.Member(StoreKinds.ObjectMember), objectText, StringComparison.Ordinal)))
-            {
-                return null;
-            }
-
-            // A version of the object that stands, a release, is replaced by the bin's.
-            added.Add(StoreBins.Compose(
-                key,
-                inForce,
-                group,
-                StoreBins.Held,
-                inForce == null ? null : inForce.VersionsOf(objectText).Select(standing => standing.Id),
-                null));
             return making;
         }
 
@@ -829,13 +850,14 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Whether a store started again is written over this reading, `STORE.md` §632: keys are
-        /// found and judged, within `StoreFormat.MaxKeys`, the store whole, frozen, stopped, split
-        /// or outdated.
+        /// found and judged, fewer than `StoreFormat.MaxKeys`, since the start adds a key and past
+        /// the ceiling no key is judged, and the store is whole, frozen, stopped, split or outdated.
         /// </summary>
-        private static bool StartsOver(StoreReading reading)
+        internal static bool StartsOver(StoreReading reading)
         {
             return reading.Judged
                    && reading.Found.Count > 0
+                   && reading.Found.Count < StoreFormat.MaxKeys
                    && (reading.IsWhole
                        || reading.State == StoreState.Stopped
                        || reading.State == StoreState.Split
@@ -860,7 +882,7 @@ namespace KeePassGate.Store
             var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => !named.Contains(name));
             return missing == null
                 ? null
-                : "a store key is found that it sets nothing aside for: " + missing.Substring(0, 8);
+                : "a store key is found that it sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
         }
 
         /// <summary>
@@ -906,9 +928,10 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Why a keep does not apply to the store as this reading found it, or null where it does,
-        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>, and the act names
-        /// every other key found, since a key found that it names nothing for would stand beside
-        /// the key kept.
+        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>; the act names every
+        /// other key found, since a key found that it names nothing for would stand beside the key
+        /// kept; and it names every keep record read, since a keep record it does not name goes on
+        /// setting the key kept aside.
         /// </summary>
         internal static string KeepRefused(StoreReading reading, StoreAct act)
         {
@@ -922,9 +945,17 @@ namespace KeePassGate.Store
                 act.Records.Where(record => record.Kind == StoreKinds.Kept && !Stops(record, act.KeyName)).Select(record => record.Member(StoreKinds.Key)),
                 StringComparer.Ordinal);
             var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => name != act.KeyName && !named.Contains(name));
-            return missing == null
+            if (missing != null)
+            {
+                return "a store key is found that the keep sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
+            }
+
+            var replaced = new HashSet<string>(
+                act.Records.Where(record => record.Kind == StoreKinds.Kept).SelectMany(record => record.Member(StoreKinds.After).Split(' ')),
+                StringComparer.Ordinal);
+            return reading.KeptRead.All(replaced.Contains)
                 ? null
-                : "a store key is found that the keep sets nothing aside for: " + missing.Substring(0, 8);
+                : "a store was kept or started again elsewhere since, and the keep does not answer it";
         }
 
         /// <summary>

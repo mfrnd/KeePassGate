@@ -202,7 +202,7 @@ namespace KeePassGate.Ui
         /// <summary>The name of the store key, 64 lowercase hexadecimal characters.</summary>
         public string Name { get; private set; }
 
-        /// <summary>The first eight characters of the key's name, as the log names a key.</summary>
+        /// <summary>The first eight characters of the key's name, for the list's first column.</summary>
         public string ShortName
         {
             get { return Name.Substring(0, 8); }

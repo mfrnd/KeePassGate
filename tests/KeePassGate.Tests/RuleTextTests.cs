@@ -49,11 +49,7 @@ namespace KeePassGate.Tests
             // The versions of rules and switches: an answer to a renewal is a version as well, of
             // an object of its own, held by `RenewalTextTests`, and so is a recycle bin's, held by
             // `StoreBinsTests`.
-            return ((JObject)RuleVectors.Records["records"]).Properties()
-                .Where(record => (string)record.Value["kind"] == "version"
-                                 && !((string)record.Value["members"]["object"]).StartsWith("renew:", StringComparison.Ordinal)
-                                 && !((string)record.Value["members"]["object"]).StartsWith("bin:", StringComparison.Ordinal))
-                .Select(record => new TestCaseData(record.Name).SetArgDisplayNames(record.Name));
+            return RuleVectors.Versions(ofObject => !ofObject.StartsWith("renew:", StringComparison.Ordinal) && !ofObject.StartsWith("bin:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Texts))]

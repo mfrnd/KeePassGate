@@ -39,7 +39,7 @@ namespace KeePassGate.Authority
             {
                 // A store whose every authority is retired, by Delete or by copies that each kept
                 // another authority: no authority, and not a store whose authority was never made.
-                return reading.InForce != null && reading.InForce.Taken(StoreKinds.Retired).Count > 0
+                return reading.InForce != null && reading.InForce.HoldsRetirement
                     ? AuthorityReading.Retired(clientRecords)
                     : AuthorityReading.Absent(clientRecords);
             }
@@ -95,6 +95,5 @@ namespace KeePassGate.Authority
                 ? reading.Answering[0].Form.Member(StoreKinds.Id)
                 : null;
         }
-
     }
 }

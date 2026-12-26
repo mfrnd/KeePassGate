@@ -34,10 +34,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> Answers()
         {
-            return ((JObject)RuleVectors.Records["records"]).Properties()
-                .Where(record => (string)record.Value["kind"] == "version"
-                                 && ((string)record.Value["members"]["object"]).StartsWith("renew:", StringComparison.Ordinal))
-                .Select(record => new TestCaseData(record.Name).SetArgDisplayNames(record.Name));
+            return RuleVectors.Versions(ofObject => ofObject.StartsWith("renew:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Texts))]

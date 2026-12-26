@@ -16,58 +16,11 @@ the writer and the rules, [`PAIRING.md`](PAIRING.md) the flow that writes an adm
 of the plugin's own, written once, under a check keyed by a secret the database holds, and whatever
 takes access away is a further entry, never an entry deleted or changed.
 
-> **Decided, and built in part.** This document is the contract for the store of release 0.3.0.
-> Release 0.2.0 ships a store in the database's own custom data, with a `KPG` key in the custom data
-> of groups and entries, and what of it this build still keeps is in `CA.md` §204. What is built of
-> this store: the API's guard of §633, with what tells a node of the store by its identifier; the
-> reading of §620 to §624, with what is in force under the store key, the room a store has for its
-> next write (§627, §643), and the words `split`, `outdated` and `stopped` of §656; the
-> authority and its retirements of §614, written by the plugin's own writes of §627, with the
-> records set back of §628 and what a write asks of KeePass's windows (§626), and served from what
-> stands, with `lost` (§656) answered from what the gate last served with; the admissions and
-> the revocations of §615, with a single certificate taken away (§648), by its own client or by
-> the operator, and the rule about renewals made from it: read by their meaning at every hold,
-> written by the writes of a pairing, a renewal and a certificate given up, each saved before it
-> is answered, and by the clients page at the settings dialog's OK, where the X revokes a client
-> and a row's menu takes a single certificate away (§636); and the profile names of §616, each
-> name added by a record and taken off by a record: read by their meaning with a client's
-> admission in the hold that reads it, added by a pairing in the admission's own write, and
-> added and removed on the Profiles page at the settings dialog's OK, which leaves out an Add
-> that a removal of its name overtook (§627); and the rules of §617, a version of a profile's
-> row and of a node's switch as records, with nothing of a rule on a group or an entry: read by
-> the walk of §617 from the reading of the hold a rule is asked in, and written through the
-> writer as the dialog of a group or an entry closes with OK, from a grant editor that holds
-> every press until then, with the write above, by which a change at a node writes anew the
-> versions below it that were following (§617, §629, §657). And the standing answers to a
-> renewal of §618, a version of `renew:` and the client key: read with the admission in the
-> hold a renewal is answered in, written by the renewal dialog's Refuse menu in a turn of the
-> writer and saved, and lifted by **Allow renewal** at the settings dialog's OK. And **Seal store
-> again** and **Start store again** on the Certificate Authority page (§625, §632, §641). And the
-> compaction of §611 and §643: the ledger of replaced entries, which names the summary entries and
-> the versions a write replaced and carries the statement of every certificate taken away, written
-> by **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
-> a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
-> And keeping a store among several of §649: the question over KeePass's main window wherever the
-> store is split, its keep written with a stop under each key it sets aside. And the Store page's
-> two notices of §636: the entries the reading passes over, and a database whose history limits,
-> as the open dialog shows them, keep too little for the history rule (§622). And the recycle
-> bin of §619: every group that was the database's bin, recorded by the plugin's own writes and
-> made with the store where the database keeps a bin and has none, out of the API's reach until
-> the operator releases it on the Store page; with it the format number 2, under which the plugin
-> refuses every store written before it (§652).
-> §611, §614, §615, §616, §617, §618, §619, §620, §625, §626, §627, §628, §629, §632, §633,
-> §636, §641, §643, §648, §652, §656 and §657 state which parts those are, and nothing else below
-> describes what the plugin does today. Nothing of the plugin's is in the custom data, and no
-> guard over KeePass's own window is built, by a later decision (§635). **Not built**: the
-> raising of the format, with `frozen` for a store that waits to be raised (§647, §652, §656),
-> which the release that moved the format number to 2 does not build, since it refuses every
-> store written before it (§652). Records under several store keys stop the gate until
-> the operator keeps a store in the dialog over KeePass's main window (§649).
-> §644 lists what is not measured, with what each pull request ran of it.
-> Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
-> `API.md` and `docs/` into line with the code it adds. Until then those documents hold for
-> 0.2.0 where they describe a part not built, and this document holds for what replaces its
-> store.
+> **Decided, and built but for a single part.** This document is the contract for the store. Every
+> section describes the plugin as it is, except for raising the store of an earlier format with
+> `frozen` for a store that waits to be raised (§647, §652, §656), which is not built: this plugin
+> refuses every store written before its format (§652). A guard over KeePass's own window is not
+> built either, by a later decision (§635). §644 lists what is not measured.
 
 **How to read it.**
 
@@ -171,9 +124,10 @@ takes access away is a further entry, never an entry deleted or changed.
 
 ## 1. What the store is, and why it is entries §601
 
-The store is a group of the plugin's own in the database, visible and named `KeePassGate`, holding
-an ordinary entry for each thing the plugin has written down: an authority, an admission, a
-revocation, a profile name added or removed, a rule, an answer to a renewal. The plugin writes an
+The store is a group of the plugin's own in the database, visible and named
+`KeePassGate (internal state)`, holding an ordinary entry for each thing the plugin has written
+down: an authority, an admission, a revocation, a profile name added or removed, a rule, an answer
+to a renewal, a recycle bin. The plugin writes an
 entry once and never changes what it wrote. A decision that takes something away is a further
 entry. Each entry carries a check, a keyed digest of its own content under a secret kept in the
 database, the **store key**, so that an entry edited by hand or planted from outside does not
@@ -182,7 +136,7 @@ force that takes access away, so that such a decision has a second carrier. The 
 summary entry a head.
 
 Nothing is kept in custom data, nothing of the plugin's sits on the operator's own entries or
-groups, no time decides anything, and nothing about a database is kept outside its file.
+groups, no time decides anything, and nothing outside its file is read to decide what it holds.
 
 ### The requirement, and when a program is compatible §602
 
@@ -202,9 +156,9 @@ be listed, with that answer stated as a condition. Survival is pass or fail: a p
 that a compatible program loses in a save, an edit, a synchronization or a merge cannot be the
 only carrier of anything the plugin keeps (decision 1). §637 has the programs.
 
-### What was measured of today's store §603
+### What was measured of the store of 0.2.0 §603
 
-Today's store is the database's own custom data, with a node's rule in that node's custom data,
+The store of 0.2.0 is the database's own custom data, with a node's rule in that node's custom data,
 `CA.md` §204. What reopened it was measured on `spikes/revocation-merge` and then on
 `spikes/storage-survival`:
 
@@ -251,13 +205,14 @@ there is the argument, and `RESULTS.md` there records every measurement with its
 | A revocation names a certificate and is pruned once that certificate has expired | a revocation names the client's key and is never pruned | a renewal at a gate not yet told escaped a revocation by certificate, §615 |
 | A revocation, a retirement and an authority are keys only ever added, which a KeePass merge never removes | entries written once, which every merge that was run brings together | the same argument, in the carrier that also comes through KeePassXC and the Android programs in scope |
 | Nothing in the store is authenticated beyond the file | every record carries a check under the store key | a foreign file merged in could otherwise add a rule, a record or a retirement, §608 |
-| A record that has expired is removed by the plugin's next write | what a record replaces is deleted at the plugin's next write, and nothing is removed for its age | no time decides anything, and nothing in the file tells which copies have seen a record, §643. What an expired certificate left stays until the compaction, by a later decision |
+| A record that has expired is removed by the plugin's next write | what a record replaces is deleted at the plugin's next write, and nothing is removed for its age | no time decides anything, and nothing in the file tells which copies have seen a record, §643. The records of an expired certificate stay for good, by a later decision |
 | A database holds the keys it holds, and a file merged in can only add an authority of its own | records under more than a single store key stop the gate until the operator keeps a store | a key that vouches for itself is not thereby the database's own, §649 |
 | A client's own revocation and the operator's write the same key | the operator's revocation names the client's key, and a single certificate, given up by its client or taken away by the operator, gets a record of its own | a revocation by key would refuse the certificate a renewal just issued, §648 |
 
 **What is not reversed.** Every database is still its own certificate authority, stored inside
 itself, and a malicious `.kdbx` still vouches only for itself. The admission record is still load
-bearing. Nothing about a database is kept on the machine a gate runs on (decision 2). Claims
+bearing. Nothing kept on the machine a gate runs on decides anything about a database (decision 2).
+Claims
 still carry profile names only. The rule model is today's (§617). The single writer, its save and
 its reading back are today's (§626). Everything on the KPG settings tab still waits for that
 dialog's OK.
@@ -276,7 +231,8 @@ authority's content, which held no certificate (S3); the admission's members (S4
 written for each certificate (S5); the answer to a renewal, in its object and its texts (S7); the
 rule documents, and a rule as a version of a node's whole rule, where a later decision has a
 record for each node and profile, which `probe/rows.py` wrote in a later run (§617, S8); a
-title made of the kind and a piece of the identifier (S14); and the
+title made of the kind and a piece of the identifier (S14); the group's name and notes, which were
+`KeePassGate` and `KeePassGate data.` there and are the product's own in §606; and the
 reading of several store keys, which holds every key found and counts under each, where §649
 departs from it. The kinds of record that this document adds were in no run at all: a
 certificate taken away (§648), a keep record (§649) and the version record (§650). §658 fixes
@@ -296,7 +252,8 @@ design paper 3.1).
 | Searching and auto-type | both off |
 
 **It is found by the prefix of its identifier**, among the groups of the whole tree, wherever it
-is. Nothing reads its name, its notes, its icon or its place. With searching and auto-type off,
+is. Nothing reads its name, its notes, its icon or its place, but that a write leaves a group in the
+recycle bin alone (below). With searching and auto-type off,
 KeePass's quick search and global auto-type never reached its entries, while Find All and the Last
 Modified list show them (`measured-desktop-windows` 7; `measured-hide-and-lock` 2.3).
 
@@ -335,18 +292,18 @@ A record is an ordinary entry, written once.
 | Password | present, empty, protected |
 | Notes | `KeePassGate data. Managed on the KPG tab in KeePass. Deleting an entry here revokes nothing.` |
 | Auto-type | off for the entry |
-| `KPG.Kind` | the kind of record: `authority`, `retired`, `client`, `revoked`, `profile`, `removed`, `version` or `head`. The kinds of §648, §649 and §650 were not measured: `withdrawn`, `kept` and `format` (S23, §658) |
+| `KPG.Kind` | the kind of record: `authority`, `retired`, `client`, `revoked`, `profile`, `removed`, `version`, `head` or `replaced`. The kinds of §648, §649 and §650 were not measured: `withdrawn`, `kept` and `format` (S23, §658) |
 | `KPG.Data` | the content: a single flat JSON object whose values are all strings |
 | `KPG.Mac` | the check, §608 |
-| `KPG.S.0001` and on | on a summary entry only: an item for each decision it restates, §611 |
+| `KPG.S.0001` and on | on a summary entry, an item for each decision it restates; on a ledger, the identifiers it names, §611 |
+| `KPG.W.0001` and on | on a ledger only: the statements it carries, §611 |
 
 **Custom strings are the carrier** because every program that was run keeps them, with their
 values and their protection (the design paper 2, T13). `KPG.Data` is protected in an authority's
 entry and in a retirement that holds the store key, and in no other record.
 
-**The texts a person reads** (S14) are the measured texts, with a mark on each entry that
-carries the store key. A record's title is `KPG`, the kind and the first eight hexadecimal
-characters of its identifier, separated by spaces, and its notes are the notes of the table.
+**The texts a person reads** (S14). A record's title and notes are the measured texts of the table,
+with a mark on each entry that carries the store key.
 The group's name and notes are those of §606, and they are where a person is told that nothing in
 the group is to be changed by hand, so no title in it carries a mark. An entry whose content holds
 the store key, which is every authority's entry and every retirement that holds the key (§632),
@@ -382,8 +339,9 @@ random (S2).
 every record and read it nowhere. The product writes no such member: the format number of §650
 is the only statement of the store's form, and a constant beside it in every record is a second
 number for a reader to give a meaning to. No count rests on the member, since nothing read it.
-*Held by* `StoreFormatTests`: the vectors of the measured code, which hold the member, pass,
-and a record composed without the member passes and reads alike.
+*Held by* `StoreFormatTests`: the vectors of the measured code, which hold the member, pass, and
+so does a record composed without it; and by `StoreReadingTests`: that record reads as one with
+the member does.
 
 **A reader passes over a member it does not know, in a kind it knows** (S26). A content or an
 item may hold members beside those its kind names, and a reader takes nothing from them. That is
@@ -392,10 +350,10 @@ number (§650), and it is what lets the measured code's records, with their `v`,
 out a reader that fails a version for an unknown member, under which every added member would
 be a new format. A member a reader must not ignore is added only with a new format number.
 *Held by* `StoreReadingTests`: a record with a further member counts, and counts for what it
-counted for without that member.
+counted for without that member; and by `StoreReadingWholeTests` for an item.
 
 **What a reader refuses of a version, whole** (S13). A version fails, and is never read in
-part, where a string of the store in it is longer than 1,048,576 characters, where its content
+part, where a string its check covers (§608) is longer than 1,048,576 characters, where its content
 or an item holds more than 32 members, or where an `after` is anything but identifiers of 32
 lowercase hexadecimal characters each, separated by single spaces, or empty. The first two are
 the ceilings of the reader the wire's bodies are read with, which is the reader of a content
@@ -404,9 +362,10 @@ A list cut short would leave out what it names as replaced or restates as refuse
 beyond a ceiling counts for nothing: an earlier version in the history may still pass (§622),
 and an entry of the store with no version that passes is damage (§621). A string is held to its
 length before anything of it is hashed or parsed. What the plugin itself writes stays well
-inside these ceilings, §643. *Held by* `StoreReadingTests`: a version at each ceiling counts,
-and the same version a character, a member or an item beyond it fails whole and stops the
-store.
+inside these ceilings, §643. *Held by* `StoreReadingTests`: a content at each ceiling counts, the
+same content a character or a member beyond it fails whole, and a string beyond the ceiling is
+never read, whichever string of the store it is. `StoreReadingWholeTests` holds an item to its
+members, and `StoreReadingStatesTests` holds that a record beyond a ceiling stops the store.
 
 **A list inside a member is a string of items separated by single spaces**: identifiers in
 `after`, names in `profiles`.
@@ -423,14 +382,16 @@ in UTF-8:
 <KPG.Kind> LF <KPG.Data>
   then, for each string whose name begins KPG.S. in ordinal order of the names:
 LF <name> LF <value>
+  then the same for each string whose name begins KPG.W.
 ```
 
 **The text has to read a single way** (this document's own; the probe took any name that begins
 `KPG.S.` and any content). The parts are joined by line feeds, so a version passes only when none
 of its parts holds a line feed: the kind holds none, `KPG.Data` and every item are JSON written
 without white space between its parts, in which a line feed inside a string is escaped, and every
-string whose name begins `KPG.S.` is named `KPG.S.` and exactly four digits. A version that holds
-any other string beginning `KPG.S.`, or a line feed in a part, fails. Without that condition two
+string whose name begins `KPG.S.` or `KPG.W.` is named by that and exactly four digits. A version
+of any kind that holds any other string beginning so, or a line feed in a part, fails. Without that
+condition two
 different sets of strings can give the same text, and so the same check. **The kind need not be
 a kind the plugin knows**: a version of another kind passes as well, and what follows from it is
 §621.
@@ -482,7 +443,7 @@ bytes 11 to 16   the first 6 bytes of the check
 | `retired` | `authority:` and the retired authority's `id` |
 | `client`, `revoked` | `client:` and the client key |
 | `profile`, `removed` | `profile:` and the name |
-| `version` | the object it is a version of. As measured: `rule:` and the node's identifier as 32 hexadecimal characters, or `renew:` and the client key. A rule's object is now a node and a profile, and the switch's a node (§617): for a profile's rule the subject is the object's text before its first `/`, which is `rule:` and the node, and for a switch and an answer to a renewal the whole object (S8, below, and §618) |
+| `version` | the object it is a version of. As measured first: `rule:` and the node's identifier as 32 hexadecimal characters, or `renew:` and the client key. A rule's object is now a node and a profile, and the switch's a node (§617): for a profile's rule the subject is the object's text before its first `/`, which is `rule:` and the node, and for a switch and an answer to a renewal the whole object (S8, below, and §618) |
 | `head` | `store` |
 | `withdrawn` | `certificate:` and the admission key of the certificate taken away (S23) |
 | `kept` | `key:` and the name of the store key not kept, §649 (S23) |
@@ -569,7 +530,7 @@ do. No write is refused for the height, and a deletion record of a summary entry
 how high, up to that number. It rules out a third byte, which the identifier has no room for
 without taking it from the subject or the check, and a refusal at the last height, which would
 stop a store for its age alone. A store reaches that height only past the ceilings of §643, so
-only after a compaction exists. *Held by* `StoreReadingTests`: a summary entry of height 65,535
+only after a compaction exists. *Held by* `StoreReadingWholeTests`: a summary entry of height 65,535
 that names a summary entry of the same height is in force, and a content whose height is 0,
 above 65,535 or not the number in the identifier fails.
 
@@ -594,7 +555,7 @@ form of a rule's version as a form that may come to use those bytes (S8), and it
 layout is the measured layout for every kind, those two bytes of a rule's version aside, and
 every count of this document is of the measured layout: a count of rules is of the subject hash
 over the whole object, but where its sentence names the tag. *Held by* `StoreFormatTests`,
-against the measured code's own identifiers, and by `StoreReadingTests`: an entry whose
+against the measured code's own identifiers, and by `StoreReadingStatesTests`: an entry whose
 identifier differs from the identifier its content gives in any single byte is no record.
 
 ### The order of decisions §610
@@ -609,8 +570,9 @@ The list is closed and has no limit. The design paper cut it to the 64 nearest a
 under that cut a copy 65 writes behind ended wider in the model, where without the cut it is
 refused (evaluation 4.1).
 
-The laws of that combination held in every random pair and triple tried, and merges alone
-converged in every history (`measured-store-as-a-whole` 2.1).
+The laws of that combination held in every random pair (`measured-store-as-a-whole` 2.1) and every
+random triple tried (`papers/options/crdt/critique-formal.md`), and merges alone converged in every
+history (`measured-store-as-a-whole` 2.1).
 
 ### The summary entry §611
 
@@ -688,7 +650,7 @@ compaction writes it, and so does the seal (§625, §627).
 | `KPG.Kind` | `replaced` |
 | `KPG.Data` | `nonce` and nothing else; the product writes no `v` (S1) |
 | `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string. A ledger that carries statements and names nothing holds no such string |
-| `KPG.W.nnnn` | the statements it carries (below): each string a flat JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters each, and whose values are arrays of strings, `certificate`, `renewed` and, where the statement holds it, `from`, each text for text as the record holds it; numbered from `KPG.W.0001` with no gap, each string holding at least one statement and at most 262,144 characters, the statements ascending by identifier across the whole record, about 1,090 of a single renewal a string |
+| `KPG.W.nnnn` | the statements it carries (below): each string a flat JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters each, and whose values are arrays of strings, `certificate`, `renewed` and, where the statement holds it, `from`, each text for text as the record holds it; numbered from `KPG.W.0001` with no gap, each string holding at least one statement and at most 262,144 characters, the statements ascending by identifier across the whole record, about 1,100 of a single renewal a string |
 | Identifier | as every record's, with the subject `store` and 0 in bytes 9 and 10 |
 
 Its strings of both families are part of its check as a summary entry's items are (§608), the
@@ -709,7 +671,9 @@ answers. It names identifiers and no height, so a deletion record of a summary e
 copy made and lost is never taken for a summary entry the plugin replaced, which a cut of `after`
 by height did (§643).
 *Held by* `StoreRecordTests`, against the records of the measured code, `StoreReadingStatesTests`,
-`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`.
+`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`, and
+by `StoreCarriedTests`: a ledger with no string of either family, or with a string of statements
+out of form, is damage.
 
 **What a ledger carries** (built; as measured in `papers/ground/measured-carry.md` on
 `spikes/storage-survival`, the record staying where it is, before anything of it was built). A
@@ -729,16 +693,33 @@ ledger carries is restated and not replaced, no ledger names it, and no write de
 deletion by hand, so a ledger lost by hand loses no statement whose record stands. So these
 strings, unlike its names, carry decisions; the record is their first carrier and the ledger the
 second, in the place of the item. **Several ledgers in force are a union** in what they carry, as
-in what they name. The room of §627 counts an item for a statement only where no ledger in force
-carries it under its identifier, and a write of the plugin's own writes none for it; the
-compaction and the seal write the ledger that carries every statement in force (§625, §643).
+in what they name. **A statement a ledger carries is that statement whole**, its identifier and
+every text of it. The room of §627 counts an item for a statement only where no ledger in force
+carries it, and a write of the plugin's own writes none for it. A statement that differs from the
+ledger's under the same identifier gets its item: a ledger written while a deletion record alone
+told of the record names no renewal, and the record, brought back by a merge, does. The
+compaction and the seal write the ledger that carries every statement in force (§625, §643), and a
+statement that ledger leaves out gets an item in the same write, whichever ledger carried it
+before.
+
+**A certificate taken away that nothing names** (built) is carried by the ledger too. The record
+and every item of it are gone, its deletion record is left, and no record, item or ledger names an
+admission key of its subject hash. An item of kind `withdrawn` holds a certificate, so it cannot
+restate this one. The ledger of a seal or a compaction carries it under the deletion record's
+identifier with an empty `certificate` and an empty `renewed`. Such a statement answers no deletion
+record. It tells of a certificate as a deletion record does: every admission key the file names
+later whose subject hash it holds is taken away, and names no renewal (§623 step 2). The next write
+then restates it by its item, with the certificate. *Held by* `SealActsTests`, and over real
+databases by `StoreSealMergeTests`.
+
 *Held by* `StoreCarriedTests`, against the records and the stores of
 `tests/Shared/StoreCarryVectors.json`, and `StoreAdmissionChainTests`, every composed store read
 again with each statement an item restates carried by a ledger alone, each rule of §648 answered
 the same.
 
-**What the kinds that were not measured add to it** (proposed; the items are those of the table,
-S23). Each of them takes something away or holds a plugin back, so each is restated: a
+**The kinds that came later** (the items are those of the table, S23; run in
+`measured-carry` and `measured-kept-store`). Each of them takes something away or holds a plugin
+back, so each is restated: a
 certificate taken away, by an item for each record that took it away, which holds that record's
 identifier and what the record holds (§648), or by a ledger in force carrying that record's
 statement in the place of the item (above); a keep record, by an item for each (§649); and the
@@ -762,10 +743,15 @@ against 2 with it (evaluation 4.1).
 - **No deletion record that names no entry** (decision 15). The design paper wrote such a record
   beside every revocation and every retirement, as a third trace of the decision, and called it a
   witness. §639 states what its absence costs.
-- **No time and no place decides anything.** Not a modification time, not which group is the
-  recycle bin, not where a record sits.
-- **Nothing outside the file** (decision 2): no file beside the database, no digest, no memory of
-  any kind that outlives KeePass. So nothing detects a file that was rolled back (§639).
+- **No time and no place decides what the store reads.** Not a modification time, not which group is
+  the recycle bin, not where a record sits. A place decides three other things: the group a write
+  goes into (§606), the bin a write records and the current bin out of reach (§619), and what the
+  API hides as the store's (§633).
+- **Nothing outside the file is read by the store or by a decision** (decision 2): no file beside
+  the
+  database, no digest, no memory that outlives KeePass. So nothing detects a file that was rolled
+  back (§639). The audit file and the log are kept outside it, and the audit is read back only to
+  show when a client was last seen (§649).
 - **Nothing of the store needs more than KDBX 4.0.** Keepass2Android and KeePassDX, each as its
   own code compiled for the desktop, write an AES-KDF file with nothing above 3.1 as KDBX 3.1
   with entries and protection kept, and KeePassLib writes it back as 4.0
@@ -859,12 +845,15 @@ its kind and stops nothing.
 forms. A version that passes its check and does not read as its kind fails, as the measured
 reading failed a content without the member its subject is made of, and what follows is the
 history rule and then damage (§622). A summary entry reads as its kind only with exactly a
-single item `format`.
+single item `format`. *Held by* `StoreReadingStatesTests` for a member missing or out of form, and
+by `StoreReadingWholeTests` for the item `format` and for the form of `height`, `format` and
+`plugin`.
 
 **The object of a `version` has a type**, which is the text before its first colon: `rule` for a
 profile's rule at a node, `switch` for a node's switch, `renew` for an answer to a renewal, and
-`bin` for a group that was the recycle bin (§619). The measured code wrote `rule` and `renew`,
-and the measured code of `measured-bins` wrote `bin`. **A version, or an item `version`, whose
+`bin` for a group that was the recycle bin (§619). The measured code wrote `rule` and `renew`, that
+of `measured-rules-per-profile` `switch` as well, and that of `measured-bins` `bin`. **A version, or
+an item `version`, whose
 object is of another type is of a kind the plugin does not know**, and stops the gate as §621 has
 it (this document's own). Without that, a later release could add a kind of object, as the
 record of the recycle bin is (§619), that an earlier plugin read as a rule about nothing wherever
@@ -904,7 +893,7 @@ the subject of each kind that was measured, against the measured code.
 
 ### Authority and retirement §614
 
-**An authority** is a record of kind `authority`, protected, holding today's authority document
+**An authority** is a record of kind `authority`, protected, holding the authority document
 (`CA.md` §222: the authority, the host certificate and the gate key) and the store key. As
 measured its members are `id`, the authority's name, and `storeKey`, the key as 64 hexadecimal
 characters. The probe's authority held no certificate.
@@ -914,13 +903,13 @@ that defines it writes it:
 
 | Member | Holds |
 | --- | --- |
-| `id` | the SHA-256 over the authority's certificate, as 64 lowercase hexadecimal characters, which is what the product files an authority under today, `CA.md` §204 |
+| `id` | the SHA-256 over the authority's certificate, as 64 lowercase hexadecimal characters, which is what the product files an authority under, `CA.md` §204 |
 | `storeKey` | the store key, as 64 lowercase hexadecimal characters, as measured and as the core reads it (§658) |
 | `ca` | the authority's certificate and its key, base64 of a PKCS#12 with no password, `CA.md` §222 |
 | `host` | the host certificate and its key, in the same form |
 | `sniKey` | the gate key, base64 of its 32 bytes, `CA.md` §222 |
 
-The names `ca`, `host` and `sniKey` are today's. The store key stays hexadecimal beside the
+The names `ca`, `host` and `sniKey` are those of 0.2.0. The store key stays hexadecimal beside the
 base64 of the others, since the core finds a key by that form and no reader converts a member
 of either. No member states a version: the format number is the only statement of the store's
 form (§607).
@@ -941,8 +930,9 @@ document was built into is, and goes at a lock, an unlock or a close, so no conn
 read again. It is kept nowhere as text between two holds (§632). *Held by*
 `StoreAuthoritiesTests`: an authority whose `id` is not the digest of its certificate, whose host
 does not chain, whose key is not its certificate's, or which lacks a member, is damaged, gives
-its key, is not served, and is retired by Recreate; by `StoreRecordTests` against the measured
-code for the content's text, its check and its identifier; and by `OpenDatabaseTargetsTests`: a
+its key and is retired by Recreate; by `StoreRecordTests` against the measured code for the
+content's text, its check and its identifier; and by `OpenDatabaseTargetsTests`: a damaged authority
+is not served, a
 whole and a damaged document are each read once for each change of what stands, and again after
 a lock, an unlock, a close and a database no longer open, and a damaged document once whatever
 a connection names and again after a change of the store's state alone.
@@ -987,7 +977,7 @@ another authority retire every authority between them, `CA.md` §204, and each c
 with a deletion record, the entry of the authority it did not keep. Once such copies are
 synchronized every authority's entry is gone. With the key in the authorities' entries alone
 the file would then hold no store key, which is a store started again, with every rule, name
-and revocation to enter again (§632), where today such copies lose their clients and nothing
+and revocation to enter again (§632), where in 0.2.0 such copies lost their clients and nothing
 else. With the key in each retirement the store stays whole, no authority stands, and Create
 makes an authority under the same key. Nothing is deleted in order to take anything away:
 what is deleted is retired in the same write (§627). *Held by* `AuthorityCommandsInStoreTests`:
@@ -1085,12 +1075,12 @@ has no admission left: nothing is removed for a client that is gone (§618). *He
 ### Admission and revocation §615
 
 **An admission** is a record of kind `client`, a record for each certificate admitted, holding
-today's record text (`CA.md` §223). As measured its members are `certificate`, `client`, the
+the text `CA.md` §223 describes. As measured its members are `certificate`, `client`, the
 client key, `issuer`, the `id` of the authority that issued it, and `profiles`. The client key is
 copied into every record a renewal writes, and a pairing makes it from the certificate it issues,
 both as `CA.md` §217 sets out.
 
-**The admission's content** (S4) holds a member for each field of today's record, beside
+**The admission's content** (S4) holds a member for each field of a record of 0.2.0, beside
 `nonce`:
 
 | Member | Holds |
@@ -1101,10 +1091,10 @@ both as `CA.md` §217 sets out.
 | `issuer` | the `id` of the authority that issued the certificate (§614) |
 | `profiles` | the approved names, separated by single spaces, and empty for none: written each once and in ordinal order, as measured, and read as a set |
 | `subject` | the subject as issued |
-| `admitted` | the moment of the approval, as today's record writes it: RFC 3339 in UTC to the second, as `Moments.Wire` writes a moment. It is shown, and a record whose `admitted` does not parse is no admission; beyond that it decides nothing |
+| `admitted` | the moment of the approval, as 0.2.0 wrote it: RFC 3339 in UTC to the second, as `Moments.Wire` writes a moment. It is shown, and a record whose `admitted` does not parse is no admission; beyond that it decides nothing |
 | `from` | on an admission that a renewal writes, the admission key of the certificate it was renewed from (§648). A pairing's admission holds no such member |
 
-A member for each field, and not a single member holding today's text: a content is a flat
+A member for each field, and not a single member holding the text of 0.2.0: a content is a flat
 object of strings already, and a text of lines inside a string would be a second grammar for
 the same fields.
 
@@ -1114,7 +1104,7 @@ their names; a reader takes the names as a set, and neither their order nor a na
 decides anything. It rules out the order of approval, which no step reads and under which the
 product could not compose what the measured code composed.
 `admitted` is written in the single form of the table and read in that form alone, which is
-today's form and the measured admissions'. It rules out a second spelling of a moment. *Held
+the form of 0.2.0 and of the measured admissions. It rules out a second spelling of a moment. *Held
 by* `StoreRecordTests`, against the admissions of the measured code, and `AdmissionRecordTests`.
 
 **An admission reads** where every member but `from` is present and in its form, `from` is in
@@ -1125,7 +1115,7 @@ issued as a claim being dropped, `CA.md` §223. The forms are those of the table
 parses in the form it is written in. **A member that the table does not name is passed over**
 (S4), as a reader passes over a member it does not know in every kind (§607). A member that the
 meaning comes to read is named in the row of §658, which changes the row, and a row changed
-from release 0.3.0 on moves the format number (§650). It rules out today's refusal of a field
+from release 0.3.0 on moves the format number (§650). It rules out the refusal in 0.2.0 of a field
 the record does not know, and buys no more than that: a member no row names does not make a
 record damage. The reader stays total: nothing a content holds makes it throw. *Held by*
 `AdmissionRecordTests`: an admission read back as it was written; each member absent, each out
@@ -1146,7 +1136,8 @@ authority it serves by the pin, `CA.md` §214, before any record is looked up, a
 only where its record's `issuer` is that authority's `id`, so a record whose `issuer` disagrees
 with the pin admits nobody. Nothing of this changes what a client is sent, `API.md` §411: the
 bundle of a pairing and of a renewal is as it was. *Held by* `StoreAdmissionsTests`: a record
-that lacks each member in turn, holds each out of form, or holds a certificate whose digest is
+that lacks each member but `client` in turn, whose absence stops the store (§658), holds each out of
+form, or holds a certificate whose digest is
 not `certificate`, admits nobody and stops nothing; a record whose `issuer` is another
 authority's admits nobody under the authority served; and by `StoreWriteTests` against the
 measured code for the content's text, its check and its identifier.
@@ -1233,8 +1224,9 @@ certificate is admitted by a single admission in force that reads, whose client 
 revocation names, whose certificate was not taken away, that no rule of §648 about its chain of
 origins refuses, and whose issuer no retirement names and is the authority served, in a store
 that is whole. A record that does not read, and an admission that a decision refuses, are
-counted among no admissions of a certificate (S24). The gate asks once for each connection,
-from the reading every question of that hold is answered from, and keeps no answer.
+counted among no admissions of a certificate (S24). The gate asks as a connection is judged and
+again in the hold its request is decided in, each time from that hold's own reading, and keeps no
+answer.
 `AdmissionActs` composes the acts of §627: an admission, held when the write is planned to its
 issuer standing alone; a revocation that holds the client key alone and has no ground; and the
 records that take a certificate away (§648). A pairing and a renewal write the admission by a
@@ -1333,17 +1325,16 @@ admission key. Where those hold other certificates of origin, the act writes a r
 its own origin (rule 4). It rules out a single record with any of the origins, which would drop
 a statement about the others, and it rules out passing over the origin of a record that does
 not read, by which the chain behind that certificate would no longer be asked once its record
-is deleted. *Held by* `StoreAdmissionsTests`, what each act composes, and `StoreWriteTests`,
-what a write that takes such a certificate away holds.
+is deleted. *Held by* `AdmissionActsTests`.
 
-**What it does in the reading** (proposed). A certificate is not admitted while a record of this
+**In the reading** a certificate is not admitted while a record of this
 kind names it. Such a record counts as a revocation counts: as an entry wherever it sits, as an
 item of any summary entry present, and as a deletion record that tells of it, whether or not a
 deletion record names the entry. It is final. A client whose certificate was taken away and who
 is to have access again renews with another certificate it still holds, or pairs again.
 
-**A renewal made from a certificate that was taken away does not count** (proposed; its forms
-are fixed, S29). Without that, taking a certificate away leaves a way round it (reasoning, not
+**A renewal made from a certificate that was taken away does not count** (S29). Without that, taking
+a certificate away leaves a way round it (reasoning, not
 run):
 the certificate is taken away at a gate, and whoever still holds it, the client or somebody who
 took it, renews it at another gate whose copy is from before. That gate's operator sees an
@@ -1491,7 +1482,8 @@ change nothing (§623). A write carries on every item of this kind that a summar
 holds, as it is and once; adds an item for each record present that none restates, the records
 of its own act among them; and writes, for a deletion record that stands for a record whose
 content is nowhere, an item with that deletion record's identifier as `id`, the certificate,
-and an empty `renewed`. An item of this kind that holds no `id` is no item of its kind, and
+and an empty `renewed`. If the file names no certificate for it, the ledger of the next seal or
+compaction carries it (§611). An item of this kind that holds no `id` is no item of its kind, and
 the summary entry that holds it does not read as a summary entry (§658). A record of this kind
 that no summary entry present restates stops the store as any decision without its summary
 does (§624). *Held by* `StoreInForceTests`: records that took a certificate away and differ in
@@ -1515,7 +1507,7 @@ standing answer about the client's renewals is untouched. A revocation refuses e
 under the client's key, a certificate taken away among them.
 
 **Beside the admission and its expiry.** The admission of a certificate taken away is deleted
-with a deletion record in the write that takes it away (proposed, as an admission beside a
+with a deletion record in the write that takes it away (as an admission beside a
 revocation is deleted, §627), and admits nobody before that write lands or after it. Past the
 certificate's end the gate refuses it on its dates, as today, and the record then refuses
 nothing more. It stays all the same, with its item in every summary entry: nothing is removed
@@ -1533,15 +1525,16 @@ gives up the only certificate it holds has none to renew with, and pairs again a
 client key, and within a group the certificate admitted last is first. The first row of a group
 is the client's own row: it carries the client's name and the X. Every further row of the group
 is indented under it, reads `earlier certificate` where the client's own row reads the name,
-and has no X. Profiles, Admitted and Until are each row's own, and a row is a certificate for
-everything else: its tooltip names the client key and the certificate whole, a row whose renewal
-stands refused is red, and **Allow renewal** acts on the row's certificate. **The X revokes the
+and has no X. Profiles, Admitted and Until are each row's own, and its tooltip names the client key
+and the certificate whole. A standing answer is the client's: the client's own row is red for it,
+and **Allow renewal** is on that row alone. **The X revokes the
 client**, with every certificate it holds: it writes a revocation by the client's key (§615),
 and every row of the group goes at once. **The menu of a row** names the certificate it acts on
 in its first line, which is gray and no command: the first eight characters of the admission
 key and the day the certificate was admitted. On the client's own row the menu offers
 **Revoke**, which does what the X does, **Take certificate away**, which writes this record for
-the row's certificate alone, and **Allow renewal**. On an indented row it offers the last two.
+the row's certificate alone, and **Allow renewal**. On an indented row it offers **Take certificate
+away** alone.
 **Taking a certificate away takes its row.** Where that was the client's own row, the next row
 of the group becomes the client's own row. Where it was the client's last certificate, the
 client has no row and is not revoked. A certificate that several admissions name goes from each
@@ -1691,7 +1684,6 @@ the operator lifted
 *Held by* `PendingRecordsTests.An_OK_whose_lines_throw_after_the_write_landed_lets_the_buffer_go_last`,
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
-
 `GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
@@ -1752,7 +1744,8 @@ the runs came to, in both directions and under each method but Create new IDs:
   store stops wherever the edited entry arrives (§622).
 - The record that both copies hold, the copy made after the certificate was taken away, then
   edited by hand in a copy: within the history limit it counts by the version written wherever
-  the edited entry arrives. Past the limit, a store left with no version of the record that
+  the edited entry arrives, but for a first edit in the second the record was written (§622). Past
+  the limit, a store left with no version of the record that
   passes stops, and a store that keeps the version written, as its current version or in its
   history, stays whole and counts by it; which merge leaves which, for edits a second apart
   and for edits within the second the record was written, is in §622
@@ -2158,8 +2151,8 @@ not in others, in 16,974,336 of 16,974,336 pairs without a recorded mask and in 
 with it, and through a rule on a group between the root and the node, where a rule taken off
 beside a narrowing version gave what arrives from the group's rule cut to the narrowing letters
 in 16 of 16 cells of each of two sequences (`measured-rules-owed-forms` 3, 4). *Held by*
-`AclResolverTests`, against the meanings of the measured code and, over every pair and every
-triple of masks of a small alphabet with recorded masks, against the condition.
+`StoredRulesTests`, against the meanings of the measured code, and by `AclResolverTests`, over
+every pair and every triple of masks of a small alphabet with recorded masks, against the condition.
 
 **What a write records** (the same decision; as run in the model and on files but where a mark
 differs, `measured-rules-across-levels` 1). Each is the operator's act at the node, in the write
@@ -2376,8 +2369,9 @@ store again wrote, and its X takes it off like any row's. **The sequence that th
 decision closed stays closed, by the reading**: with the row taken off as `off:deny` in a copy,
 and the switch turned off in another copy that still held the row, the row lets nothing
 through once the copies meet. Measured (`measured-rules-across-levels` 3 and 4): the sequences
-of a row and a switch changed apart at a single node, W1 to W8 there, on files, every merge
-both ways, with the removal written as the reversed decision had it, taken off at the second
+of a row and a switch changed apart at a single node, W1 to W7 there, and W8, a row taken off at a
+node and the root widened apart, on files, every merge both ways, with the removal written as the
+reversed decision had it, taken off at the second
 removal, and taken off for real, gave nothing beyond both copies in any of their 432 cells,
 and in the model none of 200,000 histories did for any of the three. **It is wider than
 the reversed decision in a single place, by design.** A copy that holds the `off:deny` and
@@ -2433,8 +2427,10 @@ meet; and a version that takes a rule off stating the switch it was made under, 
 reading refusing the profile where the switch has changed since.
 
 **The run confirms it** (`measured-rules-per-profile` 7). With the removal written as an empty
-rule, the profile got nothing at the node after the merge in 18 of 18 cells, in both
-directions, by every KeePassLib method and every KeePassXC release run. Written as the rule
+rule, the profile got nothing at the node after the merge in 17 of 18 cells, in both
+directions, by every KeePassLib method and every KeePassXC release run. The other cell, the import
+with Create new IDs into the copy that turned the switch off, kept that copy's own row, and no cell
+gave more than both copies did. Written as the rule
 taken off, which was run as the control, the profile got read and write from the root, which
 neither copy's table gave, in all 16 cells that are not imports.
 
@@ -2637,7 +2633,7 @@ its node's rule, the names and what arrives from above from a single reading as 
 again where a record lands while the dialog stands. The log names a change of rules at a node
 dialog's OK by the first characters of the node's identifier, each profile set or removed and
 the switch, and never by a title, which would put a title into a file outside the database; the
-audit holds no line for a rule changed, `DESIGN.md` §120. *Held by* `StoreReadingBoundTests`,
+audit holds no line for a rule changed, `DESIGN.md` §120. *Held by* `RulesInTheHoldTests`,
 `RouterAuthorizationTests` and `GrantPanelTests`.
 
 **What is built.** The records of this section, their reading, the walk, and the write of a node's
@@ -2681,10 +2677,10 @@ The file knows a name and a node from the items of every summary entry present, 
 section has the items of a summary entry in force; knowing more only lets a deletion record
 refuse. And the log names a change of rules by the node and that the rules were written or not,
 and each change or version that was not written by its profile, its node and its reason, and
-not each profile set or removed. *Held by* `RuleTextTests`; `StoredRulesTests` and
-`AclResolverTests`,
+not each profile set or removed. *Held by* `RuleTextTests`; `StoredRulesTests`,
 against the meanings of the measured code (`tests/Shared/StoreMeaningVectors.json`), by letters and
-by capabilities; `AclInheritanceTests` and `AclDecideAnyTests`; `StoreInForceTests` and
+by capabilities; `AclResolverTests`, `AclInheritanceTests` and `AclDecideAnyTests`;
+`StoreInForceTests` and
 `StoreReadingTests`; `RuleActsTests`, and `StoreWriteShapeTests` against the writes of the measured
 code (`StoreWriteRulesVectors.json`); `RouterAuthorizationTests`, each refusal with its reason and
 node;
@@ -2776,8 +2772,9 @@ text no file holds is in the file, and the client's admission is then deleted by
 record and no item names the client key any more, the deletion record tells of nothing, and the
 answer it refused is not refused. The client is admitted nowhere in that copy, since its
 admission is gone, so no renewal of it is asked. The measurement found the class in its random
-histories, apart from the seal, the shortest a lost answer and the admission deleted with its
-deletion record; it is a class of its own beside those of §639, and nothing is built for it.
+histories, apart from the seal, the shortest a lost answer and the admission deleted, with a
+deletion record or with none; it is a class of its own beside those of §639, and nothing is built
+for it.
 
 **What a version names is what its writer was shown** (fixed for the answers, S7):
 
@@ -2860,8 +2857,8 @@ store at its write (§625).
 decision of 2026-12-12; measured, `measured-bins`). A database names a single recycle bin,
 `RecycleBinUuid`, so where two copies each had a bin before a merge, the merge keeps one copy's bin,
 and the other bin is an ordinary group from then on, holding what was deleted into it
-(`measured-bins` 3.2). The store remembers such a group, so what the operator deleted stays deleted
-for the API whichever bin a merge keeps.
+(`measured-bins` 3.2). The store remembers every group a write of the plugin recorded as the bin, so
+everything deleted into it stays deleted for the API whichever bin a merge keeps.
 
 **A version of an object of its own type**, `bin:` and the group's identifier as 32 lowercase
 hexadecimal characters, with the whole object as its subject and 0 in bytes 9 and 10, as for a
@@ -2871,11 +2868,15 @@ names in `after` every version of the object that stands, and nothing in `lost` 
 versions a release settles. An object whose text after `bin:` is no identifier in that form is the
 object of nothing (§617).
 
-**Written at every write of the plugin's own** where the database keeps a bin, the group
-`RecycleBinUuid` names is in the tree, and no version in force holds it out of reach: a version
+**Written at every write of the plugin's own** where the group `RecycleBinUuid` names is in the
+tree and no version in force holds it out of reach, with the recycle bin switched on or off: KeePass
+leaves the group named when the switch goes off, and it still holds what was deleted into it. That
+is a version
 `bin`, under the key the write writes under, in the same write, restated by the summary entry the
-write writes. That is a pairing, a renewal, a certificate given up, the KPG tab's OK, a rule set at
-a node dialog's OK, Seal store again, Compact store and the compaction a write makes first, and a
+write writes. Those writes are a pairing, a renewal, a standing answer to a renewal, a certificate
+given up, the KPG tab's OK, an authority or a store kept in the question over KeePass's main window,
+a rule set at a node dialog's OK, Seal store again, Compact store and the compaction a write makes
+first, and a
 change to the operator's own entries through the API, whose removal may have made the bin: there
 the version is staged after the change, in the change's own turn of the writer, and saved with it.
 **A write is never made without it.** A write that fits the store and leaves no room for the
@@ -2886,11 +2887,18 @@ store's word, and a database with no store has nothing to record a bin in. A bin
 plugin's own group, or inside it, an arrangement §637 names as unsupported, is out of reach as the
 store is and is not recorded.
 
+**Carried over by a keep** (§649). Two stores that meet can each record bins of their own. A keep
+adds a version `bin`, under the key kept, for every group a store it sets aside holds out of reach
+and the store kept has no version of, in its own write. So a former bin stays out of reach whichever
+store is kept, also a bin recorded in a store after that store was set aside, once the next keep is
+made. A group the store kept has released stays released.
+
 **Made with the store.** Create where it starts a store, and Start store again, in a database
-that keeps a bin and has none, make the bin as KeePass makes it, a group named Recycle Bin under
+whose recycle bin is switched on and not there yet, make the bin as KeePass makes it, a group named
+Recycle Bin under
 the root with the trash icon, auto-type and searching off and `RecycleBinChanged` as it was, and
-record it in the same write. So every copy of the database shares a recorded bin from the start,
-and the operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
+record it in the same write. So every copy taken from then on shares a recorded bin, and the
+operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
 taken back takes the bin with it.
 
 **On the phones** (`measured-bins` 3.1, 3.3 and 4.4). Keepass2Android 1.15-r6, KeePassDroid 2.7 and
@@ -2900,7 +2908,8 @@ KeePassDX's Merge from and its merge after a change outside it, keep a single bi
 KeePass's Synchronize does, and every entry of the store either copy held that no deletion record
 names, the versions of bins among them, arrived intact in the 48 files they wrote. Every cell they
 left open is a first delete merged before any write of the plugin's own, and with the bin made with
-the store all 16 such cells are closed. Keepass2Android deletes its bin for good when the bin itself
+the store all 16 cells run are closed, the 10 of such a first delete among them. Keepass2Android
+deletes its bin for good when the bin itself
 is deleted, and makes a new bin at its next delete; KeePassDX offers no delete of its bin. In 5 of
 KeePassDX's 18 merges by Merge from an entry KeePass had deleted in the copy it opened came back to
 its group, an ordinary entry again, which no record of a bin reaches (§639 row 9). KeePassDroid has
@@ -2914,8 +2923,9 @@ narrower as a lost rule is. A `bin` and a `released` made apart, neither naming 
 stand and hold the group out of reach. The current bin is out of reach recorded or not, and a group
 released and named as the bin again is recorded again at the next write.
 
-**Kept for good.** No write retires or deletes a version of a bin, and a group deleted for good
-keeps its record, so a merge that brings the group back meets it out of reach (`measured-bins`
+**Kept for good.** No write leaves a recorded group without a version in force, also where the group
+was deleted for good; a release and a later record replace each other as versions do. So a merge
+that brings the group back meets it out of reach (`measured-bins`
 4.2). The summary entry restates it, a compaction keeps it, and the history rule reads it as it
 reads every version (§622).
 
@@ -2926,17 +2936,14 @@ either: the same dialog's General tab can name the group offered as the bin, and
 writes that choice before the tab's buffer is written, so each composition of a release refuses the
 current bin and the bin a start makes, and the log gives that as the reason nothing was written.
 
-**What stays open** (`measured-bins` 5), stated for the operator in `docs/access-control.md`:
-
-- **An import with Create new IDs** makes a copy of a bin under a new identifier, which no record
-  names: an ordinary group the gate serves, as it serves every copy that import makes (§640).
-- **A bin no write recorded before a merge.** A bin made by a delete after the recorded bin was
-  deleted for good is recorded at the plugin's next write. A merge before that write by KeePass's
-  Synchronize or Overwrite existing, by KeePassXC, by Keepass2Android's Synchronize or by
-  KeePassDX's merges can keep the other bin and leave this bin an ordinary group, serving what was
-  deleted into it.
-- **A store started again** passes over every record under the key it sets aside, the records of
-  bins among them (§632).
+**Still open** (`measured-bins` 5): a bin no write of the plugin recorded, or recorded only
+under a key set aside whose bins were not taken over, is an ordinary group once the database names
+another bin, and the gate serves it. `docs/access-control.md` lists the examples and what the
+operator does about
+them. Every method of KeePass's import and every program's merge can bring such a group, and no
+merge is needed where the operator chooses another bin before the plugin's next write.
+`RecycleBinRecordTests` pins the bin of a copy taken before the store was, in both directions of a
+merge.
 
 **Nothing else is done**, by the operator's rulings: nothing is written at KeePass's delete or at
 any other event of KeePass's window; no bin is recognized by how it was built, by its name, its
@@ -2947,7 +2954,8 @@ operator's own entries or groups.
 *Held by* `StoreBinsTests`, the versions read, restated, lost, released and met apart;
 `StoreWriteBinTests`, the version every write adds, the bin a start makes, a write refused for want
 of room for the version, and a store of an earlier format refused and started again; and over real
-databases by `RecycleBinRecordTests`, the bin made at Create and at Start store again, a removal
+databases by `KeepStoreInRealDatabaseTests`, the bin of a store set aside held by the store kept,
+and by `RecycleBinRecordTests`, the bin made at Create and at Start store again, a removal
 that makes the first bin recording it in its own save, a former bin out of the vault's reach
 wherever it sits, and a change taken back over a stopped store and over a store with no room for
 the record, answered `frozen`; by `StoreOnEveryRouteTests`, every
@@ -3013,8 +3021,7 @@ deletion record that nothing answers for stays: the deletion record of an ordina
 the tag by chance about once in 17 million (§623 step 6), and a row can refuse in a store that
 is whole until the operator sets it (§657). From then on the groups and entries are walked at
 every hold, each hashed once for as long as the key is kept. What such a hold costs is measured
-with the read in the plugin's own code, which §644 item 24 owes. *Held by* `StoreInForceTests`,
-and by `StoreReadingCostTests` for the cost.
+with the read in the plugin's own code, which §644 item 24 owes. *Held by* `StoreInForceTests`.
 
 **A change of the API's reads the store once as well**, on KeePass's own thread, where every
 other question reads afresh: from the lookup of its node to the change it hands the writer,
@@ -3038,8 +3045,8 @@ none, and a request is never judged by an earlier reading.
 objects in memory, Windows PowerShell 5.1, a single machine, the median of 21 runs). The walk
 is what grows with the database: 2.5 ms for 10,000 entries that hold no history, 13 ms where
 each holds three history items, and 51 ms where each holds ten, KeePass's default limit. The
-check of a store as the growth run left it after 1,000 writes (§643), 286 entries and 224,894
-characters, took 0.9 ms with nothing kept and 0.06 ms where every version was kept, and a
+check of a store of 286 entries and 224,894 characters, made for the estimate, took 0.9 ms with
+nothing kept and 0.06 ms where every version was kept, and a
 summary entry at the plugin's own ceilings (§643) 6.8 ms. Holding 2,008 deletion records to the
 tags took 0.02 ms. The hold `DESIGN.md` §119 allows is five seconds, and a listing of 10,000
 entries holds the thread 22 to 26 ms today. So the reading stays within what a request already
@@ -3233,7 +3240,7 @@ that was raised does (§652). The measured reading passed such a record over, wh
 where the record takes access away. This rule is a second safeguard beside the store's format
 number: it needs no version record, so it holds where the format number was lost (§639). An
 item of a kind the plugin does not know, in a summary entry that passes, stops the gate in the
-same way (proposed), and so does a version whose object is of a type the plugin does not know
+same way, and so does a version whose object is of a type the plugin does not know
 (§658). The kinds a plugin knows are the rows of §658.
 
 **The store reads only its own records** (decision 23). A copy of a record fails the comparison
@@ -3248,8 +3255,8 @@ date. Only Synchronize brings a copy up to date (§640). Two readings under whic
 count were measured and are not taken: under them a limit taken from a copy outlasted the
 decision that replaced it, deleting the counted copies by hand gave the earlier answer back, and
 a record written from a copy left a file with no store key (`measured-two-readings` 3;
-`measured-copies-extended` 3 to 5). Both reports stay on the branch as measurements of readings
-not taken.
+`measured-copies-extended` 3 to 5). Both stay on the branch as measurements of readings not taken;
+section 2 of the first report is of the rewrite §628 builds.
 
 **Damage** is a candidate with no version that passes under any key found whose identifier begins
 with the tag of some kind the plugin knows under the store key: an entry that sits under an
@@ -3336,12 +3343,14 @@ as if its key were kept: the first characters of the key's name, its authority (
 fingerprint, `none`, `undecided` with how many, or `unreadable`) and when it was made, how many
 clients it admits, how many profile names and how many nodes its rules name, how many records count
 under it, and why it cannot be kept where it cannot; below the list, for the selected store, the
-whole key name and fingerprint and the clients it admits with when the audit last saw each. A
+first 16 characters of the key's name, as the log and the audit name it, the whole fingerprint and
+the clients it admits with when the audit last saw each. A
 store from outside is told from the database's own by those columns (`measured-kept-store` 9).
 **Keep this store** takes a press: Enter reaches nothing and Escape cancels. The answer is written
 through the writer, held to the keys listed and to a store still split, marked and not saved, as
 an authority kept is (§627), and an audit line `kept` names the key kept, every key set aside and
-how many clients the stores set aside admitted. An answer a synchronize overtook is put again where
+how many clients stopped being admitted, which a store set aside before adds none to. An answer a
+synchronize overtook is put again where
 the store is still split, and the operator is told what the database serves where another copy's
 answer decided it. Where the store kept holds several authorities, the question of which authority
 to keep follows a moment later, without waiting for an open, unlock or save (§614). Until the
@@ -3355,9 +3364,19 @@ synchronize from the menu, by `LiveStoreChooserTests`.
 **What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
 writer: under the key kept a keep record for each other key found, which the write's summary
 entry restates, and under each other key found a stop, which no summary entry restates ("The keep
-is built as measured", below). A keep record names a key by a digest of that key, which nobody
-computes who has not held that key, so a file from somebody who does not hold the database's key
-cannot bring a record that names it. A keep record counts wherever it sits, as an entry, as an
+is built as measured", below). With them go the versions of the recycle bins the keep takes over
+(§619), as part of the write: a keep with no room for them is refused as a keep with no room is. A
+file from outside can bring so many of them that its presence refuses the keep.
+Deleting the entries it brought, by hand in KeePass, ends that. A keep record names a key by a
+digest of that key. Computing the
+digest takes the key, and a keep record needs the whole of it. **The plugin shows and writes the
+name outside the database only shortened**, to its first 16 characters: in the audit's `storeKey`
+and `setAside`, in the log, and in the dialog that asks which store to keep. That is enough to tell
+the stores of a database apart and useless for a keep record. So a file from somebody who never
+held the database's key cannot bring a record that names it. Two limits stay. An audit file written
+by an earlier version of the plugin can hold the whole name. Anybody who has had the database open
+holds the key itself (§639 row 7). *Held by* `AdmissionAuditTests`, `GateWiringTests` and
+`StoreChooserTests`. A keep record counts wherever it sits, as an entry, as an
 item of any summary entry present and as a deletion record that tells of it. A plugin keeps only
 a store that it may write (§652), and no other write is made while several keys stand.
 
@@ -3372,7 +3391,7 @@ deletion record of a keep record still tells which key was set aside and under w
 (§623), and with several it could tell neither. Its item in the summary entry holds its
 identifier, the name and its `after` (§611). The plugin never deletes a keep record. A store
 started again is no kind of its own: the command writes keep records under the new key (§632).
-*Held by* `StoreReadingTests`: a key that a keep record, its item or its deletion record names
+*Held by* `StoreReadingKeysTests`: a key that a keep record, its item or its deletion record names
 is set aside; a keep record that a later keep record names in `after` sets nothing aside; keys
 whose keep records name each other all stand; and a keep record under a key that is set aside
 sets nothing aside.
@@ -3385,8 +3404,9 @@ ever removed, and by what, is S30.
 
 **What becomes of the records under a key not kept.** They count for nothing from that write on,
 in that copy and in every copy the keep record reaches, and they are passed over and shown. The
-API hides them (§633). Nothing of them is carried over: a client admitted under that key pairs
-again, and a rule written under it is entered again. The operator can keep the other store
+API hides them (§633). Only the recycle bins they hold out of reach are carried over (§619): a
+client admitted under that key pairs again, and a rule written under it is entered again. The
+operator can keep the other store
 later, with a keep record that names the earlier keep record in `after`.
 
 **Copies that keep different stores are asked again.** Each copy's keep record names the other
@@ -3414,12 +3434,16 @@ under a tag of any key found, which is what reaches a record stripped of every s
 outside the plugin's group. A key's tags are made once and kept with the checked form that gave
 the key, as the key is, so a hold past the ceiling costs the walk and a few numbers for each key,
 and no digest. A key also keeps the hash of each subject it was asked for, with the subject's
-text, §620; under several keys that stand, only the `id` of an authority present is asked for.
+text, §620; under several keys that stand, none is asked for.
 A database the operator keeps holds a handful of keys over its life, one for each store started
 again and for each pair of copies that made a first store apart, so the ceiling is several times
 what a real database reaches. Within it, the marking of the keys is over their pairs, the
 deletion records are sorted by their tags once for every key, and every record, item and
-deletion record is looked at once. *Held by*
+deletion record is looked at once. The names of profiles that share a tag of two bytes (§609) are
+the exception: a deletion record at their rows is lost to each of them, so the work grows with the
+number of such names times the number of such records. 300 names against 10,000 records took 2.7
+seconds. Names meet in a tag once in about 65,000 pairs, so only a file made for it holds as many.
+*Held by*
 `StoreReadingBoundTests`: at the ceiling every key is judged, past it none is and the store is
 split with the guard hiding more, and a file of 1,000 such entries is read again in milliseconds;
 explicitly, the second reading of 20,000 such entries, 35 ms, is held to that of 20,000 entries
@@ -3482,6 +3506,11 @@ beside the key kept (`measured-kept-store` K13, the failing form, which the writ
 lost by hand; the kept key's entry and the stop both deleted by hand serve the store set aside,
 the class §639 accepts for a start (`measured-started-again` 9), for a keep as well.
 
+**A keep pressed on the KPG tab is held at OK to the store found then.** It is left out, and the log
+names it, where another key was found since or where a keep record was read that it does not name,
+as after a synchronize that brings another copy's answer. Written over such a record, the keep would
+leave two stores standing.
+
 **A store is kept only where the plugin may write it**, judged over the planned write rather
 than over the store under the key alone (`measured-kept-store` 11): the write planned with a
 compaction first past the line, applied in memory and read, leaves exactly the key kept standing
@@ -3497,8 +3526,8 @@ already stands alone is not kept again. **A keep is held to the keys found at it
 found that it names nothing for refuses the write, which names it, as a start's does. *Held by*
 `KeepActsTests` against the records of `StoreRecordVectors.json` whose names begin `kept,`,
 `StoreWriteTests`, and `StoreWriteShapeTests` against `StoreWriteKeepsVectors.json`, K1 to K15
-and the sequences beside them played through the product's acts, K13 refused and K7 the accepted
-class of §639.
+but K10 and the sequences beside them played through the product's acts, K13 refused and K7 the
+accepted class of §639. `KeepActsTests` holds K10.
 
 ### The history rule §622
 
@@ -3551,6 +3580,10 @@ and never stops for a failing entry ended wider in 798 of 2,160, 42 of 216, 42 o
   that the 11th edit. The written version leaves at the 2nd edit under a limit of a single item.
   A write of the plugin's own between the edits sets the entry back, and the count starts again
   (§628).
+- **A second edit after a first made in the second the record was written, and then a merge**, in a
+  single copy or with the edits in two. KeePass's merge keeps a single item of the history for each
+  second and can drop the version written. Edits made in two copies also add up at the limit. *Held
+  by* the test below.
 - **A database that keeps no history.** The first edit of a record's content stops the database.
 - **Database Maintenance's "Delete history entries older than (days)"**, which removes the
   written version when it is older than the number of days, with no question. This was run on a
@@ -3634,8 +3667,8 @@ Both carriers deleted is §639.
 ### What is in force §623
 
 From the records, the deletion records and the summary entries under the single store key that
-stands (§649). The steps are as measured for the kinds that were measured; for a certificate
-taken away, a keep record and a version record they are proposed.
+stands (§649). The steps are as measured, for a certificate taken away in `measured-carry` and for
+a keep record in `measured-kept-store`.
 
 1. **A deletion record takes out of force** an authority, an admission, a profile addition, a
    version or a summary entry that is present beside a deletion record naming it. The plugin's
@@ -3668,10 +3701,17 @@ taken away, a keep record and a version record they are proposed.
    identifier, whose subject is the client key. Such a deletion record whose identifier is that of a
    record present, the `id` of an item, or the identifier a ledger present carries a statement
    under, adds nothing to what that record, item or statement states. Any other stands for a record
-   whose content is nowhere, and is a statement of its own that names no renewal (§648). A keep
+   whose content is nowhere, and is a statement of its own that names no renewal (§648). A
+   statement a ledger carries with an empty `certificate` tells of a certificate by its identifier
+   in the same way (§611). A keep
    record is united under the rules of §649.
 3. **The versions of an object** are the records of kind `version` in force and the versions
    that the summary entries in force restate, less every version a ledger in force names (§617).
+   A version is read from its record where a record carries it, and from the summary entries in
+   force otherwise. If two of these texts differ, the version is lost to every object they
+   name until the next write. That write restates a single text: the record's, or the text of the
+   summary entry in force with the lowest identifier. The plugin copies an item as it finds it,
+   so only somebody who holds the store key makes such a version (§639 row 7).
    Those that no version names stand, and the object's value is what all standing versions allow
    (§617). An object refuses as §617 states,
    which has what a deletion record tells of a version of a rule and of a switch (S8); §618 has
@@ -3683,7 +3723,7 @@ taken away, a keep record and a version record they are proposed.
    each answer to a renewal** follow as §614 to §618 and §648 state.
 6. **The highest format number and the highest plugin version** are the greatest that a version
    record that counts, a summary entry present, or a deletion record that tells of a version
-   record states (proposed, §650). A deletion record tells of a version record when its
+   record states (§650). A deletion record tells of a version record when its
    identifier begins with that kind's tag under the store key, holds a number from 1 in bytes 9
    and 10, and holds in bytes 4 to 8 the subject hash of `format:` and that number (S23). It
    then states that number as a format number, whether or not the plugin knows a format of that
@@ -3729,7 +3769,7 @@ for any failing entry where the history rule now stands.
   record is restated by some summary entry present, and every record of kind `version` in force
   that no version names is carried by some summary entry present. A decision without a summary
   entry that restates it means that summary entry was lost on the way. A certificate taken
-  away, a keep record and a version record are held to the same (proposed), each by the item
+  away, a keep record and a version record are held to the same, each by the item
   that §658 names for its kind, a certificate taken away also by a ledger present carrying its
   statement (§611). A version record is restated by any summary entry present that
   states a format number at least its own, so a version record that states nothing higher than
@@ -3742,8 +3782,9 @@ is whole states its format.
 **A stopped store serves nothing**: no client is admitted and no rule is read, in that copy and
 in every copy the deletion or the edit reaches. What a connection is answered is §656.
 
-**A stopped store is written to by no command but the press that seals it again, and Create is
-no exception** (this document's own). The measured code differs: its Create asks only whether an
+**A stopped store is written to by the press that seals it again, by a start (§632) and by a keep
+where keep records alone stop it (§649). Create is no exception** (this document's own). The
+measured code differs: its Create asks only whether an
 authority stands, and not whether the store is whole, so on a stopped store with no authority
 standing it deletes what is damage and writes a summary entry over the rest. That is a store
 sealed again without the page of §625, and without the versions granting nothing that the press
@@ -3769,11 +3810,13 @@ store. A seal whose own write takes the last of the room leaves the store frozen
 stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a store
 stopped as well stopped) and `StoreInRealDatabaseTests`.
 
-**What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
-cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
-After a summary entry was deleted with its deletion record, Synchronize left both copies
-refusing, and a KeePassXC merge into the unedited copy, which carries no deletion record, left
-that copy as decided (evaluation 6, row 17).
+**Sealing the store again lifts it** (§625). Synchronize and a KeePassXC 2.8.0 merge with an
+unedited copy lifted a stop by an edit in no cell past the history limit; Overwrite existing into
+the edited copy does, by writing the other copy's entry over it (§622). After a summary entry was
+deleted with its deletion record, Synchronize left both copies refusing, and a KeePassXC merge into
+the unedited copy, which carries no deletion record, left that copy as decided (evaluation 6, row
+17). If the other copy has written since, its newer summary entry names the deleted summary entry
+and restates what was lost, so a Synchronize lifts that stop as well.
 
 ### Sealing the store again §625
 
@@ -3792,8 +3835,9 @@ present or damaged, and every deletion record of a ledger that no ledger in forc
 summary entry names nothing; and, the versions' lists trimmed (§617), every version a version in
 force names in `after`, the versions its own versions replace among them, its ledger being written
 over the store with those versions in it. **It carries every statement of a certificate taken away
-in force**, as a compaction's ledger does (§643; as measured in `papers/ground/measured-carry.md`,
-the record staying), so its summary entry holds no item for them: a ledger lost by hand loses no
+in force**, a certificate that nothing names among them (§611), as a compaction's ledger does (§643;
+as measured in `papers/ground/measured-carry.md`, the record staying), so its summary entry holds no
+item for them: a ledger lost by hand loses no
 statement whose record stands, the seal's ledger carries every such record present again, with no
 clock, and a stopped store whose items are those statements is lifted. Where the ledger was lost, by
 its deletion record or by damage, the seal's dialog has a row for it, counting every deletion record
@@ -3810,7 +3854,8 @@ granting nothing for it as for any lost version, naming the deletion records in 
 such rule grants nothing until the operator sets it again, one act of its row or switch each, which
 puts it back in force. The dialog shows it in a row of its own under the ledger's, `Ledger of
 replaced entries`, the count of those deletion records and `N rules grant nothing until set
-again`, and each such object in its own row as every lost version's (§625's page). This is the cost
+again`, which counts rows and switches and leaves out answers to renewals and recycle bins, and each
+such object in its own row as every lost version's (§625's page). This is the cost
 accepted for the trimmed lists: with them untrimmed, a ledger's loss costs no rule. A ledger
 deleted with no deletion record has no row: what shows is the summary entries it answered, deleted
 that nothing in force replaces, and the objects its names answered for, each refusing, for each of
@@ -3847,10 +3892,11 @@ entries present, in force or not, and the condition of no summary entry in force
 entries in force, as `probe/read.py` keys them, so a summary entry present beside its own deletion
 record makes both conditions hold. The revocations, the retirements, the removals and the
 certificates taken away that a deletion record alone states, which the union of §623 step 2 keeps in
-force and the seal's summary entry restates; and apart, the revocations, the retirements and the
-removals of names that deletion records alone tell of whose subject the file names nowhere, each
-with every deletion record that tells of it, which the seal's summary entry restates by an item with
-no subject (§611). Every object a lost version makes refuse, with the deletion records that tell of
+force and the seal's summary entry restates; and apart, those of them whose subject the file names
+nowhere, each with every deletion record that tells of it. The seal's summary entry restates a
+revocation, a retirement and a removal of that sort by an item with no subject, and the seal's
+ledger carries a certificate of that sort (§611). Every object a lost version makes refuse, with the
+deletion records that tell of
 it, and what the seal's version of it names: in `after` every version of the object in force and
 what those name there, and in `lost` what was lost and what those name there, no identifier in both
 lists. And every object the deletion record of a damaged version would make refuse once the seal has
@@ -3875,10 +3921,11 @@ loss that left no trace, it ends wider (§639). **Run before it was built**
 (`papers/ground/measured-seal.md` on `spikes/storage-survival`), in the model and on real files, as
 the design below has it: after a stop by each kind of entry edited past the history limit or with no
 history kept, the seal applied wherever the key was held and left the store whole, what the damaged
-entry held standing where a summary entry carried its text and refusing where none did; R1 to R21
-and R3s, each kind of loss, the seal beside an act in a single write and the seal composed after a
+entry held standing where a summary entry carried its text and refusing where none did; R1 to R21,
+each kind of loss, the seal beside an act in a single write and the seal composed after a
 merge under its dialog, merged by every method both ways, with no file beyond its own ideal outside
-the classes §639 accepts; and random and exhaustive histories of the seal's acts, in which no seal
+the classes §639 accepts, and R3s, a lost version of a switch, printed for the product's test; and
+random and exhaustive histories of the seal's acts, in which no seal
 left its store stopped and no object that refused for a lost version granted after it.
 
 **Where it does not apply.** Where the file holds no store key there is no stop to lift (§632).
@@ -3903,7 +3950,7 @@ each composed by its type's own text, an empty rule for a profile's row, the swi
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
 both; a version whose content or item does not fit the ceiling of a string is left out and named,
-and its object goes on refusing; an object of no type the plugin writes gets none. Nor does a
+and its object goes on refusing; an object whose text does not read as any of these gets none. Nor does a
 recycle bin's lost version, and none is left out for it: only a release settles it (§619), so the
 group stays out of reach, listed as a recycle bin that stays out of reach. Nothing is written for
 what a deletion record alone keeps in force: the write's summary entry restates it.
@@ -3923,7 +3970,8 @@ that item until the subject is named. A copy from before the decision that bring
 by any merge into either copy and with the sealed copy's deletion records kept or cleared, finds the
 client refused, the name off the list and the authority retired, as the measured model's seal leaves
 them; restated by the subject alone, as the seal first did, the deletion record was the decision's
-single carrier (§639). *Held by* `SealActsTests`, against the seal's records of
+single carrier (§639). A certificate taken away that nothing names goes into the seal's ledger, to
+the same end (§611). *Held by* `SealActsTests`, against the seal's records of
 `tests/Shared/StoreRecordVectors.json` and the `seal` of every store of the `stopped:` family;
 `StoreWriteTests`, `StoreRoomTests` and `AuthorityCommandsInStoreTests`; and `StoreWriteShapeTests`,
 R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, each played through the product's
@@ -3993,20 +4041,15 @@ to the dialog 184, and with ten history items on every entry 73, 87 and 184 ms (
 
 ## 5. Writing §626
 
-**The single writer and its save are today's.** Every write to the store goes through
-`DatabaseWriter`, in its turn on KeePass's thread, is saved through `MainForm.SaveDatabase`, and
-is believed only once `PwDatabase.Modified` is clear and the file hashes back, with
-`500 not saved` and `500 not verified` meaning what they mean today. `DESIGN.md` §119 holds for
+**The single writer and its save** are those of `DESIGN.md` §119. Every write to the store goes
+through `DatabaseWriter`, in its turn on KeePass's thread. A write for a client or for an approval
+is
+saved through `MainForm.SaveDatabase` and is believed only once `PwDatabase.Modified` is clear and
+the file hashes back, answered `500 not saved` or `500 not verified` otherwise. The other writes of
+the operator's mark the database and wait for the operator's save (§627). `DESIGN.md` §119 holds for
 all of that, `API.md` §408 for what a client is told, and `DESIGN.md` §120 for the audit lines
 the writer writes on its own landed path. No certificate is handed over before its admission and
 the summary entry written with it are in the file, which is the order `PAIRING.md` §307 keeps.
-
-**Which of KeePass's windows a write to the store is refused under has to be asked again.**
-`DESIGN.md` §124 lists the windows the plugin watches and why, and several of those reasons are
-about custom data, which the store no longer uses: Database Maintenance's copy of the database's
-custom data, and a group dialog's copy of its group's. The store's records are entries, so the
-question becomes which window puts back or takes away an entry of the plugin's group, which is
-measured (§644 item 14).
 
 **What a write of the plugin's own asks of KeePass's windows** (measured). Read off the real types,
 the code of each window `DESIGN.md` §124 lists and of every type nested in it, the entry dialog is
@@ -4054,7 +4097,8 @@ the watch of the window with it.
 
 A profile name that a pairing adds is an entry of the store (§616), and so are the admission
 itself and the version of a standing answer (§618), each asked about once the plan exists, as
-above. *Held by* `StoreWritesUnderDialogsTests`, `MaintenancePressInsideASaveTests`,
+above. *Held by* `StoreWritesUnderDialogsTests`, a keep under the TAN wizard among them,
+`MaintenancePressInsideASaveTests`,
 `AuthorityChooserInRealDatabaseTests`,
 `PairingInRealDatabaseTests.A_pairing_while_an_entry_dialog_holds_the_summary_entry_is_busy_and_spends_nothing`,
 `GiveUpInRealDatabaseTests` and `RenewalInRealDatabaseTests`, a refusal while an entry dialog
@@ -4080,8 +4124,8 @@ and `GrantEditorInRealDialogsTests`, and in a real KeePass by `LiveGrantEditorTe
 **When.** After an OK on the KPG settings tab; at a pairing or a renewal that the operator
 approved; at an answer to a renewal that the operator gave to stand, saved as the renewal that
 the operator approved is (below); when a certificate is
-taken away (§648); when the operator keeps a store (§649); and when the operator raises the
-store (§652). A rule set in a node's dialog is added at that dialog's OK, in memory, and the
+taken away (§648); and when the operator keeps an authority (§614) or a store (§649). A rule set in
+a node's dialog is added at that dialog's OK, in memory, and the
 operator's next save writes it (§629). And at a client's change to the operator's own entries
 that leaves the database's recycle bin with no record in force, the record of the bin alone,
 in the change's own turn and save (§619). The plugin writes at no other moment.
@@ -4102,7 +4146,7 @@ step names another source:
    write. The measured code's Create also wrote on a stopped store, which §624 rules out. A
    write that the store has no room for is refused as well (below).
 2. **The records of the act are added** to the plugin's group, and with them a version record
-   where §650 has the write carry it (proposed). The act of a write of rules holds, beside the
+   where §650 has the write carry it. The act of a write of rules holds, beside the
    versions of the rows and of the switch that were changed, the versions at that node and
    below it that the change writes anew (a later decision, §617, §629), each replacing the
    version it renews, which step 3 deletes in the same write.
@@ -4114,7 +4158,7 @@ step names another source:
    that is retired; and every summary entry present, with every summary entry those name. A
    deletion record is written as well for a replaced record that this copy does not hold, so
    that the record stays out of force when a merge brings it. An admission whose certificate was
-   taken away goes the same way (proposed, §648). **The admissions deleted are told by the
+   taken away goes the same way (§648). **The admissions deleted are told by the
    texts the core keeps** (S5): every record of kind `client` present under the key whose
    `client` is revoked, whose `issuer` is retired or whose `certificate` was taken away, by a
    record, an item, a statement a ledger carries or a deletion record, in force or not and whether
@@ -4152,7 +4196,8 @@ step names another source:
    own): an entry with every string of the store gone stays where it is, with no deletion
    record, which a merge would take as the entry deleted, and no record is added under the
    identifier of an entry the tree holds. The plugin deletes no entry that it cannot read as a
-   record of its store. *Held by* `StoreWriteTests` and `StoreWritesInRealDatabaseTests`.
+   record of its store, but for the damage a seal deletes (§625). *Held by* `StoreWriteTests` and
+   `StoreWritesInRealDatabaseTests`.
 4. **A summary entry is added** (§611) over what is then in force, with no item for a statement
    that a ledger in force carries under its identifier, the ledger of the write itself among them
    (§643).
@@ -4193,10 +4238,11 @@ lift lost with an unsaved database leaves the refusal of the file standing, the 
 §626, it is read back after its save by its own entries: each entry the plan added is in the
 tree under its identifier, with the strings the plan gave it. A certificate given up is believed
 as every change is, on the flag and the file. What a whole reading would add, a decision that
-arrived inside the save, is answered at the client's next request, and a whole reading walks
-every entry on KeePass's thread. It rules out believing an admission on the flag and the file
-alone, and a second walk of the tree in the turn. *Held by*
-`PairingInRealDatabaseTests.An_admission_missing_from_the_tree_after_its_save_is_taken_back_out_and_hands_nothing_over`;
+arrived inside the save, is answered at the client's next request, and a whole reading checks
+every record on KeePass's thread. So the tree is searched for each entry the plan added, and the
+store is not read again. That rules out believing an admission on the flag and the file alone.
+*Held by*
+`PairingInRealDatabaseTests.An_admission_missing_or_changed_in_the_tree_after_its_save_is_taken_back_out_and_hands_nothing_over`;
 a renewal goes through the same method of the writer. **A write whose plan adds no record of
 kind `client` is refused before the condition is asked** (this document's own). Read back by
 its own entries, a write that added nothing would find nothing missing, and believed on a save
@@ -4225,7 +4271,7 @@ and
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_recreated_before_its_write_is_answered_unpaired_with_nothing_written`.
 
 **What an approval held for a renewal is held to** (S4). The admission it renews is compared at
-the write by the identifier of that admission's entry, where today it is compared by a digest of
+the write by the identifier of that admission's entry, where 0.2.0 compared it by a digest of
 the record's stored text, `PAIRING.md` §312: a record is written once, so the same entry under
 the same store key is the same content. It rules out a digest of a stored text, which the store
 does not keep. **The approval is written only where that admission still admits its
@@ -4275,7 +4321,7 @@ room for** (this document's own): where the admissions of a certificate given up
 origins the act needs a statement for each (§648), and a store a single item short of the
 ceiling has room for its next write by §643 and none for that write. The plan refuses it for
 the plugin's own ceilings, and the client is answered as for a store that has no room, with
-nothing written. *Held by*
+nothing written. *Held by* `HttpResponseTests`, the word in the field, and by
 `PairingHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`,
 `RenewalHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`
 and `RevocationOperationTests.What_the_write_came_to_is_what_the_client_is_told`, each word,
@@ -4302,8 +4348,8 @@ the approval let go after a renewal's dialog by
 and the single reading by
 `RenewalInRealDatabaseTests.After_the_dialog_the_word_and_the_record_are_read_from_a_single_reading`.
 
-**Every write goes through the writer's guard**, the settings dialog's OK among them, which
-today is applied with no question asked. A write is made on KeePass's thread, after the
+**Every write goes through the writer's guard**, the settings dialog's OK among them. A write is
+made on KeePass's thread, after the
 questions every write asks there, `DESIGN.md` §119 and §124, and after the store was read in
 that same turn (step 1). A write of the operator's that is refused there adds nothing, and the
 log names what was not written and why. **The settings dialog's OK meets no save of the plugin's
@@ -4320,15 +4366,15 @@ and, over the real writer and a real database, by
 `TabOkBesideOwnSaveTests.The_tab_s_OK_pressed_inside_a_pairing_s_save_is_made_once_that_save_has_returned`.
 **A node dialog's close is raised the same way**, by that dialog's own modal loop, so the write
 of §629 meets no save of the plugin's own either (reasoning from that measurement, and run over
-the real group dialog since, `NodeDialogOkBesideSaveTests`; the run in KeePass's window is
-owed, §644 item 6). **What the operator is shown of a refused write differs
+the tab of a real group dialog, `NodeDialogOkBesideSaveTests`, and in KeePass's window,
+`LiveRuleOkInsideASaveTests`). **What the operator is shown of a refused write differs
 between the settings dialog and a node's dialog** (a later decision). For the settings dialog's
 OK the log's line is all. Where the write at a node dialog's OK is refused, the log names it
 and a message of the plugin's own is shown once that dialog has closed, with the reason
 (§629).
 Where the dialogs that would take a write back are not watched, which the
 plugin's load logs, every such write is refused for the session, and the KPG tab offers no
-command on the store and states why, as under a word (§636).
+command on the store and states why (§636).
 
 **Whether the store has room** is a property of the file, which the reading judges where the
 store is whole. It works out the summary entry that a write adding nothing would write: its
@@ -4372,8 +4418,8 @@ the ceiling. The same holds of a version of the act's own that does not fit (thi
 it is not composed, its row stays as it stood, the log names it, and the operator is shown the
 message of §629 for the rows that were not written. *Held by* `RuleActsTests` and `StoreWriteTests`.
 From `StoreRoom.CompactsAt` of either ceiling the reading states how far the store has grown, for
-the log where a reading first finds a store it serves there and at every write, and for the tab
-(§643). *Held by* `StoreRoomTests`: a store at each ceiling has no room, the same store a summary
+the log where a reading first finds a store it serves there, and for the tab (§643). *Held by*
+`StoreRoomTests`: a store at each ceiling has no room, the same store a summary
 entry or an item short of it has room, and two stores that each have room, synchronized, are judged
 by what the next write would name.
 
@@ -4398,9 +4444,9 @@ admission, whose save failures leave every entry and every deletion record of th
 before, an admission that had come back beside its revocation among them
 (`A_pairing_that_does_not_land_puts_an_admission_that_came_back_back_as_well`).
 
-**The settings tab still buffers.** `PendingDatabase` holds records to add where it holds keys
-today, OK applies them in a single turn, and Cancel drops them. The merges the tab registers
-today become properties of the records (the design paper 10, not run): a removal of a name
+**The settings tab still buffers.** `PendingRecords` holds records to add, OK applies them in a
+single turn, and Cancel drops them. The merges the tab of 0.2.0 registered are properties of the
+records (the design paper 10, not run): a removal of a name
 defeats an addition that a pairing wrote underneath the dialog, since that addition did not see
 it; **Allow renewal** is an answer whose `after` is what the page showed when it was pressed, so
 an answer the renewal dialog wrote underneath is made apart and the refusal stands; and a
@@ -4517,7 +4563,7 @@ given up, and the revocation is written at OK beside it.
 
 **What is built.** The writes of the authority's commands (§614): Create, Recreate and Delete at the
 settings dialog's OK, buffered by `PendingRecords`, and keeping an authority; and the seal of
-§625, the only write taken over a stopped store, its act first and every act after it planned
+§625, the only write that goes on with a stopped store, its act first and every act after it planned
 over the sealed store, which deletes every entry that is damage with a deletion record and names
 each damaged summary entry it deletes in its summary entry's `after`. Each is planned by
 `StoreWrite` against the store
@@ -4582,11 +4628,12 @@ it.** A version names only versions of its own object (§617): a name in its `af
 object where a version present or a version the write adds carries the name with that object,
 and a name that a version of another object or a record of another kind carries is passed over,
 so the reading holds a version named only by a version of another object standing. A name
-nothing carries may be of any object: it is held named as a name of the object is, and a
-deletion record is written for it only where its tag, its subject hash and its number are those
-of the naming version's object under the key (§609), which cannot tell apart the rows of two
+nothing carries is of its object, and gets a deletion record, only where its tag, its subject
+hash and its number are the naming version's own (§609). Those cannot tell apart the rows of two
 names whose tags meet, nor a rule's object with no `/` from a row at its node whose name's tag is
-0. A version is in force where a record of kind `version` in force or an item of a summary entry
+0. Any other name nothing carries is passed over, by a compaction's ledger as well, since a merge
+can bring the version of another object that it names. A version is in force where a record of kind
+`version` in force or an item of a summary entry
 in force carries it, and it names what its record holds, or its item where no record carries it.
 A version in force that a version in force or a version of the write names stays in force after
 the write only where a name of its own is named by no version that stays; every version in force
@@ -4909,8 +4956,8 @@ reason nothing of the plugin's is kept on a node.
 - **It never reads a copy of a record and never writes a record from a copy.**
 - **It never puts anything on the operator's entries or groups, and never writes into custom
   data.**
-- **It never decides by a time or by the place of a record.**
-- **It keeps nothing about a database outside the file.**
+- **It never decides what the store holds by a time or by the place of a record.**
+- **It reads nothing outside the file to decide what the store holds.**
 - **It writes nothing at an open or at a read.**
 - **It repairs nothing after a synchronize** (decision 14). The store's own reading decides what
   a merge leaves.
@@ -4966,8 +5013,8 @@ of the second (§623 step 2), which tells of more and never of less, and the plu
 admissions as a matter of course (§627 step 3): under a key where the tags of `client` and
 `revoked` meet, a client that renews and gives its earlier certificate up would be revoked for
 good, and every client of that store with it. So the plugin draws the key again until the tags
-of all kinds of the format differ from each other. Two of the 3-byte tags of the kinds of the
-first format (§658) meet under a random key about once in 300,000, so a second draw is rare and
+of all kinds of the format differ from each other. Two of the 3-byte tags of the twelve kinds
+(§658) meet under a random key about once in 250,000, so a second draw is rare and
 a third rarer still. A key found in a file is taken as it is, since the reading
 cannot choose it. *Held by* `StoreFormatTests`: a key under which two tags meet, found by a
 search run once, is drawn again.
@@ -5029,14 +5076,15 @@ aside, and the earlier store coming back by a merge counts for nothing. Delete a
 not start a store again: Delete keeps the key in the retirement and Recreate carries it, so both
 keep everything written under it.
 
-- **What it writes** (proposed). A single write through the writer, applied at the settings
+- **Its write** (as run in `measured-started-again`). A single write through the writer,
+  applied at the settings
   dialog's OK like everything on that tab: a new store key; an authority that holds it, with its
   host certificate and its gate key; a version record with the plugin's version and format
   number (§650); a keep record under the new key for every other key found, each of which names
   in `after` every keep record its writer had read (§649); and the summary entry that restates
   them. It deletes nothing. The entries of the earlier store stay in the file, passed over and
   shown (S30).
-- **What its warning names** (proposed). Every client has to be paired again. Every profile
+- **Its warning.** Every client has to be paired again. Every profile
   name, every rule, every revocation, every certificate taken away and every standing answer to
   a renewal has to be entered again, the rules that narrow among them. The change reaches every
   copy that takes the file in, and no command takes it back.
@@ -5071,10 +5119,12 @@ entry of height 1 that names nothing and restates the keep records and the forma
 version record is written before the authority, where the measured write has it after the keep
 records; no identifier and no reading depends on the order of a write's records. The write is taken
 over a store in which keys are found and judged, whatever its state: whole, stopped, with or without
-room (§643), split within `StoreFormat.MaxKeys` and outdated; it is refused where no key is found,
-which Create starts, and past the ceiling on keys, where no key can be named. It goes into a group
-of the plugin's own made for it (§606). Where the database keeps a recycle bin, the write records it
-under the new key in a version of its own, and makes it first where the database has none (§619).
+room (§643), split and outdated. It is refused where no key is found, which Create starts, and where
+`StoreFormat.MaxKeys` keys or more are found: past the ceiling no key can be named, and at it the
+new key would pass the ceiling, so that no key is judged. It goes into a group
+of the plugin's own made for it (§606). The write records the database's recycle bin under the new
+key in a version of its own, and makes it first where the bin is switched on and not there yet
+(§619).
 **Held at the write to the keys found then**: a key found
 that it names no keep record for would stand beside the new key, so the act is left out and named.
 Every act composed under the earlier key and held beside it is left out and named, as for a key that
@@ -5094,10 +5144,11 @@ class §639 accepts.
 
 **What the page offers** (S28, settled). **Start store again**, on the Certificate Authority page in
 the place of Create, wherever a key is found and judged and Create has nothing to do: a whole store
-with an authority standing or damaged, a stopped store with room or without, a split store within
-`StoreFormat.MaxKeys` and an outdated store; not where no key is found, which Create starts, nor
-where several authorities stand in a whole store, where the chooser takes Create's place, nor past
-the ceiling on keys, nor while nothing is written into the store in this session, nor a second time
+with an authority standing or damaged, a stopped store with room or without, a split store and an
+outdated store; not where no key is found, which Create starts, nor
+where several authorities stand in a whole store, where the chooser takes Create's place, nor where
+`StoreFormat.MaxKeys` keys or more are found, nor while nothing is written into the store in this
+session, nor a second time
 while a start waits for the dialog's OK. Its tooltip states what it does. Under a split or an
 outdated store, and under a stopped store the seal cannot lift, the page's last line names it as the
 way out. The press asks first in the form Delete asks, "No" the default, in the words of the warning
@@ -5181,8 +5232,8 @@ of those decisions:
 - **A record that passes the store's check and is of a kind the plugin does not know stops the
   gate for that database.**
 
-Everything else in this section is proposed: it was worked out for this document and none of
-it was run. S26 lists what of it is still to settle.
+Everything else in this section was worked out for this document. The version record and the refusal
+of a store of another format are built and held by the tests named; raising a store is not built.
 
 **What it is for.** Some release will change what the store holds. A plugin from before that
 release would read what it does not know as well as it can, and a plugin that writes into such
@@ -5241,14 +5292,14 @@ A text that nothing reads does not alter it, and neither does a member that an e
 may ignore without reading anything else differently. So a reader passes over a member it does
 not know, in a kind it knows (S26, §607).
 
-**Where the number is written down** (proposed). A single constant in the plugin's source,
+**The number is written down once.** A single constant in the plugin's source,
 beside the code that writes a record, and nowhere else. It is not taken from the release's
 version, which is written once for the whole product, `CONVENTIONS.md`, and moves only when a
 release is made, `RELEASING.md`. A build made between two releases therefore carries the last
 release's version, and where it changed the store's form it carries a format number of its own.
 That is what tells such a build apart from the release whose version it still states.
 
-**A test pins it** (proposed). The test holds the number beside a description of what the writer
+**A test pins it.** The test holds the number beside a description of what the writer
 emits: each kind, each kind's members, each kind of item, what the check covers and how the
 identifier is laid out. A change to what the writer emits fails the test until the description
 is changed with it, and the description is changed together with the number or with a stated
@@ -5271,10 +5322,10 @@ is therefore a minor release, which by `CONVENTIONS.md` is also what a change th
 to act on is (reasoning).
 
 **A plugin that cannot state both writes nothing.** A plugin whose own version does not read as
-three whole numbers, or whose build states no format number, writes nothing into any store
-(proposed). A version record that does not state both does not pass.
+three whole numbers, or whose build states no format number, writes nothing into any store. A
+version record that does not state both does not pass.
 
-**When a version record is written** (proposed).
+**When a version record is written.**
 
 - **With the store's first write**, the Create that starts a store, in the same write as the
   authority. It states the plugin's version and format number.
@@ -5391,9 +5442,9 @@ the rule of §645.
   on the plugin writes in its own form.
 - **Release 0.3.0 has no older store**, since the store begins with it.
 - **The release that moved the format number to 2 refuses every store written before it**, by the
-  second branch above (the operator, 2026-12-12). No release had been made that wrote format 1 for
-  anybody to keep, and a raise would have been built, warned about and tested for stores that no
-  operator holds. A store of format 1 is `outdated`: the plugin serves nothing for that database and
+  second branch above (the operator, 2026-12-12). Release 0.3.0 had written format 1 for a week. The
+  version began with 0, and its stores were to be started again. A store of format 1 is `outdated`:
+  the plugin serves nothing for that database and
   writes nothing into it, the tab states the store's format and that this plugin reads format 2, and
   the operator starts the store again (§632), which makes the recycle bin where the database uses a
   recycle bin and has no bin yet, and records it (§619). So no button, no warning and no `frozen`
@@ -5409,9 +5460,9 @@ because of a version. Its whole effect is on the plugin that reads it: that plug
 nothing, or writes nothing. So the worst a version record does is refuse (reasoning).
 
 - **A forged record** needs the store key, like any record. **A copy** of a version record under
-  another identifier is passed over (§621). **A record under another key** is under a second
-  key, which stops the gate until the operator keeps a store, and a record under a key set
-  aside counts for nothing (§649).
+  another identifier is passed over (§621). **A record under another key** counts for nothing unless
+  the file also holds that key, in an authority or a retirement: then the gate stops until the
+  operator keeps a store, and a record under a key set aside counts for nothing (§649).
 - **A record edited by hand** is read under the history rule as any record is (§622): it counts
   by the version the plugin wrote while the history holds that version, and the plugin's next
   write sets it back. With no version that passes it is damage and stops the store, and the
@@ -5429,8 +5480,9 @@ nothing, or writes nothing. So the worst a version record does is refuse (reason
   the only way on is a store started again (§652).
 - **A build that is no release** carries the last release's version. Where it changed the
   store's form it carries a format number of its own, so the released plugins tell its store
-  from theirs. It states that number in a store only where it starts the store or where the
-  operator presses the button.
+  from theirs. It states that number where it starts the store, and with its first write into a
+  store
+  that states no version. A store that states another format takes no write from it (§652).
 - **An older file put back** states what it stated then and holds none of the later records, so
   what it states is true of it. It is accepted as any older file written over a newer file is
   (§639).
@@ -5472,9 +5524,10 @@ back but the later release, or the store started again with the command on the t
 
 ## 8. The API and the store §633
 
-The store is made of ordinary entries, and the API serves entries. Today no route reaches custom
-data, so the store is out of reach by construction. In entries it is out of reach only if the
-API is built to keep it there.
+The store is made of ordinary entries, and the API serves entries. No route reaches custom data, so
+the store of 0.2.0 was out of reach by construction. In entries it is out of reach only if the API
+is
+built to keep it there.
 
 **What an entry of the store is, for the API.** An entry under an identifier of the store, which
 the keyed tag lets the gate recognize, or a copy of a record whose content passes the check. An
@@ -5530,7 +5583,12 @@ leaves out:
 **What follows from telling a record by its tag.** An ordinary entry of the operator's whose
 identifier begins with a tag is absent too: a random identifier meets a given tag about once in 17
 million entries (§621), and the tag of some kind of §658 under a single store key as many times as
-often as the table has kinds.
+often as the table has kinds. **The meeting can also be chosen** (as measured): the maker of a file
+picks its store key, and a million tries, less than a minute, find a key whose tag is the start of
+the identifier of a given entry. Once a merge has brought that file's authority in, the entry is
+absent for the API, also after the operator keeps the database's own store, since the key set aside
+is still a key found. It is back once the entries under that key are deleted for good. A program
+loses sight of an entry this way and gains nothing.
 Where the file holds no key, nothing outside the plugin's groups is told as the store's, and a
 record there reads as an entry holding a title and notes, every string of the store left out.
 
@@ -5580,9 +5638,8 @@ holds the removal of an entry in that arrangement.
 **What the test does not show.** A lookup of a node of the store takes the time a lookup of a
 node that is there takes, and not the time of an identifier nothing holds, as for a node in the
 recycle bin and a node the rules refuse: the API answers those alike in what it sends and not in
-when, `API.md` §401, and this guard closes nothing more. No end to end run carries a store, and
-the records are composed by the test in the form the store was measured with, not written by the
-plugin. The reference client follows a field reference only through `readEntry`, which the test
+when, `API.md` §401, and this guard closes nothing more. The reference client follows a field
+reference only through `readEntry`, which the test
 holds, so it cannot reach what that route does not serve (reasoning).
 
 **What the API cannot rule out is its own defect.** A single route that forgets the guard serves
@@ -5728,7 +5785,8 @@ gate last served with: the host certificate and the gate key of the authority se
 target is made, carried by every entry made for the database in its place, and zeroed at the lock,
 at the close, when KeePass ends, and where a store that holds nothing back gives no authority to
 answer with, as where the authority served was deleted on the tab, and where a key that stands
-retires that authority, held back or not. Where the reading gives no authority to answer with and
+retires that authority, held back or not. A deletion record retires it only under the key it was
+written under. When the reading gives no authority to answer with and
 the store holds the gate back, that memory answers the store's word, `lost` for a file with no key,
 under its own gate key, and `busy` once the store holds nothing back, to a connection that took it
 before the reading changed; it judges no certificate and reaches nothing, and a lock lets it go with
@@ -5837,14 +5895,16 @@ edit does, and in KeePass 2.62, as measured:
   closes the dialog with OK; `EntrySaving`, which only the dialog's save raises, is never raised
   (`measured-window-guard` 3). For the store it is an edit like any other, read by the history
   rule (§622).
-- **A duplicate or a paste makes a copy under a new identifier**, with no history and the
-  original's modification time (`measured-hide-and-lock` 4.3). A copy is no record: the reading
+- **A duplicate or a paste makes a copy under a new identifier**, with the original's history where
+  it has any (`measured-desktop-windows` 4.3) and its modification time (`measured-hide-and-lock`
+  4.3). A copy is no record: the reading
   passes it over and the API hides it (§621, §633).
 - **A group above the store takes the store with it.** Delete Group of such a group moved the whole
   store into the recycle bin, where every record still counts (§621); Duplicate Group made a second
   group like the plugin's under a new identifier, with copies of every entry; and Sort Recursively
-  of the root reordered the plugin's group among the root's groups (`measured-window-guard` 5.2).
-  Nothing reads the group's place (§606).
+  of the root reordered the plugin's group among the root's groups (`measured-window-guard` 5.1,
+  5.2). Nothing reads the group's place among the root's groups; a group in the recycle bin is not
+  written into, so the next write makes a new group at the root (§606).
 - **Delete Group of the recycle bin, and Empty Recycle Bin, delete what of the store the bin holds
   for good**, each with a single question (`measured-window-guard` 5.2;
   `measured-hide-and-lock` 2.4). A record deleted with its deletion record is still restated by
@@ -5874,9 +5934,10 @@ edit does, and in KeePass 2.62, as measured:
   certificate away** in a row's menu, which takes that row's certificate alone, held by
   `ClientListTests`, `ClientListMenuTests` and `AuthorityPanelTests`. **A revocation or a
   certificate taken away that waits for OK leaves inviting as it was**: the invite button is
-  turned off, with its notice, only while an act of the authority's waits, a Create, a Recreate
-  or a Delete, since a code made then would pair against an authority the gate does not serve
-  yet or is about to lose. A client revoked on the page, or a certificate taken away there,
+  turned off, with its notice, while an act waits that decides which authority is served or what an
+  approval can name (`IPendingChanges.AuthorityWaiting`), since a code made then would pair against
+  an authority the gate does not serve yet or is about to lose. A client revoked on the page, or a
+  certificate taken away there,
   changes nothing about which authority a code pairs with. *Held by*
   `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`. **Over a full
   store that a compaction gives no room the invite button is off as well**, with its notice,
@@ -5895,8 +5956,9 @@ edit does, and in KeePass 2.62, as measured:
   is read from the rules, so the pull request that builds the rules brings it. It rules out a
   count of records, which grows with every merge. Built: the page reads the store once and
   counts, for each profile, the nodes of the tree at which a standing version of its row
-  grants, `StoredRules.Named`, so a row whose standing versions all take the rule off and a
-  row that is only lost are left out, and `DatabaseNodes` walks neither the recycle bin nor the
+  grants, `StoredRules.Named`, so a row whose standing versions all take the rule off, a row that is
+  only lost and a row that refuses, for a version lost or out of form beside one that grants, are
+  left out, and `DatabaseNodes` walks neither the recycle bin nor the
   plugin's store. *Held by* `DatabaseProfilesTests` and `DatabaseNodesTests`.
 - **It shows entries that are passed over**: an entry with `KPG.` strings that is not the
   store's (§621). It lists no copy as taking anything away. Built as a row **Passed over** in the
@@ -5938,7 +6000,8 @@ edit does, and in KeePass 2.62, as measured:
   a look at every entry of the store and every item of its history at every drawing, lengths and
   no value; over 9,003 entries with ten history items each, 58 ms on a developer's machine in a
   Debug build, beside 1.7 s for the reading the same drawing makes of that store, and 6.5 ms over
-  1,003 entries. The note is about the database and not the store, so it shows wherever a
+  1,003 entries, in a run that is not kept. The note is about the database and not the store, so it
+  shows wherever a
   database is open, over a store held back, a database with no store yet and a store that takes
   no write in the session, under the headline where the page shows no table. **It follows the
   open dialog** (decided): the limits are read at every drawing off the Advanced tab of the
@@ -5975,7 +6038,7 @@ edit does, and in KeePass 2.62, as measured:
   to spare at the tab's room. *Held by* `StorePanelTests`,
   `OpenDatabaseTests`, `StoreSourcePlacesTests` and `GateTabFitsTests`.
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
-  Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
+  Built as a page of its own, **Store**, drawn as the Certificate Authority page is: a headline, a
   table and the button, every explanation in a tooltip. Over a whole store the headline states
   how full the store is, the fuller of its two measures in whole percent, `StoreRoom.Full`, that
   it compacts itself at `StoreRoom.CompactsAt` and what a full store takes: `The store is 34%
@@ -6030,11 +6093,13 @@ edit does, and in KeePass 2.62, as measured:
   store as OK leaves it, and Cancel drops the press (`BinReleaseTests`, `GateTabFitsTests`).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back by a store raised above it or written before its format (§652).
+- **The Assignments page** lists the clients with the profiles each holds, grouped by client or by
+  profile, `docs/clients.md`. *Held by* `AssignmentsPageTests` and `AssignmentListTests`.
 - **It is the only place that takes anything away.** Deleting an entry of the store by hand
   revokes nothing, which the notes of every record state (§607).
 - **It offers no command on the store where nothing is written into it in the session**, as
   where the dialogs that would take a write back are not watched (§627), and states that and
-  why, as under a word. The clients page then shows no X, and its rows' menus neither
+  why. The clients page then shows no X, and its rows' menus neither
   **Revoke** nor **Take certificate away**; **Allow renewal** stays on a client's own row, since
   it lifts an answer for this session, and a stored answer it cannot lift is refused there with
   the reason, under the list as "Renewal stays refused:" and the reason (§618). The Profiles
@@ -6043,8 +6108,6 @@ edit does, and in KeePass 2.62, as measured:
   `ClientListTests.Where_the_store_takes_no_write_no_row_carries_the_X`,
   `ClientListMenuTests.Where_the_store_takes_no_write_the_menu_offers_Allow_renewal_alone` and
   `ProfileListTests.A_page_over_a_store_that_takes_no_write_offers_no_Add_and_no_X`.
-
-Nothing of the tab was run.
 
 ### The grant editor §657
 
@@ -6297,9 +6360,7 @@ change, with its reason, each of the cases above and a KeePass that does not tel
 database, the group or the entry of a dialog among them. The tab reads its node's rules, what
 arrives and the names from a single reading as it opens and again where a record lands, a row
 the operator pressed keeping its press. `GrantMarks` draws the bracket, the colors and the
-letters in bold, below. **Left to a later commit**: the pictures in a real KeePass, and the drive
-there of the rows and states no fixture of the tree drives, named at the end of this paragraph
-(§644 item 23). *Held by* `GrantSheetTests`, `GrantPanelTests`,
+letters in bold, below. *Held by* `GrantSheetTests`, `GrantPanelTests`,
 `GrantPickerTests` and `GrantTableFitsTests`; and with the real `GroupForm` and `PwEntryForm`
 by `GrantEditorInRealDialogsTests`, each case in which the tab takes no change, the tab over a
 node's rules and what arrives, and the dialog that adds an entry among them, by
@@ -6369,7 +6430,7 @@ reports it cites hold the runs.
 | --- | --- | --- |
 | KeePass 2.62 with the plugin | Compatible, with conditions, and the reference | Synchronize is the only way two copies are brought together. Answering "Overwrite" when KeePass reports a changed file loses the other writer's changes, and Save As over the same path writes without asking. A database that keeps little or no history is named as a condition |
 | KeePassXC 2.8.0 | Compatible, with conditions | Its merge carries no deletion record, so what was deleted comes back. "Overwrite", or "Ignore" and then a save, loses the other writer's changes. Its window was measured for 2.8.0 only; four releases were measured through `keepassxc-cli` |
-| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Saves and merges ran on an emulator with the store as built, and an edit and a record edited by hand in its own code compiled for the desktop, in `measured-k2a-store` |
+| Keepass2Android 1.15-r6 and 1.16-r2 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Saves and merges ran on an emulator with the store as built, and an edit and a record edited by hand in its own code compiled for the desktop, in `measured-k2a-store`, and for 1.16-r2 in `measured-k2a-1.16-r2` |
 | KeePassDX 4.5.8 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file at its next save with no question that could stop it, and its merge keeps no deletion record. Saving alone in it keeps every place the store uses |
 | KeePassDroid 2.7 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file without asking and has no merge. Measured on an emulator |
 | Every other program and release | Not measured | Whatever puts an older copy over the file has the effect of the first sequence of §639 |
@@ -6421,7 +6482,7 @@ its row there, since the evaluation and `measured-decided-store` cite the rows b
 document cites that report by its sections and never by a row number of its own. A sequence
 accepted by a decision is neither measured nor closed by being accepted. **A paragraph that names
 no row is a sequence the evaluation does not hold**: it comes with a later decision or with a
-part this document proposes, and none of those was run.
+part this document proposes, and its own "Measured" states whether it was run.
 
 **How far the design was run as a whole.** In the model: twelve configurations over two and three
 files, 20,000 random histories each. Without a deletion by hand of the authority's entry, 3
@@ -6475,12 +6536,21 @@ deletion record, as a script over pykeepass deletes. *What happens:* that copy i
 it admits the revoked client, or gives a narrowed node what it gave before. *What covers it:* a
 Synchronize with a copy that still holds the decision ended as decided. *Measured:* in the model,
 and on real files, where the copy that removed a narrowed rule's new version and summary entry by
-script ended wider (`measured-store-as-a-whole` 2.4; `measured-decided-store` 5).
+script ended wider (`measured-store-as-a-whole` 2.4; `measured-decided-store` 5), both in the
+whole-rule form. With a record for each node and profile the same deletion stops the store where the
+other row's new version is left with nothing to carry it, and ends wider where the narrowing touched
+a single row
+(`measured-rules-cut-parts` 3, 5).
 
 **Every deletion record is removed while a loss of both carriers stands, and a stale copy is then
-synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothing. *What happens:*
+synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothing; or an export of
+selected entries as KeePass XML that fails, since KeePass clears the open database's deletion
+records before that export writes and puts them back only once it has written (read off KeePass
+2.62), and the next save writes the file without them. *What happens:*
 the older rule is back. Sealing the store again before the stale copy arrives does not help: the
-node inherits after the press and gives what the older rule gave after the merge. *What covers
+node inherits after the press and gives what the older rule gave after the merge. With no stale
+copy at all, a store stopped only for a deletion record reads as whole once the records are gone,
+and the lost decision counts for nothing (reasoning). *What covers
 it:* nothing in the store. The mark that the design paper put on a ruled node held this replay,
 and the mark is left out (§612). Database Maintenance is named as unsupported (§637). No write is
 refused while the window is open (§626): the next write of the plugin's own writes back the
@@ -6509,14 +6579,17 @@ witness, held the revocation's case and is left out (decision 15): a deletion by
 the confirmation is the person's own act, the witness did not travel through a KeePassXC merge
 from another database, and Database Maintenance removes it with every other deletion record
 (`measured-desktop-windows` 3.3, 5.2). *Measured:* in the model (`measured-store-as-a-whole` 2.3,
-2.4), and for an answer to a renewal in the model and on real files
+2.4), a rule in the whole-rule form and, with a record for each node and profile, wider for the
+profile concerned alone (`measured-rules-cut-parts` 3), and for an answer to a renewal in the model
+and on real files
 (`measured-renewal-answers` 5, 7). *Pinned* over real databases by `StoreSealMergeTests`: the seal
 is shown no revocation and restates none, and none is in force after any of KeePass's own merges
 with a copy from before the revocation.
 
 **The store is sealed again after a decision was deleted in both carriers, each with a deletion
 record, whose subject nothing left names** (no row of its own; closed, §611). *Who:* a revocation, a
-retirement or a removal of a name is made in a copy, and its record and the summary entry are
+retirement, a removal of a name or a certificate taken away is made in a copy, and its record and
+the summary entry are
 deleted by hand with a deletion record each, so that the client's record, the authority's or the
 addition goes with the decision and nothing left names the subject; the store stops; the operator
 seals it. *What happens, where the seal restates the decision by its subject
@@ -6527,12 +6600,13 @@ once Database Maintenance has removed the sealed copy's deletion records. The re
 admitted, or the removed name back on the list; the retired authority stands beside the new
 authority, and nothing is served until it is kept. *What covers it:* the seal's item with no
 subject, carried by every write until the subject is named, which refuses the subject when it comes
-back (§611). *Measured:* in the model and on real files: restated by its subject alone, 46 of 972
+back; and for a certificate, the seal's ledger, which carries it by the identifier of its record
+(§611). *Measured:* in the model and on real files: restated by its subject alone, 46 of 972
 cells on files ended wider than their own ideal and 23 granted less, and the form built never
 differs from the model's control in any part (`measured-seal-restates` 4 to 6). *Pinned* by
 `StoreWriteShapeTests`, R5 to R7 and F5 to F7r of what the seal restates, and over real databases by
 `StoreSealMergeTests`, F5 through each of KeePass's merges in both directions, with the deletion
-records kept and cleared.
+records kept and cleared, and the same of a certificate taken away.
 
 **The new key's carrier and the stop of a store started again both deleted or edited by hand**
 (the shape of row 3; §632). *Who:* a person who deletes for good, or edits past the history limit,
@@ -6587,12 +6661,17 @@ either, and what holds that is different for its two forms. Its records under no
 a key the file does not bring, are passed over, which was measured in the model with planted
 entries. Its records under a key that the file brings with it are under a second store key and
 stop the gate (§649), which was not run; under the measured reading that file ends wider, as
-§649 sets out. *What happens:* the grant counts. A node narrowed at the gate gave read and write
+§649 sets out. A file from outside can also hold a store under a key of its own with a keep record
+that sets the database's key aside, and for that it needs the whole name of the database's key.
+The plugin writes the name nowhere outside the database but shortened (§649). An audit file written
+by an earlier version can hold the whole name, and whoever reads it there can make such a file
+without the key. *What happens:* the grant counts. A node narrowed at the gate gave read and write
 at the gate and in both files after KeePass's Synchronize. The same person can equally bring a
 store under a key of their own, with a keep record that names the database's key: that store
 then stands alone and is served, with no dialog (§649, not run). *What covers it:* nothing. The
 key is carried over a Recreate, and no repair runs. *Measured:* on real files, for the holder of the
-key (`measured-decided-store` 2.2).
+key (`measured-decided-store` 2.2, in the whole-rule form; with a record for each node and profile
+it is wider for the profile concerned alone, `measured-rules-cut-parts` 3).
 
 **The operator keeps the wrong store.** *Who:* a file from outside that brings a store key of
 its own, with an authority, admissions and rules under it, merged in by the operator; then the
@@ -6618,7 +6697,11 @@ instances with the plugin were not run.
 
 **A node with no rule of its own comes to sit, or stays, under a grant** (row 9). *Who:* nobody
 has to make a mistake. KeePass's Synchronize takes the later of two moves, and a KeePassXC merge
-of an older copy brings a deleted node back. *What happens:* the profile reads the node. *What
+of an older copy brings a deleted node back. **A Synchronize can also leave a moved group where it
+was for good** (as measured, KeePass 2.62): the move is not made where the group it goes into still
+lies inside it in the receiving copy, and the group takes the move's time all the same, so
+no later Synchronize makes it in either direction. The two copies then hold the same rules and
+answer by different places. *What happens:* the profile reads the node. *What
 covers it:* a rule on the node itself, which held in every cell of 90
 (`measured-store-as-a-whole` 3.2). Access may rest on a node's place (decision 9). *Measured:* on
 other options' records and on generic carriers; not replayed on the store. **Run on the store
@@ -6641,9 +6724,9 @@ from a new entry: an import raises no event that a plugin can see, and nothing i
 an entry as a copy (reasoning). *What covers it:* nothing in the store, since the plugin writes
 nothing into the operator's entries and places no record in the operator's groups (§612). The
 operator's documentation advises to grant on groups and not at the root where imported or pasted
-copies must stay unserved, and to narrow on the group, and not on a single entry, for what has to
-stay closed beside a duplicate. *Measured:* on real files and in the model: 22 readings of a
-copied node on files, and up to 17 histories of 20,000 a cell (`measured-store-as-a-whole` 3.2;
+copies must stay unserved, and tells that a copy holds no rule until it is set. *Measured:* on real
+files and in the model: 22 readings of a
+copied node on files, and up to 17 histories of 20,000 a cell (`measured-store-as-a-whole` 3.2, 5;
 `measured-decided-store` 2.1).
 
 **An entry of the store is deleted by hand to take a client or a name away** (row 11). *Who:* a
@@ -6674,11 +6757,10 @@ the bin by a time, a KeePassXC merge bringing the source's bin in as a group, or
 Synchronize or KeePassDX's merges, which choose the bin as KeePass's Synchronize does.
 *What happens:* clients reach what was deleted, where no write of the plugin's own recorded the bin
 before the merge. *What covers it:* the version every write of the plugin's own adds for the bin,
-kept for good, and the bin made with the store, so every copy shares a recorded bin from the start
-(§619). Open: a copy that Create new IDs makes of a bin; a bin made after the recorded bin was
-deleted for good and merged away before the plugin's next write; and a store started again, which
-passes over the records under the key set aside (§619). After a synchronize or an import the
-operator checks the Store page's former bins, `docs/access-control.md`. *Measured:* `measured-bins`:
+kept for good and carried over where another store is kept (§649), and the bin made with the store,
+which every copy taken from then on shares
+(§619). Open: a bin no write of the plugin recorded, with the examples and the advice in
+`docs/access-control.md`. *Measured:* `measured-bins`:
 64 of 64 cells closed where both copies' bins were recorded, under every method of KeePassLib but
 Create new IDs and every `keepassxc-cli` release, in both directions; and over the phones' merges,
 16 of 16 cells closed with the bin made with the store, and without it 8 of 32 open, each a first
@@ -6871,7 +6953,8 @@ stands beside the switch that inherits, and the profile gets nothing, which is w
 tables allowed. Removing that empty rule again while the switch still refuses writes nothing,
 since taking the rule off there is the same sequence a step later. *Measured*
 (`measured-rules-per-profile` 6, 7): written as an empty rule, the removal left the profile
-with nothing at the node after the merge in 18 of 18 cells; written as the rule taken off,
+with nothing at the node after the merge in 17 of 18 cells, and with a copy's own row in the import
+with Create new IDs; written as the rule taken off,
 the profile got read and write from the root in the 16 cells of 18 that are not imports. An
 empty rule removed again and written as the rule taken off, beside a copy that turned the
 switch off, ended the same way in 16 of 18 cells, and ended with nothing for the profile where
@@ -6946,7 +7029,8 @@ earlier narrowing.
 *What covers it:* the loss is accepted for each of these causes, with the warning of §632
 (decision 19). The plugin's next own write sets the entry back while a version of it still passes
 (§628). For a deletion, a copy the deletion record has not reached still holds the store; for an
-edit no copy helped, since the edited entry won either merge. KeePass's window deletes and edits
+edit no copy helped in the cells measured, since the edited entry won either merge. KeePass's window
+deletes and edits
 these entries and the group as it does any other (§635). *Measured:* the loss of the key by
 deletion and by edits, and the narrower reading after Create, on real files
 (`measured-decided-store` 3.5; `measured-store-as-a-whole` 3.4). A rule set again after the loss
@@ -7087,7 +7171,7 @@ other machines do not have. *What happens:* every plugin with a lower format num
 nothing for that database, in every copy the record reaches, and nothing lowers the number.
 *What covers it:* the warning before the button, and updating the other machines. Where no
 plugin of that format exists for them, the store is started again (§652). Refusing, never
-wider. *Measured:* not run.
+wider. *Held by* `StoreStatesInRealDatabaseTests`, a store of a later format answered `outdated`.
 
 **A newer plugin serves a store that was not raised, and writes nothing.** *Who:* nobody has to
 make a mistake: a machine is updated to a release that changes the format. *What happens:* until
@@ -7130,8 +7214,9 @@ statement's (below). No write deletes an admission for its age, and the clients 
 admission of an expired certificate as expired until the certificate is taken away, its client
 revoked or its authority retired (§615, §627), which writes a statement the next compaction moves.
 *Held by*
-`PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`
-and `MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody`.
+`PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`,
+`MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody` and, for the
+page, `ClientListTests`.
 
 **What a record for each node and profile does to the sizes** (computed from the strings the
 measured code writes, with no file made, `measured-rules-per-profile` 9; the measured sizes
@@ -7291,7 +7376,8 @@ the `after` of the version and of its item and leaves a deletion record for the 
 replaces (computed from those texts), until a compaction, after which the next answer names only
 the answers given since (§617). The deletion records are not pruned. **What it adds to a hold**
 (`What_a_connection_s_hold_costs_beside_standing_answers`): beside 10,000 entries without
-history, the store the growth run left and a single admission, whose client is among those
+history, a composed store of about as many entries as the growth run left and a single admission,
+whose client is among those
 answered, the hold a connection is judged in took 2.75 ms beside no answer, 3.40 ms beside 100
 clients each holding a standing answer given once and 9.53 ms beside 1,000, the worst 4.22 and
 14.1 ms; each of those answers given ten times, each naming the versions before it, which left
@@ -7319,7 +7405,7 @@ fit. In the whole-rule form a node is a single item whatever its profiles. This 
 sentence that stood here, by which a database with 2,000 ruled nodes of four rows each did not
 fit: it does not fit only where the switch is set at every node.
 
-**What the kinds that were not measured add** (reasoning; in no measured size). Each record that
+**The size of the kinds that came later** (reasoning). Each record that
 takes a certificate away leaves an item in every later summary entry (§648), so a certificate
 that several gates took away apart leaves an item for each of them. The reference client
 gives the old certificate up after every renewal, so every renewal adds an item, for good. A
@@ -7344,17 +7430,19 @@ programs, and no item past `KPG.S.9999`. Its reader takes a string of up to 1,04
 characters (§607). The distance between the two is what keeps growth from ever reading as
 damage: records that each fit the first ceiling are each read, however many a merge brings
 together, and only the next write, which names them all, has to fit again. A summary entry's
-`after` holds 33 characters for each summary entry it names, so it reaches 262,144 characters at
-7,943 summary entries named and the reader's ceiling at 31,775. The content that holds it,
+`after` holds 33 characters for each summary entry it names, so 7,943 summary entries named are the
+most that fit in 262,144 characters, and 31,775 the most within the reader's ceiling. The content
+that holds it,
 beside a height of four digits and a nonce, passes the plugin's ceiling at 7,942 named (§627),
 which is about that many writes of the plugin's own into a store.
 
 **The operator is told from `StoreRoom.CompactsAt` of either ceiling**, 50%. From a summary entry
 whose content would reach 131,072 characters, which is 3,970 summary entries named,
-`StoreRoom.Line`, or which holds 5,000 items, the log states at every write how far the store has
-grown and what it has room for, and when a reading first finds a store it serves there how full it
-is and, as the tab does, that its next write compacts it first, or where the items are the fuller
-that a compaction keeps them; and the KPG tab states how full the store is beside its size (§636):
+`StoreRoom.Line`, or which holds 5,000 items, the log states how full the store is, how far it has
+grown and what it has room for, when a reading first finds a store it serves there: once, and again
+only after the store fell below that share. As the tab does, it adds that the next write compacts
+the store first, or where the items are the fuller that a compaction keeps them. The KPG tab states
+how full the store is beside its size (§636):
 the Store page in its headline over every whole store, and the Certificate Authority page in a line
 from that share on, `The store is 50% full; its next write compacts it first.`, or the line of the
 items above. Each line is true of the store it is drawn over: below the share it states the share
@@ -7365,8 +7453,8 @@ room. Measured on the content rather than the `after` alone, which put the warni
 the line the tab states and the line a write compacts at are one line. That is the condition S13
 set: the store does not reach a ceiling before the operator has been told for as many writes again.
 
-**A write that would pass a ceiling is refused whole, before anything is added**, since no
-listed program was measured with a longer string, and a record beyond the reader's ceiling
+**A write that would pass a ceiling is refused whole, before anything is added**, since no longer
+string was measured through every listed program, and a record beyond the reader's ceiling
 would be damage in every copy it reached. It is judged where the write is built, so the pull
 request that moves the first write onto the store builds it. *Held by* `StoreWriteTests`, with
 that write: a write that fits is written; the same write a character or an item beyond is
@@ -7434,7 +7522,8 @@ more than the summary entries in force, at most a single ledger is present, a le
 carries every statement in force, and a ledger in force names everything a version in force names in
 `after`, as right after a compaction or a seal. A version written since names what no ledger names,
 so a compaction has something to do after any such write, which brings compactions earlier than with
-the lists untrimmed and changes no answer (`measured-trimmed-lists` 11). A second compaction folds
+the lists untrimmed and changes no answer but where a ledger is lost by hand, and in a single
+history beside that (`measured-trimmed-lists` 11, 14.6). A second compaction folds
 the ledger of the first, and carries everything the first carried. On the KPG tab it is composed
 again over the store at OK, so a summary entry that lands under the dialog is named by the ledger
 written there. **Every write after a ledger** names in `after` only what no ledger in force names,
@@ -7442,55 +7531,57 @@ and deletes an entry present whose identifier a ledger names. The seal writes a 
 (§625), so a stopped store whose `after` has outgrown its room is lifted by the seal, and so is a
 stopped store whose items are statements, which the seal's ledger carries; a stopped store with no
 item left once those are moved is not. *Held by* `CompactActsTests`, `SealActsTests`,
-`StoreWriteTests`, `StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
-`tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
+`StoreWriteTests`, `StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 but C11 of
+`tests/Shared/StoreWriteCompactionVectors.json`, the first holding C11, C9 and C9b, which start the
+store again, among the
 sequences of a store started again, and every sequence that holds Seal again printed with the seal's
 ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, printed with the versions'
 lists trimmed, those of what the seal restates, and T13 to T15 of a store started again; and L1 to
 L4 of `tests/Shared/StoreTrimVectors.json`, the versions' lists trimmed.
 
-**What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md`
-on `spikes/storage-survival`, the record staying where it is, its control, before anything of it was
+**What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md` on
+`spikes/storage-survival`, the record staying where it is, its control, before anything of it was
 built). The compaction's ledger carries every statement of a certificate taken away in force: every
 record of kind `withdrawn` present, every item of that kind of every summary entry present, in force
 or not, every statement a ledger present carries, and every deletion record of such a record that
-nothing answers for, told of where the file knows its certificate, carried as its item is written,
-naming nothing (§611, §648). Each is carried once, by its identifier, and composed from the reading
-whole, so the ledgers its write folds carry nothing the new ledger does not. Its summary entry holds
-no item for a statement the ledger carries, and **every write after it** writes none for a statement
-a ledger in force carries and an item for every other, a statement written between two compactions
-among them, as before any ledger. **The record stays**: it is the first carrier, no ledger names it,
-and no write deletes it but a deletion by hand, so a ledger lost by hand loses no statement whose
-record stands, and the seal carries every record present again (§625); the cost is an entry for each
-certificate taken away, for good. With the record moving into the ledger as well, the measured
-search found a ledger deleted by hand, a single entry, letting a copy that never received the
-statement
-admit the certificate taken away after a merge that carries no deletion record, wider than the store
-with no compaction, which is why the record stays. **No clock is read**: moving a statement is safe
-whether or not its certificate has expired, since it goes on refusing and naming from the ledger as
-it did from its item, so every statement moves and the guarantee above holds whole. **The answers do
-not change**: the statements in force are the same with the compaction as without it, in every copy
-and after every merge the measurement ran, so §648 answers every renewal as the store with no
-compaction does. A statement a ledger cannot hold text for text, an identifier that is none, a
-record holding no `renewed`, or two statements under a single identifier that differ, is left to its
-item. A ledger carries about 1,090 statements of a single renewal a string and holds 9,999 strings,
-so the ceiling on certificates taken away over a store's life is about ten million, where it was
-the 9,999 items of a summary entry. *Held by* `CompactActsTests`, the compaction carrying every
-statement and its summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and
-D8 to D15 of `tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step
-held to the model's file and answer; D7, a renewal approved before a compaction lands after it, is
-measured in the model alone. **Over real databases** `CompactInRealDatabaseTests` compacts
-certificates taken away at OK through the real writer, saved and reopened, the ledger carrying every
-statement, the summary entry holding no item for them and every record present, and the seal's
-ledger carrying them again once the ledger is deleted for good; and `StoreAdmissionMergeTests` plays
-every sequence of certificates taken away by each of KeePass's five merge methods in both directions
-a second time with the first copy compacted before the copies meet, each cell answered as without
-the compaction, D10 and D11 among them: renewals each giving the certificate before up, the ledger
-then deleted by hand, with a deletion record and with none, and the store sealed again before the
-copies meet. A hold beside a ledger carrying 30,000 statements costs about two microseconds a
-statement, and a compaction carrying 30,000 its write about three tenths of a second, `FINDINGS.md`.
-In a real KeePass `LiveCompactTests` compacts over a certificate given up and its renewal, the
-renewal served and the certificate refused before and after.
+nothing answers for, carried as its item is written, naming nothing (§611, §648), and by its
+identifier alone if the file names no certificate for it (§611). Each is carried once, by its
+identifier, and composed from the reading
+whole, so the ledgers its write folds carry nothing that the new ledger or an item does not. Its
+summary entry holds no item for a statement the ledger carries, and **every write after it** writes
+none for a statement a ledger in force carries and an item for every other, a statement written
+between two compactions among them, as before any ledger. **The record stays**: it is the first
+carrier, no ledger names it, and no write deletes it but a deletion by hand, so a ledger lost by
+hand loses no statement whose record stands, and the seal carries every record present again (§625);
+the cost is an entry for each certificate taken away, for good. With the record moving into the
+ledger as well, the measured search found a ledger deleted by hand, a single entry, letting a copy
+that never received the statement admit the certificate taken away after a merge that carries no
+deletion record, wider than the store with no compaction, which is why the record stays. **No clock
+is read**: moving a statement is safe whether or not its certificate has expired, since it goes on
+refusing and naming from the ledger as it did from its item, so every statement moves and the
+guarantee above holds whole. **The answers do not change**: the statements in force are the same
+with the compaction as without it, in every copy and after every merge the measurement ran, so §648
+answers every renewal as the store with no compaction does. A statement a ledger cannot hold text
+for text, an identifier that is none, a record holding no `renewed`, or two statements under a
+single identifier that differ, is left to an item of its own in the same summary entry. A ledger
+carries about 1,100 statements of a single renewal a string and holds 9,999 strings, so the ceiling
+on certificates taken away over a store's life is about ten million, where it was the 9,999 items of
+a summary entry. *Held by* `CompactActsTests`, the compaction carrying every statement and its
+summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and D8 to D15 of
+`tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step held to the
+model's file and answer; D7, a renewal approved before a compaction lands after it, is measured in
+the model alone. **Over real databases** `CompactInRealDatabaseTests` compacts certificates taken
+away at OK through the real writer, saved and reopened, the ledger carrying every statement, the
+summary entry holding no item for them and every record present, and the seal's ledger carrying them
+again once the ledger is deleted for good; and `StoreAdmissionMergeTests` plays every sequence of
+certificates taken away by each of KeePass's five merge methods in both directions a second time
+with the first copy compacted before the copies meet, each cell answered as without the compaction,
+D10 and D11 among them: renewals each giving the certificate before up, the ledger then deleted by
+hand, with a deletion record and with none, and the store sealed again before the copies meet. A
+hold beside a ledger carrying 30,000 statements costs about two microseconds a statement, and a
+compaction carrying 30,000 its write about three tenths of a second, `FINDINGS.md`. In a real
+KeePass `LiveCompactTests` compacts over a certificate given up and its renewal, the renewal served
+and the certificate refused before and after.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
 store, frozen or not, where its write would be taken and leave the store whole with room, the
@@ -7585,8 +7676,10 @@ each kind given certificates taken away, statements gathered to the ceiling amon
 **Safe wherever the
 line sits** (measured): the compaction composed there is the press's over the write's own reading,
 it changes no answer, and
-beside the act it reads as the two written apart, in every part run; no failing history of the
-searches held a write that compacted first. The line decides only how many names copies apart bring
+beside the act it reads as the two written apart, in every part run; no failing history of
+`measured-auto-compaction`'s searches held a write that compacted first. `measured-carry` 15 counts
+three histories that end wider than a store never compacted, each within the copy's own ideal or in
+a class §639 accepts. The line decides only how many names copies apart bring
 to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
 histories where the authority or its retirement was deleted by hand and a merge by KeePassXC
 followed, the compaction alone would leave no entry holding the store key and a Create's own
@@ -7653,7 +7746,8 @@ that finds a measurement against a decision reports it and does not design aroun
    copies, an edit by pykeepass, a history item changed by a script, Database Maintenance's
    history page, and KeePassLib's other methods and the other KeePassXC releases for an edited
    entry; a rule set again after the loss of the entry that carries the key; an edit that leaves
-   a record's subject intact, three copies and chains of merges; and the model with an entry's
+   a record's subject intact, three copies and chains of merges (`measured-edited-refusals` 8); and
+   the model with an entry's
    history, which it does not hold, so that the history rule was run on files only. The pull
    request that builds the reading runs, over real databases, an edit, the content removed, ten
    edits and the eleventh, a quick edit and a move, a database that keeps no history, the
@@ -7689,12 +7783,14 @@ that finds a measurement against a decision reports it and does not design aroun
    summary entry with a long list and a string of tens of thousands of characters, and what an
    edit of a record leaves in its history there. *Run* on the emulator over two files the
    product wrote, a summary entry of 855 items naming 725 others and strings of up to 25,032
-   characters among their 1,198 entries of the store (`measured-k2a-store`): every save, edit and
-   merge kept every entry of the store and every deletion record, the question came before any
+   characters among their 1,198 entries of the store (`measured-k2a-store`): every save and merge
+   there, and an edit in its own code compiled for the desktop,
+   kept every entry of the store and every deletion record, the question came before any
    write on the phone's storage and over WebDAV, "Yes, merge" read as KeePass's Synchronize of
    the same two files, and a record edited by hand counted by its history and was set back by
-   the product's next write. Keepass2Android's own code ran the kinds of record built since in
-   2,100 saves and 2,400 merges with no difference from KeePassLib's. It overturns nothing, and
+   the product's next write. That code ran the kinds of record built since in 1,050 saves and 1,050
+   edits, which kept every entry as the copy held it, and in 2,400 merges with no difference from
+   KeePassLib's. It overturns nothing, and
    the list names Keepass2Android on it. "No, overwrite", Cancel and "Always merge on conflict"
    were not run on these files, nor a third copy or a history at its limit.
 6. **A rule that waits for the next save**, on files and in the window: the dialog's OK while a
@@ -7702,10 +7798,11 @@ that finds a measurement against a decision reports it and does not design aroun
    before a save. Owed by the pull request that builds §629, with what §626, §627 and §629
    state by reasoning of a node dialog's close: that it is raised once a save pumping under the
    dialog has returned, that the dialog that closes holds nothing the write touches, and that
-   the database stays marked as changed after it. *Run* with the real `GroupForm` and
-   `PwEntryForm` and the real writer, outside a running KeePass: an OK pressed inside a
+   the database stays marked as changed after it. *Run* outside a running KeePass with the real
+   writer: on a plain modal form with the tab of a real `GroupForm`, an OK pressed inside a
    pairing's save is written once that save has returned
-   (`NodeDialogOkBesideSaveTests`), and an OK writes the rule with the entry unchanged and the
+   (`NodeDialogOkBesideSaveTests`), and with the real `GroupForm` and `PwEntryForm` an OK writes the
+   rule with the entry unchanged and the
    database marked, while Cancel writes nothing (`GrantEditorInRealDialogsTests`). *Run* in a
    real KeePass 2.62, with the product's own write at the dialog's close and a client of the
    gate: the OK of the group, entry and Add Entry dialogs in force for the client before any
@@ -7797,8 +7894,8 @@ that finds a measurement against a decision reports it and does not design aroun
     plugin, and on a device. *Could overturn*: the rule about renewals (S29).
 17. **Create refused on a stopped store** (§624), which the measured code does not do. Run by the
     pull request that keeps the authority in the store, over a composed store
-    (`AuthorityCommandsInStoreTests`): refused, and nothing written. The tab offers no command under
-    a word, so nothing of it is run in KeePass's window.
+    (`AuthorityCommandsInStoreTests`): refused, and nothing written. The tab offers no Create,
+    Recreate or Delete under a word, so nothing of it is run in KeePass's window.
 18. **A version that has to read a single way** (§607, §608): a string beginning `KPG.S.` that is
     not four digits, a line feed in a part, a member that appears twice. Each fails in
     `StoreReadingTests`, over composed versions; none was run through another program's save.
@@ -7834,8 +7931,9 @@ that finds a measurement against a decision reports it and does not design aroun
 22. **The words of §656**, of which nothing was run: each state answered with its word, to a
     request before a route is chosen and to a `head`; `frozen` to a write and to no read; and
     whether `lost` and `outdated` can be sent at all (S33). The pull request that builds the
-    store's core runs `split`, `outdated` and `stopped` over a real handshake to a request and to
-    a `head` (`StoreHeldBackGateTests`), and `stopped` in a real KeePass (`LiveStoreTests`).
+    store's core runs `lost` and `stopped` over a real handshake to a request and to a `head`,
+    `split` to a request and `outdated` to a `head` (`StoreHeldBackGateTests`), and `stopped` in a
+    real KeePass (`LiveStoreTests`).
     The pull request that keeps the authority in the store runs `lost` over a real handshake and
     from a key carrier deleted in a real database (`HeldBackGateTests`,
     `LockInRealDatabaseTests`). The pull request that keeps the admissions in the store runs,
@@ -7867,7 +7965,7 @@ that finds a measurement against a decision reports it and does not design aroun
     of a rule in several versions, out of view and scrolled into view, and of a limit, each
     State cell's word and help text, the help text of a line a press changed, and what the X on
     a version, the X on a limit and the dialog's OK write (`LiveRuleSeededStatesTests`). *Still
-    owed*: a real high contrast setting, and the pictures of the rows in a real KeePass.
+    owed*: a real high contrast setting. `DocumentationScreenshots` takes the pictures of the rows.
 24. **Rules as a record for each node and profile** (§617). This item held the run owed before the
     rules are built: the run of the store as a whole, made again with a rule record for each node
     and profile and the switch as a record of its own. It was made (`measured-rules-per-profile`;
@@ -7920,12 +8018,13 @@ that finds a measurement against a decision reports it and does not design aroun
     deletions that follow. It is a property of the model and no matter of a rule: with that act
     taken out both forms answer alike, and the three histories that fail with a record for each
     profile alone are a store key lost, twice, and a retirement deleted with its summary entry.
-    Beyond the shortest histories, a single failing history holds an act on a row: a row's narrowing
+    Beyond the shortest histories and those of a store key lost, a single failing history holds an
+    act on a row: a row's narrowing
     deleted with a summary entry, which is row 3 of §639 and fails alike in the whole-rule form.
     **`measured-rules-across-levels`**: the record of what arrived and the form considered beside
     it, in the model's draws of each configuration, in longer histories, with a move of the node, on
     files in every sequence that had ended beyond both copies, and for the cost of a write above
-    (§617, §639, §642, §643). **What stays owed**, by the pull request that builds the rules, over
+    (§617, §639, §642, §643). **Still owed**, by the pull request that builds the rules, over
     real databases the product wrote unless a clause names another place: the sequence that
     `off:deny` is for, with nothing arriving for the profile, which the run on files made with read
     arriving (§617); the press that settles, and the removal of a single version of a rule above, on
@@ -7965,14 +8064,16 @@ that finds a measurement against a decision reports it and does not design aroun
     answer after each step the model's and a
     merge beyond both copies exactly where the model's was; those of them that end with the copies
     met both ways, W1 to W8, O6, O7 and L8 to L10 among them, merged once instead by each method in
-    each direction, also with the entries of either copy dated later, ending where the model's
-    ended; O1 to O5, O8 and L1 to L7 with four profiles and the whole mask, likewise, two of them
+    each direction, and by Synchronize also with the entries of either copy dated later, ending
+    where the model's ended; O1 to O5, O8 and L1 to L7 with four profiles and the whole mask,
+    likewise, two of them
     over three copies; H11, H13, H15 and H20, the press that settles after H1, H3 and H13 taken by
     the other copy, H1 and H3 split over three copies, and the switch in two inheriting versions
     made apart; the classes §639 keeps, pinned; the sequence `off:deny` is for, with nothing
     arriving; an empty rule, a rule taken off and no rule through every merge; a version that lets
     through and a renewal of it deleted with and without its summary entry and a deletion record,
-    edited within the history limit and past it, and duplicated; a row that refuses for a lost
+    edited within the history limit and past it, and the version duplicated; a row that refuses for
+    a lost
     version, set again on the tab and merged back; two names whose tags meet, a name whose tag is
     0, and a lost version of a name the file does not know; and a node that holds a version that
     lets through moved into a wider and a narrower group, a group moved with two such nodes, and a
@@ -8008,8 +8109,9 @@ that finds a measurement against a decision reports it and does not design aroun
     unspent, and `undecided` where a second authority stands by then beside its own. Run over
     stand-ins for each word (`PairingHandlerTests`, `RenewalHandlerTests`,
     `RevocationOperationTests`) and through the writer over real databases for each word,
-    `undecided` among them (`PairingInRealDatabaseTests`, `RenewalInRealDatabaseTests`,
-    `GiveUpInRealDatabaseTests`). What stays owed is the same in a real KeePass.
+    `undecided` among them (`PairingInRealDatabaseTests`, `GiveUpInRealDatabaseTests`), for a
+    renewal `stopped`, `frozen` and `undecided` (`RenewalInRealDatabaseTests`). Still owed is
+    the same in a real KeePass.
 27. **What the tab shows past the ceiling on store keys** (§649). A store past it is split with
     nothing judged, and the dialog that keeps a store has nothing to offer, since no keep record
     is read: the tab states the number of keys found and the number of entries hidden, and that
@@ -8021,8 +8123,10 @@ that finds a measurement against a decision reports it and does not design aroun
     Run by the pull request that keeps the authority in the store, over real databases brought
     together by `PwDatabase.MergeIn` under Synchronize, Overwrite if newer, Overwrite existing and
     Create new IDs (`AuthorityMergeTests`, `StoreWritesInRealDatabaseTests`): every authority
-    retired and read as retired, the store key held by the retirements, nothing served, and a Create
-    taken under that key. KeePassXC stays owed. *Could overturn*: what keeping an authority writes
+    retired and read as retired and nothing served, but under Create new IDs, where the copy merged
+    into goes on as it was; and under Synchronize the store key held by the retirements and a Create
+    taken under that key. Keep existing and KeePassXC stay owed. *Could overturn*: what keeping an
+    authority writes
     (S11).
 29. **A string's protection taken off and set back** (§628), of which nothing was run: the
     protection of an authority's content taken off in KeePass's entry dialog, the plugin's next
@@ -8107,9 +8211,9 @@ that finds a measurement against a decision reports it and does not design aroun
     which a list answers for today (§617, §639): either changes what a merge of two copies is
     judged by, and owes the runs of item 24 again before it is taken. A compaction (§643) starts
     the lists afresh and leaves the deletion records in the file; a store started again under a
-    new key (§632) leaves them as well, and a hold passes over them by their tags alone. Owed by
-    the pull request that designs the compaction, before the store reaches the line's five
-    seconds. **The ledger of replaced entries** (§611) is the list neither as a digest nor as a
+    new key (§632) leaves them as well, and a hold passes over them by their tags alone. Not built,
+    and owed before a store reaches the line's five seconds. **The ledger of replaced entries**
+    (§611) is the list neither as a digest nor as a
     chain: moved out of every summary entry into a record written once, which a hold's reading
     keeps with its checked form, so a deletion record of a summary entry is answered by a search
     of each ledger in force and the list stops growing in the summary entry. **The versions' lists
@@ -8187,14 +8291,14 @@ for the rules**, which was left to the pull request that keeps the rules in the 
 - **S1. The marker `v`.** Fixed for the core: no record holds such a member, and a reader
   passes over it where it is present, §607.
 - **S2. Where the random bytes come from.** The store key, the nonce and the second half of the
-  group's identifier are drawn from the generator the product draws the gate key from today
+  group's identifier are drawn from the generator the product draws the gate key from
   (read from the product).
 - **S3. The authority's content.** Fixed for the first writes: a member for each part of
-  today's document beside `id` and `storeKey`, `id` the digest of the authority's certificate,
+  the document beside `id` and `storeKey`, `id` the digest of the authority's certificate,
   and an authority that passes its check and is not whole damaged, never served and retired
   like any other, §614.
 - **S4. The admission's content.** Fixed for the first writes: a member for each field of
-  today's record, `profiles` in ordinal order and `admitted` in a single form, `issuer` held to
+  a record of 0.2.0, `profiles` in ordinal order and `admitted` in a single form, `issuer` held to
   the anchor pin, a member the table does not name passed over, and a record that does not read
   admitting nobody and counting as no admission anywhere, §615; a pairing's and a renewal's
   write read back by its own entries, an approval held for a renewal held to the entry of the
@@ -8237,8 +8341,7 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   a reader refuses of a version, whole, §607; the plugin's own ceilings below the reader's, and
   the operator told from half of either, §643. What was left is S35, in this list.
 - **S14. The texts a person reads in KeePass's window.** Fixed for the first writes: the
-  measured texts, and a mark in the title and in the notes of each entry that carries the
-  store key, §607.
+  measured texts, and a mark in the notes of each entry that carries the store key, §607.
 - **S15. Where a rule waits between the dialog's OK and the save, and what is added at the
   OK.** In the database, in memory, added at the OK, §629. Fixed for the rules: the addition is
   a write of the plugin's own, whole, which sets edited records back and goes through the
@@ -8285,8 +8388,7 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   §652.
 - **S28, in part. A command that starts the store again.** A command on the tab, §632. Fixed
   for the first writes: a store that Create starts gets a group of the plugin's own, also
-  where the group of an earlier store is still in the tree, §606 and §632. What is left is
-  below.
+  where the group of an earlier store is still in the tree, §606 and §632.
 - **S29. A renewal from a certificate that was taken away.** Fixed for the first writes: the
   members `from` and `renewed`, an item for each record with that record's identifier, a
   renewal counting only where every statement that took its certificate of origin away names

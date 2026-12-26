@@ -110,6 +110,9 @@ namespace KeePassGate.Ui
         /// <summary>What the second column holds for a retirement of an authority the database names nowhere.</summary>
         public const string AuthorityNamedNowhere = "an authority named nowhere";
 
+        /// <summary>The second column for a certificate taken away that the database names nowhere.</summary>
+        public const string CertificateNamedNowhere = "a certificate named nowhere";
+
         /// <summary>The length of a key's start, as every short key on the tab shows it.</summary>
         private const int Short = 8;
 
@@ -142,13 +145,15 @@ namespace KeePassGate.Ui
 
                 // The deletion records of versions nothing answers, which the ledger may have
                 // named, are taken as nothing: each object such a deletion record tells of refuses,
-                // with a row of its own below, and the seal writes it granting nothing,
-                // `STORE.md` §625. A version present that refuses its object, beside its record
-                // or restated otherwise, is of neither count, its object a row of its own.
+                // with a row of its own below, and the seal writes a rule among them granting
+                // nothing, `STORE.md` §625, so only the rules are counted. A version present that
+                // refuses its object, beside its record or restated otherwise, is of neither
+                // count, its object a row of its own.
                 if (losses.VersionDeletions.Count > 0)
                 {
+                    var rules = losses.LostToDeletions.Count(objectText => NodeOf(objectText) != null);
                     rows.Add(new SealRow(
-                        Ledger, VersionsLine(losses.VersionDeletions.Count), GrantNothingLine(losses.LostToDeletions), GrantNothing, losses.LedgerDeletions.ToArray()));
+                        Ledger, VersionsLine(losses.VersionDeletions.Count), GrantNothingLine(rules), GrantNothing, losses.LedgerDeletions.ToArray()));
                 }
             }
 
@@ -170,6 +175,7 @@ namespace KeePassGate.Ui
             rows.AddRange(losses.Removed.Select(removal => new SealRow(Removal, removal.Key, Restated, removal.Value)));
             rows.AddRange(Unnamed(losses, StoreKinds.Removed, Removal, NameHeldNowhere));
             rows.AddRange(losses.Withdrawn.Select(statement => new SealRow(Withdrawn, Start(statement.Value), Restated, statement.Key)));
+            rows.AddRange(Unnamed(losses, StoreKinds.Withdrawn, Withdrawn, CertificateNamedNowhere));
             rows.AddRange(losses.Retired.Select(authority => new SealRow(Retirement, Start(authority), Restated, Told(authority, losses.RetiredBy))));
             rows.AddRange(Unnamed(losses, StoreKinds.Retired, Retirement, AuthorityNamedNowhere));
 
@@ -210,8 +216,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The third column of that row: how many rules refuse for those deletion records, each
-        /// written granting nothing, `StoreLosses.LostToDeletions`, worded for any count.
+        /// The third column of that row: how many rules and switches refuse for those deletion
+        /// records, `StoreLosses.LostToDeletions`, worded for any count.
         /// </summary>
         public static string GrantNothingLine(int count)
         {

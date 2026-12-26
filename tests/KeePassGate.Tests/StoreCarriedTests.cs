@@ -64,7 +64,7 @@ namespace KeePassGate.Tests
                 record.Strings,
                 Is.EquivalentTo(((JObject)vector["strings"]).Properties().ToDictionary(member => member.Name, member => (string)member.Value)),
                 "every string of the entry");
-            Assert.That(record.Carried, Is.EquivalentTo(statements.Select(statement => statement.Id)), "what it carries");
+            Assert.That(record.Carried, Is.EquivalentTo(statements), "what it carries");
 
             // Read back as the ledger it is: the names and every statement, text for text.
             var form = StoreVersions.Checked(record.Strings);
@@ -154,6 +154,28 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
                 Assert.That(reading.InForce.NotRestated().Select(found => found.Hex), Is.EqualTo(new[] { record.Hex }));
+            }
+        }
+
+        [Test]
+        public void A_record_back_beside_a_ledger_that_carries_it_otherwise_is_restated_by_the_next_write()
+        {
+            // The ledger was written while a deletion record alone told of the record, so its
+            // statement names no renewal; a merge then brought the record back, with an earlier
+            // summary entry restating it.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            var record = Withdrawn(One, Hex('c'), Hex('d'));
+            store.Put(record);
+            store.Put(StoreComposer.Ledger(One, Array.Empty<string>(), new[] { (record.Hex, Hex('c'), string.Empty, NoFrom) }));
+            store.Put(StoreRecords.Head(One, 1, string.Empty, StoreComposer.Item(("certificate", Hex('c')), ("id", record.Hex), ("kind", "withdrawn"), ("renewed", Hex('d')))));
+
+            StoreSeeds.Name(store, "pf");
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.HeadsInForce.Single().Form.Items.Single(item => item.Kind == StoreKinds.Withdrawn).Member("renewed"), Is.EqualTo(Hex('d')));
             }
         }
 
@@ -320,6 +342,16 @@ namespace KeePassGate.Tests
 
             Assert.That(StoreVersions.Passes(One, ledger.Strings), Is.True);
             Assert.That(StoreVersions.Passes(One, changed), Is.False);
+
+            // A record that is no ledger holds none as the plugin writes it: added after the
+            // check was made it fails the check, and with the check made over it the record passes.
+            var added = new SortedDictionary<string, string>(
+                StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c')))).Strings, StringComparer.Ordinal);
+            Assert.That(StoreVersions.Passes(One, added), Is.True);
+            added["KPG.W.0001"] = ledger.Strings["KPG.W.0001"];
+            Assert.That(StoreVersions.Passes(One, added), Is.False);
+            added[StoreComposer.Check] = StoreComposer.CheckOf(One, added);
+            Assert.That(StoreVersions.Passes(One, added), Is.True);
         }
 
         private static StoreComposer.Composed Withdrawn(byte[] key, string certificate, string renewed)

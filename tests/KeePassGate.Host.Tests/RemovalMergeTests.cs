@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using KeePassGate.Acl;
 using KeePassGate.Bridge;
 using KeePassGate.Testing;
@@ -89,6 +90,51 @@ namespace KeePassGate.Host.Tests
         {
             _here.Dispose();
             _elsewhere.Dispose();
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_removal_taken_back_out_after_a_merge_inside_the_save_leaves_a_single_node_under_its_identifier(bool bin)
+        {
+            // A trigger can synchronize inside the save. The other copy moved the node after the
+            // removal, so the merge brings it back, and the save fails afterwards.
+            _here.Database.RecycleBinEnabled = bin;
+            foreach (var moved in new KeePassLib.Interfaces.IStructureItem[] { Find(_elsewhere, _empty), _elsewhere.Database.RootGroup.FindEntry(_entry.Uuid, true) })
+            {
+                Move(moved, _elsewhere.Database.RootGroup);
+            }
+
+            var vault = new KdbxVault(
+                _here.Database,
+                new DatabaseWriter(CurrentThread.Instance, database => database.MergeIn(_elsewhere.Database, PwMergeMethod.Synchronize, null), null, null, null),
+                TestTags.Fixed,
+                null);
+
+            Assert.That(vault.DeleteEntry(Hex(_entry), VaultAskings.Free).Ok, Is.False);
+            Assert.That(vault.DeleteGroup(Hex(_empty), VaultAskings.Free).Ok, Is.False);
+
+            var root = _here.Database.RootGroup;
+            Assert.That(root.GetEntries(true).Count(entry => entry.Uuid.Equals(_entry.Uuid)), Is.EqualTo(1));
+            Assert.That(root.GetGroups(true).Count(group => group.Uuid.Equals(_empty.Uuid)), Is.EqualTo(1));
+            Assert.That(root.FindEntry(_entry.Uuid, true).ParentGroup, Is.SameAs(root), "as the merge left it");
+            Assert.That(root.FindGroup(_empty.Uuid, true).ParentGroup, Is.SameAs(root));
+        }
+
+        /// <summary>Moved and edited on a copy whose clock is ahead.</summary>
+        private static void Move(KeePassLib.Interfaces.IStructureItem node, PwGroup into)
+        {
+            if (node is PwGroup group)
+            {
+                group.ParentGroup.Groups.Remove(group);
+                into.AddGroup(group, true);
+                group.LastModificationTime = group.LocationChanged = DateTime.UtcNow.AddHours(1);
+                return;
+            }
+
+            var entry = (PwEntry)node;
+            entry.ParentGroup.Entries.Remove(entry);
+            into.AddEntry(entry, true);
+            entry.LastModificationTime = entry.LocationChanged = DateTime.UtcNow.AddHours(1);
         }
 
         [TestCase(true, true, TestName = "a group's notes and rule changed elsewhere survive a subgroup binned here, synchronized here")]

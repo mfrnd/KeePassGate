@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KeePassGate.Store
 {
@@ -68,6 +69,26 @@ namespace KeePassGate.Store
                 {
                     return null;
                 }
+            }
+
+            return Of(names);
+        }
+
+        /// <summary>
+        /// Every identifier the lists name, as a single list: the list itself where there is a
+        /// single list, so that nothing is copied for it.
+        /// </summary>
+        public static StoreNames Union(IReadOnlyList<StoreNames> lists)
+        {
+            return lists.Count == 1 ? lists[0] : Of(lists.SelectMany(list => list.All).ToArray());
+        }
+
+        /// <summary>The list of these identifiers, in any order and named any number of times.</summary>
+        public static StoreNames Of(StoreId[] names)
+        {
+            if (names.Length == 0)
+            {
+                return None;
             }
 
             Array.Sort(names);

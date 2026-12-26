@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using KeePassGate.Acl;
 using KeePassGate.Store;
 using KeePassGate.Testing;
@@ -30,9 +31,7 @@ namespace KeePassGate.Tests
         {
             // `rules:` the stores of rules, and `rules, ` those of the lost versions a version
             // settles, which the measured reading reads as the product does.
-            return ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                .Where(store => store.Name.StartsWith("rules:", StringComparison.Ordinal) || store.Name.StartsWith("rules, ", StringComparison.Ordinal))
-                .Select(store => new TestCaseData(store.Name).SetArgDisplayNames(store.Name));
+            return RuleVectors.Stores(store => store.Name.StartsWith("rules:", StringComparison.Ordinal) || store.Name.StartsWith("rules, ", StringComparison.Ordinal));
         }
 
         private static IEnumerable<TestCaseData> Texts()
@@ -97,7 +96,6 @@ namespace KeePassGate.Tests
                         Assert.That(objectText, Does.Match("^rule:[0-9a-f]{32}$"), "an object the vectors hold that is no node's rule");
                         continue;
                     }
-
 
                     var standing = rules["standing"][objectText] == null
                         ? Array.Empty<string>()
@@ -192,6 +190,45 @@ namespace KeePassGate.Tests
                 Assert.That(stored.At(Node).Switch.Refuses, Is.True);
                 Assert.That(Same(stored.At(new string('c', 32)), NodeRule.None), Is.True, "a node the reading holds nothing for");
             }
+        }
+
+        [Test]
+        public void A_walk_over_the_rules_of_a_reading_parses_neither_list_of_a_version()
+        {
+            // The lists grow with every edit and are needed by the acts and the editor alone, so
+            // each keeps its text until it is asked for. The fields are private and read here as
+            // they are, since the cost is all that would show the difference.
+            var key = StoreComposer.Key("one");
+            var store = new ComposedStore(key);
+            var row = StoreComposer.RowObject(Node, "pf");
+            var named = new string('9', 32);
+            var version = store.Add(StoreComposer.RuleVersion(key, row, "row:RU", named));
+            store.RestateAll(new[] { StoreComposer.RuleVersionItem(version, row, "row:RU", named) });
+
+            using (var reading = store.Read())
+            {
+                var rule = StoredRules.Of(reading).At(Node);
+                Assert.That(AclResolver.Arrives(TestNode.Root(Node).Holding(rule), "pf").Count, Is.GreaterThan(0));
+
+                var walked = rule.Row("pf").Versions.Single();
+                Assert.That(Parsed(walked, "_after"), Is.Null);
+                Assert.That(Parsed(walked, "_lost"), Is.Null);
+
+                Assert.That(walked.After, Is.EqualTo(new[] { named }));
+                Assert.That(Parsed(walked, "_after"), Is.Not.Null, "kept once asked for");
+            }
+        }
+
+        private static object Parsed(RowVersion walked, string list)
+        {
+            return Field(Field(walked, "_version"), list);
+        }
+
+        private static object Field(object holder, string name)
+        {
+            var field = holder.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, name);
+            return field.GetValue(holder);
         }
 
         [Test]

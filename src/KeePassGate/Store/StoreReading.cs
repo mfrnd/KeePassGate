@@ -45,7 +45,7 @@ namespace KeePassGate.Store
     {
         private readonly ISet<int> _tags;
         private readonly ISet<string> _passing;
-        private readonly Func<string, bool> _retires;
+        private readonly Func<string, string, bool> _retires;
         private readonly Func<IReadOnlyList<StoreCandidate>> _passedOverOf;
         private IReadOnlyList<StoreCandidate> _passedOver;
         private StoreKept _owned;
@@ -206,10 +206,15 @@ namespace KeePassGate.Store
         /// never where no key is found, and never past `StoreFormat.MaxKeys`, where no key is
         /// judged, `STORE.md` §656.
         /// </summary>
-        /// <param name="id">The authority's `id`, hashed against the deletion records of retirements.</param>
-        internal bool Retires(string id)
+        /// <param name="id">The authority's `id`.</param>
+        /// <param name="entry">
+        /// The identifier of the authority's entry as text, whose subject hash the deletion records
+        /// of retirements are held to: a deletion record tells only under the key the authority was
+        /// written under.
+        /// </param>
+        internal bool Retires(string id, string entry)
         {
-            return id != null && Answerable(_retires)(id);
+            return id != null && Answerable(_retires)(id, entry);
         }
 
         /// <summary>
@@ -344,8 +349,37 @@ namespace KeePassGate.Store
 
             var asIf = Owned(Candidates, Deletions, _presentEntries, _nodes, keyName, _owned);
             asIf.RecycleBin = RecycleBin;
+            _binsUnder[keyName] = asIf.InForce == null ? Enumerable.Empty<string>() : asIf.InForce.BinsOutOfReach;
             return asIf;
         }
+
+        /// <summary>
+        /// Every group a keep of this store takes over as a recycle bin held out of reach,
+        /// `STORE.md` §619: each group a store under another key found holds so, that store read
+        /// as if its key were kept, and that the store kept has no version of. A group it has
+        /// released stays released.
+        /// </summary>
+        /// <param name="kept">The store kept, read as if its key were kept, <see cref="AsIf"/>.</param>
+        internal IEnumerable<string> BinsBeside(StoreReading kept)
+        {
+            var others = Found.Select(key => key.Name).Except(kept.Standing).ToList();
+            foreach (var other in others.Where(name => !_binsUnder.ContainsKey(name)))
+            {
+                AsIf(other).Dispose();
+            }
+
+            return others.SelectMany(name => _binsUnder[name])
+                .Distinct(StringComparer.Ordinal)
+                .Where(group => kept.InForce == null || kept.InForce.VersionsOf(StoreBins.ObjectOf(group)).Count == 0)
+                .OrderBy(group => group, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        /// <summary>
+        /// The groups held out of reach under each key this was read as if kept for, by the key's
+        /// name: worked out once for the reading, since the choice of a store plans a keep of each.
+        /// </summary>
+        private readonly Dictionary<string, IEnumerable<string>> _binsUnder = new Dictionary<string, IEnumerable<string>>(StringComparer.Ordinal);
 
         /// <summary>
         /// The store read afresh from these candidates and deletion records, with no tree, as
@@ -390,7 +424,7 @@ namespace KeePassGate.Store
             string only,
             StoreKept lender = null)
         {
-            var owned = new StoreKept();
+            var owned = new StoreKept(lender);
             StoreReading reading = null;
             try
             {

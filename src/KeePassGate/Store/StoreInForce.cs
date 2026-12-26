@@ -139,6 +139,9 @@ namespace KeePassGate.Store
         /// </summary>
         private readonly HashSet<(string Kind, string Carried)> _restatingUnnamed = new HashSet<(string Kind, string Carried)>();
 
+        /// <summary>The groups held out of reach, <see cref="BinsOutOfReach"/>, or null until they are asked for.</summary>
+        private ISet<string> _binsOutOfReach;
+
         /// <summary>The keep records a summary entry carries, by identifier, each with its item's members.</summary>
         private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _kept =
             new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
@@ -147,19 +150,20 @@ namespace KeePassGate.Store
         /// The statements that took certificates away, each whole, `STORE.md` §648: what the
         /// room counts and a write restates.
         /// </summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _statements =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
-
-        /// <summary>The statements the items of the summary entries present make: what restates a record.</summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _itemStatements =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
+        private readonly HashSet<StoreCarried> _statements = new HashSet<StoreCarried>();
 
         /// <summary>
-        /// The statements the ledgers present carry, in force or not, `STORE.md` §611 and §648:
-        /// what restates a record beside an item.
+        /// The statements that restate a record: those the items of the summary entries present make,
+        /// and those the ledgers present carry, in force or not, `STORE.md` §611 and §648.
         /// </summary>
-        private readonly HashSet<(string Id, string Certificate, string Renewed, string From)> _carried =
-            new HashSet<(string Id, string Certificate, string Renewed, string From)>();
+        private readonly HashSet<StoreCarried> _restatingStatements = new HashSet<StoreCarried>();
+
+        /// <summary>
+        /// The statements that the file names no certificate for, each by the identifier of its
+        /// record alone, `STORE.md` §611: told of by a deletion record, or carried by a ledger with
+        /// an empty certificate.
+        /// </summary>
+        private readonly SortedSet<string> _unnamedStatements = new SortedSet<string>(StringComparer.Ordinal);
 
         /// <summary>The statements, by the certificate each took away.</summary>
         private readonly Dictionary<string, List<StoreStatement>> _statementsOf =
@@ -386,7 +390,8 @@ namespace KeePassGate.Store
         /// The revocations, the retirements and the removals of names a deletion record alone
         /// tells of whose subject the file names nowhere, each with every deletion record that
         /// tells of it, by kind and then by what the summary entry's item holds, `STORE.md` §611:
-        /// none that an item with no subject carries.
+        /// none that an item with no subject carries. The certificates taken away of that sort come
+        /// after them, each by its own deletion record: none that a ledger carries.
         /// </summary>
         public IReadOnlyList<StoreUnnamed> UnnamedByDeletion { get; private set; } = Array.Empty<StoreUnnamed>();
 
@@ -416,7 +421,6 @@ namespace KeePassGate.Store
         /// </summary>
         public int Format { get; private set; }
 
-
         /// <summary>
         /// The identifier of every group the store holds out of the API's reach as a recycle bin
         /// it records, `STORE.md` §619, worked out the first time it is asked for.
@@ -425,8 +429,6 @@ namespace KeePassGate.Store
         {
             get { return _binsOutOfReach ?? (_binsOutOfReach = StoreBins.OutOfReach(this)); }
         }
-
-        private ISet<string> _binsOutOfReach;
 
         /// <summary>
         /// The highest plugin version the store states, as three whole numbers joined by periods,
@@ -509,9 +511,10 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What the versions in force name in `after`, a version a ledger in force names aside,
-        /// as often as each is named: what a ledger written over this store names of versions,
-        /// `STORE.md` §617 and §643. Worked out where asked: at a compaction and on the Store page,
+        /// The names a ledger written over this store takes of versions, `STORE.md` §617 and §643:
+        /// each name a version in force holds in `after` as a name of its own object,
+        /// `StoreNaming.Held`, as often as it is held, a version a ledger in force names aside.
+        /// Worked out where asked: at a compaction and on the Store page,
         /// and at a hold only over a frozen store whose compaction would leave room for an item and
         /// an entry holding the store key, where it decides whether anything is left to compact,
         /// `CompactActs.Frozen`.
@@ -520,7 +523,7 @@ namespace KeePassGate.Store
         {
             return Versions.Values
                 .Where(version => version.InForce && !_outByLedger.Contains(version.Id))
-                .SelectMany(version => version.Named.All);
+                .SelectMany(version => version.Held(VersionsById, OthersById));
         }
 
         /// <summary>
@@ -555,6 +558,15 @@ namespace KeePassGate.Store
         {
             HashSet<string> values;
             return kind != null && _taken.TryGetValue(kind, out values) ? values : Nothing;
+        }
+
+        /// <summary>
+        /// Whether the store holds a retirement, of an authority the file names or, carried by a
+        /// deletion record or an item with no subject, `STORE.md` §611, of an authority it does not.
+        /// </summary>
+        public bool HoldsRetirement
+        {
+            get { return _taken[StoreKinds.Retired].Count > 0 || _unnamed[StoreKinds.Retired].Count > 0; }
         }
 
         /// <summary>
@@ -636,8 +648,7 @@ namespace KeePassGate.Store
                     case StoreRestated.ByStatement:
                         // Only by an item of its identifier holding the same of every member, or
                         // by a ledger present carrying the same under it, `STORE.md` §624.
-                        var statement = StatementOf(record.Hex, record.Form.Members);
-                        if (!_itemStatements.Contains(statement) && !_carried.Contains(statement))
+                        if (!_restatingStatements.Contains(StatementOf(record.Hex, record.Form.Members)))
                         {
                             notRestated.Add(record);
                         }
@@ -750,8 +761,7 @@ namespace KeePassGate.Store
         /// word is answered under where several keys stand, `STORE.md` §656. The authority
         /// records in force, less those a retirement names by record, by an item of any summary
         /// entry present, or by a deletion record of its tag or an item with no subject holding
-        /// that tag whose subject hash is that of an authority present: the `id` of an authority
-        /// present is the only value hashed.
+        /// that tag whose subject hash is that of an authority present, <see cref="Retired"/>.
         /// </summary>
         public static IReadOnlyList<FoundRecord> Standing(
             FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag)
@@ -762,21 +772,27 @@ namespace KeePassGate.Store
                 return authorities;
             }
 
-            var retired = Retired(key, records, byTag, authorities.Select(record => record.Form.Member(StoreKinds.Id)));
+            var retired = Retired(key, records, byTag);
             return authorities
-                .Where(record => !retired.Contains(record.Form.Member(StoreKinds.Id)))
+                .Where(record => !retired(record.Form.Member(StoreKinds.Id), record.Hex))
                 .OrderBy(record => record.Hex, StringComparer.Ordinal)
                 .ToList();
         }
 
         /// <summary>
-        /// The authorities a retirement under a key names, of those whose `id` is given: by
-        /// record, by an item of any summary entry present, or by a deletion record of its tag or
-        /// an item with no subject holding that tag, `STORE.md` §611, whose subject hash is that of
-        /// an `id` given, which are the only values hashed.
+        /// Whether a retirement under a key names an authority, asked with the authority's `id`
+        /// and the identifier of its entry: by record, by an item of any summary entry present, or
+        /// by a deletion record of its tag or an item with no subject holding that tag, `STORE.md`
+        /// §611, whose subject hash is the hash that entry's identifier holds.
         /// </summary>
-        public static ISet<string> Retired(
-            FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag, IEnumerable<string> ids)
+        /// <remarks>
+        /// **Nothing is hashed.** An authority and its retirement have a single subject, §609, so
+        /// the identifier of the authority's entry holds the hash already, under the key it was
+        /// written under. The answer may so be asked of a reading handed out, whose key may have
+        /// been overwritten since.
+        /// </remarks>
+        public static Func<string, string, bool> Retired(
+            FoundKey key, IReadOnlyList<FoundRecord> records, IReadOnlyDictionary<int, List<StoreId>> byTag)
         {
             var retired = new HashSet<string>(
                 records.Where(record => record.Is(StoreKinds.Retired)).Select(record => record.Form.Member(StoreKinds.AuthorityMember)),
@@ -791,8 +807,7 @@ namespace KeePassGate.Store
             // A deletion record of the kind's tag, and an item with no subject holding that tag,
             // each by its subject hash.
             List<StoreId> told;
-            var retirement = StoreKinds.Find(StoreKinds.Retired);
-            var tag = key.TagOf(retirement);
+            var tag = key.TagOf(StoreKinds.Find(StoreKinds.Retired));
             var subjects = new HashSet<long>(byTag.TryGetValue(tag, out told) ? told.Select(identifier => identifier.Subject) : Enumerable.Empty<long>());
             foreach (var item in items.Where(item => item.Member(StoreKinds.AuthorityMember) == null))
             {
@@ -803,12 +818,11 @@ namespace KeePassGate.Store
                 }
             }
 
-            if (subjects.Count > 0)
+            return (id, entry) =>
             {
-                retired.UnionWith(ids.Where(id => subjects.Contains(key.SubjectHash(StoreFormat.SubjectOf(retirement, id, out _)))));
-            }
-
-            return retired;
+                StoreId identifier;
+                return retired.Contains(id) || (StoreId.TryParse(entry, out identifier) && subjects.Contains(identifier.Subject));
+            };
         }
 
         /// <summary>
@@ -1007,7 +1021,7 @@ namespace KeePassGate.Store
                 unnamedDecisions.AddRange(unnamedByDeletion.Select(pair => new StoreUnnamed(row.Name, pair.Value.ToList())));
                 if (removal)
                 {
-                    RemovalsByDeletion = removalsByDeletion.Distinct().ToList();
+                    RemovalsByDeletion = removalsByDeletion;
                 }
             }
 
@@ -1047,19 +1061,9 @@ namespace KeePassGate.Store
         private void TakeStatements(FoundKey key, IReadOnlyDictionary<string, List<StoreId>> byKind)
         {
             var row = StoreKinds.Find(StoreKinds.Withdrawn);
-            var answered = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in Items.Where(item => item.Kind == row.Name))
             {
-                var statement = StatementOf(item.Member(StoreKinds.Id), item.Members);
-                _itemStatements.Add(statement);
-                _statements.Add(statement);
-                answered.Add(statement.Id);
-            }
-
-            foreach (var record in Records.Where(record => record.Is(row.Name)))
-            {
-                _statements.Add(StatementOf(record.Hex, record.Form.Members));
-                answered.Add(record.Hex);
+                _restatingStatements.Add(StatementOf(item.Member(StoreKinds.Id), item.Members));
             }
 
             // A statement a ledger present carries is a statement wherever statements are read,
@@ -1067,26 +1071,49 @@ namespace KeePassGate.Store
             // is, `STORE.md` §648: a ledger out of force was folded into the ledger in force.
             foreach (var ledger in Ledger.Present)
             {
-                foreach (var carried in ledger.Form.Carried)
+                _restatingStatements.UnionWith(ledger.Form.Carried);
+            }
+
+            // A ledger's statement with an empty certificate tells of a record as its deletion
+            // record does, so it goes with the deletion records below.
+            var unnamed = new HashSet<string>(
+                _restatingStatements.Where(statement => statement.Certificate == string.Empty).Select(statement => statement.Id), StringComparer.Ordinal);
+            _statements.UnionWith(_restatingStatements.Where(statement => statement.Certificate != string.Empty));
+            _statements.UnionWith(Records.Where(record => record.Is(row.Name)).Select(record => StatementOf(record.Hex, record.Form.Members)));
+            var answered = new HashSet<string>(_statements.Select(statement => statement.Id), StringComparer.Ordinal);
+
+            // A deletion record that no record present, no item and no ledger answers for stands
+            // for a record whose content is nowhere: a statement of its own, which names no renewal,
+            // of every certificate the file names whose subject hash it holds.
+            var telling = unnamed.Concat(byKind[row.Name].Select(identifier => identifier.ToString()))
+                .Where(id => !answered.Contains(id))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            var known = telling.Count > 0
+                ? Hashed(key, row, KnownAdmissionKeys())
+                : new Dictionary<long, List<string>>();
+            var byDeletion = new List<KeyValuePair<string, string>>();
+            foreach (var id in telling)
+            {
+                StoreId identifier;
+                List<string> certificates;
+                if (!StoreId.TryParse(id, out identifier) || !known.TryGetValue(identifier.Subject, out certificates))
                 {
-                    var statement = (carried.Id, carried.Certificate, carried.Renewed, carried.From);
-                    _carried.Add(statement);
-                    _statements.Add(statement);
-                    answered.Add(carried.Id);
+                    _unnamedStatements.Add(id);
+                    continue;
+                }
+
+                _statements.UnionWith(certificates.Select(certificate => new StoreCarried(id, certificate, string.Empty, null)));
+                if (!unnamed.Contains(id))
+                {
+                    byDeletion.AddRange(certificates.Select(certificate => new KeyValuePair<string, string>(id, certificate)));
                 }
             }
 
-            // A deletion record that no record present, no item and no ledger answers for stands
-            // for a record whose content is nowhere: a statement of its own, which names no renewal.
-            var byDeletion = new List<KeyValuePair<string, string>>();
-            foreach (var told in ToldValues(key, byKind[row.Name], row, () => KnownAdmissionKeys(row))
-                         .Where(told => !answered.Contains(told.Identifier)))
-            {
-                _statements.Add((told.Identifier, told.Value, string.Empty, null));
-                byDeletion.Add(new KeyValuePair<string, string>(told.Identifier, told.Value));
-            }
-
-            WithdrawnByDeletion = byDeletion.Distinct().ToList();
+            WithdrawnByDeletion = byDeletion;
+            UnnamedByDeletion = UnnamedByDeletion
+                .Concat(_unnamedStatements.Where(id => !unnamed.Contains(id)).Select(id => new StoreUnnamed(row.Name, new[] { id })))
+                .ToList();
 
             _taken[row.Name] = new HashSet<string>(_statements.Select(statement => statement.Certificate), StringComparer.Ordinal);
 
@@ -1104,8 +1131,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>A statement of what a record or an item holds, a member absent kept as null.</summary>
-        private static (string Id, string Certificate, string Renewed, string From) StatementOf(
-            string id, IReadOnlyDictionary<string, string> members)
+        private static StoreCarried StatementOf(string id, IReadOnlyDictionary<string, string> members)
         {
             string certificate;
             string renewed;
@@ -1113,7 +1139,7 @@ namespace KeePassGate.Store
             members.TryGetValue(StoreKinds.Certificate, out certificate);
             members.TryGetValue(StoreKinds.Renewed, out renewed);
             members.TryGetValue(StoreKinds.From, out from);
-            return (id, certificate, renewed, from);
+            return new StoreCarried(id, certificate, renewed, from);
         }
 
         /// <summary>
@@ -1143,83 +1169,15 @@ namespace KeePassGate.Store
         /// <summary>
         /// The admission keys the file knows for a certificate taken away, `STORE.md` §623 step
         /// 2: the `certificate` and the `from` of every record of kind `client`, and the
-        /// `certificate`, the `from` and each key in `renewed` of every record and item of the
-        /// kind and of every statement a ledger carries, a text that is no admission key adding
-        /// none.
+        /// `certificate`, the `from` and each key in `renewed` of every statement a record, an item
+        /// or a ledger holds, a text that is no admission key adding none.
         /// </summary>
-        private IEnumerable<string> KnownAdmissionKeys(StoreKind row)
+        private IEnumerable<string> KnownAdmissionKeys()
         {
-            var named = Admissions
+            return Admissions
                 .SelectMany(admission => new[] { admission.Form.Member(StoreKinds.Certificate), admission.Form.Member(StoreKinds.From) })
+                .Concat(_statements.SelectMany(statement => new[] { statement.Certificate, statement.From }.Concat((statement.Renewed ?? string.Empty).Split(' '))))
                 .Where(value => value != null && StoreChecked.InForm(value, StoreForm.Hex));
-            foreach (var value in named)
-            {
-                yield return value;
-            }
-
-            // What a ledger carries is known as an item's is, a text that is no admission key
-            // adding none.
-            foreach (var carried in _carried)
-            {
-                foreach (var value in new[] { carried.Certificate, carried.From }
-                             .Concat((carried.Renewed ?? string.Empty).Split(' '))
-                             .Where(value => value != null && StoreChecked.InForm(value, StoreForm.Hex)))
-                {
-                    yield return value;
-                }
-            }
-
-            var stated = Records.Where(record => record.Is(row.Name)).Select(record => record.Form.Members)
-                .Concat(Items.Where(item => item.Kind == row.Name).Select(item => item.Members));
-            foreach (var members in stated)
-            {
-                string value;
-                if (members.TryGetValue(StoreKinds.Certificate, out value))
-                {
-                    yield return value;
-                }
-
-                if (members.TryGetValue(StoreKinds.From, out value) && StoreChecked.InForm(value, StoreForm.Hex))
-                {
-                    yield return value;
-                }
-
-                if (members.TryGetValue(StoreKinds.Renewed, out value))
-                {
-                    foreach (var renewal in value.Split(' ').Where(renewal => StoreChecked.InForm(renewal, StoreForm.Hex)))
-                    {
-                        yield return renewal;
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// The values that deletion records of a kind tell of, each with the deletion record: by
-        /// the subject hash of every value of its subject that the file knows.
-        /// </summary>
-        /// <param name="knownValues">The values the file knows, asked only where a deletion record carries the tag.</param>
-        private static IEnumerable<(string Value, string Identifier)> ToldValues(
-            FoundKey key, IReadOnlyList<StoreId> identifiers, StoreKind row, Func<IEnumerable<string>> knownValues)
-        {
-            if (identifiers.Count == 0)
-            {
-                yield break;
-            }
-
-            var hashes = Hashed(key, row, knownValues());
-            foreach (var identifier in identifiers.Distinct())
-            {
-                List<string> values;
-                if (hashes.TryGetValue(identifier.Subject, out values))
-                {
-                    var text = identifier.ToString();
-                    foreach (var value in values)
-                    {
-                        yield return (value, text);
-                    }
-                }
-            }
         }
 
         /// <summary>
@@ -1298,7 +1256,10 @@ namespace KeePassGate.Store
                     WithId(record.Hex, record.Form.Members));
             }
 
-            foreach (var head in Heads)
+            // The summary entries in force first, by identifier, so that a version no record
+            // carries is read from an item in force wherever one holds it, and from the same item
+            // whatever order the entries are walked in.
+            foreach (var head in Heads.OrderBy(head => _headsInForce.Contains(head.Hex) ? 0 : 1).ThenBy(head => head.Hex, StringComparer.Ordinal))
             {
                 foreach (var item in head.Form.Items.Where(item => item.Kind == StoreKinds.Version))
                 {
@@ -1332,7 +1293,7 @@ namespace KeePassGate.Store
                         refusing.Add(item.Member(StoreKinds.ObjectMember));
                     }
 
-                    version.CarriedInForce(members);
+                    version.ItemInForce = true;
                 }
             }
 
@@ -1539,7 +1500,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The rows and the switches that deletion records whose content is nowhere tell of,
+        /// The rows, the switches, the recycle bins and the answers to renewals that deletion
+        /// records whose content is nowhere tell of,
         /// `STORE.md` §617 and §620, each lost to every object it tells of where no version in
         /// force of those objects names it in `after`, but to an object a version in force of
         /// which names it in `lost`: a deletion record at the place of a version present first,
@@ -1551,7 +1513,9 @@ namespace KeePassGate.Store
         /// tag of a name in bytes 9 and 10, and so of the row of every name of that tag the file
         /// knows; with 0 there, of the object of that node with no `/` as well, where a version
         /// names it, since the ten keyed bytes tell neither apart, `STORE.md` §609. **It tells of a
-        /// switch** by the subject hash of `switch:` and a node, with 0. A tag that meets no name
+        /// switch** by the subject hash of `switch:` and a node, with 0, **of a recycle bin** by
+        /// that of `bin:` and a node, with 0, and **of an answer** by that of `renew:` and a client
+        /// key the file knows, with 0. A tag that meets no name
         /// the file knows tells of nothing, until the name is known. **Its place**, those ten
         /// bytes, is that of a version present of an object of the same node, type and tag
         /// wherever a version present begins with them, which is how every deletion record of the
@@ -1559,21 +1523,20 @@ namespace KeePassGate.Store
         ///
         /// **What it hashes, each kept with the key**, `FoundKey`: nothing for a deletion record at
         /// the place of a version present; for the rest a subject for each node tried, `rule:` for
-        /// each and `switch:` only where such a deletion record holds 0. Once a deletion record
+        /// each, and `switch:`, `bin:` and `renew:` only where such a deletion record holds 0.
+        /// Once a deletion record
         /// lies at a node's rows, the tag of each name the file knows, read off the identifier of a
         /// row record where one shows the name and hashed otherwise. Whether a version of another
         /// object names a deletion record changes none of this.
         ///
         /// **What a deletion record costs**: a lookup of its identifier among the versions present,
-        /// a lookup of its place, and a search of the lists in force of the objects it tells of
-        /// until a list names it, `after` first and `lost` only where no `after` does, with no
-        /// text made of it unless it is lost. A version holds a `lost` only where it settles a
-        /// loss, so a list of `lost` is searched only where a version holds it. What a place
-        /// tells of, each object and the lists in force of it, is worked out once for the place,
-        /// the first time a deletion record lies there. So a store after many renewals, each a
-        /// deletion record at the place of the version that names it, costs a hold a few lookups
-        /// for each renewal ever made, for good, and builds nothing as large as the names its lists
-        /// hold.
+        /// a lookup of its place, and a search for each object it tells of, in what the versions
+        /// in force of it name in `after` and then in `lost`, with no text made of it unless it is
+        /// lost. The lists of an object are joined once, when a deletion record is first asked of
+        /// it, and a single list is taken as it is. What a place tells of is worked out once for
+        /// the place, the first time a deletion record lies there. So a store after many renewals,
+        /// each a deletion record at the place of the version that names it, costs a hold a few
+        /// lookups for each renewal ever made, for good.
         ///
         /// **What it adds is bounded**: each deletion record is placed once, and added once to the
         /// set of each object it tells of, so K deletion records at a node's rows add at most K for
@@ -1586,8 +1549,6 @@ namespace KeePassGate.Store
             private static readonly string Switches = StoreKinds.SwitchType + StoreKinds.ObjectTypeEnd;
             private static readonly string Renewals = StoreKinds.RenewType + StoreKinds.ObjectTypeEnd;
             private static readonly string Bins = StoreKinds.BinType + StoreKinds.ObjectTypeEnd;
-            private static readonly IReadOnlyList<StoreNames> NoLists = Array.Empty<StoreNames>();
-
             private readonly StoreInForce _inForce;
             private readonly FoundKey _key;
 
@@ -1608,6 +1569,9 @@ namespace KeePassGate.Store
             /// </summary>
             private readonly Dictionary<string, List<StoreNames>> _settling = new Dictionary<string, List<StoreNames>>(StringComparer.Ordinal);
 
+            /// <summary>Each object asked about, with its lists joined, once asked.</summary>
+            private readonly Dictionary<string, ObjectTold> _told = new Dictionary<string, ObjectTold>(StringComparer.Ordinal);
+
             /// <summary>What a deletion record at a node's rows tells of, by the node and its number, once asked.</summary>
             private readonly Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>> _atRows = new Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>>();
 
@@ -1618,7 +1582,7 @@ namespace KeePassGate.Store
             {
                 _inForce = inForce;
                 _key = key;
-               _objects = new HashSet<string>(
+                _objects = new HashSet<string>(
                     inForce.Versions.Values.Select(version => version.Object).Where(objectText => objectText != null), StringComparer.Ordinal);
 
                 // A version a ledger in force names answers here while it is present, though it is
@@ -1849,15 +1813,25 @@ namespace KeePassGate.Store
                 return objects;
             }
 
-            /// <summary>An object a deletion record tells of, with the lists in force of it.</summary>
+            /// <summary>
+            /// An object a deletion record tells of, with the lists in force of it joined once, so
+            /// that a deletion record is looked for once and not in the list of every version.
+            /// </summary>
             private ObjectTold Of(string objectText)
             {
-                List<StoreNames> answering;
-                List<StoreNames> settling;
-                return new ObjectTold(
-                    objectText,
-                    _answering.TryGetValue(objectText, out answering) ? answering : NoLists,
-                    _settling.TryGetValue(objectText, out settling) ? settling : NoLists);
+                ObjectTold told;
+                if (!_told.TryGetValue(objectText, out told))
+                {
+                    List<StoreNames> answering;
+                    List<StoreNames> settling;
+                    told = new ObjectTold(
+                        objectText,
+                        _answering.TryGetValue(objectText, out answering) ? StoreNames.Union(answering) : StoreNames.None,
+                        _settling.TryGetValue(objectText, out settling) ? StoreNames.Union(settling) : StoreNames.None);
+                    _told[objectText] = told;
+                }
+
+                return told;
             }
 
             /// <summary>
@@ -1899,15 +1873,15 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// An object a deletion record tells of, and the lists in force of it: those in `after`,
-        /// which answer for every object at their place, and those in `lost`, which settle for it.
+        /// An object a deletion record tells of, and what the versions in force of it name: in
+        /// `after`, which answers for every object at the place, and in `lost`, which settles for it.
         /// </summary>
         private sealed class ObjectTold
         {
-            private readonly IReadOnlyList<StoreNames> _answering;
-            private readonly IReadOnlyList<StoreNames> _settling;
+            private readonly StoreNames _answering;
+            private readonly StoreNames _settling;
 
-            public ObjectTold(string objectText, IReadOnlyList<StoreNames> answering, IReadOnlyList<StoreNames> settling)
+            public ObjectTold(string objectText, StoreNames answering, StoreNames settling)
             {
                 Object = objectText;
                 _answering = answering;
@@ -1919,26 +1893,13 @@ namespace KeePassGate.Store
             /// <summary>Whether a version in force of the object names this identifier in `after`.</summary>
             public bool Replaces(StoreId identifier)
             {
-                return Names(_answering, identifier);
+                return _answering.Names(identifier);
             }
 
             /// <summary>Whether a version in force of the object names this identifier in `lost`.</summary>
             public bool Settles(StoreId identifier)
             {
-                return Names(_settling, identifier);
-            }
-
-            private static bool Names(IReadOnlyList<StoreNames> lists, StoreId identifier)
-            {
-                for (var at = 0; at < lists.Count; at++)
-                {
-                    if (lists[at].Names(identifier))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
+                return _settling.Names(identifier);
             }
         }
 
@@ -2118,9 +2079,9 @@ namespace KeePassGate.Store
             // A statement a ledger in force carries is written as no item, `STORE.md` §611 and
             // §627; what a ledger written over this reading would carry of the others is what a
             // compaction gives back of the items, `StoreRoom.Movable`.
-            items += _statements.Count(statement => !Ledger.Carries(statement.Id));
+            items += _statements.Count(statement => !Ledger.Carries(statement));
             Carrying = Movable();
-            var movable = Carrying.Count(statement => !Ledger.Carries(statement.Id));
+            var movable = Carrying.Count(statement => statement.Certificate != string.Empty && !Ledger.Carries(statement));
 
             // A version and a keep record are carried whole, each by its identifier, with the
             // members its item holds: from an item where a summary entry in force holds an item,
@@ -2167,6 +2128,10 @@ namespace KeePassGate.Store
         /// which a ledger, holding a single statement an identifier, cannot both hold. Each of those is written as an item by every write, as before any ledger, so nothing a
         /// statement states is lost by its being left out, and a compaction is not offered over it
         /// again and again.
+        ///
+        /// **A statement whose certificate the file names nowhere** is carried by its identifier
+        /// alone, its certificate and its `renewed` empty. An item holds a certificate and so
+        /// cannot restate it, so it counts among no items.
         /// </remarks>
         public IReadOnlyList<StoreCarried> Carrying { get; private set; } = Array.Empty<StoreCarried>();
 
@@ -2177,8 +2142,8 @@ namespace KeePassGate.Store
                 .Where(group => group.Count() == 1)
                 .Select(group => group.First())
                 .Where(statement => StoreChecked.IsHex(statement.Id, StoreId.TextLength) && statement.Certificate != null && statement.Renewed != null)
+                .Concat(_unnamedStatements.Select(id => new StoreCarried(id, string.Empty, string.Empty, null)))
                 .OrderBy(statement => statement.Id, StringComparer.Ordinal)
-                .Select(statement => new StoreCarried(statement.Id, statement.Certificate, statement.Renewed, statement.From))
                 .ToList();
         }
 
@@ -2194,8 +2159,14 @@ namespace KeePassGate.Store
         /// Made when it is asked for, by a write, and not at every reading: the sets are worked
         /// out with the reading, and nothing here hashes or reads a string.
         /// </remarks>
-        public IReadOnlyList<StoreItem> Restated()
+        /// <param name="ledger">
+        /// The statements the write's own ledger carries, or null for a write with no ledger of its
+        /// own. That ledger replaces every ledger present, so a statement it leaves out needs an
+        /// item even where a ledger it replaces carries that statement.
+        /// </param>
+        public IReadOnlyList<StoreItem> Restated(IEnumerable<StoreCarried> ledger = null)
         {
+            var carried = ledger == null ? (Func<StoreCarried, bool>)Ledger.Carries : new HashSet<StoreCarried>(ledger).Contains;
             var items = new List<StoreItem>();
             if (Format > 0 && Plugin != null)
             {
@@ -2231,8 +2202,8 @@ namespace KeePassGate.Store
             }
 
             // A statement with every member it holds and none it lacks, `STORE.md` §648, where no
-            // ledger in force carries a statement under its identifier, §611.
-            foreach (var statement in _statements.Where(statement => !Ledger.Carries(statement.Id)))
+            // ledger in force after the write carries that very statement, §611.
+            foreach (var statement in _statements.Where(statement => !carried(statement)))
             {
                 var members = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
@@ -2409,7 +2380,7 @@ namespace KeePassGate.Store
         public bool RecordInForce { get; private set; }
 
         /// <summary>Whether an item of a summary entry in force carries it.</summary>
-        public bool ItemInForce { get; private set; }
+        public bool ItemInForce { get; internal set; }
 
         /// <summary>Whether it is in force, by its record or by an item of a summary entry in force.</summary>
         public bool InForce
@@ -2419,23 +2390,31 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Its members, `id` among them, as an item restating it holds them: its record's where a
-        /// record carries it, and otherwise those of the first item of a summary entry in force
-        /// that carries it, or of the first item present where none in force does.
+        /// record carries it, and otherwise those of the item it was first met in, one of a summary
+        /// entry in force wherever such an entry carries it.
         /// </summary>
         public IReadOnlyDictionary<string, string> Members { get; private set; }
 
         /// <summary>
-        /// Marks it carried by an item of a summary entry in force, taking that item's members
-        /// where neither a record nor an earlier item in force gave them.
+        /// The names in its `after` it holds named, `STORE.md` §617: every name a version of its
+        /// own object carries, and every name at its own place that nothing carries. Any other
+        /// name is of another object or of no version, and a write and a compaction's ledger
+        /// alike pass it over.
         /// </summary>
-        internal void CarriedInForce(IReadOnlyDictionary<string, string> members)
+        /// <param name="versions">The versions present.</param>
+        /// <param name="others">The identifiers of the records of every other kind.</param>
+        internal IEnumerable<StoreId> Held(IReadOnlyDictionary<StoreId, StoreNaming> versions, ISet<StoreId> others)
         {
-            if (!Record && !ItemInForce)
+            foreach (var identifier in Named.All)
             {
-                Members = members;
+                StoreNaming carried;
+                if (versions.TryGetValue(identifier, out carried)
+                    ? string.Equals(carried.Object, Object, StringComparison.Ordinal)
+                    : Identified && identifier.Place == Identifier.Place && !others.Contains(identifier))
+                {
+                    yield return identifier;
+                }
             }
-
-            ItemInForce = true;
         }
     }
 }

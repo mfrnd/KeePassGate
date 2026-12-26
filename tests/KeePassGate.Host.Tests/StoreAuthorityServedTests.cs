@@ -130,14 +130,14 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Each_connection_walks_the_store_once_for_its_target_and_its_admission()
+        public void A_target_and_an_admission_asked_inside_one_hold_walk_the_store_once()
         {
-            // The listener holds KeePass's thread once for each connection, and `Current` and the
-            // admission each ask inside that hold. A walk is counted by what it finds: the store is
-            // changed inside a hold once the target is read, which nothing on KeePass's thread can
-            // do while the hold stands, so an admission that walked the store again would find its
-            // authority retired and refuse, and the next connection, in a hold of its own, walks
-            // it again and finds nothing served.
+            // `Current` and the admission each hold KeePass's thread, and a hold inside another is
+            // that hold. A walk is counted by what it finds: the store is changed inside the outer
+            // hold once the target is read, which nothing on KeePass's thread can do while a hold
+            // stands, so an admission that walked the store again would find its authority retired
+            // and refuse, and a target asked for in a hold of its own walks the store again and
+            // finds nothing served.
             var store = new KdbxStore(_database.Database, GateVersion.Current, NullGateLog.Instance);
             var admissions = new StoredAdmissions(_database.Database);
             var authority = StoreSeeds.Authority(store);
@@ -161,7 +161,7 @@ namespace KeePassGate.Host.Tests
 
                 Assert.That(hold.Asked, Is.GreaterThanOrEqualTo(2), "the target and the admission each asked the store");
                 Assert.That(paired, Is.True, "the admission walked nothing the target had not");
-                Assert.That(hold.Hold(() => targets.Current()), Is.Empty, "and the next connection walked the store again");
+                Assert.That(hold.Hold(() => targets.Current()), Is.Empty, "and the next hold walked the store again");
             }
         }
 

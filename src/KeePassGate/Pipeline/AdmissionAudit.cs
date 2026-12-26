@@ -295,8 +295,8 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// A store the operator kept among several, once its write stands, `STORE.md` §649: the
-        /// name of the key kept, the name of every key set aside, and how many clients the stores
-        /// under those keys admitted. Never paced, as the operator's revocation is not.
+        /// name of the key kept, the name of every key set aside, and how many clients stopped
+        /// being admitted. Never paced, as the operator's revocation is not.
         /// </summary>
         /// <param name="databaseId">The authority the store kept serves, or null where it serves none.</param>
         public void StoreKept(string databaseId, string key, IReadOnlyList<string> setAside, int clients)

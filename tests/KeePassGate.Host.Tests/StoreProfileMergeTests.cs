@@ -260,7 +260,7 @@ namespace KeePassGate.Host.Tests
                 },
                 null,
                 null);
-            TestContext.Out.WriteLine(kept ? "the entry written as the addition was kept" : "its duplicate was kept");
+            Assert.That(kept, Is.False, "KeePass kept the entry written as the addition, where `STORE.md` §642 row 24 has it keep the duplicate");
         }
 
         [Test]

@@ -2727,7 +2727,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(Label(panel, GateTab.ResultLabelName).Text,
                     Is.EqualTo(InvitationText.ProfilesWaiting));
-                Assert.That(Box(panel, GateTab.InvitationBoxName).Text, Is.Empty,
+                Assert.That(TextBox(panel, GateTab.InvitationBoxName).Text, Is.Empty,
                     "no code was made, so there is nothing to copy and hand over");
             }
         }
@@ -3003,13 +3003,6 @@ namespace KeePassGate.Tests
         }
 
         private static TextBox TextBox(Control panel, string name)
-        {
-            var box = ControlTree.FindByName<TextBox>(panel, name);
-            Assert.That(box, Is.Not.Null, "no box called " + name);
-            return box;
-        }
-
-        private static TextBox Box(Control panel, string name)
         {
             var box = ControlTree.FindByName<TextBox>(panel, name);
             Assert.That(box, Is.Not.Null, "no box called " + name);

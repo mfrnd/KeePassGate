@@ -487,6 +487,41 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Another_copy_s_answer_brought_under_the_question_decides_the_store_and_the_operator_is_told_what_is_served()
+        {
+            var ours = Split(out var ourKey, out var theirKey);
+            ours.Save();
+            var other = Opened(ours);
+            var kept = new AuthorityService(Store(other), NullGateLog.Instance).KeepStore(theirKey, new[] { ourKey, theirKey }, true);
+            Assert.That(kept.Succeeded, Is.True, kept.Message);
+            other.Save();
+
+            var asked = 0;
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                chooser.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    asked++;
+                    Merge(ours, other, PwMergeMethod.Synchronize, false);
+                    return ourKey;
+                };
+
+                chooser.AskAll();
+                chooser.AskAll();
+            }
+
+            Assert.That(asked, Is.EqualTo(1), "nothing is left to ask");
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.Standing, Is.EqualTo(new[] { theirKey }), "the other copy's answer stands");
+                Assert.That(_prompt.Told, Does.StartWith("The store was not kept: "));
+                Assert.That(_prompt.Told, Does.Contain(AuthorityShown.Of(StoreAuthorities.Served(reading))));
+            }
+        }
+
+        [Test]
         public void An_entry_dialog_on_the_kept_store_s_summary_entry_refuses_the_keep_and_the_operator_is_told()
         {
             // The dialog puts its copy of the entry back at its OK, over the summary entry the keep
@@ -690,6 +725,205 @@ namespace KeePassGate.Host.Tests
             }
 
             into.Database.MergeIn(from.Database, method, null);
+        }
+
+        [Test]
+        public void A_keep_writes_into_the_kept_store_s_group_and_protects_its_own_key_again()
+        {
+            // `STORE.md` §606 and §628, for a store split and for a store set aside kept later.
+            var database = Split(out var ourKey, out var theirKey);
+            var groups = database.Database.RootGroup.GetGroups(true)
+                .Where(group => StoreFormat.IsGroupIdentifier(group.Uuid.UuidBytes))
+                .ToDictionary(group => KeyUnder(database, group), StringComparer.Ordinal);
+            Assert.That(groups.Keys, Is.EquivalentTo(new[] { ourKey, theirKey }), "a group for each store");
+            var authorities = groups.ToDictionary(
+                pair => pair.Key, pair => pair.Value.Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"), StringComparer.Ordinal);
+
+            foreach (var kept in new[] { ourKey, theirKey })
+            {
+                var aside = kept == ourKey ? theirKey : ourKey;
+                foreach (var authority in authorities.Values)
+                {
+                    authority.Strings.Set("KPG.Data", authority.Strings.Get("KPG.Data").WithProtection(false));
+                }
+
+                var untouched = groups[aside].Entries.Select(entry => entry.Uuid).ToList();
+                using (var reading = Store(database).Read())
+                {
+                    var listed = reading.Found.Select(key => key.Name).ToList();
+                    var answer = new AuthorityService(Store(database), NullGateLog.Instance).KeepStore(kept, listed, reading.State == StoreState.Split);
+                    Assert.That(answer.Succeeded, Is.True, answer.Message);
+                }
+
+                Assert.That(
+                    database.Database.RootGroup.GetGroups(true).Count(group => StoreFormat.IsGroupIdentifier(group.Uuid.UuidBytes)), Is.EqualTo(2), "no group made");
+                Assert.That(groups[aside].Entries.Select(entry => entry.Uuid), Is.EqualTo(untouched), "nothing written into the group of the store set aside");
+                Assert.That(authorities[kept].Strings.Get("KPG.Data").IsProtected, Is.True, "the kept store's key");
+                Assert.That(authorities[aside].Strings.Get("KPG.Data").IsProtected, Is.False, "an entry of the store set aside is left alone");
+            }
+        }
+
+        [Test]
+        public void Nothing_is_written_at_an_open_a_read_an_unlock_or_a_synchronize_over_a_store_a_write_would_repair()
+        {
+            // `STORE.md` §630. Each copy holds everything a write sets right: an entry edited, the
+            // key's content unprotected, and a recycle bin no version records.
+            var ours = Seeded();
+            ours.Save();
+            var theirs = Opened(ours);
+            Spoiled(theirs, "edited there");
+            Spoiled(ours, "edited here");
+            ours.Database.Modified = false;
+
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                chooser.AskWhichStoreToKeep = (choice, name) => throw new AssertionException("nothing is to be asked");
+                Untouched(ours, targets, chooser, false);
+
+                Merge(ours, theirs, PwMergeMethod.Synchronize);
+                Untouched(ours, targets, chooser, ours.Database.Modified);
+            }
+
+            Assert.That(_saves, Is.Zero);
+        }
+
+        /// <summary>An entry of the store edited, the key's content unprotected and a recycle bin made.</summary>
+        private static void Spoiled(TemporaryDatabase database, string title)
+        {
+            var name = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Profile);
+            name.CreateBackup(null);
+            name.Strings.Set(StoreComposer.Data, new KeePassLib.Security.ProtectedString(false, title));
+            name.Touch(true, false);
+            var authority = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Authority);
+            authority.Strings.Set(StoreComposer.Data, authority.Strings.Get(StoreComposer.Data).WithProtection(false));
+            var bin = new PwGroup(true, true, "Recycle Bin", PwIcon.TrashBin);
+            database.RootGroup.AddGroup(bin, true);
+            database.Database.RecycleBinEnabled = true;
+            database.Database.RecycleBinUuid = bin.Uuid;
+        }
+
+        /// <summary>That the store is served through every reader of it, and no entry changed.</summary>
+        private static void Untouched(TemporaryDatabase database, OpenDatabaseTargets targets, AuthorityChooser chooser, bool modified)
+        {
+            var before = Entries(database);
+            targets.Unlock(database.Path);
+            chooser.AskAll();
+            using (var served = targets.Current().Single())
+            {
+                Assert.That(served.Unavailable, Is.Null);
+                Assert.That(served.Admission(new string('a', 64)), Is.Null);
+            }
+
+            Assert.That(Entries(database), Is.EqualTo(before));
+            Assert.That(database.Database.Modified, Is.EqualTo(modified), "the database's mark");
+        }
+
+        /// <summary>Every entry with its place, its time, its revisions and its strings, and every deletion record.</summary>
+        private static List<string> Entries(TemporaryDatabase database)
+        {
+            return database.RootGroup.GetEntries(true)
+                .Select(entry => string.Join(
+                    "\n",
+                    new[]
+                    {
+                        entry.Uuid.ToHexString(), entry.ParentGroup.Uuid.ToHexString(),
+                        entry.LastModificationTime.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        entry.History.UCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    }.Concat(entry.Strings.Select(pair => pair.Key + "=" + pair.Value.IsProtected + ":" + pair.Value.ReadString()))))
+                .Concat(database.Database.DeletedObjects.Select(deleted => deleted.Uuid.ToHexString()))
+                .ToList();
+        }
+
+        /// <summary>The name of the store key whose authority lies in this group.</summary>
+        private static string KeyUnder(TemporaryDatabase database, PwGroup group)
+        {
+            var held = group.Entries.Select(entry => entry.Uuid.ToHexString().ToLowerInvariant()).ToList();
+            using (var reading = Store(database).Read())
+            {
+                return reading.Found.Select(key => key.Name).Single(name =>
+                {
+                    using (var alone = reading.AsIf(name))
+                    {
+                        return alone.InForce.Records.Any(record => record.Is(StoreKinds.Authority) && held.Contains(record.Hex));
+                    }
+                });
+            }
+        }
+
+        [Test]
+        public void A_bin_only_the_store_set_aside_records_stays_out_of_reach()
+        {
+            // `STORE.md` §619 and §649: each copy's Create made a bin of its own, and a synchronize
+            // keeps the bin of a single copy.
+            var ours = MadeApart(out var theirs);
+            var ourKey = KeyOf(ours);
+            var theirBin = KdbxVault.Bin(theirs.Database, theirs.RootGroup).Uuid;
+            Assume.That(theirBin, Is.Not.EqualTo(ours.Database.RecycleBinUuid));
+            theirs.Save();
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+            Assume.That(ours.Database.RecycleBinUuid, Is.Not.EqualTo(theirBin));
+            Assume.That(ours.RootGroup.FindGroup(theirBin, true), Is.Not.Null, "an ordinary group from now on");
+
+            KeptAtTheMainWindow(ours, ourKey);
+
+            var vault = new KdbxVault(ours.Database, new DatabaseWriter(CurrentThread.Instance, saved => { }, null, null, null), TestTags.Fixed, null);
+            Assert.That(vault.Group(theirBin.ToHexString()), Is.Null, "served by no route");
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(theirBin.UuidBytes)), "recorded in the store kept");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_later_keep_leaves_a_released_bin_released_and_takes_over_a_bin_recorded_since(bool keepDeleted)
+        {
+            // `STORE.md` §619: the bin of the store set aside is taken over by the keep and then
+            // released. Its own copy goes on writing and records another bin there, and a third
+            // store arrives, so the operator is asked again. The keep's own record may be gone by
+            // hand, the summary entry carrying it.
+            var ours = MadeApart(out var theirs);
+            var ourKey = KeyOf(ours);
+            var theirBin = KeePassGate.Hex.Of(theirs.Database.RecycleBinUuid.UuidBytes);
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+            KeptAtTheMainWindow(ours, ourKey);
+            StoreAct release;
+            using (var reading = Store(ours).Read())
+            {
+                var former = BinActs.Releasable(reading).Single(bin => bin.Group == theirBin);
+                release = BinActs.Release(reading, former.Group, former.Standing, former.Lost);
+            }
+
+            Assert.That(Store(ours).Write(new[] { release }).Taken, Is.True);
+            if (keepDeleted)
+            {
+                var kept = ours.RootGroup.GetEntries(true).Single(
+                    entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Kept && entry.Strings.ReadSafe(StoreComposer.Data).Contains(KeyOf(theirs)));
+                kept.ParentGroup.Entries.Remove(kept);
+                ours.Database.DeletedObjects.Add(new PwDeletedObject(kept.Uuid, DateTime.UtcNow));
+            }
+
+            var later = new PwGroup(true, true, "Later bin", PwIcon.TrashBin);
+            theirs.RootGroup.AddGroup(later, true);
+            theirs.Database.RecycleBinUuid = later.Uuid;
+            theirs.Database.RecycleBinChanged = ours.Database.RecycleBinChanged.AddDays(-1);
+            StoreSeeds.Name(Store(theirs), "later");
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+
+            var third = Seeded();
+            third.RootGroup.Uuid = ours.RootGroup.Uuid;
+            Merge(ours, third, PwMergeMethod.Synchronize);
+            Assume.That(ours.Database.RecycleBinUuid, Is.Not.EqualTo(later.Uuid), "the later bin is an ordinary group here");
+
+            KeptAtTheMainWindow(ours, ourKey);
+
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.InForce.BinsOutOfReach, Has.No.Member(theirBin), "released, and not taken over again");
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(later.Uuid.UuidBytes)), "recorded since in the store set aside");
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(third.Database.RecycleBinUuid.UuidBytes)), "the third store's");
+            }
         }
 
         /// <summary>The key named kept through the real chooser and writer, answered by the test.</summary>

@@ -171,12 +171,13 @@ namespace KeePassGate.Host.Tests
             Assert.That(log.Infos, Is.Empty);
         }
 
-        [Test]
-        public void A_store_past_half_its_room_with_several_authorities_standing_logs_nothing_as_served()
+        [TestCase(3971, TestName = "A_store_past_half_its_room_with_several_authorities_standing_logs_nothing_as_served")]
+        [TestCase(7941, TestName = "A_store_with_no_room_and_several_authorities_standing_answers_undecided")]
+        public void A_store_short_of_room_with_several_authorities_standing_answers_undecided(int named)
         {
             Add(_group, Authority(One, 'a'));
             Add(_group, Authority(One, 'b'));
-            Add(_group, HeadNaming(3971));
+            Add(_group, HeadNaming(named));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
@@ -418,18 +419,20 @@ namespace KeePassGate.Host.Tests
         {
             // A connection can hold a target after the cache has let go of it at a lock, a pairing
             // for its whole budget: the key the kept forms hold is overwritten then, and the
-            // readings go on, keeping nothing.
+            // readings go on under a root already read, keeping nothing.
             Add(_group, Authority(One, 'a'));
-            var readings = Readings(CurrentThread.Instance);
-            readings.Now();
-            var keys = KeptKeys(readings);
-            Assume.That(keys, Is.Not.Empty);
+            using (var readings = Readings(CurrentThread.Instance))
+            {
+                readings.Now();
+                var keys = KeptKeys(readings);
+                Assume.That(keys, Is.Not.Empty);
 
-            readings.Forget();
+                readings.Dispose();
 
-            Assert.That(keys.SelectMany(key => key), Is.All.EqualTo(0), "the key kept is overwritten");
-            Assert.That(readings.Now().Found(One, Two), Is.EqualTo(1), "the readings go on");
-            Assert.That(KeptKeys(readings), Is.Empty, "and keep nothing");
+                Assert.That(keys.SelectMany(key => key), Is.All.EqualTo(0), "the key kept is overwritten");
+                Assert.That(readings.Now(_database.Database, _database.Database.RootGroup).Found(One, Two), Is.EqualTo(1), "the readings go on");
+                Assert.That(KeptKeys(readings), Is.Empty, "and keep nothing");
+            }
         }
 
         [Test]
@@ -479,10 +482,10 @@ namespace KeePassGate.Host.Tests
         {
             // A change's turn on KeePass's thread, where every question used to read afresh: the
             // lookup of its node, and the client read again inside the rules, `ClientCredentials`,
-            // which asks whether the store holds the gate back. A database that keeps no recycle
+            // which asks whether the store holds the gate back. A database that names no recycle
             // bin, since a change that leaves a bin no version holds is taken back under a store
             // that holds the gate back, `STORE.md` §619, and what this counts is the turn's readings.
-            _database.Database.RecycleBinEnabled = false;
+            _database.Database.RecycleBinUuid = PwUuid.Zero;
             var entry = new PwEntry(true, true);
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "an invented service"));
             _database.RootGroup.AddEntry(entry, true);

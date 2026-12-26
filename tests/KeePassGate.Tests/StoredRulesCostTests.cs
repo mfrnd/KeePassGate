@@ -21,12 +21,13 @@ namespace KeePassGate.Tests
     /// -c Release --filter FullyQualifiedName~StoredRulesCostTests`, and read the output, each line
     /// of which names the configuration it was built in.
     ///
-    /// A version's `after` grows by an identifier for each edit and each renewal and is never
-    /// pruned, while the walk never reads it: so a store of a row at each of many nodes, each
-    /// version naming many identifiers, the reading made once, and then, the median and the worst
-    /// of 21 after a first, the rules of that reading worked out and the walk run at every node,
-    /// timed and with the bytes allocated beside the time. Allocations are counted for the
-    /// application domain, which is why the fixture runs with nothing beside it.
+    /// A version's `after` grows by an identifier for each edit and each renewal until a
+    /// compaction's ledger names them, and the walk never reads it: so a store of a row at each
+    /// of many nodes, each version naming many identifiers, the reading made once, and then, the
+    /// median and the worst of 21 after a first, the rules of that reading worked out and the
+    /// walk run at every node, timed and with the bytes allocated beside the time. Allocations
+    /// are counted for the application domain, which is why the fixture runs with nothing beside
+    /// it. `StoredRulesTests` holds that a walk leaves the lists unparsed.
     /// </remarks>
     [TestFixture]
     [Explicit("a measurement to read, not a gate to pass")]

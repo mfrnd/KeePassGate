@@ -16,10 +16,15 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// The bin as a reading of the store finds it, for every write planned over that reading:
-        /// the group the database names, where it keeps a bin and the tree holds that group, and
-        /// otherwise, where it keeps a bin, an identifier drawn for the bin a store started makes.
+        /// the group the database names, where the tree holds that group, and otherwise, where the
+        /// recycle bin is switched on, an identifier drawn for the bin a store started makes.
         /// </summary>
         /// <remarks>
+        /// **A group named is recorded with the recycle bin switched off as well.** KeePass's
+        /// settings dialog leaves the group named when the switch goes off, and the group still
+        /// holds what was deleted into it, so it is served by no route, `KdbxVault.Bin`, and has
+        /// to stay so once the database names another group. Only making a bin asks the switch.
+        ///
         /// **A bin that is a group of the store, or sits inside one, is no bin to record**: it is
         /// out of reach as the store is, `STORE.md` §633, in an arrangement §637 names as
         /// unsupported, and a record of it would offer the store's own group for release on the
@@ -28,18 +33,15 @@ namespace KeePassGate.Bridge
         public static StoreRecycleBin Of(PwDatabase database)
         {
             var root = database == null ? null : database.RootGroup;
-            if (root == null || !database.RecycleBinEnabled)
-            {
-                return StoreRecycleBin.None();
-            }
-
             var bin = KdbxVault.Bin(database, root);
-            if (bin == null)
+            if (bin != null)
             {
-                return StoreRecycleBin.Making(new PwUuid(true).UuidBytes);
+                return Recordable(bin) ? StoreRecycleBin.Of(bin.Uuid.UuidBytes) : StoreRecycleBin.None();
             }
 
-            return Recordable(bin) ? StoreRecycleBin.Of(bin.Uuid.UuidBytes) : StoreRecycleBin.None();
+            return root != null && database.RecycleBinEnabled
+                ? StoreRecycleBin.Making(new PwUuid(true).UuidBytes)
+                : StoreRecycleBin.None();
         }
 
         /// <summary>Whether a write of the plugin's own records this bin: every bin but a group of the store.</summary>

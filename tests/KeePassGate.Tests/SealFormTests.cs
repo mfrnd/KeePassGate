@@ -177,6 +177,45 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Only_rules_and_switches_are_counted_among_the_rules_that_grant_nothing()
+        {
+            // An answer to a renewal and a recycle bin are held in versions too, and the lost
+            // ledger named an earlier version of each.
+            var client = new string('c', 64);
+            var objects = new Dictionary<string, string>
+            {
+                { StoreComposer.RowObject(Node, "ops"), "row:R" },
+                { StoreComposer.SwitchObject(Node), "sw:deny" },
+                { RenewalText.ObjectOf(client), RenewalText.Forever },
+                { "bin:" + new string('5', 32), StoreBins.Held },
+            };
+            var store = new ComposedStore(One);
+            var trimmed = new List<string>();
+            var items = new List<string>();
+            foreach (var pair in objects)
+            {
+                var earlier = StoreComposer.RuleVersion(One, pair.Key, pair.Value);
+                var standing = StoreComposer.RuleVersion(One, pair.Key, pair.Value, new string('7', 32));
+                store.Deleted.Add(earlier.Identifier);
+                store.Add(standing);
+                trimmed.Add(earlier.Hex);
+                items.Add(StoreComposer.RuleVersionItem(standing, pair.Key, pair.Value, new string('7', 32)));
+            }
+
+            store.RestateAll(items);
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, trimmed.OrderBy(hex => hex, StringComparer.Ordinal).ToArray()));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, key => null);
+                Assert.That(rows.Count(row => row.Kind != "Ledger of replaced entries"), Is.EqualTo(4), "each object in a row of its own");
+                Assert.That(rows.Select(row => row.Of + " | " + row.After), Has.Member("4 deletion records of versions | 2 rules grant nothing until set again"));
+            }
+        }
+
+        [Test]
         public void A_rule_only_some_of_whose_lost_versions_were_deleted_is_counted_among_the_rules_that_grant_nothing()
         {
             // `STORE.md` §617 and §625: a version of the row the lost ledger named is deleted with
@@ -395,10 +434,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_decision_whose_subject_the_database_names_nowhere_is_a_row_of_its_kind_with_every_deletion_record_in_its_tooltip()
         {
-            // `STORE.md` §611 and §625: a revocation told by two deletion records, a retirement
-            // and a removal, each of a subject no record or item names, which the seal restates
-            // with no subject; and a revocation an item with no subject already carries, which no
-            // deletion record alone tells of.
+            // `STORE.md` §611 and §625: a revocation told by two deletion records, a retirement,
+            // a removal and a certificate taken away, each of a subject no record or item names,
+            // which the seal restates with no subject; and a revocation an item with no subject
+            // already carries, which no deletion record alone tells of.
             var store = new ComposedStore(One);
             store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
             var revocation = StoreComposer.IdentifierOf(One, "revoked", "client:" + Hex('c'), 0, new string('5', 64));
@@ -406,7 +445,8 @@ namespace KeePassGate.Tests
             var retirement = StoreComposer.IdentifierOf(One, "retired", "authority:" + Hex('9'), 0, new string('5', 64));
             var removal = StoreComposer.IdentifierOf(One, "removed", "profile:reader", 0, new string('5', 64));
             var carried = StoreComposer.IdentifierOf(One, "revoked", "client:" + Hex('d'), 0, new string('5', 64));
-            foreach (var deleted in new[] { revocation, again, retirement, removal, carried })
+            var withdrawal = StoreComposer.IdentifierOf(One, "withdrawn", "certificate:" + Hex('b'), 0, new string('5', 64));
+            foreach (var deleted in new[] { revocation, again, retirement, removal, withdrawal, carried })
             {
                 store.Deleted.Add(deleted);
             }
@@ -423,6 +463,7 @@ namespace KeePassGate.Tests
                         "Summary entry | height 9 | named as replaced",
                         "Revocation | a client named nowhere | restated, stays in force",
                         "Removal of a name | a name held nowhere | restated, stays in force",
+                        "Certificate taken away | a certificate named nowhere | restated, stays in force",
                         "Retirement | an authority named nowhere | restated, stays in force",
                     }));
                 var revoked = rows.Single(row => row.Kind == SealRows.Revocation);
@@ -430,6 +471,7 @@ namespace KeePassGate.Tests
                 Assert.That(revoked.Tip, Does.Not.Contain(StoreComposer.HexOf(carried)), "the revocation an item carries is no row");
                 Assert.That(rows.Single(row => row.Kind == SealRows.Retirement).Tip, Does.StartWith(StoreComposer.HexOf(retirement)));
                 Assert.That(rows.Single(row => row.Kind == SealRows.Removal).Tip, Does.StartWith(StoreComposer.HexOf(removal)));
+                Assert.That(rows.Single(row => row.Kind == SealRows.Withdrawn).Tip, Does.StartWith(StoreComposer.HexOf(withdrawal)));
             }
         }
 

@@ -82,7 +82,6 @@ namespace KeePassGate.Host.Tests.Live
             return directory;
         }
 
-
         /// <summary>
         /// The window's rectangle once it has stopped changing.
         /// </summary>

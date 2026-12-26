@@ -154,17 +154,22 @@ namespace KeePassGate.Tests
             Assert.That(Checks(One, over.Strings), Is.False);
         }
 
-        [Test]
-        public void A_string_beyond_the_ceiling_is_never_read()
+        [TestCase("KPG.Kind")]
+        [TestCase("KPG.Data")]
+        [TestCase("KPG.Mac")]
+        [TestCase("KPG.S.0001")]
+        [TestCase("KPG.W.0001")]
+        public void A_string_beyond_the_ceiling_is_never_read(string field)
         {
             // Its length is asked first, so a giant string of a stranger's entry costs a hold
             // nothing but that question.
             var giant = new Dictionary<string, string>
             {
                 { "KPG.Kind", "revoked" },
-                { "KPG.Data", new string('x', StoreFormat.MaxStringLength + 1) },
+                { "KPG.Data", "{}" },
                 { "KPG.Mac", "00" },
             };
+            giant[field] = new string('x', StoreFormat.MaxStringLength + 1);
 
             Read(_versions.Candidate(Authority(One, 'a')), _versions.Candidate(Identifier(0x44), giant));
 

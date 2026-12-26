@@ -29,8 +29,9 @@ namespace KeePassGate.Store
     /// pass over, damaged, under a key the operator did not keep, or stripped of its strings, is
     /// recognized all the same. What follows is that an ordinary entry whose identifier happens to
     /// begin with a tag is taken for a record as well, which a random identifier meets about once
-    /// in 17 million entries for each kind and each store key the file holds, `STORE.md` §621. A
-    /// copy of a record is recognized by its content instead, since a copy's identifier is new.
+    /// in 17 million entries for each kind and each store key the file holds, `STORE.md` §621, and
+    /// which the maker of a file merged in can choose, §633. A copy of a record is recognized by
+    /// its content instead, since a copy's identifier is new.
     /// </remarks>
     public static class StoreFormat
     {
@@ -113,8 +114,7 @@ namespace KeePassGate.Store
         /// carries a number of its own, and that is what tells its store apart from the release's.
         /// It moves in the very change that alters the form, and `StoreKindsTests` holds it beside
         /// a description of that form, so the change cannot be made without the description and
-        /// the number being looked at together. Release 0.3.0 states 1, and the object of a
-        /// recycle bin, `STORE.md` §619, moved it to 2. A patch release never moves it.
+        /// the number being looked at together. A patch release never moves it.
         /// </remarks>
         public const int Number = 2;
 
@@ -235,8 +235,8 @@ namespace KeePassGate.Store
         /// <remarks>
         /// Where two kinds' tags meet under a key, a deletion record of the first reads as a
         /// deletion record of the second, and a deletion of an admission the plugin makes would
-        /// read as a revocation of its client. Two tags of the first format meet about once in
-        /// 300,000 draws, so the loop rarely runs twice.
+        /// read as a revocation of its client. Two tags of the kinds the format holds meet about
+        /// once in 250,000 draws, so the loop rarely runs twice.
         /// </remarks>
         internal static byte[] NewKey(Func<byte[]> draw)
         {
@@ -385,8 +385,9 @@ namespace KeePassGate.Store
         /// </summary>
         /// <remarks>
         /// That text holds no line feed, and every other text the store puts under a key holds
-        /// one, so a name is no tag, no subject hash and no check. Nobody computes it who has not
-        /// held the key, so a file from somebody who does not hold a key cannot name it.
+        /// one, so a name is no tag, no subject hash and no check. Computing it takes the key, and
+        /// a keep record needs the whole of it. The plugin therefore writes and shows it outside the
+        /// database only shortened, `CertificateDigest.Shorten`.
         /// </remarks>
         public static string KeyName(byte[] key)
         {

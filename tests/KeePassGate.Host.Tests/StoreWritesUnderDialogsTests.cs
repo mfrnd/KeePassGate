@@ -41,6 +41,9 @@ namespace KeePassGate.Host.Tests
         /// <summary>The dialog behind Tools, Database Tools, Database Maintenance, which nothing watches.</summary>
         private const string MaintenanceFormTypeName = "KeePass.Forms.DatabaseOperationsForm";
 
+        private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public
+                                              | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+
         private TemporaryDatabase _database;
         private GlobalWindowManagerWindows _windows;
         private GroupDialogs _dialogs;
@@ -105,6 +108,92 @@ namespace KeePassGate.Host.Tests
                 Names(calls.Where(call => IsList(call.DeclaringType) && removing.Contains(call.Name))),
                 Is.EqualTo(Words(removes)),
                 "what it removes from KeePass's lists");
+        }
+
+        [Test]
+        public void No_method_of_KeePass_but_those_listed_puts_anything_into_an_entry()
+        {
+            // The windows' own code is not all of it: `MainForm.OnEntryBinaryClick` and
+            // `MainForm.OnEntryOtpGenSettings` each take a copy before a window opens and put it
+            // back once the window has closed. So this is every method of KeePass outside the
+            // importers, which make new entries, and the library. A name that is new here has to
+            // be read for a copy it puts back over a write of the plugin's own.
+            var known = new[]
+            {
+                "Forms.DuplicationForm.ApplyTo",
+                "Forms.EditAutoTypeItemForm.ColorizeKeySeq",
+                "Forms.EditStringForm.OnBtnOK",
+                "Forms.MainForm.AddOrRemoveTagsToFromSelectedEntries",
+                "Forms.MainForm.OnEntryBinaryClick",
+                "Forms.MainForm.OnEntryMassSetIcon",
+                "Forms.MainForm.OnEntryOtpGenSettings",
+                "Forms.MainForm.OnToolsGeneratePasswordList",
+                "Forms.MainForm.OnToolsPwGenerator",
+                "Forms.MainForm.SetSelectedEntryColor",
+                "Forms.MainForm.SetSelectedEntryExpiry",
+                "Forms.OtpGeneratorForm.SaveSettings",
+                "Forms.PwEntryForm.BinImportFiles",
+                "Forms.PwEntryForm.OnBinAfterLabelEdit",
+                "Forms.PwEntryForm.OnBtnBinDelete",
+                "Forms.PwEntryForm.OnBtnHistoryRestore",
+                "Forms.PwEntryForm.OnBtnStrDelete",
+                "Forms.PwEntryForm.OnCtxBinNew",
+                "Forms.PwEntryForm.OpenSelBin",
+                "Forms.PwEntryForm.PerformStrMove",
+                "Forms.PwEntryForm.SaveEntry",
+                "Forms.PwEntryForm.UpdateEntryStrings",
+                "Forms.PwEntryForm.UpdateHistoryList",
+                "Util.EntryUtil.ImportOtpAuth",
+                "Util.EntryUtil.RemoveOtpSecrets",
+                "Util.EntryUtil.ReplaceHmacOtpPlaceholder",
+                "Util.EntryUtil.ReplaceNewPasswordPlaceholder",
+                "Util.MultipleValues.MultipleValuesEntryContext.EnsureStandardStrings",
+                "Util.MultipleValues.MultipleValuesEntryContext.MultiApplyStrings",
+                "Util.MultipleValues.MultipleValuesEntryContext.MultiInitStrings",
+                "Util.MultipleValues.MultipleValuesEntryContext.PrepareMod",
+                "Util.PwGeneratorUtil.GenerateAuto",
+                "Util.XmlUtil.EnsureStandardFieldsExist",
+                "Util.XmlUtil.PrepareModDbForMerge",
+            };
+
+            var callers = typeof(Plugin).Assembly.GetTypes()
+                .Where(type => type.FullName.StartsWith("KeePass.", StringComparison.Ordinal)
+                               && !type.FullName.StartsWith("KeePass.DataExchange.", StringComparison.Ordinal))
+                .SelectMany(type => type.GetMethods(Declared).Cast<MethodBase>().Concat(type.GetConstructors(Declared)))
+                .Where(method => method.GetMethodBody() != null && CallsOf(method).Any(PutsIntoAnEntry))
+                .Select(Written)
+                .Distinct();
+
+            Assert.That(callers, Is.EquivalentTo(known));
+        }
+
+        /// <summary>A method by its type and name, one the compiler made of an anonymous method by the method that holds it.</summary>
+        private static string Written(MethodBase method)
+        {
+            var type = method.DeclaringType;
+            while (type.DeclaringType != null && type.Name.StartsWith("<", StringComparison.Ordinal))
+            {
+                type = type.DeclaringType;
+            }
+
+            var end = method.Name.IndexOf('>');
+            var name = method.Name.StartsWith("<", StringComparison.Ordinal) && end > 0 ? method.Name.Substring(1, end - 1) : method.Name;
+            return type.FullName.Substring("KeePass.".Length) + "." + name;
+        }
+
+        /// <summary>Whether a method changes an entry's strings, history or attachments, or a dictionary of either.</summary>
+        private static bool PutsIntoAnEntry(MethodBase method)
+        {
+            var type = method.DeclaringType;
+            var ofEntry = new[] { "set_Strings", "set_History", "set_Binaries", "AssignProperties", "CreateBackup", "RestoreFromBackup" };
+            var ofDictionary = new[] { "Set", "Remove", "Clear", "EnableProtection" };
+            if (type == typeof(PwEntry))
+            {
+                return ofEntry.Contains(method.Name);
+            }
+
+            var dictionary = type == typeof(ProtectedStringDictionary) || type == typeof(ProtectedBinaryDictionary);
+            return dictionary && ofDictionary.Contains(method.Name);
         }
 
         [Test]
@@ -352,6 +441,65 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Keeping_an_authority_or_a_store_is_written_while_the_TAN_wizard_is_open(bool store)
+        {
+            // `STORE.md` §626: a keep saves nothing, so the wizard, which fills its group when it
+            // closes with OK, stands in the way of nothing.
+            string[] both = null;
+            string kept = null;
+            if (store)
+            {
+                StoreSeeds.Authority(Store());
+                using (var reading = Store().Read())
+                {
+                    kept = reading.Found.Single().Name;
+                }
+
+                _database.RootGroup.AddEntry(StoreEntries.Of(StoreRecordOfAnotherKey()), true);
+                Assert.That(StateNow(), Is.EqualTo(StoreState.Split));
+            }
+            else
+            {
+                both = StoreSeeds.Undecided(Store());
+            }
+
+            using (var wizard = new TanWizardForm())
+            {
+                wizard.InitEx(_database.Database, _database.RootGroup);
+                GlobalWindowManager.AddWindow(wizard);
+                try
+                {
+                    var written = store
+                        ? _writer.KeepStore(_database.Database, kept, FoundNow())
+                        : _writer.Keep(_database.Database, both[0], both);
+                    Assert.That(written.Succeeded, Is.True, written.Message);
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(wizard);
+                }
+            }
+
+            Assert.That(StateNow(), Is.EqualTo(StoreState.Whole));
+        }
+
+        private static StoreComposer.Composed StoreRecordOfAnotherKey()
+        {
+            var key = StoreComposer.Key("two");
+            var id = new string('b', 64);
+            return StoreComposer.Record(key, "authority", "authority:" + id, StoreComposer.Content(("id", id), ("storeKey", StoreComposer.HexOf(key))));
+        }
+
+        private string[] FoundNow()
+        {
+            using (var reading = Store().Read())
+            {
+                return reading.Found.Select(key => key.Name).ToArray();
+            }
+        }
+
         [TestCase("damaged entry")]
         [TestCase("summary entry")]
         [TestCase("tan wizard")]
@@ -575,10 +723,8 @@ namespace KeePassGate.Host.Tests
         /// </summary>
         private static IEnumerable<MethodBase> CallsIn(Type type)
         {
-            var declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public
-                           | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            var methods = type.GetMethods(declared).Cast<MethodBase>()
-                .Concat(type.GetConstructors(declared))
+            var methods = type.GetMethods(Declared).Cast<MethodBase>()
+                .Concat(type.GetConstructors(Declared))
                 .Where(method => method.GetMethodBody() != null);
             return methods.SelectMany(CallsOf)
                 .Concat(type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).SelectMany(CallsIn));

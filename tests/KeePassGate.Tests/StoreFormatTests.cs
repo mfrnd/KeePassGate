@@ -98,7 +98,7 @@ namespace KeePassGate.Tests
         public void A_kind_the_store_was_not_measured_with_has_the_tag_the_measured_function_gives(
             string kind, string underOne, string underTwo)
         {
-            Assert.That(StoreKinds.Find(kind), Is.Not.Null, kind + " is a kind of the first format");
+            Assert.That(StoreKinds.Find(kind), Is.Not.Null, kind + " is a kind of the format");
             Assert.That(Hex.Of(StoreFormat.Tag(One, kind)), Is.EqualTo(underOne));
             Assert.That(Hex.Of(StoreFormat.Tag(Two, kind)), Is.EqualTo(underTwo));
         }
@@ -348,15 +348,24 @@ namespace KeePassGate.Tests
         [TestCase("KPG.S.00001")]
         [TestCase("KPG.S.000a")]
         [TestCase("KPG.S.")]
-        public void A_version_holding_an_item_name_of_another_shape_fails(string name)
+        [TestCase("KPG.W.1")]
+        [TestCase("KPG.W.00001")]
+        [TestCase("KPG.W.000a")]
+        [TestCase("KPG.W.")]
+        public void A_version_holding_a_numbered_string_of_another_shape_fails(string name)
         {
-            // STORE.md §608: every string beginning `KPG.S.` is named with exactly four digits,
-            // or two sets of strings could give one text, and so one check.
+            // STORE.md §608: every string beginning `KPG.S.` or `KPG.W.` is named with exactly
+            // four digits, or two sets of strings could give one text, and so one check. The
+            // check is made with the string in it and with the string left out.
             var version = Version("head", HeadData, "bf2f4bac6006fa78067a1cebc3db7ab4c5f972403d31fd5076d7a84a1f9b5a03");
             version["KPG.S.0001"] = HeadItem;
-            version[name] = HeadItem;
             version["KPG.Mac"] = Hex.Of(Hmac(One, Text("head", HeadData, version)));
+            Assert.That(StoreVersions.Passes(One, version), Is.True);
 
+            version[name] = HeadItem;
+            Assert.That(StoreVersions.Passes(One, version), Is.False);
+
+            version["KPG.Mac"] = Hex.Of(Hmac(One, Text("head", HeadData, version)));
             Assert.That(StoreVersions.Passes(One, version), Is.False);
         }
 
@@ -424,7 +433,8 @@ namespace KeePassGate.Tests
         private static string Text(string kind, string data, IReadOnlyDictionary<string, string> version)
         {
             var text = new StringBuilder(kind + "\n" + data);
-            foreach (var name in version.Keys.Where(name => name.StartsWith("KPG.S.", StringComparison.Ordinal))
+            foreach (var name in version.Keys.Where(name =>
+                             name.StartsWith("KPG.S.", StringComparison.Ordinal) || name.StartsWith("KPG.W.", StringComparison.Ordinal))
                          .OrderBy(name => name, StringComparer.Ordinal))
             {
                 text.Append('\n').Append(name).Append('\n').Append(version[name]);

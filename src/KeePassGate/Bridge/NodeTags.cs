@@ -504,8 +504,9 @@ namespace KeePassGate.Bridge
                 }
                 finally
                 {
-                    // The hasher keeps the end of the value in a block of its own until it is
-                    // started again, whatever happened.
+                    // The hasher of some builds of .NET Framework 4.8 keeps the end of the value
+                    // in a block of its own until it is started again, `StoredBinaries`. Started
+                    // again whatever happened.
                     sha256.Initialize();
                 }
             }
@@ -585,8 +586,8 @@ namespace KeePassGate.Bridge
                 sha256.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
                 var digest = sha256.Hash;
 
-                // The hasher keeps the end of the value in a block of its own until it is
-                // started again, which the whole-value path above does for itself.
+                // The end of the value that the hasher may keep is cleared, as above, which the
+                // whole-value path does for itself.
                 sha256.Initialize();
                 return digest;
             }
@@ -660,8 +661,8 @@ namespace KeePassGate.Bridge
             var truncated = new byte[Width];
             Array.Copy(hash.Hash, truncated, Width);
 
-            // The hasher keeps the end of what it was fed in a block of its own, and the last
-            // parts of a tag are digests of values. Starting it again clears that block.
+            // The hasher may keep the end of what it was fed in a block of its own, as above, and
+            // the last parts of a tag are digests of values. Starting it again clears that block.
             hash.Initialize();
             return Hex.Of(truncated);
         }

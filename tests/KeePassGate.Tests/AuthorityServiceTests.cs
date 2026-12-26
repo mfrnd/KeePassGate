@@ -489,7 +489,7 @@ namespace KeePassGate.Tests
                 Assert.That(reading.Standing, Is.EqualTo(new[] { kept }));
             }
 
-            Assert.That(_log.Entries.Select(entry => entry.Message), Has.Some.EqualTo("store " + kept.Substring(0, 8) + " kept, keys set aside: 1"));
+            Assert.That(_log.Entries.Select(entry => entry.Message), Has.Some.EqualTo("store " + CertificateDigest.Shorten(kept) + " kept, keys set aside: 1"));
         }
 
         [Test]

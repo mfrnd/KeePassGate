@@ -31,11 +31,10 @@ namespace KeePassGate.Bridge
     /// again, and its text is never decrypted again. Nothing kept is an answer: every hold walks
     /// every entry and works everything else out again. The reading of the last hold is held
     /// until the next replaces it, and answers nothing after its hold, since no stamp is given
-    /// twice. What is kept goes, with its keys overwritten, when the cache lets go of the target
-    /// at a lock, a close or a change of what is served, <see cref="Forget"/>, even where a
-    /// connection still holds the target, as a pairing can for its whole budget: that connection
-    /// reads afresh from then on and keeps nothing but the rules a hold worked out, for that hold
-    /// alone.
+    /// twice. Everything kept goes, with its keys overwritten, when the cache of targets lets go of
+    /// the readings, <see cref="Dispose"/>, even where a connection still holds the target, as a
+    /// pairing can for its whole budget: that connection reads afresh from then on and keeps
+    /// nothing but the rules a hold worked out, for that hold alone.
     ///
     /// **Who reads and who writes, and no thread of KeePass's waits on a reading.** Two locks.
     /// `_gate` guards the fields that say what was read for which hold, and is never held while
@@ -43,10 +42,9 @@ namespace KeePassGate.Bridge
     /// next in their place, and is only ever tried, never waited for: a reading that finds it
     /// taken, which is one beside a hold that lapsed with its reading still going, reads with
     /// nothing kept and keeps nothing. So two readings never share a form they could change, a
-    /// reading in progress keeps no other waiting, and <see cref="Forget"/> and
-    /// <see cref="Dispose"/>, which KeePass's thread calls where the cache lets go at a lock and
-    /// a connection's thread calls where it held the target last, mark what is kept to go and
-    /// return, leaving the reading in progress to let go of it when it ends.
+    /// reading in progress keeps no other waiting, and <see cref="Dispose"/>, called on KeePass's
+    /// thread at a lock and on whichever thread finds a database no longer open, marks what is
+    /// kept to go and returns, leaving the reading in progress to let go of it when it ends.
     /// </remarks>
     internal sealed class StoreReadings : IDisposable
     {
@@ -54,11 +52,15 @@ namespace KeePassGate.Bridge
         private readonly object _work = new object();
         private readonly IReadHold _hold;
         private readonly IGateLog _log;
+
+        /// <summary>The database read, or null once the cache let go of the readings: nothing is kept from then on.</summary>
         private PwDatabase _database;
-        private bool _keepNothing;
         private StoreKept _kept = new StoreKept();
         private long _stamp;
         private StoreReading _reading;
+
+        // The newest hold that asked anything here.
+        private long _newest;
 
         // The change a thread of KeePass's is making, and its reading, `InTurn`.
         private int _turnThread;
@@ -336,6 +338,14 @@ namespace KeePassGate.Bridge
         /// hold's, or null where none is: with whether the thread is in a change's turn, and the
         /// stamp of the hold it is inside, 0 in a turn.
         /// </summary>
+        /// <remarks>
+        /// **A read whose hold lapsed ends here**, once a newer hold has asked: KeePass's thread
+        /// is held for a single read at a time, so the older hold is over and its read answers
+        /// `busy` whatever it finds. Read on, it would read the whole store at every question and
+        /// take the reading and the rules kept away from the newer hold, which would then read
+        /// them again with KeePass's thread held.
+        /// </remarks>
+        /// <exception cref="VaultUnsettled">The hold the calling thread is inside lapsed.</exception>
         private StoreReading Made(out bool inTurn, out long stamp)
         {
             var thread = Environment.CurrentManagedThreadId;
@@ -353,13 +363,19 @@ namespace KeePassGate.Bridge
             stamp = _hold.Stamp;
             lock (_gate)
             {
-                if (!inTurn && stamp != 0 && stamp == _stamp && _reading != null)
+                if (inTurn || stamp == 0)
                 {
-                    return _reading;
+                    return null;
                 }
-            }
 
-            return null;
+                if (stamp < _newest)
+                {
+                    throw new VaultUnsettled("the read took longer than KeePass's thread could be held for");
+                }
+
+                _newest = stamp;
+                return stamp == _stamp ? _reading : null;
+            }
         }
 
         /// <summary>
@@ -376,7 +392,7 @@ namespace KeePassGate.Bridge
                 {
                     _turnReading = reading;
                 }
-                else if (stamp != 0 && !_keepNothing)
+                else if (stamp != 0 && _database != null)
                 {
                     _stamp = stamp;
                     _reading = reading;
@@ -402,7 +418,7 @@ namespace KeePassGate.Bridge
         /// hold reads the store afresh and works its rules out again, and a reading that is kept
         /// for no hold, on KeePass's own thread outside a change, works its own out each time.
         ///
-        /// **Worked out once inside a hold whatever the cache was told.** Once <see cref="Forget"/>
+        /// **Worked out once inside a hold whatever the cache was told.** Once <see cref="Dispose"/>
         /// has let go of what is kept, no reading is kept from a question to the next, and a walk
         /// that asked for its rules at each level, for each profile and each verb, read the whole
         /// store each time with KeePass's thread held. So the rules are kept by the stamp of the
@@ -506,39 +522,21 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Keeps nothing from here on, and overwrites every key kept: what the cache does when it
-        /// lets go of the target at a lock, a close or a change of what is served, whoever still
-        /// holds the target. Readings go on, each reading afresh.
+        /// Overwrites every key kept and drops every form, or marks them to go with the reading
+        /// that holds them, which then lets go of them: never waited for. Called by the cache of
+        /// targets when it lets go of the readings, `OpenDatabaseTargets`, whoever still holds a
+        /// target over them.
         /// </summary>
         /// <remarks>
-        /// A connection can hold a target long after the cache has let go of it, a pairing for
-        /// the whole of its budget, and what was kept would otherwise outlast the lock that far.
+        /// A connection can hold a target long after that, a pairing for the whole of its budget,
+        /// and what was kept would otherwise outlast the lock that far. A question it still asks
+        /// under a root it has read is answered, from a reading made afresh.
         /// </remarks>
-        public void Forget()
-        {
-            lock (_gate)
-            {
-                _keepNothing = true;
-                _reading = null;
-                _stamp = 0;
-                LetRulesGo(0);
-            }
-
-            ClearIfLetGo();
-        }
-
-        /// <summary>
-        /// Overwrites every key kept and drops every form, or marks them to go with the reading
-        /// that holds them, which then lets go of them: never waited for. Called by whoever lets
-        /// go of the target last, which is KeePass's thread where the cache does at a lock or a
-        /// close, and a connection's thread where a connection held the target longer.
-        /// </summary>
         public void Dispose()
         {
             lock (_gate)
             {
                 _database = null;
-                _keepNothing = true;
                 _reading = null;
                 _stamp = 0;
                 LetRulesGo(0);
@@ -620,7 +618,7 @@ namespace KeePassGate.Bridge
             bool letGo;
             lock (_gate)
             {
-                letGo = _keepNothing;
+                letGo = _database == null;
             }
 
             if (!letGo || !Monitor.TryEnter(_work))

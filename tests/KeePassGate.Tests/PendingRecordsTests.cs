@@ -1219,7 +1219,7 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(pending.Sealed.Deleted, Is.EquivalentTo(new[] { first, second }));
-            Assert.That(pending.Sealed.Stopped, Does.StartWith("2 entries of the store have no version that passes"));
+            Assert.That(pending.Sealed.Stopped, Does.StartWith("entries of the store have no version that passes (2), the first "));
             Assert.That(
                 log.Entries.Select(entry => entry.Message),
                 Has.Some.Contains(CertificateDigest.Shorten(first)).And.Contains(CertificateDigest.Shorten(second)));

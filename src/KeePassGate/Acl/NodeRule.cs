@@ -41,10 +41,10 @@ namespace KeePassGate.Acl
     /// </summary>
     /// <remarks>
     /// **What a version names is read on first use**, and kept with the version. A version's
-    /// `after` grows by an identifier for each edit and each renewal and is never pruned, and the
-    /// walk never reads it, nor its `lost`: only the acts and the editor do. So a version the
-    /// reading holds keeps the texts of both as the store holds them, and nothing parses them at
-    /// a hold that only asks a rule.
+    /// `after` grows by an identifier for each edit and each renewal until a compaction's ledger
+    /// names them, and the walk never reads it, nor its `lost`: only the acts and the editor do.
+    /// So a version the reading holds keeps the texts of both as the store holds them, and nothing
+    /// parses them at a hold that only asks a rule.
     /// </remarks>
     public sealed class RuleVersion
     {

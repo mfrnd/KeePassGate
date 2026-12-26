@@ -62,6 +62,30 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_version_record_copied_or_under_a_key_set_aside_is_passed_over_and_a_damaged_one_stops_the_store()
+        {
+            // `STORE.md` §653. A copy under another identifier is passed over, whatever its number.
+            var above = Format(One, StoreFormat.Number + 1);
+            var copied = new ComposedStore(One);
+            copied.Add(new StoreComposer.Composed(StoreComposer.BytesOf(new string('7', 32)), above.Strings));
+            Assert.That(copied.Read().State, Is.EqualTo(StoreState.Whole), "a copy");
+
+            // A record with no version that passes is damage, though a summary entry still states
+            // the number.
+            var damaged = new ComposedStore(One);
+            var record = damaged.Add(Format(One, StoreFormat.Number));
+            damaged.Replace(record, StoreComposer.Content(("format", "9"), ("plugin", "9.0.0")));
+            Assert.That(damaged.Read().State, Is.EqualTo(StoreState.Stopped), "damage");
+
+            // A store raised above the plugin and set aside is passed over with its version record.
+            var again = new ComposedStore(One);
+            again.Add(StoreRecords.Authority(Two, 'b'));
+            again.Add(Format(Two, StoreFormat.Number + 1));
+            again.Restate(KeptItem(again.Kept(One, Two), Two));
+            Assert.That(again.Read().State, Is.EqualTo(StoreState.Whole), "under a key set aside");
+        }
+
+        [Test]
         public void A_deletion_record_with_the_tag_of_a_version_record_and_another_subject_tells_nothing()
         {
             var store = new ComposedStore(One);
@@ -85,6 +109,19 @@ namespace KeePassGate.Tests
             var item = new ComposedStore(One);
             item.Restate(StoreComposer.Item(("about", "x"), ("kind", "future")));
             Assert.That(item.Read().State, Is.EqualTo(StoreState.Outdated), "an item");
+
+            var restated = new ComposedStore(One);
+            restated.Restate(StoreComposer.Item(("client", new string('c', 64)), ("kind", "client")));
+            Assert.That(restated.Read().State, Is.EqualTo(StoreState.Outdated), "an item of a kind no item restates");
+
+            var itemObject = new ComposedStore(One);
+            itemObject.Restate(StoreComposer.Item(
+                ("after", string.Empty), ("doc", "x"), ("id", new string('0', 32)), ("kind", "version"), ("object", "future:" + new string('0', 32))));
+            Assert.That(itemObject.Read().State, Is.EqualTo(StoreState.Outdated), "an item of a version of an object of another type");
+
+            var kindless = new ComposedStore(One);
+            kindless.Restate(StoreComposer.Item(("about", "x")));
+            Assert.That(kindless.Read().State, Is.EqualTo(StoreState.Stopped), "an item with no kind is damage");
 
             var objectType = new ComposedStore(One);
             objectType.Add(StoreComposer.Record(

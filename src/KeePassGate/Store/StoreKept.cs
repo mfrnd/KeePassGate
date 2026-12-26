@@ -27,21 +27,35 @@ namespace KeePassGate.Store
     ///
     /// **Let go once**, by <see cref="Clear"/> or <see cref="Leave"/>, after which
     /// <see cref="LetGo"/> answers true: a reading that took forms from here refuses to answer
-    /// past that, since the keys of those forms may be overwritten.
+    /// past that, since the keys of those forms may be overwritten. Forms taken from another of
+    /// these count as let go with that other as well.
     /// </remarks>
     internal sealed class StoreKept
     {
         private readonly Dictionary<Slot, List<StoreChecked>> _forms = new Dictionary<Slot, List<StoreChecked>>();
+        private readonly StoreKept _lender;
+        private bool _letGo;
+
+        /// <summary>Starts with no forms of its own.</summary>
+        /// <param name="lender">What the reading made with these takes forms from, or null.</param>
+        public StoreKept(StoreKept lender = null)
+        {
+            _lender = lender;
+        }
 
         /// <summary>
-        /// Whether the forms were let go, by <see cref="Clear"/> or <see cref="Leave"/>.
+        /// Whether the forms were let go, by <see cref="Clear"/> or <see cref="Leave"/>, or those
+        /// they were taken from.
         /// </summary>
-        public bool LetGo { get; private set; }
+        public bool LetGo
+        {
+            get { return _letGo || (_lender != null && _lender.LetGo); }
+        }
 
         /// <summary>Overwrites every key held and drops every form.</summary>
         public void Clear()
         {
-            LetGo = true;
+            _letGo = true;
             foreach (var form in _forms.Values.SelectMany(forms => forms))
             {
                 form.Forget();
@@ -87,7 +101,7 @@ namespace KeePassGate.Store
         /// </summary>
         internal void Leave(StoreKept next)
         {
-            LetGo = true;
+            _letGo = true;
             var carried = new HashSet<StoreChecked>(next._forms.Values.SelectMany(forms => forms));
             foreach (var form in _forms.Values.SelectMany(forms => forms).Where(form => !carried.Contains(form)))
             {

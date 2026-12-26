@@ -45,15 +45,20 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §649 and §614: the line of a store kept names the authority the store
             // kept serves, the key kept, every key set aside and how many clients those admitted;
-            // the line of an authority kept names the authority.
-            _check.Admissions.StoreKept(Database, "aa", new[] { "bb", "cc" }, 3);
+            // the line of an authority kept names the authority. Every name of a key is shortened,
+            // since the whole name is all a keep record needs.
+            _check.Admissions.StoreKept(Database, new string('a', 64), new[] { new string('b', 64), new string('c', 64) }, 3);
             _check.Admissions.AuthorityKept(Database);
 
             var kept = _audit.Entries[0];
             Assert.That(kept.Decision, Is.EqualTo(AuditEntry.Kept));
             Assert.That(kept.Decision, Is.EqualTo("kept"));
             Assert.That(kept.Reason, Is.EqualTo("store kept"));
-            Assert.That(kept.Line(), Does.Contain("\"storeKey\":\"aa\"").And.Contain("\"setAside\":[\"bb\",\"cc\"]").And.Contain("\"clients\":3"));
+            Assert.That(
+                kept.Line(),
+                Does.Contain("\"storeKey\":\"" + new string('a', 16) + "\"")
+                    .And.Contain("\"setAside\":[\"" + new string('b', 16) + "\",\"" + new string('c', 16) + "\"]")
+                    .And.Contain("\"clients\":3"));
             Assert.That(kept.Line(), Does.Contain("\"database\":\"" + Database + "\""));
 
             var authority = _audit.Entries[1];

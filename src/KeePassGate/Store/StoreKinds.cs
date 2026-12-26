@@ -179,7 +179,7 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// Every kind of record the store's first format holds, as `STORE.md` §658 has them: the
+    /// Every kind of record the store's format holds, as `STORE.md` §658 has them: the
     /// table the reading reads every version by, and the guard tells a record by.
     /// </summary>
     /// <remarks>

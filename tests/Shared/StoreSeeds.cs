@@ -375,7 +375,6 @@ namespace KeePassGate.Testing
             return id;
         }
 
-
         /// <summary>
         /// A retirement of this authority holding the store key, as another copy's answer to which
         /// authority to keep brings it once the copies are synchronized.

@@ -585,6 +585,31 @@ namespace KeePassGate.Tests
             }));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_rule_taken_off_that_reached_the_store_under_the_dialog_is_renewed_by_no_press(bool box)
+        {
+            // `STORE.md` §617: the box cleared and a limit settled write anew the versions the tab
+            // showed. A narrower version that landed since is left to limit the profile.
+            var store = Store();
+            if (box)
+            {
+                Put(store, SwitchOf(N), "sw:deny");
+            }
+
+            var seen = Put(store, RowOf(N, "pf"), "off:R");
+            var shown = Shown(store);
+            var landed = Put(store, RowOf(N, "pf"), "off:L");
+
+            var act = Act(store, box ? Box(false, shown, ("pf", "RU")) : Rows(Settle("pf", "RU", shown)));
+
+            Assert.That(
+                Written(act).Where(version => version.Object == RowOf(N, "pf")),
+                Is.EqualTo(new[] { (RowOf(N, "pf"), "off:RU", Sorted(seen.Hex)) }));
+            Write(store, act);
+            Assert.That(Standing(store, RowOf(N, "pf")), Is.EqualTo(new[] { "off:L", "off:RU" }), landed.Hex + " stands beside");
+        }
+
         [Test]
         public void The_box_cleared_renews_off_deny_to_nothing_where_nothing_arrives()
         {
@@ -1518,6 +1543,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_tree_below_a_node_is_asked_for_only_where_the_act_changes_what_the_node_gives()
+        {
+            // `STORE.md` §617: a row that grants what arrives already changes nothing below.
+            var store = Store();
+            Put(store, RowOf(G, "pf"), "row:RL");
+
+            Assert.That(TreesAsked(store, "RL"), Is.Zero);
+            Assert.That(TreesAsked(store, "R"), Is.EqualTo(1));
+        }
+
+        [Test]
         public void The_box_ticked_and_cleared_above_leaves_a_limit_below_and_carries_the_version_that_followed()
         {
             // `STORE.md` §617: the root grants RL; under G, N took its rule off recording R, which
@@ -2412,6 +2448,30 @@ namespace KeePassGate.Tests
                 var above = tree.Above(node);
                 return RuleActs.Of(reading, node, above == null ? null : (Func<StoredRules, IAclNode>)(_ => Nodes(reading, tree, new[] { above })[above]), _ => tree, changes, out left);
             }
+        }
+
+        /// <summary>The number of times an OK at N asks for the tree below it, for a row of this mask.</summary>
+        private static int TreesAsked(MemoryStore store, string mask)
+        {
+            var tree = Three();
+            var tab = Tab(store, N, tree);
+            var asked = 0;
+            using (var reading = store.Read())
+            {
+                RuleActs.Of(
+                    reading,
+                    N,
+                    (Func<StoredRules, IAclNode>)(_ => Nodes(reading, tree, new[] { G })[G]),
+                    _ =>
+                    {
+                        asked++;
+                        return tree;
+                    },
+                    Rows(Set("pf", mask, tab.Shown, tab.Below)),
+                    out _).Forget();
+            }
+
+            return asked;
         }
 
         /// <summary>

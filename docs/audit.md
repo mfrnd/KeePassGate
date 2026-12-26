@@ -292,9 +292,10 @@ passed. `written` and `deleted` are lists, empty where the seal wrote or deleted
 into the database, and never on **Cancel**: every client of the earlier store stops being admitted
 at once. The line has `decision` `started`, `reason` `store started again`, and `admissionKey`,
 `clientKey`, `operation`, `node` and `decidedAt` as `null`; its `database` is the authority the new
-store serves. Three members of its own follow: `storeKey`, the name of the new store's key, a
-digest of the key that tells nothing of it; `setAside`, the name of every key the start set aside;
-and `clients`, how many clients the earlier store admitted, counted as the Clients page and the
+store serves. Three members of its own follow: `storeKey`, the first 16 characters of the name of
+the new store's key, as the plugin's log writes it; `setAside`, the same of every key the start set
+aside; and `clients`, how many clients the earlier store admitted, counted as the Clients page and
+the
 question Start store again asks count them: each client with an admission that gets in, none of
 whom the new store admits.
 
@@ -306,9 +307,13 @@ chosen with **Choose store** on the Store page into it, and never on **Cancel**:
 aside stop admitting their clients at once. The line has `decision` `kept`, `reason` `store
 kept`, and `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt` as `null`; its
 `database` is the authority the store kept serves, or `null` where it serves none. Three members
-of its own follow, as on the line of a start: `storeKey`, the name of the key kept; `setAside`, the
-name of every other key found; and `clients`, how many clients the stores under those keys
-admitted, each read as if its key were kept.
+of its own follow, as on the line of a start: `storeKey`, the first characters of the name of the
+key kept; `setAside`, the same of every other key found; and `clients`, how many clients stopped
+being admitted. A store that an earlier keep or start had set aside adds none.
+
+**A line written by an earlier version of the plugin can hold the whole name of a key.** The whole
+name tells nothing of the key, but a file made with it can set the database's own store aside when
+it is merged in. Such an audit file is best kept from people who cannot open the database.
 
 **An authority kept among several is written down the same way**, with `decision` and `reason`
 `authority kept` and its `database` the authority kept: once the answer to the question over

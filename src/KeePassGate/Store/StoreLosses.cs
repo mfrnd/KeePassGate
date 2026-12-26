@@ -87,10 +87,10 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// A revocation, a retirement or a removal of a name that deletion records alone tell of, about
-    /// a subject the file names nowhere, `STORE.md` §611: its kind, and the deletion records that
-    /// tell of it, which the seal's dialog shows. What the summary entry's item with no subject is
-    /// to hold of it is the reading's, `StoreInForce.Unnamed`.
+    /// A revocation, a retirement, a removal of a name or a certificate taken away that deletion
+    /// records alone tell of, about a subject the file names nowhere, `STORE.md` §611: its kind, and
+    /// the deletion records that tell of it, which the seal's dialog shows. The reading holds the
+    /// text that restates it, `StoreInForce`.
     /// </summary>
     internal sealed class StoreUnnamed
     {
@@ -100,7 +100,7 @@ namespace KeePassGate.Store
             Told = told;
         }
 
-        /// <summary>The kind of the decision: `revoked`, `retired` or `removed`.</summary>
+        /// <summary>The kind of the decision: `revoked`, `retired`, `removed` or `withdrawn`.</summary>
         public string Kind { get; private set; }
 
         /// <summary>The identifier of every deletion record that tells of it, ascending.</summary>
@@ -206,8 +206,8 @@ namespace KeePassGate.Store
         /// </summary>
         public IReadOnlyList<string> VersionDeletions { get; private set; }
 
-        /// <summary>How many objects of <see cref="Lost"/> refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
-        public int LostToDeletions { get; private set; }
+        /// <summary>The objects of <see cref="Lost"/> that refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
+        public IReadOnlyList<string> LostToDeletions { get; private set; }
 
         /// <summary>
         /// Every object the deletion record of a damaged version would make refuse once the seal
@@ -252,6 +252,11 @@ namespace KeePassGate.Store
             var inForce = reading.InForce;
             var notRestated = inForce.NotRestated();
             var found = new HashSet<string>(reading.Found.Select(key => key.Name), StringComparer.Ordinal);
+            // The versions in force by object. A version a ledger in force names is out of force,
+            // and the seal's version names it nowhere: the ledger names it already, `STORE.md` §617.
+            var inForceOf = inForce.Versions.Values
+                .Where(version => version.InForce && !inForce.OutByLedger(version.Id))
+                .ToLookup(version => version.Object, StringComparer.Ordinal);
             var losses = new StoreLosses
             {
                 Reason = reading.Reason,
@@ -277,7 +282,7 @@ namespace KeePassGate.Store
                     .ToList(),
                 Unnamed = inForce.UnnamedByDeletion,
                 Withdrawn = inForce.WithdrawnByDeletion.OrderBy(statement => statement.Key, StringComparer.Ordinal).ToList(),
-                Lost = inForce.Objects.Where(objectText => inForce.LostOf(objectText).Count > 0).Select(objectText => Loss(inForce, objectText)).ToList(),
+                Lost = inForce.Objects.Where(objectText => inForce.LostOf(objectText).Count > 0).Select(objectText => Loss(inForce, inForceOf, objectText)).ToList(),
                 RefusesAfter = inForce.RefusesAfter,
                 LedgerDeletions = inForce.LostLedgers,
                 LedgerLost = inForce.LostLedgers.Count > 0 || reading.Damaged.Any(damaged => damaged.Kind == StoreKinds.Replaced),
@@ -290,7 +295,7 @@ namespace KeePassGate.Store
                 return StoreId.TryParse(hex, out identifier) && deleted.Contains(identifier);
             };
             losses.VersionDeletions = Ascending(losses.Lost.SelectMany(loss => loss.Lost).Where(isDeleted).Distinct(StringComparer.Ordinal));
-            losses.LostToDeletions = losses.Lost.Count(loss => loss.Lost.Any(isDeleted));
+            losses.LostToDeletions = losses.Lost.Where(loss => loss.Lost.Any(isDeleted)).Select(loss => loss.Object).ToList();
 
             var stops = new List<StoreStop>();
             if (inForce.HeadsInForce.Count == 0)
@@ -330,22 +335,18 @@ namespace KeePassGate.Store
         /// object in force and what those name there, and in `lost` what was lost and what those
         /// name there, but what `after` names, `STORE.md` §625.
         /// </summary>
-        private static StoreLoss Loss(StoreInForce inForce, string objectText)
+        /// <param name="inForceOf">The versions in force of each object.</param>
+        private static StoreLoss Loss(StoreInForce inForce, ILookup<string, StoreNaming> inForceOf, string objectText)
         {
-            // A version a ledger in force names is out of force, and the seal's version names it
-            // nowhere: the ledger names it already, `STORE.md` §617.
-            var inForceOf = inForce.Versions.Values
-                .Where(version => version.InForce && !inForce.OutByLedger(version.Id) && string.Equals(version.Object, objectText, StringComparison.Ordinal))
-                .ToList();
             var after = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var version in inForceOf)
+            foreach (var version in inForceOf[objectText])
             {
                 after.Add(version.Id);
                 after.UnionWith(Listed(version.After));
             }
 
             var settles = new SortedSet<string>(inForce.LostOf(objectText), StringComparer.Ordinal);
-            foreach (var version in inForceOf)
+            foreach (var version in inForceOf[objectText])
             {
                 settles.UnionWith(Listed(version.Lost));
             }

@@ -16,8 +16,7 @@ namespace KeePassGate.Tests
     /// of <see cref="StoreFormat"/>. A change to a row, a member, a form, a ceiling, the check or
     /// the layout of an identifier fails this test until the text below is changed with it, and
     /// the text is changed together with <see cref="StoreFormat.Number"/>, or with a stated reason
-    /// why the form is the same. Release 0.3.0 states 1, and the object of a recycle bin moved it
-    /// to 2, `STORE.md` §619. A pull request that brings a kind's meaning adds that kind's
+    /// why the form is the same. A pull request that brings a kind's meaning adds that kind's
     /// further members to its line.
     /// </remarks>
     [TestFixture]

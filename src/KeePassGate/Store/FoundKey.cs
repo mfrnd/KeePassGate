@@ -91,8 +91,10 @@ namespace KeePassGate.Store
         ///
         /// **Asked only while a reading is made**, by `StoreInForce` on the thread making it: a
         /// gate's reading holds the forms it reuses under `StoreReadings`' lock on its work, one
-        /// reading at a time, and a reading beside it, or made afresh, asks only forms of its own.
-        /// Nothing asks a reading handed out for a subject, so the cache has no lock.
+        /// reading at a time, and a reading beside it, or made afresh, asks forms of its own. A
+        /// reading made from another asks that reading's as well, which was made afresh and is
+        /// used on the same thread. Nothing asks a reading handed out for a subject, so the cache
+        /// has no lock.
         /// </remarks>
         public string Subject(string subject)
         {

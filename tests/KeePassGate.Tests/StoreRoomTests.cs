@@ -263,7 +263,7 @@ namespace KeePassGate.Tests
 
             Assert.That(
                 room.Grown,
-                Does.Contain("3972").And.Contain("131075").And.Contain("262144").And.Contain("9999")
+                Does.Contain("3972").And.Contain("131143").And.Contain("262144").And.Contain("9999")
                     .And.Contain(room.Writes.ToString(CultureInfo.InvariantCulture)));
         }
 

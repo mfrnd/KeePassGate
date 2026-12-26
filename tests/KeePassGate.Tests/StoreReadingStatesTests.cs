@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using KeePassGate.Diagnostics;
@@ -100,6 +101,34 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_record_that_passes_its_check_and_does_not_read_as_its_kind_is_damage_and_stops_the_store()
+        {
+            // `STORE.md` §658 and §607: written under the store key, and a member its kind reads
+            // is missing or out of form, or the version is beyond a ceiling of the reader.
+            var node = "rule:" + new string('1', 32);
+            var members = Enumerable.Range(0, KeePassGate.Transport.JsonBody.MaxMembers - 1).Select(index => ("m" + index, "x")).ToArray();
+            var records = new Dictionary<string, StoreComposer.Composed>
+            {
+                { "a revocation of no client", StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("about", "x"))) },
+                { "a version naming no identifier", Version(One, node, "not an identifier") },
+                {
+                    "a content of 33 members",
+                    StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(members.Concat(new[] { ("client", Hex('c')), ("over", "x") }).ToArray()))
+                },
+            };
+            foreach (var pair in records)
+            {
+                var store = new ComposedStore(One);
+                store.Add(pair.Value);
+
+                var reading = store.Read();
+
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), pair.Key);
+                Assert.That(reading.Damaged.Single().Hex, Is.EqualTo(pair.Value.Hex), pair.Key);
+            }
+        }
+
+        [Test]
         public void Every_entry_that_is_damage_is_held_with_the_kind_its_tag_names()
         {
             // `STORE.md` §621 and §625: what the seal deletes, each by its identifier and kind.
@@ -173,6 +202,7 @@ namespace KeePassGate.Tests
                 new[] { new string('1', 32) + "  " + new string('2', 32) },
                 new[] { (new string('a', 32) + " " + new string('b', 32)).ToUpperInvariant() },
                 new[] { string.Empty },
+                new[] { Names(StringHolds + 1) },
             };
             foreach (var strings in malformed)
             {
@@ -181,7 +211,7 @@ namespace KeePassGate.Tests
 
                 var reading = store.Read();
 
-                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), string.Join(" | ", strings));
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), string.Join(" | ", strings.Select(names => names.Substring(0, Math.Min(names.Length, 70)))));
                 Assert.That(reading.Damaged.Single().Hex, Is.EqualTo(ledger.Hex));
                 Assert.That(reading.Damaged.Single().Kind, Is.EqualTo("replaced"));
             }
@@ -200,6 +230,18 @@ namespace KeePassGate.Tests
             var whole = new ComposedStore(One);
             whole.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { new string('1', 32), new string('2', 32) }));
             Assert.That(whole.Read().State, Is.EqualTo(StoreState.Whole), "two strings, ascending across both");
+
+            var full = new ComposedStore(One);
+            full.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { Names(StringHolds) }));
+            Assert.That(full.Read().State, Is.EqualTo(StoreState.Whole), "a string as full as the plugin writes it");
+        }
+
+        /// <summary>The number of identifiers a string of a ledger holds at most, `STORE.md` §611.</summary>
+        private const int StringHolds = 7943;
+
+        private static string Names(int count)
+        {
+            return string.Join(" ", Enumerable.Range(1, count).Select(index => index.ToString("x32", CultureInfo.InvariantCulture)));
         }
 
         [Test]

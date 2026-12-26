@@ -23,14 +23,15 @@ namespace KeePassGate.Tests
     {
         private const string Nonce = "00112233445566778899aabbccddeeff";
 
-        [TestCase(300)]
-        [TestCase(1000)]
-        public void A_file_that_brings_a_key_for_each_of_its_entries_is_read_in_bounded_time(int count)
+        [Test]
+        public void A_file_that_brings_a_key_for_each_of_its_entries_is_read_in_bounded_time()
         {
-            // Entries each an authority under a key of its own. The second reading is what every
-            // hold after the first costs: what the checked forms keep answers it. Measured in
-            // Release at a millisecond for a thousand, where it was 19 seconds while the keys were
-            // each asked of every version, so the bound passes a slow machine and fails that growth.
+            // Entries each an authority under a key of its own. The first reading is the hold that
+            // meets the file, and the second every hold after it, answered by what the checked
+            // forms keep. With every key asked of every version the first took 10 to 15 seconds
+            // for a thousand keys, past the five a hold may run, and it takes under a tenth of a
+            // second here.
+            const int count = 1000;
             var versions = new StoreVersions();
             var candidates = Enumerable.Range(0, count).Select(index => versions.Candidate(Authority(index))).ToList();
 
@@ -52,7 +53,140 @@ namespace KeePassGate.Tests
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Split));
             Assert.That(again.State, Is.EqualTo(StoreState.Split));
-            Assert.That(secondTime, Is.LessThan(TimeSpan.FromSeconds(2)));
+            Assert.That(firstTime, Is.LessThan(TimeSpan.FromSeconds(3)));
+            Assert.That(secondTime, Is.LessThan(TimeSpan.FromSeconds(1)));
+        }
+
+        [Test]
+        public void The_tags_of_a_key_are_made_once_and_kept_with_its_form()
+        {
+            // `STORE.md` §649: a hold past the ceiling takes no digest. Two readings that share
+            // the checked forms share each key's tags, by the very object.
+            var versions = new StoreVersions();
+            var candidates = Enumerable.Range(0, StoreFormat.MaxKeys + 1).Select(index => versions.Candidate(Authority(index))).ToList();
+            var kept = new StoreKept();
+            var reading = StoreReading.Of(candidates, Array.Empty<byte[]>(), null, kept);
+            var tags = reading.Found.Select(key => key.Tags).ToList();
+
+            var again = StoreReading.Of(candidates, Array.Empty<byte[]>(), kept, new StoreKept());
+
+            Assert.That(again.Found, Has.Count.EqualTo(tags.Count));
+            for (var index = 0; index < tags.Count; index++)
+            {
+                Assert.That(again.Found[index].Tags, Is.SameAs(tags[index]));
+            }
+        }
+
+        [Test]
+        public void A_file_of_many_ledgers_and_deletion_records_is_read_in_bounded_time()
+        {
+            // A store under a key of its own that somebody made: thousands of ledgers, each naming
+            // a single identifier, and tens of thousands of deletion records under the tag of a
+            // version. It reads as any store does, and KeePass's thread is held for it. With each
+            // ledger asked about each identifier it took 7 seconds, and with a single list of
+            // their names a quarter of a second.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var tag = StoreComposer.Tag(key, "version");
+            var deletions = Enumerable.Range(0, 80000).Select(index => tag.Concat(Unplaced(index).Take(13)).ToArray()).ToList();
+            var candidates = new[] { versions.Candidate(Authority(0)) }
+                .Concat(Enumerable.Range(0, 8000).Select(index => versions.Candidate(
+                    StoreComposer.Ledger(key, new[] { Hex.Of(deletions[index]) }, Array.Empty<(string, string, string, string)>()))))
+                .ToList();
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce.Ledger.Present, Has.Count.EqualTo(8000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
+        }
+
+        [Test]
+        public void A_file_of_many_statements_under_a_single_identifier_is_read_in_bounded_time()
+        {
+            // A summary entry somebody made: 9,000 items of certificates taken away, each under the
+            // same identifier and naming a renewal of its own. Compared by their identifier alone
+            // they took every hold after the first 3.3 seconds, and by every text 40 milliseconds.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var certificate = new string('c', 64);
+            var items = Enumerable.Range(0, 9000)
+                .Select(index => StoreComposer.Item(
+                    ("certificate", certificate), ("id", new string('7', 32)), ("kind", "withdrawn"), ("renewed", index.ToString("x64", CultureInfo.InvariantCulture))))
+                .ToArray();
+            var candidates = new[] { versions.Candidate(Authority(0)), versions.Candidate(StoreRecords.Head(key, 1, string.Empty, items)) };
+            var first = new StoreKept();
+            StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), first);
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, Array.Empty<byte[]>(), first, new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.StatementsOf(certificate), Has.Count.EqualTo(9000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(1)));
+        }
+
+        [Test]
+        public void A_file_of_many_deletion_records_about_a_single_name_is_read_in_bounded_time()
+        {
+            // The first ten bytes of a removal tell the name it is about, and anybody who has
+            // opened the database can put them before any other six. 20,000 such deletion records
+            // compared pair by pair took 45 seconds, and once each 20 milliseconds.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var removal = StoreComposer.Record(key, "removed", "profile:reader", StoreComposer.Content(("name", "reader")));
+            var deletions = Enumerable.Range(0, 20000)
+                .Select(index => removal.Identifier.Take(10).Concat(StoreComposer.BytesOf(index.ToString("x12", CultureInfo.InvariantCulture))).ToArray())
+                .ToList();
+            var candidates = new[] { versions.Candidate(Authority(0)), versions.Candidate(removal), versions.Candidate(StoreRecords.Head(key, 1, string.Empty)) };
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce.RemovalsByDeletion, Has.Count.EqualTo(20000));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
+        }
+
+        [TestCase(false, TestName = "A_file_of_many_versions_of_a_row_beside_deletion_records_of_others_is_read_in_bounded_time")]
+        [TestCase(true, TestName = "A_file_of_many_versions_of_a_row_beside_deleted_records_of_the_row_is_read_in_bounded_time")]
+        public void Versions_of_a_row_beside_many_deletion_records(bool own)
+        {
+            // 9,000 versions of a single row, each settling a lost version of its own, against
+            // 20,000 deletion records at the row's place, or against 3,000 further versions each
+            // present beside its own deletion record. The list of every version was searched for
+            // each of them, 3.2 seconds for the 20,000.
+            var key = KeyOf(0);
+            var versions = new StoreVersions();
+            var row = StoreComposer.RowObject(new string('1', 32), "pf");
+            var place = StoreComposer.RuleVersion(key, row, "row:R").Hex.Substring(0, 20);
+            Func<string, int, string> at = (block, index) => place + block + index.ToString("x8", CultureInfo.InvariantCulture);
+            var items = Enumerable.Range(0, 9000)
+                .Select(index => StoreComposer.Item(
+                    ("after", string.Empty), ("doc", "row:R"), ("id", at("0000", index)), ("kind", "version"), ("lost", at("ffff", index)), ("object", row)))
+                .ToArray();
+            var deleted = Enumerable.Range(0, own ? 3000 : 0).Select(index => StoreComposer.RuleVersion(key, row, "row:R", new[] { at("eeee", index) })).ToList();
+            var candidates = new[] { Authority(0), StoreRecords.Head(key, 1, string.Empty, items) }.Concat(deleted).Select(record => versions.Candidate(record)).ToList();
+            var deletions = own
+                ? deleted.Select(record => record.Identifier).ToList()
+                : Enumerable.Range(0, 20000).Select(index => StoreComposer.BytesOf(at("aaaa", index))).ToList();
+            var first = new StoreKept();
+            StoreReading.Of(candidates, deletions, new StoreKept(), first);
+
+            var clock = Stopwatch.StartNew();
+            var reading = StoreReading.Of(candidates, deletions, first, new StoreKept());
+            var time = clock.Elapsed;
+
+            TestContext.Out.WriteLine(string.Format(CultureInfo.InvariantCulture, "figure: {0:F0} ms", time.TotalMilliseconds));
+            Assert.That(reading.InForce, Is.Not.Null, reading.Reason);
+            Assert.That(reading.InForce.VersionsOf(row), Has.Count.EqualTo(9000));
+            Assert.That(reading.InForce.LostOf(row), Has.Count.EqualTo(deletions.Count));
+            Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(1)));
         }
 
         [Test]

@@ -88,7 +88,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_entry_that_carries_the_store_key_is_marked_in_its_title_and_its_notes_and_no_other_is()
+        public void An_entry_that_carries_the_store_key_is_marked_in_its_notes_alone_and_no_other_is()
         {
             var authority = StoreRecord.Compose(One, "authority", new Dictionary<string, string>
             {

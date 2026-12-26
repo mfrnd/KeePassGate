@@ -42,7 +42,9 @@ namespace KeePassGate.Host.Tests
 
             var group = database.RootGroup.Groups.Single(found => StoreFormat.IsGroupIdentifier(found.Uuid.UuidBytes));
             Assert.That(group.Name, Is.EqualTo("KeePassGate (internal state)"));
-            Assert.That(group.Notes, Does.StartWith("KeePassGate's internal state. Do not add, edit or delete anything in this group"));
+            Assert.That(group.Notes, Is.EqualTo(
+                "KeePassGate's internal state. Do not add, edit or delete anything in this group: manage it on the KPG tab of the database "
+                + "settings. Deleting the entries that hold the store key means every client has to pair again and every rule has to be entered again."));
             Assert.That(group.IconId, Is.EqualTo(PwIcon.TerminalEncrypted));
             Assert.That(group.EnableSearching, Is.False);
             Assert.That(group.EnableAutoType, Is.False);
@@ -172,9 +174,10 @@ namespace KeePassGate.Host.Tests
             Assert.That(retirement.Strings.ReadSafe(PwDefs.NotesField), Does.StartWith("Do not delete this entry."));
         }
 
-        [TestCase(2, 1)]
-        [TestCase(1, 1)]
-        public void A_write_goes_into_the_group_holding_the_most_records_and_the_lowest_identifier_among_equals(int moved, int left)
+        [TestCase(2, 1, false)]
+        [TestCase(1, 1, false)]
+        [TestCase(1, 1, true)]
+        public void A_write_goes_into_the_group_holding_the_most_records_and_the_lowest_identifier_among_equals(int moved, int left, bool secondLowest)
         {
             // `STORE.md` §606 (S11). Create leaves a version record, an authority and a summary
             // entry in a group of the plugin's own; some are moved into a second such group, and
@@ -182,11 +185,10 @@ namespace KeePassGate.Host.Tests
             var database = Database();
             StoreSeeds.Authority(Store(database));
             var first = PluginGroup(database);
-            var second = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted)
-            {
-                Uuid = new PwUuid(StoreFormat.NewGroupIdentifier()),
-            };
+            var second = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(second, true);
+            first.Uuid = Numbered(secondLowest ? (byte)2 : (byte)1);
+            second.Uuid = Numbered(secondLowest ? (byte)1 : (byte)2);
 
             var entries = first.Entries.OrderBy(entry => entry.Strings.ReadSafe("KPG.Kind"), System.StringComparer.Ordinal).ToList();
             foreach (var entry in entries.Take(moved))
@@ -201,15 +203,65 @@ namespace KeePassGate.Host.Tests
                 database.RootGroup.AddEntry(entry, true);
             }
 
-            var expected = moved > left
-                ? second
-                : string.CompareOrdinal(KeePassGate.Hex.Of(first.Uuid.UuidBytes), KeePassGate.Hex.Of(second.Uuid.UuidBytes)) < 0 ? first : second;
+            var expected = moved > left || secondLowest ? second : first;
 
             Assert.That(NameWritten(database), Is.True);
 
             var name = database.RootGroup.GetEntries(true).Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "profile");
             Assert.That(name.ParentGroup, Is.SameAs(expected));
         }
+
+        /// <summary>An identifier of a group of the plugin's own, ordered by this byte, the first after the prefix `KPG/STOR`.</summary>
+        private static PwUuid Numbered(byte order)
+        {
+            var identifier = StoreFormat.NewGroupIdentifier();
+            identifier["KPG/STOR".Length] = order;
+            return new PwUuid(identifier);
+        }
+
+        [Test]
+        public void An_edited_record_set_back_loses_the_string_the_edit_added_and_has_its_time_moved()
+        {
+            // `STORE.md` §628: every other string of the store goes, or the record would count by
+            // its history for good and be set back by every write.
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var authority = PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority");
+            authority.CreateBackup(database.Database);
+            authority.Strings.Set("KPG.S.0001", new ProtectedString(false, "added by hand"));
+            authority.LastModificationTime = Earlier;
+            using (var edited = Store(database).Read())
+            {
+                Assert.That(edited.ByHistory, Is.EqualTo(1));
+            }
+
+            Assert.That(NameWritten(database), Is.True);
+
+            Assert.That(authority.Strings.Get("KPG.S.0001"), Is.Null);
+            Assert.That(authority.LastModificationTime, Is.GreaterThan(Earlier));
+            using (var after = Store(database).Read())
+            {
+                Assert.That(after.State, Is.EqualTo(StoreState.Whole), after.Reason);
+                Assert.That(after.ByHistory, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void A_content_protected_again_has_its_entry_s_time_moved()
+        {
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var authority = PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority");
+            authority.Strings.Set("KPG.Data", authority.Strings.Get("KPG.Data").WithProtection(false));
+            authority.LastModificationTime = Earlier;
+
+            Assert.That(NameWritten(database), Is.True);
+
+            Assert.That(authority.Strings.Get("KPG.Data").IsProtected, Is.True);
+            Assert.That(authority.LastModificationTime, Is.GreaterThan(Earlier));
+        }
+
+        private static readonly System.DateTime Earlier = new System.DateTime(2026, 1, 2, 3, 4, 5, System.DateTimeKind.Utc);
 
         [Test]
         public void A_write_applied_to_the_database_reads_as_the_write_applied_in_memory_reads()
@@ -237,7 +289,7 @@ namespace KeePassGate.Host.Tests
                 Assume.That(write.Refused, Is.Null);
                 Assume.That(write.SetBack, Has.Count.EqualTo(1), "the version record set back");
                 applied = write.Applied(reading.Candidates, reading.Deletions);
-                Application.Apply(database.Database, write, reading, Tree(database));
+                Application.Apply(database.Database, write, Tree(database));
             }
 
             using (var inMemory = StoreReading.Afresh(applied.Key, applied.Value))
@@ -292,7 +344,7 @@ namespace KeePassGate.Host.Tests
                 var write = StoreWrite.Plan(reading, new[] { new StoreAct("a switch", key, StoreFormat.KeyName(key), new[] { replacing }, null) }, GateVersion.Current);
                 Assert.That(write.Refused, Is.Null, write.Refused);
                 Assert.That(write.Delete, Does.Contain(replaced.Hex));
-                undo = Application.Apply(database.Database, write, reading, Tree(database));
+                undo = Application.Apply(database.Database, write, Tree(database));
             }
 
             Assert.That(database.RootGroup.FindEntry(new PwUuid(replaced.Identifier), true), Is.Null, "the version replaced is deleted");
@@ -307,6 +359,26 @@ namespace KeePassGate.Host.Tests
             Assert.That(database.RootGroup.FindEntry(new PwUuid(replaced.Identifier), true), Is.SameAs(entry), "the version is back");
             Assert.That(database.Database.DeletedObjects.Any(deleted => deleted.Uuid.Equals(entry.Uuid)), Is.False, "and its deletion record gone");
             Assert.That(Snapshot(database), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void The_undo_of_a_deletion_puts_no_entry_back_beside_the_entry_a_merge_brought_meanwhile()
+        {
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            var db = database.Database;
+            var group = PluginGroup(database);
+            var deleted = group.Entries.Take(2).ToList();
+            var undo = new Stack<System.Action>();
+            Application.Delete(
+                db, Tree(database), deleted.Select(entry => KeePassGate.Hex.Of(entry.Uuid.UuidBytes)).ToList(), Application.DeletionsHeld(db), undo);
+            var brought = deleted[0].CloneDeep();
+            db.RootGroup.AddEntry(brought, true);
+
+            Application.Undo(undo);
+
+            Assert.That(db.RootGroup.GetEntries(true).Where(entry => entry.Uuid.Equals(brought.Uuid)), Is.EqualTo(new[] { brought }));
+            Assert.That(group.Entries, Does.Contain(deleted[1]), "the other entry is back");
         }
 
         [Test]
@@ -337,7 +409,7 @@ namespace KeePassGate.Host.Tests
                 });
                 var write = StoreWrite.Plan(reading, new[] { new StoreAct("a switch", key, StoreFormat.KeyName(key), new[] { replacing }, null) }, GateVersion.Current);
                 Assert.That(write.Refused, Is.Null, write.Refused);
-                undo = Application.Apply(database.Database, write, reading, Tree(database));
+                undo = Application.Apply(database.Database, write, Tree(database));
             }
 
             Assert.That(Under(database, replaced), Is.EqualTo(0), "both entries deleted");
@@ -375,6 +447,28 @@ namespace KeePassGate.Host.Tests
         private static int Under(TemporaryDatabase database, StoreRecord record)
         {
             return database.RootGroup.GetEntries(true).Count(entry => entry.Uuid.Equals(new PwUuid(record.Identifier)));
+        }
+
+        [Test]
+        public void KeePass_keeps_no_text_of_a_record_holding_the_store_key_from_the_write_that_makes_it()
+        {
+            // An authority's record holds both private keys, the gate key and the store key, and
+            // the retirement a Delete writes holds the store key.
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            HoldsNoText(PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"));
+
+            Assert.That(new AuthorityService(Store(database), NullGateLog.Instance).Delete().Succeeded, Is.True);
+            HoldsNoText(PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "retired"));
+        }
+
+        private static void HoldsNoText(PwEntry entry)
+        {
+            Assert.That(entry.Strings.Get("KPG.Data").IsProtected, Is.True);
+            foreach (var pair in entry.Strings.Where(pair => pair.Value.IsProtected))
+            {
+                Assert.That(KeePassMemory.KeepsText(pair.Value), Is.False, pair.Key);
+            }
         }
 
         [TestCase(10)]
@@ -569,10 +663,10 @@ namespace KeePassGate.Host.Tests
                         Application.Mark(db, undo);
                         break;
                     case "the group made":
-                        Application.Group(db, null, undo);
+                        Application.Group(db, Enumerable.Empty<string>(), undo);
                         break;
                     case "the entries added":
-                        Application.Add(Application.Group(db, reading, undo), write.Add, undo);
+                        Application.Add(Application.Group(db, write.Under, undo), write.Add, undo);
                         break;
                     case "the entries deleted":
                         Application.Delete(db, tree, write.Delete, Application.DeletionsHeld(db), undo);
@@ -584,16 +678,16 @@ namespace KeePassGate.Host.Tests
                         Application.SetBack(db, tree, write.SetBack, undo);
                         break;
                     case "the protection":
-                        Application.Protect(db, tree, reading, Enumerable.Empty<string>(), undo);
+                        Application.Protect(db, tree, write.Carriers, undo);
                         break;
                     default:
                         Application.Mark(db, undo);
-                        Application.Add(Application.Group(db, reading, undo), write.Add, undo);
+                        Application.Add(Application.Group(db, write.Under, undo), write.Add, undo);
                         var held = Application.DeletionsHeld(db);
                         Application.Delete(db, tree, write.Delete, held, undo);
                         Application.Record(db, write.Deletions, held, undo);
                         Application.SetBack(db, tree, write.SetBack, undo);
-                        Application.Protect(db, tree, reading, write.Delete, undo);
+                        Application.Protect(db, tree, write.Carriers, undo);
                         break;
                 }
 

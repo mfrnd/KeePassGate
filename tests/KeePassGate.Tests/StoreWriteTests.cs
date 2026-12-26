@@ -952,6 +952,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_record_held_twice_that_counts_by_its_history_is_set_back_once()
+        {
+            // An import can bring an entry under an identifier the file already holds. KeePass
+            // gives the second a new identifier at its next save, and the store is written before.
+            var store = new ComposedStore(One);
+            var revoked = store.Revoked('c');
+            store.Edit(revoked, "{\"client\":\"edited\"}");
+            var once = store.Read();
+            var reading = StoreReading.Afresh(
+                once.Candidates.Concat(once.Candidates.Where(candidate => candidate.Hex == revoked.Hex)).ToList(), once.Deletions);
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.Records.Count(record => record.ByHistory), Is.EqualTo(2));
+
+            var write = StoreWrite.Plan(reading, new[] { Neutral() }, Plugin);
+
+            Assert.That(write.SetBack.Select(pair => pair.Key), Is.EqualTo(new[] { revoked.Hex }));
+            var applied = write.Applied(reading.Candidates, reading.Deletions);
+            Assert.That(StoreReading.Afresh(applied.Key, applied.Value).ByHistory, Is.Zero, "and the write can be read before it is made");
+        }
+
+        [Test]
         public void A_version_replaces_only_versions_of_its_own_object_and_a_write_deletes_no_other()
         {
             // `STORE.md` §617: a version replaces the versions of its own object it names. A
@@ -1805,6 +1826,41 @@ namespace KeePassGate.Tests
             var refused = new AuthorityService(beyond, NullGateLog.Instance).StartAgain();
             Assert.That(refused.Succeeded, Is.False);
             Assert.That(beyond.Written, Is.Empty, "nothing written");
+        }
+
+        [Test]
+        public void A_start_is_offered_and_taken_where_its_key_is_the_last_within_the_ceiling_and_nowhere_past_it()
+        {
+            var store = new MemoryStore();
+            while (store.Read().Found.Count < StoreFormat.MaxKeys - 1)
+            {
+                var key = StoreFormat.NewKey();
+                store.Put(StoreComposer.Record(key, "authority", "authority:" + Hex('a'), StoreComposer.Content(("id", Hex('a')), ("storeKey", StoreComposer.HexOf(key)))));
+            }
+
+            var service = new AuthorityService(store, NullGateLog.Instance);
+            Assert.That(Offers(store), Is.True);
+            Assert.That(service.StartAgain().Succeeded, Is.True);
+            var reading = store.Read();
+            Assert.That(reading.Found, Has.Count.EqualTo(StoreFormat.MaxKeys));
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+
+            var writes = store.Writes;
+            Assert.That(Offers(store), Is.False, "another key would be past the ceiling");
+            var refused = service.StartAgain();
+            Assert.That(refused.Succeeded, Is.False);
+            Assert.That(refused.Message, Does.Contain("holds 32 store keys"));
+            Assert.That(store.Writes, Is.EqualTo(writes), "nothing written");
+        }
+
+        /// <summary>Whether the Certificate Authority page offers Start store again over this store.</summary>
+        private static bool Offers(MemoryStore store)
+        {
+            using (var reading = store.Read())
+            using (var authority = new AuthorityService(store, NullGateLog.Instance).Read())
+            {
+                return KeePassGate.Ui.AuthorityDescription.Of(authority, null, null, System.DateTimeOffset.UtcNow).Under(reading, null, null, null).CanStartAgain;
+            }
         }
 
         [Test]

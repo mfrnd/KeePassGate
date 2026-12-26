@@ -959,7 +959,7 @@ namespace KeePassGate.Bridge
                 if (material == null)
                 {
                     var word = StoreWords.Answered(reading.State);
-                    if (word != null && remembered != null && !reading.Retires(remembered.DatabaseId))
+                    if (word != null && remembered != null && !reading.Retires(remembered.DatabaseId, remembered.Entry))
                     {
                         if (before == null || !before.FromMemory)
                         {
@@ -1082,7 +1082,7 @@ namespace KeePassGate.Bridge
                 var gateKey = target.GateKey;
                 try
                 {
-                    entry.Remembered = new Remembered(target.DatabaseId, gateKey, material.HostKey);
+                    entry.Remembered = new Remembered(target.DatabaseId, standing.Hex, gateKey, material.HostKey);
                 }
                 finally
                 {
@@ -1170,7 +1170,7 @@ namespace KeePassGate.Bridge
                 return "it holds no store key now";
             }
 
-            return reading.InForce != null && reading.InForce.Taken(StoreKinds.Retired).Count > 0
+            return reading.InForce != null && reading.InForce.HoldsRetirement
                 ? "every authority it held is retired now"
                 : "it holds no authority now";
         }
@@ -1316,7 +1316,6 @@ namespace KeePassGate.Bridge
         {
             foreach (var pair in _readings.Where(pair => which(pair.Key, pair.Value)).ToList())
             {
-                pair.Value.Readings.Forget();
                 pair.Value.Readings.Dispose();
                 _readings.Remove(pair.Key);
             }
@@ -1622,15 +1621,19 @@ namespace KeePassGate.Bridge
         {
             private readonly byte[] _gateKey;
 
-            public Remembered(string databaseId, byte[] gateKey, CertifiedKey host)
+            public Remembered(string databaseId, string entry, byte[] gateKey, CertifiedKey host)
             {
                 DatabaseId = databaseId;
+                Entry = entry;
                 _gateKey = (byte[])gateKey.Clone();
                 Host = host;
             }
 
             /// <summary>The `id` of the authority the database was served with.</summary>
             public string DatabaseId { get; private set; }
+
+            /// <summary>The identifier of the entry that authority was served from, as text.</summary>
+            public string Entry { get; private set; }
 
             /// <summary>The host certificate and key the database was served with.</summary>
             public CertifiedKey Host { get; private set; }
@@ -1819,7 +1822,6 @@ namespace KeePassGate.Bridge
             {
                 get { return _reading.Material.AuthorityKey; }
             }
-
 
             /// <summary>Takes a reference, for a caller about to use this outside the cache lock.</summary>
             public void Retain()

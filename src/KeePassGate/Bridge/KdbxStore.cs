@@ -156,11 +156,11 @@ namespace KeePassGate.Bridge
             var write = CompactActs.Planned(reading, acts, _plugin, Line);
             if (write.Refused != null || write.Empty)
             {
-                return new StagedWrite(_database, write, reading, null, null);
+                return new StagedWrite(_database, write, null, null);
             }
 
             var tree = new TreeEntries(walked);
-            var unsound = StoreEntries.Unsound(tree, write, reading);
+            var unsound = StoreEntries.Unsound(tree, write);
             if (unsound != null)
             {
                 throw new InvalidOperationException("A plan the entries of its reading cannot serve: " + unsound + ".");
@@ -171,8 +171,8 @@ namespace KeePassGate.Bridge
             // back what this write did to that entry.
             var held = _holding == null
                 ? null
-                : StoreEntries.Touched(tree, write, reading).Select(_holding).FirstOrDefault(why => why != null);
-            return new StagedWrite(_database, write, reading, tree, held);
+                : StoreEntries.Touched(tree, write).Select(_holding).FirstOrDefault(why => why != null);
+            return new StagedWrite(_database, write, tree, held);
         }
 
         /// <summary>
@@ -295,15 +295,13 @@ namespace KeePassGate.Bridge
     internal sealed class StagedWrite
     {
         private readonly PwDatabase _database;
-        private readonly StoreReading _reading;
         private readonly TreeEntries _tree;
 
-        /// <summary>A plan staged against this reading, with why a window holds it, or null.</summary>
+        /// <summary>A plan staged, with why a window holds it, or null.</summary>
         /// <param name="tree">The entries of the tree the write finds its entries in; null for a write refused or empty.</param>
-        public StagedWrite(PwDatabase database, StoreWrite write, StoreReading reading, TreeEntries tree, string held)
+        public StagedWrite(PwDatabase database, StoreWrite write, TreeEntries tree, string held)
         {
             _database = database;
-            _reading = reading;
             _tree = tree;
             Write = write;
             Held = held;
@@ -334,7 +332,7 @@ namespace KeePassGate.Bridge
                 throw new InvalidOperationException("A write refused or held is applied to nothing.");
             }
 
-            return Write.Empty ? () => { } : StoreEntries.Apply(_database, Write, _reading, _tree);
+            return Write.Empty ? () => { } : StoreEntries.Apply(_database, Write, _tree);
         }
     }
 }

@@ -33,6 +33,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_retirement_told_by_a_deletion_record_is_answered_after_the_keys_were_overwritten()
+        {
+            // The gate asks a reading handed out whether the authority it served last is retired,
+            // `STORE.md` §656, and a hold that lapsed may have overwritten the keys by then.
+            var versions = new StoreVersions();
+            var served = StoreRecords.Authority(One, 'b');
+            var other = StoreRecords.Authority(One, 'c');
+            var retirement = StoreComposer.Record(One, "retired", "authority:" + Hex('b'), StoreComposer.Content(("authority", Hex('b'))));
+            var kept = new StoreKept();
+            var reading = StoreReading.Of(
+                new[] { versions.Candidate(StoreRecords.Authority(One, 'a')) }, new[] { retirement.Identifier }, null, kept);
+
+            kept.Clear();
+
+            Assert.That(reading.Retires(Hex('b'), served.Hex), Is.True, "told by the deletion record of its retirement");
+            Assert.That(reading.Retires(Hex('c'), other.Hex), Is.False);
+        }
+
+        [Test]
         public void A_key_found_beside_a_deletion_record_naming_its_carrier_is_still_found()
         {
             var store = new ComposedStore(One);
@@ -109,16 +128,16 @@ namespace KeePassGate.Tests
             tail.Kept(One, Two);
             tail.Kept(Two, One);
             tail.Kept(One, Three);
-            Assert.That(tail.Read().State, Is.EqualTo(StoreState.Split));
+            using (var reading = tail.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Split));
+                Assert.That(reading.Standing, Is.EquivalentTo(new[] { StoreComposer.KeyName(One), StoreComposer.KeyName(Two) }));
+            }
         }
 
         private static IEnumerable<TestCaseData> Keyed()
         {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("keys:", StringComparison.Ordinal) || store.Name.StartsWith("kept:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Keyed))]
@@ -172,16 +191,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static IEnumerable<TestCaseData> KeyedAndKept()
-        {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
-        }
-
-        [TestCaseSource(nameof(KeyedAndKept))]
+        [TestCaseSource(nameof(Keyed))]
         public void A_store_read_as_if_a_key_found_were_kept_is_judged_under_that_key_alone(string name)
         {
             // `STORE.md` §649: under each key found, the store as it would read once that key is
@@ -305,8 +315,21 @@ namespace KeePassGate.Tests
                 Assert.Throws<InvalidOperationException>(() => one.Found.Count.ToString(CultureInfo.InvariantCulture), "the keys found");
                 Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "what is in force");
                 Assert.Throws<InvalidOperationException>(() => one.Answering.Count.ToString(CultureInfo.InvariantCulture), "the authorities answering");
-                Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a')), "the retirements");
-                Assert.That(applied.Found, Has.Count.EqualTo(2), "the reading made from it stands, and answers");
+                Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a'), string.Empty), "the retirements");
+                Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading made from it");
+            }
+        }
+
+        [Test]
+        public void A_reading_made_from_a_reading_as_if_kept_answers_nothing_once_that_is_let_go()
+        {
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            using (var reading = Afresh(store))
+            using (var one = reading.AsIf(StoreComposer.KeyName(One)))
+            using (var applied = one.AsApplied(one.Candidates, one.Deletions))
+            {
+                Assert.That(applied.Found, Has.Count.EqualTo(2), "answered while the reading it is made from stands");
 
                 one.Dispose();
                 Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading let go");

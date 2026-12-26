@@ -506,7 +506,7 @@ namespace KeePassGate.Store
         /// <summary>
         /// Why no write of the operator's is made into this store in this session, whatever it
         /// holds, or null where a write may be made: the dialogs that would take a write back not
-        /// watched. The KPG tab offers no command on the store then, as under a word.
+        /// watched. The KPG tab offers no command on the store then.
         /// </summary>
         string Unwritable { get; }
 

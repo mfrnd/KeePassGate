@@ -3,9 +3,10 @@
 <!-- cspell:ignore keepassdx KeePassium -->
 
 A KeePassGate database is a single file, and everything the plugin knows about it is inside that
-file: the authority, every program let in, every revocation, the profile names, the rules and the
-answers to a renewal, each an entry of the plugin's own group, `KeePassGate (internal state)`, which
-is the **store**. KeePass with the plugin is not the only program that writes the file. A second
+file: the authority, every program let in, every revocation, the profile names, the rules, the
+answers to a renewal and the recycle bins, each an entry of the plugin's own group,
+`KeePassGate (internal state)`, which is the **store**. KeePass with the plugin is not the only
+program that writes the file. A second
 computer, a phone or another password manager can save it and merge it too, and each save and each
 merge either carries the plugin's entries through or loses some of them. This page lists what was
 measured of each program.
@@ -102,8 +103,9 @@ read each result as it read the file opened, or as KeePass's own Synchronize of 
 "Merge changes?" came before anything was written, on the phone's own storage and over WebDAV, in
 every run that reached it: one WebDAV run ended first in a crash of the program's own, its
 [issue #1936](https://github.com/PhilippC/keepass2android/issues/1936), and wrote nothing. "Yes,
-merge" gave KeePass's result line for line. Its own code, compiled for the desktop, ran 2,100 saves
-and 2,400 merges with no difference from KeePass's (`measured-k2a-store`). "No, overwrite" puts the
+merge" gave KeePass's result line for line. Its own code, compiled for the desktop, ran 1,050 saves
+and 1,050 edits that kept every entry, and 2,400 merges with no difference from KeePass's
+(`measured-k2a-store`). "No, overwrite" puts the
 phone's older copy over the file (`measured-overwrite`, `measured-k2a-synchronize`). "Always merge
 on conflict" takes the question away and merges every time, losing nothing measured, but it belongs
 to the installation: a phone set up again, or another phone, starts with it off and asks again. A

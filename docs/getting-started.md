@@ -225,9 +225,11 @@ third of its certificate's life, which is thirty days at most, and anything unre
 
 **When the database keeps a recycle bin and has none yet, Create makes it**, a group named
 Recycle Bin under the root, as KeePass's own first delete would, and the plugin records it, so
-that every copy of the database deletes into the same bin from the start and a merge keeps a
+that every copy taken from then on deletes into the same bin and a merge keeps a
 former bin out of every program's reach: [`access-control.md`](access-control.md) states what that
-covers and what it leaves open.
+covers and what it leaves open. A copy taken earlier can hold a bin of its own, and a group that
+stopped being the bin earlier is not recorded. So synchronize the copies before creating the
+authority, and empty or delete every other group that was a bin.
 
 **A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names,
 the rules and the standing answers to a renewal are entries of the plugin's group, which need
@@ -390,11 +392,12 @@ was lost is written again as granting nothing, so that nothing arrives that the 
 back; a group that was a recycle bin stays out of reach until it is released on the Store page; a
 revocation, a retirement, a removal of a name or a certificate taken away known by its deletion
 record alone stays in force and is restated; an entry that no longer passes is deleted; and a
-summary entry deleted is named as replaced. A revocation, a retirement or a removal whose client,
-authority or name the database names nowhere any more reads **a client named nowhere**, **an
-authority named nowhere** or **a name held nowhere**, with its deletion records in the row's
-tooltip, and is restated all the same: a copy from before the decision that brings the client, the
-authority or the name back finds it refused. A rule or an answer that refuses until set again is set
+summary entry deleted is named as replaced. The database can lose every mention of the client, the
+authority, the name or the certificate a decision was about. Its row then reads **a client named
+nowhere**, **an authority named nowhere**, **a name held nowhere** or **a certificate named
+nowhere**, with its deletion records in the row's tooltip. The decision is restated all the same: a
+copy from before it that brings the client, the authority, the name or the certificate back finds it
+refused. A rule or an answer that refuses until set again is set
 again in the grant editor or lifted on the Clients page. The window counts what the seal keeps: the
 authorities, the clients, the profile names, the ruled nodes and the standing answers.
 
@@ -428,9 +431,12 @@ deletion records of those versions answered by nothing, and every rule they tell
 window lists it a second time, with how many such deletion records there are and **N rules grant
 nothing until set again**. Sealing takes none of them as the plugin's own, since a version deleted
 by hand cannot be told from them, and writes each of those rules as granting nothing, listed as a
-rule of its own below. Each grants nothing from then on, until it is set again in the grant editor
-or, for an answer to a renewal, lifted on the Clients page: setting it puts it back in force at
-once. A ledger deleted with no deletion record has no row, and the rules it answered for are listed
+rule of its own below. Each grants nothing from then on, until it is set again in the grant editor,
+which puts it back in force at once. The ledger names earlier answers to renewals and earlier
+records of recycle bins as well. These are not among the N rules, and each has a row of its own
+below: the renewal is refused until it is allowed again on the Clients page, and the recycle bin
+stays out of reach. A ledger deleted with no deletion record has no row, and the rules it answered
+for are listed
 each as a rule of its own all the same.
 
 ## When the store is full
@@ -650,8 +656,9 @@ the store split until then.
 
 The dialog lists each store by the first characters of its key, with its authority, when that was
 made, how many clients it admits, how many profile names and rules it holds, how many records count
-under it and, where it cannot be kept, why; the selected store's whole key and fingerprint and its
-clients follow below. A file from outside shows no authority or an authority nobody here made, no
+under it and, where it cannot be kept, why; more characters of the selected store's key, as the
+audit writes them, its whole fingerprint and its clients follow below. A file from outside shows no
+authority or an authority nobody here made, no
 client and no name. **Keep this store** keeps the selected store: every other store is set aside,
 its clients stop working and pair again, and its rules, names and revocations count for nothing; its
 entries stay in the database, passed over, its authority's private key among them. The answer is

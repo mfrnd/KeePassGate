@@ -153,11 +153,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> EveryStopped()
         {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("stopped:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("stopped:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(EveryStopped))]
@@ -273,6 +269,61 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase("rule:x")]
+        [TestCase("switch:x")]
+        [TestCase("renew:x")]
+        [TestCase("bin:x")]
+        public void A_lost_version_of_an_object_whose_text_does_not_read_is_left_out_and_the_store_sealed(string objectText)
+        {
+            // `STORE.md` §625: no row, switch, answer or bin is told by the text, so no version
+            // that grants nothing can be written for it.
+            var key = StoreComposer.MeasuredKey("K");
+            var store = new ComposedStore(key);
+            var beside = store.Add(StoreComposer.RuleVersion(key, objectText, "row:R"));
+            store.RestateAll(new[] { StoreComposer.RuleVersionItem(beside, objectText, "row:R") });
+            store.Deleted.Add(StoreComposer.RuleVersion(key, objectText, "row:RU").Identifier);
+            store.Deleted.Add(StoreComposer.IdentifierOf(key, "head", "store", 9, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                string refused;
+                var act = SealActs.Seal(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(StoreLosses.Of(reading).Lost.Select(loss => loss.Object), Is.EqualTo(new[] { objectText }));
+                Assert.That(act.LeftOut.Single(), Does.StartWith(objectText + ": "));
+                Assert.That(act.Records.Where(record => record.Kind == StoreKinds.Version), Is.Empty);
+                Assert.That(SealActs.Unsealed(reading, act), Is.Null);
+                act.Forget();
+            }
+        }
+
+        [Test]
+        public void A_seal_whose_own_write_would_leave_the_store_stopped_does_not_lift_the_stop()
+        {
+            // The seal without its ledger over a store whose ledger was deleted: the write is
+            // planned as any seal's, and the store it leaves is stopped for the ledger still.
+            var key = StoreComposer.MeasuredKey("K");
+            var store = new ComposedStore(key);
+            store.Deleted.Add(StoreComposer.IdentifierOf(key, "replaced", "store", 0, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                string refused;
+                var act = SealActs.Seal(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(SealActs.Unsealed(reading, act), Is.Null, "the seal itself");
+
+                var bare = new StoreAct(
+                    SealActs.Name, key, reading.InForce.Key.Name, act.Records.Where(record => record.Kind != StoreKinds.Replaced).ToList(), null, null, seals: true);
+                Assert.That(StoreWrite.Plan(reading, new[] { bare }, Plugin).Refused, Is.Null, "taken by the plan");
+                Assert.That(SealActs.Unsealed(reading, bare), Does.StartWith("the sealed store would still be stopped: "));
+                bare.Forget();
+                act.Forget();
+            }
+        }
+
         [Test]
         public void A_lost_version_of_a_recycle_bin_is_neither_written_nor_left_out_and_its_group_stays_out_of_reach()
         {
@@ -351,6 +402,55 @@ namespace KeePassGate.Tests
             }
 
             shown.Forget();
+        }
+
+        [Test]
+        public void A_certificate_taken_away_that_nothing_names_stays_taken_away_after_the_seal_and_a_compaction()
+        {
+            // `STORE.md` §611: the record that took the certificate away and the summary entry are
+            // deleted with a deletion record each, and nothing left names the certificate. The seal's
+            // ledger carries the statement by its identifier, a compaction's ledger carries it on,
+            // and an admission of that certificate a merge brings back is refused.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            byte[] key;
+            using (var reading = store.Read())
+            {
+                key = (byte[])reading.InForce.Key.Bytes.Clone();
+            }
+
+            var told = StoreComposer.IdentifierOf(key, "withdrawn", "certificate:" + Hex('c'), 0, new string('5', 64));
+            store.Delete(told);
+            store.Delete(StoreComposer.IdentifierOf(key, "head", "store", 9, new string('5', 64)));
+            Write(store, SealActs.Seal);
+            store.ClearDeletions();
+            StoreSeeds.Name(store, "pf");
+            Write(store, CompactActs.Compact);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(
+                    reading.InForce.Ledger.Present.Single().Form.Carried,
+                    Is.EqualTo(new[] { new StoreCarried(StoreComposer.HexOf(told), string.Empty, string.Empty, null) }));
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.Empty, "no certificate named yet");
+            }
+
+            store.Put(StoreComposer.Record(key, "client", "client:" + Hex('9'), StoreComposer.Content(("certificate", Hex('c')), ("client", Hex('9')))));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(new[] { Hex('c') }));
+            }
+
+            StoreSeeds.Name(store, "pg");
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Admissions, Is.Empty, "the write deleted the admission");
+                Assert.That(
+                    reading.InForce.HeadsInForce.Single().Form.Items.Single(item => item.Kind == StoreKinds.Withdrawn).Member(StoreKinds.Certificate),
+                    Is.EqualTo(Hex('c')),
+                    "restated by the certificate once the file named it");
+            }
         }
 
         [Test]
@@ -464,6 +564,23 @@ namespace KeePassGate.Tests
                 Assert.That(lift.Lost, Is.EqualTo(settled), "and carries what the seal settled on");
                 Assert.That(StoredRenewals.Of(reading.InForce, client).Answer, Is.Null, "the client's renewals are asked again");
             }
+        }
+
+        /// <summary>A seal or a compaction, composed over a reading, or null with why.</summary>
+        private delegate StoreAct Composed(StoreReading reading, out string refused);
+
+        private static void Write(Fakes.MemoryStore store, Composed compose)
+        {
+            StoreAct act;
+            using (var reading = store.Read())
+            {
+                string refused;
+                act = compose(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+            }
+
+            var done = store.Write(new[] { act });
+            Assert.That(done.Taken, Is.True, done.Reason);
         }
 
         /// <summary>A store of the `stopped:` family held in memory, beside the tree of the stores of rules, and sealed.</summary>

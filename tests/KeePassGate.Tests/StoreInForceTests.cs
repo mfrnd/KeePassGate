@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassGate.Testing;
 using Newtonsoft.Json.Linq;
@@ -31,11 +29,7 @@ namespace KeePassGate.Tests
         {
             // The stores about an admission hold what an admission means, which this reading
             // does not read.
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => !meaning.Name.StartsWith("an admission", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => !store.Name.StartsWith("an admission", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Measured))]
@@ -47,7 +41,7 @@ namespace KeePassGate.Tests
             // which authority is served, since every authority there holds an invented
             // certificate and would be judged damaged, `STORE.md` §614; and the admissions and
             // the names, which this reading gives no meaning.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var reading = Read(store);
 
             Assert.That(reading.State, Is.EqualTo(States[(string)store["status"]]), reading.Reason);
@@ -75,11 +69,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> Compacted()
         {
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("compacted:", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("compacted:", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Compacted))]
@@ -89,7 +79,7 @@ namespace KeePassGate.Tests
             // force, how many identifiers those name, the longest `after` of a summary entry in
             // force and the deletion records of ledgers that no ledger in force names, as
             // `probe/read.py` found them.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var expected = (JObject)store["ledger"];
             using (var reading = Read(store))
             {
@@ -1094,6 +1084,31 @@ namespace KeePassGate.Tests
             Assert.That(reading.InForce.RefusesAfter, Is.EqualTo(new[] { RowAt(Below, "pf") }), "the version in force at the node names its damaged version");
         }
 
+        [Test]
+        public void A_lost_version_beside_damage_is_lost_now_and_only_another_object_refuses_after()
+        {
+            // The row at the node holds a damaged version and a deletion record of another
+            // version: it refuses now, so it is lost and is not listed again among the objects
+            // that refuse after the seal. The row below holds damage alone.
+            var store = new ComposedStore(One);
+            var alone = store.Add(StoreComposer.RuleVersion(One, RowAt(Below, "pf"), "row:R"));
+            store.Replace(alone, "{\"edited\":\"\"}");
+            var beside = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:C"));
+            store.Replace(beside, "{\"edited\":\"\"}");
+            var standing = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:RU"));
+            store.Deleted.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:D").Identifier);
+            store.RestateAll(new[] { ItemOf(standing) });
+            store.Tree.AddRange(new[] { Root, Node, Below }.Select(StoreComposer.BytesOf));
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(reading.Damage, Is.EqualTo(2));
+            Assert.That(reading.InForce.LostOf(RowAt(Node, "pf")), Has.Count.EqualTo(1));
+            Assert.That(reading.InForce.LostOf(RowAt(Below, "pf")), Is.Empty);
+            Assert.That(reading.InForce.RefusesAfter, Is.EqualTo(new[] { RowAt(Below, "pf") }));
+        }
+
         private static StoreComposer.Composed Retired(byte[] key, char authority)
         {
             return StoreComposer.Record(key, "retired", "authority:" + Hex(authority), StoreComposer.Content(("authority", Hex(authority))));
@@ -1124,7 +1139,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_split_store_hashes_no_subject_under_any_key_but_the_id_of_an_authority_present()
+        public void A_split_store_hashes_no_value_of_any_record_under_any_key()
         {
             // `STORE.md` §649 and §656: of a store under several keys only the authorities that
             // stand are worked out, so no value of an outsider's records is hashed or kept with
@@ -1154,23 +1169,16 @@ namespace KeePassGate.Tests
                 subjects,
                 Is.SubsetOf(new[]
                 {
-                    "authority:" + Hex('a'), "authority:" + Hex('b'), "authority:" + Hex('e'),
                     "key:" + StoreComposer.KeyName(One), "key:" + StoreComposer.KeyName(Two),
                 }),
-                "nothing of a record's but an authority's id is hashed: " + string.Join(", ", subjects));
-            Assert.That(subjects, Does.Contain("authority:" + Hex('e')), "the retirement told by a deletion record was looked for");
+                "nothing of a record is hashed: " + string.Join(", ", subjects));
         }
 
         private static IEnumerable<TestCaseData> MeasuredRules()
         {
             // `rules:` the stores of rules, and `rules, ` those of the lost versions a version
             // settles, which the measured reading reads as the product does.
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("rules:", System.StringComparison.Ordinal)
-                                           || meaning.Name.StartsWith("rules, ", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("rules:", System.StringComparison.Ordinal) || store.Name.StartsWith("rules, ", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(MeasuredRules))]
@@ -1179,7 +1187,7 @@ namespace KeePassGate.Tests
             // `tests/Shared/StoreMeaningVectors.json` holds, for each store of rules, the texts of
             // the versions that stand for each object and the objects that are lost, as
             // `probe/read.py` found them, read beside the tree the store holds.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var rules = (JObject)store["rules"];
 
             using (var reading = Read(store))
@@ -1622,6 +1630,61 @@ namespace KeePassGate.Tests
                     }
                 }
             }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_version_no_record_carries_is_read_from_the_item_in_force_whichever_entry_is_walked_first(bool outOfForceFirst)
+        {
+            // An older summary entry that a merge brought back restates the version for another
+            // profile, replacing another version. It is out of force and tells nothing.
+            var id = new string('5', 32);
+            var store = new ComposedStore(One);
+            var denying = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "off:deny"));
+            var older = Head(One, 2, store.Head.Hex, VersionItem(id, RowAt(Node, "pf"), "row:RU", denying.Hex));
+            var newer = Head(
+                One, 3, string.Join(" ", new[] { store.Head.Hex, older.Hex }.OrderBy(hex => hex, System.StringComparer.Ordinal)),
+                VersionItem(id, RowAt(Node, "pg"), "row:R", string.Empty), ItemOf(denying));
+            foreach (var head in outOfForceFirst ? new[] { older, newer } : new[] { newer, older })
+            {
+                store.Add(head);
+            }
+
+            store.Delete(older);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.VersionsOf(RowAt(Node, "pg")).Select(version => version.Members["doc"]), Is.EqualTo(new[] { "row:R" }));
+                Assert.That(reading.InForce.VersionsOf(RowAt(Node, "pf")).Select(version => version.Id), Is.EqualTo(new[] { denying.Hex }));
+                Assert.That(Lost(reading.InForce), Is.Empty);
+            }
+        }
+
+        [Test]
+        public void A_version_carried_by_items_in_force_that_disagree_is_restated_alike_whatever_order_their_entries_are_walked_in()
+        {
+            // `STORE.md` §623: such a version is lost until the next write, which restates a
+            // single text.
+            var id = new string('5', 32);
+            var store = new ComposedStore(One);
+            var start = store.Head.Hex;
+            var heads = new[] { "row:R", "row:RU" }
+                .Select(doc => store.Add(Head(One, 2, start, VersionItem(id, RowAt(Node, "pf"), doc, string.Empty))))
+                .ToList();
+            var texts = new List<string>();
+            foreach (var last in heads)
+            {
+                store.Drop(last);
+                store.Add(last);
+                using (var reading = store.Read())
+                {
+                    Assert.That(reading.InForce.LostOf(RowAt(Node, "pf")), Is.EqualTo(new[] { id }));
+                    texts.Add(reading.InForce.Restated().Single(item => item.Kind == "version").Member("doc"));
+                }
+            }
+
+            Assert.That(texts[1], Is.EqualTo(texts[0]));
         }
 
         [Test]
@@ -2171,6 +2234,11 @@ namespace KeePassGate.Tests
                     One, "version", objectName.Substring(0, slash), StoreComposer.ProfileTag(One, objectName.Substring(slash + 1)), new string('5', 64));
         }
 
+        private static string VersionItem(string id, string objectText, string doc, string after)
+        {
+            return StoreComposer.Item(("after", after), ("doc", doc), ("id", id), ("kind", "version"), ("object", objectText));
+        }
+
         /// <summary>The item `version` that restates this version, as its record holds it, `lost` among it where the record holds it.</summary>
         private static string ItemOf(StoreComposer.Composed version)
         {
@@ -2276,20 +2344,6 @@ namespace KeePassGate.Tests
             var key = reading.InForce.Records.Select(record => record.Form.StoreKey).First(found => found != null);
             var kept = typeof(FoundKey).GetField("_subjects", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return ((System.Collections.ICollection)kept.GetValue(key)).Count;
-        }
-
-        private static JObject Vectors()
-        {
-            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
-            {
-                var path = Paths.Join(at.FullName, "tests", "Shared", "StoreMeaningVectors.json");
-                if (File.Exists(path))
-                {
-                    return JObject.Parse(File.ReadAllText(path));
-                }
-            }
-
-            throw new FileNotFoundException("tests/Shared/StoreMeaningVectors.json is not above the test's directory");
         }
 
         private static StoreReading Read(JObject store)

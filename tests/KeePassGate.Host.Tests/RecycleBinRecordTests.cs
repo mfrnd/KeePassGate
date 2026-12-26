@@ -71,6 +71,34 @@ namespace KeePassGate.Host.Tests
             Assert.That(OutOfReach(), Is.Empty);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_bin_switched_off_is_recorded_and_stays_out_of_reach_once_another_group_is_named(bool madeBefore)
+        {
+            // Switching the bin off in KeePass leaves the group named, with what was deleted into
+            // it. The first case records it with the store's first write, the second with a change
+            // through the API.
+            var former = new PwGroup(true, true, RecycleBins.Name, PwIcon.TrashBin);
+            _database.RootGroup.AddGroup(former, true);
+            _database.Database.RecycleBinEnabled = false;
+            _database.Database.RecycleBinUuid = madeBefore ? PwUuid.Zero : former.Uuid;
+            StoreSeeds.Authority(Store());
+            var vault = Vault();
+            if (madeBefore)
+            {
+                _database.Database.RecycleBinUuid = former.Uuid;
+                Created(vault.CreateEntry(vault.RootAlias, Named("an invented service")));
+            }
+
+            Assert.That(OutOfReach(), Is.EqualTo(new[] { Hex.Of(former.Uuid.UuidBytes) }));
+
+            var other = new PwGroup(true, true, "Another bin", PwIcon.TrashBin);
+            _database.RootGroup.AddGroup(other, true);
+            _database.Database.RecycleBinEnabled = true;
+            _database.Database.RecycleBinUuid = other.Uuid;
+            Assert.That(vault.Group(former.Uuid.ToHexString()), Is.Null);
+        }
+
         [Test]
         public void Start_store_again_makes_the_bin_where_the_database_has_none_and_records_it()
         {
@@ -226,6 +254,35 @@ namespace KeePassGate.Host.Tests
             Assert.That(vault.Entry(entry), Is.Not.Null, "the removal was taken back");
             Assert.That(KdbxVault.Bin(_database.Database, _database.RootGroup), Is.Null, "with the bin it made");
             Assert.That(_saves, Is.Zero, "and nothing saved");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_bin_made_in_a_copy_from_before_the_store_is_an_ordinary_group_once_a_merge_keeps_the_recorded_bin(bool intoTheOlder)
+        {
+            // An open case `STORE.md` §619 states: nothing records the older copy's bin, and a bin
+            // is recognized by nothing but its record.
+            _database.Save();
+            using (var older = TemporaryDatabase.New())
+            {
+                System.IO.File.Copy(_database.Path, older.Path, true);
+                older.Reopen();
+                var bin = new PwGroup(true, true, RecycleBins.Name, PwIcon.TrashBin);
+                older.RootGroup.AddGroup(bin, true);
+                older.Database.RecycleBinUuid = bin.Uuid;
+                StoreSeeds.Authority(Store());
+                if (intoTheOlder)
+                {
+                    _database.Database.RecycleBinChanged = older.Database.RecycleBinChanged.AddMinutes(1);
+                }
+
+                var into = intoTheOlder ? older.Database : _database.Database;
+                into.MergeIn(intoTheOlder ? _database.Database : older.Database, PwMergeMethod.Synchronize, null);
+
+                Assert.That(into.RecycleBinUuid, Is.Not.EqualTo(bin.Uuid), "the recorded bin kept");
+                var vault = new KdbxVault(into, new DatabaseWriter(CurrentThread.Instance, Save, null, null, null), TestTags.Fixed, null);
+                Assert.That(vault.Group(bin.Uuid.ToHexString()), Is.Not.Null, "and the other served, as documented");
+            }
         }
 
         private KdbxVault Vault()

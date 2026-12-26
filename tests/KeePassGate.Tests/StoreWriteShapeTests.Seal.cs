@@ -58,8 +58,8 @@ namespace KeePassGate.Tests
         /// The sequences of Seal again, R1 to R21 and R3s, those of what its summary entry restates
         /// of a decision a deletion record alone tells of, R5 to R7 and F5 to F7r, each followed by
         /// its merges with and without the deletion records cleared, those of the ledger of
-        /// replaced entries over a single store key, C1 to C16 but the two that start the store
-        /// again, and those of the compaction at the plugin's own write, U1 to U6, by name.
+        /// replaced entries over a single store key, C1 to C16 but C11 and the two that start the
+        /// store again, and those of the compaction at the plugin's own write, U1 to U6, by name.
         /// </summary>
         private static IEnumerable<TestCaseData> SealSequences()
         {

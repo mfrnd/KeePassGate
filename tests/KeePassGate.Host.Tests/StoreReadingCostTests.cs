@@ -39,10 +39,10 @@ namespace KeePassGate.Host.Tests
     /// `--filter FullyQualifiedName~StoreReadingCostTests`, and read the output, each line of
     /// which names the configuration it was built in. Over 10,000 entries in a hundred groups,
     /// without history and with ten history items each, KeePass's default limit, beside a store
-    /// of the size the growth run left after a thousand writes: each request is a hold of its
-    /// own, timed from the moment KeePass's thread is held to the moment it is let go, the median
-    /// and the worst of 21 after a first. The first is printed as such only where it is a hold
-    /// with nothing kept.
+    /// of about as many entries as the growth run left after a thousand writes: each request is a
+    /// hold of its own, timed from the moment KeePass's thread is held to the moment it is let go,
+    /// the median and the worst of 21 after a first. The first is printed as such only where it is
+    /// a hold with nothing kept.
     /// </remarks>
     [TestFixture]
     [Explicit("a measurement to read, not a gate to pass")]
@@ -331,7 +331,7 @@ namespace KeePassGate.Host.Tests
         {
             // The hold a connection is judged in, the product's own target asked for the
             // admission of the certificate on the connection, read by meaning from the reading of
-            // that hold, `STORE.md` §615 and §648: beside the store the growth run left, with a
+            // that hold, `STORE.md` §615 and §648: beside a composed store, with a
             // single admission and with as many as the gate of the growth run admitted.
             using (var database = TemporaryDatabase.New())
             {
@@ -391,7 +391,7 @@ namespace KeePassGate.Host.Tests
         public void What_a_connection_s_hold_costs_with_the_names_it_reads(int history, bool removedOften)
         {
             // The hold a connection is judged in reads the names beside the admission, `STORE.md`
-            // §616 and §620: beside the store the growth run left and a pairing's admission, with
+            // §616 and §620: beside a composed store and a pairing's admission, with
             // 32 names on the list; or with a single name removed and added again as often as the
             // room allows, so that its addition names all those removals, each known as an item
             // of the summary entry.
@@ -953,8 +953,8 @@ namespace KeePassGate.Host.Tests
         public void What_a_connection_s_hold_costs_beside_standing_answers(int clients, int answers)
         {
             // The hold a connection is judged in, the product's own target asked for the
-            // admission of the certificate on the connection, beside 10,000 entries, the store the
-            // growth run left and as many clients that each hold a standing answer to a renewal,
+            // admission of the certificate on the connection, beside 10,000 entries, a composed
+            // store and as many clients that each hold a standing answer to a renewal,
             // `STORE.md` §618 and §643: each answer a version of `renew:` and the client key,
             // refusing forever or until a moment in turn, given once or given again as often, each
             // answer given again naming the versions before it, which left a deletion record each,
@@ -1365,8 +1365,8 @@ namespace KeePassGate.Host.Tests
         /// <summary>
         /// An authority, a revocation for each of many clients, a rule granting the fixture's
         /// profile every letter at the root, and the summary entry restating them all, which is
-        /// about the size of the store the growth run left after a thousand writes, `STORE.md`
-        /// §643.
+        /// about as many entries as the growth run left after a thousand writes, `STORE.md` §643,
+        /// with a smaller summary entry and none of its deletion records.
         /// </summary>
         private static void Store(PwDatabase database)
         {
