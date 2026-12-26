@@ -83,9 +83,9 @@ namespace KeePassGate.Ui
         /// How many groups and entries hold a rule for each profile, whatever the rule grants: an
         /// empty rule, which grants nothing from its node down, is a rule too, and a rule taken off
         /// is none, nor a rule that refuses the profile at its node, a version lost or a text out
-        /// of form standing beside the version that grants. Counted rather than remembered, because the rules are changed on other dialogs
-        /// entirely, and arrive in a merge, and a number kept here would be stale the moment
-        /// somebody pressed OK on one of them.
+        /// of form standing beside the version that grants. Counted rather than remembered, because
+        /// the rules are changed on other dialogs entirely, and arrive in a merge, and a number kept
+        /// here would be stale the moment somebody pressed OK on one of them.
         /// </summary>
         /// <remarks>
         /// **A node is counted once for a profile however many versions of its rule stand**, since

@@ -424,7 +424,6 @@ namespace KeePassGate.Ui
             Populate();
         }
 
-
         /// <summary>
         /// Opens the picker for a row, which is what clicking its rule does.
         /// </summary>
@@ -1642,8 +1641,9 @@ namespace KeePassGate.Ui
         /// **Guarded where it runs, and not only where it is posted.** Posted work runs later on
         /// KeePass's message loop, after the try around the post has long returned, and a failure
         /// of a kind the user interface throws gets a sentence on this tab there, while anything
-        /// else is a defect, which `WindowHandlers` records, since the work runs through it. Nothing has been seen to throw there; the point is that the
-        /// promise this class makes should not depend on that.
+        /// else is a defect, which `WindowHandlers` records, since the work runs through it. Nothing
+        /// has been seen to throw there; the point is that the promise this class makes should not
+        /// depend on that.
         /// </remarks>
         /// <param name="done">
         /// What the work does to a picker, "opened" or "closed", for the sentence a failure leaves:

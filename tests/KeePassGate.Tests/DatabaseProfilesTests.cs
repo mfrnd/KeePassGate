@@ -685,6 +685,7 @@ namespace KeePassGate.Tests
             Assert.That(profiles.Remove("ops"), Does.Contain("No database"));
             Assert.That(Counted(profiles.Rules(), "ops"), Is.Zero);
         }
+
         /// <summary>
         /// Two records of one client, as a renewal leaves them until the older certificate is
         /// given up: the second carries the client key of the first.

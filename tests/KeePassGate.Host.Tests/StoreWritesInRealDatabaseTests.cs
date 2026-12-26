@@ -697,6 +697,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(Snapshot(database), Is.EqualTo(before));
         }
+
         private TemporaryDatabase Database()
         {
             var database = TemporaryDatabase.New();

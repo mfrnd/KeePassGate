@@ -151,6 +151,7 @@ namespace KeePassGate.Bridge
                 }
             }
         }
+
         /// <summary>
         /// Starts watching, or answers false and watches nothing, which refuses every question
         /// this class answers.
@@ -167,7 +168,6 @@ namespace KeePassGate.Bridge
         /// against the KeePass they build with; this is the same question asked of the KeePass
         /// the plugin is running in.
         /// </remarks>
-
         public bool Start()
         {
             lock (_lock)
