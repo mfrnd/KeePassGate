@@ -36,11 +36,6 @@
 # **Read access and nothing more.** No step writes to the repository, so every job's token is
 # declared read only here rather than left to whatever the repository's settings grant.
 #
-# **Which is why the setup below tolerates what does not exist yet.** A commit early in the history
-# has no `uv.lock` and no pinned KeePass, and every later commit has both. Each of those steps is
-# guarded on the file that proves its subject has arrived, rather than on a commit this file would
-# then have to know about.
-#
 # **`windows-latest` for everything Windows does**, including the short job that only reads the task
 # list. This is a Windows repository and the gate is Windows PowerShell; running a job on a cheaper
 # image would buy about a minute a month and introduce the one difference nobody would think to
@@ -90,8 +85,7 @@ jobs:
           # since a job with no runner fails in a way that names nothing about why.
           #
           # Spelled out rather than handed to ConvertTo-Json, which renders a one element array as
-          # a bare object. A branch with a single gate would then produce no matrix at all, and the
-          # first branch in this repository has exactly one.
+          # a bare object, and a single gate would then produce no matrix at all.
           $jobs = foreach ($line in $gates) {
             $task, $runner, $batch, $rest = @($line -split ' ')
             if (-not $task -or -not $runner -or $rest) {
@@ -136,9 +130,7 @@ jobs:
       # The uv `uv.lock` holds, in `pyproject.toml`'s `build` group, so the client is checked with
       # the uv a release builds it with. The file has to be named: without it, setup-uv finds that
       # group's floor in `pyproject.toml` and installs the newest uv above it.
-      - name: uv, where the client exists
-        if: hashFiles('uv.lock') != ''
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: uv.lock
           enable-cache: true
@@ -151,8 +143,8 @@ jobs:
       # its hash has matched, where a restored directory would be taken as it came. Keyed on the
       # version as well as the hashes, since `keepass.sha256` may pin more than one version and the
       # archive kept is of the version `keepass.version` names.
-      - name: the pinned KeePass, where one is pinned
-        if: runner.os == 'Windows' && hashFiles('keepass.sha256') != ''
+      - name: the pinned KeePass
+        if: runner.os == 'Windows'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .keepass/KeePass-*.zip

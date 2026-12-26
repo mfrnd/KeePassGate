@@ -23,9 +23,9 @@
 #
 # **Each commit gets the whole default gate**, `build.ps1` with no task: the prose checks, the
 # client, the build, and the unit and host tiers with the coverage floor. Nothing here guesses
-# which commits could do with less. Left out are the end to end tier, which `gate.yml` runs on the
-# merge and `-Task All` adds, and the code scan, which `codeql.yml` runs on the merge: neither is
-# what a commit is held to on its own.
+# which commits could do with less. The end to end tier, the client's tests on Linux and the
+# compile of the Release configuration, which `gate.yml` runs on the merge, are left out, and so is
+# the code scan, which `codeql.yml` runs there: none is what a commit is held to on its own.
 #
 # **The commits are `<base>..HEAD`, ancestors first**, and a commit is gated as it stands rather
 # than as it would stand on the base today. A merge commit in the range is gated like any other,
@@ -40,9 +40,9 @@
 # job is named for what it does or for its commit, abbreviated hash first.
 #
 # **The rest is `gate.yml`'s**: the actions pinned to the commits it pins, read access and
-# nothing more, and the setup of its Windows jobs step for step, guarded on the same files, since
-# a base far enough back reaches commits from before them. A run gives way to a newer run for the
-# same ref, which gates the newer head.
+# nothing more, and the setup of its Windows jobs step for step. Two of those steps are guarded here
+# on the file each needs, since a base far enough back reaches commits from before it. A run gives
+# way to a newer run for the same ref, which gates the newer head.
 
 name: per-commit
 
