@@ -106,6 +106,7 @@ namespace KeePassGate.Tests
                 Assert.That(prompt.LastQuestion, Does.StartWith("Starting the store again makes a new store under a new key"));
                 Assert.That(prompt.LastQuestion, Does.Contain("Every client has to be paired again."));
                 Assert.That(prompt.LastQuestion, Does.EndWith("Start it again?"));
+                Assert.That(prompt.LastQuestion, Does.Contain("Choose store on the Store page can keep an earlier store again, unless that store is stopped, outdated or full.").And.Not.Contain("for good"));
                 Assert.That(prompt.LastQuestion, Does.Not.Contain("store keys stand"), "a single key stands");
                 Assert.That(pending.Waiting, Is.False, "No holds nothing");
             }

@@ -5096,7 +5096,8 @@ keep everything written under it.
 - **Its warning.** Every client has to be paired again. Every profile
   name, every rule, every revocation, every certificate taken away and every standing answer to
   a renewal has to be entered again, the rules that narrow among them. The change reaches every
-  copy that takes the file in, and no command takes it back.
+  copy that takes the file in. Choose store on the Store page keeps an earlier store again,
+  unless that store is stopped, outdated or full (§649).
 - **Who can use it.** A plugin that the store's format holds back, or that does not read the
   store's form, can use it, since it writes in the plugin's own form and reads nothing of the
   earlier store but its key. Nothing of the earlier store is converted.
@@ -5161,7 +5162,7 @@ session, nor a second time
 while a start waits for the dialog's OK. Its tooltip states what it does. Under a split or an
 outdated store, and under a stopped store the seal cannot lift, the page's last line names it as the
 way out. The press asks first in the form Delete asks, "No" the default, in the words of the warning
-above, with the count of the clients that would pair again where the store can be counted and, under
+above, with the count of the clients that would pair again where any is counted and, under
 a split store, how many store keys stand, all of them set aside. The start is held for the settings
 dialog's OK; from the press on the pages read the new store, its authority and no client, and the
 invitation is off with the authority's notice. Recreate pressed after it makes another authority in
@@ -7051,7 +7052,7 @@ run in the window, and its reading is reasoning.
 past the warning (§632). *What happens:* what the loss of the key does, by a decision and at
 once: every client pairs again, and every rule, profile name and revocation is entered again,
 so what entering again can leave out applies as above. The earlier store stays in the file and
-counts for nothing, stopped by the start, and no command takes the press back: should the new
+counts for nothing, stopped by the start, until Choose store keeps it again (§649); should the new
 key be lost, the earlier store serves nothing until Seal again keeps it (§625). *What covers
 it:* the warning, which names what has to be entered again. *Measured:* in the model and on real
 files (`measured-started-again` 4, T1 to T16), and through the product's acts

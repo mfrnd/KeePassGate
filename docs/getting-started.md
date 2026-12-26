@@ -611,11 +611,12 @@ back: stopped, held by more than one store key, or written by an earlier or a la
 first, with **No** as the default, and names the cost: every client has to be paired again, and
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried
-over, and no command takes it back. The entries of the earlier store stay in the database, passed
-over, its authority's private key among them, and the new store goes into a group of its own beside
-them. The new store records the database's recycle bin, and makes the bin where the database uses a
-recycle bin and has no bin yet, as Create does; a group that the earlier store recorded as a former
-bin is served again, so empty or delete it.
+over. **Choose store** on the Store page can keep an earlier store again, unless that store is
+stopped, outdated or full. The entries of the earlier store stay in the database, passed over, its
+authority's private key among them, and the new store goes into a group of its own beside them. The
+new store records the database's recycle bin, and makes the bin where the database uses a recycle
+bin and has no bin yet, as Create does; a group that the earlier store recorded as a former bin is
+served again, so empty or delete it.
 
 **Yes** holds the start, like every other press on the tab: the pages read the new store from the
 press on, its authority and no client, and no invitation is handed out until **OK**. Every other
