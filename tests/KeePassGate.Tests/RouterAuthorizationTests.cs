@@ -604,6 +604,7 @@ namespace KeePassGate.Tests
             var line = _audit.Entries.Single();
             Assert.That(line.OperationId, Is.EqualTo("updateEntry"));
             Assert.That(line.Permitted, Is.EqualTo(profile == "editor"));
+            Assert.That(_log.Warnings.Single().Message, Does.StartWith("updateEntry was answered busy: "));
         }
 
         [Test]
@@ -620,6 +621,7 @@ namespace KeePassGate.Tests
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("busy")));
             Assert.That(_reached, Is.Empty);
             Assert.That(_audit.Entries, Is.Empty);
+            Assert.That(_log.Warnings.Single().Message, Does.StartWith("updateEntry was answered busy: "));
         }
 
         /// <summary>A root granting `editor` the change and the removal both.</summary>
@@ -655,7 +657,7 @@ namespace KeePassGate.Tests
 
             var body = method == "PUT" ? "{\"title\":\"an invented title\"}" : null;
             var context = Context(method, "/entries/7b1c", client, body);
-            new ServedDatabase(vault).PutOn(context);
+            new ServedDatabase(vault, null, _log).PutOn(context);
 
             router.Handle(context);
             return context;

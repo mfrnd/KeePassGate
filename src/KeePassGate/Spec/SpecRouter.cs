@@ -670,12 +670,13 @@ namespace KeePassGate.Spec
                     Served(context, operation);
                 }
             }
-            catch (VaultUnsettled)
+            catch (VaultUnsettled error)
             {
                 // KeePass's thread could not be held still for a read, or not for long enough.
                 // That is KeePass busy, not a fault here, and letting it travel makes it one: the
                 // catch-all around this counts anything escaping the router as a defect in this
                 // plugin, answers 500, and puts an incident on the plugin's own window for it.
+                ServedDatabase.LogOf(context).Warn(operation.OperationId + " was answered busy: " + error.Message);
                 context.Respond(503, HttpResponse.ErrorBody("busy"));
             }
             finally
