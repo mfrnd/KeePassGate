@@ -342,7 +342,7 @@ def test_an_identity_opened_by_a_relative_path_renews_beside_its_own_directory(
 
 def test_an_identity_at_a_root_is_refused_a_renewal_with_what_to_do_instead() -> None:
     with pytest.raises(StorageError, match="is a root"):
-        client_module._beside(Path(Path.cwd().anchor), "renewing")
+        credentials_module.beside(Path(Path.cwd().anchor), "renewing")
 
 
 def test_the_client_carries_on_as_the_new_identity(
