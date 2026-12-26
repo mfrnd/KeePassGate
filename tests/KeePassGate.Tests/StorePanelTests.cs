@@ -754,7 +754,7 @@ namespace KeePassGate.Tests
                 Front(panel);
                 Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is " + word + "."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(help)));
-                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Line(panel).Text, Is.EqualTo(word == StoreWords.Outdated ? "Updating the plugin lifts this." : string.Empty));
                 Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False);
             }

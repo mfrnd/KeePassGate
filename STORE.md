@@ -5391,8 +5391,9 @@ giving a certificate up among them, held every earlier gate back with nobody hav
 
 **An older plugin on a store that was raised serves nothing.**
 
-- **It tells why.** The KPG tab states the format the store was raised to and the version of the
-  plugin that raised it, beside the plugin's own, and that the plugin has to be updated. The log
+- **It tells why.** The KPG tab states the format the store was raised to and the highest version
+  of the plugin the store states, beside the plugin's own, and that updating the plugin lifts
+  this. Start store again is named after it, for an operator who stays on the older plugin. The log
   has a line when the plugin first sees the state: when the database is opened or unlocked, and
   at the save that ends a synchronize. A connection is answered with a word of its own, in the
   manner of `503 undecided` (§656).

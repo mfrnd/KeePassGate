@@ -74,6 +74,7 @@ namespace KeePassGate.Store
             _passing = passing;
             State = judged.State;
             Reason = judged.Reason;
+            Later = judged.Later;
             Damaged = judged.Damage;
             Passed = judged.Passed;
             _passedOverOf = judged.PassedOver;
@@ -141,6 +142,12 @@ namespace KeePassGate.Store
         /// of their identifiers, and nothing of any content. Null for a store that is whole.
         /// </summary>
         public string Reason { get; private set; }
+
+        /// <summary>
+        /// Whether a later release wrote what holds the store back, `STORE.md` §652: a format above
+        /// the plugin's own, or a record of a kind the plugin does not know. An update reads it.
+        /// </summary>
+        public bool Later { get; private set; }
 
         /// <summary>How many entries are damage under the store key, `STORE.md` §621.</summary>
         public int Damage

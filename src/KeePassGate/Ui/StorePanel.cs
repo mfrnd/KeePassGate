@@ -652,12 +652,13 @@ namespace KeePassGate.Ui
             }
 
             // A store that holds the gate back: the word the Certificate Authority page uses, what
-            // it means and costs in the tooltip, and under a stopped store the press that lifts it
-            // where that page offers it.
+            // it means and costs in the tooltip, and what lifts it: under a stopped store the press
+            // that page offers, and an update where a later release wrote into the store.
             var word = StoreWords.Of(stored.State);
             if (word != null)
             {
-                var line = word == StoreWords.Stopped && unwritable == null && unsealable == null ? SealLine : string.Empty;
+                var line = word == StoreWords.Stopped && unwritable == null && unsealable == null ? SealLine
+                    : stored.Later ? AuthorityDescription.UpdateLine : string.Empty;
                 return new StorePage(HeldBackHeadline(word), null, line, false, false, HeldBackHelp(word));
             }
 

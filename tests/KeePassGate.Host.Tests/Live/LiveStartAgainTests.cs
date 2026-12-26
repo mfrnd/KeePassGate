@@ -119,7 +119,7 @@ namespace KeePassGate.Host.Tests.Live
                 Assert.That(driver.SelectGateTab(dialog), Is.Not.Null, driver.Diagnostics);
                 Assert.That(driver.SelectPage(dialog, GateTab.AuthorityPageText), Is.Not.Null, driver.Diagnostics);
                 _headline = driver.TextStartingWith(dialog, "The store of this database is ");
-                _startLine = driver.TextMatching(dialog, Regex.Escape(AuthorityDescription.StartLine));
+                _startLine = driver.TextMatching(dialog, Regex.Escape(AuthorityDescription.UpdateOrStartLine));
 
                 // On a thread of its own: the press raises the warning, and the button's invocation
                 // answers only once the warning has gone.
@@ -187,10 +187,10 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_page_states_the_word_and_names_Start_store_again_as_the_way_out()
+        public void The_page_states_the_word_and_names_an_update_and_Start_store_again()
         {
             Assert.That(_headline, Is.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Outdated)));
-            Assert.That(_startLine, Is.Not.Null, "the line naming Start store again");
+            Assert.That(_startLine, Is.Not.Null, "the line naming the update and Start store again");
         }
 
         [Test]
