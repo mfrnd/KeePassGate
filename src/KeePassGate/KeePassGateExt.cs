@@ -511,7 +511,7 @@ namespace KeePassGate
                 // that would take the write back is open, and has to have been watching from the
                 // start to know whether one is.
                 _windows = new GlobalWindowManagerWindows();
-                _groupDialogs = new GroupDialogs(_windows, _incidents, _log);
+                _groupDialogs = new GroupDialogs(_windows, _incidents, _log) { WorkEnded = _admissions.Raise };
 
                 if (!_groupDialogs.Start())
                 {
