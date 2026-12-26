@@ -3720,6 +3720,11 @@ taken away, a keep record and a version record they are proposed.
    record is united under the rules of §649.
 3. **The versions of an object** are the records of kind `version` in force and the versions
    that the summary entries in force restate, less every version a ledger in force names (§617).
+   A version is read from its record where a record carries it, and from the summary entries in
+   force otherwise. If two of these texts differ, the version is lost to every object they
+   name until the next write. That write restates a single text: the record's, or the text of the
+   summary entry in force with the lowest identifier. The plugin copies an item as it finds it,
+   so only somebody who holds the store key makes such a version (§639 row 7).
    Those that no version names stand, and the object's value is what all standing versions allow
    (§617). An object refuses as §617 states,
    which has what a deletion record tells of a version of a rule and of a switch (S8); §618 has

@@ -1622,6 +1622,61 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_version_no_record_carries_is_read_from_the_item_in_force_whichever_entry_is_walked_first(bool outOfForceFirst)
+        {
+            // An older summary entry that a merge brought back restates the version for another
+            // profile, replacing another version. It is out of force and tells nothing.
+            var id = new string('5', 32);
+            var store = new ComposedStore(One);
+            var denying = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "off:deny"));
+            var older = Head(One, 2, store.Head.Hex, VersionItem(id, RowAt(Node, "pf"), "row:RU", denying.Hex));
+            var newer = Head(
+                One, 3, string.Join(" ", new[] { store.Head.Hex, older.Hex }.OrderBy(hex => hex, System.StringComparer.Ordinal)),
+                VersionItem(id, RowAt(Node, "pg"), "row:R", string.Empty), ItemOf(denying));
+            foreach (var head in outOfForceFirst ? new[] { older, newer } : new[] { newer, older })
+            {
+                store.Add(head);
+            }
+
+            store.Delete(older);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.VersionsOf(RowAt(Node, "pg")).Select(version => version.Members["doc"]), Is.EqualTo(new[] { "row:R" }));
+                Assert.That(reading.InForce.VersionsOf(RowAt(Node, "pf")).Select(version => version.Id), Is.EqualTo(new[] { denying.Hex }));
+                Assert.That(Lost(reading.InForce), Is.Empty);
+            }
+        }
+
+        [Test]
+        public void A_version_carried_by_items_in_force_that_disagree_is_restated_alike_whatever_order_their_entries_are_walked_in()
+        {
+            // `STORE.md` §623: such a version is lost until the next write, which restates a
+            // single text.
+            var id = new string('5', 32);
+            var store = new ComposedStore(One);
+            var start = store.Head.Hex;
+            var heads = new[] { "row:R", "row:RU" }
+                .Select(doc => store.Add(Head(One, 2, start, VersionItem(id, RowAt(Node, "pf"), doc, string.Empty))))
+                .ToList();
+            var texts = new List<string>();
+            foreach (var last in heads)
+            {
+                store.Drop(last);
+                store.Add(last);
+                using (var reading = store.Read())
+                {
+                    Assert.That(reading.InForce.LostOf(RowAt(Node, "pf")), Is.EqualTo(new[] { id }));
+                    texts.Add(reading.InForce.Restated().Single(item => item.Kind == "version").Member("doc"));
+                }
+            }
+
+            Assert.That(texts[1], Is.EqualTo(texts[0]));
+        }
+
         [Test]
         public void A_version_carried_by_items_in_force_that_disagree_is_lost_and_by_items_that_agree_stands_as_its_record_holds_it()
         {
@@ -2167,6 +2222,11 @@ namespace KeePassGate.Tests
                 ? StoreComposer.IdentifierOf(One, "version", objectName, 0, new string('5', 64))
                 : StoreComposer.IdentifierOf(
                     One, "version", objectName.Substring(0, slash), StoreComposer.ProfileTag(One, objectName.Substring(slash + 1)), new string('5', 64));
+        }
+
+        private static string VersionItem(string id, string objectText, string doc, string after)
+        {
+            return StoreComposer.Item(("after", after), ("doc", doc), ("id", id), ("kind", "version"), ("object", objectText));
         }
 
         /// <summary>The item `version` that restates this version, as its record holds it, `lost` among it where the record holds it.</summary>

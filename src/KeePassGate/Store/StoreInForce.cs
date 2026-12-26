@@ -1247,7 +1247,10 @@ namespace KeePassGate.Store
                     WithId(record.Hex, record.Form.Members));
             }
 
-            foreach (var head in Heads)
+            // The summary entries in force first, by identifier, so that a version no record
+            // carries is read from an item in force wherever one holds it, and from the same item
+            // whatever order the entries are walked in.
+            foreach (var head in Heads.OrderBy(head => _headsInForce.Contains(head.Hex) ? 0 : 1).ThenBy(head => head.Hex, StringComparer.Ordinal))
             {
                 foreach (var item in head.Form.Items.Where(item => item.Kind == StoreKinds.Version))
                 {
@@ -1281,7 +1284,7 @@ namespace KeePassGate.Store
                         refusing.Add(item.Member(StoreKinds.ObjectMember));
                     }
 
-                    version.CarriedInForce(members);
+                    version.ItemInForce = true;
                 }
             }
 
@@ -2368,7 +2371,7 @@ namespace KeePassGate.Store
         public bool RecordInForce { get; private set; }
 
         /// <summary>Whether an item of a summary entry in force carries it.</summary>
-        public bool ItemInForce { get; private set; }
+        public bool ItemInForce { get; internal set; }
 
         /// <summary>Whether it is in force, by its record or by an item of a summary entry in force.</summary>
         public bool InForce
@@ -2378,8 +2381,8 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Its members, `id` among them, as an item restating it holds them: its record's where a
-        /// record carries it, and otherwise those of the first item of a summary entry in force
-        /// that carries it, or of the first item present where none in force does.
+        /// record carries it, and otherwise those of the item it was first met in, one of a summary
+        /// entry in force wherever such an entry carries it.
         /// </summary>
         public IReadOnlyDictionary<string, string> Members { get; private set; }
 
@@ -2403,20 +2406,6 @@ namespace KeePassGate.Store
                     yield return identifier;
                 }
             }
-        }
-
-        /// <summary>
-        /// Marks it carried by an item of a summary entry in force, taking that item's members
-        /// where neither a record nor an earlier item in force gave them.
-        /// </summary>
-        internal void CarriedInForce(IReadOnlyDictionary<string, string> members)
-        {
-            if (!Record && !ItemInForce)
-            {
-                Members = members;
-            }
-
-            ItemInForce = true;
         }
     }
 }
