@@ -783,14 +783,14 @@ namespace KeePassGate.Tests
 
                 Assert.That(list.Clients.Count, Is.EqualTo(1), "not clients, so not rows");
                 Assert.That(list.Reappeared,
-                    Is.EqualTo("2 removed clients came back in a merge; still refused."));
+                    Is.EqualTo("Refused certificates of 2 clients came back in a merge; still refused."));
 
                 list.Revoke(0);
                 Assert.That(list.Reappeared, Is.Not.Null, "the answer to a gesture does not hide it");
 
                 list.Fill(Listings.Of(Array.Empty<AdmissionRecord>(), 1, true), null, null);
                 Assert.That(list.Reappeared,
-                    Is.EqualTo("1 removed client came back in a merge; still refused."), "one is one");
+                    Is.EqualTo("Refused certificates of 1 client came back in a merge; still refused."), "one is one");
 
                 list.Fill(new AdmissionListing(new[] { client }, true), null, null);
                 Assert.That(list.Reappeared, Is.Null, "and nothing is said once they are gone");

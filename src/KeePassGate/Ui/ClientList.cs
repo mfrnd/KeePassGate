@@ -558,9 +558,9 @@ namespace KeePassGate.Ui
         public static string ReappearedText(int count)
         {
             return count == 1
-                ? "1 removed client came back in a merge; still refused."
-                : count.ToString(CultureInfo.InvariantCulture)
-                  + " removed clients came back in a merge; still refused.";
+                ? "Refused certificates of 1 client came back in a merge; still refused."
+                : "Refused certificates of " + count.ToString(CultureInfo.InvariantCulture)
+                  + " clients came back in a merge; still refused.";
         }
 
         /// <summary>

@@ -230,9 +230,10 @@ with **Create new IDs** changes nothing about which clients the database importe
 so a copy that still admitted the client goes on admitting it until it is synchronized.
 
 The other copy can still bring the client's certificates back. They admit nobody and are not
-listed: a line under the list states how many removed clients came back in a merge, and that they
-stay refused. The next change the plugin itself makes in its group takes them away and the line with
-them, a pairing or a rule set among such changes.
+listed: a line under the list counts the clients whose refused certificates came back in a merge.
+A client admitted by a renewed certificate is counted as well where the certificate it gave up came
+back. The next change the plugin itself makes in its group takes them away and the line with them, a
+pairing or a rule set among such changes.
 
 **A revocation has no end.** It stays in the database for good, so a revoked client comes back
 only by [pairing again](#getting-a-client-back), as a new client. The entries of the plugin's group
