@@ -140,20 +140,33 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_window_the_dialog_did_not_disable_is_left_enabled()
+        public void A_window_hidden_in_the_notification_area_is_held_and_enabled_again_after_the_dialog()
         {
-            // A main window hidden in the notification area: the modal loop passes over a window
-            // that is not visible, and enables again only what it disabled, so a window disabled
-            // here would stay disabled with nothing left to enable it.
+            // The modal loop passes over a window that is not visible, and KeePass's icon in the
+            // notification area brings the main window back under the dialog.
             using (var main = OffScreenForm.New())
             {
                 Assume.That(main.Handle, Is.Not.EqualTo(IntPtr.Zero), "a window that exists and is not shown");
 
                 var under = UnblockedUnder(main, null);
 
-                Assert.That(under.DisabledBefore, Is.False, "the modal loop left it alone");
-                Assert.That(under.EnabledAfter, Is.True);
-                Assert.That(TestNativeMethods.IsWindowEnabled(main.Handle), Is.True, "and nothing disabled it afterwards");
+                Assert.That(under.DisabledBefore, Is.True);
+                Assert.That(under.EnabledAfter, Is.False);
+                Assert.That(TestNativeMethods.IsWindowEnabled(main.Handle), Is.True, "and it is back once the dialog closes");
+            }
+        }
+
+        [Test]
+        public void A_window_a_dialog_below_had_disabled_stays_disabled_after_this_dialog()
+        {
+            using (var main = OffScreenForm.New())
+            {
+                Assume.That(main.Handle, Is.Not.EqualTo(IntPtr.Zero));
+                NativeMethods.EnableWindow(main.Handle, false);
+
+                UnblockedUnder(main, null);
+
+                Assert.That(TestNativeMethods.IsWindowEnabled(main.Handle), Is.False, "the end of that dialog's loop enables it");
             }
         }
 
