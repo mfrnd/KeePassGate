@@ -32,14 +32,14 @@ namespace KeePassGate.Store
         public IReadOnlyList<FoundRecord> Present { get; private set; }
 
         /// <summary>
-        /// Whether a ledger in force carries a statement under this identifier, `STORE.md` §611:
-        /// what a write writes no item for.
+        /// Whether a ledger in force carries this very statement, every text of it, `STORE.md`
+        /// §611. A write with no ledger of its own writes no item for such a statement.
         /// </summary>
-        public bool Carries(string id)
+        public bool Carries(StoreCarried statement)
         {
             for (var index = 0; index < _inForce.Count; index++)
             {
-                if (_inForce[index].Carries(id))
+                if (_inForce[index].Carries(statement))
                 {
                     return true;
                 }

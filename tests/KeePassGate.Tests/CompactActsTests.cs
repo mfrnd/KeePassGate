@@ -482,6 +482,34 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_compaction_writes_an_item_for_each_statement_its_ledger_cannot_carry_beside_another()
+        {
+            // Two copies compacted apart, the first knowing the statement by its deletion record
+            // alone and the second holding its record: the two ledgers carry differing statements
+            // under a single identifier, and the compaction folds both.
+            var record = Withdrawn(Hex('c'), Hex('d'), null);
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            store.Put(StoreComposer.Ledger(One, Array.Empty<string>(), new (string, string, string, string)[] { (record.Hex, Hex('c'), string.Empty, null) }));
+            store.Put(StoreComposer.Ledger(One, Array.Empty<string>(), new (string, string, string, string)[] { (record.Hex, Hex('c'), Hex('d'), null) }));
+            store.Delete(record.Identifier);
+            store.Put(Head(One, 1, string.Empty));
+
+            Write(store);
+
+            store.ClearDeletions();
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Ledger.Present.Single().Form.Carried, Is.Empty);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(new[] { Hex('c') }), "taken away with no deletion record left");
+                Assert.That(
+                    reading.InForce.StatementsOf(Hex('c')).Select(statement => statement.Names(Hex('d'))),
+                    Is.EquivalentTo(new[] { true, false }),
+                    "both statements, the one that names the renewal among them");
+            }
+        }
+
+        [Test]
         public void A_store_full_for_want_of_an_item_refuses_a_write_of_the_plugin_s_own_as_before_and_compacts_nothing()
         {
             var store = new MemoryStore { Line = 1 };
@@ -564,7 +592,7 @@ namespace KeePassGate.Tests
                 string refused;
                 var act = CompactActs.Compact(reading, out refused);
                 Assert.That(act, Is.Not.Null, refused);
-                Assert.That(act.Records.Single().Carried, Is.EquivalentTo(new[] { record.Hex, alone.Hex, told.Hex }.Concat(reading.InForce.Records.Where(found => found.Is(StoreKinds.Withdrawn) && found.Form.Member(StoreKinds.Certificate) == Hex('b')).Select(found => found.Hex))), "the new ledger carries everything the folded ledger did, and the statement after it");
+                Assert.That(act.Records.Single().Carried.Select(statement => statement.Id), Is.EquivalentTo(new[] { record.Hex, alone.Hex, told.Hex }.Concat(reading.InForce.Records.Where(found => found.Is(StoreKinds.Withdrawn) && found.Form.Member(StoreKinds.Certificate) == Hex('b')).Select(found => found.Hex))), "the new ledger carries everything the folded ledger did, and the statement after it");
                 act.Forget();
             }
         }

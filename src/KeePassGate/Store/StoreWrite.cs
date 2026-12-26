@@ -585,16 +585,13 @@ namespace KeePassGate.Store
 
             // The versions as the write settles them: every standing version, and every version
             // replaced that stays and that no record in force carries, `StoreReplaced`. No item for
-            // a statement a ledger of this write carries, as for a statement a ledger in force
-            // carries, `STORE.md` §611: the ledger is in force once the write is made.
-            var ledgerCarried = new HashSet<string>(
-                added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(record => record.Carried),
-                StringComparer.Ordinal);
+            // a statement the ledger in force after the write carries, `STORE.md` §611: this write's
+            // own ledger, or the ledgers in force where it writes none.
             if (!starts)
             {
-                items.AddRange(inForce.Restated()
+                var ledger = added.FirstOrDefault(record => record.Kind == StoreKinds.Replaced);
+                items.AddRange(inForce.Restated(ledger?.Carried)
                     .Where(item => item.Kind != StoreKinds.Format && item.Kind != StoreKinds.Version)
-                    .Where(item => item.Kind != StoreKinds.Withdrawn || !ledgerCarried.Contains(item.Member(StoreKinds.Id)))
                     .Select(Members));
                 items.AddRange(replaced.Restated.Select(id => Members(new StoreItem(StoreKinds.Version, inForce.Versions[id].Members))));
             }

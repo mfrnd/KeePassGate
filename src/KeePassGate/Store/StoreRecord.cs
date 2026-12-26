@@ -116,17 +116,17 @@ namespace KeePassGate.Store
 
             if (carried != null)
             {
-                record.Carried = new HashSet<string>(carried.Select(statement => statement.Id), StringComparer.Ordinal);
+                record.Carried = carried;
             }
 
             return record;
         }
 
         /// <summary>
-        /// The identifiers of the statements a ledger this write adds carries, `STORE.md` §611:
-        /// none for a record of any other kind, and for a ledger composed without statements.
+        /// The statements a ledger this write adds carries, `STORE.md` §611: none for a record of
+        /// any other kind, and for a ledger composed without statements.
         /// </summary>
-        public IReadOnlyCollection<string> Carried { get; private set; } = Array.Empty<string>();
+        public IReadOnlyList<StoreCarried> Carried { get; private set; } = Array.Empty<StoreCarried>();
 
         /// <summary>
         /// The texts of a ledger's strings of statements: each statement once by identifier,

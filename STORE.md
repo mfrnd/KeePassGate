@@ -729,9 +729,14 @@ ledger carries is restated and not replaced, no ledger names it, and no write de
 deletion by hand, so a ledger lost by hand loses no statement whose record stands. So these
 strings, unlike its names, carry decisions; the record is their first carrier and the ledger the
 second, in the place of the item. **Several ledgers in force are a union** in what they carry, as
-in what they name. The room of §627 counts an item for a statement only where no ledger in force
-carries it under its identifier, and a write of the plugin's own writes none for it; the
-compaction and the seal write the ledger that carries every statement in force (§625, §643).
+in what they name. **A statement a ledger carries is that statement whole**, its identifier and
+every text of it. The room of §627 counts an item for a statement only where no ledger in force
+carries it, and a write of the plugin's own writes none for it. A statement that differs from the
+ledger's under the same identifier gets its item: a ledger written while a deletion record alone
+told of the record names no renewal, and the record, brought back by a merge, does. The
+compaction and the seal write the ledger that carries every statement in force (§625, §643), and a
+statement that ledger leaves out gets an item in the same write, whichever ledger carried it
+before.
 *Held by* `StoreCarriedTests`, against the records and the stores of
 `tests/Shared/StoreCarryVectors.json`, and `StoreAdmissionChainTests`, every composed store read
 again with each statement an item restates carried by a ledger alone, each rule of §648 answered
@@ -7449,48 +7454,48 @@ ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, printed 
 lists trimmed, those of what the seal restates, and T13 to T15 of a store started again; and L1 to
 L4 of `tests/Shared/StoreTrimVectors.json`, the versions' lists trimmed.
 
-**What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md`
-on `spikes/storage-survival`, the record staying where it is, its control, before anything of it was
+**What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md` on
+`spikes/storage-survival`, the record staying where it is, its control, before anything of it was
 built). The compaction's ledger carries every statement of a certificate taken away in force: every
 record of kind `withdrawn` present, every item of that kind of every summary entry present, in force
 or not, every statement a ledger present carries, and every deletion record of such a record that
 nothing answers for, told of where the file knows its certificate, carried as its item is written,
 naming nothing (§611, §648). Each is carried once, by its identifier, and composed from the reading
-whole, so the ledgers its write folds carry nothing the new ledger does not. Its summary entry holds
-no item for a statement the ledger carries, and **every write after it** writes none for a statement
-a ledger in force carries and an item for every other, a statement written between two compactions
-among them, as before any ledger. **The record stays**: it is the first carrier, no ledger names it,
-and no write deletes it but a deletion by hand, so a ledger lost by hand loses no statement whose
-record stands, and the seal carries every record present again (§625); the cost is an entry for each
-certificate taken away, for good. With the record moving into the ledger as well, the measured
-search found a ledger deleted by hand, a single entry, letting a copy that never received the
-statement
-admit the certificate taken away after a merge that carries no deletion record, wider than the store
-with no compaction, which is why the record stays. **No clock is read**: moving a statement is safe
-whether or not its certificate has expired, since it goes on refusing and naming from the ledger as
-it did from its item, so every statement moves and the guarantee above holds whole. **The answers do
-not change**: the statements in force are the same with the compaction as without it, in every copy
-and after every merge the measurement ran, so §648 answers every renewal as the store with no
-compaction does. A statement a ledger cannot hold text for text, an identifier that is none, a
-record holding no `renewed`, or two statements under a single identifier that differ, is left to its
-item. A ledger carries about 1,090 statements of a single renewal a string and holds 9,999 strings,
-so the ceiling on certificates taken away over a store's life is about ten million, where it was
-the 9,999 items of a summary entry. *Held by* `CompactActsTests`, the compaction carrying every
-statement and its summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and
-D8 to D15 of `tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step
-held to the model's file and answer; D7, a renewal approved before a compaction lands after it, is
-measured in the model alone. **Over real databases** `CompactInRealDatabaseTests` compacts
-certificates taken away at OK through the real writer, saved and reopened, the ledger carrying every
-statement, the summary entry holding no item for them and every record present, and the seal's
-ledger carrying them again once the ledger is deleted for good; and `StoreAdmissionMergeTests` plays
-every sequence of certificates taken away by each of KeePass's five merge methods in both directions
-a second time with the first copy compacted before the copies meet, each cell answered as without
-the compaction, D10 and D11 among them: renewals each giving the certificate before up, the ledger
-then deleted by hand, with a deletion record and with none, and the store sealed again before the
-copies meet. A hold beside a ledger carrying 30,000 statements costs about two microseconds a
-statement, and a compaction carrying 30,000 its write about three tenths of a second, `FINDINGS.md`.
-In a real KeePass `LiveCompactTests` compacts over a certificate given up and its renewal, the
-renewal served and the certificate refused before and after.
+whole, so the ledgers its write folds carry nothing that the new ledger or an item does not. Its
+summary entry holds no item for a statement the ledger carries, and **every write after it** writes
+none for a statement a ledger in force carries and an item for every other, a statement written
+between two compactions among them, as before any ledger. **The record stays**: it is the first
+carrier, no ledger names it, and no write deletes it but a deletion by hand, so a ledger lost by
+hand loses no statement whose record stands, and the seal carries every record present again (§625);
+the cost is an entry for each certificate taken away, for good. With the record moving into the
+ledger as well, the measured search found a ledger deleted by hand, a single entry, letting a copy
+that never received the statement admit the certificate taken away after a merge that carries no
+deletion record, wider than the store with no compaction, which is why the record stays. **No clock
+is read**: moving a statement is safe whether or not its certificate has expired, since it goes on
+refusing and naming from the ledger as it did from its item, so every statement moves and the
+guarantee above holds whole. **The answers do not change**: the statements in force are the same
+with the compaction as without it, in every copy and after every merge the measurement ran, so §648
+answers every renewal as the store with no compaction does. A statement a ledger cannot hold text
+for text, an identifier that is none, a record holding no `renewed`, or two statements under a
+single identifier that differ, is left to an item of its own in the same summary entry. A ledger
+carries about 1,090 statements of a single renewal a string and holds 9,999 strings, so the ceiling
+on certificates taken away over a store's life is about ten million, where it was the 9,999 items of
+a summary entry. *Held by* `CompactActsTests`, the compaction carrying every statement and its
+summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and D8 to D15 of
+`tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step held to the
+model's file and answer; D7, a renewal approved before a compaction lands after it, is measured in
+the model alone. **Over real databases** `CompactInRealDatabaseTests` compacts certificates taken
+away at OK through the real writer, saved and reopened, the ledger carrying every statement, the
+summary entry holding no item for them and every record present, and the seal's ledger carrying them
+again once the ledger is deleted for good; and `StoreAdmissionMergeTests` plays every sequence of
+certificates taken away by each of KeePass's five merge methods in both directions a second time
+with the first copy compacted before the copies meet, each cell answered as without the compaction,
+D10 and D11 among them: renewals each giving the certificate before up, the ledger then deleted by
+hand, with a deletion record and with none, and the store sealed again before the copies meet. A
+hold beside a ledger carrying 30,000 statements costs about two microseconds a statement, and a
+compaction carrying 30,000 its write about three tenths of a second, `FINDINGS.md`. In a real
+KeePass `LiveCompactTests` compacts over a certificate given up and its renewal, the renewal served
+and the certificate refused before and after.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
 store, frozen or not, where its write would be taken and leave the store whole with room, the

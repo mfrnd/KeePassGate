@@ -81,7 +81,7 @@ namespace KeePassGate.Store
         private static readonly Dictionary<string, string> NoMembers = new Dictionary<string, string>(StringComparer.Ordinal);
 
         private readonly Dictionary<string, Under> _under = new Dictionary<string, Under>(StringComparer.Ordinal);
-        private HashSet<string> _carriedIds;
+        private HashSet<StoreCarried> _carries;
         private byte[] _text;
 
         private StoreChecked(StoreVersion version)
@@ -146,10 +146,10 @@ namespace KeePassGate.Store
         /// </summary>
         public IReadOnlyList<StoreCarried> Carried { get; private set; }
 
-        /// <summary>Whether a ledger's strings carry a statement under this identifier.</summary>
-        public bool Carries(string id)
+        /// <summary>Whether a ledger's strings carry this very statement, every text of it.</summary>
+        public bool Carries(StoreCarried statement)
         {
-            return _carriedIds != null && id != null && _carriedIds.Contains(id);
+            return _carries != null && _carries.Contains(statement);
         }
 
         /// <summary>The store key an authority's or a retirement's content holds, or null.</summary>
@@ -492,7 +492,7 @@ namespace KeePassGate.Store
                     return "a ledger whose names do not read a single way";
                 }
 
-                _carriedIds = new HashSet<string>(Carried.Select(statement => statement.Id), StringComparer.Ordinal);
+                _carries = new HashSet<StoreCarried>(Carried);
             }
 
             _text = Encoding.UTF8.GetBytes(text.ToString());

@@ -2059,9 +2059,9 @@ namespace KeePassGate.Store
             // A statement a ledger in force carries is written as no item, `STORE.md` §611 and
             // §627; what a ledger written over this reading would carry of the others is what a
             // compaction gives back of the items, `StoreRoom.Movable`.
-            items += _statements.Count(statement => !Ledger.Carries(statement.Id));
+            items += _statements.Count(statement => !Ledger.Carries(statement));
             Carrying = Movable();
-            var movable = Carrying.Count(statement => !Ledger.Carries(statement.Id));
+            var movable = Carrying.Count(statement => !Ledger.Carries(statement));
 
             // A version and a keep record are carried whole, each by its identifier, with the
             // members its item holds: from an item where a summary entry in force holds an item,
@@ -2134,8 +2134,14 @@ namespace KeePassGate.Store
         /// Made when it is asked for, by a write, and not at every reading: the sets are worked
         /// out with the reading, and nothing here hashes or reads a string.
         /// </remarks>
-        public IReadOnlyList<StoreItem> Restated()
+        /// <param name="ledger">
+        /// The statements the write's own ledger carries, or null for a write with no ledger of its
+        /// own. That ledger replaces every ledger present, so a statement it leaves out needs an
+        /// item even where a ledger it replaces carries that statement.
+        /// </param>
+        public IReadOnlyList<StoreItem> Restated(IEnumerable<StoreCarried> ledger = null)
         {
+            var carried = ledger == null ? (Func<StoreCarried, bool>)Ledger.Carries : new HashSet<StoreCarried>(ledger).Contains;
             var items = new List<StoreItem>();
             if (Format > 0 && Plugin != null)
             {
@@ -2171,8 +2177,8 @@ namespace KeePassGate.Store
             }
 
             // A statement with every member it holds and none it lacks, `STORE.md` §648, where no
-            // ledger in force carries a statement under its identifier, §611.
-            foreach (var statement in _statements.Where(statement => !Ledger.Carries(statement.Id)))
+            // ledger in force after the write carries that very statement, §611.
+            foreach (var statement in _statements.Where(statement => !carried(statement)))
             {
                 var members = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
