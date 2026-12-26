@@ -126,7 +126,7 @@ namespace KeePassGate.Ui
             "About how many more changes fit before the store is full.",
             "Summary entries the next summary entry of the store names as replaced. Compact store moves their names into a record of their own.",
             "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier compaction moved their names. Compact store moves their names into a record of their own.",
-            "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
+            "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store moves the statements of certificates taken away into a record of their own and keeps every other item.",
             "Entries of the database that hold the store's strings.",
             PassedOverFirst,
             "Deletion records the database holds, which KeePass keeps for good.",

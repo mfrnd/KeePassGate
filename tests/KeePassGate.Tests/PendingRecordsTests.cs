@@ -310,7 +310,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_over_a_store_full_for_want_of_an_item_is_refused_naming_the_start()
         {
-            // A compaction keeps every item, so it gives no room to the revocation's item: the
+            // A compaction moves no item here, so it gives no room to the revocation's item: the
             // refusal names what the Certificate Authority page offers instead.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFullOfItems(live.Records, 0);

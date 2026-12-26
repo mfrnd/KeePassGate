@@ -592,7 +592,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Over_a_store_full_for_want_of_an_item_the_page_names_Start_store_again()
         {
-            // A compaction keeps every item, so it gives that store no room: beside a single
+            // A compaction moves no item here, so it gives that store no room: beside a single
             // authority the page offers the start, and the line names it.
             StoreRecords.NearlyFullOfItems(_database.Records, 0);
 

@@ -126,7 +126,7 @@ namespace KeePassGate.Tests
                 {
                     "KpgFactItems",
                     "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store "
-                    + "leaves them as they are.",
+                    + "moves the statements of certificates taken away into a record of their own and keeps every other item.",
                 },
                 new[] { "KpgFactEntries", "Entries of the database that hold the store's strings." },
                 new[] { "KpgFactDeletionRecords", "Deletion records the database holds, which KeePass keeps for good." },
@@ -654,7 +654,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_store_full_for_want_of_an_item_is_headed_full_and_withholds_Compact_store_with_why()
         {
-            // A compaction keeps every item, so it gives no room to a store with no item left.
+            // A compaction moves no item here, so it gives no room to a store with no item left.
             StoreRecords.NearlyFullOfItems(_database.Records, 1);
             StoreSeeds.Revoke(_database.Store, new string('c', 64));
             using (var reading = _database.Store.Read())
