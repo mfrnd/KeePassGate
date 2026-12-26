@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassGate.Testing;
 using Newtonsoft.Json.Linq;
@@ -31,11 +29,7 @@ namespace KeePassGate.Tests
         {
             // The stores about an admission hold what an admission means, which this reading
             // does not read.
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => !meaning.Name.StartsWith("an admission", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => !store.Name.StartsWith("an admission", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Measured))]
@@ -47,7 +41,7 @@ namespace KeePassGate.Tests
             // which authority is served, since every authority there holds an invented
             // certificate and would be judged damaged, `STORE.md` §614; and the admissions and
             // the names, which this reading gives no meaning.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var reading = Read(store);
 
             Assert.That(reading.State, Is.EqualTo(States[(string)store["status"]]), reading.Reason);
@@ -75,11 +69,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> Compacted()
         {
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("compacted:", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("compacted:", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Compacted))]
@@ -89,7 +79,7 @@ namespace KeePassGate.Tests
             // force, how many identifiers those name, the longest `after` of a summary entry in
             // force and the deletion records of ledgers that no ledger in force names, as
             // `probe/read.py` found them.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var expected = (JObject)store["ledger"];
             using (var reading = Read(store))
             {
@@ -1188,12 +1178,7 @@ namespace KeePassGate.Tests
         {
             // `rules:` the stores of rules, and `rules, ` those of the lost versions a version
             // settles, which the measured reading reads as the product does.
-            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("rules:", System.StringComparison.Ordinal)
-                                           || meaning.Name.StartsWith("rules, ", System.StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("rules:", System.StringComparison.Ordinal) || store.Name.StartsWith("rules, ", System.StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(MeasuredRules))]
@@ -1202,7 +1187,7 @@ namespace KeePassGate.Tests
             // `tests/Shared/StoreMeaningVectors.json` holds, for each store of rules, the texts of
             // the versions that stand for each object and the objects that are lost, as
             // `probe/read.py` found them, read beside the tree the store holds.
-            var store = (JObject)Vectors()["meanings"][name];
+            var store = (JObject)RuleVectors.Meanings["meanings"][name];
             var rules = (JObject)store["rules"];
 
             using (var reading = Read(store))
@@ -2359,20 +2344,6 @@ namespace KeePassGate.Tests
             var key = reading.InForce.Records.Select(record => record.Form.StoreKey).First(found => found != null);
             var kept = typeof(FoundKey).GetField("_subjects", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return ((System.Collections.ICollection)kept.GetValue(key)).Count;
-        }
-
-        private static JObject Vectors()
-        {
-            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
-            {
-                var path = Paths.Join(at.FullName, "tests", "Shared", "StoreMeaningVectors.json");
-                if (File.Exists(path))
-                {
-                    return JObject.Parse(File.ReadAllText(path));
-                }
-            }
-
-            throw new FileNotFoundException("tests/Shared/StoreMeaningVectors.json is not above the test's directory");
         }
 
         private static StoreReading Read(JObject store)

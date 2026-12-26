@@ -31,12 +31,8 @@ namespace KeePassGate.Tests
         private static IEnumerable<TestCaseData> Stopped()
         {
             // The stores of the ledger of replaced entries that are stopped are listed as well.
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("stopped:", StringComparison.Ordinal)
-                                           || (meaning.Name.StartsWith("compacted:", StringComparison.Ordinal) && (string)meaning.Value["status"] == "incomplete")))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("stopped:", StringComparison.Ordinal)
+                                               || (store.Name.StartsWith("compacted:", StringComparison.Ordinal) && (string)store.Value["status"] == "incomplete"));
         }
 
         [TestCaseSource(nameof(Stopped))]

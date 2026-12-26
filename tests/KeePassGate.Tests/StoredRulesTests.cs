@@ -31,9 +31,7 @@ namespace KeePassGate.Tests
         {
             // `rules:` the stores of rules, and `rules, ` those of the lost versions a version
             // settles, which the measured reading reads as the product does.
-            return ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                .Where(store => store.Name.StartsWith("rules:", StringComparison.Ordinal) || store.Name.StartsWith("rules, ", StringComparison.Ordinal))
-                .Select(store => new TestCaseData(store.Name).SetArgDisplayNames(store.Name));
+            return RuleVectors.Stores(store => store.Name.StartsWith("rules:", StringComparison.Ordinal) || store.Name.StartsWith("rules, ", StringComparison.Ordinal));
         }
 
         private static IEnumerable<TestCaseData> Texts()

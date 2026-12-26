@@ -153,11 +153,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> EveryStopped()
         {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("stopped:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("stopped:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(EveryStopped))]

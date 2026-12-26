@@ -137,11 +137,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> Keyed()
         {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Name.StartsWith("keys:", StringComparison.Ordinal) || store.Name.StartsWith("kept:", StringComparison.Ordinal));
         }
 
         [TestCaseSource(nameof(Keyed))]

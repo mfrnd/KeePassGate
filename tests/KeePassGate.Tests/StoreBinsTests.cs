@@ -178,10 +178,7 @@ namespace KeePassGate.Tests
 
         private static IEnumerable<TestCaseData> MeasuredStores()
         {
-            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties().Where(meaning => meaning.Value["bins"] != null))
-            {
-                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
-            }
+            return RuleVectors.Stores(store => store.Value["bins"] != null);
         }
 
         [TestCaseSource(nameof(MeasuredStores))]

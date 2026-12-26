@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -27,6 +28,37 @@ namespace KeePassGate.Tests
         public static JObject Meanings
         {
             get { return Read("StoreMeaningVectors.json"); }
+        }
+
+        /// <summary>A case for each store of the meanings picked, named by it.</summary>
+        public static IEnumerable<TestCaseData> Stores(Func<JProperty, bool> picked)
+        {
+            return Cases((JObject)Meanings["meanings"], picked);
+        }
+
+        /// <summary>A case for each record of a version whose object is picked, named by the record.</summary>
+        public static IEnumerable<TestCaseData> Versions(Func<string, bool> picked)
+        {
+            return Cases(
+                (JObject)Records["records"],
+                record => (string)record.Value["kind"] == "version" && picked((string)record.Value["members"]["object"]));
+        }
+
+        /// <summary>
+        /// A case for each vector picked. None picked throws, which NUnit reports as a failure: an
+        /// empty source would leave no test and no failure.
+        /// </summary>
+        private static IEnumerable<TestCaseData> Cases(JObject vectors, Func<JProperty, bool> picked)
+        {
+            var cases = vectors.Properties().Where(picked)
+                .Select(vector => new TestCaseData(vector.Name).SetArgDisplayNames(vector.Name))
+                .ToList();
+            if (cases.Count == 0)
+            {
+                throw new InvalidOperationException("no vector is picked, so no test would run");
+            }
+
+            return cases;
         }
 
         /// <summary>
