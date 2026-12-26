@@ -476,6 +476,31 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase("45700.6")]
+        [TestCase("45700.5")]
+        [TestCase("45701.4")]
+        public void A_fraction_typed_is_taken_as_the_box_shows_it(string typed)
+        {
+            var taken = 0;
+            using (var window = new GateStatusForm(
+                Listening(45678), null,
+                port =>
+                {
+                    taken = port;
+                    return null;
+                },
+                0))
+            {
+                var box = ControlTree.FindByName<NumericUpDown>(window, GateTab.StatusPortBoxName);
+                box.Value = decimal.Parse(typed, System.Globalization.CultureInfo.InvariantCulture);
+
+                window.Keep();
+
+                Assert.That(box.Text, Is.EqualTo("45701"));
+                Assert.That(taken, Is.EqualTo(45701));
+            }
+        }
+
         [Test]
         public void It_ends_in_OK_and_Cancel_where_every_other_dialog_puts_them()
         {

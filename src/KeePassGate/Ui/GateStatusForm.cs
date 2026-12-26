@@ -405,10 +405,13 @@ namespace KeePassGate.Ui
             get { return _result.Text.Length == 0 ? null : _result.Text; }
         }
 
-        /// <summary>What the box is showing, and what OK would take.</summary>
+        /// <summary>
+        /// What the box is showing, and what OK would take. The box keeps a fraction typed into it
+        /// and draws the number rounded.
+        /// </summary>
         public int ChosenPort
         {
-            get { return (int)_port.Value; }
+            get { return (int)decimal.Round(_port.Value, MidpointRounding.AwayFromZero); }
             set { _port.Value = value; }
         }
 
@@ -439,7 +442,7 @@ namespace KeePassGate.Ui
                 return Said("Nothing here can change the port.");
             }
 
-            var wanted = (int)_port.Value;
+            var wanted = ChosenPort;
 
             if (wanted == _opened && !_takesNothing)
             {
