@@ -487,6 +487,41 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Another_copy_s_answer_brought_under_the_question_decides_the_store_and_the_operator_is_told_what_is_served()
+        {
+            var ours = Split(out var ourKey, out var theirKey);
+            ours.Save();
+            var other = Opened(ours);
+            var kept = new AuthorityService(Store(other), NullGateLog.Instance).KeepStore(theirKey, new[] { ourKey, theirKey }, true);
+            Assert.That(kept.Succeeded, Is.True, kept.Message);
+            other.Save();
+
+            var asked = 0;
+            using (var targets = Targets(ours))
+            using (var chooser = Chooser(targets, out _))
+            {
+                chooser.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    asked++;
+                    Merge(ours, other, PwMergeMethod.Synchronize, false);
+                    return ourKey;
+                };
+
+                chooser.AskAll();
+                chooser.AskAll();
+            }
+
+            Assert.That(asked, Is.EqualTo(1), "nothing is left to ask");
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.Standing, Is.EqualTo(new[] { theirKey }), "the other copy's answer stands");
+                Assert.That(_prompt.Told, Does.StartWith("The store was not kept: "));
+                Assert.That(_prompt.Told, Does.Contain(AuthorityShown.Of(StoreAuthorities.Served(reading))));
+            }
+        }
+
+        [Test]
         public void An_entry_dialog_on_the_kept_store_s_summary_entry_refuses_the_keep_and_the_operator_is_told()
         {
             // The dialog puts its copy of the entry back at its OK, over the summary entry the keep
