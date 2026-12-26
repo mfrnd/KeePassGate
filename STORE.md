@@ -3353,7 +3353,8 @@ as if its key were kept: the first characters of the key's name, its authority (
 fingerprint, `none`, `undecided` with how many, or `unreadable`) and when it was made, how many
 clients it admits, how many profile names and how many nodes its rules name, how many records count
 under it, and why it cannot be kept where it cannot; below the list, for the selected store, the
-whole key name and fingerprint and the clients it admits with when the audit last saw each. A
+first 16 characters of the key's name, as the log and the audit name it, the whole fingerprint and
+the clients it admits with when the audit last saw each. A
 store from outside is told from the database's own by those columns (`measured-kept-store` 9).
 **Keep this store** takes a press: Enter reaches nothing and Escape cancels. The answer is written
 through the writer, held to the keys listed and to a store still split, marked and not saved, as
@@ -3372,9 +3373,15 @@ synchronize from the menu, by `LiveStoreChooserTests`.
 **What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
 writer: under the key kept a keep record for each other key found, which the write's summary
 entry restates, and under each other key found a stop, which no summary entry restates ("The keep
-is built as measured", below). A keep record names a key by a digest of that key, which nobody
-computes who has not held that key, so a file from somebody who does not hold the database's key
-cannot bring a record that names it. A keep record counts wherever it sits, as an entry, as an
+is built as measured", below). A keep record names a key by a digest of that key. Computing the
+digest takes the key, and a keep record needs the whole of it. **The plugin shows and writes the
+name outside the database only shortened**, to its first 16 characters: in the audit's `storeKey`
+and `setAside`, in the log, and in the dialog that asks which store to keep. That is enough to tell
+the stores of a database apart and useless for a keep record. So a file from somebody who never
+held the database's key cannot bring a record that names it. Two limits stay. An audit file written
+by an earlier version of the plugin can hold the whole name. Anybody who has had the database open
+holds the key itself (§639 row 7). *Held by* `AdmissionAuditTests`, `GateWiringTests` and
+`StoreChooserTests`. A keep record counts wherever it sits, as an entry, as an
 item of any summary entry present and as a deletion record that tells of it. A plugin keeps only
 a store that it may write (§652), and no other write is made while several keys stand.
 
@@ -6611,7 +6618,11 @@ either, and what holds that is different for its two forms. Its records under no
 a key the file does not bring, are passed over, which was measured in the model with planted
 entries. Its records under a key that the file brings with it are under a second store key and
 stop the gate (§649), which was not run; under the measured reading that file ends wider, as
-§649 sets out. *What happens:* the grant counts. A node narrowed at the gate gave read and write
+§649 sets out. A file from outside can also hold a store under a key of its own with a keep record
+that sets the database's key aside, and for that it needs the whole name of the database's key.
+The plugin writes the name nowhere outside the database but shortened (§649). An audit file written
+by an earlier version can hold the whole name, and whoever reads it there can make such a file
+without the key. *What happens:* the grant counts. A node narrowed at the gate gave read and write
 at the gate and in both files after KeePass's Synchronize. The same person can equally bring a
 store under a key of their own, with a keep record that names the database's key: that store
 then stands alone and is served, with no dialog (§649, not run). *What covers it:* nothing. The

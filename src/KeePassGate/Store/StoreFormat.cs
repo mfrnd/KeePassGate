@@ -385,8 +385,9 @@ namespace KeePassGate.Store
         /// </summary>
         /// <remarks>
         /// That text holds no line feed, and every other text the store puts under a key holds
-        /// one, so a name is no tag, no subject hash and no check. Nobody computes it who has not
-        /// held the key, so a file from somebody who does not hold a key cannot name it.
+        /// one, so a name is no tag, no subject hash and no check. Computing it takes the key, and
+        /// a keep record needs the whole of it. The plugin therefore writes and shows it outside the
+        /// database only shortened, `CertificateDigest.Shorten`.
         /// </remarks>
         public static string KeyName(byte[] key)
         {

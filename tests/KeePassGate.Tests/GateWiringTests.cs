@@ -263,8 +263,8 @@ namespace KeePassGate.Tests
             var line = audit.Entries.Single();
             Assert.That(line.Decision, Is.EqualTo(AuditEntry.Kept));
             Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.KeptReason));
-            Assert.That(line.StoreKey, Is.EqualTo(foreign));
-            Assert.That(line.SetAside, Is.EqualTo(new[] { own }));
+            Assert.That(line.StoreKey, Is.EqualTo(CertificateDigest.Shorten(foreign)));
+            Assert.That(line.SetAside, Is.EqualTo(new[] { CertificateDigest.Shorten(own) }));
             Assert.That(line.Clients, Is.EqualTo(1), "the client the store set aside admitted");
             Assert.That(line.DatabaseId, Is.Null, "the store kept serves no authority");
         }
@@ -379,12 +379,12 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.InForce.Key.Name, Is.Not.EqualTo(earlier));
                 Assert.That(line.DatabaseId, Is.EqualTo(StoreAuthorities.Served(reading)), "named by the new authority");
-                Assert.That(line.StoreKey, Is.EqualTo(reading.InForce.Key.Name));
+                Assert.That(line.StoreKey, Is.EqualTo(CertificateDigest.Shorten(reading.InForce.Key.Name)));
             }
 
             Assert.That(line.Decision, Is.EqualTo(AuditEntry.Started));
             Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.StartedReason));
-            Assert.That(line.SetAside, Is.EqualTo(new[] { earlier }));
+            Assert.That(line.SetAside, Is.EqualTo(new[] { CertificateDigest.Shorten(earlier) }));
             Assert.That(line.Clients, Is.EqualTo(1));
             Assert.That(line.Line(), Does.Contain("\"decision\":\"started\"").And.Contain("\"setAside\":[").And.Contain("\"clients\":1"));
         }

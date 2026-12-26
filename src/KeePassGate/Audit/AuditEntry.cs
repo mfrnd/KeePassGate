@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using KeePassGate.Authority;
 using Newtonsoft.Json;
 
 namespace KeePassGate.Audit
@@ -348,15 +350,19 @@ namespace KeePassGate.Audit
         public IReadOnlyList<string> Deleted { get; private set; }
 
         /// <summary>
-        /// The name of the key a store was started again under, on the line of the operator's
-        /// start, or the key kept, on the line of a store kept, or null on every other line, which
-        /// then leaves the member out.
+        /// The first characters of the name of the key a store was started again under, on the line
+        /// of the operator's start, or of the key kept, on the line of a store kept, or null on
+        /// every other line, which then leaves the member out.
         /// </summary>
+        /// <remarks>
+        /// **Shortened as the log shortens it.** The whole name is all a keep record of `STORE.md`
+        /// §649 needs, and this file is read by people who never held the key.
+        /// </remarks>
         public string StoreKey { get; private set; }
 
         /// <summary>
-        /// The name of every key the operator's start or keep set aside, or null on every other
-        /// line, which then leaves the member out.
+        /// The first characters of the name of every key the operator's start or keep set aside, or
+        /// null on every other line, which then leaves the member out.
         /// </summary>
         public IReadOnlyList<string> SetAside { get; private set; }
 
@@ -414,30 +420,31 @@ namespace KeePassGate.Audit
         }
 
         /// <summary>
-        /// The line of the operator's store started again, `STORE.md` §632: the new key's name, the
-        /// name of every key set aside, and how many clients stopped being admitted.
+        /// The line of the operator's store started again, `STORE.md` §632: the new key's name and
+        /// the name of every key set aside, each shortened, and how many clients stopped being
+        /// admitted.
         /// </summary>
         internal static AuditEntry Start(DateTimeOffset at, string databaseId, string reason, string key, IReadOnlyList<string> setAside, int clients)
         {
             return new AuditEntry(at, databaseId, null, null, null, null, null, Started, reason, null, null, null)
             {
-                StoreKey = key,
-                SetAside = setAside,
+                StoreKey = CertificateDigest.Shorten(key),
+                SetAside = setAside.Select(CertificateDigest.Shorten).ToList(),
                 Clients = clients,
             };
         }
 
         /// <summary>
         /// The line of a store the operator kept among several, `STORE.md` §649: the name of the
-        /// key kept, the name of every key set aside, and how many clients the stores under those
-        /// keys admitted, none of whom the store kept admits.
+        /// key kept and the name of every key set aside, each shortened, and how many clients the
+        /// stores under those keys admitted, none of whom the store kept admits.
         /// </summary>
         internal static AuditEntry Keep(DateTimeOffset at, string databaseId, string reason, string key, IReadOnlyList<string> setAside, int clients)
         {
             return new AuditEntry(at, databaseId, null, null, null, null, null, Kept, reason, null, null, null)
             {
-                StoreKey = key,
-                SetAside = setAside,
+                StoreKey = CertificateDigest.Shorten(key),
+                SetAside = setAside.Select(CertificateDigest.Shorten).ToList(),
                 Clients = clients,
             };
         }

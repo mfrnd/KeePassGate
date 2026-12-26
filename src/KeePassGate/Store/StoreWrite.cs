@@ -857,7 +857,7 @@ namespace KeePassGate.Store
             var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => !named.Contains(name));
             return missing == null
                 ? null
-                : "a store key is found that it sets nothing aside for: " + missing.Substring(0, 8);
+                : "a store key is found that it sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
         }
 
         /// <summary>
@@ -921,7 +921,7 @@ namespace KeePassGate.Store
             var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => name != act.KeyName && !named.Contains(name));
             return missing == null
                 ? null
-                : "a store key is found that the keep sets nothing aside for: " + missing.Substring(0, 8);
+                : "a store key is found that the keep sets nothing aside for: " + Authority.CertificateDigest.Shorten(missing);
         }
 
         /// <summary>

@@ -122,7 +122,7 @@ namespace KeePassGate.Host.Tests.Live
                 Assert.That(driver.WaitForWindowToClose(GateTab.StoreChooserFormName, DialogTimeout), Is.True,
                     "The store chooser was still open after Keep this store. " + driver.Diagnostics);
 
-                WaitForLog(keePass, driver, "store " + _ourKey.Substring(0, 8) + " kept",
+                WaitForLog(keePass, driver, "store " + CertificateDigest.Shorten(_ourKey) + " kept",
                     "The plugin never reported keeping the store that was chosen.");
 
                 _oursAfterKeeping = Ask(keePass, ourGate, ourClient);
@@ -186,7 +186,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_dialog_described_the_store_that_was_kept()
         {
-            Assert.That(_described, Does.StartWith(_ourKey), "Keep this store keeps what the box below the list describes");
+            Assert.That(_described, Does.StartWith(_ourKey.Substring(0, 16)), "Keep this store keeps what the box below the list describes");
             Assert.That(_described, Does.Contain(_ours));
         }
 
@@ -222,9 +222,9 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_log_and_the_audit_have_their_lines()
         {
-            Assert.That(_pluginLog, Does.Contain("store " + _ourKey.Substring(0, 8) + " kept, keys set aside: 1"));
+            Assert.That(_pluginLog, Does.Contain("store " + CertificateDigest.Shorten(_ourKey) + " kept, keys set aside: 1"));
             Assert.That(_audit, Does.Contain("\"" + KeePassGate.Audit.AuditEntry.Kept + "\""));
-            Assert.That(_audit, Does.Contain(_theirKey), "the line names the key set aside");
+            Assert.That(_audit, Does.Contain("\"" + CertificateDigest.Shorten(_theirKey) + "\""), "the line names the key set aside");
         }
 
         [Test]
@@ -251,7 +251,7 @@ namespace KeePassGate.Host.Tests.Live
             try
             {
                 var shown = driver.SelectStore(chooser, key.Substring(0, 8));
-                return shown != null && shown.StartsWith(key, StringComparison.Ordinal);
+                return shown != null && shown.StartsWith(key.Substring(0, 16), StringComparison.Ordinal);
             }
             catch (InvalidOperationException)
             {

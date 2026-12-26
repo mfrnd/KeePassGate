@@ -651,8 +651,9 @@ the store split until then.
 
 The dialog lists each store by the first characters of its key, with its authority, when that was
 made, how many clients it admits, how many profile names and rules it holds, how many records count
-under it and, where it cannot be kept, why; the selected store's whole key and fingerprint and its
-clients follow below. A file from outside shows no authority or an authority nobody here made, no
+under it and, where it cannot be kept, why; more characters of the selected store's key, as the
+audit writes them, its whole fingerprint and its clients follow below. A file from outside shows no
+authority or an authority nobody here made, no
 client and no name. **Keep this store** keeps the selected store: every other store is set aside,
 its clients stop working and pair again, and its rules, names and revocations count for nothing; its
 entries stay in the database, passed over, its authority's private key among them. The answer is

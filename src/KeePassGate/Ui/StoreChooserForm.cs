@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using KeePassGate.Authority;
 
 namespace KeePassGate.Ui
 {
@@ -281,10 +282,13 @@ namespace KeePassGate.Ui
             return "This store cannot be kept, since " + option.Problem + ".";
         }
 
-        /// <summary>What a row of the list holds whole in its tooltip: the key's name, and why the store cannot be kept.</summary>
+        /// <summary>
+        /// The text of a row's tooltip: the key's name as the log and the audit shorten it, the
+        /// profiles, and why the store cannot be kept.
+        /// </summary>
         public static string RowTip(StoreOption option)
         {
-            var lines = new List<string> { "Store key " + option.Name };
+            var lines = new List<string> { "Store key " + CertificateDigest.Shorten(option.Name) };
             lines.AddRange(option.Profiles.Select(profile => "Profile " + profile));
             if (!option.CanKeep)
             {
@@ -419,7 +423,7 @@ namespace KeePassGate.Ui
         private void ShowSelected()
         {
             var option = _selected;
-            _key.Text = option == null ? string.Empty : option.Name + Environment.NewLine + (option.Fingerprint ?? string.Empty);
+            _key.Text = option == null ? string.Empty : CertificateDigest.Shorten(option.Name) + Environment.NewLine + (option.Fingerprint ?? string.Empty);
             _keep.Enabled = option != null && option.CanKeep;
 
             // Why this store cannot be kept, and nothing otherwise. The line is there either way,

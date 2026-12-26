@@ -408,7 +408,7 @@ namespace KeePassGate.Authority
             // is logged as done there.
             if (!waits)
             {
-                _log.Info("store " + keyName.Substring(0, 8) + " kept, keys set aside: " + setAside.ToString(CultureInfo.InvariantCulture));
+                _log.Info("store " + CertificateDigest.Shorten(keyName) + " kept, keys set aside: " + setAside.ToString(CultureInfo.InvariantCulture));
             }
 
             return AuthorityChange.Done();

@@ -168,7 +168,7 @@ namespace KeePassGate.Tests
             using (var dialog = new StoreChooserForm(choice, null))
             {
                 dialog.Select(foreign);
-                Assert.That(Find<TextBox>(dialog, GateTab.StoreChooserKeyBoxName).Text, Does.StartWith(foreign), "the whole name of the key");
+                Assert.That(Find<TextBox>(dialog, GateTab.StoreChooserKeyBoxName).Lines[0], Is.EqualTo(foreign.Substring(0, 16)), "the name of the key, shortened as the audit shortens it");
                 dialog.Keep();
                 Assert.That(dialog.Chosen, Is.EqualTo(foreign));
             }
@@ -183,14 +183,14 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_row_holds_the_whole_name_of_its_key_in_its_tooltip_and_every_heading_names_UTC_for_a_moment()
+        public void A_row_holds_the_shortened_name_of_its_key_in_its_tooltip_and_every_heading_names_UTC_for_a_moment()
         {
             var choice = Choice(out var own, out _);
             using (var dialog = new StoreChooserForm(choice, null))
             {
                 var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
                 var row = list.Items.Cast<ListViewItem>().Single(item => ((StoreOption)item.Tag).Name == own);
-                Assert.That(row.ToolTipText, Does.Contain("Store key " + own));
+                Assert.That(row.ToolTipText, Does.Contain("Store key " + own.Substring(0, 16)).And.Not.Contain(own));
                 Assert.That(row.ToolTipText, Does.Contain("Profile pf"));
                 Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" }));
             }
