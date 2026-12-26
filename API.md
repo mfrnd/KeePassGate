@@ -328,12 +328,12 @@ size stood for its bytes above the largest the gate handed out, while a read was
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
 has it. So nothing outside the gate can compute a tag for a guess, and one content gives one tag
-across a lock, a restart and a reload, until the authority is recreated. **What a tag is made of
+across a lock, a restart and a reload, until the authority served changes. **What a tag is made of
 is no part of the contract.** A client is promised that a tag it was handed matches while what it
 may read of the node is unchanged, and that a tag that does not match is refused `412`; it is
 not promised the bytes. So a version of the plugin may make a tag of other bytes, which changes
-every tag it touches once, and costs a client that kept a tag across the upgrade a `412` and a
-read, as recreating the authority does. That moves no version number by §411, since no program
+every tag it touches once, and costs a client that kept a tag across the upgrade a `412` and a read,
+as a change of the authority served does. That moves no version number by §411, since no program
 that worked has to change: 0.2.0 does it to every entry's tag, which enters a value by a digest
 kept for as long as KeePass keeps the value, `DESIGN.md` §136. **This reverses a key drawn
 when the plugin loaded and kept in memory**, which made every tag change whenever KeePass started:
@@ -383,22 +383,26 @@ the name is there, and answering the condition first would go against RFC 9110 s
 has a server ignore a condition on a request that would be refused without it. The same is conceded
 to `create`, whose `409` tells a client that may add and not list that a name is taken.
 
-**Which of an entry's custom names hold secrets is not conceded by the answer, and a secret and a
-missing name are paced alike.** A protected value the client may not write or strip is answered as a
-name that is not there, `404 no field`, before any condition is asked, so no such name is
-learned by a condition either, and only the refusal is written down as a second line beside the
+**A client that may change an entry, and may not read, list, strip or add to it, is not told which
+of the entry's custom names hold secrets, and a secret and a missing name are paced alike.** A
+protected value the client may not write or strip is answered as a
+name that is not there, `404 no field`, before any condition is asked, so no such name is learned by
+a condition either. A client that may add or strip as well learns it from two answers: the `409` of
+a create or the `412` of a strip tells that the name is there, and the `404 no field` of a change
+then tells that its value is protected. Only the refusal is written down as a second line beside the
 request's decision. Every line waits for its turn once a client has spent its burst, so a change
 naming a string the entry does not carry is charged the turn the refusal's line takes wherever a
 protected string would have been refused, with nothing written for it, `DESIGN.md` §120. The
 refusal's own line is handed to the audit's writer like every line rather than appended to the file
 before the answer, which reverses a concession of the same day that the append was a fraction of a
 millisecond the answer to a name that is not there did not take: what the connection runs for the
-two now differs by that hand-off, and waking the writer never raises it above the connection that
-woke it, so its append seldom comes ahead of the answer, though on a host with no idle core the
-scheduler can put it there, which `DESIGN.md` §120 states as the scheduler's part. Where the
-writer's queue is full, the absent name's charge waits for room as the refusal's line does, so the
-two are held alike there too. **The five standard names are conceded as well**, being on every entry
-KeePass or the gate makes, so a condition that cannot hold is `412` for a standard string in the
+two now differs by that hand-off and by a few questions of the rules, some microseconds in all, and
+waking the writer never raises it above the connection that woke it, so its append seldom comes
+ahead of the answer, though on a host with no idle core the scheduler can put it there, which
+`DESIGN.md` §120 states as the scheduler's part. Where the writer's queue is full, the absent name's
+charge waits for room as the refusal's line does, so the two are held alike there too. **The five
+standard names are conceded as well**, being on every entry KeePass or the gate makes, so a
+condition that cannot hold is `412` for a standard string in the
 open and `404` for a protected standard string: `PUT /entries/{uuid}/fields/Notes` with a
 made-up tag tells a client that may change the entry and may not set protected values whether its
 notes are protected.
@@ -410,14 +414,14 @@ notes are protected.
 answer goes out in chunks, `Transfer-Encoding: chunked`, and nothing of it is kept. So what such a
 read keeps alive inside KeePass is a piece of the value it is writing and a chunk of the answer,
 whatever the entry holds: a protected value is decrypted, decoded and written a piece at a time from
-where KeePass keeps it, as an attachment is, and a value held in the open is written from the string
-KeePass keeps, `DESIGN.md` §145. Everything that can refuse comes before the first byte, in the
-order a read's refusals had already, `404` and then `412`, and the audit line for a withheld value
-with them. A failure once the status has gone out cannot be answered: the connection is closed with
-the last chunk never sent, so a client takes an answer for whole only when its last chunk arrived. A
-`HEAD` of either runs none of it, so no value is read for its answer. It carries the tag, which is
-taken first, and the first tag taken over a value reads that value, as below. `DESIGN.md` §143 has
-the transport's half.
+where KeePass keeps it, wherever it can be read there, as an attachment is, and a value held in the
+open is written from the string KeePass keeps, `DESIGN.md` §145. Everything that can refuse comes
+before the first byte, in the order a read's refusals had already, `404` and then `412`, and the
+audit line for a withheld value with them. A failure once the status has gone out cannot be
+answered: the connection is closed with the last chunk never sent, so a client takes an answer for
+whole only when its last chunk arrived. A `HEAD` of either runs none of it, so no value is read for
+its answer. It carries the tag, which is taken first, and the first tag taken over a value reads
+that value, as below. `DESIGN.md` §143 has the transport's half.
 
 **This reverses a ceiling on reads**, the operator's ruling of 2026-11-14. An answer was built
 whole, at several times the entry's strings in memory inside KeePass, 99 MB alive at once for
@@ -450,11 +454,11 @@ of as many attachments as writes gave the entry.
 
 **An attachment is read at any size, and written at up to 512 KiB.** `readAttachment` is
 written as it is sent as well, and what it sends is read a piece at a time from where KeePass
-keeps the attachment, `DESIGN.md` §144, so a read keeps a piece of the attachment alive and
-none is refused for size. A write is held to 524288 bytes, since it arrives as base64 in a
-request's body. **This reverses a ceiling held alike on reads and writes**, "what the gate hands
-out it can also be given back", the operator's ruling of 2026-11-14: a file attached in KeePass
-is to be readable through the gate whatever its size, and what cannot be written through the
+keeps the attachment, `DESIGN.md` §144, so a read keeps a piece of the attachment alive wherever it
+can be read there, and none is refused for size. A write is held to 524288 bytes, since it arrives
+as base64 in a request's body. **This reverses a ceiling held alike on reads and writes**, "what the
+gate hands out it can also be given back", the operator's ruling of 2026-11-14: a file attached in
+KeePass is to be readable through the gate whatever its size, and what cannot be written through the
 gate is written in KeePass. A read past the ceiling was `413`, since an answer built whole kept
 about eight times the attachment alive at once. A tag covers the bytes of every attachment its
 caller may read, at any size, where it covered them up to the ceiling.
@@ -542,8 +546,8 @@ first try, the identifier the key gives is already taken**, which is all the gat
 program makes a new random key and creates again. A key made from what the entry is, its title for
 instance, would have every entry sharing a title with an entry made before refused this way.
 
-**Derived, because an identifier the client chose was refused.** Three things an identifier somebody
-picks would reach. A field reference `{REF:P@I:<uuid>}` left behind by an entry removed would be
+**Derived, because an identifier the client chose was refused.** An identifier somebody picks would
+reach three things. A field reference `{REF:P@I:<uuid>}` left behind by an entry removed would be
 taken over by whoever made an entry under that identifier next, and KeePass would fill every entry
 referring to it from the new entry. An entry living only in another copy of the database would be
 captured by the next synchronize, which matches entries by identifier, so a client could make an
@@ -553,7 +557,10 @@ nodes it cannot see. Each needs an identifier somebody else chose, and reaching 
 through the derivation takes a SHA-256 preimage. The client key is in the input, so no key one
 client sends reaches an identifier another client's keys give, and two clients that happen on the
 same key make two entries. An identifier made from a random key gives nothing away about the key
-either.
+either. **An entry the client made itself is still open to the merge**: its own key gives that
+identifier again, and a gate serving a copy that has not met the entry, or its deletion, makes the
+entry anew. The synchronize that joins the copies keeps the later version, so an entry the operator
+moved, changed or deleted for good in the other copy comes back as the client sent it.
 
 **The client key and not the certificate**, because a renewal keeps the client key and issues a
 new certificate, `CA.md` §217, so a try sent after a renewal is still a try of the same create. A
@@ -578,11 +585,11 @@ objects, a removal with no recycle bin kept and an emptied bin alike, and a crea
 identifier is there is `409 already created` as well, since making the entry again would bring
 back a node the operator removed, under the identifier it was removed by. **That holds only as
 long as the record does**: **Delete** under Deleted objects information in KeePass's Tools,
-Database Maintenance takes it away, and so does a program that saves the file without it, and a
-try sent after that makes the entry again. **Nor does it stop a client that holds `create` from
-making the entry again under another key.** A create key keeps one create from landing twice,
-which is what a client that lost an answer needs, and a client that means to make another entry
-needs no key to do so.
+Database Maintenance takes it away, and so does a program that saves the file without it, a copy
+that has not met the deletion never had it, and a try sent there makes the entry again. **Nor does
+it stop a client that holds `create` from making the entry again under another key.** A create key
+keeps one create from landing twice, which is what a client that lost an answer needs, and a client
+that means to make another entry needs no key to do so.
 
 **Stored nowhere.** The entry holds what the body named and not the key. The audit's line for a
 create names the group, as every create's line does, and neither the key nor the identifier
@@ -592,10 +599,11 @@ carried, and a random value tells the operator reading it nothing.
 **What it costs the database.** An identifier made from a random key is as unpredictable as an
 identifier KeePass draws, since 122 of its bits come from a digest of the key where 122 of KeePass's
 are random. So it meets the tags the plugin's store begins its identifiers with, `STORE.md` §609, as
-rarely as KeePass's own do, and an entry is read as the store's only when it holds a string whose
-name begins `KPG.`, `STORE.md` §621, which no route makes. Copies of the database served by two
-hosts at once, `DESIGN.md` §113, make the entry in each copy where a try lands at each host before
-they meet, and the synchronize that joins them finds one identifier and keeps one entry.
+rarely as KeePass's own do. Such an entry is none of the store's, for want of a string whose name
+begins `KPG.`, `STORE.md` §621, and every route leaves it out all the same, by its identifier alone,
+`STORE.md` §633. Copies of the database served by two hosts at once, `DESIGN.md` §113, make the
+entry in each copy where a try lands at each host before they meet, and the synchronize that joins
+them finds one identifier and keeps the later entry.
 
 ## Durability §408
 
@@ -689,10 +697,11 @@ client raises a class of its own for each.
 
 **0.4 takes every former recycle bin out of the routes, and stays 0.4.** From 0.4.0 on a group
 that was the database's recycle bin and that the store records is out of reach as the bin is,
-with everything in it, until the operator releases it, `STORE.md` §619. A program that reached
-such a group under 0.3, where a merge kept another copy's bin, is answered `404` for it, finds it
-in no listing and no sweep, and cannot remove a group holding it, and the release notes mark that
-as breaking. The store moves to format 2 and 0.4 reads no store 0.3 wrote, `STORE.md` §645:
+with everything in it, until the operator releases it, `STORE.md` §619. Under 0.3 such a group was
+served. A program is answered `404` for it, finds it in no listing and no sweep, and cannot remove a
+group holding it, and the release notes mark that as breaking. A group that stopped being the bin
+before the store was started again is not recorded, and stays served until the operator empties or
+deletes it. The store moves to format 2 and 0.4 reads no store 0.3 wrote, `STORE.md` §645:
 every route answers `503 outdated` until the operator starts the store again, and every program
 then pairs again, as from 0.2 to 0.3. A change to the operator's entries is answered
 `503 frozen` where the store has no room for the record of the bin the change leaves. The

@@ -19,7 +19,7 @@ a client means issuing it a certificate that only that database will ever honor.
 > authority beside the plugin with a passphrase-wrapped key and a registry of admitted clients. A
 > red team found that its chain validation accepted foreign authorities, and that the registry could
 > be supplied by an attacker. Moving the authority into the kdbx closes the second by construction
-> rather than by guarding it. Section 11 records every change and why, so a reader does not re-tread
+> rather than by guarding it. §221 records every change and why, so a reader does not re-tread
 > ground.
 
 ---
@@ -74,7 +74,7 @@ the file already holds every secret the authority protects.
 | Key | ECDSA P-256 |
 | Signature | SHA-256 with ECDSA |
 | Authority certificate | about 393 bytes, and about 384 for one written while Windows issued these |
-| Leaf certificate | about 436 bytes for the host, and a few dozen more for the responder's marker or a client's claims |
+| Leaf certificate | about 436 bytes for the host, and a few dozen more for the responder's marker; a client's is 450 to 500 bytes with one or two profiles, and its name and each profile it names add to that |
 | Serial | 16 random bytes, high bit cleared so the INTEGER encodes positive; an authority written while Windows issued these carries the 8 that `CertificateRequest.CreateSelfSigned` chose |
 
 Each size moves by a few bytes from one certificate to the next, because an ECDSA signature is two
@@ -119,44 +119,18 @@ the new key, or a copy that made a store of its own meet this one, records stand
 store keys, nothing is served, and KeePass asks over its main window which store to keep; the
 authority of a store set aside is served nowhere, as after a start, `STORE.md` §649.
 
-Everything else under `KPG` keys in the **database's own** `CustomData`, which is the one dictionary
-KeePass stamps key by key and merges the same way. A node's access rule was the exception and lived
-on that node; it is a record of the store that names its node now, `STORE.md` §617, and nothing of
-the plugin's is on a group or an entry. Everything requires KDBX 4, and this requires KDBX 4.1,
-because a per-key modification time is a 4.1 field: a database with a profile name in that
-dictionary is a 4.1 file. That is a format and not a gate: other programs open the file, and the
-paragraph on them below has what saving and merging in them was measured to do. Nothing that takes
-access away is kept in that dictionary any more, which is what the paragraphs on a revocation below
-are about.
+**Nothing of the plugin's is in any custom data, and that reverses this section.** Its data was
+under `KPG` keys in the **database's own** `CustomData`, the one dictionary KeePass stamps key by
+key and merges the same way, and a node's access rule was on that node. Entries of the store hold
+all of it instead: [`STORE.md`](STORE.md) §601 holds that store and §604 lists what of this section
+it reverses. What other programs do to custom data, in the paragraphs on them below, is what
+reopened it.
 
-**Neither the authority nor an admission takes the file to 4.1**, and that reverses a rule this
-section held twice over. While the authority was a key of the dictionary, the authority alone
-made a 4.1 file. Once the authority was entries of the plugin's store, which need nothing above
-4.0, a database with an authority alone was a 4.0 file, and the first admission record took it
-to 4.1, being a key of the dictionary still. An admission is an entry of the store as well now,
-so a saved database that holds an authority and an admission, and nothing of the plugin's in
-its custom data, is a 4.0 file. **Nor does a profile name**, which took the file to 4.1 while
-it was a key of this dictionary and is an entry of the store as well now. **Nor does a standing
-answer to a renewal**, which took the file to 4.1 while it was a key of this dictionary and is a
-version of the store now, `STORE.md` §618, measured beside an authority and a client paired for
-no profile. `AdmissionInRealDatabaseTests`
-holds the measurements, in `An_admission_and_a_profile_name_in_the_store_leave_the_file_KDBX_4_0`
-and, through the pairing's own write and KeePass's save, with the version read from the file's
-header,
-`A_pairing_leaves_the_file_KDBX_4_0_whatever_it_names_and_whatever_is_refused`. A
-pairing that approves a profile the list does not hold adds that name in the same write, and
-leaves a 4.0 file as a client paired for no profile does.
-
-**The rest of this store is replaced in 0.3.0 as those parts were.** What other programs do to
-custom data, in the paragraphs on them below, is what reopened it: the plugin's data is in
-entries in a group of the plugin's own, with no custom data anywhere. [`STORE.md`](STORE.md)
-§601 holds that store and §604 lists what of this section it reverses. The rules on groups and
-entries have moved as well: a rule is a record of the store for each node and profile, written
-as the node's dialog closes with OK, `STORE.md` §617 and §629, and what this section holds of a
-rule carried by its node is the account of what that reversed. **So have the standing answers
-to a renewal**, the last of what the plugin kept here: a version of the store about the client,
-`STORE.md` §618, and this section holds the account of what that reversed. **Nothing of the
-plugin's is in this dictionary.**
+**The store needs KDBX 4.0**, where the keys took the file to 4.1, because a per-key modification
+time is a 4.1 field. `AdmissionInRealDatabaseTests` holds the measurements, in
+`An_admission_and_a_profile_name_in_the_store_leave_the_file_KDBX_4_0` and, through the pairing's
+own write and KeePass's save, with the version read from the file's header,
+`A_pairing_leaves_the_file_KDBX_4_0_whatever_it_names_and_whatever_is_refused`.
 
 **The admission, the revocation, the profile names and the standing answers to a renewal were
 keys of this dictionary**, `KPG.Client.<sha256>` for each certificate admitted,
@@ -282,34 +256,27 @@ admits nobody, since the gate reads the certificate's dates. Such a record used 
 plugin's next write of its own, and a revocation once its certificate had expired or the authority
 it named was retired or gone, on the argument that kept they were a key for every certificate the
 database ever issued, which a client given a week at a time, renewing as each runs out, makes a
-number with no bound. That growth is real and is accepted until a compaction exists, `STORE.md`
-§643. What reversed the prune is what it was decided on: this machine's clock, where no time
-decides anything in the store, and a removal, where nothing in a file tells which copies have seen
-a record. A clock that was wrong took a client's record out of the file, and setting the clock
-right did not bring it back. Held by
+number with no bound. That growth is real and is accepted, `STORE.md` §643: the store's compaction
+removes no admission and no revocation. What reversed the prune is what it was decided on: this
+machine's clock, where no time decides anything in the store, and a removal, where nothing in a file
+tells which copies have seen a record. A clock that was wrong took a client's record out of the
+file, and setting the clock right did not bring it back. Held by
 `PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`
 and `MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody`.
 
 **A standing answer to a renewal was changed rather than only added while it was a key**, unlike a
 revocation, and that is what its move into the store reverses, `STORE.md` §618: two answers made
-apart give the stricter there, and no merge decides by a time. What follows is the account of the
-key. A later answer about the same certificate replaced an earlier one. That makes it a key a merge
-can decide either way: Synchronize and the methods like it take the newer by modification time,
-which a slow clock or a copy saved without the times turns around, and Overwrite existing takes the
-other copy's whatever its time. The direction is safe, since a renewal still waits on a person
-approving it, and no standing answer admits anybody, but the price is not always a dialog: a forever
-that wins over a newer until a date answers every renewal `409 forever`, and the client's name is
-red on the clients page until the operator lifts it there. A standing answer that will not read
-counts as forever, and the log names it. It goes once no admission in force names the certificate,
-its client revoked, the certificate taken away or its authority retired, with the next pairing,
-renewal or certificate given up, or with a settings dialog's OK that writes into the store; it does
-not go for the certificate having expired, since that admission stays, and this reverses its going
-by the clock with the expired record. And it goes when the operator presses **Allow renewal** on
-that certificate's row and accepts the settings dialog, which removes the key. A removal is the one
-thing a KeePass merge never carries, so a copy of the file from before the lift brings the answer
-back, red on the page again, and the operator lifts it again. **A refusal in this session has no key
-at all**: the plugin holds it in memory, per client, until KeePass exits, because an answer about
-one session written into the file would outlast that session in every copy of it, `PAIRING.md` §312.
+apart give the stricter there, and no merge decides by a time. A later answer about the same
+certificate replaced an earlier one, so a merge could decide the key either way: Synchronize and
+the methods like it took the newer by modification time, which a slow clock or a copy saved without
+the times turns around, and Overwrite existing took the other copy's whatever its time. **Allow
+renewal** removed the key, and a removal is the one thing a KeePass merge never carries, so a copy
+of the file from before the lift brought the answer back. In the store the lift is a version of its
+own. The direction is safe in both, since a renewal still waits on a person approving it, and no
+standing answer admits anybody. A standing answer that will not read counts as forever, and the log
+names it. **A refusal in this session is not in the file at all**: the plugin holds it in memory,
+per client, until KeePass exits, because an answer about one session written into the file would
+outlast that session in every copy of it, `PAIRING.md` §312.
 
 **Each authority is one record, and that is the same argument the other way.** A merge that took
 its parts separately could take the certificate from one replica and the private key from another,
@@ -438,15 +405,14 @@ them keeps every key and its value, and usually not the times**: the file goes b
 format, 4.0 or even 3.1, unless something else in it is 4.1 as well, such as the previous parent a
 KeePass delete or move records, and only KeePassXC 2.7.0 or later keeps the times even then. A
 revocation survived that while it was a key, being only ever added, while a standing answer to a
-renewal goes to whichever copy still carries a time at the next synchronize in KeePass, as the
-profile list did while it was a key. **A KeePassXC merge,
-from 2.4.2, replaces the custom data of the database it merges into with the other copy's,
-whole**, whenever the other copy was read in a later second, which a copy chosen to merge from
-nearly always is. Merging an older copy into the paired database therefore takes away every key
-written since, which was every revocation, admission record and profile list while those were
-keys, and puts back the older value of every key changed since, a standing answer among them,
-stamped, where the file keeps times, with the time of the merge, which a later synchronize in
-KeePass takes as the newest. A group both copies hold
+renewal and the profile list, as keys, went to whichever copy still carried a time at the next
+synchronize in KeePass. **A KeePassXC merge, from 2.4.2, replaces the custom data of the database it
+merges into with the other copy's, whole**, whenever the other copy was read in a later second,
+which a copy chosen to merge from nearly always is. Merging an older copy into the paired database
+therefore takes away every key written since, which was every revocation, admission record and
+profile list while those were keys, and puts back the older value of every key changed since,
+stamped, where the file keeps times, with the time of the merge, which a
+later synchronize in KeePass takes as the newest. A group both copies hold
 keeps the custom data of the database merged into, however the other copy changed it, and takes
 the newer of the two times, so a rule narrowed in the other copy was lost without looking older
 while a rule was a key of that dictionary.
@@ -505,14 +471,14 @@ and nothing reads the difference. Bouncy Castle iterates 1024 times where Window
 the MAC's digest with NULL parameters where Windows wrote none, and names the key `KeePassGate`
 where Windows named its key storage provider. So an authority Windows wrote and one Bouncy Castle
 wrote differ in those three, and Windows, Bouncy Castle and the client's `cryptography` each read
-both. So does a replica still running 0.1.0, which loads what this release writes through Windows
-with its key, as it loaded its own, and signs with it, `CertificateBlobTests`. It is written as DER,
-because Bouncy Castle's own is BER with lengths left open, which `cryptography` reads only through a
-fallback it warns is deprecated. The certificate's algorithm is the one that had to be asked for,
-because Bouncy Castle's own is RC2 with a forty-bit key, which OpenSSL keeps in its legacy provider
-only. `cryptography`'s wheels load that provider unless `CRYPTOGRAPHY_OPENSSL_NO_LEGACY` is set, so
-with that variable set, or on an OpenSSL built without the provider, the client could not have read
-the identity a pairing hands it, where triple DES reads everywhere.
+both. `CertificateBlobTests` holds Windows to loading what the plugin writes with its key and
+signing with it. It is written as DER, because Bouncy Castle's own is BER with lengths left open,
+which `cryptography` reads only through a fallback it warns is deprecated. The certificate's
+algorithm is the one that had to be asked for, because Bouncy Castle's own is RC2 with a forty-bit
+key, which OpenSSL keeps in its legacy provider only. `cryptography`'s wheels load that provider
+unless `CRYPTOGRAPHY_OPENSSL_NO_LEGACY` is set, so with that variable set, or on an OpenSSL built
+without the provider, the client could not have read the identity a pairing hands it, where triple
+DES reads everywhere.
 
 **Nothing here is ever written to the disk, and that is what decided the transport.** Importing a
 PKCS#12 on .NET Framework writes a key file into `%APPDATA%\Microsoft\Crypto\Keys` for as long as
@@ -529,8 +495,9 @@ direction, so serving with the platform's own TLS would have meant putting the h
 for as long as a database was open. `DESIGN.md` §133 records the reversal; `EphemeralKeyProbe.cs`
 and `ManagedTlsProbe.cs` are the two halves of the measurement.
 
-So all three secrets live in the database and in memory, and nowhere else the plugin puts them: the
-authority that can mint identities, the host key that authenticates a server, and the gate key.
+So all four secrets live in the database and in memory, and nowhere else the plugin puts them: the
+authority that can mint identities, the host key that authenticates a server, the gate key, and the
+store's key, under which every record is checked.
 
 **KeePass can put them somewhere else.** Its own File, Export, KeePass XML (2.x) writes every
 entry's protected strings and the database's custom data in the clear with everything else, so an
@@ -566,33 +533,23 @@ whichever comes first. [`PAIRING.md`](PAIRING.md) says why that is more than a s
 
 ### The trap this store carries §206
 
-`GroupForm` **takes a copy of a group's `CustomData` when it opens and writes that copy back on
-OK**. A value written to the live group therefore survives Cancel and is destroyed by OK, silently.
+**KeePass's entry dialog holds a copy of the entry it edits and puts it back at its OK**, and the
+store's records are entries. A write into the entry meanwhile is undone, silently. A write
+is therefore refused while that dialog holds an entry the write would delete or set back,
+`STORE.md` §626, and an entry of the store changed there is set back at the plugin's next write of
+its own, `STORE.md` §628.
 
-Measured rather than remembered, in `SnapshotHazardTests`: the snapshot field is still there in
-KeePass 2.61.1, a group's custom data can be replaced wholesale from inside KeePass but not from a
-plugin, a write made while the dialog is open is destroyed by OK, and an authority created before
-the dialog opened comes back unharmed, for the reason given below. That Cancel leaves the write
-alone is read off the dialog's code rather than pressed, and the same tests hold it: only its OK
-puts the copy back.
-
-**The dialog this plugin puts its tab on carries no such snapshot**, which the same tests assert
-against the real type. So the buttons on the KPG tab are safe from their own dialog, and the hazard
-belongs to whatever writes while somebody has a *group* open. Nothing in the custom data this
-store holds is in a group, since §204 keeps it in the database's own dictionary, and a node's
-rule, which a group dialog could destroy while it was a key of the node's custom data, is a
-record of the plugin's store now, `STORE.md` §617, so a group dialog destroys nothing of it.
-The dialog that copies that dictionary is Database
-Maintenance, which writes it back the same way, and [`PAIRING.md`](PAIRING.md) §307 is where
-pairing answers that dialog. The authority, the admissions and the revocations are in a group, as
-entries of the plugin's store, and no group dialog copies an entry: an entry edited in KeePass's
-entry dialog is set back at the plugin's next write of its own, `STORE.md` §628, and a write is
-refused while that dialog holds an entry it would delete or set back, `STORE.md` §626.
+**Two more dialogs were part of this while the store was custom data.** The group dialog puts back
+its copy of a group's `CustomData` at its OK, and Database Maintenance does the same to the
+database's own. Nothing of the plugin's is there, §204, so neither destroys anything of it, and
+[`PAIRING.md`](PAIRING.md) §307 has the refusal of a pairing which that reversed.
+`SnapshotHazardTests` holds the measurements, and that the dialog this plugin puts its tab on
+carries no such copy.
 
 Here the consequence is worse than a lost setting, so the design does not merely try to prevent it:
 
 **An admission record is required on every connection, and is where the authorized profiles are read
-from.** A record lost to a stale snapshot, to a failed save, or to the operator answering "Discard
+from.** A record lost to a failed save, or to the operator answering "Discard
 changes" makes that certificate **inert**, and the client must pair again. Without the rule, a lost
 record leaves a fully working certificate that nobody can see and nobody can revoke, which is
 fail-open in a design that fails closed everywhere else.
@@ -728,10 +685,11 @@ plugin memory. While locked it is the only identity available and it can do noth
 
 A lock with no responder to answer it really is a bare connection failure. A KeePass that has never
 been unlocked since starting has minted none yet. A database holding several authorities, none of
-them kept, mints none, since minting a responder would be choosing between them, §204. And a lock at
-which a fresh responder could not be minted, while the responder held had expired, has none to
-answer with. A lock that outlasts the ninety days above answers with a responder the client refuses,
-which the client meets the same way.
+them kept, mints none, since minting a responder would be choosing between them, §204. A database
+whose store holds the gate back and gives no authority has none to mint a responder under,
+`STORE.md` §656. And a lock at which a fresh responder could not be minted, while the responder held
+had expired, has none to answer with. A lock that outlasts the ninety days above answers with a
+responder the client refuses, which the client meets the same way.
 
 ---
 
@@ -1035,9 +993,12 @@ where the same OK revokes its client, and no line where it was given up or taken
 the OK. Held by
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
-`GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`
+`GateWiringTests.A_revocation_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
+`GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
+`GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
+`GateWiringTests.A_certificate_that_admitted_nobody_before_OK_is_written_down_once_with_no_client`
 and
-`GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`.
+`GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
 
 Recreating the authority is the other way, and it is the blunt one: it revokes every client at once
 and each has to pair again. That is a recovery from a compromised authority, not a way to remove one
@@ -1235,4 +1196,4 @@ Recorded because a reader seeing only this version will not know which parts wer
 | A client's own `DELETE /gate/certificate` wrote what the operator's revocation writes | a record of a kind of its own that names that single certificate | the reference client gives the old certificate up after every renewal, and a revocation by the client's key would refuse the certificate the renewal had just issued, `STORE.md` §648 |
 | The X on a row of the clients page took that row's certificate away | the X on a client's first row revokes the client, with every certificate it holds | a certificate the client renewed to elsewhere, or before the dialog was accepted, stayed admitted |
 | Recreating and deleting removed every revocation with the records | they delete the admissions the retired authority issued, in the write that retires it, and no revocation | a revocation names a client key and no authority, and it is what refuses that client wherever a copy still serves an authority that issued to it |
-| The record of an expired certificate, and a revocation whose certificate had expired or whose authority was gone, taken away by the plugin's next write of its own | nothing removed for its age: an expired admission stays listed until its certificate is taken away, its client revoked or its authority retired, and a revocation stays for good | no time decides anything in the store, and nothing in a file tells which copies have seen a record; a wrong clock took out a record that setting it right did not bring back. The growth is accepted until a compaction exists, `STORE.md` §643 |
+| The record of an expired certificate, and a revocation whose certificate had expired or whose authority was gone, taken away by the plugin's next write of its own | nothing removed for its age: an expired admission stays listed until its certificate is taken away, its client revoked or its authority retired, and a revocation stays for good | no time decides anything in the store, and nothing in a file tells which copies have seen a record; a wrong clock took out a record that setting it right did not bring back. The growth is accepted, `STORE.md` §643 |

@@ -18,7 +18,7 @@ Open **File**, **Database Settings**, pick the **KPG** tab, then the **Profiles*
 | | |
 | --- | --- |
 | **Profile** | the name, which is what a rule and a certificate both carry |
-| **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed does not count, and nothing in the recycle bin counts, since no rule there decides anything |
+| **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed or is shown as **Missing** or **Unreadable** does not count, and nothing in the recycle bin counts, since no rule there decides anything |
 | **Clients** | how many admitted clients hold it, counting only those the gate lets in: the clients page marks the rest. Double-clicking the count opens the [Assignments](clients.md#assignments) page at the profile, with each of those clients |
 | **X** | removes it |
 
@@ -42,8 +42,8 @@ rule already naming it applies at once. [Answer the request](pairing.md#answer-t
 
 A pairing writes that name straight to the database, where every other change on this tab waits for
 **OK**, because the name is written by the same operation as the record it belongs to. A name
-created that way while this page is holding an edit is kept. What **OK** writes is the last press
-made here for each name, held against the list as it stands when **OK** is pressed: a name added
+created that way while this page is holding an edit is kept. **OK** writes the last press made here
+for each name, held against the list as it stands when **OK** is pressed: a name added
 here goes on the list, a name removed here goes off it, and a name a pairing added in the meantime
 stays. A name added here and removed again before **OK**, or removed and added again, writes
 nothing. The invite button is dead for as long as an edit is waiting all the same, because a
@@ -63,11 +63,10 @@ the page asks first.
 A name added here that will not be added for any other reason gets a line of its own, "The profile
 reader cannot be added to the store as it stands now, so OK will not add it."
 
-**Where the plugin cannot write into its own group in this session, the page shows neither the row
+**When the plugin cannot write into its own group in this session, the page shows neither the row
 that adds a name nor the X**, and neither while the gate answers `503 split` or `503 outdated` for
-the database: the plugin's group then holds the records of more than a single store, records
-that only a later release of the plugin reads, or a store written before this release. The
-Certificate Authority page states why.
+the database: the plugin's group then holds the records of more than a single store, or records in a
+form this release does not read. The Certificate Authority page states why.
 
 **Removing a profile takes it off this list and touches nothing else**, and from then on it grants
 nothing. A program is given only the profiles its record holds that this list still names, so a
@@ -99,8 +98,7 @@ still holding it regains it, so the page asks first: it states how many rules co
 and names every client that regains the profile, each once by its client key, the key the gate
 assigned when it paired: a program that renewed and has not given the older certificate up is one
 client, and two programs that chose the same name are two, each named with the start of its key,
-"agent (3f2a9c1e)". This replaces naming such a name once with how many certificates it held, which
-could not tell the two apart. A client whose certificate has expired is not named, since it regains
+"agent (3f2a9c1e)". A client whose certificate has expired is not named, since it regains
 nothing: the gate refuses it before its record is read. The one exception is a client that
 [renewed](clients.md#expiry) its certificate while the profile was off the list: the certificate it
 renewed to was recorded without the profile and does not regain it, while the older one, until the
@@ -115,7 +113,7 @@ synchronized with other copies, look at the rules that name it:
 As everywhere else on this tab, nothing is changed until **OK** is pressed on the settings dialog,
 and **saving the database** is what puts it on disk. Cancel discards it.
 
-## Where the rules go
+## The place of the rules
 
 Open a group with **Group**, **Edit Group**, or an entry with **Entry**, **Edit Entry**, and pick
 the **KPG** tab.
@@ -169,9 +167,9 @@ OK writes the change, and Cancel discards the change." [Press OK](#press-ok) has
 **Permissions is unavailable on the empty line**, because a rule is a profile first. It opens by
 itself once a profile is chosen.
 
-**Which profile a row is for is settled once the row exists.** To use a different one, remove the
-rule with the **X** and choose again. Changing it in place would be two edits wearing one gesture:
-the old profile silently loses its rule and the new one silently gains whatever the row held.
+**The profile of a row is settled once the row exists.** To use a different one, remove the rule
+with the **X** and choose again. Changing it in place would take the rule from the old profile and
+give it to the new one without showing either.
 
 The eight characters are always in the same order, and a dot means "not this one":
 
@@ -180,17 +178,19 @@ The eight characters are always in the same order, and a dot means "not this one
 | `C` | create | make a new group or entry here, or add a field or an attachment to an entry |
 | `R` | read | read a group's notes, or what an entry holds |
 | `U` | update | rename a group or change its notes, or change what an entry holds |
-| `S` | strip | take fields and attachments off an entry, though not the five every entry has, which are emptied instead |
+| `S` | strip | take fields and attachments off an entry, though not the five every entry has: emptying one of those is a change, which takes `U` |
 | `D` | delete | **removals are allowed here**: see below, because this one is asked twice |
-| `L` | list | see that something exists, and whether an entry has expired, without reading it |
+| `L` | list | see what a listing shows: the name of a group, the title and the address of an entry unless the database protects them, the names of its fields, the dates of both, and whether an entry has expired |
 | `A` | attachments | **and the attachments too**, for whichever of the above this rule grants |
 | `P` | protected | **and the protected values too**, for whichever of the above this rule grants |
 
 So `.R...L..` is read and list, and nothing else. `.R...LA.` is the same over entries and over the
 attachments inside them. `C.......` is create and nothing else, which is what an append-only program
-wants. It still learns one thing about what is there: adding a field or an attachment under a name
-the entry already holds is refused as taken, so such a program can find out, one guess at a time,
-which names an entry holds. It never learns a value that way.
+wants. It still learns two things about what is there. Adding a field under a name the entry already
+holds is refused as taken, so such a program can find out, one guess at a time, which names an entry
+holds, and with `A` in the rule the names of its attachments. And sending a create again under the
+same create key tells whether the entry it made is still in the database or recorded as deleted. It
+never learns a value either way.
 
 **A program that may change or strip a part of an entry it is not shown learns the same and
 changes nothing doing so.** A tag is the token a program names to change an entry only if nothing
@@ -220,24 +220,18 @@ once and it reads again; a rule widened where nothing new comes into sight, `A` 
 entry with no attachments, leaves the tag as it was. And a program that writes a value it may
 not read, a password it rotates without `P` beside its `R`, is told that somebody else changed
 that value in between only when the change moved the entry's modification time, to the second,
-which every edit made in KeePass does. **This replaces an earlier rule**, under which a tag
-covered the whole entry and went only to a program whose one rule read all of it, attachments and
-protected values included: every entry KeePass makes holds a password, so a program without `P`
-was handed no tag at all and could not write against what it had read.
+which every edit made in KeePass does.
 
 **Nor does writing a value tell such a program what was there.** An update naming only what an
 entry, an attachment or a group already holds writes nothing for a program that may read those
 values. For a program that may not, it is written like any change, so sending a guess at a value
-costs the same and looks the same whether the guess was right. What a program may read here is
-what reading the entry would show it, a protected title or address under `L` with `P` included.
+costs the same and looks the same whether the guess was right. A program may read here only what
+reading the entry would show it, a protected title or address under `L` with `P` included.
 
 **Nor does anything tell a program how long a value it may not read is.** No read and no write
 is refused for an entry's size, so no refusal moves with a value: an entry is read whole
 whatever it holds, with a value the program is withheld left out, and reading that value's
-field alone answers that it is withheld, however long it is. **This replaces an earlier
-rule**, under which a write that would take an entry past a size was refused with the entry's
-whole size in the refusal: a program that may write and not read could fill an entry up to the
-limit and learn from the refusal how long its password was.
+field alone answers that it is withheld, however long it is.
 
 **`L` sits below `R` on purpose.** Knowing that an entry exists is not knowing what is in it.
 
@@ -259,7 +253,7 @@ writing a rule for it.
 such. So a program holding `D` without `L` can find out whether a group it knows of holds anything,
 though never what.
 
-**Where a removed entry goes is out of the program's reach.** KeePass moves it to the recycle bin
+**A removed entry goes out of the program's reach.** KeePass moves it to the recycle bin
 when the database keeps one, and this API cannot see the bin at all: it is not listed, not
 readable, and not addressable. So a program cannot read something by removing it first, and
 getting a removed entry back is done in KeePass, where it is visible.
@@ -300,8 +294,8 @@ its name and the first characters of its identifier, and a group the database no
 **Not in this database**. **Release** serves each group ticked again under the rules that reach it
 where it sits, once the settings dialog's **OK** writes the release; **Cancel** on either writes
 nothing. The group the database names as its bin now is not listed: it stays out of reach as long as
-it is the bin. A group chosen as the recycle bin on the same dialog's **General** tab is not released
-at **OK** either, and the log gives the reason.
+it is the bin. A group chosen as the recycle bin on the same dialog's **Recycle Bin** tab is not
+released at **OK** either, and the log gives the reason.
 
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such
@@ -326,8 +320,8 @@ with `P` and lists under `L` is listed the title it reads. The password and ever
 field still need `R` and `P` in one rule. Without `R` a rule holding `L` with `P` shows the title
 in listings and nothing by reading, since reading is not something it grants.
 
-That is the grant to give a program that has to work out which entry it is looking at. `L` alone
-does not tell it enough to tell two entries apart, and `R` used to tell it everything.
+`.R...L..` is the grant to give a program that has to work out which entry it is looking at. `L`
+alone falls short of that where the database protects titles and addresses.
 
 **It governs changing them too.** A rule with `U` and without `P` can correct an address and cannot
 overwrite a password; a rule with `C` and without `P` can add a field and not a protected field, to
@@ -335,10 +329,10 @@ an entry that is there or with an entry it makes. This is worth more than it loo
 quietly replaces a password with a password somebody else chose has taken the account, and nothing
 in a log of "an entry was updated" states which happened.
 
-**What counts as protected is KeePass's own answer**, not this plugin's. KeePass keeps some fields
-encrypted in memory, the password by default, and an operator can mark any field or unmark one. A
-field nobody protected is not a secret here however secret it reads, so a program given `R` and not
-`P` will still be told what is in the notes if nothing protects them.
+**KeePass decides whether a value counts as protected**, and this plugin follows it. KeePass keeps
+some fields encrypted in memory, the password by default, and an operator can mark any field or
+unmark one. A field nobody protected is not a secret here however secret it reads, so a program
+given `R` and not `P` will still be told what is in the notes if nothing protects them.
 
 ## What a program may write
 
@@ -388,27 +382,27 @@ several lines, such as a key in PEM, belongs there or in an attachment. No text 
 Windows' symbol fonts, such as a bullet copied out of Word, since KeePass shows it as another
 character. The program is answered `control character`.
 
-**What the operator builds on a program's values is the operator's to answer for.** A text of the
-operator's own that takes in what a program may write puts the program's value beside something
-else, and two harmless pieces can make a placeholder together. That goes for a URL or a field with
-placeholders in it, a URL override, KeePass's ready-made overrides for `ssh` among them, a trigger,
-and a reference from another entry. So such a text is to take in only what is written by programs
-trusted with the whole database. That means every program with a rule granting `C` or `U` on the
-entry the value comes from, or on the group whose name or notes it takes in. The KPG tab there lists
-those rules, but not a program whose rule has been taken away since, and what that program wrote is
-still there. So give `U` and `C` as carefully as `R`. Three things are easy to miss:
+**The operator answers for what is built on a program's values.** A text of the operator's own that
+takes in what a program may write puts the program's value beside something else, and two harmless
+pieces can make a placeholder together. That goes for a URL or a field with placeholders in it, a
+URL override, KeePass's ready-made overrides for `ssh` among them, a trigger, and a reference from
+another entry. So such a text is to take in only what is written by programs trusted with the whole
+database. That means every program with a rule granting `C` or `U` on the entry the value comes
+from, or on the group whose name or notes it takes in. The KPG tab there lists those rules, but not
+a program whose rule has been taken away since, and what that program wrote is still there. So give
+`U` and `C` as carefully as `R`. Three things are easy to miss:
 
 - **A reference that searches, such as `{REF:P@T:Bank}`, takes the first match in the whole
   database**, so a program allowed to make or rename any entry in it can become what the reference
   finds. A reference by identifier, which KeePass's own dialog proposes, always finds the same
   entry.
 - **A reference by identifier that stands alone in its field joins nothing**, so what a program
-  wrote makes no placeholder there. What it brings is the program's all the same: in a URL it
+  wrote makes no placeholder there. The value it brings is the program's all the same: in a URL it
   decides where the URL leads, and in a title which window auto-type picks.
 - **An auto-type sequence naming whole fields is safe from placeholders**, since KeePass escapes
   what it types, but a line break in a custom field it names is typed as Enter.
 
-**What is in the database already is not looked at**: the gate checks what a program sends, and
+**The gate does not look at what is in the database already**: it checks what a program sends, and
 nothing that was typed in KeePass or came with a merge.
 
 **The gate does not check where a URL points.** KeePass hands a path, a network share or any scheme
@@ -422,21 +416,21 @@ pane under the entry list, makes a link of a web address in the notes, the title
 a field of the entry's own, and clicking it hands it to the browser as opening the URL does, with
 nothing asked. So a link in an entry a program may have written is to be left alone as its URL is.
 
-**A link in an attachment can do what the gate refuses everywhere else.** What an attachment holds
-is not checked, and a click on a link in KeePass's own attachment editor or viewer evaluates the
-link's address, with the placeholders and the references to other entries in it, but not the
-placeholders about the entry itself, such as `{USERNAME}`. In an `.rtf` file that address can differ
-from the address shown. So don't click a link in an attachment a program may have written.
+**A link in an attachment can do what the gate refuses everywhere else.** The content of an
+attachment is not checked, and a click on a link in KeePass's own attachment editor or viewer
+evaluates the link's address, with the placeholders and the references to other entries in it, but
+not the placeholders about the entry itself, such as `{USERNAME}`. In an `.rtf` file that address
+can differ from the address shown. So don't click a link in an attachment a program may have
+written.
 
 **Global auto-type chooses an entry by its title.** When the operator presses KeePass's global
 auto-type hot key, an entry matches if its title is contained in the title of the window in front,
 and when only one entry matches, KeePass types its user name and password into that window without
 asking. So a program with `U` on an entry can rename it after a window whose title the program
 chooses, such as a web page it serves, and the operator's next press of the hot key there types a
-password the rules never let it read. Where KeePass is also set to match on an entry's URL, the URL
-can do the same.
-To see which entry is about to be typed, turn on **Always show global auto-type entry selection
-dialog** under **Tools**, **Options**, **Advanced**.
+password the rules never let it read. When KeePass is also set to match on an entry's URL, the URL
+can do the same. To see which entry is about to be typed, turn on **Always show global auto-type
+entry selection dialog** under **Tools**, **Options**, **Advanced**.
 
 **A browser extension chooses an entry by its URL.** An extension that fills in passwords picks the
 entry for a page by the entry's URL, so a program that may change the URL also chooses the page the
@@ -457,16 +451,14 @@ entry, so a program holding `U` or `C` on an entry can grow it, and the database
 time every save takes with it, a request at a time; the audit names each of those writes.
 Reading such an entry is not refused: the gate writes the answer as it is sent, so a large
 entry costs KeePass little memory, and costs time on the connection that reads it. A program
-holding `S` makes the entry smaller by stripping fields. The gate used to refuse the write
-that would take an entry past a size, and stopped because the refusal told a program how long
-the values it may not read were.
+holding `S` makes the entry smaller by stripping fields.
 
 **An attachment is opened by its name.** A program holding `C` with `A` chooses what an attachment
 is called, and KeePass hands an attachment it cannot show itself to whatever Windows starts for its
 name's ending, a program included, when the operator double-clicks it. The gate refuses a name
 holding the characters that reorder how text is displayed, so a program cannot show the operator a
 document's name on something that ends in `.exe`, but a name that states `.exe` plainly is still one
-it may choose. Whatever a program may create, the operator's KeePass may open.
+it may choose. The operator's KeePass may open anything a program may create.
 
 **A field is filled in by its name too.** The gate refuses a field or attachment name holding a
 character drawn as nothing at all, a zero-width space, a joiner, a soft hyphen, a byte order mark,
@@ -477,8 +469,8 @@ another in any other way: a letter from another script, or a space at the end, s
 of its own, which the entry's **Advanced** tab shows beside the others. A field's name holds no
 brace, as in KeePass's own dialog.
 
-**A removal can answer "busy" for a moment.** If the database has never had a recycle bin, the
-first removal makes one, and while the Database Settings dialog is open it holds its own copy of that
+**A removal can answer "busy" for a moment.** If the database uses a recycle bin and holds none, the
+next removal makes one, and while the Database Settings dialog is open it holds its own copy of that
 choice: making the bin underneath it would be undone by its OK. So the removal is refused until that
 dialog is closed, which is worth retrying rather than an error.
 
@@ -601,7 +593,7 @@ below whatever a group above grants. A removed rule leaves the profile to the gr
 **A profile whose rule was removed is given what the groups above grant, and at most what they
 granted when the rule was removed.** A rule widened above later, in this copy of the database,
 carries this group or entry along: the **OK** that widens the rule above lets the wider grant
-through here as well. Where that **OK** could not, since the rules below were changed while its
+through here as well. When that **OK** could not, since the rules below were changed while its
 dialog was open, [the plugin's log](getting-started.md#the-plugins-log) names the group or entry
 it left. A widening that arrives from another copy of the database carries nothing along. Either
 shows here as an **At most** row, which [Copies of a database](#copies-of-a-database) describes.
@@ -618,7 +610,7 @@ The State cell of a row holds a word, or nothing for a rule set here that stands
 force as shown. Hovering over the cell shows a tooltip explaining the word for that row: what
 happened, what the gate grants the profile here, and what a press on the row does.
 
-| State | The row | What the gate grants the profile here |
+| State | The row | The grant for the profile here |
 | --- | --- | --- |
 | *(empty)* | a rule set here | the permissions shown |
 | **Inherited** | gray: no rule here, so the rule of a group above applies | the permissions shown, or, with an **At most** row under it, what both rows share |
@@ -630,7 +622,7 @@ happened, what the gate grants the profile here, and what a press on the row doe
 | **Unreadable** | no letter: the rule's record is there and cannot be read | nothing, until a rule is chosen on the row |
 | **No profile** | struck through: the database's list does not hold the name | nothing, until the name is added back |
 
-Where several states hold for a row, the cell shows the first of **No profile**, **Missing**,
+When several states hold for a row, the cell shows the first of **No profile**, **Missing**,
 **Unreadable**, **Unmerged**, **Removed**, **At most**, **Refused** and **Inherited**, and the
 tooltip has a line for each. **At most**, **Unmerged** and **Removed** arise where copies of a
 database are synchronized, and [Copies of a database](#copies-of-a-database) describes what to do
@@ -654,7 +646,7 @@ describes.
 opens no list, the check box is gray, and a line over the table gives the reason, in place of the
 line that states where rules come from:
 
-- **No certificate authority yet**, as [Where the rules go](#where-the-rules-go) has it.
+- **No certificate authority yet**, as [The place of the rules](#the-place-of-the-rules) has it.
 - **The plugin's data cannot be used.** "The data of KeePassGate in this database cannot be used,
   so no rule can be written." The gate then serves nothing of the database either, and the
   Certificate Authority page of the database settings states why.
@@ -680,8 +672,9 @@ line that states where rules come from:
 
 **The rules changed on the tab are written by the dialog's OK, all of them together, and discarded
 by Cancel, Escape and the close box.** Nothing is written while the dialog is open. KeePass asks
-whether to keep an entry's changes only where the entry itself changed, so **Escape** after
-changing rules alone discards them without a question.
+whether to keep an entry's changes only where the entry itself changed, so **Escape** after changing
+rules alone discards them without a question. **Yes** to that question keeps the rules with the
+entry's changes, and **No** discards both.
 
 **OK puts the rules in force at once and marks the database as changed.** The gate decides its
 next request by them. KeePass's title shows the database as changed, also where nothing else on
@@ -691,12 +684,12 @@ or exits.
 gives the group or entry no new modification time and an entry no new version in its history.
 
 **A change that OK did not keep is told in a message once the dialog has closed**, titled
-"KeePassGate (KPG)". Where part of what was changed was written it begins "Not every change made
+"KeePassGate (KPG)". When a part of the changes was written, it begins "Not every change made
 on the KPG tab was kept." and ends "The KPG tab of the group or entry shows the rules as kept.",
-so open the tab again to see which rules stand. Where nothing was written it begins "No change
+so open the tab again to see which rules stand. When nothing was written, it begins "No change
 made on the KPG tab was kept." Between them is a line for each cause:
 
-| The line | What happened | What to do |
+| The line | The cause | The remedy |
 | --- | --- | --- |
 | "The new version of a rule no longer fits the room the store gives." | the rule was changed more often than its record has room for | the rule stands as it was; the plugin's log names it |
 | "The rules of the group or entry changed in the database while the dialog was open." | the rules there were changed between the press and **OK**, by a synchronize for instance | open the tab again and make the change against what it shows |
@@ -707,16 +700,18 @@ made on the KPG tab was kept." Between them is a line for each cause:
 
 A message that begins "No change made on the KPG tab was kept:" gives the cause after the colon:
 KeePass was part way through something of its own, a dialog was open that would have undone the
-write, or the database stopped taking rules while the dialog was open. Close what is open, open
-the tab and make the change again. A message that begins "A defect stopped the write" is a fault
-of the plugin's own, and the rules may or may not have been kept: open the tab to see.
-[The plugin's log](getting-started.md#the-plugins-log) names the group or entry by the first
-eight characters of its identifier, never by its title, with every rule that was not written.
+write, the database stopped taking rules while the dialog was open, or the plugin's group has no
+room left for the change. Close what is open, open the tab and make the change again. A [full
+store](getting-started.md#when-the-store-is-full) has a section of its own. A message that begins "A
+defect stopped the write" is a fault of the plugin's own, and the rules may or may not have been
+kept: open the tab to see. [The plugin's log](getting-started.md#the-plugins-log) names the group or
+entry by the first eight characters of its identifier, never by its title, with every rule that was
+not written.
 
 The **KPG** tab in the database settings dialog works the same way: both tabs hold every change
 until OK, and OK and Cancel do what they promise.
 
-## Where a rule is stored
+## The storage of a rule
 
 In the plugin's own group in the database, `KeePassGate (internal state)`, beside the certificate
 authority and the clients, under the identifier of the group or entry it is about. It travels with
@@ -748,7 +743,7 @@ copy in which the rule was removed. Until a single rule is left, the gate grants
 rows share, which the tooltip of each row states. To choose among them, remove the rows that are
 not wanted with their **X**: the row that is left is a rule like any other, and can be changed on
 the same tab before **OK**. A row of such a group offers its **X** and no list, so no single press
-grants more than some copy's rule held. Where each copy removes a different row before the copies
+grants more than some copy's rule held. When each copy removes a different row before the copies
 meet again, every row is back afterwards, and the choice is made again in a copy that holds them
 all.
 
@@ -758,8 +753,8 @@ all.
 profile not named there until the box is pressed: [Refusing everything not
 named](#refusing-everything-not-named).
 
-**An At most row is a grant from above held back to what it was.** Where a rule was removed, or
-the box cleared, in a copy, and a rule above was widened in another, the group or entry gives the
+**An At most row is a grant from above held back to what it was.** When a rule was removed, or the
+box cleared, in a copy, and a rule above was widened in another, the group or entry gives the
 profile what the first copy gave: the inherited row shows the wider rule that arrives, and the
 **At most** row under it the permissions that arrived when the rule here was removed or the box
 cleared. The gate grants what both rows share. To let the whole grant through, press the **X** on
@@ -770,8 +765,8 @@ under a group that grants more than its former place it shows an **At most** row
 
 ![An At most row under the inherited rule it cuts](images/rule-limit.png)
 
-**What the plugin cannot settle between copies**, each because the database then holds exactly
-what a single careful operator could have made on purpose:
+**The plugin cannot settle these cases between copies**, each because the database then holds
+exactly what a single careful operator could have made on purpose:
 
 - **A rule above narrowed in a copy and widened again in another that never saw the removal
   below.** A group or entry whose rule was removed gives again what it gave when the rule was
@@ -782,7 +777,8 @@ what a single careful operator could have made on purpose:
   widening a rule, look at the tabs of the groups and entries below it that have no rule of their
   own.
 - **A group or entry with no rule of its own, moved in a copy while a rule above its new place was
-  changed in another.** What has to stay closed wherever it is moved needs a rule of its own.
+  changed in another.** A group or entry that has to stay closed wherever it is moved needs a rule
+  of its own.
 - **An At most row that stopped holding anything back is forgotten.** Once a rule above is
   narrowed, in the copy that holds the row, to what the row allowed, the **At most** row goes,
   and a later widening above in that copy carries the group or entry along.
@@ -792,7 +788,7 @@ what a single careful operator could have made on purpose:
 After synchronizing copies that each changed rules, open the **KPG** tabs of the groups and
 entries that were changed and read their State columns.
 
-## What a program actually gets
+## The access of a program
 
 Two answers, and both have to allow it:
 
@@ -804,10 +800,10 @@ The record is read from the open database on every request, so removing it takes
 A node a program may not reach and a node that does not exist answer the same way, so a refused
 program cannot map the database by asking.
 
-**What a program may see still names the group it is in**, by identifier, even where the rules
-hide that group. So a program shown an entry inside a group it may not reach learns that the group
-is there and which of what it is shown share it, though never the group's name or anything else in
-it.
+**An entry or group a program may see still names the group it is in**, by identifier, even where
+the rules hide that group. So a program shown an entry inside a group it may not reach learns that
+the group is there and which of what it is shown share it, though never the group's name or anything
+else in it.
 
 **A program can ask what it may do at a group or an entry** before it tries. It is told one mask for
 each profile it holds, written as this tab writes them, and nothing about a profile it does not
@@ -824,7 +820,7 @@ given a group can check that a grant made above the group reaches no profile the
 name. The box counts as ticked in its third mark and where a record of the setting is missing or
 unreadable, since the gate refuses then as it does for a ticked box. Only the box on that group
 or entry is reported, not a box on a group above it. It is told no profile it does not hold, nor
-what the rules there grant such a profile. Where the box is ticked, it does learn that each of
+what the rules there grant such a profile. When the box is ticked, it does learn that each of
 its own profiles granted anything there is named by the rules there, since nothing from above
 reaches any other profile.
 
@@ -834,13 +830,13 @@ A program holding `R` is told when an entry expires, one holding `L` may ask a l
 expired ones out, and one holding `U` may move the date or take it off, as it would after rotating
 the password. To take a retired credential out of a program's reach, take it out of the rules.
 
-**What a program reads is what the entry stores.** A field reference such as `{REF:P@I:...}` or a
-placeholder such as `{USERNAME}` reaches it as that text, not as the value KeePass would show or
-type, because resolving one reads another entry, or the machine, without asking the rules. An entry
-that borrows its password from another by reference gives a program the reference, and the program
-needs the rules on the other entry to read what it points at. The reference client follows such a
-reference when it is asked to by reading the other entry through the gate, so the rules on that
-entry decide, and the audit has a line for the read.
+**A program reads the values as the entry stores them.** A field reference such as `{REF:P@I:...}`
+or a placeholder such as `{USERNAME}` reaches it as that text, not as the value KeePass would show
+or type, because resolving one reads another entry, or the machine, without asking the rules. An
+entry that borrows its password from another by reference gives a program the reference, and the
+program needs the rules on the other entry to read what it points at. The reference client follows
+such a reference when it is asked to by reading the other entry through the gate, so the rules on
+that entry decide, and the audit has a line for the read.
 
 **A program's new entry expires only when the program asks it to.** KeePass can give every new
 entry an expiry, under **Tools**, **Options**, **Security**. An entry a program creates gets that

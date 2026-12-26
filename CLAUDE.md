@@ -54,7 +54,7 @@ tag publishes the two, the plugin's zip as a GitHub release and the client on Py
 | [`API.md`](API.md) | the reasoning behind the routes and what is deliberately absent, with the per-route detail in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuance, claims, validation, revocation |
 | [`PAIRING.md`](PAIRING.md) | how a stranger becomes a client, with the flow diagrams |
-| [`STORE.md`](STORE.md) | the store decided for 0.3.0: where the plugin's data lives in a database, how it is written and read, and a section attacking it. **Decided, and built only in part**, the guard, the reading, the authority, the admissions and revocations, the profile names and the rules: 0.2.0 ships the store of `CA.md` §204 |
+| [`STORE.md`](STORE.md) | the store: where the plugin's data lives in a database, how it is written and read, and a section attacking it. Its opening box states what of it is not built |
 | [`FINDINGS.md`](FINDINGS.md) | what was measured rather than assumed, and what turned out wrong |
 | [`TESTING.md`](TESTING.md) | the four test tiers, what each one buys, and how to run them |
 | [`RELEASING.md`](RELEASING.md) | how a version is published, and the settings a release needs |
@@ -169,40 +169,12 @@ designing around them.
   through the pairing's own write as well. That is a format and not a gate: other programs open
   it, and what saving and merging in them does to it is measured and stated in CA.md §204 and
   STORE.md §637. A database that 0.2 wrote keeps its keys and stays 4.1 while they are in it.
-- **That store is replaced in 0.3.0, where 0.2.0 kept custom data.** The plugin's data is
-  decided and built in part: entries in a group of its own, each written once under a check
-  keyed by a secret the database holds, with no custom data anywhere and nothing on the operator's
-  own entries or groups. [`STORE.md`](STORE.md) §601 is the contract, §604 what it reverses and on
-  which measurements, and `spikes/storage-survival` holds those measurements with the evaluation
-  they were decided from. **Do not build anything new on custom data, and do not re-propose what
-  those decisions closed**, which §612, §630 and §634 list with the measurement behind each. **What
-  of it is built**: the API's guard, §633; the store's reading, §620 to §624, with what is in force
-  and the room a store has for its next write, read once for each hold and answered `503 split`,
-  `outdated` or `stopped` before a route is chosen, §656, and a store with no room that a compaction
-  would give it frozen, served and answering `503 frozen` to the operations through which a client
-  writes into it, §643, §656;
-  and the authority, §614, read from the store, served from what stands in it and written into
-  it by the KPG tab's commands at the settings dialog's OK and by keeping an authority, §627, with
-  every record edited in KeePass set back at the next write, §628, and every write refused while an
-  entry dialog holds an entry it deletes, sets back or protects, since that dialog's OK puts its
-  copy back, §626. A database whose store holds no key is served nothing, but by a gate that was
-  serving it when the key went, which answers `503 lost` from what it served with until the database
-  is locked or closed, §656. And the admissions and the revocations, §615, with a single certificate
-  taken away, by its client or by the operator, and the rule about renewals made from it, §648: read
-  by their meaning from the reading of every hold, `StoreAdmissions`, written by a pairing's, a
-  renewal's and a given up certificate's write, each saved, read back and taken back out whole where
-  it did not land, §627, and by the clients page's revocation of a client and its removal of a
-  single certificate at the settings dialog's OK. And the profile names, §616, an addition and a
-  removal for each name: read with a client's admission in its hold, `ProfileNames`, added by a
-  pairing in the admission's own write and added and removed by the Profiles page at the settings
-  dialog's OK, `ProfileActs`. And the rules, §617, a version of a profile's rule and of a node's
-  switch as records: read by the walk from the reading of the hold a rule is asked in,
-  `StoredRules`, and written as a group's or an entry's dialog closes with OK, `RuleActs`, §629,
-  with the versions below a node that a change above writes anew in the same write, §617. And the
-  standing answers to a renewal, §618, a version of `renew:` and the client key: read with the
-  admission a renewal renews, from the same reading, written by the renewal dialog's Refuse menu
-  in a turn of the writer and saved, falling back to this session with a message where it cannot
-  be, and lifted by **Allow renewal** on the client's own row at the settings dialog's OK.
+- **The plugin's data is entries in a group of its own**, each written once under a check keyed by a
+  secret the database holds, with no custom data anywhere and nothing on the operator's own entries
+  or groups. [`STORE.md`](STORE.md) §601 is the contract, §604 what it reverses and on which
+  measurements, and `spikes/storage-survival` holds those measurements with the evaluation they
+  were decided from. **Do not build anything new on custom data, and do not re-propose what those
+  decisions closed**, which §612, §630 and §634 list with the measurement behind each.
 - **The admission record is load bearing.** A certificate that chains, passes its EKU check and has
   no record in the database is refused, and so is a certificate whose client is revoked, that was
   itself taken away, or that more than a single record admits, STORE.md §615. The
@@ -307,7 +279,8 @@ designing around them.
   2026-12-19, so that neither KeePass's thread nor an answer waits on the file. A thread holding
   KeePass's thread still for a read may wait for a file no more than that thread may, so what the
   audit is given inside a hold is queued the same way, `ControlUiThread.MayNotWait`; every line
-  keeps its place, an answer can reach its client a few milliseconds before its line is in the
+  keeps its place, an answer can reach its client a few milliseconds, or a few tens on a busy
+  computer, before its line is in the
   file, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`, and
   a line still queued when the process ends is lost. **The audit's queue is bounded at a thousand
   lines**, the operator's ruling of 2026-12-20, because locking clients out is better than losing
@@ -323,8 +296,8 @@ designing around them.
   down, and a change it never received is taken back out.
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
-  which was safe, because KeePass's database settings dialog holds no copy of anything this
-  plugin writes and so never undid any of it. It was still wrong: a dialog offering OK and Cancel
+  which was safe, because KeePass's database settings dialog holds no copy of anything the tab wrote
+  and so never undid any of it. It was still wrong: a dialog offering OK and Cancel
   says nothing has happened yet, and a tab inside one that has already happened is a tab lying about
   the buttons around it. `PendingDatabase` wraps `IGateDatabase` for the tab and nothing above it
   knows; `AuthorityPanelFactory` applies on `FormClosed` with `DialogResult.OK` and discards
@@ -390,7 +363,7 @@ designing around them.
   client's own, and a client whose last certificate went has no row and is not revoked, STORE.md
   §648. **The buffer holds which client or certificate, and the records are composed in the
   write at OK**, against the store as it stands then with the acts pressed before it planned
-  over it together, as the single write OK makes of them, `AdmissionActs.Again`: a renewal that
+  over it together, as the single write OK makes of them, `StoreAct.Again`: a renewal that
   lands under the dialog is named by the certificate taken away, the second of two presses sees
   the first, and the pages read the store with every act held planned as that single write, so
   the room a page shows is the room OK leaves, STORE.md §627. A certificate that has nothing
@@ -473,12 +446,12 @@ designing around them.
   the terminal drawn beside the windows, typed a character at a time, a pointer and its clicks drawn
   where the presses go, and the keys pressed drawn on caps. `AnimatedGif` writes them with nothing
   random in it, so the same frames make the same file, and the same machine and account make the
-  same frames: the scaling, the font smoothing, the regional format and the fonts installed all
-  reach the pictures. What is new every run, the client key and the admission key the client is
+  same frames, but for the menu of the client's row, whose first line names the certificate of that
+  run: the scaling, the font smoothing and the fonts installed all reach the pictures. What is new
+  every run, the client key and the admission key the client is
   given with its certificate, that certificate's expiry and the directory the client stored them
   in, is shown in the terminal as written down values, and the moments on its row of the clients
-  page are covered, as is the main window's entry view, whose times are the account's zone and
-  regional format.
+  page are covered, as is the main window's entry view, whose times are in the account's zone.
 - **Nothing on a tab scrolls.** The content is held to 449 by 314 and has to fit it; horizontal
   scrolling is never acceptable. That is KeePass's own first page on the settings dialog, inside a
   padding of 3. The page this plugin adds has no padding and is laid out to the tab control's whole
@@ -494,8 +467,8 @@ designing around them.
   dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
   the authority chooser, the store chooser beside it, `StoreChooserTests`, the window **Seal
   store again** opens over a stopped store, which
-  lists what was lost and scrolls only downward, `SealFormTests`, and the window **Compact
-  store** opens, `CompactFormTests`.
+  lists what was lost and scrolls only downward, `SealFormTests`, the window **Compact store**
+  opens, `CompactFormTests`, and the window **Former bins** opens, `BinReleaseTests`.
 - **The grant editor is a buffer, applied as the dialog closes with OK**, `STORE.md` §629. A press
   on the KPG tab of a group or entry dialog changes `GrantSheet` and nothing else. The handler of
   the dialog's close, where its result is OK, hands the changes to `DatabaseWriter.ByOperator`,
@@ -562,14 +535,13 @@ designing around them.
   inside it as it always did, and the subset is still small enough that the counts on
   `spikes/json-reading` decide against a library. `DESIGN.md` §118.
 
-  **And nothing here escapes a JSON string.** A response, an audit line, an ACL document, a
-  profile list, a pairing bundle: every value this plugin writes as one goes out through that
-  library, the base64 of an attachment excepted, because two implementations of escaping can
-  only ever be found to disagree by something a caller sent. There was a second one, forty lines
-  on `HttpResponse`, written before anything referenced could do it and deleted the moment
-  something could. The exception is to who writes and not to who escapes: the library writes no
-  string in pieces, so `JsonWriter.Base64` writes the base64 of an attachment itself, a piece at
-  a time between quotes, and base64 holds nothing JSON escapes.
+  **And nothing here escapes a JSON string.** A response, an audit line, a record of the store, a
+  pairing bundle: every value this plugin writes as one is escaped by that library, because two
+  implementations of escaping can only ever be found to disagree by something a caller sent. There
+  was a second one, forty lines on `HttpResponse`, written before anything referenced could do it
+  and deleted the moment something could. The library writes no string in pieces, so `JsonWriter`
+  writes two itself, between quotes of its own: the base64 of an attachment, which holds nothing
+  JSON escapes, and the value of a field, each piece of it escaped by the library.
 - **Every GET declares the HEAD that answers for it**, bound to the same handler and carrying
   the same `x-kpg-verb`. Declared rather than derived, so the document stays the whole account
   of what the API answers; one handler, so the two cannot come to disagree about whether
@@ -598,10 +570,10 @@ designing around them.
   inside one hold of KeePass's thread, a group's tag and answer are made there, and an entry's
   are both made of the view of the entry taken there, so no change lands between the two.
   Attachment
-  digests are kept per `ProtectedBinary` in a `ConditionalWeakTable` of `Lazy` values, so two
-  readers decrypt one once between them, on the strength of KeePass never changing one in place,
-  which `KeePassContractTests` pins. A lookup takes no tag: `VaultEntryView.Tag` and
-  `IVault.GroupTag` are asked only by a route that will hand a tag out.
+  digests are kept per `ProtectedBinary` in a `ConditionalWeakTable` of `Lazy` values once they are
+  made, and two readers asking at once may each decrypt the attachment, on the strength of KeePass
+  never changing one in place, which `KeePassContractTests` pins. A lookup takes no tag:
+  `VaultEntryView.Tag` and `IVault.GroupTag` are asked only by a route that will hand a tag out.
 
   **The key is derived from the host certificate's stored PKCS#12**, `NodeTags.KeyFrom`, never the
   gate key, which every paired client holds. So a tag is the same across a lock, a restart and a
@@ -1213,13 +1185,15 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **`Button.PerformClick()` does nothing on a form that was never shown**, silently. What a button
   does is public on the form, as it is on the tab, so tests reach the decision rather than the
   control.
-- **A modal dialog's close is raised by the dialog's own loop, never by a pump running under
+- **A modal dialog's `FormClosed` is raised by the dialog's own loop, never by a pump running under
   it.** A press on OK that arrives while `Application.DoEvents` pumps under a modal dialog is
   handled inside that pump, as the button's click, and `FormClosing` and `FormClosed` are raised
-  only once the pump has returned to the dialog's loop. A save of the plugin's own pumps under
-  the settings dialog while a pairing lands, so what the KPG tab does at that dialog's OK always
-  runs after such a save, and the writer's guard against a write inside a save never meets it.
-  Read off the code alone, such an OK looked refused there, with the dialog closing as accepted.
+  only once the pump has returned to the dialog's loop. A close that arrives as `WM_CLOSE`, from the
+  close box, Alt+F4 or `Form.Close`, raises `FormClosing` inside the pump and `FormClosed` after it.
+  A save of the plugin's own pumps under the settings dialog while a pairing lands, so what the KPG
+  tab does at that dialog's OK always runs after such a save, and the writer's guard against a write
+  inside a save never meets it. Read off the code alone, such an OK looked refused there, with the
+  dialog closing as accepted.
   `ModalDialogCloseTests.A_modal_dialog_s_close_is_raised_only_once_a_pump_under_it_has_returned`
   holds the fact over a plain modal form, and
   `TabOkBesideOwnSaveTests.The_tab_s_OK_pressed_inside_a_pairing_s_save_is_made_once_that_save_has_returned`
@@ -1421,7 +1395,7 @@ request and on every push to `master`, because there is one definition of clean 
 file.
 
 ```powershell
-.\build.ps1                # prose, the client, the build, and every test that does not need KeePass
+.\build.ps1                # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task Lint     # markdownlint, cspell and the suppression comments, on their own
 .\build.ps1 -Task Client   # the Python on its own, PyKeePassGate and the tools: ruff, mypy, pytest
 .\build.ps1 -Task All      # the default, then the end to end tests
@@ -1528,31 +1502,27 @@ request, and the repository's administrators may bypass it. It names `gate passe
 gate, because the gates are what `build.ps1 -ListGates` answers, and a list written into a setting
 would go stale the first time a gate was added. This reverses "there is no branch protection", which
 held until the first stack of pull requests had all been merged, since a required check on a stack
-being merged would have held every one of them. **A release tag requires it too**: the tag ruleset
-`release gate` refuses a `v` tag on a commit without GitHub Actions' `gate passed`, before the tag
-exists and with nobody allowed past it, since `master` holding a commit is not the gate having
-passed on it. `RELEASING.md` lists it among the settings a release needs.
+being merged would have held every one of them. **A release tag requires it too, and the code
+scan**: the tag ruleset `release gate` refuses a `v` tag on a commit without GitHub Actions'
+`gate passed` and `code scanning passed`, before the tag exists and with nobody allowed past it,
+since `master` holding a commit is not both having passed on it. `RELEASING.md` lists it among the
+settings a release needs, and `release.yml` asks for both again.
 
 **Pins move in pull requests of their own, proposed rather than noticed.** `.github/dependabot.yml`
-opens one grouped pull request a week for each kind: the actions' commits, `uv.lock`, the prose
-tools, the plugin's libraries and the commit the pre-commit hooks are pinned to, never a library's
-next major version and never a floor in `pyproject.toml`, and each a week after its release. Only
-the prose tools and a minor or patch version of the actions merge themselves, through
-`dependabot-auto-merge.yml`, since a green gate shows that an update breaks nothing and not that it
-is what it claims to be; the libraries, the lock and the hooks wait for a person, and so does an
-action only the release's publishing jobs run, since a rehearsal is the first run it gets and a
-person runs that. **Every head is judged on its own**, since auto-merge stays on through a push by
-anybody with write access, Dependabot included: each run switches it off first, and only a head
-that qualifies switches it back on. **And with a GitHub App's token**, since GitHub merges as
-whoever switched auto-merge on and a push made with the workflow's own token starts no workflow,
-so a merge switched on with it would reach `master` with no gate and no CodeQL run there; without
-the app's two secrets, which `RELEASING.md` lists, nothing merges itself. A security update, which
-GitHub opens as soon as an advisory is out under two settings `RELEASING.md` lists, waits for a
-person as well. KeePass is
-pinned where no such service reads, so `keepass-watch.yml` opens an issue when it releases a newer
-version, and moving that pin stays a person's job, since `tools/KeePass.ps1` refuses a version
-until its hash is written down, and the person writing it checks the new archive's signature by
-hand first.
+opens one pull request a week for each kind, grouped but for the hooks: the actions' commits,
+`uv.lock`, the prose tools, the plugin's libraries and the commit the pre-commit hooks are pinned
+to, never a library's next major version and never a floor in `pyproject.toml`, and each a week
+after its release. Only the prose tools and a minor or patch version of the actions merge
+themselves, through `dependabot-auto-merge.yml`, since a green gate shows that an update breaks
+nothing and not that it is what it claims to be; the libraries, the lock and the hooks wait for a
+person, and so do the actions that workflow's header names. The header also has the reasons for
+judging every head on its own and for merging with a GitHub App's token; without the app's two
+secrets, which `RELEASING.md` lists, nothing merges itself. A security update, which GitHub opens as
+soon as an advisory is out under two settings `RELEASING.md` lists, waits for a person as well.
+KeePass is pinned where no such service reads, so `keepass-watch.yml` opens an issue when it
+releases a newer version, and moving that pin stays a person's job, since `tools/KeePass.ps1`
+refuses a version until its hash is written down, and the person writing it checks the new archive's
+signature by hand first.
 
 **CodeQL reads what the gate does not.** `codeql.yml` analyzes the C#, the Python and the workflows
 on every pull request, every push to `master` and once a week, with what
@@ -1570,16 +1540,17 @@ anywhere in the code. **And no suppression merges unseen**: `tools/suppression_r
 review thread on every suppression a pull request adds, changes or removes, which the merge waits
 for, and deletes its own thread again once that suppression is no longer in the pull request,
 unless somebody answered in it or resolved it. It keeps one comment on the pull request listing
-what it suppresses and counting the rest by rule, and warns about a suppression under which CodeQL
-found nothing and a finding CodeQL suppressed that no comment accounts for. It fails only when it
-cannot write to the pull request, which is what a fork's pull request is given. **And the Security
-tab lists every suppression**: on `master` and the weekly run, `tools/dismissals.py` dismisses the
-alert of each finding the code suppresses, with the comment's reason, and opens again every one it
-dismissed that the code no longer suppresses, since GitHub leaves an alert dismissed after its
-finding is gone. **And the ruleset holds a merge to all of it**: it requires `code scanning passed`,
-every conversation resolved, and no new CodeQL alert at any severity, the last because the CodeQL
-check succeeds with a new warning and only the ruleset's threshold stops one, as
-`spikes/codeql-suppressions` measured. The PowerShell is left out, because CodeQL reads none.
+what it suppresses anew and what it changes, and counting the rest by rule, and warns about a
+suppression under which CodeQL found nothing and a finding CodeQL suppressed that no comment
+accounts for. It fails only when it cannot write to the pull request, which is what a fork's pull
+request is given. **And the Security tab lists every suppression**: on `master` and the weekly run,
+`tools/dismissals.py` dismisses the alert of each finding the code suppresses, with the comment's
+reason, and opens again every one it dismissed that the code no longer suppresses, since GitHub
+leaves an alert dismissed after its finding is gone. **And the ruleset holds a merge to all of it**:
+it requires `code scanning passed`, every conversation resolved, and no new CodeQL alert at any
+severity, the last because the CodeQL check succeeds with a new warning and only the ruleset's
+threshold stops one, as `spikes/codeql-suppressions` measured. The PowerShell is left out, because
+CodeQL reads none.
 
 ## Testing
 
@@ -1615,7 +1586,7 @@ the tools this branch carries.
   **`ruff check` is the gate and `ruff format` is not**, which is a decision rather than an
   omission: most of the Python files have never been through the formatter, and running it would
   rewrite them. What is enforced is what a formatter cannot decide, and `pycodestyle` is in the
-  selected rules, so a line too long or a space in the wrong place still fails. What is left to the
+  selected rules, so a line too long or a trailing space still fails. What is left to the
   author is where a line breaks, which is a judgment this project spends deliberately, including
   inside the fenced examples in `docs/`, where the formatter would take the alignment out of a block
   written to be read. Adopting it means reformatting everything in one commit that changes nothing
@@ -1702,12 +1673,11 @@ Why each part is shaped as it is, by subject, for whoever is about to change tha
 
 ### Storage, and the dialogs that copy it
 
-**The storage decision survived the thing most likely to invalidate it.** The `GroupForm` snapshot
-hazard is real and now measured rather than remembered: `SnapshotHazardTests` reads the mechanism off
-the real KeePass and reproduces the behavior with KeePass's own types. What it established, and what
-pairing built on: the settings dialog the KPG tab lives on carries **no** snapshot of custom data, so
-those buttons are safe from their own dialog, and anything written while a **group** dialog is open
-is destroyed by its OK.
+**A dialog that copies what it edits puts the copy back at its OK**, and a write made meanwhile is
+undone. The group dialog does that to a group's custom data, which `SnapshotHazardTests` holds, and
+that was one reason to keep the plugin's data in entries. The entry dialog does it to an entry, so
+a write is refused while that dialog holds an entry the write deletes or sets back, `STORE.md` §626
+and §628. The settings dialog the KPG tab is on holds no copy of any custom data.
 
 **That dialog does hold one other copy**, and it is the recycle bin choice rather than custom data.
 A bin made underneath it is undone by its OK, so a removal that would make the first bin is refused

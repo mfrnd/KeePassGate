@@ -37,14 +37,18 @@ class FakeAlerts:
     def __init__(self, opened: list[dict[str, Any]], dismissed: list[dict[str, Any]]) -> None:
         self.by_state = {"open": opened, "dismissed": dismissed}
         self.changes: list[tuple[int, dict[str, Any]]] = []
+        self.at = COMMIT
+
+    def head(self, ref: str) -> str:
+        assert ref == "refs/heads/master"
+        return self.at
 
     def alerts(self, ref: str, state: str) -> list[dict[str, Any]]:
         assert ref == "refs/heads/master"
         return self.by_state[state]
 
-    def change_alert(self, number: int, fields: dict[str, Any]) -> dict[str, Any]:
+    def change_alert(self, number: int, fields: dict[str, Any]) -> None:
         self.changes.append((number, fields))
-        return {"number": number, "state": fields["state"]}
 
 
 def _sync(github: FakeAlerts, suppressed: set[tuple[str, int, str]],
@@ -89,8 +93,15 @@ def test_a_dismissal_still_suppressed_stays_and_one_no_longer_is_opened_again() 
     finding_gone = _alert(3, 4, commit="o" * 40, comment="Suppressed in code: was")
     by_hand = _alert(4, 12, comment="a person's own reason")
     github = FakeAlerts([], [kept, comment_gone, finding_gone, by_hand])
-    assert _sync(github, {("A.cs", 4, "cs/a")}) == ([], [2, 3])
+    assert _sync(github, {("A.cs", 4, "cs/a")}, {("A.cs", 4, "cs/a"): "still"}) == ([], [2, 3])
     assert github.changes == [(2, {"state": "open"}), (3, {"state": "open"})]
+
+
+def test_a_reason_reworded_in_the_code_reaches_its_dismissal() -> None:
+    github = FakeAlerts([], [_alert(1, 4, comment="Suppressed in code: as it was")])
+    assert _sync(github, {("A.cs", 4, "cs/a")}, {("A.cs", 4, "cs/a"): "as it is"}) == ([1], [])
+    assert github.changes == [(1, {"state": "dismissed", "dismissed_reason": "won't fix",
+                                   "dismissed_comment": "Suppressed in code: as it is"})]
 
 
 def test_the_reasons_come_from_every_marker_by_the_line_it_covers() -> None:
@@ -124,3 +135,15 @@ def test_main_brings_each_language_to_what_its_analysis_suppresses(
     assert github.changes[0][1]["dismissed_comment"] == "Suppressed in code: the reason"
     printed = capsys.readouterr().out
     assert "/language:csharp: 1 suppressed in the code, 1 alert(s) dismissed now" in printed
+
+
+def test_main_leaves_every_alert_alone_once_the_branch_has_moved_on(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)  # noqa: S607
+    (tmp_path / "csharp.sarif").write_text('{"runs": [{"results": []}]}', encoding="utf-8")
+    github = FakeAlerts([], [_alert(3, 4, commit="n" * 40, comment="Suppressed in code: x")])
+    github.at = "n" * 40
+    monkeypatch.setattr(dismissals, "GitHub", lambda repository, token: github)
+    assert dismissals.main(["--analyzed", str(tmp_path), "--root", str(tmp_path), "--repository",
+                            "o/r", "--commit", COMMIT, "--ref", "refs/heads/master"]) == 0
+    assert github.changes == []

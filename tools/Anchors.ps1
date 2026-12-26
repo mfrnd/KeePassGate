@@ -43,7 +43,7 @@
     like any other, and a section restored under a heading it once had keeps its number. Where
     there is no repository, no earlier commit, or no earlier copy of the document, nothing is
     reported, because those are states where nothing can be known rather than states where
-    something is wrong.
+    something is wrong. A shallow clone is named, and a git that fails is refused.
 
     The section sign is built from its code point rather than written down, because this file is
     UTF-8 without a mark and Windows PowerShell reads such a file as the system code page. A
@@ -182,25 +182,50 @@ foreach ($document in $missing.Keys) {
 # page turns every section sign into two characters and makes the ceiling collapse to the document's
 # base. Both of those were met while writing this. `BuildStepProbe.ps1` on
 # `spikes/build-environment` reproduces the first.
-$repository = $false
+#
+# A shallow clone holds a part of that history, so the numbers are not held against it, and the
+# output names that. Everywhere else a git call that fails stops the check, since an empty answer
+# reads as a document with nothing to refuse.
 $quietly = $ErrorActionPreference
-Push-Location $Root
-try {
-    $ErrorActionPreference = 'Continue'
-    $null = & git rev-parse --git-dir 2>$null
-    $repository = ($LASTEXITCODE -eq 0)
 
-    # A git call this script answers for itself is not this script's result. `Invoke-Step` reads
-    # `$LASTEXITCODE` once the script returns, so a failure handled here has to be cleared, or the
-    # gate fails naming a check that found nothing wrong.
-    $global:LASTEXITCODE = 0
-}
-finally {
-    $ErrorActionPreference = $quietly
-    Pop-Location
+function Read-Git {
+    param([string[]] $Arguments, [switch] $MayFail)
+
+    $spelling = [Console]::OutputEncoding
+    Push-Location $Root
+    try {
+        $ErrorActionPreference = 'Continue'
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        $answer = @(& git @Arguments 2>$null)
+        $failed = $LASTEXITCODE -ne 0
+
+        # `Invoke-Step` reads the exit code once this script returns, and a failure is answered here.
+        $global:LASTEXITCODE = 0
+    }
+    finally {
+        [Console]::OutputEncoding = $spelling
+        $ErrorActionPreference = $quietly
+        Pop-Location
+    }
+
+    if ($failed -and -not $MayFail) {
+        throw "git $($Arguments -join ' ') failed, so nothing tells whether a section number was used before."
+    }
+
+    if (-not $failed) {
+        $answer
+    }
 }
 
-if ($repository) {
+# Nothing at all where there is no repository or no commit yet.
+$shallow = Read-Git 'rev-parse', '--is-shallow-repository', 'HEAD' -MayFail | Select-Object -First 1
+if ($shallow -eq 'true') {
+    Write-Host '  a shallow clone: no section number is held against the history.' -ForegroundColor Yellow
+}
+
+if ($shallow -eq 'false') {
+    $compared = 0
+    $read = 0
     foreach ($document in $blocks.Keys) {
         $path = Join-Path $Root $document
         if (-not (Test-Path $path)) {
@@ -211,43 +236,22 @@ if ($repository) {
         $site = Get-Site $document
         $addition = '^\+' + $site.Substring(1) + ".* $sign(\d{3})$"
 
-        $history = $null
-        $held = $null
-        $spelling = [Console]::OutputEncoding
-        Push-Location $Root
-        try {
-            $ErrorActionPreference = 'Continue'
-            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-
-            & git diff --quiet -- $document 2>$null
-            $edited = ($LASTEXITCODE -ne 0)
-            $baseline = if ($edited) { 'HEAD' } else { 'HEAD^' }
-
-            $history = & git log -p --format= $baseline -- $document 2>$null
-            if ($LASTEXITCODE -ne 0) {
-                $history = $null
-            }
-
-            # The document as the baseline holds it, since a number is new when the baseline
-            # does not define it, whether or not some earlier commit ever did.
-            $held = & git show "${baseline}:$document" 2>$null
-            if ($LASTEXITCODE -ne 0) {
-                $held = $null
-            }
-
-            # As above: a shallow clone has no `HEAD^`, and that is answered here rather than
-            # reported as this script's exit code.
-            $global:LASTEXITCODE = 0
+        # An edit staged already counts as an edit.
+        $baseline = if (Read-Git 'status', '--porcelain', '--', $document) {
+            'HEAD'
         }
-        finally {
-            [Console]::OutputEncoding = $spelling
-            $ErrorActionPreference = $quietly
-            Pop-Location
+        else {
+            @("$(Read-Git 'log', '-1', '--format=%P')" -split ' ')[0]
         }
 
-        if ($null -eq $history -or $null -eq $held) {
+        if (-not $baseline -or -not (Read-Git 'ls-tree', '--name-only', $baseline, '--', $document)) {
             continue
         }
+
+        # The document as the baseline holds it, since a number is new when the baseline does not
+        # define it, whether or not some earlier commit ever did.
+        $held = Read-Git 'show', "${baseline}:$document"
+        $history = Read-Git 'log', '-p', '--format=', $baseline, '--', $document
 
         # Every heading each number was ever added under, and the ceiling over all of them.
         $spent = @{}
@@ -269,12 +273,8 @@ if ($repository) {
             }
         }
 
-        # A history that yields no anchors at all is a history this could not read. Saying nothing is
-        # right; carrying on would compare every number against the document's base and approve all
-        # of them.
-        if ($spent.Count -eq 0) {
-            continue
-        }
+        $compared++
+        $read += $spent.Count
 
         $standing = @{}
         foreach ($line in $held) {
@@ -316,6 +316,11 @@ if ($repository) {
                 $problems += "${document}:${number}: section $value was deleted and is back under another heading. A number is never reused, so a section restored keeps a heading it had, and a new section takes $($ceiling + 1)."
             }
         }
+    }
+
+    # A section sign decoded wrong matches no line of any document, and every number would pass.
+    if ($compared -gt 0 -and $read -eq 0) {
+        throw 'The history of the design documents shows no section number, so it could not be read.'
     }
 }
 

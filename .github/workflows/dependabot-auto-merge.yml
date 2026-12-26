@@ -1,41 +1,44 @@
 # Switches auto-merge on for the Dependabot pull requests that may merge themselves, and for no
 # other pull request.
 #
-# **Which ones**, by the group `dependabot.yml` puts them in: `prose-tools`, whatever it moves,
-# and `actions` when fetch-metadata names its update a minor or a patch version. Named as those
-# two rather than as anything but a major version, because an update whose kind fetch-metadata
-# cannot tell comes out empty, and that passed as if it were minor. `python` and `libraries` wait
-# for a person, as does any pull request Dependabot opens outside a group, a security update
-# among them.
+# **Two of the groups `dependabot.yml` makes may**: `prose-tools`, whatever it moves, and `actions`
+# when fetch-metadata names every update in it a minor or a patch version. `python` and
+# `libraries` wait for a person, as does any pull request Dependabot opens outside a group, a
+# security update among them.
 #
-# **And no action that only the release's publishing jobs run.** Those are the jobs of
-# `release.yml` holding a write permission, which its check on a pull request skips, so an update
-# to an action none of its other jobs runs would merge having never run, and run first at a tag,
-# with PyPI the step that fails. `RELEASING.md` asks for a rehearsal after any change to that
-# workflow, and a rehearsal is run by hand, so such an update waits for a person. Which actions
-# those are is read from the workflow rather than written here, as its paths are below.
+# **Two kinds of action wait for a person even then.** One is an action only the release's
+# publishing jobs run, the jobs of `release.yml` that hold a write permission: a pull request
+# skips those jobs, so the release's own use of the new version has not run, and it would run
+# first at a tag, with PyPI the step that fails. `RELEASING.md` asks for a rehearsal after any
+# change to that workflow, and a rehearsal is run by hand. That list is read from the workflow
+# rather than written here. The other is an action this workflow runs: a pull request runs the
+# version it proposes, so fetch-metadata would judge its own update, and the action minting the
+# app's token would be given the app's key before anybody read it. So a pull request that changes
+# this file waits for a person, which is decided before any action runs.
 #
 # **Every head is judged on its own.** Auto-merge stays on through a push by anybody with write
 # access, Dependabot included, and merges whatever head the pull request has by the time the
 # ruleset is satisfied. So a pull request Dependabot rewrites after auto-merge went on would merge
-# a head nothing here looked at, a major version of an action put into the group among them, or a
-# head whose release check fails. A run therefore switches auto-merge off first, before anything
-# that could fail, and only a head that passes everything below switches it back on, bound to that
-# head. A run still waiting on an older head's release check is canceled by the next.
+# a head nothing here looked at. The first job therefore switches auto-merge off, and only a head
+# that passes everything after it switches it back on, bound to that head. A run still waiting on
+# an older head's release check is canceled by the next.
 #
-# **Switched on with a GitHub App's token, never with this job's own.** GitHub merges as whoever
-# switched auto-merge on, and a push made with a workflow's own token starts no workflow, so a
-# merge switched on with it would reach `master` with no gate and no CodeQL run there. The app's
-# token is minted from the Dependabot secrets `AUTOMERGE_APP_ID` and `AUTOMERGE_APP_PRIVATE_KEY`
-# once everything else has passed, and this job's own token only ever switches auto-merge off.
-# **Without both secrets nothing is switched on**: the job's summary gives the reason, and the
-# pull request waits for a person. `RELEASING.md` lists the app among the settings.
+# **That job is not one a merge waits for.** It tries several times, and where every try fails,
+# auto-merge stays on from the earlier head, and the job's red mark is the only sign of it.
+#
+# **Switched on with a GitHub App's token, never with this workflow's own.** GitHub merges as
+# whoever switched auto-merge on, and a push made with a workflow's own token starts no workflow,
+# so a merge switched on with it would reach `master` with no gate and no CodeQL run there. The
+# app's token is minted from the Dependabot secrets `AUTOMERGE_APP_ID` and
+# `AUTOMERGE_APP_PRIVATE_KEY`, in a job of its own that starts once everything else has passed. The
+# workflow's own token can write only in the first job, which runs nobody else's code.
+# **Without both secrets nothing is switched on**, and the pull request waits for a person.
+# `RELEASING.md` lists the app among the settings.
 #
 # **The merge still waits for everything a merge waits for.** Auto-merge holds until the ruleset
 # on `master` is satisfied, `gate passed` and `code scanning passed` among it. The release
 # workflow's check is not required, since it runs only on the pull requests that touch what a
-# release is built from, so when this pull request does, this job waits for that run to pass
-# before switching auto-merge on.
+# release is built from, so when this pull request does, the judging waits for that run to pass.
 
 name: dependabot-auto-merge
 
@@ -48,118 +51,136 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GH_REPO: ${{ github.repository }}
+  NUMBER: ${{ github.event.pull_request.number }}
+  SHA: ${{ github.event.pull_request.head.sha }}
+
 jobs:
-  enable:
-    name: auto-merge for a Dependabot update
+  # With auto-merge already off this changes nothing and succeeds. The workflow's own token is
+  # enough for it, whoever switched auto-merge on.
+  disable:
+    name: auto-merge off until this head earns it
     if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wait in 5 15 30 60 0; do
+            if gh pr merge "$NUMBER" --disable-auto; then exit 0; fi
+            sleep "$wait"
+          done
+          exit 1
+
+  # A head that may merge itself is answered `merge=true`. A head left to a person ends in success
+  # with the reason in the summary, and a head this cannot judge fails, which leaves it to a person
+  # too.
+  judge:
+    name: whether this head may merge itself
+    needs: disable
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       actions: read
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
+    outputs:
+      merge: ${{ steps.judge.outputs.merge }}
     steps:
-      # First, so that a run stopping anywhere below leaves auto-merge off, and without
-      # tolerating a failure, which would leave on whatever an earlier head switched on. With
-      # auto-merge already off this changes nothing and succeeds. The job's own token is enough
-      # for this, whoever switched auto-merge on.
-      - name: auto-merge off until this head earns it
+      - id: own
+        name: whether it changes this workflow
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$NUMBER" --disable-auto
+        run: |
+          changed=$(gh pr diff "$NUMBER" --name-only)
+          if grep -qxF .github/workflows/dependabot-auto-merge.yml <<< "$changed"; then
+            echo "Auto-merge stays off, and a person merges this: it changes the workflow that would judge it." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'judge=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - id: meta
+        if: steps.own.outputs.judge == 'true'
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: >-
-          steps.meta.outputs.dependency-group == 'prose-tools' ||
-          (steps.meta.outputs.dependency-group == 'actions' &&
-           (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-            steps.meta.outputs.update-type == 'version-update:semver-patch'))
-        with:
-          persist-credentials: false
-
-      # Everything but the merge itself, which is left until after the wait for the release
-      # check, since the app's token lasts an hour and that wait can take most of it. A head that
-      # may merge itself is answered `merge=true`. A head left to a person ends here in success
-      # with the reason in the summary, and a head this cannot judge fails, which leaves it to a
-      # person too.
       - id: judge
-        name: whether this head may merge itself
-        if: >-
-          steps.meta.outputs.dependency-group == 'prose-tools' ||
-          (steps.meta.outputs.dependency-group == 'actions' &&
-           (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-            steps.meta.outputs.update-type == 'version-update:semver-patch'))
+        name: judge
+        if: steps.own.outputs.judge == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
           GROUP: ${{ steps.meta.outputs.dependency-group }}
-          NAMES: ${{ steps.meta.outputs.dependency-names }}
-          # Whether both secrets are there, and not what they hold, which no step but the step
-          # minting the token is given.
+          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
+          # Whether both secrets are there, and not what they hold.
           APP: ${{ secrets.AUTOMERGE_APP_ID != '' && secrets.AUTOMERGE_APP_PRIVATE_KEY != '' }}
         run: |
           leave() {
             echo "Auto-merge stays off, and a person merges this: $1" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           }
+          # A workflow as this pull request leaves it.
+          workflow() {
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GH_REPO/contents/.github/workflows/$1?ref=$GITHUB_SHA"
+          }
 
           if [ "$APP" != true ]; then
-            leave "the Dependabot secrets AUTOMERGE_APP_ID and AUTOMERGE_APP_PRIVATE_KEY are not both set, and a merge switched on with this job's own token would reach master with no gate and no CodeQL run there."
+            leave "the Dependabot secrets AUTOMERGE_APP_ID and AUTOMERGE_APP_PRIVATE_KEY are not both set, and a merge switched on with this workflow's own token would reach master with no gate and no CodeQL run there."
+          fi
+          if [ "$GROUP" != prose-tools ] && [ "$GROUP" != actions ]; then
+            leave "only the groups prose-tools and actions merge themselves."
           fi
 
-          # The actions only a job holding a write permission runs, by the repository each is
-          # in, which is how fetch-metadata names an action. Refused when either kind of job is
-          # missing, since a workflow without both is not the workflow this reads.
-          #
-          # What yq reads is taken on its own before jq is given it, here and for the paths
-          # below. A pipe in this step answers with its last command's status alone, so a yq
-          # failing inside one would hand jq no input, which jq answers with nothing and success,
-          # and that reads as nothing to hold and nothing to wait for. Taken on its own, a yq
-          # that fails stops the step.
+          # Each command that reads something is on its own line. A pipe answers with its last
+          # command's status alone, so a read that failed inside one would hand the next command
+          # nothing, and nothing reads as nothing to hold and nothing to wait for. The words here
+          # that no dictionary holds are jq's: cspell:ignore argjson elif
+          release=$(workflow release.yml)
           if [ "$GROUP" = actions ]; then
-            names=$(printf '%s\n' "$NAMES" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' || true)
-            if [ -z "$names" ]; then
-              leave "fetch-metadata names no action this moves, so whether only the release's publishing jobs run it is not known."
+            kinds=$(jq -r 'length > 0 and all(.[]; .updateType == "version-update:semver-minor"
+              or .updateType == "version-update:semver-patch")' <<< "$UPDATES")
+            if [ "$kinds" != true ]; then
+              leave "not every update in it is known to be a minor or a patch version."
             fi
 
-            jobs=$(yq -o=json '.jobs' .github/workflows/release.yml)
-            publishing=$(printf '%s\n' "$jobs" | jq -r '
+            # By the repository each action is in, since one repository can hold several. A
+            # release.yml without both kinds of job is not the workflow this reads.
+            jobs=$(yq -o=json '.jobs' <<< "$release")
+            held=$(jq -rn --argjson updates "$UPDATES" --argjson jobs "$jobs" '
+              def repository: split("@")[0] | split("/")[:2] | join("/");
               def writes: (.permissions // {}) | if type == "object" then any(.[]; . == "write") else . != "read-all" end;
-              def actions: [.steps[]? | .uses // empty | sub("@.*"; "") | split("/") | .[0:2] | join("/")];
-              [.[] | select(writes) | actions[]] as $publishing
-              | [.[] | select(writes | not) | actions[]] as $checking
+              def actions: [.steps[]? | .uses // empty | repository];
+              [$jobs[] | select(writes) | actions[]] as $publishing
+              | [$jobs[] | select(writes | not) | actions[]] as $checking
               | if ($publishing | length) == 0 or ($checking | length) == 0
                 then error("release.yml has no job holding a write permission, or no job without a write permission")
-                else ($publishing - $checking) | unique | .[]
-                end')
-            held=$(printf '%s\n' "$names" | grep -xF -f <(printf '%s\n' "$publishing") || true)
+                else $publishing - $checking
+                end as $waiting
+              | [$updates[].dependencyName | repository] | unique
+              | map(select(IN($waiting[]))) | join(", ")')
             if [ -n "$held" ]; then
-              leave "it moves $(printf '%s' "$held" | paste -sd, - | sed 's/,/, /g'), which release.yml runs only in the jobs that publish, so a rehearsal has to run it first."
+              leave "it moves $held, which only the release's publishing jobs run."
             fi
           fi
 
-          # The paths the release workflow checks, read from it rather than written twice, and
-          # compared with the changed files as written. GitHub reads each as a pattern, so a path
-          # with a wildcard in it would match here nothing it matches there, and a missing list
-          # would match nothing at all: both are refused rather than read as touching nothing.
-          # The keyword is jq's: cspell:ignore elif
+          # The paths the release workflow checks, compared with the changed files as written.
+          # GitHub reads each as a pattern, so a path with a wildcard in it would match here
+          # nothing it matches there, and a missing list would match nothing at all: both are
+          # refused.
           changed=$(gh pr diff "$NUMBER" --name-only)
-          paths=$(yq -o=json '.on.pull_request.paths' .github/workflows/release.yml)
-          watched=$(printf '%s\n' "$paths" | jq -r '
+          paths=$(yq -o=json '.on.pull_request.paths' <<< "$release")
+          watched=$(jq -r '
             if type != "array" or length == 0
             then error("release.yml checks no paths on a pull request, so what touches a release cannot be told")
             elif any(.[]; type != "string" or test("[\\[\\]*?+!]"))
             then error("release.yml checks a path pattern, which this compares as written and would never match")
             else .[]
-            end')
-          if printf '%s\n' "$changed" | grep -qxF -f <(printf '%s\n' "$watched"); then
+            end' <<< "$paths")
+          if grep -qxF -f <(printf '%s\n' "$watched") <<< "$changed"; then
             run=''
             for attempt in $(seq 1 30); do
               run=$(gh run list --workflow release.yml --commit "$SHA" --event pull_request \
@@ -176,13 +197,20 @@ jobs:
 
           echo 'merge=true' >> "$GITHUB_OUTPUT"
 
-      # Narrowed to what switching auto-merge on and the merge it makes need: the merge writes to
-      # the repository, and to its workflows when the update is to an action, which GitHub
-      # refuses to a token without that permission. `client-id` takes the app's numeric ID as well,
-      # since GitHub takes either as the name of the app in the request the action signs, and
-      # `app-id` is the same input under a name the action has retired.
+  # The app's token is narrowed to what switching auto-merge on and the merge it makes need: the
+  # merge writes to the repository, and to its workflows when the update is to an action, which
+  # GitHub refuses to a token without that permission. `client-id` takes the app's numeric ID as
+  # well, since GitHub takes either as the name of the app in the request the action signs, and
+  # `app-id` is the same input under a name the action has retired.
+  enable:
+    name: auto-merge for a Dependabot update
+    needs: judge
+    if: needs.judge.outputs.merge == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
       - id: app
-        if: steps.judge.outputs.merge == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.AUTOMERGE_APP_ID }}
@@ -192,11 +220,7 @@ jobs:
           permission-workflows: write
 
       - name: auto-merge
-        if: steps.judge.outputs.merge == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
           TITLE: ${{ github.event.pull_request.title }}
-          SHA: ${{ github.event.pull_request.head.sha }}
         run: gh pr merge "$NUMBER" --auto --merge --subject "$TITLE (#$NUMBER)" --match-head-commit "$SHA"

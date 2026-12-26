@@ -474,7 +474,8 @@ function Invoke-Client {
     }
 
     Invoke-Step 'client tests' {
-        uv run --frozen pytest --cov --cov-report=term-missing -q
+        # `-rs` names each skipped test with its reason, as `Assert-Executed` does for the others.
+        uv run --frozen pytest --cov --cov-report=term-missing -q -rs
     }
 
     # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
@@ -556,9 +557,9 @@ function Invoke-Host {
 # ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
 # console's summary leaves it out of its skipped count too, so a test that stopped measuring would
 # have nothing but a line among thousands to show for it. Each is listed here with its reason
-# instead. Listed rather than refused, since some are meant: a measurement held explicit, and a
-# test that asks the machine for what it may not have, which `Assert.Ignore` answers. A test left
-# inconclusive is refused, by `Assert-Outcomes`.
+# instead, the cases of one test on one line. Listed rather than refused, since some are meant: a
+# measurement held explicit, and a test that asks the machine for what it may not have, which
+# `Assert.Ignore` answers. A test left inconclusive is refused, by `Assert-Outcomes`.
 function Assert-Executed {
     param([string] $Trx, [string] $Tier, [string] $Meaning = 'A tier that ignored itself has not passed.')
 
@@ -580,23 +581,22 @@ function Assert-Executed {
     }
 
     # By local name, as `Write-LiveEvidence` reads the file, for the reason it gives.
-    $shown = 20
-    $results = @($run.SelectNodes(
-        "*[local-name()='Results']/*[local-name()='UnitTestResult'][@outcome!='Passed' and @outcome!='Failed']"))
-    Write-Host "  $skipped did not run:" -ForegroundColor Yellow
-    foreach ($result in ($results | Select-Object -First $shown)) {
+    $lines = foreach ($result in $run.SelectNodes(
+            "*[local-name()='Results']/*[local-name()='UnitTestResult'][@outcome!='Passed' and @outcome!='Failed']")) {
         $reason = $result.SelectSingleNode("*[local-name()='Output']/*[local-name()='ErrorInfo']/*[local-name()='Message']")
         $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
-        Write-Host "    $($result.GetAttribute('testName'))$why" -ForegroundColor Yellow
+        ($result.GetAttribute('testName') -replace '(?s)\(.*') + $why
     }
 
-    if ($results.Count -gt $shown) {
-        Write-Host "    ... and $($results.Count - $shown) more, named in $Trx." -ForegroundColor Yellow
+    Write-Host "  $skipped did not run:" -ForegroundColor Yellow
+    foreach ($test in $lines | Group-Object) {
+        $times = if ($test.Count -gt 1) { "$($test.Count) x " } else { '' }
+        Write-Host "    $times$($test.Name)" -ForegroundColor Yellow
     }
 }
 
-# **A run can exit zero over a test that proved nothing.** Two outcomes NUnit records fail no run,
-# and both are refused here.
+# **A run can exit zero over a test that proved nothing.** The outcomes NUnit records and no run
+# fails for are refused here.
 #
 # **A test left inconclusive.** `Assume` stops a test whose precondition does not hold and leaves
 # it inconclusive, and nearly every precondition an `Assume` here guards is what the test set up
@@ -607,10 +607,12 @@ function Assert-Executed {
 # machine for what it may not have answers its absence with `Assert.Ignore`, which is listed above
 # and passes. `TESTING.md` holds the rule.
 #
-# **A fixture that failed as it was torn down.** By then its tests have their results, so NUnit
-# records the failure on the fixture and leaves every test passed, and `dotnet test` counts tests.
-# Only a failure of the teardown is read, by its `site`: a fixture whose test thread was ended on
-# purpose after its last test is recorded as failed as well, with no site.
+# **A test or a fixture that failed after its result was reported.** A teardown fails once the tests
+# of its fixture have their results, and a thread can fail an assertion after its test ended. NUnit
+# records the failure and `dotnet test` has counted the tests as passed. A fixture that failed only
+# through its tests or its parent is left out, since the test or the parent is counted. So is the
+# end of UI automation's provider queue, which `ClientSideProviderQueue` aborts on purpose at the
+# end of the run and NUnit records on whatever first started it.
 #
 # **Read from NUnit's own result file, since the trx counts neither.** The trx logger records an
 # inconclusive test, an ignored test and an explicit test all as `NotExecuted`, with nothing but
@@ -618,8 +620,8 @@ function Assert-Executed {
 # teardown left inconclusive not at all. NUnit's file, which the adapter writes where
 # `NUnit.TestOutputXml` names, keeps them apart, and a tier that wrote no such file is refused.
 #
-# **What no file shows is a guard on another thread**, of which NUnit records nothing unless the
-# test passes the failure on, and a guard whose exception the test catches.
+# **No file shows an `Assume` that fails on another thread or whose exception the test catches**,
+# nor an assertion on a thread started without the test's execution context.
 function Assert-Outcomes {
     param([string] $Directory, [string] $Tier)
 
@@ -629,6 +631,7 @@ function Assert-Outcomes {
     }
 
     $refused = @()
+    $aborted = "failure[starts-with(message, 'System.Threading.ThreadAbortException') and contains(stack-trace, 'ClientSideProviderQueue')]"
     foreach ($file in $files) {
         # Loaded from the file and not from its text: NUnit writes UTF-8 with no mark of it, which
         # `Get-Content` in Windows PowerShell reads in the machine's own code page.
@@ -639,8 +642,9 @@ function Assert-Outcomes {
         }
 
         $refused += @($run.SelectNodes(
-            "//test-case[@result='Inconclusive'] | " +
-            "//test-suite[@site='TearDown' and (@result='Inconclusive' or @result='Failed')]"))
+            "//test-case[@result='Inconclusive' or @result='Failed' and not($aborted)] | " +
+            "//test-suite[@result='Inconclusive' and @site='TearDown' or " +
+            "@result='Failed' and not(@site='Child' or @site='Parent') and not($aborted)]"))
     }
 
     if ($refused.Count -lt 1) {
@@ -648,7 +652,7 @@ function Assert-Outcomes {
     }
 
     $shown = 20
-    Write-Host "  $($refused.Count) inconclusive, or failed as a fixture was torn down:" -ForegroundColor Red
+    Write-Host "  $($refused.Count) inconclusive, or failed once the tests had their results:" -ForegroundColor Red
     foreach ($node in ($refused | Select-Object -First $shown)) {
         $reason = $node.SelectSingleNode('reason/message | failure/message')
         $why = if ($null -ne $reason -and $reason.InnerText) { ': ' + ($reason.InnerText.Trim() -split "\r?\n")[0] } else { '' }
@@ -659,7 +663,7 @@ function Assert-Outcomes {
         Write-Host "    ... and $($refused.Count - $shown) more, named under $Directory." -ForegroundColor Red
     }
 
-    throw "The $Tier tests left $($refused.Count) inconclusive or failed in a teardown, which fails no run by itself. Assert.Ignore is for what the machine lacks."
+    throw "The $Tier tests left $($refused.Count) inconclusive or failed after their results, which fails no run by itself. Assert.Ignore is for what the machine lacks."
 }
 
 # The filter option of a tier's run: the tier's own filter, narrowed to the batch asked for. A batch
@@ -808,8 +812,9 @@ function Invoke-Test {
 }
 
 # Prints what a failed end to end run leaves behind, because on a hosted runner the console is where
-# a failure is read: the job keeps the tests' results and nothing of the plugin's log, which goes
-# with the machine.
+# a failure is read. The job keeps the tests' results, with the log each fixture printed once its
+# session was over, and the log of a fixture that failed before that goes with the machine.
+#
 # Each failed test's name, message and stack, then the tail of every plugin log a session of this
 # run kept, which a session does when its fixture fails, and what any KeePass it had to end was
 # showing. Bounded, so a cascade reads as its first few failures and a count rather than a flood.
@@ -943,7 +948,7 @@ function Invoke-Live {
     $runIn = Resolve-RunInKeePass
     Write-Host ''
     Write-Host 'The end to end tests start a throwaway KeePass and type into it.' -ForegroundColor Yellow
-    Write-Host 'Leave the desktop alone for about a minute.' -ForegroundColor Yellow
+    Write-Host 'Leave the desktop alone: a batch takes a few minutes, the whole tier about a quarter of an hour.' -ForegroundColor Yellow
     if ($runIn) {
         Write-Host "The plugin and the tests are built against $keePass, and the plugin runs in $runIn." -ForegroundColor Yellow
     }
@@ -1161,21 +1166,19 @@ function Invoke-Deploy {
 
             $stale = Join-Path $target $name
             if (Test-Path $stale) {
-                Remove-Item $stale -Force
+                Remove-Item $stale -Force -ErrorAction Stop
             }
         }
     }
 
-    # Recorded like everything else here, so the next deploy takes each file away before writing it
-    # again.
-    $deployed = @()
-    foreach ($file in Get-ShippedFiles $output) {
+    # Recorded before the first copy, so that the next deploy takes away what a deploy that failed
+    # part way left as well.
+    $files = @(Get-ShippedFiles $output)
+    Set-Content -Path $manifest -Value $files.Name -ErrorAction Stop
+    foreach ($file in $files) {
         Copy-Item $file.FullName $target -Force -ErrorAction Stop
-        $deployed += $file.Name
         Write-Host "  $($file.Name)"
     }
-
-    Set-Content -Path $manifest -Value $deployed
 
     Write-Host "Deployed to $target" -ForegroundColor Green
 }
@@ -1557,11 +1560,10 @@ function Invoke-Package {
     $files = @(Get-ShippedFiles $output)
     $files += Get-Item (Join-Path $root 'LICENSE')
 
-    # **Every assembly beside the plugin named in the notices**, because a package is where the one
-    # condition each of their licenses sets binds: the copyright and permission notice go with every
-    # copy. The notices file is kept by hand, and its closing section is the list it keeps of what
-    # ships, so an assembly a new reference brings in and nobody wrote a notice for is refused here,
-    # by name, rather than zipped.
+    # **Every assembly beside the plugin named in the notices**, because a package is where their
+    # licenses bind: the notices go with every copy. The notices file is kept by hand, and its
+    # closing section is the list it keeps of what ships, so an assembly a new reference brings in
+    # and nobody wrote a notice for is refused here, by name, rather than zipped.
     $noticesText = Get-Content -LiteralPath (Join-Path $root 'THIRD-PARTY-NOTICES.md') -Raw
     $section = [regex]::Match($noticesText, '(?ms)^## What is actually redistributed\r?$(.*?)(?=^## |\z)')
     if (-not $section.Success) {
@@ -1796,9 +1798,8 @@ function Invoke-Run {
     }
 
     Write-Host "KeePass $($process.Id) is running with the $Configuration build." -ForegroundColor Green
-    # This commit is what makes the answer the Tools menu rather than the database settings
-    # dialog: the window it adds says whether the plugin loaded without a database being open
-    # at all, which is the question somebody starting a launcher is asking.
+    # The window under Tools, rather than the database settings dialog, since it answers whether
+    # the plugin loaded with no database open.
     Write-Host 'To check that it loaded, open Tools, KeePassGate (KPG).'
     Write-Host "The plugin writes its log to $log."
 }
@@ -1828,9 +1829,9 @@ function Invoke-Clean {
             Remove-Item $_.FullName -Recurse -Force
         }
 
-    # What the client tier leaves behind, which is the same list `.gitignore` had to learn.
+    # The files the client tier and the gallery fixtures leave behind.
     # A clean that removes half of what a build makes is a clean nobody can rely on.
-    $caches = '.venv', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.coverage'
+    $caches = '.venv', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.coverage', '.gallery'
     foreach ($cache in $caches) {
         $path = Join-Path $root $cache
         if (Test-Path $path) {
@@ -1839,7 +1840,7 @@ function Invoke-Clean {
         }
     }
 
-    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests') -Include '__pycache__' -Recurse -Directory |
+    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests'), (Join-Path $root 'tools') -Include '__pycache__' -Recurse -Directory |
         ForEach-Object {
             Write-Host "removing $($_.FullName)"
             Remove-Item $_.FullName -Recurse -Force

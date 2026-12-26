@@ -5,10 +5,10 @@ fails in a way that names its own cause.
 
 | | Project | Needs | Runs in | What it proves |
 | --- | --- | --- | --- | --- |
-| **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a window station for the fixtures that show a form | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
-| **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a window station for the fixture that shows the plugin's own dialog | a few minutes | the same code against real KeePass types, dialogs and events |
-| **End to end** | the same project, category `Live` | a desktop, and the machine to itself | a few minutes | the plugin loading into a KeePass a user could have started |
-| **Client** | `tests/pykeepassgate`, `tests/tools` | Python, and `uv` to arrange it | about a minute | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced; and the suppression check against vectors CodeQL produced |
+| **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a composited desktop session for the fixtures that show a form or hide a window from captures | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
+| **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a desktop session for the fixtures that show a form | about ten minutes | the same code against real KeePass types, dialogs and events |
+| **End to end** | the same project, category `Live` | a desktop, and the machine to itself | about a quarter of an hour | the plugin loading into a KeePass a user could have started |
+| **Client** | `tests/pykeepassgate`, `tests/tools` | Python, and `uv` to arrange it | under a minute on Linux, two to three minutes on Windows | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced; and the suppression check against vectors CodeQL produced |
 
 ```powershell
 .\build.ps1                     # the prose, the client tier, then unit and host
@@ -17,10 +17,12 @@ fails in a way that names its own cause.
 .\build.ps1 -Task Screenshots   # retake the pictures in docs/
 ```
 
-**One category inside the unit tier draws rather than asserts.** `Gallery` builds each surface at
-the states that change its shape and writes a picture of it, into `.gallery` beside the solution or
+**One category inside the unit tier draws rather than asserts.** `Gallery` builds the authority,
+profiles and clients pages, the grant tab, the authority chooser, the approval and renewal dialogs
+and the window under Tools, each at the states that change its shape, and writes a picture of it,
+into `.gallery` beside the solution or
 wherever `KPG_GALLERY_DIR` names. It runs with the ordinary tests, because it needs no KeePass and
-no network, only a window station to show its forms on, off screen, and because a picture nobody
+no network, only a desktop session to show its forms on, off screen, and because a picture nobody
 generates is a picture nobody looks at. Two things follow from its writing files: `.gallery` is
 gitignored, and every picture in the directory is replaced on every run, so nothing meant to be
 kept belongs there. A directory the gallery writes to is marked as its own with `.kpg-gallery`, and
@@ -52,13 +54,14 @@ be photographed and is then chosen by its keys, so the two clicks drawn on it pr
 Create authority is drawn, because the pictures after it are of the written down authority; and so
 is the paste at the client's prompt, since the code reaches the client on its standard input.
 `AnimatedGif` writes the frames, each only the rectangle that changed, with nothing random in it and
-every tie broken by a color's value, so the same frames make the same file. A second run makes the
-same frames on the same machine and account, and not necessarily anywhere else: the display scaling,
-which the fixture checks, and the font smoothing, the regional format and the fonts installed, which
-it does not, all reach the pictures. `AnimatedGifTests`, in the host tier, holds that encoder to
-GDI+'s own decoder, since nothing else reads it until the pictures are retaken, and
-`StoryboardTests` tells `Storyboard` a short story of its own, holding it to the same file however
-long the telling took and to an invented value drawn wherever the real one would have been.
+every tie broken by a color's value, so the same frames make the same file. A second run on the same
+machine and account makes the same frames, but for the menu of the client's row, whose first line
+names the certificate of that run. The display scaling, the font smoothing and the fonts installed
+reach the pictures as well, and the fixture checks none of them. `AnimatedGifTests`, in the host
+tier, holds that encoder to GDI+'s own decoder, since nothing else reads it until the pictures are
+retaken, and `StoryboardTests` tells `Storyboard` a short story of its own, holding it to the same
+file however long the telling took and to an invented value drawn wherever the real one would have
+been.
 
 **No tier runs `build.ps1 -Task Package`**, since it packages only a clean commit. It checks its own
 output instead, every time it runs: the zip is read back against the files it was made from and
@@ -163,8 +166,8 @@ of a profile's rule and of a node's switch and the tags of the profiles' names a
 decided and the model's profiles and letters. They are regenerated there and never from this
 side, offline, by
 `uv run --no-project python -I -X utf8 spikes/storage/probes/store-as-a-whole/vectors.py`, and the
-JSON file is that command's output with `--readings`, byte for byte, so a reader checks it with
-the one command. The three words of the measured reading's status are written as the product's
+JSON file is that command's output with `--bins --readings`, byte for byte, so a reader checks it
+with the one command. The three words of the measured reading's status are written as the product's
 states by the script's `STATES` table. `tests/Shared/StoreMeaningVectors.json`, small stores and
 what the measured reading found in force in each, and stores of rules in a tree with what the
 model gives at each node, is the same script's output with `--meanings`, byte for byte, at its
@@ -191,7 +194,13 @@ and synchronized, ends with the names the model named and the same records in bo
 merge in the fourth is held by what is present after it rather than by what it deleted, since the
 model derives a summary entry's identifier from its height and the product does not.
 
-**The three files as they stand are the refinement's**, in which a version names in `lost` the
+**Every file as it stands is printed at the commit `9d488737` with `--bins`**, which plays and reads
+everything at format 2 with the records of a recycle bin: beside `--readings`, `--meanings`,
+`--records`, `--carried` and `--trimmed` for the files of those names, and beside `--writes --split`
+and a directory for the files of the writes, where the seal's takes `--trim-writes` as well. The
+options and commits named beside each family are those that first made it.
+
+**The three files hold the refinement**, in which a version names in `lost` the
 lost versions it settles apart from the versions it replaces in `after`: the same script's output
 with `--lost` beside `--records`, `--meanings` and `--writes`, byte for byte, at its commit
 `c0c17f01`, which reads and plays every vector with `model/crdt_model.py` and `probe/read.py` as
@@ -236,17 +245,19 @@ KeePass's tree they come in and the path of the group each sits in, made when as
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
 and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
-`answers`, `seal`, `starts`, `restates`, `compaction` or `auto` and a comma. They are what the same
-script writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and
-answers as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`,
+`answers`, `seal`, `starts`, `restates`, `compaction`, `auto` or `keeps` and a comma. They are what
+the same script writes with `--writes --split`: `Acts` and the families of rules, form, lost
+versions and answers as `--restates` writes them at its commit `dc0ef020`, into its record
+`recorded-families`,
 where `compare_families.py` holds each sequence to be the same bytes as in the single file
 `--writes` prints; the families of the seal, of a store started again, of what the seal restates and
 of the compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
-`recorded-seal-ledger`; and the family of the compaction at the plugin's own write as `--auto`
-writes it, into its record `recorded-auto`. Each file's `about` is the text every family shares and
-the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the writes
-`tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays a
-sequence twice.
+`recorded-seal-ledger`; the family of the compaction at the plugin's own write as `--auto` writes
+it, into its record `recorded-auto`; and the family of a store kept among several as `--keep-stops`
+writes it, into its record `recorded-keeps-stop`. Each file's `about` is the text every family
+shares and the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the
+writes `tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays
+a sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
@@ -741,14 +752,18 @@ is acknowledged; the next renewal is answered `409 this session` with nobody ask
 title shows nothing to save, and File, Exit closes KeePass with no question and no message,
 leaving a file that holds no answer. Only the real window shows where the message stands.
 
+**The store**, in `LiveStoreTests` and `LiveStoreSetBackTests`: a store whose summary entry was
+deleted for good before KeePass opened the file answers every request `503 stopped`, and the log
+names the stop once for all of them; and a record emptied in KeePass's own entry dialog is set back
+by the next OK on the KPG tab, and read out of the file after KeePass has exited.
+
 **The authority chooser**, in `LiveAuthorityChooserTests`: two copies of one database each replace
 the authority they share and admit a client of their own, the copy KeePass opens is merged with the
 other through File, Synchronize, and the dialog that raises is answered through its own buttons. It
-is the one test of the end to end gate that runs what the chooser's timing was read off KeePass to
-be: that a synchronize announces itself only by the save it ends with. The screenshot run raises the
-chooser the same way, when the pictures are retaken. While the dialog is open both clients are told
-`503 undecided`; once one authority is kept it serves at once, the other copy's client reaches
-nothing, and the database is marked changed and left unsaved until the test saves it.
+runs what the chooser's timing was read off KeePass to be, as the store chooser's test below does:
+that a synchronize announces itself only by the save it ends with. While the dialog is open both
+clients are told `503 undecided`; once one authority is kept it serves at once, the other copy's
+client reaches nothing, and the database is marked changed and left unsaved until the test saves it.
 
 **The store chooser**, in `LiveStoreChooserTests`: two copies of one database each make a first
 authority, and so a store under a key of its own, and admit a client of their own; the copy KeePass
@@ -832,10 +847,11 @@ a test whose client is `SslStream`. A test that asks what Windows makes of a PKC
 wrote, one Windows wrote or one crafted for it, loads it itself under `EphemeralKeySet`, and
 `PairingClient` loads the identity a pairing hands over with a key file, as `Certificates` does.
 No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
-key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` holds
-a replica still running 0.1.0 to signing with the key Windows loads from what this release stores.
-The authorities Windows did write are kept for what that makes them, a database written before,
-which both tiers hold to what it keeps: `tests/Shared/SeededAuthority.cs`, and the two in
+key, or builds a chain with `X509Chain`, and two sign through `ECDsa`, with a key Windows loaded:
+`CertificateBlobTests`, from what the plugin stores, and `HostCertificateHandshakeTests`, to show
+that the key SChannel refuses still signs. The authorities Windows did write are kept
+for what that makes them, a database written before, which both tiers hold to what it keeps:
+`tests/Shared/SeededAuthority.cs`, and the two in
 `tests/KeePassGate.Host.Tests/Live/SeededCopies.cs` that the authority chooser's picture is taken
 of. The client tier makes none of these: it mints its own through `cryptography`, in
 `pykeepassgate.testing`, so none of its certificates is one the plugin wrote.
@@ -943,7 +959,7 @@ copied out of them, since KeePass's license is not this repository's.
 
 ## What the client tier is for
 
-PyKeePassGate has four tiers of its own, and the first two draw the same line the C# ones do.
+PyKeePassGate has tiers of its own, and the first two draw the same line the C# ones do.
 
 **Against a gate that is not KeePass.** `pykeepassgate.testing` holds an authority, a host
 certificate under it, and a TLS 1.3 server that answers one request per connection, which is what
@@ -972,23 +988,6 @@ raise, and the one thing it keeps that KeePass changes, an environment variable,
 was. Without that file the resolver would be a reading of KeePass's documentation checked against
 itself.
 
-**Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
-decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
-comments over findings, each analyzed by the CodeQL the workflow pins, with every finding written
-down as suppressed or not. The tool has to reach the same answer for every finding, from the same
-source, and the cases in the file have to be the ones the generator writes, so a case edited
-without being analyzed again fails too. The file is regenerated from CodeQL and never from the
-tool, whenever the pinned version moves, with the bundle of that version, which
-`github/codeql-action` releases as `codeql-bundle-v<version>`:
-
-```powershell
-uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
-```
-
-`--python` names an interpreter for CodeQL's Python extractor, which otherwise asks for the `py`
-launcher, and on Windows a bundle extracted under a long path cannot read its own query packs: a
-drive made with `subst`, or a short folder, keeps every path inside it under 260 characters.
-
 **Against the document the plugin embeds.** `tests/pykeepassgate/test_reference.py` reads the
 same `openapi.yaml` the plugin ships and holds the client to it: a route the document declares
 with no call here fails, and a call here with no route fails. It needs no server and no
@@ -1007,18 +1006,37 @@ Castle's server and Python's `ssl`; and the plugin's framing under the client's 
 the one that would show it. It runs where the end to end tier does, so a green client tier
 answers for none of the three.
 
-**Some of them do not run on Windows, and run on Linux in CI.** The client narrows the directory
-and the files it keeps a paired identity in, and a file it fetches, refuses a directory other
-accounts may write to, refuses a link where one of those files is about to go, and reads
-`XDG_CONFIG_HOME` where Windows reads `LOCALAPPDATA`. The tests that ask questions Windows answers
-with an access control list rather than with nine bits, and the one that reads a variable Windows
-does not, are skipped there by the same platform test the code is guarded by, so what is skipped is
+**Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
+decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
+comments over findings, each analyzed by the CodeQL the workflow pins, with every finding written
+down as suppressed or not. The tool has to reach the same answer for every finding, from the same
+source, and the cases in the file have to be the ones the generator writes, so a case edited
+without being analyzed again fails too. The file is regenerated from CodeQL and never from the
+tool, whenever the pinned version moves, with the bundle of that version, which
+`github/codeql-action` releases as `codeql-bundle-v<version>`:
+
+```powershell
+uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
+```
+
+`--python` names an interpreter for CodeQL's Python extractor, which otherwise asks for the `py`
+launcher, and on Windows a bundle extracted under a long path cannot read its own query packs: a
+drive made with `subst`, or a short folder, keeps every path inside it under 260 characters.
+
+**Some of the client's tests do not run on Windows, and run on Linux in CI.** The client
+narrows the directory and the files it keeps a paired identity in, and a file it fetches, refuses a
+directory other accounts may write to, refuses a link where one of those files is about to go, and
+reads `XDG_CONFIG_HOME` where Windows reads `LOCALAPPDATA`. The tests that ask questions Windows
+answers with an access control list rather than with nine bits, the one that reads a variable
+Windows does not, and those of a directory flush, a FIFO and a reader outside Windows, are skipped
+there by the same platform test the code is guarded by, so what is skipped is
 the check rather than the behavior. The tests that need a file link are skipped only where the
 account cannot make one, which on Windows takes Developer Mode or an elevated process, since the
 refusal they test has no platform guard: they run in CI's Windows job and on the machine this is
 developed on, so how many are skipped depends on the account. The checks are not skipped
 everywhere: `build.ps1 -ListGates` gives the client's check a second runner, `ubuntu-latest`, where
-all of them run and the one test about a Windows roaming profile is skipped instead.
+all of them run and the tests about a Windows roaming profile and a console's code page are skipped
+instead.
 
 ```shell
 uv run pytest --cov        # the client, with the coverage floor the gate enforces
@@ -1058,15 +1076,17 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   inconclusive, and the gate refuses a tier in which NUnit left any test inconclusive, by `Assume`
   or by `Assert.Inconclusive`, in the test or in its fixture's setup or teardown. So a precondition
   the test sets up itself is asserted, and so is how fast the machine was, in a test that goes on
-  until it has measured enough. What the machine may lack is answered by `Assert.Ignore`, which the
-  gate lists with its reason and passes. A `[Theory]` is refused for a value its `Assume` leaves
-  out, so its values are written out as cases instead.
-- **A guard runs on the test's own thread.** NUnit records nothing of an assertion or an assumption
-  that fails on another thread, or whose exception the test catches, and the test passes. What
+  until it has measured enough. An older test keeps the `Assume` it has. What the machine may lack
+  is answered by `Assert.Ignore`, which the gate lists with its reason and passes. A `[Theory]` is
+  refused for a value its `Assume` leaves out, so its values are written out as cases instead.
+- **A guard runs on the test's own thread.** NUnit records nothing of an `Assume` that fails on
+  another thread, or whose exception the test catches, nor of an assertion on a thread started
+  without the test's execution context, and the test passes. What
   another thread found is handed back and asserted by the test.
-- **A teardown can fail the gate too.** NUnit records a failure in `OneTimeTearDown` on the fixture
-  and leaves its tests passed, which `dotnet test` reports as a run that passed, so the gate reads
-  the fixture's own result and refuses the tier.
+- **A failure after the tests have their results fails the gate too.** NUnit records a failure in
+  `OneTimeTearDown`, or on a thread that outlives its test, on the fixture or the test, and
+  `dotnet test` reports a run that passed, so the gate reads NUnit's own result and refuses the
+  tier.
 - **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
   for each value and measures nothing more.
 
@@ -1127,7 +1147,7 @@ measured.
 **The host tier stays one test after another**, and that is a choice rather than an omission. Its
 fixtures drive KeePass's own statics, which belong to the whole process as much as anything above
 does, and the plugin reads them. A mark forgotten there would fail now and then rather than
-plainly, and the tier takes a few minutes either way.
+plainly, and the tier takes about ten minutes either way.
 
 **And the client tier runs beside both.** `build.ps1` starts it as a process of its own while the
 plugin builds and its tiers run, prints its output once they are done, and fails if either half did.

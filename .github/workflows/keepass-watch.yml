@@ -57,7 +57,7 @@ jobs:
             exit 0
           fi
 
-          title="KeePass $latest is out; the pin is $pinned"
+          title="KeePass $latest is out"
           if gh issue list --state open --search "\"$title\" in:title" --json title --jq '.[].title' |
               grep -qxF "$title"; then
             echo "Already open: $title"

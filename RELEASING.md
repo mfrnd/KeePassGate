@@ -34,16 +34,16 @@ fails at the step that needs it until it is done.
    The `pypi` environment decides which runs may publish; this decides who may make the tag that
    starts one, and keeps a published tag from ever moving. A release does not fail without it,
    which is what makes it the one to forget.
-5. **GitHub**, under the same: `release gate`, for tags matching `v*`, requiring the status check
-   `gate passed` from GitHub Actions, with nobody allowed past it, administrators included. A
-   `v` tag is then refused before it exists on a commit the gate has not passed on: an earlier
-   commit of a merged pull request, a commit pushed past the ruleset on `master`, and the merge
-   itself while its gate is still running. Its own ruleset, because `release tags` lets
-   administrators past everything it holds. The source is named, since a status anybody with
-   write access can post would satisfy the name alone; a workflow given `checks: write` can
-   still make a check run of GitHub Actions under it, so this holds to write access, as the
-   ruleset on `master` does. The release asks the same question again, so it still holds
-   without this, and fails rather than publishing.
+5. **GitHub**, under the same: `release gate`, for tags matching `v*`, requiring the status checks
+   `gate passed` and `code scanning passed` from GitHub Actions, with nobody allowed past it,
+   administrators included. A `v` tag is then refused before it exists on a commit without both: an
+   earlier commit of a merged pull request, a commit pushed past the ruleset on `master`, and the
+   merge itself while one of them is still running. Its own ruleset, because `release tags` lets
+   administrators past everything it holds. The source is named, since a status anybody with write
+   access can post would satisfy the name alone; a workflow given `checks: write` can still make a
+   check run of GitHub Actions under it, so this holds to write access, as the ruleset on `master`
+   does. The release asks the same question again, so it still holds without this, and fails rather
+   than publishing.
 6. **No API token on PyPI**, for the account or the project. Publishing needs none, and one made
    later would be a second way to publish that passes by the tag, the checks before it and the
    reviewer on `pypi`.
@@ -60,20 +60,28 @@ fails at the step that needs it until it is done.
    auto-merge on with its token, because GitHub merges as whoever switched it on, and a merge
    switched on with the workflow's own token reaches `master` with no gate and no CodeQL run on
    it. Without both, no update merges itself and each waits for a person; a release does not fail.
+9. **GitHub**, under Settings then Actions then General: **Require actions to be pinned to a
+   full-length commit SHA**. A workflow that names an action by a tag then does not run. Every
+   workflow here pins by commit already.
+10. **GitHub**, under Settings then Advanced Security: **Private vulnerability reporting**, which is
+    the form [`SECURITY.md`](SECURITY.md) points to.
+11. **GitHub**, under Settings then General then Releases: **Enable release immutability**, once a
+    [rehearsal](#a-rehearsal) has passed. A release published after that keeps its files and its
+    tag. A release does not fail without it.
 
 ## A rehearsal
 
 **Run `release` by hand from the Actions page, on `master`.** It builds and checks everything a
 release would, makes the GitHub release as a draft under a tag nobody pushed, which a draft does
 not create, reads its files back and deletes it, and publishes the client to TestPyPI under a
-development version of its own, `0.1.0.dev` and the run's number with its attempt in the last two
-digits, `0.1.0.dev1201` for run 12, since a number taken there cannot be taken again either. **A
-rehearsal that failed is re-run whole**, with Re-run all jobs: re-running the failed jobs alone
-keeps the version the first attempt decided, which TestPyPI may hold already. What a release
-still does for the first time is the address it publishes to and nothing else, so rehearse after
-any change to the workflow and before the first release. That holds for a change Dependabot
-makes as well, which is why `dependabot-auto-merge.yml` leaves to a person an update to an action
-only the publishing jobs run: nothing runs it before a tag does but the rehearsal after merging it.
+development version of its own: the version being released, `.dev`, the run's number and its
+attempt in two digits, so `<version>.dev1201` for run 12, since a number taken there cannot be
+taken again either. **A rehearsal that failed is re-run whole**, with Re-run all jobs: re-running
+the failed jobs alone keeps the version the first attempt decided, which TestPyPI may hold already.
+What a release still does for the first time is the address it publishes to and nothing else, so
+rehearse after any change to the workflow and before the first release. That holds for a change
+Dependabot makes as well, which is why `dependabot-auto-merge.yml` leaves to a person an update to
+an action only the publishing jobs run.
 
 A pull request that touches what a release is built from runs the same workflow as a check, which
 builds and checks everything and publishes nothing.
@@ -101,7 +109,7 @@ builds and checks everything and publishes nothing.
    previous release's tag:
 
    ```powershell
-   git diff v0.1.0..origin/master -- pyproject.toml
+   git diff "$(git describe --tags --abbrev=0 origin/master)..origin/master" -- pyproject.toml
    ```
 
    Nothing else ships: `uv.lock`, the development tools and the test projects' packages reach nobody
@@ -119,19 +127,20 @@ builds and checks everything and publishes nothing.
      - SharpYaml from 2.1.1 to 2.1.5
    ```
 
-2. **Merge it, wait for the gate on `master` to pass on the merge, then tag the merge and push
-   the tag**. `release gate` refuses the push until then, which pushes nothing, and the same
-   push is made again once it has passed:
+2. **Merge it, wait for the gate and the code scan on `master` to pass on the merge, then tag the
+   merge and push the tag**. `release gate` refuses the push until then, which pushes nothing, and
+   the same push is made again once it has passed:
 
    ```powershell
    git fetch origin
-   git tag -a v0.1.0 -m "KeePassGate 0.1.0" origin/master
-   git push origin v0.1.0
+   git tag -a v<version> -m "KeePassGate <version>" origin/master
+   git push origin v<version>
    ```
 
 3. **Watch the run.** It refuses a patch whose heading names another half than the half it
-   changed, and a commit the gate did not pass on, which `release gate` has already refused. A
-   tag the workflow refuses has published nothing: delete it, locally and with
-   `git push origin :refs/tags/v0.1.0`, which only an administrator can, past the tag ruleset,
-   and tag the right commit. A tag that published is
+   changed, and a commit the gate or the code scan did not pass on, which `release gate` has already
+   refused. A tag the workflow refuses has published nothing: delete it, locally and with
+   `git push origin :refs/tags/v<version>`, which only an administrator can, past the tag ruleset,
+   and tag the right commit. A run that failed once the release was public is finished with Re-run
+   failed jobs, which keeps the release and reads its files back again. A tag that published is
    never moved, and a release found wrong is followed by the next patch.

@@ -11,10 +11,10 @@ namespace KeePassGate.Tests
     /// </summary>
     /// <remarks>
     /// **The press is handled inside the pump, and the close only once the pump has returned.**
-    /// `FormClosing` and `FormClosed` of a modal form are raised by the form's own modal loop, and
-    /// `Application.DoEvents` runs a loop that raises neither. So what the KPG tab does at the
-    /// settings dialog's OK never runs inside a save of the plugin's own, which runs from
-    /// `Application.Idle` inside that same modal loop.
+    /// After a press on a button, `FormClosing` and `FormClosed` of a modal form are raised by the
+    /// form's own modal loop, and `Application.DoEvents` runs a loop that raises neither. So the KPG
+    /// tab's work at the settings dialog's OK never runs inside a save of the plugin's own, which
+    /// runs from `Application.Idle` inside that same modal loop.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]

@@ -93,13 +93,10 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_replica_still_running_0_1_0_reads_the_stored_form_and_signs_with_its_key()
+        public void Windows_reads_the_stored_form_and_signs_with_its_key()
         {
-            // The released 0.1.0 loads every stored authority and host exactly this way, with its
-            // key, and issues with what it loaded, so a database this plugin writes stays usable on
-            // a replica that has not been upgraded. Nothing in this plugin reads them through
-            // Windows now; the test clients and anybody importing an identity a pairing handed
-            // out still do.
+            // Nothing in this plugin reads a key through Windows. The test clients and anybody
+            // importing an identity a pairing handed out do.
             var stored = CertificateBlob.Bytes(CertificateBlob.Save(_certificate));
             using (var windows = new X509Certificate2(
                        stored, (string)null, X509KeyStorageFlags.EphemeralKeySet | X509KeyStorageFlags.Exportable))
@@ -110,8 +107,8 @@ namespace KeePassGate.Tests
                 Assert.That(windows.FriendlyName, Is.EqualTo("KeePassGate"));
                 Assert.That(key, Is.Not.Null);
 
-                // What 0.1.0 does with it: sign, and the signature has to be one the certificate's
-                // own key, as Bouncy Castle reads it, accepts.
+                // The signature has to be one the certificate's own key, as Bouncy Castle reads it,
+                // accepts.
                 var data = new byte[] { 1, 2, 3 };
                 var signature = key.SignData(data, HashAlgorithmName.SHA256);
                 // cspell:ignore WITHPLAIN

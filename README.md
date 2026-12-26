@@ -14,10 +14,9 @@ authority, a program pairs with it and is approved, rules open one folder and cl
 program reads a password and, once a rule allows it, sets a new one, and once revoked, the program
 is refused everything. The gray boxes hide values that change on every run, such as today's date and
 the invitation's identifier, and the terminal shows the program's client key and admission key, its
-certificate's expiry and the directory it keeps them in as patterned stand-ins, so the recording
-comes out the same each time it is made on the same machine.*
+certificate's expiry and the directory it keeps them in as patterned stand-ins.*
 
-## Why it exists
+## Purpose
 
 An agent that needs one API key should not need a whole password manager. Handing over the `.kdbx`
 and the password gives it everything, for good, with no record of what it read. KeePassGate leaves
@@ -35,7 +34,7 @@ the database where it is and lets the agent in through a door the operator contr
 - **Keys stay inside the database.** Each database is its own certificate authority, stored in the
   encrypted file itself, and the plugin never writes a private key to the Windows user profile.
 
-## How it fits together
+## Overview
 
 Everything runs inside KeePass. There is no service and no extra process: the plugin listens on
 loopback, and programs connect over mutual TLS with a certificate issued by the database itself.
@@ -153,6 +152,7 @@ pairing to writing entries.
 | [`API.md`](API.md) | why the routes look the way they do, with each route specified in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuing, claims, validation and revocation |
 | [`PAIRING.md`](PAIRING.md) | how a new program becomes a client, with flow diagrams |
+| [`STORE.md`](STORE.md) | how the plugin keeps its data in a database, and how it is written, read and merged |
 | [`FINDINGS.md`](FINDINGS.md) | what was measured instead of assumed, including what turned out wrong |
 | [`ANALYSIS.md`](ANALYSIS.md) | the original design argument, including conclusions that were later reversed |
 
@@ -163,7 +163,7 @@ check it defines, or several for a check that takes long, and a last job for the
 up to.
 
 ```powershell
-.\build.ps1                 # prose, the client, the build, and every test that does not need KeePass
+.\build.ps1                 # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task All       # all of that, plus the end to end tests that drive a real KeePass
 .\build.ps1 -Task Deploy    # copy the plugin into plugins\KeePassGate in the provided KeePass
 .\build.ps1 -Task Package   # the plugin as Release, zipped with a SHA256SUMS into dist\, from a clean clone
@@ -183,8 +183,9 @@ retakes all of them.
 **Some measurements live on branches of their own** that were never merged into `master`:
 `spikes/tls-and-certificates` covers TLS and X.509 on .NET Framework, `spikes/build-environment`
 whether the gate can fail when nothing is wrong, `spikes/revocation-merge` how KeePass and KeePassXC
-merge a database, and `spikes/pykeepass-compatibility` how much of `pykeepass` the API could serve.
-Each keeps its findings in a `RESULTS.md`.
+merge a database's custom data, `spikes/storage-survival` what other programs do to the entries the
+plugin's store is made of, and `spikes/pykeepass-compatibility` how much of `pykeepass` the API
+could serve. Each keeps its findings in a `RESULTS.md`.
 
 ## License
 

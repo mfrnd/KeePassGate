@@ -1,4 +1,4 @@
-# Who is in, renewing a client, and taking a client back out
+# Listing, renewing and revoking clients
 
 The **Clients** page of the **KPG** tab lists every program this database has admitted, with the
 certificates each holds, and revokes a program or takes a single certificate away. A program
@@ -28,12 +28,13 @@ no **X**.
 marked `(removed)` where this database no longer names it, the **client key**, which the gate
 assigns when the client pairs, hands over to it in the pairing's answer and keeps the same through
 every renewal, and the **admission key**, the fingerprint of the certificate this row admits. The
-[audit file](audit.md) names both on every line, as `clientKey` and `admissionKey`. A name is the
-program's own choice and need not be unique, so two clients under one name are two programs that
-chose the same name, such as one program on two machines, each with a client key of its own. Every
-count of clients on these pages counts client keys, and a sentence naming two clients that share a
-name adds the start of each client key, "agent (3f2a9c1e)". The key is in the tooltip rather than in
-a column because the page has no room for a column of keys beside the names, and it does not scroll.
+[audit file](audit.md) names both, as `clientKey` and `admissionKey`, on every line about a request
+the certificate made while it was admitted. A name is the program's own choice and need not be
+unique, so two clients under one name are two programs that chose the same name, such as one program
+on two machines, each with a client key of its own. Every count of clients on these pages counts
+client keys, and a sentence naming two clients that share a name adds the start of each client key,
+"agent (3f2a9c1e)". The key is in the tooltip rather than in a column because the page has no room
+for a column of keys beside the names, and it does not scroll.
 
 **A client whose first cell is red** has its renewals refused, by one of the
 [standing answers](#taking-a-standing-answer-back) the renewal dialog can give. An answer is about
@@ -51,7 +52,7 @@ standing answer, a second grayed line states the answer. Under them are **Revoke
 first row only, which does what the **X** does, **Take certificate away**, which
 [takes that row's certificate away](#taking-a-single-certificate-away) and leaves the client
 every other certificate it holds, and **Allow renewal**, on a client's first row only, which takes
-a standing answer back and is grayed out where none stands. Where the Certificate Authority page
+a standing answer back and is grayed out where none stands. When the Certificate Authority page
 states that nothing is written into the store of this database in this session, no row carries
 the **X** and the menu of a client's first row offers **Allow renewal** alone, which takes back
 an answer for this session; an answer kept in the database stays, and the line under the list
@@ -59,8 +60,9 @@ states why.
 
 A certificate that has expired is refused like any other, and **Until (UTC)** states `expired`
 instead of a date, by this computer's clock. The row stays: nothing takes a row away for its age,
-so a certificate that ran out and a client somebody revoked never look the same. It goes when
-the certificate is taken away, its client is revoked or the authority is recreated or deleted.
+so a certificate that ran out and a client somebody revoked never look the same. It goes when the
+certificate is taken away, its client is revoked, the authority is recreated or deleted, or another
+authority is kept.
 
 **Until (UTC)** states `not this authority` for a certificate that the authority this database
 serves did not issue, for a record that names another authority than that as the issuer of its
@@ -83,18 +85,19 @@ The gate refuses such a certificate, and the program pairs again or renews from 
 its own that is still admitted. Resting the pointer on the row states why: "Renewed, directly or
 further back, from a certificate that was taken away without naming the renewal made from it, or
 that no single admission admits, so it admits nobody." Such a row, a row marked `listed twice`
-and a row marked `not this authority` count as no client anywhere on the tab: not in the count
-of clients that recreating or deleting the authority is confirmed against, and not in the
-warnings about certificates near their end.
+and a row marked `not this authority` count as no client anywhere on the tab: not in the count of
+clients that recreating or deleting the authority is confirmed against, and not in the warnings
+about certificates near their end. While the database holds several authorities and none has been
+kept, every row reads `not this authority`, and that count is of the clients each authority would
+admit if it were kept.
 
-Two more phrases take the date's place, for the two things the gate asks next, in the order it asks
-them. `not for client use` is a certificate this authority issued for something other than a
-program to present, such as its own host certificate: only a file written by hand or merged from
-another copy holds such a record, since pairing records only the client certificates it issues, and
-it grants nothing. `not yet valid` is a certificate whose first moment has not come, which a clock
-that is wrong on the machine that issued it, or on the one reading the file, produces: it grants
-nothing until then. The expiry warnings on the Certificate Authority page leave all three out,
-since the gate refuses them before their end matters.
+Two more phrases take the date's place. `not for client use` is a certificate this authority issued
+for something other than a program to present, such as its own host certificate: only a file written
+by hand or merged from another copy holds such a record, since pairing records only the client
+certificates it issues, and it grants nothing. `not yet valid` is a certificate whose first moment
+has not come, which a clock that is wrong on the machine that issued it, or on the one reading the
+file, produces: it grants nothing until then. The expiry warnings on the Certificate Authority page
+leave both out, since the gate refuses them before their end matters.
 
 **A record that cannot be read as an admission** is listed too: under its client where it names a
 client that is on the list, and after the clients otherwise, where several such records of a
@@ -102,9 +105,9 @@ client stand together under the first of them. The plugin writes no such record;
 outside the plugin can hold such a record. It admits nobody and has little to show, so the row
 holds `Certificate` and the start of the fingerprint it names, or `Entry` and the start of its
 entry's identifier where it names no certificate, and `not counted` under **Until (UTC)**.
-Resting the pointer on it states why and names in full what it holds. Where such a row is the
-first row of a client it carries the **X**, which revokes that client as any other, once OK is
-pressed; a row that names no client has no **X**. Where such a row names a certificate, its
+Resting the pointer on it states why and names in full what it holds. When such a row is the first
+row of a client, it carries the **X**, which revokes that client as any other, once OK is
+pressed; a row that names no client has no **X**. When such a row names a certificate, its
 menu takes that certificate away, which clears the row and admits nobody: a certificate that
 was renewed from it stays `not counted`. The Certificate Authority page counts such records
 and states how many cannot be read.
@@ -209,7 +212,7 @@ record is what grants it anything.
 A revocation survives a synchronize and an import, including one from a copy of the file taken while
 the client was still admitted. An overwrite is the exception: a program that writes its own older
 copy over the file takes the revocation out with everything else written since, as
-[Other programs](other-programs.md#what-an-incompatible-program-costs) describes. Revoking writes an
+[Other programs](other-programs.md#the-cost-of-an-incompatible-program) describes. Revoking writes an
 entry of its own into the plugin's group, `KeePassGate (internal state)`, which is never changed
 afterwards, and every later change the plugin makes in that group states the revocation again in a
 second entry. KeePass merges by adding what the other copy has, so the client stays refused whatever
@@ -228,9 +231,8 @@ so a copy that still admitted the client goes on admitting it until it is synchr
 
 The other copy can still bring the client's certificates back. They admit nobody and are not
 listed: a line under the list states how many removed clients came back in a merge, and that they
-stay refused. The next change the plugin itself makes to the database takes them away and
-the line with them: revoking another client, taking a certificate away, pairing or renewing a
-client, a program giving a certificate up, or keeping, recreating or deleting the authority.
+stay refused. The next change the plugin itself makes in its group takes them away and the line with
+them, a pairing or a rule set among such changes.
 
 **A revocation has no end.** It stays in the database for good, so a revoked client comes back
 only by [pairing again](#getting-a-client-back), as a new client. The entries of the plugin's group
@@ -266,9 +268,9 @@ Open the menu of the certificate's row and choose **Take certificate away**.
 **It takes that certificate away and no other.** The row goes, and the client keeps every other
 certificate it holds, whichever of its certificates was taken away first: an earlier
 certificate taken away after a later certificate leaves the same certificates working as the
-other order does. Where the row was the client's first row, the next row of the client becomes
-its first row, with the client's name and the **X**. Where it was the only certificate the
-client held, the client leaves the list without being revoked, and the program pairs again. It
+other order does. When the row was the client's first row, the next row of the client becomes
+its first row, with the client's name and the **X**. When it was the only certificate the client
+held, the client leaves the list without being revoked, and the program pairs again. It
 is the command for a certificate the program no longer uses and did not give up itself, such as
 the earlier certificate a renewal left behind, or a certificate a renewal issued whose answer
 never reached the program.
@@ -340,7 +342,8 @@ click anywhere else puts it away, and a click on **Approve** that puts it away a
   exits, by any of its certificates. It is kept in the plugin's memory and not in the database, so
   it goes when KeePass closes, and the next renewal after that raises the dialog again.
 - **Refuse until a date...** asks for a day, from tomorrow to the day the certificate ends, both
-  where the operator is rather than in UTC, with a week from today already chosen, and answers every
+  where the operator is rather than in UTC, with a week from today already chosen, or the
+  certificate's last day where it ends sooner, and answers every
   renewal by that program without asking until that day begins there. **Cancel** there goes
   back to the renewal dialog with nothing decided. On the certificate's last day there is no day
   left to name, so the choice is grayed out and states that the certificate ends today.
@@ -353,8 +356,9 @@ does, which the dialog states in its second line: the answer is in the file befo
 is told it was refused, and nothing is left for a later save. If the answer cannot be written
 then, because KeePass is part way through work of its own, the TAN wizard is open on that
 database, an entry of the plugin's own group the answer would change is open in KeePass's entry
-dialog, the plugin is still writing another change, or another copy has replaced the file, it
-holds until KeePass exits instead, as **Refuse in this session** does, and a message under the
+dialog, the plugin is still writing another change, another copy has replaced the file, or [the
+store is full](getting-started.md#when-the-store-is-full), it holds until KeePass exits instead, as
+**Refuse in this session** does, and a message under the
 plugin's name comes up once the renewal dialog has gone: "The answer to the renewal was not
 written:" and the reason, then "Renewal stays refused until KeePass exits." **This is where a
 refusal differs from Approve**: an approval KeePass or the plugin was too busy to write is kept

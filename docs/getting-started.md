@@ -25,7 +25,7 @@ plugin needs once for each build of `KeePassGate.dll`, and remembers that the ch
 DLL beside it that is removed or replaced later is left to the plugin to find: it loads every one
 of them as it starts, and without one, or with one whose assembly version is not the one it was
 built against, it refuses to start, the same box names the DLL, and so does
-[its log](#the-plugins-log). Whichever it is, copying the whole set again mends it.
+[its log](#the-plugins-log). In every case, copying the whole set again mends it.
 
 **A directory of its own keeps those DLLs this plugin's by file name.** Other plugins ship some of
 the same ones, `Newtonsoft.Json.dll` most of all, and in `plugins` itself there is room for one
@@ -33,14 +33,15 @@ copy of each. A plugin built against a different version from the copy that is t
 working, and which plugin that is depends on nothing but the order they were installed in.
 Installed in its own directory, each plugin finds its own file.
 
-**What no directory keeps apart is a DLL another plugin has already loaded.** .NET hands a plugin
-a copy already loaded whenever its name and assembly version are the ones asked for, whichever
-directory it came from, and every 2.x release of Bouncy Castle, `BouncyCastle.Cryptography.dll`,
-carries the same assembly version. So when another plugin loaded its own Bouncy Castle first, that
-copy is the one KeePassGate is given, and an older one may lack something KeePassGate uses. The
-plugin compares the copy it was given with the one beside it as it starts, and when the one it was
-given is older it refuses to start and names both, where it would name a missing one. Updating the
-other plugin to a Bouncy Castle at least as new mends it, and so does removing that plugin.
+**No directory keeps this plugin apart from a DLL another plugin has already loaded.** .NET hands a
+plugin a copy already loaded whenever its name and assembly version are the ones asked for,
+whichever directory it came from, and every 2.x release of Bouncy Castle,
+`BouncyCastle.Cryptography.dll`, carries the same assembly version. So when another plugin loaded
+its own Bouncy Castle first, that copy is the one KeePassGate is given, and an older one may lack
+something KeePassGate uses. The plugin compares the copy it was given with the one beside it as it
+starts, and when the one it was given is older it refuses to start and names both, where it would
+name a missing one. Updating the other plugin to a Bouncy Castle at least as new mends it, and so
+does removing that plugin.
 
 **From a release**, which is the way most installs go: every release of the plugin on
 [the releases page](https://github.com/mfrnd/KeePassGate/releases) carries
@@ -92,8 +93,8 @@ with no database open at all:
 | --- | --- |
 | **Listening** | the address a client connects to, or that nothing is listening. |
 | **Incidents** | only appears if something went wrong in a way nobody predicted, directly under the address. [The plugin's log](#the-plugins-log) states what. |
-| **Listen on** | the addresses the gate binds. There is one, `127.0.0.1`, and it cannot be turned off: nothing off this machine can reach the gate, and the rest of the plugin's security is written on that basis. |
-| **Listen on port** | the port the next start of KeePass binds: the one chosen here, or while none has been, the one it is listening on. It is the only thing on this window that can be changed. What OK does with it is below. |
+| **Listen on** | the addresses the gate binds. There is one, `127.0.0.1`, and it cannot be turned off: the gate takes no connection from another machine. A tunnel on this machine still passes such a connection on. |
+| **Listen on port** | the port the next start of KeePass binds: the one chosen here, or while none has been, the one it is listening on. It is the only thing on this window that can be changed. The effect of OK is below. |
 
 **The port is set here too**, and it is the only setting the plugin has. Type a port between 1024
 and 65535 and press **OK**; a number outside that range is refused, and the window stays open to
@@ -107,20 +108,24 @@ Until then the window states, under the table, which port the gate moves to, and
 stays where it is, and no client has anything to change.
 
 OK writes the port into KeePass's configuration file there and then, the way KeePass's own Options
-dialog does, so it is kept however KeePass is ended. A KeePass set not to save its configuration
-cannot keep a port for the next start at all, and the window states so rather than pretending to.
+dialog does, so it is kept however this KeePass is ended. A second KeePass running on the same
+configuration file writes its own settings over it when it closes. A KeePass set not to save its
+configuration cannot keep a port for the next start at all, and the window states so rather than
+pretending to.
 
 One thing follows from changing it. **Every client already paired is configured with the old
 port.** Nothing the database holds names a port, so the certificate and the record are unaffected,
 but PyKeePassGate stores the port with the identity it keeps from pairing and offers no way to
-change it afterwards. So each of its clients pairs again against the new port, and the record it
-held before can then be revoked on the [clients page](clients.md).
+change it afterwards. So each of its clients pairs again against the new port, unless the program
+makes its [own connection](pykeepassgate.md) to it, and the record it held before can then be
+revoked on the [clients page](clients.md).
 
-**If something else on the machine is already holding the port**, nothing listens for the whole of
-that run of KeePass. The plugin states so when it starts and this window repeats it, with the
-reason. Everything else still works: settings, authorities and profiles can all be changed, and they
-are waiting for the next start along with the port. But no client can connect until KeePass is
-started again.
+**If the port cannot be taken**, nothing listens for the whole of that run of KeePass. Another
+program or a second KeePass holds the port, or Windows has reserved it. The plugin states so when it
+starts and this window repeats it, with the reason. Everything else still works: settings,
+authorities and profiles can all be changed, and they are waiting for the next start along with the
+port. But no client can connect until the port is free or another is chosen, and KeePass is started
+again.
 
 **A port can come from the environment instead**, as `KEEPASSGATE_PORT`, which is read when KeePass
 starts and only when no port has been chosen on this window. It has to name a port from 1024 to
@@ -144,7 +149,7 @@ reason.
 
 If the item is not in the menu at all, the plugin did not load, for one of four reasons: the DLL is
 in the wrong place, KeePass is older than 2.62, a DLL it needs is missing, or the plugin refused
-to start. Where KeePass put up a box stating that the plugin cannot be loaded, the box names what it
+to start. When KeePass put up a box stating that the plugin cannot be loaded, the box names what it
 could not find or why the plugin refused to start, and [the plugin's own log](#the-plugins-log)
 has more. A refusal with no box is in that log alone. **Tools**, **Plugins** is KeePass's own list
 and will not show it either.
@@ -153,8 +158,8 @@ and will not show it either.
 
 The plugin states more in its log than a window has room for: why the gate is not listening, what an
 incident was, why the plugin refused to start, which audit file it settled on, and why a change a
-program asked for was refused. It is a file, by default under the Windows account KeePass runs as,
-beside [the audit file](audit.md):
+program asked for met a conflict, was answered `busy` or was not saved. It is a file, by default
+under the Windows account KeePass runs as, beside [the audit file](audit.md):
 
 ```text
 %LOCALAPPDATA%\KeePassGate\plugin.log
@@ -196,8 +201,8 @@ can issue for. **Clients** is who holds what it already issued, and **Assignment
 lists the profiles each of those clients holds. **Store** is where the records of all three are
 kept, and how much room it has, [below](#compacting-the-store).
 
-Everything here is about this one database. What the plugin is and whether it is listening are on
-the window above, because those answers are the same whichever database is open.
+Everything here is about this one database. The plugin's own state, such as whether it is listening,
+is on the window above, because it is the same whichever database is open.
 
 ## Create the authority
 
@@ -218,7 +223,7 @@ for a hundred years, so there is nothing to count down to: see [`clients.md`](cl
 Anything wrong or about to be wrong appears as a sentence under the table: a client in the last
 third of its certificate's life, which is thirty days at most, and anything unreadable.
 
-**Where the database keeps a recycle bin and has none yet, Create makes it**, a group named
+**When the database keeps a recycle bin and has none yet, Create makes it**, a group named
 Recycle Bin under the root, as KeePass's own first delete would, and the plugin records it, so
 that every copy of the database deletes into the same bin from the start and a merge keeps a
 former bin out of every program's reach: [`access-control.md`](access-control.md) states what that
@@ -256,8 +261,9 @@ pairing talks to the gate, and the gate answers out of the database KeePass is h
 not been told about anything still waiting for OK. So press OK, open the dialog again, and then
 invite. The clients page states so itself while there is an authority change waiting.
 
-Two things save the database without anybody pressing Save, and neither is on this dialog. Pairing
-saves it before handing a certificate over, and [`pairing.md`](pairing.md) states why. And every
+Three things save the database without anybody pressing Save, and none is on this dialog. Pairing
+saves it before handing a certificate over, and [`pairing.md`](pairing.md) states why. So does the
+renewal dialog, for an approval, **Refuse until a date** and **Refuse forever**. And every
 change a program makes through the gate is saved as it is made, along with anything else in that
 database that had not been saved yet, an edit made in KeePass included:
 [`architecture.md`](architecture.md#how-one-request-is-decided) states what else follows from that.
@@ -269,8 +275,8 @@ Every program let in has to pair again. It is the recovery from an authority no 
 to remove one program: for that, see [`clients.md`](clients.md).
 
 **Delete authority** stops this database being served at all, and the Certificate Authority page
-then shows every authority this database has held as retired. Where the Delete takes the last of
-the store's room, described below, the page states as well that [the store is
+then shows every authority this database has held as retired. When the Delete takes the last of the
+store's room, described below, the page states as well that [the store is
 full](#when-the-store-is-full), and what gives it room.
 
 Both ask first, and both state how many clients are about to be cut off, because that is the
@@ -340,9 +346,9 @@ waits and opens once that is over, since an answer given before then could not b
 ![The window asking which authority to keep](images/authority-chooser.png)
 
 **Keep this authority** keeps the selected authority and retires every other authority for good: the
-programs those admitted stop working and have to pair again, and their rows stay on the clients page
-as **not this authority** until they are removed. The database is marked changed and not saved, so
-save it to keep the choice. It takes a click, or Space on the button: no letter presses it and
+programs those admitted stop working and have to pair again, and their rows leave the clients page,
+so note the clients the window lists for them first. The database is marked changed and not saved,
+so save it to keep the choice. It takes a click, or Space on the button: no letter presses it and
 Enter does nothing on this window, wherever the focus is.
 
 **The answer is about the authorities the window lists, and no others.** A synchronize can run
@@ -371,9 +377,9 @@ a copy that already holds the answer does not ask.
 **A store that is not whole serves nothing.** The Certificate Authority page then reads **The store
 of this database is stopped.**, with why under it: no summary entry of the plugin's group in force,
 a summary entry deleted that nothing replaces, an entry of the group edited until no version of it
-passes, or a record no summary entry restates. Every client is answered `503 stopped` until the
-stop is lifted, in this copy and in every copy the deletion or the edit reaches. A store that has
-no room left is not stopped but [full](#when-the-store-is-full).
+passes, a record no summary entry restates, or the ledger of replaced entries deleted. Every client
+is answered `503 stopped` until the stop is lifted, in this copy and in every copy the deletion or
+the edit reaches. A store that has no room left is not stopped but [full](#when-the-store-is-full).
 
 ![The Certificate Authority page over a stopped store](images/store-stopped.png)
 
@@ -394,7 +400,7 @@ authorities, the clients, the profile names, the ruled nodes and the standing an
 
 ![The window Seal store again opens](images/seal-again.png)
 
-**What was deleted with no deletion record cannot be shown**, and the window states it: sealing
+**Entries deleted with no deletion record cannot be shown**, and the window states it: sealing
 makes the state shown the state, in this copy and in every copy that takes the file in. So the
 Clients and Profiles pages, which read the store as the seal leaves it from the press on, and the
 grant editor are worth reading before **OK**: a client back on the list that was revoked, or a name
@@ -407,10 +413,10 @@ seal, [Sealing the store again](audit.md#sealing-the-store-again).
 **The seal writes a ledger of replaced entries**, as [**Compact store**](#compacting-the-store)
 does, so a stopped store whose summary entry names more than its room holds is lifted all the
 same, and a seal that takes the last of the room leaves the store full rather than stopped.
-**Where the seal could not be written or would not lift the stop, it is not offered**, and the page
-states why: a store with no item left for its next write, which the seal does not lift, and a store
-whose only entry left holding the store key would be deleted by the seal's own write. **Start store
-again** is the way out there.
+**When the seal could not be written or would not lift the stop, it is not offered**, and the page
+states why: a store with no item left for its next write once the statements of certificates taken
+away are moved, which the seal does not lift, and a store whose only entry left holding the store
+key would be deleted by the seal's own write. **Start store again** is the way out there.
 
 **The ledger of replaced entries is an entry of the plugin's group as well.** Deleted for good, it
 stops the store in this copy and in every copy its deletion record reaches, and the seal's window
@@ -430,13 +436,13 @@ each as a rule of its own all the same.
 ## When the store is full
 
 **A store with no room left for its next write is full.** It is whole, so every program is served as
-before, reads and changes to the database's entries alike. **Where what it lacks is room for the
-names of the summary entries it replaced**, which is how a store fills, every change of the plugin's
+before, reads and changes to the database's entries alike. **When it lacks room for the names of the
+summary entries it replaced**, which is how a store fills, every change of the plugin's
 own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
 certificate given up among them, and so does a store whose items are the statements of certificates
-taken away, which a compaction moves out of the summary entry. **Where it lacks room for an item**
-that a compaction keeps, a revocation's or a rule's, it takes no change that adds a record: a
-pairing, a renewal and a certificate given up, each of which adds a record, are answered
+taken away, which a compaction moves out of the summary entry. **When it lacks room for an item**
+that a compaction keeps, a revocation's or a rule's, it takes no change that adds an item: a
+pairing, a renewal and a certificate given up, each of which adds an item, are answered
 `503 frozen`. So there a program that gives a certificate up keeps it admitted, and a program whose
 certificate expires is not renewed, until the store has room again. There the Certificate Authority
 page reads, under the authority, **The store is full, and takes no write that needs room. Start
@@ -451,23 +457,23 @@ that finds the store full, and once when the store has room again.
 own: a rule changed on a group's or an entry's KPG tab and a standing answer given on the renewal
 dialog. **Over a store full for want of an item, a press whose change needs room is refused when
 pressed**, with nothing held for **OK**: a revocation, a certificate taken away, a profile name
-added, a Delete, which is refused before it asks. A press that adds no record, such as **Allow
-renewal**, is taken as over any store. The refusal names what gives the store room and the page it
-is on, as **That client is still admitted: the store is full. Start store again, on the Certificate
-Authority page, is the way out.** on the Clients page. A rule changed on a group's or an entry's KPG
-tab, and a standing answer given on the renewal dialog, that the store has no room for are told in
-the same words once their dialog has closed.
+added, a Delete, which is refused before it asks. A press that replaces what the store already
+holds, such as a changed rule or **Allow renewal**, is taken as over any store. The refusal names
+what gives the store room and the page it is on, as **That client is still admitted: the store is
+full. Start store again, on the Certificate Authority page, is the way out.** on the Clients page. A
+rule changed on a group's or an entry's KPG tab, and a standing answer given on the renewal dialog,
+that the store has no room for are told in the same words once their dialog has closed.
 
 **Invite is off while the store is full for want of an item**, since a program pairing with the
 code it hands out is answered `503 frozen` at its first request, and the Clients page states so over
 it: **Invite is off: the store is full.** Over a store full for want of names it stays on, since the
 pairing's own change compacts the store first.
 
-**What gives the store room** is a compaction where what the store lacks is room for the names its
-summary entry holds, which is how a store fills in the ordinary course, or for the statements of
+**A compaction gives the store room** when it lacks room for the names its summary entry holds,
+which is how a store fills in the ordinary course, or for the statements of
 certificates taken away among its items: the next change of the plugin's own compacts first, and
-[**Compact store**](#compacting-the-store) does the same at once. Where it lacks room for the items
-a compaction keeps, which every revocation and retirement adds, a compaction gives none back, the
+[**Compact store**](#compacting-the-store) does the same at once. When it lacks room for the items a
+compaction keeps, which every revocation and retirement adds, a compaction gives none back, the
 Store page states so under its table, and the Certificate Authority
 page names [**Start store again**](#starting-the-store-again) instead, at the cost that section
 names, where it offers it. **Seal store again** is no press over a full store, which is not stopped.
@@ -481,17 +487,17 @@ items, that it compacts itself at 50% and what a full store takes, as **The stor
 compacts itself at 50%; a full store takes no write that needs room.** Once the names have reached
 50%, or the items have and a compaction would bring them back under it by moving the statements of
 certificates taken away among them, where the next change compacts the store first, it reads **The
-store is 63% full; its next write compacts it first.** Where the items are the fuller past 50% and
+store is 63% full; its next write compacts it first.** When the items are the fuller past 50% and
 the items a compaction keeps are past 50% too, so that no change compacts the store for them,
 it reads **The store is 63% full in items; compacting leaves it past 50%. A full store takes no
 write that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
 needs room.**, with what that costs. The Certificate Authority page states the same line, under the
 authority, from 50% on. The table counts the changes left, the summary entries replaced, the
 versions of rules and of answers replaced whose names no compaction moved yet, the items of the
-summary entry of the most it has names for, the entries of the store and the deletion records
-of the database. Resting the pointer on the headline states what whole means where the store is
-whole, and that its next change compacts it first where it does, on a row what it counts, and on
-**Compact store** what it does.
+summary entry of the most it has names for, the entries holding the store's strings, those passed
+over included, and the deletion records of the database. Resting the pointer on the headline states
+what whole means where the store is whole, and that its next change compacts it first where it does,
+on a row what it counts, and on **Compact store** what it does.
 
 ![The Store page of a store at 50%](images/store-page.png)
 
@@ -531,11 +537,11 @@ limits loses the store key.** Raising the limits again before **OK** keeps the s
 
 **The size limit beside the count is stated the same way, by the store's largest entry.** KeePass
 also holds each entry's history to a size, 6 MB unless set otherwise, and a large summary entry
-fills that with fewer than 10 versions: past about 629 KB a version, which a store reaches near
+fills that with fewer than 10 versions: past about 614 KB a version, which a store reaches near
 2,500 revocations, retirements and other decisions it restates. The note then reads, as **This
 database's history size limit keeps 6 versions of the store's largest entry, so an edit by hand of
 that entry's content stops the store sooner.**, and resting the pointer on it gives the limit, what
-a version of that entry takes and the edit that stops the store. Where both limits fall short, the
+a version of that entry takes and the edit that stops the store. When both limits fall short, the
 note names the one that keeps fewer versions, and the count where they keep as many.
 
 **Compact store** gives the store its room back under the key it has, by moving the names of
@@ -555,7 +561,7 @@ while the dialog stands is named by the ledger **OK** writes, and a certificate 
 it stands is carried by it. The audit records it,
 [Compacting the store](audit.md#compacting-the-store).
 
-**What a compaction moves of the certificates taken away is their statement, never the record**: a
+**A compaction moves only the statement of a certificate taken away, never its record**: a
 certificate given up or taken away keeps its record in the store for good, an entry of its own,
 and the summary entry stops holding an item for it once a ledger carries it. So a ledger deleted by
 hand loses none of them, and **Seal store again** carries them again. Nothing reads a clock: the
@@ -569,8 +575,9 @@ taken away there.
 half of the room for them, or its items half of theirs with statements of certificates taken away
 among them, every change of the plugin's own compacts the store first, in the same write: a pairing,
 a renewal, a certificate given up, a standing answer given on the renewal dialog, the choice of an
-authority, a rule set on a group's or an entry's KPG tab, and the changes the settings dialog's
-**OK** writes. Nothing a client reaches changes, and nothing is asked. The share is measured so that
+authority, a rule set on a group's or an entry's KPG tab, the changes the settings dialog's **OK**
+writes, and the record of a new recycle bin a program's change writes beside it. Nothing a client
+reaches changes, and nothing is asked. The share is measured so that
 two copies of the database that each go that far apart still meet with room. It is never made beside
 **Seal store again** or **Start store again**, nor beside **Compact store** held, which is the
 compaction of that write, and a change that is refused or writes nothing compacts nothing. The
@@ -606,15 +613,15 @@ first, with **No** as the default, and names the cost: every client has to be pa
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried
 over, and no command takes it back. The entries of the earlier store stay in the database, passed
-over, and the new store goes into a group of its own beside them. The new store records the
-database's recycle bin, and makes the bin where the database uses a recycle bin and has no bin yet,
-as Create does; a group that the earlier store recorded as a former bin is served again, so empty or
-delete it.
+over, its authority's private key among them, and the new store goes into a group of its own beside
+them. The new store records the database's recycle bin, and makes the bin where the database uses a
+recycle bin and has no bin yet, as Create does; a group that the earlier store recorded as a former
+bin is served again, so empty or delete it.
 
 **Yes** holds the start, like every other press on the tab: the pages read the new store from the
-press on, its authority and no client, and no invitation is handed out until **OK**. Whatever else
-the dialog held for the earlier store is left out at **OK**, and the log names it; a profile name
-or a revocation pressed after the start is written into the new store with it. **Recreate
+press on, its authority and no client, and no invitation is handed out until **OK**. Every other
+change the dialog held for the earlier store is left out at **OK**, and the log names it; a profile
+name added after the start is written into the new store with it. **Recreate
 authority** pressed after it makes another authority in the place of the authority the start
 makes, and the start is written with that; **Delete authority** is refused while the start waits,
 since the new store is started with its authority, and **Cancel** takes the start back. A client
@@ -647,13 +654,14 @@ under it and, where it cannot be kept, why; the selected store's whole key and f
 clients follow below. A file from outside shows no authority or an authority nobody here made, no
 client and no name. **Keep this store** keeps the selected store: every other store is set aside,
 its clients stop working and pair again, and its rules, names and revocations count for nothing; its
-entries stay in the database, passed over. The answer is written into the open database and marks
-it, and the next save puts it in the file. A store stopped for damage, written by an earlier or a
-later plugin or with no room is listed and cannot be kept; **Start store again** is the way out there.
+entries stay in the database, passed over, its authority's private key among them. The answer is
+written into the open database and marks it, and the next save puts it in the file. A store stopped
+for damage, written by an earlier or a later plugin or with no room is listed and cannot be kept;
+**Start store again** is the way out there.
 
 **Answer on a single copy**, and synchronize before answering on another: copies that keep different
 stores are asked again once the copies meet. **Cancel** serves nothing, and the question comes back
-at the next open, unlock or save of that database. Where the store kept holds several authorities,
+at the next open, unlock or save of that database. When the store kept holds several authorities,
 the question of which authority to keep follows. The audit records the answer, [Keeping a
 store](audit.md#keeping-a-store).
 
@@ -701,15 +709,17 @@ is no longer let in. A copy of the authority's entry that an import with Create 
 is an entry like any other, which the plugin neither reads nor deletes: delete it in KeePass. Then
 close KeePass and delete `plugins\KeePassGate`.
 
-**What stays in the database grants nothing and holds no private key**, and KeePass's own dialogs
-remove it once the plugin is gone:
+**The parts that stay in the database grant nothing**, and hold no private key unless a store was
+set aside, and KeePass's own dialogs remove them once the plugin is gone:
 
 | | |
 | --- | --- |
-| **The plugin's group** | `KeePassGate (internal state)`, holding a retirement for each authority the database has held, which Delete authority writes on purpose, a revocation for each client that was revoked and a record for each certificate a program gave up, an entry for each profile name added and for each removed, the versions of the rules written on the **KPG** tabs of groups and entries, and the entries that keep the group's own account of what is in it. The retirements are what keeps a copy of the file from before, synchronized in later, from putting the old authority back into service, so delete the group only once the plugin is not coming back. The profile names and the rules go with the group. |
+| **The plugin's group** | `KeePassGate (internal state)`, holding a retirement for each authority the database has held and serves no more, a revocation for each client that was revoked and a record for each certificate a program gave up or the operator took away, the standing answers to renewals, an entry for each profile name added and for each removed, the versions of the rules written on the **KPG** tabs of groups and entries, a record of each recycle bin and of each store kept or set aside, and the entries that keep the group's own account of what is in it. The retirements are what keeps a copy of the file from before, synchronized in later, from putting the old authority back into service, so delete the group only once the plugin is not coming back. The profile names and the rules go with the group. |
 
-The group is deleted as any group is, into the recycle bin where the database keeps a recycle bin
-enabled, to be emptied from there. Then save the database.
+A database whose store was started again, or in which one of several stores was kept, holds a group
+of that name for each store, and the authority of a store set aside still has its private keys
+there. Delete every group of that name. A group is deleted into the recycle bin where the database
+keeps a recycle bin enabled, to be emptied from there. Then save the database.
 
 **Outside the databases** are the plugin's files, its port and what the programs it let in were
 handed:
@@ -720,8 +730,8 @@ handed:
   identifier, never by a title. Delete them when they are no longer wanted.
 - The port, where a port was chosen on the plugin's window, as `KPG.Port` in KeePass's configuration
   file, which nothing but the plugin reads, and `KEEPASSGATE_PORT` where it is set.
-- What each paired program was handed, its private key among it, which stays where the program
-  stored it. The reference client gives its identity up with `pykeepassgate revoke` while the gate
+- The parts each paired program was handed, its private key among them, which stay where the program
+  stored them. The reference client gives its identity up with `pykeepassgate revoke` while the gate
   still serves it, and [`pykeepassgate.md`](pykeepassgate.md#where-the-identity-is-kept) names the
   directory to delete once the gate is gone.
 

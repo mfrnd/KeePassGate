@@ -11,14 +11,16 @@
 
     Nothing here is a second set of rules. It runs the same `markdownlint-cli2` and `cspell` against
     the same `.markdownlint-cli2.yaml` and `cspell.yaml`, on the files those include, so a file that
-    passes here passes the gate and a file the gate never reads is not read here either. The one
-    difference is scope: one file, so that it is fast enough to run after every edit.
+    passes here passes the gate and a file the gate never reads is not read here either. Two things
+    differ. It checks one file, so that it is fast enough to run after every edit, and it runs the
+    versions `node_modules` holds, which `build.ps1 -Task Lint` brings to those of the lockfile.
 
     Silent when the tools are not installed. A missing `node_modules` should stop nobody from
     editing a file, and the gate, which a merge into `master` waits for, is what refuses it there.
 #>
 
-$ErrorActionPreference = 'Stop'
+# `$ErrorActionPreference` stays as it is: under `Stop`, Windows PowerShell ends the script at the
+# first line a program writes to standard error, and markdownlint-cli2 writes its findings there.
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $payload = [Console]::In.ReadToEnd()

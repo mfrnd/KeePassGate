@@ -248,6 +248,8 @@ none, since it releases both.
   a program catching that still catches them, and the command line names the class and exits as it
   does for any refusal. `pykeepassgate.testing` has `no_field()` and `no_attachment()`, the
   plugin's answers, for a handler to return.
+- **A private way to report a vulnerability**: [`SECURITY.md`](SECURITY.md) points to GitHub's own
+  form for it.
 
 ### Changed
 
@@ -259,10 +261,11 @@ none, since it releases both.
   does not hold appended nothing, also left the two cases `updateField` and `stripField` answer
   alike a fraction of a millisecond apart. Each line still takes its turn on the program's
   connection, and is then handed over and written in the order it was handed over, so an answer can
-  reach its program a few milliseconds before its line is in the file, and a crash in between loses
-  the line. The writer writes every line waiting at once, up to the thousand, and a line being
-  written counts among the thousand until it is in the file, so a file set aside at eight megabytes
-  can be larger by the lines of a single write, well under a megabyte. A write that fails part way
+  reach its program a few milliseconds before its line is in the file, a few tens of milliseconds
+  where other programs keep the processors busy, and a crash in between loses the line. The writer
+  writes every line waiting at once, up to the thousand, and a line being written counts among the
+  thousand until it is in the file, so a file set aside at eight megabytes can be larger by the
+  lines of a single write, well under a megabyte. A write that fails part way
   can leave some of its lines in the file though they are counted as unrecorded, and the next write
   then begins on a line of its own, as does the first write after KeePass starts where the file ends
   partway through a line. Closing KeePass still waits two seconds at most for the lines handed over,
@@ -453,6 +456,30 @@ none, since it releases both.
   or in what KeePass runs after its save, is answered `internal error` as well, with the change
   left in place, so a program reads what a write changed before sending it again. Every earlier
   release has the wording.
+- **The package carries the notices of the code inside Bouncy Castle**, in
+  `THIRD-PARTY-NOTICES.md`: the zlib port of JCraft, the bzip2 library of Apache Ant with the Apache
+  License, the code of the Falcon Project and a set of Serpent's S boxes. Every earlier release
+  names Bouncy Castle's own license alone.
+- **A renewal's error no longer keeps the identity in memory once a program lets it go.** The
+  `StorageError` of a renewal the gate refused to give the kept certificate up for left the clients
+  presenting both identities, and what the renewal had read of their files, the keys among it, in
+  memory until Python's cyclic collector ran. Every earlier release has the fault.
+- **The documentation names limits it left out**:
+  - The gate takes no connection from another machine, but a tunnel on this machine passes such a
+    connection on, and a web page open in a browser on this machine can connect as well.
+  - After **Start store again**, or once one of several stores is kept, the group of a store set
+    aside still holds private keys, which **Delete authority** leaves there.
+    [`docs/getting-started.md`](docs/getting-started.md) has how to remove them.
+  - The clients of an authority that is not kept leave the Clients page at once, so the dialog that
+    asks which to keep is the last place that lists them.
+  - A program that may add to an entry or strip it, as well as change it, can learn which of the
+    entry's custom names hold a protected value.
+  - A create key does not protect an entry across two copies of a database that are both served: a
+    program that sends the create again to the copy that has not met the change can bring back, at
+    the next synchronize, an entry the operator moved, changed or deleted.
+- **The pages under `docs/` on access control, the audit, clients and getting started are corrected
+  against the plugin**, among them what `L` shows, which grant recognizes an entry, what the log
+  has of a refused change, what stops the store and when a removal makes a recycle bin.
 
 ## 0.4.1, the plugin, 2026-12-18
 
@@ -1044,8 +1071,9 @@ a paired database is under **Known limits** at the end.
   whose turn does not come within ten seconds, or whose hold would outlast five, is answered `503
   busy`. The longest such hold measured is about thirty milliseconds, listing ten thousand entries.
   An entry's values are read, its tag taken and a listing written once the hold has ended, from what
-  the database held inside it, so a read does not hold KeePass for longer the more an entry holds or
-  the more a listing writes.
+  the database held inside it, so a read holds KeePass no longer for how long an entry's values are
+  or for the writing of a listing, only for how many strings the entry holds and how many entries
+  are listed.
 - **A client revoked while its request waited for KeePass is answered `401 unpaired`**, as its next
   request is, where the request was served as though still admitted. A database that came to hold
   two authorities in that wait answers `503 undecided` the same way.

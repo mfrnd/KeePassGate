@@ -21,20 +21,20 @@ measured of each program.
    saves its own older copy over a newer file throws away whatever was written since.
 3. **Its merge keeps what KeePass's own Synchronize keeps**, in every place the plugin relies on.
 
-Which programs are compatible is measured and never chosen. A program that loses something only
+Compatibility is measured and never chosen. A program that loses something only
 when a question it asks is answered a certain way can be compatible, with that answer named as a
 condition.
 
-## What each status means
+## Statuses
 
-| Status | What it means |
+| Status | Meaning |
 | --- | --- |
 | **Compatible** | all three hold in every sequence measured, with nothing to keep to |
 | **Compatible with conditions** | all three hold as long as every condition named is kept. A condition broken costs what an incompatible program costs, for that save |
 | **Incompatible, as measured** | a criterion failed when measured, and no condition was found that makes it hold |
 | **Not measured** | nothing is known either way, so the advice for an incompatible program applies |
 
-### What an incompatible program costs
+### The cost of an incompatible program
 
 **A program that writes its own older copy over the file** leaves the file as that copy plus the
 change made in it. Everything any other program wrote since that program opened the file is gone,
@@ -143,8 +143,8 @@ emulator (`measured-overwrite`, `measured-android`).
 - **KeeWeb, KeePassium, Strongbox, MacPass, pykeepass**, and every program not named above.
 - **Whether reading alone writes the file**, in KeePassDroid, in KeePassDX's default mode and in
   KeePassXC with its default of saving changes that are not data; and autofill, in any program.
-- **A file synchronizer between two writers**, such as a cloud drive's client. Whatever puts an
-  older copy over the file costs what an overwrite costs.
+- **A file synchronizer between two writers**, such as a cloud drive's client. Putting an older copy
+  over the file has the cost of an overwrite, however it happens.
 
 ## Advice for every program
 

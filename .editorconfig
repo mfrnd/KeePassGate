@@ -60,8 +60,8 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 [tests/**.cs]
 
 # CA1707: no underscores in a member name. A test name here is a sentence, and it is the sentence a
-# failure prints. `A_record_lost_to_a_stale_snapshot_makes_the_certificate_inert` says what broke
-# without opening the file; `ARecordLostToAStaleSnapshot` does not.
+# failure prints. `An_admission_written_while_the_dialog_is_open_survives_its_OK` tells what broke
+# without opening the file; `AdmissionSurvivesOk` does not.
 dotnet_diagnostic.CA1707.severity = none
 
 # CA1861: hoist a constant array argument to a `static readonly` field. In a test the array is the

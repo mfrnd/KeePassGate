@@ -72,27 +72,34 @@ def test_a_marker_is_placed_with_the_comment_and_the_line_it_covers() -> None:
     ]
 
 
-def test_a_marker_that_only_moved_is_neither_added_nor_removed() -> None:
-    assert review.compare([_marker(line=3)], [_marker(line=30)]) == ([], [])
+def test_a_marker_only_pushed_down_by_lines_above_it_is_the_same_one() -> None:
+    assert review.compare([_marker(line=3)], [_marker(line=30)], [(1, 0, 2, 27)]) == ([], [], [])
 
 
-def test_a_new_marker_is_added_and_a_lost_one_removed() -> None:
+def test_a_new_marker_and_a_lost_one_are_told_from_one_that_stays() -> None:
     kept, lost = _marker("cs/a"), _marker("cs/gone", comment="g")
     new = _marker("cs/new", comment="n")
-    assert review.compare([kept, lost], [kept, new]) == ([new], [lost])
+    assert review.compare([kept, lost], [kept, new], []) == ([new], [], [lost])
 
 
-@pytest.mark.parametrize("changed", [
-    _marker(comment="codeql[cs/a] a better reason"),
-    _marker(target="CallSomethingElse();"),
+@pytest.mark.parametrize(("changed", "over"), [
+    (_marker(comment="codeql[cs/a] a better reason"), (3, 1, 3, 1)),
+    (_marker(target="CallSomethingElse();"), (4, 1, 4, 1)),
 ])
-def test_a_changed_reason_or_line_is_a_change_and_no_removal(changed: review.Placed) -> None:
-    assert review.compare([_marker()], [changed]) == ([changed], [])
+def test_a_changed_reason_or_line_is_a_change_and_no_removal(
+        changed: review.Placed, over: tuple[int, int, int, int]) -> None:
+    assert review.compare([_marker()], [changed], [over]) == ([], [changed], [])
 
 
 def test_a_marker_changed_in_both_is_added_and_its_old_one_removed() -> None:
     old, new = _marker(), _marker(comment="codeql[cs/a] other", target="Other();")
-    assert review.compare([old], [new]) == ([new], [old])
+    assert review.compare([old], [new], [(3, 2, 3, 2)]) == ([new], [], [old])
+    assert review.carried([new], [old]) == ([], [old])
+
+
+def test_a_marker_that_moved_takes_the_place_of_one_gone_and_no_more() -> None:
+    gone = [_marker(line=9), _marker(line=15), _marker(target="Other();")]
+    assert review.carried([_marker(path="B.cs")], gone) == ([_marker(path="B.cs")], gone[1:])
 
 
 def test_a_marker_suppressing_nothing_of_its_rule_is_stale() -> None:
@@ -148,10 +155,19 @@ def test_the_summary_lists_and_counts_what_is_suppressed() -> None:
     assert text.endswith(review.SUMMARY)
 
 
+def test_a_changed_suppression_is_listed_apart_and_adds_nothing_to_the_count() -> None:
+    found = review.Review(changed=[_marker("cs/a")], totals=Counter({"cs/a": 3}))
+    text = review.summary(found, [_finding("cs/a", 4)], pull_request=True)
+    assert "**Newly suppressed in this pull request: 0**" in text
+    assert "**Suppressions changed or moved in this pull request: 1**" in text
+    assert "| `cs/a` | quality | `A.cs:4` | why |" in text
+    assert "| `cs/a` | 3 |" in text
+
+
 def test_without_a_pull_request_the_summary_counts_and_warns_only() -> None:
     found = review.Review(added=[_marker()], totals=Counter({"cs/a": 2}))
     text = review.summary(found, [], pull_request=False)
-    assert "Newly suppressed" not in text
+    assert "in this pull request" not in text
     assert "| `cs/a` | 2 |" in text
 
 
@@ -208,7 +224,7 @@ class FakeGitHub:
         self.deleted_reviews: list[int] = []
 
     def review_comments(self, number: int) -> list[dict[str, Any]]:
-        return self.reviewed
+        return [{"user": {"login": review.AUTHOR}, **c} for c in self.reviewed]
 
     def _takes(self, thread: dict[str, Any]) -> bool:
         if thread["file"]:
@@ -262,7 +278,7 @@ class FakeGitHub:
         return self.files
 
     def issue_comments(self, number: int) -> list[dict[str, Any]]:
-        return self.conversation
+        return [{"user": {"login": review.AUTHOR}, **c} for c in self.conversation]
 
     def write_comment(self, number: int, existing: int | None, body: str) -> None:
         self.written.append((number, existing, body))
@@ -293,8 +309,33 @@ def test_the_summary_is_written_over_the_one_comment_it_keeps() -> None:
     assert github.written == [(5, 7, "now")]
 
 
+def test_a_mark_in_somebody_elses_comment_is_not_the_reviews_own(waits: list[float]) -> None:
+    person = {"user": {"login": "somebody"}}
+    github = FakeGitHub()
+    github.reviewed = [
+        {"id": 11, "path": "A.cs", "line": 9, "body": "<!-- code-scanning: gone -->", **person},
+        {"id": 12, "path": "A.cs", "line": 3, "body": "<!-- code-scanning: k1 -->", **person}]
+    github.conversation = [{"id": 7, "body": review.SUMMARY, **person}]
+    note = review.Note("added", "A.cs", 3, "RIGHT", "n", "k1")
+    assert review.post(github, 5, "abc", [note], "now") == 1
+    assert github.deleted == []
+    assert github.written == [(5, None, "now")]
+
+
 class _Api(BaseHTTPRequestHandler):
     calls: ClassVar[list[tuple[str, str, Any, str]]] = []
+    stumbles: ClassVar[list[str]] = []
+
+    def parse_request(self) -> bool:
+        """The request, unless it is one to drop or to answer with a 5xx instead."""
+        if not super().parse_request():
+            return False
+        if not self.stumbles:
+            return True
+        if self.stumbles.pop(0) == "502":
+            self._answer(502, {"message": "Bad Gateway"})
+        self.close_connection = True
+        return False
 
     def _answer(self, status: int, body: Any, link: str = "") -> None:
         data = json.dumps(body).encode()
@@ -315,6 +356,8 @@ class _Api(BaseHTTPRequestHandler):
         self._record()
         if "/code-scanning/alerts" in self.path:
             self._answer(200, [{"number": 9}])
+        elif "/git/ref/" in self.path:
+            self._answer(200, {"object": {"sha": "abc"}})
         elif "/pulls/5/reviews/9/comments" in self.path:
             self._answer(200, [{"id": 21, "path": "A.cs", "line": 3, "body": "c"}])
         elif self.path.endswith("/pulls/5/reviews/9"):
@@ -384,6 +427,7 @@ class _Api(BaseHTTPRequestHandler):
 @pytest.fixture
 def api() -> Any:
     _Api.calls = []
+    _Api.stumbles = []
     server = HTTPServer(("127.0.0.1", 0), _Api)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -443,7 +487,7 @@ def test_the_client_finds_reads_and_deletes_its_pending_reviews(api: str) -> Non
 def test_the_client_asks_for_alerts_by_ref_and_changes_one(api: str) -> None:
     github = review.GitHub("o/r", "secret", api)
     assert github.alerts("refs/heads/master", "open") == [{"number": 9}]
-    assert github.change_alert(9, {"state": "open"}) == {"id": 7}
+    github.change_alert(9, {"state": "open"})
     asked = urllib.parse.urlsplit(_Api.calls[0][1])
     assert (_Api.calls[0][0], asked.path) == ("GET", "/repos/o/r/code-scanning/alerts")
     assert urllib.parse.parse_qs(asked.query) == {
@@ -451,6 +495,11 @@ def test_the_client_asks_for_alerts_by_ref_and_changes_one(api: str) -> None:
         "per_page": ["100"]}
     assert "%2F" in asked.query
     assert _Api.calls[1][:3] == ("PATCH", "/repos/o/r/code-scanning/alerts/9", {"state": "open"})
+
+
+def test_the_client_reads_the_commit_a_branch_is_at(api: str) -> None:
+    assert review.GitHub("o/r", "secret", api).head("refs/heads/master") == "abc"
+    assert _Api.calls[0][:2] == ("GET", "/repos/o/r/git/ref/heads/master")
 
 
 def test_the_client_reads_which_threads_are_resolved_page_by_page(api: str) -> None:
@@ -474,6 +523,26 @@ def test_the_client_deletes_a_review_comment(api: str) -> None:
 def test_a_graphql_refusal_reaches_the_caller(api: str, name: str, refusal: str) -> None:
     with pytest.raises(review.Refused, match=refusal):
         review.GitHub(f"o/{name}", "secret", api).resolved_threads(5)
+
+
+def test_a_read_is_asked_again_after_a_dropped_connection_and_a_5xx(
+        api: str, waits: list[float]) -> None:
+    _Api.stumbles = ["drop", "502"]
+    assert review.GitHub("o/r", "secret", api).review_state(5, 9) == "PENDING"
+    assert waits == list(review.RETRY_WAITS[:2])
+
+
+def test_a_read_never_answered_is_refused_and_a_write_is_sent_once(
+        api: str, waits: list[float]) -> None:
+    github = review.GitHub("o/r", "secret", api)
+    _Api.stumbles = ["drop"] * (len(review.RETRY_WAITS) + 1)
+    with pytest.raises(review.Refused, match=r"^503: no answer from GitHub"):
+        github.review_state(5, 9)
+    waits.clear()
+    _Api.stumbles = ["drop"]
+    with pytest.raises(review.Refused, match=r"^503: no answer from GitHub"):
+        github.write_comment(5, None, "x")
+    assert waits == []
 
 
 def test_a_refusal_reaches_the_caller(api: str) -> None:
@@ -571,8 +640,8 @@ def test_a_pull_request_that_cannot_be_written_to_fails_the_review(
     arguments = ["--analyzed", str(analyzed), "--root", str(history), "--repository", "o/r",
                  "--pull-request", "5", "--commit", "abc"]
     assert review.main(arguments) == 1
-    assert ("::error::the review could not be written to the pull request (403: Resource not "
-            "accessible by integration, request R1)") in capsys.readouterr().out
+    assert ("::error::the review could not be read from or written to the pull request (403: "
+            "Resource not accessible by integration, request R1)") in capsys.readouterr().out
 
 
 def _notes(count: int) -> list[review.Note]:
@@ -1094,6 +1163,38 @@ def test_a_suppression_s_file_that_is_not_utf_8_stops_the_review_rather_than_goi
                            "keep.cs": "class K { }\n"}, {"A.cs": None})
     with pytest.raises(UnicodeDecodeError):
         _gathered(tmp_path / "r")
+
+
+def _twins(*methods: str) -> str:
+    """A class of `methods`, each marked with `!` under the same suppression as every other."""
+    why = "    // codeql[cs/a] why\n"
+    body = "".join((why if name.startswith("!") else "")
+                   + f"    void {name.lstrip('!')}() {{ Call(); }}\n    // end\n"
+                   for name in methods)
+    return f"class A\n{{\n{body}}}\n"
+
+
+@pytest.mark.parametrize(("base", "head", "expected"), [
+    (("One", "!One"), ("!One", "!One"), [("added", 3)]),
+    (("!One", "!Two", "!Three"), ("!One", "Two", "!Three"), [("removed", 6)]),
+    (("!One", "Two", "Three"), ("One", "Two", "!Three"), [("added", 7), ("removed", 3)]),
+], ids=["a twin added above", "one of three removed", "one removed and one added"])
+def test_suppressions_with_the_same_reason_are_told_apart_by_their_place(
+        tmp_path: Path, base: tuple[str, ...], head: tuple[str, ...],
+        expected: list[tuple[str, int]]) -> None:
+    _pull(tmp_path / "r", {"A.cs": _twins(*base)}, {"A.cs": _twins(*head)})
+    _, placed = _gathered(tmp_path / "r")
+    assert [(n.kind, n.line) for n in placed if n.kind != "stale"] == expected
+
+
+def test_a_suppression_moved_inside_its_file_gets_a_thread_where_it_is_now(tmp_path: Path) -> None:
+    apart = "    void N() { }\n" * 9
+    marked = "    // codeql[cs/a] why\n    void M() { }\n"
+    _pull(tmp_path / "r", {"A.cs": f"class A\n{{\n{marked}{apart}}}\n"},
+          {"A.cs": f"class A\n{{\n{apart}{marked}}}\n"})
+    found, placed = _gathered(tmp_path / "r", _finding("cs/a", 13))
+    assert [(n.kind, n.line) for n in placed] == [("added", 12)]
+    assert (found.added, len(found.changed), found.removed) == ([], 1, [])
 
 
 def test_a_twin_added_beside_one_already_there_is_the_one_added(tmp_path: Path) -> None:

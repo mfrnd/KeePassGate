@@ -109,8 +109,12 @@ def without_suppressed(sarif: dict[str, Any]) -> dict[str, Any]:
 
 
 def read(path: Path) -> dict[str, Any]:
-    """One SARIF log, as CodeQL wrote it."""
+    """One SARIF log, as CodeQL wrote it, refused where it covers only what a change touched."""
     loaded: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    for run in loaded["runs"]:
+        if "diff-informed" in run.get("properties", {}).get("incrementalMode", ""):
+            raise SystemExit(f"{path} is of a diff-informed analysis, which leaves out "
+                             "findings in code the pull request did not change.")
     return loaded
 
 

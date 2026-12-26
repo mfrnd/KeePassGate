@@ -128,6 +128,9 @@ function Install-KeePass {
     [CmdletBinding()]
     param()
 
+    # `build.ps1` runs its steps under `Continue`, where the next line runs after a failed one.
+    $ErrorActionPreference = 'Stop'
+
     $pin = Get-KeePassPin
     $directory = Get-KeePassDirectory -Version $pin.Version
     $kept = Join-Path (Split-Path -Parent $directory) $pin.Archive
@@ -139,8 +142,9 @@ function Install-KeePass {
         return $directory
     }
 
-    $staging = Join-Path ([System.IO.Path]::GetTempPath()) ("kpg-keepass-" + [System.Guid]::NewGuid().ToString('n'))
-    New-Item -ItemType Directory -Path $staging | Out-Null
+    # Beside the directory it becomes, so that putting it in place is a rename.
+    $staging = Join-Path (Split-Path -Parent $directory) ('staging-' + [System.Guid]::NewGuid().ToString('n'))
+    New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
     try {
         # **The bytes hashed are the bytes extracted.** A kept archive is copied in first and the
@@ -172,7 +176,6 @@ function Install-KeePass {
             # Kept where an archive is always hashed again before it is used, so that its signature
             # can be checked before it is pinned, and so that pinning it fetches nothing more.
             if (-not $pin.Sha256) {
-                New-Item -ItemType Directory -Path (Split-Path -Parent $kept) -Force | Out-Null
                 Move-Item -LiteralPath $archive -Destination $kept -Force
                 $inspect = Join-Path ([System.IO.Path]::GetTempPath()) "keepass-$($pin.Version)"
                 throw @"
@@ -201,15 +204,15 @@ a download happened to give.
         $unpacked = Join-Path $staging 'unpacked'
         Expand-Archive -LiteralPath $archive -DestinationPath $unpacked -Force
 
-        # Only now, and as one move, so a failure above never leaves a directory that looks
-        # provided. The archive is kept once its directory is in place, for the next time the
-        # directory has to be made: the next run in CI, whose cache holds the archive alone.
+        # Only now, and as one rename, which happens whole or not at all, so no failure leaves a
+        # directory that looks provided. `Move-Item` moves file by file when one is in use. The
+        # archive is kept once its directory is in place, for the next time the directory has to
+        # be made: the next run in CI, whose cache holds the archive alone.
         if (Test-Path -LiteralPath $directory) {
             Remove-Item -LiteralPath $directory -Recurse -Force
         }
 
-        New-Item -ItemType Directory -Path (Split-Path -Parent $directory) -Force | Out-Null
-        Move-Item -LiteralPath $unpacked -Destination $directory
+        [System.IO.Directory]::Move($unpacked, $directory)
         if (-not (Test-Path -LiteralPath $kept)) {
             Move-Item -LiteralPath $archive -Destination $kept
         }

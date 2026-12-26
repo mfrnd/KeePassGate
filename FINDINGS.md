@@ -162,7 +162,7 @@ fails without a message.
 
 ### Driving KeePass through the desktop
 
-Eight traps, all of which look like the plugin failing rather than the harness.
+The traps, all of which look like the plugin failing rather than the harness.
 
 | Fact | How it was established |
 | --- | --- |
@@ -193,7 +193,7 @@ key lives; the rest cost time to find.
 | **An `EphemeralKeySet` certificate signs happily and SChannel will not do TLS with it in either direction.** A server gets `SEC_E_NO_CREDENTIALS`, a client never gets its certificate onto the wire. That is what put `Org.BouncyCastle.Tls` under the transport, which does serve with them, so no key this plugin loads reaches the disk | `EphemeralKeyProbe` case A, which is first and alone for the reason below |
 | **That is a correction.** An earlier reading of the same probe said ephemeral keys serve TLS. It had imported the same PKCS#12 with a persisted container moments before, and Windows found that key | reordering the cases changed the answer |
 | A `CertificateRequest.Create` under an issuer returns a certificate **with no private key**: it has to be married to the generated key with `CopyWithPrivateKey`. That was the issuer until every certificate went through Bouncy Castle, which marries nothing | `HasPrivateKey` was false until it was |
-| An ECDSA P-256 authority is about 384 bytes of DER and 1.3 KB of base64 PKCS#12 as Windows issued it, and about 393 bytes and 1.4 KB as Bouncy Castle issues it, with a serial twice as long, so custom data holds it comfortably | measured on the issued certificates, and again on Bouncy Castle's: 392 to 394 bytes over three hundred, and 1372 to 1384 characters of base64 |
+| An ECDSA P-256 authority is about 384 bytes of DER and 1.3 KB of base64 PKCS#12 as Windows issued it, and about 393 bytes and 1.4 KB as Bouncy Castle issues it, with a serial twice as long, so a string of an entry holds it comfortably | measured on the issued certificates, and again on Bouncy Castle's: 392 to 394 bytes over three hundred, and 1372 to 1384 characters of base64 |
 | **`PwGroup.CustomData` has a setter, and it is not public.** KeePass can replace a group's custom data wholesale from inside its own assembly; a plugin can only set and remove keys one at a time | `PropertyInfo.CanWrite` says true, the compiler says no, and `GetSetMethod(true).IsPublic` says false |
 | **Every authority this plugin issues carries the same subject**, so telling a stored pair apart by issuer name accepts a host certificate from a foreign authority. The anchor pin is the only check that works | a test written to prove the name comparison correct failed instead |
 | **KeePass's own dialogs cannot be shown outside a running KeePass.** `GroupForm.Show` throws inside the message pump, and WinForms answers with its unhandled-exception dialog, which blocks a test run until something kills it | an automated run hung for five minutes on a window titled "Microsoft .NET Framework" |
@@ -251,7 +251,7 @@ entry's custom data. The third still carries every walk.
 | Fact | How it was established |
 | --- | --- |
 | **A `PwEntry` carries custom data of its own**, so a grant can be written on a single entry rather than only on the group holding it. It is a KDBX4 feature and there would be nowhere to put one in a KDBX3 file | wrote a document on an entry in a real KDBX4, saved, closed, opened the file again and resolved against it |
-| **An absent key reads back as null, not as an empty string**, on both a group and an entry, and both are the same `StringDictionaryEx` | asserted in the host tier, which is where a KeePass that changes it will say so. The resolver treats an empty string as absence anyway, because a key left blank rather than removed must not become a rule that will not read |
+| **An absent key reads back as null, not as an empty string**, on both a group and an entry, and both are the same `StringDictionaryEx` | asserted in the host tier while a rule was a key of a node's custom data |
 | **`ParentGroup` is set by `AddEntry` and `AddGroup` with `takeOwnership` true**, on entries and groups alike, which is the whole of what inheritance walks | resolved a grant written on the root group from an entry three groups down |
 
 Two things this section deliberately does not claim. Nothing here was measured about **where** a rule
@@ -432,7 +432,7 @@ why a write into the plugin's store asks about each entry it touches and nothing
 
 **A Database Maintenance press is handled inside KeePass's own save, and the window marks nothing
 until it has closed.** `MainForm.SaveDatabase` calls `UIBlockInteraction` as it blocks KeePass's
-interaction and on each of its ways out as it unblocks it, and that method pumps; the key is
+interaction, and that call pumps, where the call that unblocks it does not; the key is
 derived on a thread of its own while the status bar logger's `ContinueWork` is called on KeePass's
 thread every 25 ms, pumping at most every 50 ms through `UIUtil.DoEventsByTime`, and its
 `SetProgress` pumps again after every entry written. So a press of a button of a modal window left
