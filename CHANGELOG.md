@@ -279,6 +279,9 @@ none, since it releases both.
   or a count in its place where too much was logged meanwhile. KeePass itself still waits for
   nothing. A crash while the thousand wait loses them, each about a request already answered, and a
   line still waiting for room as the plugin stops is not recorded either.
+- **The audit and the window that asks which store to keep name a store key by its first 16
+  characters**, where they had all 64. A line of the audit names it so in `storeKey` and
+  `setAside`. An audit file an earlier version wrote can still hold the whole name.
 
 ### Fixed
 
@@ -464,6 +467,30 @@ none, since it releases both.
   `StorageError` of a renewal the gate refused to give the kept certificate up for left the clients
   presenting both identities, and what the renewal had read of their files, the keys among it, in
   memory until Python's cyclic collector ran. Every earlier release has the fault.
+- **The private keys of a new authority no longer stand as text in the memory of KeePass** from
+  **Create authority** until the database is locked. 0.4.1 and every earlier release have the
+  fault.
+- **A certificate taken away stays taken away after Seal store again and Compact store**, also
+  where nothing else in the database names it any more.
+- **Seal store again is no longer refused** after a merge that brought the record of a certificate
+  back beside a compaction.
+- **A compaction leaves the rules of other groups and entries alone** where a version names them.
+- **The recycle bin stays out of reach of clients in more cases.** The plugin records it with the
+  bin switched off as well, and keeping one of several stores takes over the recycle bins the
+  others recorded.
+- **Keeping one of several stores writes into the group of that store**, and a choice made on the
+  settings dialog is left out at OK where a synchronize brought the choice of another copy
+  meanwhile.
+- **Start store again is not offered in a database that already holds 32 store keys**, the most the
+  plugin reads.
+- **A file made with thousands of ledgers no longer freezes KeePass.**
+- **The clients of a retired authority are no longer answered** while the store of that authority
+  holds the gate back.
+- **A removal that fails after a synchronize inside its save no longer leaves an entry or a group
+  twice.**
+- **An entry of the plugin held twice and edited by hand no longer turns off the buttons of the KPG
+  tab.**
+- **A listing that took too long no longer slows down the read after it.**
 - **The documentation names limits it left out**:
   - The gate takes no connection from another machine, but a tunnel on this machine passes such a
     connection on, and a web page open in a browser on this machine can connect as well.
@@ -477,6 +504,8 @@ none, since it releases both.
   - A create key does not protect an entry across two copies of a database that are both served: a
     program that sends the create again to the copy that has not met the change can bring back, at
     the next synchronize, an entry the operator moved, changed or deleted.
+  - The recycle bins that stay within reach of a client, and the places to check after a merge, are
+    one list in [`docs/access-control.md`](docs/access-control.md).
 - **The pages under `docs/` on access control, the audit, clients and getting started are corrected
   against the plugin**, among them what `L` shows, which grant recognizes an entry, what the log
   has of a refused change, what stops the store and when a removal makes a recycle bin.
