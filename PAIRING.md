@@ -565,7 +565,7 @@ worthless against the real server whose binding is a different value.
 | 3. Client proof | a captured SNI can be replayed to raise dialogs. The proof cannot be forged without the token, so a replay dies here rather than in front of the operator |
 | 3. Server proof | an unpaired client has no trust anchor and accepts whatever certificate arrives. An on-path attacker runs a fake pairing, issues its own certificate, and owns the client. The real KeePass never sees the connection, so nobody ever gets to refuse |
 | 4. Approval | the token alone would be authentication, and a compromised second channel would be a compromised database |
-| 5. Record, then issue | a certificate the database has no record of is a credential nobody can revoke and nobody can see. The record is checked on *every* connection, so losing it makes the certificate inert rather than invisible |
+| 5. Record, then issue | a certificate the database has no record of opens nothing, since the record is checked on *every* connection, so the client would be told it is paired and be refused from then on |
 
 ---
 

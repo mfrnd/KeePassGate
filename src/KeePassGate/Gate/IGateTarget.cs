@@ -129,7 +129,7 @@ namespace KeePassGate.Gate
         /// whether the admission is on disk. It is checked again inside the write, because the
         /// answer to <see cref="AdmissionBlocked"/> can change between asking and writing, and a
         /// pairing that cannot land its admission has to fail rather than hand over a certificate
-        /// nobody can see.
+        /// that opens nothing.
         /// </remarks>
         /// <param name="condition">
         /// Why the admission may not be written, or null when it may, asked of the store as

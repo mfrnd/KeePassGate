@@ -1334,7 +1334,7 @@ A value written to the live group therefore **survives Cancel and is destroyed b
 completely.
 
 Two consequences here. The admission record is checked on every connection precisely so that losing
-one to a stale snapshot makes the certificate inert rather than invisible and irrevocable. And
+one to an entry deleted by hand makes the certificate inert rather than invisible and irrevocable. And
 **testing any `CustomData` work means pressing OK, not just looking**: make the change, press OK,
 reopen the dialog, and only then believe it. Do the same after saving and reloading the file, because
 those are two different failures.

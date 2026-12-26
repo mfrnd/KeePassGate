@@ -21,7 +21,7 @@ namespace KeePassGate.Bridge
     /// there is one of these rather than two contending for the same database. `PAIRING.md` §303,
     /// phase 5, is where they came from. Everything about it is a consequence of one requirement: a
     /// certificate must not be handed over until the record admitting it is on disk, because a
-    /// certificate with no record is a credential nobody can see and nobody can revoke. An entry
+    /// certificate with no record opens nothing, and its client was told it is paired. An entry
     /// written through the API is the same requirement with a different subject: a client told that
     /// something was saved has to be able to believe it.
     ///
@@ -62,7 +62,7 @@ namespace KeePassGate.Bridge
     ///   either**, because KeePass clears it as soon as it has committed the bytes and only then
     ///   hashes the file back: when that disagrees it warns the operator and changes nothing, so
     ///   the file is asked about as well. Pairing asks for more again, and reads its record back,
-    ///   because a lost admission record is a certificate that works and cannot be revoked.
+    ///   because a lost admission record is a client told it is paired and refused from then on.
     /// - **A change that landed says so to the window as well as to the client.** KeePass's save
     ///   ends in `UpdateUIState`, which redraws the title bar and the menus and rebuilds neither
     ///   the group tree nor the entry list, so without this an operator watching the window sees
@@ -1618,9 +1618,9 @@ namespace KeePassGate.Bridge
             }
 
             // Taken back out where the file is as it was, so memory and file agree again. An
-            // admission is taken back out whatever became of the file: a certificate that may not
-            // be on the disk is a credential nobody can see and nobody can revoke, and refusing a
-            // pairing costs an invitation.
+            // admission is taken back out whatever became of the file: a certificate whose record
+            // may not be on the disk may open nothing once KeePass restarts, and refusing a pairing
+            // costs an invitation.
             if (unsaved && (amiss == null || proven))
             {
                 return PutBack(

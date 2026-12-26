@@ -919,7 +919,7 @@ namespace KeePassGate.Tests
         public void A_record_that_does_not_land_hands_nothing_over()
         {
             // The rule the whole ordering exists for: a certificate the database has no record of
-            // would be a credential nobody can see and nobody can revoke.
+            // opens nothing, so its client would be told it is paired and be refused from then on.
             _target.AdmitAnswers = AdmissionWrite.Failed("the save did not happen");
             Hello(ClientProof());
 

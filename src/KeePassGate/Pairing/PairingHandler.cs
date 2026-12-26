@@ -129,8 +129,7 @@ namespace KeePassGate.Pairing
     /// costs a hello rather than the invitation. The challenge is already spent by then, which is
     /// what makes a second try need a fresh hello. The certificate is issued, the invitation is burned, and
     /// the record is written and saved, and only then is anything handed over. A certificate whose
-    /// record never landed is a credential nobody can see and nobody can revoke, so this refuses
-    /// rather than hands one over.
+    /// record never landed opens nothing, so this refuses rather than hands one over.
     ///
     /// **The operator's answer is written to the audit**, by the invitation it arrived on: approved,
     /// with the key the record admits, once that record is in the database, by the write that put

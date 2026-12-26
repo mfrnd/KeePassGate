@@ -2876,8 +2876,8 @@ components:
         knows whether the file holds the change, and it is not taken back out. A retry may make a
         second copy, and what to do about it is the operator's, whom KeePass has warned when writing
         failed. A pairing in the same situation is taken back out and answered `not recorded`
-        instead, because a record that may not be on the disk is a certificate nobody can see and
-        nobody can revoke.
+        instead, because a certificate whose record may not be on the disk may open nothing once
+        KeePass restarts.
 
         A change whose database KeePass closed inside its save, which an operator's trigger on
         saving or another plugin's handler can do, gets no answer at all: the gate closes the

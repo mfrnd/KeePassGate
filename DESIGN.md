@@ -3353,7 +3353,7 @@ Written down so that it is possible to be wrong about this on purpose rather tha
   node did not survive two copies changing rules apart.
 - **If the synchronous marshal on the pairing path proves unusable**, the issuance ordering needs
   replacing rather than adjusting. The wait is there because handing over a certificate before its
-  record is saved would create a credential nobody can revoke. It is not the only place a request
+  record is saved would tell a client it is paired that can be refused from then on. It is not the only place a request
   thread waits on the UI thread, which this bullet once said: every write waits there the same way,
   for a turn and with a bounded wait (§119), and so does every read now. If that wait cannot be made
   reliable, the alternative is to issue only from the UI thread outright and let the request poll.

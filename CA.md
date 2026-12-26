@@ -553,7 +553,7 @@ carries no such copy.
 Here the consequence is worse than a lost setting, so the design does not merely try to prevent it:
 
 **An admission record is required on every connection, and is where the authorized profiles are read
-from.** A record lost to a failed save, or to the operator answering "Discard
+from.** A record lost to an entry deleted by hand, to a failed save, or to the operator answering "Discard
 changes" makes that certificate **inert**, and the client must pair again. Without the rule, a lost
 record leaves a fully working certificate that nobody can see and nobody can revoke, which is
 fail-open in a design that fails closed everywhere else.
