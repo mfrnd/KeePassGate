@@ -128,8 +128,8 @@ that the value changed in between. It answers the `if_match` of a client without
 `PreconditionFailed`.
 
 **Nothing it hands back prints a value.** The `repr` of an entry, its fields, a field, an
-attachment or a response names what it is and shows none of what it holds, so a log line or a
-traceback carries no secret. A value is printed only by reading it.
+attachment, a resolved string or a response names what it is and shows none of what it holds, so a
+log line or a traceback carries no secret. A value is printed only by reading it.
 
 **Every command takes `-o json`** for a program, such as `pykeepassgate entries -o json | jq`, and
 `plain`, lines for a person, unless told otherwise. Both name a withheld value as withheld rather

@@ -605,11 +605,11 @@ print("withheld:", ", ".join(entry.withheld) or "nothing")
 ```
 
 **Printing an object shows what it is and none of what it holds.** The `repr` and the `str` of an
-entry, of its `fields`, of a field, an attachment, a group or a `transport.Response` state what each
-is, by its names, its size or its status, and print no string an entry holds, no group's notes, no
-attachment's bytes and no answer's body, because a repr is what a log line, a traceback or an
-agent's transcript carries. A value is printed only by reading it, which is a decision somebody
-made in the code that reads it.
+entry, of its `fields`, of a field, an attachment, a group, a `refs.Resolved` or a
+`transport.Response` state what each is, by its names, its size or its status, and print no string
+an entry holds, no group's notes, no attachment's bytes and no answer's body, because a repr is what
+a log line, a traceback or an agent's transcript carries. A value is printed only by reading it,
+which is a decision somebody made in the code that reads it.
 
 **A standard field the entry does not carry reads as `""`, and is `NoField` on its own route.**
 `entry.username` and the rest of the five read a string the entry does not hold as empty, which is

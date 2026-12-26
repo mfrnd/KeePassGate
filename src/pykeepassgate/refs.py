@@ -48,7 +48,7 @@ make a placeholder out of the text around it.
 from __future__ import annotations
 
 import string
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from . import transport
@@ -226,10 +226,11 @@ class Resolved:
 
     `protected` is about what went into the value as well as where it is stored: a URL holding
     `{REF:P@I:<uuid>}` comes out holding a password, and is protected here though the database
-    does not protect the URL. So is a string the database protects, whatever it names.
+    does not protect the URL. So is a string the database protects, whatever it names. Printed
+    without its value, as everything this client hands back is.
     """
 
-    value: str
+    value: str = field(repr=False)
     protected: bool
 
 

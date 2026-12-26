@@ -186,3 +186,28 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
 
         for text in shown:
             assert SENTINEL not in text, f"a {type(each).__name__} printed a value: {text}"
+
+
+def test_a_resolved_string_prints_whether_it_is_protected_and_not_its_value() -> None:
+    entry = Entry.read(
+        {
+            "uuid": UUID,
+            "group": UUID,
+            "fields": {"Password": SENTINEL, "URL": "https://u:{PASSWORD}@host.example"},
+            "protected": ["Password"],
+            "expires": None,
+        }
+    )
+
+    class Nothing:
+        """No entry is read, since the strings name none."""
+
+        def entry(self, uuid: str, **limit: Any) -> Entry:
+            raise AssertionError(uuid)
+
+    resolved = refs.resolve_entry(Nothing(), entry)
+
+    assert SENTINEL in resolved["URL"].value
+    for printed in (repr(resolved), str(resolved["URL"]), f"{resolved['Password']}"):
+        assert "protected=True" in printed
+        assert SENTINEL not in printed
