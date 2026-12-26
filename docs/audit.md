@@ -308,9 +308,8 @@ aside stop admitting their clients at once. The line has `decision` `kept`, `rea
 kept`, and `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt` as `null`; its
 `database` is the authority the store kept serves, or `null` where it serves none. Three members
 of its own follow, as on the line of a start: `storeKey`, the first characters of the name of the
-key kept; `setAside`, the same of every other key found; and `clients`, how many clients the stores
-under those keys
-admitted, each read as if its key were kept.
+key kept; `setAside`, the same of every other key found; and `clients`, how many clients stopped
+being admitted. A store that an earlier keep or start had set aside adds none.
 
 **A line written by an earlier version of the plugin can hold the whole name of a key.** The whole
 name tells nothing of the key, but a file made with it can set the database's own store aside when
