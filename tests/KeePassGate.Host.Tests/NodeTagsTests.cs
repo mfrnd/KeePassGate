@@ -1253,6 +1253,19 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(unchanged.Ok, Is.True, unchanged.Reason);
             Assert.That(unchanged.Tag, Is.EqualTo(EntryTag()), "and one that holds answers the tag the entry still has");
+            foreach (var same in new[]
+            {
+                _vault.UpdateField(Uuid(_entry), PwDefs.TitleField, "an invented service", held),
+                _vault.UpdateAttachment(Uuid(_entry), "notes.txt", Encoding.UTF8.GetBytes("invented"), held),
+            })
+            {
+                Assert.That(same.Ok, Is.True, same.Reason);
+                Assert.That(same.Tag, Is.EqualTo(EntryTag()));
+            }
+
+            var group = _vault.UpdateGroup(Uuid(_group), "Fictitious", null, Asking(GroupTag()));
+            Assert.That(group.Ok, Is.True, group.Reason);
+            Assert.That(group.Tag, Is.EqualTo(GroupTag()), "and a group's its own");
             Assert.That(_database.Database.HashOfLastIO, Is.EqualTo(before), "having saved nothing");
         }
 

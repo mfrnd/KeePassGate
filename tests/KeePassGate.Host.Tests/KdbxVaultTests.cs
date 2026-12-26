@@ -70,6 +70,12 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_vault.Group(nonsense), Is.Null, nonsense);
                 Assert.That(_vault.Entry(nonsense), Is.Null, nonsense);
             }
+
+            // KeePass reads a character that is no hexadecimal digit as a 0.
+            var entry = new PwEntry(true, true) { Uuid = new PwUuid(MemUtil.HexStringToByteArray("0123456789abcdef0123456789abcdef")) };
+            _database.RootGroup.AddEntry(entry, true);
+            Assert.That(_vault.Entry("0123456789abcdef0123456789abcdef"), Is.Not.Null);
+            Assert.That(_vault.Entry("z123456789abcdef0123456789abcdef"), Is.Null);
         }
 
         [Test]
@@ -113,6 +119,8 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(_vault.Subgroups(outer).Select(g => g.Uuid), Is.EqualTo(new[] { inner }));
             Assert.That(_vault.Subgroups(inner), Is.Empty);
+            Assert.That(_vault.Subgroups(_vault.RootAlias).Select(g => g.Uuid), Has.Member(outer).And.No.Member(inner),
+                "the groups directly inside and no deeper");
 
             var all = _vault.Groups().Select(g => g.Name).ToList();
 
@@ -1070,6 +1078,19 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_deleted_group_is_gone_when_the_database_keeps_no_bin()
+        {
+            _database.Database.RecycleBinEnabled = false;
+            var uuid = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
+
+            Assert.That(_vault.DeleteGroup(uuid, VaultAskings.Free).Ok, Is.True);
+
+            Assert.That(Group(uuid), Is.Null, "out of the tree");
+            Assert.That(_database.Database.DeletedObjects.Select(gone => gone.Uuid.ToHexString()), Has.Member(uuid),
+                "and written down as deleted, so a merge does not bring it back");
+        }
+
+        [Test]
         public void An_update_naming_nothing_changes_nothing_and_saves_nothing()
         {
             // It used to be a full write: nothing was set, and `Touch` moved the modification time,
@@ -1343,8 +1364,11 @@ namespace KeePassGate.Host.Tests
             // destroyed outright was the group's name, its notes and the `KPG` rule on it, which
             // is the part an operator would most want back.
             _database.Database.RecycleBinEnabled = true;
-            var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
+            var parent = Created(_vault.CreateGroup(_vault.RootAlias, "Holding", null));
+            var group = Created(_vault.CreateGroup(parent, "Fictitious", null));
             var uuid = new PwUuid(MemUtil.HexStringToByteArray(group));
+            var before = Group(group).LocationChanged;
+            Thread.Sleep(10);
 
             Assert.That(_vault.DeleteGroup(group, VaultAskings.Free).Ok, Is.True);
 
@@ -1353,6 +1377,8 @@ namespace KeePassGate.Host.Tests
             Assert.That(bin, Is.Not.Null);
             Assert.That(bin.FindGroup(uuid, true), Is.Not.Null, "the group is in the bin, not gone");
             Assert.That(_vault.Group(group), Is.Null, "and out of this API's reach, as an entry is");
+            Assert.That(Group(group).LocationChanged, Is.GreaterThan(before), "the move is stamped, as an entry's is");
+            Assert.That(Group(group).PreviousParentGroup.ToHexString(), Is.EqualTo(parent), "and the group it left kept");
         }
 
         [Test]
@@ -1802,15 +1828,17 @@ namespace KeePassGate.Host.Tests
             Assert.That(removed.LastModificationTime, Is.EqualTo(then), "the entry removed");
         }
 
-        [Test]
-        public void A_change_whose_save_never_lands_leaves_the_database_as_it_was()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_change_whose_save_never_lands_leaves_the_database_as_it_was(bool bin)
         {
             // The whole point of taking a change back out. A caller told the write did not land
             // stops there; the operator's next save would otherwise commit it anyway, under a
             // `uuid` nobody was given. Every shape of change is here because each takes itself back
             // a different way, and one that forgot how would leave the tree holding something
-            // nobody meant to put in it.
-            _database.Database.RecycleBinEnabled = true;
+            // nobody meant to put in it. A removal takes itself back in two ways, out of the bin
+            // and out of the record of deleted objects.
+            _database.Database.RecycleBinEnabled = bin;
             var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
             var entry = Created(_vault.CreateEntry(group, Named("an invented service"), VaultExpiry.At(Moment)));
 

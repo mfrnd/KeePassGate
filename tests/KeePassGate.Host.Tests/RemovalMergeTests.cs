@@ -238,6 +238,89 @@ namespace KeePassGate.Host.Tests
             Assert.That(_shared.LastModificationTime, Is.EqualTo(group.LastModificationTime));
         }
 
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void The_bin_a_synchronize_does_not_keep_stays_out_of_reach_with_what_it_holds(bool intoHere, bool hereLater)
+        {
+            // Each copy removes an entry of its own, which makes and records a bin there, and
+            // KeePass's merge keeps the bin whose setting changed last. The other bin is an
+            // ordinary group to KeePass from then on.
+            var bins = new List<PwGroup>();
+            var removed = new List<string>();
+            foreach (var copy in new[] { _here, _elsewhere })
+            {
+                var vault = Vault(copy);
+                var made = vault.CreateEntry(
+                    _shared.Uuid.ToHexString(), new Dictionary<string, string> { { PwDefs.TitleField, "an invented service" } }).Uuid;
+                Assert.That(vault.DeleteEntry(made, VaultAskings.Free).Ok, Is.True);
+                removed.Add(made);
+                bins.Add(KdbxVault.Bin(copy.Database, copy.Database.RootGroup));
+                copy.Database.RecycleBinChanged = _made.AddMinutes((copy == _here) == hereLater ? 6 : 5);
+            }
+
+            var merged = Synchronize(intoHere);
+
+            var reached = Vault(intoHere ? _here : _elsewhere);
+            Assert.That(merged.RecycleBinUuid, Is.EqualTo(bins[hereLater ? 0 : 1].Uuid));
+            foreach (var bin in bins)
+            {
+                Assert.That(merged.RootGroup.FindGroup(bin.Uuid, true), Is.Not.Null, "the merge brought both");
+                Assert.That(reached.Group(Hex(bin)), Is.Null);
+            }
+
+            foreach (var entry in removed)
+            {
+                Assert.That(reached.Entry(entry), Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_change_whose_save_synchronizes_and_saves_again_is_answered_as_landed()
+        {
+            // An operator's trigger that synchronizes on every save runs inside the writer's own,
+            // `DESIGN.md` §119.
+            var elsewhere = new PwEntry(true, true);
+            elsewhere.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "written on the other copy"));
+            Find(_elsewhere, _shared).AddEntry(elsewhere, true);
+            var saves = 0;
+            var vault = new KdbxVault(
+                _here.Database,
+                new DatabaseWriter(
+                    CurrentThread.Instance,
+                    database =>
+                    {
+                        saves++;
+                        database.Save(null);
+                        Synchronize(true);
+                        database.Save(null);
+                    },
+                    null,
+                    null,
+                    null),
+                TestTags.Fixed,
+                null);
+
+            var fields = new Dictionary<string, string> { { PwDefs.TitleField, "written by a client" } };
+            var written = vault.UpdateEntry(Hex(_entry), fields, VaultAskings.Free);
+
+            Assert.That(written.Ok, Is.True, written.Reason);
+            Assert.That(saves, Is.EqualTo(1));
+            Assert.That(_entry.Strings.ReadSafe(PwDefs.TitleField), Is.EqualTo("written by a client"));
+            Assert.That(Find(_here, elsewhere), Is.Not.Null);
+            Assert.That(_here.Database.Modified, Is.False);
+        }
+
+        private static KdbxVault Vault(TemporaryDatabase copy)
+        {
+            return new KdbxVault(
+                copy.Database,
+                new DatabaseWriter(CurrentThread.Instance, database => database.Save(null), null, null, null),
+                TestTags.Fixed,
+                null);
+        }
+
         private PwDatabase Synchronize(bool intoHere)
         {
             var target = intoHere ? _here.Database : _elsewhere.Database;
