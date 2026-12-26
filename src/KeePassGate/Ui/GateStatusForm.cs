@@ -607,8 +607,9 @@ namespace KeePassGate.Ui
         /// startup and never rebound, so this is the sentence that has to carry both halves: what
         /// went wrong, and what mends it. Starting KeePass again is needed and is not enough: a port
         /// Windows has reserved, or one a program goes on holding, is refused at the next start the
-        /// same way. The other half matters as much: nothing else about the plugin has stopped, and an operator who reads "not
-        /// listening" and closes the window would never find out that everything on it still works.
+        /// same way. The other half matters as much: nothing else about the plugin has stopped, and
+        /// an operator who reads "not listening" and closes the window would never find out that
+        /// everything on it still works.
         /// </remarks>
         public static string Advice(IGateStatus gate)
         {

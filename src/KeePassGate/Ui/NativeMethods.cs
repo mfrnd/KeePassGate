@@ -121,7 +121,10 @@ namespace KeePassGate.Ui
         /// <summary>The message answering the window of a list's own tooltips.</summary>
         private const int GetRowTips = 0x104E;
 
-        /// <summary>The message setting a time of a tooltip window, and the number of the time a tooltip stays.</summary>
+        /// <summary>
+        /// The message setting a time of a tooltip window, and the number of the time a tooltip
+        /// stays.
+        /// </summary>
         private const int SetDelayTime = 0x0403;
         private const int AutoPopTime = 2;
 

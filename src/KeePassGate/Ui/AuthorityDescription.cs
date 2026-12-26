@@ -163,7 +163,10 @@ namespace KeePassGate.Ui
         /// <summary>The line under a store held back that only a store started again lifts here.</summary>
         public const string StartLine = AuthorityService.StartMakesRoom;
 
-        /// <summary>The line under a store a later release wrote into, on this page and on the Store page, `STORE.md` §652.</summary>
+        /// <summary>
+        /// The line under a store a later release wrote into, on this page and on the Store page,
+        /// `STORE.md` §652.
+        /// </summary>
         public const string UpdateLine = "Updating the plugin lifts this.";
 
         /// <summary>The same where the page offers a start, for an operator staying on the older plugin.</summary>

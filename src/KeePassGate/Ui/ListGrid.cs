@@ -68,8 +68,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The action that opens the menu: given the point on the screen the pointer asked at, or null when the
-        /// keyboard asked. Null on a list with no menu.
+        /// The action that opens the menu: given the point on the screen the pointer asked at, or
+        /// null when the keyboard asked. Null on a list with no menu.
         /// </summary>
         public Action<Point?> MenuAsked { get; set; }
 

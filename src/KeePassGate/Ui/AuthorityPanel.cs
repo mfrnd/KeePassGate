@@ -930,7 +930,8 @@ namespace KeePassGate.Ui
         /// entered again, what the clients lose where any is counted, and how many store keys it
         /// sets aside where several stand.
         /// </summary>
-        /// <param name="cost">The line counting the clients that would have to pair again, or null where none is counted.</param>
+        /// <param name="cost">The line counting the clients that would have to pair again, or null
+        /// where none is counted.</param>
         /// <param name="standing">How many store keys stand.</param>
         public static string StartAgainQuestion(string cost, int standing)
         {
@@ -2863,9 +2864,9 @@ namespace KeePassGate.Ui
         /// carrying this authority's own host certificate, or a certificate not valid yet, was
         /// listed as a client admitted until next year: a page promising access nobody has. Such
         /// records arrive by a merge or a partial restore carrying records past the authority that
-        /// made sense of them, by a file edited by hand, and, for the dates, by a clock that is wrong on one of two machines
-        /// sharing a file. The last date, the end, is the one the list shows, and it says
-        /// "expired" through `CertificateValidity` as the gate does.
+        /// made sense of them, by a file edited by hand, and, for the dates, by a clock that is
+        /// wrong on one of two machines sharing a file. The last date, the end, is the one the list
+        /// shows, and it reads "expired" through `CertificateValidity` as the gate does.
         ///
         /// **An absent, damaged or undecided authority makes every record a stranger**, and that
         /// is an answer rather than a gap: nothing is served for such a database at all, so no

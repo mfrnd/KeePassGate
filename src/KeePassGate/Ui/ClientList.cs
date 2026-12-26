@@ -1353,8 +1353,8 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// Broken into lines here, the sentences folded, which `Tooltips.Laid` leaves as they are,
-        /// because a key is sixty-four characters with no space to fold at, and one folded onto a line of its own
-        /// would leave its label behind.
+        /// because a key is sixty-four characters with no space to fold at, and one folded onto a
+        /// line of its own would leave its label behind.
         ///
         /// **The name first**, because the column cuts a long name and a cell with a tip of its own
         /// never shows its cut value whole: two programs named alike but for their last characters

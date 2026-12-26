@@ -162,7 +162,10 @@ namespace KeePassGate.Ui
         /// <summary>The groups the operator chose to release, by identifier; none until Release is pressed.</summary>
         public IReadOnlyList<string> Chosen { get; private set; } = Array.Empty<string>();
 
-        /// <summary>A group as the list names it: its name, <see cref="Nameless"/> or <see cref="Gone"/>, and the first characters of its identifier.</summary>
+        /// <summary>
+        /// A group as the list names it: its name, <see cref="Nameless"/> or <see cref="Gone"/>,
+        /// and the first characters of its identifier.
+        /// </summary>
         public static string Named(ReleaseBinRow row)
         {
             if (row == null)
