@@ -54,7 +54,7 @@ namespace KeePassGate.Audit
     ///
     /// **It asks for the right to append and no other**, so it goes on working on a file an
     /// administrator has made append only, where it can no longer set the file aside. See
-    /// <see cref="Append"/>. That is an arrangement it works under rather than a protection it
+    /// `PluginFiles.Append`. That is an arrangement it works under rather than a protection it
     /// gives, since code running as the user is conceded throughout. **And it sets the file aside
     /// only where the ACLs let it, whatever privileges the account holds**, which
     /// `PluginFiles.SetAside` is about.
@@ -98,6 +98,8 @@ namespace KeePassGate.Audit
         /// bound never grows it.
         /// </remarks>
         public const int QueueBound = 1000;
+
+        private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
         private readonly string _path;
         private readonly IGateLog _log;
@@ -434,7 +436,7 @@ namespace KeePassGate.Audit
 
             try
             {
-                Roll();
+                PluginFiles.SetAside(_path, RollAt);
 
                 if (_rollReported)
                 {
@@ -471,7 +473,7 @@ namespace KeePassGate.Audit
                 var torn = _reported
                     ? PluginFiles.EndsInsideLine(_path, true)
                     : !_appended && PluginFiles.EndsInsideLine(_path, false);
-                Append(torn ? Environment.NewLine + whole : whole);
+                PluginFiles.Append(_path, Utf8.GetBytes(torn ? Environment.NewLine + whole : whole));
             }
             catch (Exception error) when (Expected.OfStorage(error))
             {
@@ -651,43 +653,6 @@ namespace KeePassGate.Audit
             {
                 seen[key] = at;
             }
-        }
-
-        /// <summary>Adds text to the end of the file, asking for the right to append and no other.</summary>
-        /// <remarks>
-        /// **So that it works on a file an administrator has made append only.** Such a file gives
-        /// the account KeePass runs as the right to append and nothing else, beside the two rights
-        /// Windows asks for on every open, synchronize and read attributes. `File.AppendAllText`,
-        /// which this used, opens with `FileAccess.Write`, every write right at once: on that file
-        /// it was refused, and every decision went unrecorded for as long as the plugin ran. A
-        /// stream asking for `FileSystemRights.AppendData` alone is let in, and writes at the end.
-        /// Measured on .NET Framework 4.8 and pinned by
-        /// `A_file_that_allows_only_appending_refuses_AppendAllText_and_takes_the_append_right_alone`.
-        ///
-        /// It asks for no more on an ordinary file either, since appending is all this does. The
-        /// file is shared for reading, as `File.AppendAllText` shared it, so that whatever follows
-        /// the log can go on reading it.
-        /// </remarks>
-        private void Append(string text)
-        {
-            var bytes = new UTF8Encoding(false).GetBytes(text);
-
-            using (var stream = new FileStream(
-                       _path, FileMode.Append, FileSystemRights.AppendData, FileShare.Read, 4096, FileOptions.None))
-            {
-                stream.Write(bytes, 0, bytes.Length);
-            }
-        }
-
-        private void Roll()
-        {
-            var file = new FileInfo(_path);
-            if (!file.Exists || file.Length < RollAt)
-            {
-                return;
-            }
-
-            PluginFiles.SetAside(_path);
         }
 
         private static string Decisions(int count)

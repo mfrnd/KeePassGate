@@ -22,7 +22,8 @@ By default, under this Windows account:
 ```
 
 which is usually `C:\Users\<account>\AppData\Local\KeePassGate\audit.jsonl`. The directory is made
-the first time a decision is recorded.
+the first time a decision is recorded. Every KeePass of the account that loads the plugin writes
+this file, two running at the same time as well.
 
 **Not beside the database**, and not inside it. A `.kdbx` is often on a share or in a synced folder,
 and a record of which program read which entry does not belong in either. Keeping it inside the

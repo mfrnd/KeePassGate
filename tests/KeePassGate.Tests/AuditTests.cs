@@ -347,7 +347,7 @@ namespace KeePassGate.Tests
 
             Assert.Throws<UnauthorizedAccessException>(() => File.AppendAllText(path, "refused\n"));
 
-            Append(path, "appended\n");
+            PluginFiles.Append(path, Encoding.UTF8.GetBytes("appended\n"));
 
             Assert.Throws<UnauthorizedAccessException>(() => File.ReadAllText(path),
                 "and the account cannot read back what it wrote, which is what such a file is for");
@@ -355,7 +355,7 @@ namespace KeePassGate.Tests
             // The synchronize right is not optional. Without it even the append right alone is
             // refused, which is what an administrator writing the ACL by hand has to know.
             FileAcls.Allow(path, FileSystemRights.AppendData);
-            Assert.Throws<UnauthorizedAccessException>(() => Append(path, "refused too\n"));
+            Assert.Throws<UnauthorizedAccessException>(() => PluginFiles.Append(path, Encoding.UTF8.GetBytes("refused too\n")));
 
             FileAcls.Allow(path, FileSystemRights.FullControl);
             Assert.That(File.ReadAllText(path), Is.EqualTo("first\nappended\n"));
@@ -522,17 +522,6 @@ namespace KeePassGate.Tests
             return answer;
         }
 
-        /// <summary>Appends the way the audit does, asking for the right to append and no other.</summary>
-        private static void Append(string path, string text)
-        {
-            using (var stream = new FileStream(
-                       path, FileMode.Append, FileSystemRights.AppendData, FileShare.Read, 4096, FileOptions.None))
-            {
-                var bytes = Encoding.UTF8.GetBytes(text);
-                stream.Write(bytes, 0, bytes.Length);
-            }
-        }
-
         [Test]
         public void Decisions_are_appended_one_to_a_line()
         {
@@ -575,7 +564,9 @@ namespace KeePassGate.Tests
             var log = new Fakes.RecordingGateLog();
             var audit = Opened(path, log);
 
+            // Each in a pass of its own, so that the file refuses the writer twice.
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", true)));
+            Written(audit);
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", false)));
             Written(audit);
 
@@ -624,7 +615,13 @@ namespace KeePassGate.Tests
 
             Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(2),
                 "the next failure is reported in its own turn");
-            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(2), "and the lines around them were written");
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+
+            Assert.That(System.Linq.Enumerable.Last(log.Warnings).Message, Does.Contain("1 decision made"),
+                "with its own cost and nothing of the earlier outage's");
+            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(3), "and the lines around them were written");
         }
 
         [Test]

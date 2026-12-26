@@ -322,7 +322,9 @@ namespace KeePassGate.Tests
             File.WriteAllText(blocker, string.Empty);
             var log = Opened(Paths.Join(blocker, "gate.log"));
 
+            // Each in a pass of its own, so that the file refuses the writer twice.
             Assert.DoesNotThrow(() => log.Info("one"));
+            Written(log);
             Assert.DoesNotThrow(() => log.Info("two"));
             Written(log);
 
@@ -435,7 +437,7 @@ namespace KeePassGate.Tests
                     path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)),
                 Is.EqualTo(RefusedText.Length),
                 "the default buffer no longer writes a refused text as it is disposed");
-            Assert.That(GrowthAfterARefusedWrite(TraceGateLog.Appending), Is.Zero,
+            Assert.That(GrowthAfterARefusedWrite(PluginFiles.Appending), Is.Zero,
                 "the log's stream wrote a refused text as it was disposed");
         }
 
@@ -651,6 +653,17 @@ namespace KeePassGate.Tests
             Assert.That(lines[2], Does.Contain("KPG INFO after"));
             Assert.That(_listener.Lines.Count(l => l.Contains("log file not written")), Is.EqualTo(1),
                 "the trace is told once as the failure begins");
+
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                log.Info("held again");
+                Written(log);
+            }
+
+            log.Info("after again");
+            Written(log);
+            Assert.That(File.ReadAllLines(path)[3], Does.Contain("being written again, and 1 line "),
+                "a later failure is counted from the start");
         }
 
         [TestCase("2026-12-22 09:00:00.000Z KPG INFO a line cut sho")]

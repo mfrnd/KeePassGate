@@ -348,7 +348,8 @@ namespace KeePassGate.Diagnostics
         {
             try
             {
-                Roll();
+                PluginFiles.SetAside(_filePath, RollAt);
+                _rollReported = false;
             }
             catch (Exception error) when (Expected.OfStorage(error))
             {
@@ -431,7 +432,7 @@ namespace KeePassGate.Diagnostics
         /// `PluginFiles.EndsInsideLine`, so that its first line is never joined onto what was left.
         /// So does the first pass since the log opened, where the file can be read and ends partway
         /// through a line, which a KeePass that ended in the middle of a write leaves. The stream
-        /// the text goes through keeps none of it back, see <see cref="Appending"/>.
+        /// the text goes through keeps none of it back, `PluginFiles.Append`.
         /// </remarks>
         private void Append(IReadOnlyList<LogLine> lines)
         {
@@ -478,32 +479,7 @@ namespace KeePassGate.Diagnostics
                 }
             }
 
-            var bytes = Utf8.GetBytes(text.ToString());
-
-            using (var stream = Appending(_filePath))
-            {
-                stream.Write(bytes, 0, bytes.Length);
-            }
-        }
-
-        /// <summary>
-        /// The file at <paramref name="path"/>, opened to append to and shared so that a reader
-        /// can watch it while KeePass is running.
-        /// </summary>
-        /// <remarks>
-        /// **A buffer of a single byte**, which every write goes past, so that the text reaches the
-        /// file in the call that writes it and a write the file refuses leaves nothing behind.
-        /// Through a buffer as large as the default, a text shorter than the buffer stayed in it
-        /// when the flush after the write failed, and the stream wrote it as it was disposed: where
-        /// what refused the flush was a byte-range lock let go in between, the text was in the file
-        /// while the log counted its line as missed, and a count the text held was written again
-        /// with the next line. Measured on .NET Framework 4.8.1, and pinned by
-        /// `A_write_the_file_refuses_leaves_nothing_for_the_stream_to_write_as_it_is_disposed`.
-        /// </remarks>
-        internal static FileStream Appending(string path)
-        {
-            return new FileStream(
-                path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1);
+            PluginFiles.Append(_filePath, Utf8.GetBytes(text.ToString()));
         }
 
         /// <summary>
@@ -518,30 +494,6 @@ namespace KeePassGate.Diagnostics
                 "the log file fell behind by more than its queue holds, so " + Lines(dropped) +
                 " logged from " + Moments.Log(first) + " on are not in it",
                 null);
-        }
-
-        /// <summary>
-        /// Sets the file aside once it has reached <see cref="RollAt"/>, keeping one previous file.
-        /// </summary>
-        /// <remarks>
-        /// **It goes by what the ACLs allow, as the audit's does**, through
-        /// `PluginFiles.SetAside`. The log is beside the audit by default, so a directory sealed
-        /// against adding files for an append-only audit holds the log too. There a process with
-        /// the backup and restore privileges enabled set the log aside and then could not make the
-        /// next file, which gave the log up for the session; and wherever the log's own ACL lets
-        /// it be removed, any process lost the previous file to the removal before the rename was
-        /// refused.
-        /// </remarks>
-        private void Roll()
-        {
-            var file = new FileInfo(_filePath);
-            if (!file.Exists || file.Length < RollAt)
-            {
-                return;
-            }
-
-            PluginFiles.SetAside(_filePath);
-            _rollReported = false;
         }
 
         /// <summary>

@@ -2778,6 +2778,15 @@ administrator meant it to, which is the failure the next paragraph already survi
 something the plugin works under and not a control it provides: code running as the user is
 conceded, and what keeps the file append only is an owner that is not the account.
 
+**Every KeePass of the account writes the same audit and the same log**, so each opens either file
+letting the others write it, read it and set it aside. A handle holding the append right alone
+writes at the end as the end is at that moment, and each pass is one write, so lines of two
+processes land whole and beside each other. Opened for the audit without sharing the write, each
+pass that met the other's was lost, and opened for the log with every write right, a later write
+landed on an earlier one. **The file is measured through the handle it is renamed by**, since two
+processes that measured it by its path could both find it full, and the second then renamed the file
+just begun over the file just set aside. `FINDINGS.md` has the measurement of two processes writing.
+
 **And it is set aside by what the ACLs allow, whatever privileges the account holds.** `File.Delete`
 and `File.Move` open what they change for backup, so in a process with the backup and restore
 privileges enabled they pass any ACL, and Git Bash run elevated enables both in every process it
