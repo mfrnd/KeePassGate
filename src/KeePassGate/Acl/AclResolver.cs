@@ -202,8 +202,11 @@ namespace KeePassGate.Acl
         private const string NoRule = "no rule anywhere grants it";
         private const string TooDeep = "the tree is deeper than this walks";
 
-        /// <summary>How many levels a walk from a node's parent has already walked: the node itself.</summary>
-        private const int Edited = 1;
+        /// <summary>
+        /// How many levels a walk has already walked where it starts at the parent of the node the
+        /// question is about: a node being edited, or a node about to be made.
+        /// </summary>
+        private const int FromTheParent = 1;
 
         /// <summary>
         /// What a node under this one inherits: for every profile whose walk from the node given
@@ -237,7 +240,7 @@ namespace KeePassGate.Acl
             // One level already walked: the node being edited, whose own rules the editor holds.
             // Counted from there, `MaxDepth` gives up at the same group `Decide` does rather than
             // one further up, where a grant it would show is one the resolver never reaches.
-            var climb = new Climb(node, Edited);
+            var climb = new Climb(node, FromTheParent);
 
             for (var index = 0; climb.Reaches(index); index++)
             {
@@ -267,7 +270,7 @@ namespace KeePassGate.Acl
         /// </summary>
         public static AclGrant Arrives(IAclNode above, string profile)
         {
-            return above == null ? AclGrant.Nothing : above.Held(() => Walked(new Climb(above, Edited), profile).Letters);
+            return above == null ? AclGrant.Nothing : above.Held(() => Walked(new Climb(above, FromTheParent), profile).Letters);
         }
 
         /// <summary>Whether these profiles may do this to this entry's fields.</summary>
@@ -350,6 +353,7 @@ namespace KeePassGate.Acl
             }
 
             var climb = new Climb(node, 0);
+            var making = new Climb(node, FromTheParent);
             var grants = new List<KeyValuePair<string, AclGrant>>();
             AclDecision granted = null;
             AclDecision refusal = null;
@@ -365,7 +369,7 @@ namespace KeePassGate.Acl
                         continue;
                     }
 
-                    var decision = Decide(climb, profile, verb, AclReach.Fields);
+                    var decision = Decide(verb == AclVerb.Create ? making : climb, profile, verb, AclReach.Fields);
                     if (decision.Permitted)
                     {
                         verbs.Add(verb);
@@ -461,7 +465,9 @@ namespace KeePassGate.Acl
 
         private static AclDecision First(IAclNode node, IEnumerable<string> held, AclVerb verb, AclReach reach)
         {
-            var climb = new Climb(node, 0);
+            // The node a client makes stands a level further from the rule, and has to be within reach
+            // of it as well, or its maker could neither list it nor remove it.
+            var climb = new Climb(node, verb == AclVerb.Create ? FromTheParent : 0);
             AclDecision refusal = null;
 
             foreach (var decision in held.Select(profile => Decide(climb, profile, verb, reach)))

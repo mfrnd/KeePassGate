@@ -1126,6 +1126,8 @@ view of an entry, what a client may do at a node, and what the editor shows as a
 **This reverses a walk that read a document at each node and stopped at the first that named
 the profile**, with nothing recorded and nothing cut: under it a rule taken off in a copy and
 a rule widened above it in another gave, once the copies met, what neither copy had given.
+The walk reads 64 nodes at most, and a create is asked a level short of that, so that the client
+reaches what it made.
 
 **Each profile is resolved on its own, and then they are combined with or.** A client holding two
 profiles is permitted when either of them is. Resolving them together would let the nearest rule

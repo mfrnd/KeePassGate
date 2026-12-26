@@ -128,7 +128,7 @@ namespace KeePassGate.Tests
             Assert.That(root.Reads, Is.EqualTo(1));
 
             Assert.That(AclResolver.DecideAny(node, profiles).Permitted, Is.True);
-            Assert.That(root.Reads, Is.EqualTo(2));
+            Assert.That(root.Reads, Is.EqualTo(3), "once for what may be made here, and once for the rest");
         }
 
         [Test]
@@ -368,6 +368,25 @@ namespace KeePassGate.Tests
             Assert.That(decision.Permitted, Is.False);
             Assert.That(decision.Reason, Does.Contain("deeper"));
             Assert.That(AclResolver.Arrives(looping, "reader").Count, Is.Zero);
+        }
+
+        [Test]
+        public void Nothing_is_created_beyond_the_reach_of_the_rule_that_allows_it()
+        {
+            var last = TestNode.Root("root").Granting("reader", AclVerb.Create, AclVerb.List);
+            for (var level = 2; level < AclResolver.MaxDepth; level++)
+            {
+                last = last.Child("a group");
+            }
+
+            Assert.That(AclResolver.Permits(last, Reader, AclVerb.Create), Is.True);
+
+            var made = last.Child("made in it");
+            Assert.That(AclResolver.Permits(made, Reader, AclVerb.List), Is.True);
+            Assert.That(AclResolver.Decide(made, Reader, AclVerb.Create).Reason, Does.Contain("deeper"));
+            Assert.That(
+                AclResolver.DecideAny(made, Reader).Grants.Single().Value, Is.EqualTo(new[] { AclVerb.List }),
+                "and a client asking what it may do there is told the same");
         }
 
         [Test]
