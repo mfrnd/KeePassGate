@@ -198,16 +198,17 @@ jobs:
       - name: the uploads landed
         env:
           GH_TOKEN: ${{ github.token }}
-          SARIF_IDS: ${{ steps.csharp.outputs.sarif-id }} ${{ steps.python.outputs.sarif-id }} ${{ steps.actions.outputs.sarif-id }}
+          CSHARP: ${{ steps.csharp.outputs.sarif-id }}
+          PYTHON: ${{ steps.python.outputs.sarif-id }}
+          ACTIONS: ${{ steps.actions.outputs.sarif-id }}
         run: |
-          for id in $SARIF_IDS; do
-            url="repos/$GITHUB_REPOSITORY/code-scanning/sarifs/$id"
-            status=$(gh api "$url" --jq .processing_status)
-            [ "$status" = complete ] || { echo "::error::upload $id ended as $status"; exit 1; }
-            for analyses in $(gh api "$url" --jq '.analyses_url // empty'); do
-              error=$(gh api "$analyses" --jq '[.[] | select(.error != "")] | .[0].error // empty')
-              [ -z "$error" ] || { echo "::error::an analysis of upload $id failed: $error"; exit 1; }
-            done
+          for id in "$CSHARP" "$PYTHON" "$ACTIONS"; do
+            [ -n "$id" ] || { echo "::error::an upload was given no id"; exit 1; }
+            upload=$(gh api "repos/$GITHUB_REPOSITORY/code-scanning/sarifs/$id")
+            analyses=$(jq -r 'select(.processing_status == "complete") | .analyses_url // empty' <<< "$upload")
+            [ -n "$analyses" ] || { echo "::error::upload $id ended as $upload"; exit 1; }
+            error=$(gh api "$analyses" --jq '[.[] | select(.error != "")] | .[0].error // empty')
+            [ -z "$error" ] || { echo "::error::an analysis of upload $id failed: $error"; exit 1; }
             echo "upload $id landed"
           done
 
