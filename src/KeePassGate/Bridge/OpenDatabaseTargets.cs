@@ -1040,7 +1040,7 @@ namespace KeePassGate.Bridge
             var kept = false;
             try
             {
-                target = new MaterialTarget(database, authority, _writer, _hold, _log, readings, standing);
+                target = new MaterialTarget(database, authority, _writer, _hold, _log, readings);
 
                 var path = PathOf(database);
 
@@ -1638,26 +1638,20 @@ namespace KeePassGate.Bridge
             private readonly KdbxVault _vault;
             private readonly NodeTags _tags;
             private readonly StoreReadings _store;
-            private readonly string _servedEntry;
-            private readonly StoreVersion _servedVersion;
 
             // The cache holds the first of these; `Current` takes one more per caller.
             private int _holders = 1;
 
             /// <summary>A target serving this authority's material for this database.</summary>
             /// <param name="readings">The readings of the database's store, which the cache keeps and lets go.</param>
-            /// <param name="served">The authority's record this serves, by its entry and its version.</param>
             public MaterialTarget(
                 PwDatabase database,
                 AuthorityReading reading,
                 DatabaseWriter writer,
                 IReadHold hold,
                 IGateLog log,
-                StoreReadings readings,
-                FoundRecord served)
+                StoreReadings readings)
             {
-                _servedEntry = served.Hex;
-                _servedVersion = served.Form.Version;
                 _database = database;
                 _reading = reading;
                 _hold = hold;
@@ -1999,7 +1993,9 @@ namespace KeePassGate.Bridge
             /// connection holds its target for as long as it lasts, and a renewal's lasts as long
             /// as the operator takes, so the authority can be recreated or deleted underneath it.
             /// Answered as no admission, so a renewal asking again after its dialog issues nothing
-            /// under an authority the database has let go of.
+            /// under an authority the database has let go of. **Asked by the authority's `id`, as every
+            /// write asks it**, and not by the objects its record is held in, which a synchronize
+            /// replaces with others of the same text.
             ///
             /// **One read step, so the authority, its retirement, the admission and the profiles
             /// the database names are read from one tree.** Read with nothing held, a lookup on a
@@ -2026,26 +2022,10 @@ namespace KeePassGate.Bridge
                 }
 
                 var reading = _store.Now(database, database.RootGroup);
-                var record = Served(reading) ? StoreAdmissions.Admitted(reading, admissionKey) : null;
+                var record = StoreReadings.Serves(reading, _databaseId)
+                    ? StoreAdmissions.Admitted(reading, admissionKey)
+                    : null;
                 return record == null ? null : new Admitted(record, ProfileNames.Of(reading).Names, reading.InForce);
-            }
-
-            /// <summary>
-            /// True while the store, as this hold read it, serves this target's authority: whole,
-            /// frozen or not, with this authority standing alone, in the very entry and version it
-            /// was built from.
-            /// </summary>
-            /// <remarks>
-            /// No document is parsed here, at every connection: a record whose version is another
-            /// object, retired, beside a deletion record, or beside another authority answers no,
-            /// and the next `Current` builds what the store holds then.
-            /// </remarks>
-            private bool Served(StoreReading reading)
-            {
-                return reading.IsWhole
-                       && reading.Answering.Count == 1
-                       && string.Equals(reading.Answering[0].Hex, _servedEntry, StringComparison.Ordinal)
-                       && reading.Answering[0].Form.Version.Same(_servedVersion);
             }
         }
     }

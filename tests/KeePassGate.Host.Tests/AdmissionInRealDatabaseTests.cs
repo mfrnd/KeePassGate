@@ -319,6 +319,31 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_connection_held_across_a_synchronize_with_nothing_new_keeps_its_admission()
+        {
+            // KeePass's merge takes the other copy of an entry whose time is the same, and with it
+            // other objects holding the same text. The database is opened from its file first,
+            // whose times are whole seconds.
+            _admissions.Write(AdmissionRecord.For(_client, DateTimeOffset.UtcNow, new[] { "ops" }, StoredAdmissions.AnyIssuer));
+            _database.SaveCloseAndReopen();
+
+            var databases = new[] { _database.Database }.ToList();
+            using (var targets = new OpenDatabaseTargets(delegate { return databases; }, NullGateLog.Instance))
+            using (var held = targets.Current().Single())
+            {
+                Assume.That(held.Admission(CertificateDigest.Of(_client)), Is.Not.Null);
+
+                _database.ReadTheFile(file =>
+                {
+                    _database.Database.MergeIn(file, KeePassLib.PwMergeMethod.Synchronize, null);
+                    return true;
+                });
+
+                Assert.That(held.Admission(CertificateDigest.Of(_client)), Is.Not.Null);
+            }
+        }
+
+        [Test]
         public void A_client_whose_database_closed_under_its_connection_is_told_it_is_locked()
         {
             // KeePass empties the database before it says why, so a connection resolved a moment
