@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import errno
 import hashlib
@@ -1133,6 +1134,99 @@ def test_naming_the_identity_twice_is_an_argument_error(tmp_path: Path) -> None:
         cli.main(["identity", "--profile", "work", "--directory", str(tmp_path / "kept")])
 
     assert raised.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["pair", "--name", "agent", "invented-secret"],
+        ["add", "--title", "x", "--password", "invented-secret"],
+        ["add", "--title", "x", "--password=invented-secret"],
+        ["add-field", "7b1c", "Token", "invented\nsecret"],
+        ["add", "--title", "x", "--p=invented-secret"],
+    ],
+    ids=[
+        "an invitation",
+        "after a switch",
+        "given to a switch",
+        "a value of two lines",
+        "to a name cut short",
+    ],
+)
+def test_text_the_command_line_has_no_place_for_is_not_repeated(
+    command: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main(command)
+
+    assert raised.value.code == 2
+    error = capsys.readouterr().err
+    assert "invented" not in error.split("error:")[1]
+    assert error.endswith("...\n")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["invented-secret"], ["groups", "-o", "invented-secret"], ["invented (choose from x)"]],
+    ids=["in the command's place", "to an option with choices", "with the words of the refusal"],
+)
+def test_text_that_is_none_of_the_choices_is_not_repeated(
+    command: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main(command)
+
+    assert raised.value.code == 2
+    refusal = capsys.readouterr().err.split("error:")[1]
+    assert "invented" not in refusal
+    assert "invalid choice (choose from" in refusal
+
+
+def test_no_option_repeats_a_text_it_cannot_convert() -> None:
+    # A refusal goes to standard error, where a log keeps it, whatever option the secret came after.
+    commands = cli._parser()._subparsers
+    assert commands is not None
+    choices = commands._group_actions[0].choices
+    assert isinstance(choices, dict)
+    converters = {
+        action.type
+        for command in choices.values()
+        for action in (*command._actions, *_nested(command))
+        if action.type is not None and action.type is not Path
+    }
+    assert len(converters) >= 10
+
+    refused = set()
+    for convert in converters:
+        for text in (
+            "",
+            "invented secret",
+            "invented\ud800=x",
+            "987654321987",
+            "-987654321987",
+            "9" * 5000,
+            "2031-02-03T04:05:06.987654",
+            "9999-12-31T23:00:00.987654-05:00",
+        ):
+            assert callable(convert)
+            try:
+                convert(text)
+            except argparse.ArgumentTypeError as refusal:
+                refused.add(convert)
+                assert not re.search("invented|98765|99999", str(refusal))
+
+    assert refused == converters
+
+
+def _nested(parser: argparse.ArgumentParser) -> list[argparse.Action]:
+    """The options of the commands below a command, as `head` has one for each kind of node."""
+    return [
+        action
+        for each in parser._actions
+        if isinstance(each.choices, dict)
+        for command in each.choices.values()
+        for action in command._actions
+    ]
 
 
 @pytest.mark.parametrize(

@@ -1241,6 +1241,10 @@ found something and failed all the same prints what it found as well, and the se
 code 1 beside it: `renew` that kept the certificate before, whose document names it, `revoke` whose
 files would not all go, whose document names no `removed`, and `status` answered `ok: false`, which
 prints `not serving` in place of `serving`.
+
+**A refused argument is named by its option and never repeated**, since it may be a secret typed
+in the wrong place. An option is given by its whole name.
+
 Ctrl+C, the way out of the wait `pair` and `renew` spend on the operator, ends a command with the
 line `interrupted` and exit code 130, as a shell has it, and a reader that stops reading, as
 `head -1` does, ends it with exit code 1 and nothing more on standard error. Standard output that

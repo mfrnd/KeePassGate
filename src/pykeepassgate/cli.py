@@ -51,7 +51,6 @@ import getpass
 import importlib
 import io
 import json
-import math
 import os
 import re
 import sys
@@ -60,7 +59,7 @@ import warnings
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal, TextIO, TypedDict
+from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
 from .client import IDENTITY_PATH, STATUS_PATH, _naming_renewal, _segment
@@ -354,8 +353,33 @@ def _warned(
         return
 
 
+class _Parser(argparse.ArgumentParser):
+    """A parser that repeats no text it was given, but the names of options.
+
+    `--password hunter2` is a secret given to a switch, and `argparse` quotes the text it could
+    not place on standard error, where a log keeps it. The converters of the options below refuse
+    a text in the same way, by the form it lacks. An option is named in full, since a shortened
+    name `argparse` cannot tell from another is quoted with its value.
+    """
+
+    def __init__(self, **options: Any) -> None:
+        """Take what `argparse` takes, for the parser of each command as well."""
+        super().__init__(**options, allow_abbrev=False)
+
+    def error(self, message: str) -> NoReturn:
+        """Refuse the command line, exit 2, with `...` for each word that names no option."""
+        message = re.sub(r"(?s)invalid choice: .*\(choose", "invalid choice (choose", message)
+        kind = re.match(r".*?(unrecognized arguments:|ignored explicit argument)", message)
+        if kind is not None:
+            words = message[kind.end() :].split()
+            shown = [word if re.fullmatch(r"--[a-z-]+", word) else "..." for word in words]
+            message = " ".join([kind[0], *shown])
+
+        super().error(message)
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="pykeepassgate",
         description="The reference client for KeePassGate.",
     )
@@ -1103,8 +1127,11 @@ def _condition(text: str) -> str:
     """A tag a write can be made under, refused here as an argument rather than after dialing."""
     try:
         transport.check_condition(text)
-    except ProtocolError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+    except ProtocolError:
+        raise argparse.ArgumentTypeError(
+            "a tag is given as -o json printed it, quotes and all, several with commas between, "
+            "or as *, and a weak tag never matches"
+        ) from None
 
     return text
 
@@ -1244,7 +1271,7 @@ def _addressed(text: str) -> str:
         text.encode("utf-8")
     except UnicodeEncodeError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is text UTF-8 cannot encode, so it names nothing the gate holds"
+            "text UTF-8 cannot encode names nothing the gate holds"
         ) from None
 
     return text
@@ -1288,25 +1315,20 @@ def _host(text: str) -> str:
     """
     try:
         return transport.host_limit(text)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "a host is a name or an address that can be dialed"
+        ) from None
 
 
 def _kilobytes(text: str) -> int:
     """A limit on an answer, refused here as an argument rather than later as a failed call."""
     try:
-        value = int(text)
+        return transport.response_limit(int(text))
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is not a whole number of kilobytes"
+            "a limit is a whole number of kilobytes, 1 or more"
         ) from None
-
-    if value < 1:
-        raise argparse.ArgumentTypeError(
-            f"an answer is read under a limit of 1 kilobyte or more, not {value}"
-        )
-
-    return value
 
 
 def _port(text: str) -> int:
@@ -1316,55 +1338,31 @@ def _port(text: str) -> int:
     connection that failed, exit code 1, which a script cannot tell from a gate that is not there.
     """
     try:
-        value = int(text)
+        return transport.port_number(int(text))
     except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a port number") from None
-
-    if not 0 < value <= 65535:
-        raise argparse.ArgumentTypeError(f"a port is from 1 to 65535, not {value}")
-
-    return value
+        raise argparse.ArgumentTypeError(
+            "a port is a whole number from 1 to 65535"
+        ) from None
 
 
 def _seconds(text: str) -> float:
-    """How long the socket waits, which has to be a finite number of seconds above zero.
-
-    Zero would make the socket non-blocking, so the dial would fail at once and read as nothing
-    listening. A negative number, NaN or infinity is refused by `socket` itself with a
-    `ValueError` or an `OverflowError`, neither of which is a `GateError`, so it would leave
-    `main` as a traceback rather than as an exit code.
-    """
-    value = _finite(text)
-    if value <= 0:
-        raise argparse.ArgumentTypeError(f"a timeout is more than zero seconds, not {text}")
-
-    return value
+    """The socket's own timeout, refused here as an argument where the library refuses it."""
+    try:
+        return transport.connection_limit(float(text))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "a timeout is a finite number of seconds above zero"
+        ) from None
 
 
 def _budget(text: str) -> float:
-    """How long a refusal may be waited out: a finite number of seconds, where zero waits none.
-
-    NaN compares false with every delay, so a budget of NaN would never be spent and a refusal
-    would be asked again forever; a negative one would read as a decision it is not.
-    """
-    value = _finite(text)
-    if value < 0:
-        raise argparse.ArgumentTypeError(f"a budget is zero or more seconds, not {text}")
-
-    return value
-
-
-def _finite(text: str) -> float:
-    """A number of seconds that is a number, before either kind of timeout asks anything more."""
+    """The seconds a refusal may be waited out, a finite number of them, where zero waits none."""
     try:
-        value = float(text)
+        return transport.retry_limit("a budget", float(text)) or 0.0
     except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a number of seconds") from None
-
-    if not math.isfinite(value):
-        raise argparse.ArgumentTypeError(f"{text!r} is not a finite number of seconds")
-
-    return value
+        raise argparse.ArgumentTypeError(
+            "a budget is a finite number of seconds, zero or more"
+        ) from None
 
 
 def _days(text: str) -> timedelta:
@@ -1373,31 +1371,31 @@ def _days(text: str) -> timedelta:
     The library refuses one it will not ask for with a `ValueError`, which is not a `GateError`
     and would leave `main` as a traceback. The bounds are the library's, read rather than copied.
     """
-    try:
-        days = int(text)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number of days") from None
+    shortest, longest = api.SHORTEST_LIFETIME, api.LONGEST_LIFETIME
+    with contextlib.suppress(ValueError, OverflowError):
+        lifetime = timedelta(days=int(text))
+        if shortest <= lifetime <= longest:
+            return lifetime
 
-    shortest, longest = api.SHORTEST_LIFETIME.days, api.LONGEST_LIFETIME.days
-    if not shortest <= days <= longest:
-        raise argparse.ArgumentTypeError(
-            f"a certificate lasts from {shortest} to {longest} days, not {days}"
-        )
-
-    return timedelta(days=days)
+    raise argparse.ArgumentTypeError(
+        f"a certificate lasts a whole number of days from {shortest.days} to {longest.days}"
+    )
 
 
 def _profile(text: str) -> str:
     """A stored identity's name, refused here as an argument rather than joined as a path.
 
-    The library says what a profile's name is, and this asks it rather than keeping a copy of the
-    rule: a separator or `..` stored the identity beside the others, and an absolute path
+    The library decides what a profile's name is, and this asks it rather than keeping a copy of
+    the rule: a separator or `..` stored the identity beside the others, and an absolute path
     somewhere else altogether, where `identity` read it back as though it were a profile.
     """
     try:
         api.default_directory(text)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "not a profile's name, which is ASCII letters, digits, hyphens and underscores alone, "
+            "and no name Windows keeps for a device: a path goes to --directory"
+        ) from None
 
     return text
 
@@ -1415,11 +1413,11 @@ def _expiry(text: str) -> datetime | Literal["auto"]:
         when = datetime.fromisoformat(text)
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is neither auto nor a moment such as 2031-02-03T04:05:06Z"
+            "an expiry is a moment such as 2031-02-03T04:05:06Z, or a word --help names"
         ) from None
 
     if when.utcoffset() is None:
-        raise argparse.ArgumentTypeError(f"{text!r} names no time zone; end it with Z for UTC")
+        raise argparse.ArgumentTypeError("the moment names no time zone; end it with Z for UTC")
 
     # Moved to UTC here as well as in the library, whose `ValueError` would otherwise leave `main`
     # as a traceback: `9999-12-31T23:00:00-05:00` is a moment in the year 10000 there.
@@ -1427,7 +1425,7 @@ def _expiry(text: str) -> datetime | Literal["auto"]:
         when.astimezone(UTC)
     except OverflowError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} falls outside the years 1 to 9999 in UTC, which is where it is sent"
+            "the moment falls outside the years 1 to 9999 in UTC, which is where it is sent"
         ) from None
 
     return when
@@ -2501,9 +2499,7 @@ def _custom(arguments: argparse.Namespace) -> list[tuple[str, str | None, bool]]
     names: set[str] = set()
     for name, _, _ in given:
         if name in names:
-            _report(
-                f"add names the field {name!r} twice, and an entry holds a name once",
-            )
+            _report("add names one field twice, and an entry holds a name once")
             return None
 
         names.add(name)

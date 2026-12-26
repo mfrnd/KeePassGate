@@ -672,7 +672,7 @@ def test_add_refuses_a_custom_field_named_twice_before_anything_is_sent(
     assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
 
     assert gate.requests == []
-    assert "'region' twice" in capsys.readouterr().err
+    assert "names one field twice" in capsys.readouterr().err
 
 
 def test_a_protected_field_given_as_its_name_alone_is_read_rather_than_argued(
@@ -781,7 +781,7 @@ def test_a_name_given_twice_across_the_two_forms_is_refused_before_anything_is_r
     assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
 
     assert gate.requests == []
-    assert "'a' twice" in capsys.readouterr().err
+    assert "names one field twice" in capsys.readouterr().err
 
 
 def test_a_password_keeps_the_spaces_around_it(

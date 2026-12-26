@@ -179,7 +179,7 @@ def test_a_tag_that_could_not_be_sent_is_refused_as_an_argument_before_anything_
         cli.main(["update", UUID, "--title", "x", "--if-match", tag, "--directory", str(kept)])
 
     assert exited.value.code == 2
-    assert "not a tag" in capsys.readouterr().err
+    assert "a tag is given as" in capsys.readouterr().err
     assert gate.names == [], "nothing was dialed"
 
 
