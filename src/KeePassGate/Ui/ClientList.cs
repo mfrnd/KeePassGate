@@ -299,7 +299,7 @@ namespace KeePassGate.Ui
         private readonly Func<string, string> _revoke;
         private readonly Func<string, string> _allowRenewal;
         private readonly Func<string, string> _takeAway;
-        private readonly DataGridView _grid;
+        private readonly ListGrid _grid;
         private readonly Label _note;
 
         private readonly ContextMenuStrip _menu;
@@ -468,7 +468,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("a client's menu could not note the choice", () => _chosen = e.ClickedItem);
             _menu.Closed += (sender, e) =>
                 WindowHandlers.Run("a client's menu could not be closed", () => OnMenuClosed(sender, e));
-            ((MenuGrid)_grid).MenuAsked = ShowMenu;
+            _grid.MenuAsked = ShowMenu;
 
             // **One line under the grid rather than two.** What the last gesture did wins where
             // it and the line stating nobody is admitted would collide, because it is the newer
@@ -1197,28 +1197,12 @@ namespace KeePassGate.Ui
         /// </summary>
         private const int Indent = Spacing.Gap * 2;
 
-        private DataGridView BuildGrid()
+        private ListGrid BuildGrid()
         {
-            var grid = new MenuGrid("a message to the clients list could not be handled")
+            var grid = new ListGrid(ListName, ListLabel, "a message to the clients list could not be handled")
             {
-                Name = ListName,
-
                 // Rows that tell a screen reader the standing answer about their certificate.
                 RowTemplate = new ClientRow(),
-                AccessibleName = ListLabel,
-                Dock = DockStyle.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                AllowUserToOrderColumns = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackgroundColor = SystemColors.Window,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
 
                 // **One row per certificate, a line tall**, as tall as the font makes a line at
                 // whatever size the dialog scales the page to. What the certificate was admitted to
@@ -1226,39 +1210,17 @@ namespace KeePassGate.Ui
                 AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
             };
 
-            // **Nothing wraps.** A wrapped name, date or fingerprint is one value that reads as
-            // two. A name wider than its column ends in an ellipsis, read whole in the row's
-            // tooltip.
-            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
-
             // The name, which is as long as somebody made it, takes whatever the rest leave. The
             // count, the two timestamps and the mark are as wide as their content, because what
             // they hold has one shape and room beyond it is room nothing can use.
-            grid.Columns.Add(Filling("Client"));
+            grid.Columns.Add(Unsorted(ListGrid.Filling("Client")));
 
-            var profiles = Fitted(ProfilesHeader);
+            var profiles = Unsorted(ListGrid.Fitted(ProfilesHeader));
             profiles.ToolTipText = ProfilesTip;
             grid.Columns.Add(profiles);
-            grid.Columns.Add(Fitted(AdmittedHeader));
-            grid.Columns.Add(Fitted(UntilHeader));
-
-            var revoke = new DataGridViewButtonColumn
-            {
-                Name = RevokeColumnName,
-
-                // The name of every X under it, and nothing else: the heading is a bin painted
-                // over the words, and the column is as wide as the Xs, so the words cost no room.
-                HeaderText = RevokeHeading,
-                Text = RevokeMark,
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCellsExceptHeader,
-                MinimumWidth = GateIcon.Room,
-                ToolTipText = RevokeTip
-            };
-
-            // One line, so that words nobody sees do not make the heading row taller.
-            revoke.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
-            grid.Columns.Add(revoke);
+            grid.Columns.Add(Unsorted(ListGrid.Fitted(AdmittedHeader)));
+            grid.Columns.Add(Unsorted(ListGrid.Fitted(UntilHeader)));
+            grid.Columns.Add(ListGrid.Removing(RevokeColumnName, RevokeHeading, RevokeMark, RevokeTip));
 
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the clients list could not be carried out",
@@ -1266,59 +1228,23 @@ namespace KeePassGate.Ui
             grid.CellDoubleClick += (sender, e) =>
                 WindowHandlers.Run("a double-click on the clients list could not be carried out",
                     () => OnCellDoubleClick(e));
-            grid.CellPainting += (sender, e) =>
-                WindowHandlers.Run("the clients list could not be drawn", () => OnCellPainting(sender, e));
             grid.FontChanged += (sender, e) =>
                 WindowHandlers.Run("the clients list could not be fitted to its font", HoldIndented);
 
             return grid;
         }
 
-        /// <summary>
-        /// Draws a bin over the heading of the column that revokes a client.
-        /// </summary>
-        /// <remarks>
-        /// The heading only. The buttons under it keep their mark: what a button does is named by
-        /// the column it is in, to the eye by the bin and to a screen reader by the heading's
-        /// words, and a picture in every row is a picture repeated once per row. The words are
-        /// never drawn, bin or no bin, since the column is as wide as an X and not as the words.
-        /// </remarks>
-        private void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.ColumnIndex != RevokeColumn || e.RowIndex >= 0)
-            {
-                return;
-            }
-
-            e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
-            e.Handled = true;
-
-            var bin = GateIcon.Bin;
-            if (bin != null)
-            {
-                e.Graphics.DrawImageUnscaled(
-                    bin,
-                    e.CellBounds.Left + ((e.CellBounds.Width - bin.Width) / 2),
-                    e.CellBounds.Top + ((e.CellBounds.Height - bin.Height) / 2));
-            }
-        }
-
-        /// <summary>A column of text that shares the width the fitted columns leave.</summary>
+        /// <summary>A column that does not sort at a press on its heading.</summary>
         /// <remarks>
         /// **No column sorts at a press on its heading**, which a text column does unless told
         /// otherwise. A row is acted on by its place in the list as it was filled, so a grid that
         /// put its rows in another order left every X, every menu and every count of profiles on
         /// another client's row: the X beside a client revoked another client.
         /// </remarks>
-        private static DataGridViewTextBoxColumn Filling(string header)
+        private static DataGridViewTextBoxColumn Unsorted(DataGridViewTextBoxColumn column)
         {
-            return new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                ReadOnly = true
-            };
+            column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            return column;
         }
 
         /// <summary>The heading of the column holding when a certificate was admitted.</summary>
@@ -1330,24 +1256,6 @@ namespace KeePassGate.Ui
 
         /// <summary>The heading of the column holding when a certificate stops working.</summary>
         public const string UntilHeader = "Until (UTC)";
-
-        private static DataGridViewTextBoxColumn Fitted(string header)
-        {
-            var column = new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                ReadOnly = true
-            };
-
-            // One line, as the revoke column's heading is. Sized to what it holds, a column with no
-            // rows under it holds only its heading, and a heading free to wrap was given the width
-            // that folds it: "Admitted (UTC)" and "Until (UTC)" made the heading row two lines tall
-            // on a page that had admitted nobody yet.
-            column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
-            return column;
-        }
 
         private void OnCellClick(object sender, DataGridViewCellEventArgs e)
         {

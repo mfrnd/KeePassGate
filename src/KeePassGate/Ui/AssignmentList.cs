@@ -152,7 +152,7 @@ namespace KeePassGate.Ui
         private const int ClientColumn = 0;
         private const int ProfileColumn = 1;
 
-        private readonly DataGridView _grid;
+        private readonly ListGrid _grid;
         private readonly Label _note;
         private readonly ContextMenuStrip _menu;
         private readonly ToolStripMenuItem _byClientItem;
@@ -214,7 +214,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("the Assignments menu could not note the choice", () => _chosen = e.ClickedItem);
             _menu.Closed += (sender, e) =>
                 WindowHandlers.Run("the Assignments menu could not be closed", OnMenuClosed);
-            ((MenuGrid)_grid).MenuAsked = ShowMenu;
+            _grid.MenuAsked = ShowMenu;
 
             // Under the grid rather than over it, as on the Clients page: an empty grid still has
             // its headings, which state what would be listed here.
@@ -682,29 +682,15 @@ namespace KeePassGate.Ui
             _note.Visible = text.Length > 0;
         }
 
-        private DataGridView BuildGrid()
+        private ListGrid BuildGrid()
         {
-            var grid = new MenuGrid("a message to the Assignments list could not be handled")
+            var grid = new ListGrid(ListName, ListLabel, "a message to the Assignments list could not be handled")
             {
-                Name = ListName,
                 RowTemplate = new SpokenRow(),
-                AccessibleName = ListLabel,
-                Dock = DockStyle.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                AllowUserToOrderColumns = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
 
                 // A group is several lines, and the group a double-click opens the page at is
                 // selected whole.
                 MultiSelect = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackgroundColor = SystemColors.Window,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
 
                 // **No line between the lines of a group**, so that the line drawn under each group
                 // is the only line across the list and a group reads as a block. The line between
@@ -712,10 +698,6 @@ namespace KeePassGate.Ui
                 CellBorderStyle = DataGridViewCellBorderStyle.SingleVertical,
                 AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
             };
-
-            // Nothing wraps: a name or a profile is one value, and a value cut by its column ends in an
-            // ellipsis, with the line's tooltip holding it whole.
-            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
             // Both halves of a pair are as long as somebody made them, so the two share the width.
             grid.Columns.Add(Column(ClientHeader));
@@ -737,19 +719,13 @@ namespace KeePassGate.Ui
 
         private static DataGridViewTextBoxColumn Column(string header)
         {
-            var column = new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+            var column = ListGrid.Filling(header);
+            column.ToolTipText = HeaderTip;
 
-                // Programmatic, so that the heading carries the arrow of the order in force and a
-                // click on it is this list's to answer: the grid sorting a column on its own would
-                // sort the empty cells of a group's later lines apart from their group.
-                SortMode = DataGridViewColumnSortMode.Programmatic,
-                ReadOnly = true,
-                ToolTipText = HeaderTip
-            };
-            column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
+            // Programmatic, so that the heading carries the arrow of the order in force and a
+            // click on it is this list's to answer: the grid sorting a column on its own would
+            // sort the empty cells of a group's later lines apart from their group.
+            column.SortMode = DataGridViewColumnSortMode.Programmatic;
             return column;
         }
 
