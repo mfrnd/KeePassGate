@@ -737,6 +737,17 @@ told of the record names no renewal, and the record, brought back by a merge, do
 compaction and the seal write the ledger that carries every statement in force (§625, §643), and a
 statement that ledger leaves out gets an item in the same write, whichever ledger carried it
 before.
+
+**A certificate taken away that nothing names** (built) is carried by the ledger too. The record
+and every item of it are gone, its deletion record is left, and no record, item or ledger names an
+admission key of its subject hash. An item of kind `withdrawn` holds a certificate, so it cannot
+restate this one. The ledger of a seal or a compaction carries it under the deletion record's
+identifier with an empty `certificate` and an empty `renewed`. Such a statement answers no deletion
+record. It tells of a certificate as a deletion record does: every admission key the file names
+later whose subject hash it holds is taken away, and names no renewal (§623 step 2). The next write
+then restates it by its item, with the certificate. *Held by* `SealActsTests`, and over real
+databases by `StoreSealMergeTests`.
+
 *Held by* `StoreCarriedTests`, against the records and the stores of
 `tests/Shared/StoreCarryVectors.json`, and `StoreAdmissionChainTests`, every composed store read
 again with each statement an item restates carried by a ledger alone, each rule of §648 answered
@@ -1496,7 +1507,8 @@ change nothing (§623). A write carries on every item of this kind that a summar
 holds, as it is and once; adds an item for each record present that none restates, the records
 of its own act among them; and writes, for a deletion record that stands for a record whose
 content is nowhere, an item with that deletion record's identifier as `id`, the certificate,
-and an empty `renewed`. An item of this kind that holds no `id` is no item of its kind, and
+and an empty `renewed`. If the file names no certificate for it, the ledger of the next seal or
+compaction carries it (§611). An item of this kind that holds no `id` is no item of its kind, and
 the summary entry that holds it does not read as a summary entry (§658). A record of this kind
 that no summary entry present restates stops the store as any decision without its summary
 does (§624). *Held by* `StoreInForceTests`: records that took a certificate away and differ in
@@ -3673,7 +3685,9 @@ taken away, a keep record and a version record they are proposed.
    identifier, whose subject is the client key. Such a deletion record whose identifier is that of a
    record present, the `id` of an item, or the identifier a ledger present carries a statement
    under, adds nothing to what that record, item or statement states. Any other stands for a record
-   whose content is nowhere, and is a statement of its own that names no renewal (§648). A keep
+   whose content is nowhere, and is a statement of its own that names no renewal (§648). A
+   statement a ledger carries with an empty `certificate` tells of a certificate by its identifier
+   in the same way (§611). A keep
    record is united under the rules of §649.
 3. **The versions of an object** are the records of kind `version` in force and the versions
    that the summary entries in force restate, less every version a ledger in force names (§617).
@@ -3797,8 +3811,9 @@ present or damaged, and every deletion record of a ledger that no ledger in forc
 summary entry names nothing; and, the versions' lists trimmed (§617), every version a version in
 force names in `after`, the versions its own versions replace among them, its ledger being written
 over the store with those versions in it. **It carries every statement of a certificate taken away
-in force**, as a compaction's ledger does (§643; as measured in `papers/ground/measured-carry.md`,
-the record staying), so its summary entry holds no item for them: a ledger lost by hand loses no
+in force**, a certificate that nothing names among them (§611), as a compaction's ledger does (§643;
+as measured in `papers/ground/measured-carry.md`, the record staying), so its summary entry holds no
+item for them: a ledger lost by hand loses no
 statement whose record stands, the seal's ledger carries every such record present again, with no
 clock, and a stopped store whose items are those statements is lifted. Where the ledger was lost, by
 its deletion record or by damage, the seal's dialog has a row for it, counting every deletion record
@@ -3852,10 +3867,11 @@ entries present, in force or not, and the condition of no summary entry in force
 entries in force, as `probe/read.py` keys them, so a summary entry present beside its own deletion
 record makes both conditions hold. The revocations, the retirements, the removals and the
 certificates taken away that a deletion record alone states, which the union of §623 step 2 keeps in
-force and the seal's summary entry restates; and apart, the revocations, the retirements and the
-removals of names that deletion records alone tell of whose subject the file names nowhere, each
-with every deletion record that tells of it, which the seal's summary entry restates by an item with
-no subject (§611). Every object a lost version makes refuse, with the deletion records that tell of
+force and the seal's summary entry restates; and apart, those of them whose subject the file names
+nowhere, each with every deletion record that tells of it. The seal's summary entry restates a
+revocation, a retirement and a removal of that sort by an item with no subject, and the seal's
+ledger carries a certificate of that sort (§611). Every object a lost version makes refuse, with the
+deletion records that tell of
 it, and what the seal's version of it names: in `after` every version of the object in force and
 what those name there, and in `lost` what was lost and what those name there, no identifier in both
 lists. And every object the deletion record of a damaged version would make refuse once the seal has
@@ -3928,7 +3944,8 @@ that item until the subject is named. A copy from before the decision that bring
 by any merge into either copy and with the sealed copy's deletion records kept or cleared, finds the
 client refused, the name off the list and the authority retired, as the measured model's seal leaves
 them; restated by the subject alone, as the seal first did, the deletion record was the decision's
-single carrier (§639). *Held by* `SealActsTests`, against the seal's records of
+single carrier (§639). A certificate taken away that nothing names goes into the seal's ledger, to
+the same end (§611). *Held by* `SealActsTests`, against the seal's records of
 `tests/Shared/StoreRecordVectors.json` and the `seal` of every store of the `stopped:` family;
 `StoreWriteTests`, `StoreRoomTests` and `AuthorityCommandsInStoreTests`; and `StoreWriteShapeTests`,
 R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, each played through the product's
@@ -6521,7 +6538,8 @@ with a copy from before the revocation.
 
 **The store is sealed again after a decision was deleted in both carriers, each with a deletion
 record, whose subject nothing left names** (no row of its own; closed, §611). *Who:* a revocation, a
-retirement or a removal of a name is made in a copy, and its record and the summary entry are
+retirement, a removal of a name or a certificate taken away is made in a copy, and its record and
+the summary entry are
 deleted by hand with a deletion record each, so that the client's record, the authority's or the
 addition goes with the decision and nothing left names the subject; the store stops; the operator
 seals it. *What happens, where the seal restates the decision by its subject
@@ -6532,12 +6550,13 @@ once Database Maintenance has removed the sealed copy's deletion records. The re
 admitted, or the removed name back on the list; the retired authority stands beside the new
 authority, and nothing is served until it is kept. *What covers it:* the seal's item with no
 subject, carried by every write until the subject is named, which refuses the subject when it comes
-back (§611). *Measured:* in the model and on real files: restated by its subject alone, 46 of 972
+back; and for a certificate, the seal's ledger, which carries it by the identifier of its record
+(§611). *Measured:* in the model and on real files: restated by its subject alone, 46 of 972
 cells on files ended wider than their own ideal and 23 granted less, and the form built never
 differs from the model's control in any part (`measured-seal-restates` 4 to 6). *Pinned* by
 `StoreWriteShapeTests`, R5 to R7 and F5 to F7r of what the seal restates, and over real databases by
 `StoreSealMergeTests`, F5 through each of KeePass's merges in both directions, with the deletion
-records kept and cleared.
+records kept and cleared, and the same of a certificate taken away.
 
 **The new key's carrier and the stop of a store started again both deleted or edited by hand**
 (the shape of row 3; §632). *Who:* a person who deletes for good, or edits past the history limit,
@@ -7459,8 +7478,9 @@ L4 of `tests/Shared/StoreTrimVectors.json`, the versions' lists trimmed.
 built). The compaction's ledger carries every statement of a certificate taken away in force: every
 record of kind `withdrawn` present, every item of that kind of every summary entry present, in force
 or not, every statement a ledger present carries, and every deletion record of such a record that
-nothing answers for, told of where the file knows its certificate, carried as its item is written,
-naming nothing (§611, §648). Each is carried once, by its identifier, and composed from the reading
+nothing answers for, carried as its item is written, naming nothing (§611, §648), and by its
+identifier alone if the file names no certificate for it (§611). Each is carried once, by its
+identifier, and composed from the reading
 whole, so the ledgers its write folds carry nothing that the new ledger or an item does not. Its
 summary entry holds no item for a statement the ledger carries, and **every write after it** writes
 none for a statement a ledger in force carries and an item for every other, a statement written

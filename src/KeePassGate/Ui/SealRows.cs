@@ -110,6 +110,9 @@ namespace KeePassGate.Ui
         /// <summary>What the second column holds for a retirement of an authority the database names nowhere.</summary>
         public const string AuthorityNamedNowhere = "an authority named nowhere";
 
+        /// <summary>The second column for a certificate taken away that the database names nowhere.</summary>
+        public const string CertificateNamedNowhere = "a certificate named nowhere";
+
         /// <summary>The length of a key's start, as every short key on the tab shows it.</summary>
         private const int Short = 8;
 
@@ -170,6 +173,7 @@ namespace KeePassGate.Ui
             rows.AddRange(losses.Removed.Select(removal => new SealRow(Removal, removal.Key, Restated, removal.Value)));
             rows.AddRange(Unnamed(losses, StoreKinds.Removed, Removal, NameHeldNowhere));
             rows.AddRange(losses.Withdrawn.Select(statement => new SealRow(Withdrawn, Start(statement.Value), Restated, statement.Key)));
+            rows.AddRange(Unnamed(losses, StoreKinds.Withdrawn, Withdrawn, CertificateNamedNowhere));
             rows.AddRange(losses.Retired.Select(authority => new SealRow(Retirement, Start(authority), Restated, Told(authority, losses.RetiredBy))));
             rows.AddRange(Unnamed(losses, StoreKinds.Retired, Retirement, AuthorityNamedNowhere));
 

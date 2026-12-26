@@ -155,6 +155,13 @@ namespace KeePassGate.Store
         /// </summary>
         private readonly HashSet<StoreCarried> _restatingStatements = new HashSet<StoreCarried>();
 
+        /// <summary>
+        /// The statements that the file names no certificate for, each by the identifier of its
+        /// record alone, `STORE.md` §611: told of by a deletion record, or carried by a ledger with
+        /// an empty certificate.
+        /// </summary>
+        private readonly SortedSet<string> _unnamedStatements = new SortedSet<string>(StringComparer.Ordinal);
+
         /// <summary>The statements, by the certificate each took away.</summary>
         private readonly Dictionary<string, List<StoreStatement>> _statementsOf =
             new Dictionary<string, List<StoreStatement>>(StringComparer.Ordinal);
@@ -380,7 +387,8 @@ namespace KeePassGate.Store
         /// The revocations, the retirements and the removals of names a deletion record alone
         /// tells of whose subject the file names nowhere, each with every deletion record that
         /// tells of it, by kind and then by what the summary entry's item holds, `STORE.md` §611:
-        /// none that an item with no subject carries.
+        /// none that an item with no subject carries. The certificates taken away of that sort come
+        /// after them, each by its own deletion record: none that a ledger carries.
         /// </summary>
         public IReadOnlyList<StoreUnnamed> UnnamedByDeletion { get; private set; } = Array.Empty<StoreUnnamed>();
 
@@ -1053,22 +1061,46 @@ namespace KeePassGate.Store
                 _restatingStatements.UnionWith(ledger.Form.Carried);
             }
 
-            _statements.UnionWith(_restatingStatements);
+            // A ledger's statement with an empty certificate tells of a record as its deletion
+            // record does, so it goes with the deletion records below.
+            var unnamed = new HashSet<string>(
+                _restatingStatements.Where(statement => statement.Certificate == string.Empty).Select(statement => statement.Id), StringComparer.Ordinal);
+            _statements.UnionWith(_restatingStatements.Where(statement => statement.Certificate != string.Empty));
             _statements.UnionWith(Records.Where(record => record.Is(row.Name)).Select(record => StatementOf(record.Hex, record.Form.Members)));
             var answered = new HashSet<string>(_statements.Select(statement => statement.Id), StringComparer.Ordinal);
 
             // A deletion record that no record present, no item and no ledger answers for stands
-            // for a record whose content is nowhere: a statement of its own, which names no renewal.
+            // for a record whose content is nowhere: a statement of its own, which names no renewal,
+            // of every certificate the file names whose subject hash it holds.
+            var telling = unnamed.Concat(byKind[row.Name].Select(identifier => identifier.ToString()))
+                .Where(id => !answered.Contains(id))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            var known = telling.Count > 0
+                ? Hashed(key, row, KnownAdmissionKeys())
+                : new Dictionary<long, List<string>>();
             var byDeletion = new List<KeyValuePair<string, string>>();
-            foreach (var told in ToldValues(key, byKind[row.Name], row, KnownAdmissionKeys)
-                         .Where(told => !answered.Contains(told.Identifier))
-                         .ToList())
+            foreach (var id in telling)
             {
-                _statements.Add(new StoreCarried(told.Identifier, told.Value, string.Empty, null));
-                byDeletion.Add(new KeyValuePair<string, string>(told.Identifier, told.Value));
+                StoreId identifier;
+                List<string> certificates;
+                if (!StoreId.TryParse(id, out identifier) || !known.TryGetValue(identifier.Subject, out certificates))
+                {
+                    _unnamedStatements.Add(id);
+                    continue;
+                }
+
+                _statements.UnionWith(certificates.Select(certificate => new StoreCarried(id, certificate, string.Empty, null)));
+                if (!unnamed.Contains(id))
+                {
+                    byDeletion.AddRange(certificates.Select(certificate => new KeyValuePair<string, string>(id, certificate)));
+                }
             }
 
-            WithdrawnByDeletion = byDeletion.Distinct().ToList();
+            WithdrawnByDeletion = byDeletion;
+            UnnamedByDeletion = UnnamedByDeletion
+                .Concat(_unnamedStatements.Where(id => !unnamed.Contains(id)).Select(id => new StoreUnnamed(row.Name, new[] { id })))
+                .ToList();
 
             _taken[row.Name] = new HashSet<string>(_statements.Select(statement => statement.Certificate), StringComparer.Ordinal);
 
@@ -1133,34 +1165,6 @@ namespace KeePassGate.Store
                 .SelectMany(admission => new[] { admission.Form.Member(StoreKinds.Certificate), admission.Form.Member(StoreKinds.From) })
                 .Concat(_statements.SelectMany(statement => new[] { statement.Certificate, statement.From }.Concat((statement.Renewed ?? string.Empty).Split(' '))))
                 .Where(value => value != null && StoreChecked.InForm(value, StoreForm.Hex));
-        }
-
-        /// <summary>
-        /// The values that deletion records of a kind tell of, each with the deletion record: by
-        /// the subject hash of every value of its subject that the file knows.
-        /// </summary>
-        /// <param name="knownValues">The values the file knows, asked only where a deletion record carries the tag.</param>
-        private static IEnumerable<(string Value, string Identifier)> ToldValues(
-            FoundKey key, IReadOnlyList<StoreId> identifiers, StoreKind row, Func<IEnumerable<string>> knownValues)
-        {
-            if (identifiers.Count == 0)
-            {
-                yield break;
-            }
-
-            var hashes = Hashed(key, row, knownValues());
-            foreach (var identifier in identifiers.Distinct())
-            {
-                List<string> values;
-                if (hashes.TryGetValue(identifier.Subject, out values))
-                {
-                    var text = identifier.ToString();
-                    foreach (var value in values)
-                    {
-                        yield return (value, text);
-                    }
-                }
-            }
         }
 
         /// <summary>
@@ -2061,7 +2065,7 @@ namespace KeePassGate.Store
             // compaction gives back of the items, `StoreRoom.Movable`.
             items += _statements.Count(statement => !Ledger.Carries(statement));
             Carrying = Movable();
-            var movable = Carrying.Count(statement => !Ledger.Carries(statement));
+            var movable = Carrying.Count(statement => statement.Certificate != string.Empty && !Ledger.Carries(statement));
 
             // A version and a keep record are carried whole, each by its identifier, with the
             // members its item holds: from an item where a summary entry in force holds an item,
@@ -2108,6 +2112,10 @@ namespace KeePassGate.Store
         /// which a ledger, holding a single statement an identifier, cannot both hold. Each of those is written as an item by every write, as before any ledger, so nothing a
         /// statement states is lost by its being left out, and a compaction is not offered over it
         /// again and again.
+        ///
+        /// **A statement whose certificate the file names nowhere** is carried by its identifier
+        /// alone, its certificate and its `renewed` empty. An item holds a certificate and so
+        /// cannot restate it, so it counts among no items.
         /// </remarks>
         public IReadOnlyList<StoreCarried> Carrying { get; private set; } = Array.Empty<StoreCarried>();
 
@@ -2118,6 +2126,7 @@ namespace KeePassGate.Store
                 .Where(group => group.Count() == 1)
                 .Select(group => group.First())
                 .Where(statement => StoreChecked.IsHex(statement.Id, StoreId.TextLength) && statement.Certificate != null && statement.Renewed != null)
+                .Concat(_unnamedStatements.Select(id => new StoreCarried(id, string.Empty, string.Empty, null)))
                 .OrderBy(statement => statement.Id, StringComparer.Ordinal)
                 .ToList();
         }

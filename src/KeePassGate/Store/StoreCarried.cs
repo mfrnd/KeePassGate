@@ -28,6 +28,10 @@ namespace KeePassGate.Store
         /// <summary>The identifier of the record the statement restates, 32 lowercase hexadecimal characters.</summary>
         public string Id { get; private set; }
 
+        /// <summary>
+        /// The text of its `certificate`; empty in a ledger's statement whose certificate the file
+        /// named nowhere, `STORE.md` §611.
+        /// </summary>
         public string Certificate { get; private set; }
 
         /// <summary>

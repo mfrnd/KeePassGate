@@ -87,10 +87,10 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// A revocation, a retirement or a removal of a name that deletion records alone tell of, about
-    /// a subject the file names nowhere, `STORE.md` §611: its kind, and the deletion records that
-    /// tell of it, which the seal's dialog shows. What the summary entry's item with no subject is
-    /// to hold of it is the reading's, `StoreInForce.Unnamed`.
+    /// A revocation, a retirement, a removal of a name or a certificate taken away that deletion
+    /// records alone tell of, about a subject the file names nowhere, `STORE.md` §611: its kind, and
+    /// the deletion records that tell of it, which the seal's dialog shows. The reading holds the
+    /// text that restates it, `StoreInForce`.
     /// </summary>
     internal sealed class StoreUnnamed
     {
@@ -100,7 +100,7 @@ namespace KeePassGate.Store
             Told = told;
         }
 
-        /// <summary>The kind of the decision: `revoked`, `retired` or `removed`.</summary>
+        /// <summary>The kind of the decision: `revoked`, `retired`, `removed` or `withdrawn`.</summary>
         public string Kind { get; private set; }
 
         /// <summary>The identifier of every deletion record that tells of it, ascending.</summary>

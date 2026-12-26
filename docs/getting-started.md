@@ -390,11 +390,12 @@ was lost is written again as granting nothing, so that nothing arrives that the 
 back; a group that was a recycle bin stays out of reach until it is released on the Store page; a
 revocation, a retirement, a removal of a name or a certificate taken away known by its deletion
 record alone stays in force and is restated; an entry that no longer passes is deleted; and a
-summary entry deleted is named as replaced. A revocation, a retirement or a removal whose client,
-authority or name the database names nowhere any more reads **a client named nowhere**, **an
-authority named nowhere** or **a name held nowhere**, with its deletion records in the row's
-tooltip, and is restated all the same: a copy from before the decision that brings the client, the
-authority or the name back finds it refused. A rule or an answer that refuses until set again is set
+summary entry deleted is named as replaced. The database can lose every mention of the client, the
+authority, the name or the certificate a decision was about. Its row then reads **a client named
+nowhere**, **an authority named nowhere**, **a name held nowhere** or **a certificate named
+nowhere**, with its deletion records in the row's tooltip. The decision is restated all the same: a
+copy from before it that brings the client, the authority, the name or the certificate back finds it
+refused. A rule or an answer that refuses until set again is set
 again in the grant editor or lifted on the Clients page. The window counts what the seal keeps: the
 authorities, the clients, the profile names, the ruled nodes and the standing answers.
 

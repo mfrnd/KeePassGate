@@ -32,6 +32,9 @@ namespace KeePassGate.Host.Tests
     public sealed class StoreSealMergeTests
     {
         private const string Revoked = "1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840";
+
+        /// <summary>The admission key of the certificate the refused client holds.</summary>
+        private static readonly string Certificate = new string('c', 64);
         private const string Profile = "ops";
 
         /// <summary>A rule granting nothing, as a row's version writes it.</summary>
@@ -173,31 +176,40 @@ namespace KeePassGate.Host.Tests
             Assert.That(wrong, Is.Empty, measured.ToString());
         }
 
-        [Test]
-        public void A_revocation_whose_client_nothing_names_is_restated_by_the_seal_and_refuses_the_client_a_copy_from_before_brings_back()
+        [TestCase(StoreKinds.Revoked)]
+        [TestCase(StoreKinds.Withdrawn)]
+        public void A_client_or_certificate_refused_that_nothing_names_is_restated_by_the_seal_and_refused_when_a_copy_from_before_brings_it_back(string kind)
         {
-            // F5 of `measured-seal-restates`, `STORE.md` §611: the revocation deleted the client's
-            // record, and the revocation and its summary entry are then deleted with a deletion
-            // record each, so that nothing left names the client. The seal shows it and restates it
-            // by the keyed tag and subject hash of its deletion record; a copy from before the
-            // revocation still holds the client's record, and whichever method brings that record
-            // back, into either copy and with the sealed copy's deletion records kept or cleared
-            // as Database Maintenance clears them, the client is refused.
+            // F5 of `measured-seal-restates`, `STORE.md` §611: the revocation, or the statement that
+            // took the certificate away, deleted the client's record, and its record and its summary
+            // entry are then deleted with a deletion record each, so that nothing left names the
+            // client or the certificate. The seal shows the decision and restates it by its deletion
+            // record; a copy from before the decision still holds the client's record, and
+            // whichever method brings that record back, into either copy and with the sealed copy's
+            // deletion records kept or cleared as Database Maintenance clears them, it is refused.
             var original = Seeded();
-            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Revoked }, { StoreKinds.Certificate, new string('c', 64) } });
+            StoreSeeds.Client(Store(original), new Dictionary<string, string> { { StoreKinds.ClientMember, Revoked }, { StoreKinds.Certificate, Certificate } });
             original.Save();
             var stale = Opened(original);
 
-            StoreSeeds.Revoke(Store(original), Revoked);
-            Assume.That(Entries(original, StoreKinds.Client), Is.Empty, "the revocation took the client's record away");
-            DeleteForGood(original, Entries(original, StoreKinds.Revoked).Single());
+            if (kind == StoreKinds.Revoked)
+            {
+                StoreSeeds.Revoke(Store(original), Revoked);
+            }
+            else
+            {
+                StoreSeeds.TakeAway(Store(original), Certificate);
+            }
+
+            Assume.That(Entries(original, StoreKinds.Client), Is.Empty, "the decision took the client's record away");
+            DeleteForGood(original, Entries(original, kind).Single());
             DeleteForGood(original, Entries(original, StoreKinds.Head).Single());
             Assume.That(State(original), Is.EqualTo(StoreState.Stopped));
             using (var reading = Store(original).Read())
             {
                 var losses = StoreLosses.Of(reading);
                 Assert.That(losses.Revoked, Is.Empty, "nothing names the client");
-                Assert.That(losses.Unnamed.Select(decision => decision.Kind), Is.EqualTo(new[] { StoreKinds.Revoked }), "the seal is shown the revocation");
+                Assert.That(losses.Unnamed.Select(decision => decision.Kind), Is.EqualTo(new[] { kind }), "the seal is shown the decision");
             }
 
             SealAtOk(original);
@@ -231,7 +243,7 @@ namespace KeePassGate.Host.Tests
                         else if (cell.Method == PwMergeMethod.CreateNewUuids)
                         {
                             // A copy merged into by new identifiers takes no record of the other,
-                            // and the copy from before never held the revocation.
+                            // and the copy from before never held the decision.
                             if (refused != before)
                             {
                                 wrong.Add(name + ": the copy merged into " + (refused ? "refuses" : "admits") + " where it did not");
@@ -239,7 +251,7 @@ namespace KeePassGate.Host.Tests
                         }
                         else if (!refused)
                         {
-                            wrong.Add(name + ": the revoked client is admitted");
+                            wrong.Add(name + ": the client is admitted");
                         }
                     }
                 }
@@ -375,9 +387,9 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Whether the store refuses the revoked client: it is not whole, no record of kind
-        /// `client` names the client key, so there is nothing to admit, or a revocation of it is
-        /// in force.
+        /// Whether the store refuses the client: it is not whole, no record of kind `client` names
+        /// the client key, so there is nothing to admit, or a revocation of the client or a
+        /// statement that took its certificate away is in force.
         /// </summary>
         private static bool Refuses(TemporaryDatabase database)
         {
@@ -385,7 +397,8 @@ namespace KeePassGate.Host.Tests
             {
                 return reading.State != StoreState.Whole
                        || !reading.InForce.Admissions.Any(record => record.Form.Member(StoreKinds.ClientMember) == Revoked)
-                       || reading.InForce.Taken(StoreKinds.Revoked).Contains(Revoked);
+                       || reading.InForce.Taken(StoreKinds.Revoked).Contains(Revoked)
+                       || reading.InForce.Taken(StoreKinds.Withdrawn).Contains(Certificate);
             }
         }
 

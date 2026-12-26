@@ -354,6 +354,55 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_certificate_taken_away_that_nothing_names_stays_taken_away_after_the_seal_and_a_compaction()
+        {
+            // `STORE.md` §611: the record that took the certificate away and the summary entry are
+            // deleted with a deletion record each, and nothing left names the certificate. The seal's
+            // ledger carries the statement by its identifier, a compaction's ledger carries it on,
+            // and an admission of that certificate a merge brings back is refused.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            byte[] key;
+            using (var reading = store.Read())
+            {
+                key = (byte[])reading.InForce.Key.Bytes.Clone();
+            }
+
+            var told = StoreComposer.IdentifierOf(key, "withdrawn", "certificate:" + Hex('c'), 0, new string('5', 64));
+            store.Delete(told);
+            store.Delete(StoreComposer.IdentifierOf(key, "head", "store", 9, new string('5', 64)));
+            Write(store, SealActs.Seal);
+            store.ClearDeletions();
+            StoreSeeds.Name(store, "pf");
+            Write(store, CompactActs.Compact);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(
+                    reading.InForce.Ledger.Present.Single().Form.Carried,
+                    Is.EqualTo(new[] { new StoreCarried(StoreComposer.HexOf(told), string.Empty, string.Empty, null) }));
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.Empty, "no certificate named yet");
+            }
+
+            store.Put(StoreComposer.Record(key, "client", "client:" + Hex('9'), StoreComposer.Content(("certificate", Hex('c')), ("client", Hex('9')))));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(new[] { Hex('c') }));
+            }
+
+            StoreSeeds.Name(store, "pg");
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Admissions, Is.Empty, "the write deleted the admission");
+                Assert.That(
+                    reading.InForce.HeadsInForce.Single().Form.Items.Single(item => item.Kind == StoreKinds.Withdrawn).Member(StoreKinds.Certificate),
+                    Is.EqualTo(Hex('c')),
+                    "restated by the certificate once the file named it");
+            }
+        }
+
+        [Test]
         public void The_seal_writes_a_ledger_of_every_summary_entry_its_summary_entry_would_name_which_names_nothing()
         {
             // `STORE.md` §625: a summary entry deleted with a deletion record that nothing in force
@@ -464,6 +513,23 @@ namespace KeePassGate.Tests
                 Assert.That(lift.Lost, Is.EqualTo(settled), "and carries what the seal settled on");
                 Assert.That(StoredRenewals.Of(reading.InForce, client).Answer, Is.Null, "the client's renewals are asked again");
             }
+        }
+
+        /// <summary>A seal or a compaction, composed over a reading, or null with why.</summary>
+        private delegate StoreAct Composed(StoreReading reading, out string refused);
+
+        private static void Write(Fakes.MemoryStore store, Composed compose)
+        {
+            StoreAct act;
+            using (var reading = store.Read())
+            {
+                string refused;
+                act = compose(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+            }
+
+            var done = store.Write(new[] { act });
+            Assert.That(done.Taken, Is.True, done.Reason);
         }
 
         /// <summary>A store of the `stopped:` family held in memory, beside the tree of the stores of rules, and sealed.</summary>
