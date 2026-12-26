@@ -148,7 +148,11 @@ namespace KeePassGate.Host.Tests
                 using (var chooser = new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
                 {
                     chooser.After = Waited;
-                    chooser.AskWhichToKeep = (choice, name) => throw new AssertionException("no authority is asked about over a split store");
+                    chooser.AskWhichToKeep = (choice, name) =>
+                    {
+                        Assert.Fail("no authority is asked about over a split store");
+                        return null;
+                    };
                     var listed = 0;
                     string answer = null;
                     chooser.AskWhichStoreToKeep = (choice, name) =>
@@ -207,7 +211,11 @@ namespace KeePassGate.Host.Tests
                 using (var chooser = new AuthorityChooser(events, targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
                 {
                     chooser.After = Waited;
-                    chooser.AskWhichToKeep = (choice, name) => throw new AssertionException("no authority is asked about over a split store");
+                    chooser.AskWhichToKeep = (choice, name) =>
+                    {
+                        Assert.Fail("no authority is asked about over a split store");
+                        return null;
+                    };
                     var asked = 0;
                     chooser.AskWhichStoreToKeep = (choice, name) =>
                     {
