@@ -999,6 +999,9 @@ paths:
     post:
       operationId: createGroup
       summary: Put a new group inside this one.
+      description: |
+        A group takes no `createKey`, which an entry does: a create sent again after its answer was
+        lost makes a second group of the same name.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/GroupUuid"

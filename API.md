@@ -562,6 +562,9 @@ identifier again, and a gate serving a copy that has not met the entry, or its d
 entry anew. The synchronize that joins the copies keeps the later version, so an entry the operator
 moved, changed or deleted for good in the other copy comes back as the client sent it.
 
+**A group takes no create key.** A group's create sent again after a lost answer makes a second
+group of the same name, normally an empty one, which the operator can delete.
+
 **The client key and not the certificate**, because a renewal keeps the client key and issues a
 new certificate, `CA.md` §217, so a try sent after a renewal is still a try of the same create. A
 client that pairs again holds a new client key, and its tries reach nothing its earlier pairing
