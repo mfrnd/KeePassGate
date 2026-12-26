@@ -511,9 +511,10 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What the versions in force name in `after`, a version a ledger in force names aside,
-        /// as often as each is named: what a ledger written over this store names of versions,
-        /// `STORE.md` §617 and §643. Worked out where asked: at a compaction and on the Store page,
+        /// The names a ledger written over this store takes of versions, `STORE.md` §617 and §643:
+        /// each name a version in force holds in `after` as a name of its own object,
+        /// `StoreNaming.Held`, as often as it is held, a version a ledger in force names aside.
+        /// Worked out where asked: at a compaction and on the Store page,
         /// and at a hold only over a frozen store whose compaction would leave room for an item and
         /// an entry holding the store key, where it decides whether anything is left to compact,
         /// `CompactActs.Frozen`.
@@ -522,7 +523,7 @@ namespace KeePassGate.Store
         {
             return Versions.Values
                 .Where(version => version.InForce && !_outByLedger.Contains(version.Id))
-                .SelectMany(version => version.Named.All);
+                .SelectMany(version => version.Held(VersionsById, OthersById));
         }
 
         /// <summary>
@@ -2381,6 +2382,28 @@ namespace KeePassGate.Store
         /// that carries it, or of the first item present where none in force does.
         /// </summary>
         public IReadOnlyDictionary<string, string> Members { get; private set; }
+
+        /// <summary>
+        /// The names in its `after` it holds named, `STORE.md` §617: every name a version of its
+        /// own object carries, and every name at its own place that nothing carries. Any other
+        /// name is of another object or of no version, and a write and a compaction's ledger
+        /// alike pass it over.
+        /// </summary>
+        /// <param name="versions">The versions present.</param>
+        /// <param name="others">The identifiers of the records of every other kind.</param>
+        internal IEnumerable<StoreId> Held(IReadOnlyDictionary<StoreId, StoreNaming> versions, ISet<StoreId> others)
+        {
+            foreach (var identifier in Named.All)
+            {
+                StoreNaming carried;
+                if (versions.TryGetValue(identifier, out carried)
+                    ? string.Equals(carried.Object, Object, StringComparison.Ordinal)
+                    : Identified && identifier.Place == Identifier.Place && !others.Contains(identifier))
+                {
+                    yield return identifier;
+                }
+            }
+        }
 
         /// <summary>
         /// Marks it carried by an item of a summary entry in force, taking that item's members

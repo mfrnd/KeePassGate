@@ -480,7 +480,7 @@ namespace KeePassGate.Store
             // version of this write names of its own object, deleted only where no answer changes
             // for it. A version that only a version out of force names stands, §623 step 3, so it
             // is not among them.
-            var replaced = StoreReplaced.Of(key, starts ? null : inForce, added, present, held);
+            var replaced = StoreReplaced.Of(starts ? null : inForce, added, present, held);
             if (replaced.NamesItsOwn)
             {
                 return Refusal("a version of the write names a version the same write adds", leftOut);

@@ -175,6 +175,42 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_compaction_leaves_a_version_that_a_version_of_another_object_names_standing()
+        {
+            // `STORE.md` §617: a version replaces only versions of its own object, and a ledger
+            // names what a version replaces. A rule of another node a ledger names is gone, and
+            // the group above it grants there again.
+            // A version of another node this copy does not hold is told by its place, and left out
+            // as well: a merge can bring it.
+            var row = "rule:" + new string('c', 32) + "/pf";
+            var ownRow = "rule:" + new string('b', 32) + "/pf";
+            var nowhere = StoreComposer.RuleVersion(One, ownRow, "row:RU").Hex;
+            var elsewhere = StoreComposer.RuleVersion(One, "rule:" + new string('d', 32) + "/pf", "off:R").Hex;
+            var store = new ComposedStore(One);
+            var other = store.Add(StoreComposer.RuleVersion(One, row, "off:R"));
+            var after = new[] { nowhere, other.Hex, elsewhere }.OrderBy(id => id, StringComparer.Ordinal).ToArray();
+            var naming = store.Add(StoreComposer.RuleVersion(One, ownRow, "row:R", after));
+            store.RestateAll(new[]
+            {
+                StoreComposer.RuleVersionItem(other, row, "off:R"),
+                StoreComposer.RuleVersionItem(naming, ownRow, "row:R", after),
+            });
+            var reading = store.Read();
+            string refused;
+            var act = CompactActs.Compact(reading, out refused);
+            Assert.That(act, Is.Not.Null, refused);
+
+            var compacted = Applied(reading, StoreWrite.Plan(reading, new[] { act }, "0.3.0"));
+
+            Assert.That(compacted.State, Is.EqualTo(StoreState.Whole), compacted.Reason);
+            Assert.That(compacted.InForce.Ledger.Replaced(nowhere), Is.True, "a version of its own row that nothing carries is taken into the ledger");
+            Assert.That(compacted.InForce.Ledger.Replaced(other.Hex), Is.False);
+            Assert.That(compacted.InForce.Ledger.Replaced(elsewhere), Is.False);
+            Assert.That(compacted.InForce.VersionsOf(row).Select(version => version.Id), Is.EqualTo(new[] { other.Hex }), "the other node's rule stands");
+            Assert.That(CompactActs.Compact(compacted, out refused), Is.Null, "and is no reason to compact again");
+        }
+
+        [Test]
         public void An_answer_to_a_renewal_written_after_a_compaction_names_only_what_it_replaces()
         {
             // `STORE.md` §618 and §617: a refusal, a lift and a refusal again of a client's renewals

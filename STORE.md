@@ -4633,11 +4633,12 @@ it.** A version names only versions of its own object (§617): a name in its `af
 object where a version present or a version the write adds carries the name with that object,
 and a name that a version of another object or a record of another kind carries is passed over,
 so the reading holds a version named only by a version of another object standing. A name
-nothing carries may be of any object: it is held named as a name of the object is, and a
-deletion record is written for it only where its tag, its subject hash and its number are those
-of the naming version's object under the key (§609), which cannot tell apart the rows of two
+nothing carries is of its object, and gets a deletion record, only where its tag, its subject
+hash and its number are the naming version's own (§609). Those cannot tell apart the rows of two
 names whose tags meet, nor a rule's object with no `/` from a row at its node whose name's tag is
-0. A version is in force where a record of kind `version` in force or an item of a summary entry
+0. Any other name nothing carries is passed over, by a compaction's ledger as well, since a merge
+can bring the version of another object that it names. A version is in force where a record of kind
+`version` in force or an item of a summary entry
 in force carries it, and it names what its record holds, or its item where no record carries it.
 A version in force that a version in force or a version of the write names stays in force after
 the write only where a name of its own is named by no version that stays; every version in force

@@ -155,22 +155,6 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// A place as the identifier it is compared as: these bytes of a tag, the subject hash and
-        /// the number, the rest 0.
-        /// </summary>
-        public static StoreId PlaceOf(byte[] tag, byte[] subject, int number)
-        {
-            var bytes = new byte[Length];
-            Buffer.BlockCopy(tag, 0, bytes, 0, StoreFormat.TagLength);
-            Buffer.BlockCopy(subject, 0, bytes, StoreFormat.TagLength, StoreFormat.SubjectLength);
-            bytes[StoreFormat.TagLength + StoreFormat.SubjectLength] = (byte)(number >> 8);
-            bytes[StoreFormat.TagLength + StoreFormat.SubjectLength + 1] = (byte)number;
-            StoreId id;
-            TryOf(bytes, out id);
-            return id;
-        }
-
-        /// <summary>
         /// The place the first twenty characters of a text name, as the first ten bytes of an
         /// identifier written so: null where any of them is no lowercase hexadecimal digit, or
         /// where the text is shorter, an item's `id` being any text.

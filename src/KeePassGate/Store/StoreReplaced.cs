@@ -13,10 +13,9 @@ namespace KeePassGate.Store
     /// **A version replaces only versions of its own object.** A name in `after` is of the naming
     /// version's object where a version present or a version of the write carries it with that
     /// object; a name that a version of another object or a record of another kind carries is
-    /// passed over. A name nothing carries may be of any object, so it is held named as a name of
-    /// the object is, and a deletion record is written for it only where its first ten bytes, the
-    /// tag of `version`, the subject hash and the number, are those of the naming version's object
-    /// under the key, `STORE.md` §609. Those ten bytes cannot tell apart the rows of two names
+    /// passed over. A name nothing carries is of the object, and is told of with a deletion record,
+    /// only where its first ten bytes, the tag of `version`, the subject hash and the number, are
+    /// the naming version's own, `STORE.md` §609. Those ten bytes cannot tell apart the rows of two names
     /// whose tags meet under the key, nor a rule's object with no `/` from a row at its node whose
     /// name's tag is 0: a name of either is told of for the other. Every other pair of objects
     /// they tell apart, as far as a hash of five bytes and a tag of two can.
@@ -47,15 +46,14 @@ namespace KeePassGate.Store
     /// its own deletion record. Such a write is refused.
     ///
     /// **Linear in the versions and their names** for each round, and a round follows only a round
-    /// that kept a version; each object is placed under the key once. **The versions in force that
-    /// a version in force names are the reading's**, `StoreInForce.ReplacedVersions`, worked out
-    /// once from the lists read with their forms, so a write that adds no version, which is what
-    /// the room counts at every hold, reads no name of any list where no version in force names a
-    /// version present, which is a store as the plugin's own writes leave it.
+    /// that kept a version. **The versions in force that a version in force names are the
+    /// reading's**, `StoreInForce.ReplacedVersions`, worked out once from the lists read with
+    /// their forms, so a write that adds no version, which is what the room counts at every hold,
+    /// reads no name of any list where no version in force names a version present, which is a
+    /// store as the plugin's own writes leave it.
     /// </remarks>
     internal sealed class StoreReplaced
     {
-        private static readonly StoreKind Row = StoreKinds.Find(StoreKinds.Version);
         private static readonly IReadOnlyDictionary<string, StoreNaming> NoVersions = new Dictionary<string, StoreNaming>(StringComparer.Ordinal);
         private static readonly IReadOnlyDictionary<StoreId, StoreNaming> NoVersionsById = new Dictionary<StoreId, StoreNaming>();
         private static readonly ISet<StoreId> NoIdentifiers = new HashSet<StoreId>();
@@ -176,7 +174,7 @@ namespace KeePassGate.Store
         /// <param name="present">The identifier of every entry of the tree, a record or not.</param>
         /// <param name="held">The identifiers the deletion records of the file name.</param>
         public static StoreReplaced Of(
-            byte[] key, StoreInForce inForce, IReadOnlyList<StoreRecord> added, ISet<StoreId> present, ISet<StoreId> held)
+            StoreInForce inForce, IReadOnlyList<StoreRecord> added, ISet<StoreId> present, ISet<StoreId> held)
         {
             var made = Settle(inForce, added);
             if (made.NamesItsOwn)
@@ -186,32 +184,9 @@ namespace KeePassGate.Store
 
             // A name a ledger in force or a ledger of the write holds is told of by nothing more: a
             // version that comes back under it is out of force by the ledger.
-            var tag = StoreFormat.Tag(key, StoreKinds.Version);
-            var places = new Dictionary<string, StoreId>(StringComparer.Ordinal);
-            var told = new SortedSet<StoreId>();
-            foreach (var namer in made._namers)
-            {
-                foreach (var identifier in made.Held(namer)
-                             .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)
-                                                  && !made.NamedByLedger(identifier)))
-                {
-                    StoreId place;
-                    if (!places.TryGetValue(namer.Object, out place))
-                    {
-                        string tagged;
-                        var subject = StoreFormat.SubjectOf(Row, namer.Object, out tagged);
-                        var number = tagged == null ? 0 : StoreFormat.ProfileTag(key, tagged);
-                        place = StoreId.PlaceOf(tag, StoreFormat.Subject(key, subject), number);
-                        places[namer.Object] = place;
-                    }
-
-                    if (identifier.Place == place)
-                    {
-                        told.Add(identifier);
-                    }
-                }
-            }
-
+            var told = new SortedSet<StoreId>(made._namers.SelectMany(made.Held)
+                .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)
+                                     && !made.NamedByLedger(identifier)));
             made.Told = told.Select(identifier => identifier.ToString()).ToList();
             return made;
         }
@@ -252,8 +227,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The names of a version held named: every name a version of its object carries, and every
-        /// name nothing carries; worked out once for the write.
+        /// The names of a version held named, `StoreNaming.Held`, a version the write adds under
+        /// another object passed over too; worked out once for the write.
         /// </summary>
         private List<StoreId> Held(StoreNaming version)
         {
@@ -263,22 +238,12 @@ namespace KeePassGate.Store
                 return names;
             }
 
-            names = new List<StoreId>(version.Named.Count);
-            foreach (var identifier in version.Named.All)
-            {
-                StoreNaming carried;
-                string ownObject;
-                var held = _versions.TryGetValue(identifier, out carried)
-                    ? string.Equals(carried.Object, version.Object, StringComparison.Ordinal)
-                    : _ownObjects.TryGetValue(identifier, out ownObject)
-                        ? string.Equals(ownObject, version.Object, StringComparison.Ordinal)
-                        : !_others.Contains(identifier);
-                if (held)
-                {
-                    names.Add(identifier);
-                }
-            }
-
+            string ownObject;
+            names = version.Held(_versions, _others)
+                .Where(identifier => _versions.ContainsKey(identifier)
+                                     || !_ownObjects.TryGetValue(identifier, out ownObject)
+                                     || string.Equals(ownObject, version.Object, StringComparison.Ordinal))
+                .ToList();
             _names[version.Id] = names;
             return names;
         }
