@@ -46,7 +46,7 @@ namespace KeePassGate.Ui
         bool KeepWaiting { get; }
 
         /// <summary>
-        /// Why a store is not kept and not sealed again now, or null where it can be: each is the
+        /// The reason a store is not kept and not sealed again now, or null where it can be: each is the
         /// first press on the dialog, `STORE.md` §625 and §649.
         /// </summary>
         string WithheldFirst { get; }
@@ -190,7 +190,9 @@ namespace KeePassGate.Ui
             get { return _records.Acts.Any(act => act.Keeps); }
         }
 
-        /// <summary>Why a store is not kept and not sealed again while acts wait, or null.</summary>
+        /// <summary>
+        /// The reason no store is kept and none is sealed again while acts wait, or null.
+        /// </summary>
         public string WithheldFirst
         {
             get { return _records.WithheldFirst; }

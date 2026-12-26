@@ -36,7 +36,7 @@ namespace KeePassGate.Ui
         /// <param name="name">The control's name.</param>
         /// <param name="label">The list's name for a screen reader, since the list has no caption.</param>
         /// <param name="what">
-        /// What a defect in handling a message is recorded as, naming the list it happened in.
+        /// The words a defect in handling a message is recorded with, naming the list it happened in.
         /// </param>
         public ListGrid(string name, string label, string what)
         {
@@ -68,7 +68,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What opens the menu: given the point on the screen the pointer asked at, or null when the
+        /// The action that opens the menu: given the point on the screen the pointer asked at, or null when the
         /// keyboard asked. Null on a list with no menu.
         /// </summary>
         public Action<Point?> MenuAsked { get; set; }
@@ -87,7 +87,7 @@ namespace KeePassGate.Ui
 
         /// <summary>The column of buttons that take something away, under a bin.</summary>
         /// <param name="heading">
-        /// What a screen reader names every button in the column by. Never drawn, bin or no bin,
+        /// The name a screen reader gives every button in the column. Never drawn, bin or no bin,
         /// since the column is as wide as a button and not as the words.
         /// </param>
         public static DataGridViewButtonColumn Removing(string name, string heading, string mark, string tip)
@@ -115,7 +115,7 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **A row is known again by its `Tag`**, which the page sets to what the row is about, so
         /// that a row above it that comes or goes moves neither the selection nor what stands
-        /// under the pointer. Where the row itself went, the row now in its place is taken.
+        /// under the pointer. The row now in its place is taken if the row itself went.
         /// </remarks>
         /// <param name="fill">Adds the rows.</param>
         public void Refill(Action fill)

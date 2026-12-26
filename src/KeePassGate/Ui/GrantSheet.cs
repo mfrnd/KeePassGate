@@ -85,7 +85,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the gate grants the profile at the node once OK is written, as a mask, by the
+        /// The mask the gate grants the profile at the node once OK is written, by the
         /// versions the row shows: a version that arrived since the press can leave less.
         /// </summary>
         public string Granted { get; private set; }

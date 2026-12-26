@@ -707,7 +707,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why the acts held withhold a keep and a seal, or null: asked before the question each
+        /// The reason the acts held withhold a keep and a seal, or null: asked before the question each
         /// puts to the operator, so that no answer is asked for that OK could not write.
         /// </summary>
         private string WithheldFirst()
@@ -3051,7 +3051,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The same of several acts, held together or not at all.</summary>
-        /// <param name="nothing">Why nothing is held where an act composes to nothing.</param>
+        /// <param name="nothing">The reason nothing is held where an act composes to nothing.</param>
         private string Hold(Func<StoreReading, IReadOnlyList<StoreAct>> compose, string what, string nothing)
         {
             if (_database == null || !_database.IsOpen)

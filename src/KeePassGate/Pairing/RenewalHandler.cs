@@ -990,8 +990,8 @@ namespace KeePassGate.Pairing
 
             if (admitted == null)
             {
-                // Revoked between this connection and now. What it is told is what every connection
-                // with this certificate is told from here on.
+                // Revoked between this connection and now. The answer is the one every connection
+                // with this certificate gets from here on.
                 context.Respond(401, HttpResponse.ErrorBody("unpaired"));
                 return false;
             }

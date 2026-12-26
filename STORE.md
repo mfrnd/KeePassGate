@@ -1012,10 +1012,11 @@ with an `id` of a digest's length standing in for the authority not yet minted, 
 they leave is judged. Where the write would be refused or leave the store held back, the press
 is refused before anything is minted, written or held, and the page withholds the button with a
 line naming it and why, in the place of the line of how full the store is. The write is planned
-as OK writes it, compacting first past the store's line (§643), so a press leaves the store full only where
-a compaction gives no room, as where the store would be left with no item for its next write and no
-statement of a certificate taken away for a compaction to move. **Where the store would be left full, the line and the refusal
-name what makes room, and only a press the tab offers**: Start store again, which the page offers
+as OK writes it, compacting first past the store's line (§643), so a press leaves the store full
+only where a compaction gives no room, as where the store would be left with no item for its next
+write and no statement of a certificate taken away for a compaction to move. **The line and the
+refusal over a store left full name what makes room, and only a press the tab offers**:
+Start store again, which the page offers
 beside a Recreate where a single authority stands or is damaged (§632), and whose write leaves
 room, since its summary entry under the new key names no earlier summary entry and no summary entry
 restates the stops it writes under the keys it sets aside. Beside the chooser, where several
@@ -4029,7 +4030,7 @@ as the Clients page counts them and a count of none left out. Confirming holds t
 buffer, and OK writes it, logs what it wrote and deleted, and writes the audit's line. While it
 waits no code is handed out, and the line over the invite button names the seal: to pair once OK has
 landed it where the sealed store holds an authority, and that it takes effect at OK where the store
-holds none, since the seal deletes no authority. **What the page's question costs** (measured):
+holds none, since the seal deletes no authority. **The page's question has a cost** (measured):
 whether the seal could be written and lift the stop is asked at every reading the page draws a
 stopped store from, the seal composed, planned, applied in memory and the store it leaves read.
 Beside ten thousand entries and a thousand lost objects it took 77 ms at the median where the page's

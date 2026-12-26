@@ -44,7 +44,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const int Width = 72;
 
-        /// <summary>How many characters the native list holds of a row's tooltip, less the end it needs.</summary>
+        /// <summary>The number of characters the native list holds of a row's tooltip, less the end it needs.</summary>
         internal const int RowLimit = 1023;
 
         /// <summary>
@@ -226,7 +226,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How long a tooltip stays, in milliseconds: Windows takes no more than 32767, and its own
+        /// The time a tooltip stays, in milliseconds: Windows takes no more than 32767, and its own
         /// five seconds are less than reading one of these takes.
         /// </summary>
         internal const int Stays = 32000;

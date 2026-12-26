@@ -341,7 +341,7 @@ namespace KeePassGate.Ui
             "The profile change is not applied yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
-        /// What it shows instead while a change waits and a code is still out.
+        /// The text it shows instead while a change waits and a code is still out.
         /// </summary>
         /// <remarks>
         /// The change takes back the code made on this dialog, and a code from an earlier dialog

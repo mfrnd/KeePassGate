@@ -406,7 +406,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the box is showing, and what OK would take. The box keeps a fraction typed into it
+        /// The port the box shows, which is the port OK takes. The box keeps a fraction typed into it
         /// and draws the number rounded.
         /// </summary>
         public int ChosenPort
