@@ -48,13 +48,18 @@ def answering(gate: FakeGate, body: dict[str, Any]) -> None:
 
 
 def given(rest: dict[str, Any]) -> dict[str, Any]:
-    """The settings a command passed on, less the key password every command offers.
+    """The settings a command passed on that are not the library's own defaults.
 
-    That one is always a callable, which asks at a terminal only if the key is encrypted, so it
-    is not one of the options whose silence leaves the library's default.
+    Less the key password every command offers: always a callable, which asks at a terminal only
+    if the key is encrypted.
     """
-    assert callable(rest.get("key_password")), "the key password is offered by every command"
-    return {name: value for name, value in rest.items() if name != "key_password"}
+    rest = dict(rest)
+    password = rest.pop("key_password")
+    assert callable(password), "the key password is offered by every command"
+    if rest["max_response_kilobytes"] == api.MAX_RESPONSE_KILOBYTES:
+        del rest["max_response_kilobytes"]
+
+    return rest
 
 
 def test_whoami_says_who_the_gate_admits_this_client_as(
@@ -1659,10 +1664,8 @@ READING = {
 def test_the_response_limit_reaches_the_client_and_nothing_is_passed_when_it_was_not_given(
     kept: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
 ) -> None:
-    # Giving none leaves the library's default, which is the one place that number lives. Each
-    # command opens its client itself, so each is asked: an option a command takes and does
-    # not hand on parses, and reads under the default without a word. What is asserted is
-    # what the client was opened with, so the stand-in ends the command there, as a refusal.
+    # Giving none leaves the library's default, which is the one place that number lives. The
+    # stand-in ends the command where its client is opened, as a refusal.
     asked: list[dict[str, Any]] = []
 
     class Opened(api.GateError):

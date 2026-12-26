@@ -1249,7 +1249,7 @@ def _limited(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--max-response-kilobytes",
         type=_kilobytes,
-        default=None,
+        default=api.MAX_RESPONSE_KILOBYTES,
         metavar="KILOBYTES",
         help=(
             "the most of the answer to take, in kilobytes of 1024 bytes, "
@@ -1504,12 +1504,6 @@ class _Dialing(TypedDict, total=False):
     retry_undecided_timeout: float
 
 
-class _Reading(_Dialing, total=False):
-    """What a command that reads may pass on besides: how much of its answer to take."""
-
-    max_response_kilobytes: int
-
-
 def _dialing(arguments: argparse.Namespace) -> _Dialing:
     """What the command line asked of a connection, and nothing at all for what it did not.
 
@@ -1521,15 +1515,6 @@ def _dialing(arguments: argparse.Namespace) -> _Dialing:
     Only the commands that connect are asked, which is every command `_dialed` reaches.
     """
     given = _Dialing()
-    _waits(arguments, given)
-    return given
-
-
-def _waits(arguments: argparse.Namespace, given: _Dialing) -> None:
-    """Fill in the socket's timeout and the three budgets, each only when the command line gave it.
-
-    In place, so that `_reading` fills the same settings into what it passes on beside the limit.
-    """
     if arguments.connection_timeout is not None:
         given["connection_timeout"] = arguments.connection_timeout
     if arguments.retry_busy_timeout is not None:
@@ -1539,21 +1524,30 @@ def _waits(arguments: argparse.Namespace, given: _Dialing) -> None:
     if arguments.retry_undecided_timeout is not None:
         given["retry_undecided_timeout"] = arguments.retry_undecided_timeout
 
-
-def _reading(arguments: argparse.Namespace) -> _Reading:
-    """What `_dialing` passes on, and the limit on an answer when the command line gave it.
-
-    The client's own setting for this invocation, which every read the command makes is then
-    under, the entries `show --resolve` follows among them. Only the commands `_limited` reaches
-    are asked, since no other command carries the option.
-    """
-    given = _Reading()
-    _waits(arguments, given)
-
-    if arguments.max_response_kilobytes is not None:
-        given["max_response_kilobytes"] = arguments.max_response_kilobytes
-
     return given
+
+
+def _where(arguments: argparse.Namespace) -> Path:
+    """The directory of the identity a command is about: `--directory`, or the profile's own."""
+    directory: Path | None = arguments.directory
+    return directory or api.default_directory(arguments.profile)
+
+
+def _open(arguments: argparse.Namespace) -> api.GateClient:
+    """The client a command asks through, under every option `_dialed` and `_limited` give it.
+
+    The limit on an answer is the client's own setting for this invocation, so every read the
+    command makes is under it, the entries `show --resolve` follows among them.
+    """
+    return api.GateClient.open(
+        _where(arguments),
+        host=arguments.host,
+        key_password=_key_password(arguments),
+        max_response_kilobytes=getattr(
+            arguments, "max_response_kilobytes", api.MAX_RESPONSE_KILOBYTES
+        ),
+        **_dialing(arguments),
+    )
 
 
 def _secret(prompt: str) -> str:
@@ -1812,7 +1806,7 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
     in for the command among them, since `getpass` asks the terminal and not standard input. A
     program passes `key_password=` instead.
     """
-    where = arguments.directory or api.default_directory(arguments.profile)
+    where = _where(arguments)
     identity = where / IDENTITY_FILE
 
     def ask() -> str:
@@ -1905,13 +1899,7 @@ def _pair(arguments: argparse.Namespace) -> int:
 
 
 def _status(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     status = client.status()
     serving = "serving" if status.ok else "not serving"
     _emit(
@@ -1934,14 +1922,7 @@ def _status(arguments: argparse.Namespace) -> int:
 
 
 def _renew(arguments: argparse.Namespace) -> int:
-    where = arguments.directory or api.default_directory(arguments.profile)
-    client = api.GateClient.open(
-        where,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     held = client.credentials.client_key
     renewal = client.renew(
         lifetime=arguments.lifetime, allow_shared_directory=arguments.allow_shared_directory
@@ -2022,14 +2003,8 @@ def _revoke(arguments: argparse.Namespace) -> int:
     # its `401 unpaired` here what was asked for having happened either way. Any other refusal
     # leaves the files where they are: `not saved` leaves the client admitted, so they are still
     # its identity.
-    where = arguments.directory or api.default_directory(arguments.profile)
-    client = api.GateClient.open(
-        where,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    where = _where(arguments)
+    client = _open(arguments)
     # Read before anything is removed, since it is read off the certificate stored there. It is
     # the key the audit's line for this revocation names.
     key = client.credentials.admission_key
@@ -2100,7 +2075,7 @@ def _openable(credentials: api.Credentials) -> None:
 
 
 def _identity(arguments: argparse.Namespace) -> int:
-    where = arguments.directory or api.default_directory(arguments.profile)
+    where = _where(arguments)
     # Everything read off the stored files is read here, so that a file a renewal stopped while
     # writing it over is named with that renewal, as opening a client names it, and all four are
     # read as opening a client reads them, since this is what is run to find out which side a
@@ -2147,13 +2122,7 @@ def _identity(arguments: argparse.Namespace) -> int:
 
 
 def _whoami(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     found = client.identity()
 
     # Under the names the gate answers with, so a program reading this reads what the route
@@ -2185,13 +2154,7 @@ def _listed(names: tuple[str, ...]) -> str:
 
 
 def _access(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     found = (
         client.entry_access(arguments.entry)
         if arguments.entry is not None
@@ -2213,13 +2176,7 @@ def _access(arguments: argparse.Namespace) -> int:
 
 
 def _groups(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.subgroups(arguments.under) if arguments.under is not None else client.groups()
 
     _emit(
@@ -2231,13 +2188,7 @@ def _groups(arguments: argparse.Namespace) -> int:
 
 
 def _group_read(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.group(arguments.uuid, if_match=arguments.if_match)
 
     # The root has nothing above it, which is said rather than printed as a blank. The notes are
@@ -2254,13 +2205,7 @@ def _group_read(arguments: argparse.Namespace) -> int:
 
 
 def _add_group(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     uuid = client.create_group(arguments.name, parent=arguments.parent, notes=arguments.notes)
 
     # The identifier alone, as `add` prints it, so `$(...)` is what addresses the new group.
@@ -2281,13 +2226,7 @@ def _update_group(arguments: argparse.Namespace) -> int:
         _report("update-group needs something to change: --name or --notes")
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.update_group(
         arguments.uuid, name=arguments.name, notes=arguments.notes, if_match=arguments.if_match
     )
@@ -2297,13 +2236,7 @@ def _update_group(arguments: argparse.Namespace) -> int:
 
 
 def _remove_group(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     client.delete_group(arguments.uuid, if_match=arguments.if_match)
 
     _emit(arguments, {"uuid": arguments.uuid}, [f"removed {arguments.uuid}"])
@@ -2323,13 +2256,7 @@ def _group(group: api.Group) -> dict[str, object]:
 
 
 def _entries(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
 
     found = client.entries(arguments.group, include_expired=arguments.include_expired)
 
@@ -2359,13 +2286,7 @@ def _listed_entry(entry: api.Entry) -> dict[str, object]:
 
 
 def _show(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     entry = client.entry(arguments.uuid, if_match=arguments.if_match)
     # `GateClient.entry` never answers without the strings: `Entry.read` refuses such an answer.
     # Narrowed here the same way, as `fetch` narrows an attachment's bytes, because a fallback to
@@ -2435,13 +2356,7 @@ def _add(arguments: argparse.Namespace) -> int:
         )
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     # Made here rather than by the library, so that whatever stops the create, Ctrl+C among it,
     # leaves the key and the identifier to name. Asked before a secret is read, so a key that
     # cannot be sent is exit 2 with nothing typed.
@@ -2535,13 +2450,7 @@ def _update(arguments: argparse.Namespace) -> int:
         # Exit 2, which a shell reads as the arguments having been wrong.
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
 
     password = None
     if arguments.password:
@@ -2564,26 +2473,14 @@ def _update(arguments: argparse.Namespace) -> int:
 
 
 def _remove(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     client.delete_entry(arguments.uuid, if_match=arguments.if_match)
     _emit(arguments, {"uuid": arguments.uuid}, [f"removed {arguments.uuid}"])
     return 0
 
 
 def _fields(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.fields(arguments.uuid, if_match=arguments.if_match)
 
     # Each with the entry's tag when the gate gave one, since a field the listing named is taken
@@ -2603,13 +2500,7 @@ def _fields(arguments: argparse.Namespace) -> int:
 
 
 def _field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.field(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     # Read before anything is printed: a value the rule withholds raises `Withheld`, which leaves
@@ -2632,13 +2523,7 @@ def _value(arguments: argparse.Namespace, prompt: str) -> str:
 
 
 def _add_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     value = _value(arguments, f"Value of {arguments.name}: ")
     etag = client.create_field(
         arguments.uuid,
@@ -2657,13 +2542,7 @@ def _add_field(arguments: argparse.Namespace) -> int:
 
 
 def _update_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     value = _value(arguments, f"New value of {arguments.name}: ")
     etag = client.update_field(arguments.uuid, arguments.name, value, if_match=arguments.if_match)
 
@@ -2676,13 +2555,7 @@ def _update_field(arguments: argparse.Namespace) -> int:
 
 
 def _strip_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.strip_field(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     _emit(
@@ -2694,13 +2567,7 @@ def _strip_field(arguments: argparse.Namespace) -> int:
 
 
 def _attachments(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
 
     found = client.attachments(arguments.uuid, if_match=arguments.if_match)
 
@@ -2716,13 +2583,7 @@ def _attachments(arguments: argparse.Namespace) -> int:
 
 
 def _fetch(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     attachment = client.attachment(
         arguments.uuid, arguments.name, if_match=arguments.if_match
     )
@@ -2764,13 +2625,7 @@ def _fetch(arguments: argparse.Namespace) -> int:
 
 def _head(arguments: argparse.Namespace) -> int:
     """Ask a route with HEAD, which reads nothing, and print the tag it answered with."""
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     tag = client.head(_headed(arguments), if_match=getattr(arguments, "if_match", None))
 
     # The tag alone, as `field` prints a value alone, for a script to read, and nothing where
@@ -2826,13 +2681,7 @@ def _attaching(
         _report(error)
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = write(client, content)
 
     _emit(
@@ -2864,13 +2713,7 @@ def _update_attachment(arguments: argparse.Namespace) -> int:
 
 
 def _strip_attachment(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.strip_attachment(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     _emit(
