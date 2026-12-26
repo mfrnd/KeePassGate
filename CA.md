@@ -505,14 +505,14 @@ and nothing reads the difference. Bouncy Castle iterates 1024 times where Window
 the MAC's digest with NULL parameters where Windows wrote none, and names the key `KeePassGate`
 where Windows named its key storage provider. So an authority Windows wrote and one Bouncy Castle
 wrote differ in those three, and Windows, Bouncy Castle and the client's `cryptography` each read
-both. So does a replica still running 0.1.0, which loads what this release writes through Windows
-with its key, as it loaded its own, and signs with it, `CertificateBlobTests`. It is written as DER,
-because Bouncy Castle's own is BER with lengths left open, which `cryptography` reads only through a
-fallback it warns is deprecated. The certificate's algorithm is the one that had to be asked for,
-because Bouncy Castle's own is RC2 with a forty-bit key, which OpenSSL keeps in its legacy provider
-only. `cryptography`'s wheels load that provider unless `CRYPTOGRAPHY_OPENSSL_NO_LEGACY` is set, so
-with that variable set, or on an OpenSSL built without the provider, the client could not have read
-the identity a pairing hands it, where triple DES reads everywhere.
+both. `CertificateBlobTests` holds Windows to loading what the plugin writes with its key and
+signing with it. It is written as DER, because Bouncy Castle's own is BER with lengths left open,
+which `cryptography` reads only through a fallback it warns is deprecated. The certificate's
+algorithm is the one that had to be asked for, because Bouncy Castle's own is RC2 with a forty-bit
+key, which OpenSSL keeps in its legacy provider only. `cryptography`'s wheels load that provider
+unless `CRYPTOGRAPHY_OPENSSL_NO_LEGACY` is set, so with that variable set, or on an OpenSSL built
+without the provider, the client could not have read the identity a pairing hands it, where triple
+DES reads everywhere.
 
 **Nothing here is ever written to the disk, and that is what decided the transport.** Importing a
 PKCS#12 on .NET Framework writes a key file into `%APPDATA%\Microsoft\Crypto\Keys` for as long as

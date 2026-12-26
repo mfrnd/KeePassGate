@@ -832,10 +832,10 @@ a test whose client is `SslStream`. A test that asks what Windows makes of a PKC
 wrote, one Windows wrote or one crafted for it, loads it itself under `EphemeralKeySet`, and
 `PairingClient` loads the identity a pairing hands over with a key file, as `Certificates` does.
 No test signs through `CertificateRequest` or `RSA`, asks Windows to export a
-key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` holds
-a replica still running 0.1.0 to signing with the key Windows loads from what this release stores.
-The authorities Windows did write are kept for what that makes them, a database written before,
-which both tiers hold to what it keeps: `tests/Shared/SeededAuthority.cs`, and the two in
+key, or builds a chain with `X509Chain`, and one signs through `ECDsa`: `CertificateBlobTests` signs
+with the key Windows loads from what the plugin stores. The authorities Windows did write are kept
+for what that makes them, a database written before, which both tiers hold to what it keeps:
+`tests/Shared/SeededAuthority.cs`, and the two in
 `tests/KeePassGate.Host.Tests/Live/SeededCopies.cs` that the authority chooser's picture is taken
 of. The client tier makes none of these: it mints its own through `cryptography`, in
 `pykeepassgate.testing`, so none of its certificates is one the plugin wrote.
