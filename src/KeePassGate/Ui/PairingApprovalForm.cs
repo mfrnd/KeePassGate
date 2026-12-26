@@ -1728,16 +1728,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The words beside Refresh: a single line against Refresh, the far end of the line in
-        /// either direction, cut with an ellipsis where the line leaves too little room, and read
-        /// left to right in either direction.
+        /// The words beside Refresh: a single line against Refresh, cut with an ellipsis where the
+        /// line leaves too little room.
         /// </summary>
-        /// <remarks>
-        /// **Left to right in a right to left window**, as the plugin's tooltips are,
-        /// `Tooltips.Wrapped`: the words are English, and drawn in a right to left reading the full
-        /// stop of a sentence stands at its start, ".The database changed". A left-to-right mark at
-        /// each end of the line keeps the line in order and draws nothing.
-        /// </remarks>
         private sealed class StatusLine : Label
         {
             /// <summary>
@@ -1754,13 +1747,7 @@ namespace KeePassGate.Ui
             /// <summary>Whether the words are wider than their place.</summary>
             public bool Cut
             {
-                get { return TextRenderer.MeasureText(Marked, Font, Size.Empty, Shape).Width > ClientSize.Width; }
-            }
-
-            /// <summary>The words as drawn and measured, between two left-to-right marks.</summary>
-            private string Marked
-            {
-                get { return Tooltips.LeftToRightMark + Text + Tooltips.LeftToRightMark; }
+                get { return TextRenderer.MeasureText(Text, Font, Size.Empty, Shape).Width > ClientSize.Width; }
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -1769,10 +1756,9 @@ namespace KeePassGate.Ui
                 {
                     // Not the base implementation, which wraps words; the background is painted
                     // by `OnPaintBackground`.
-                    var toward = RightToLeft == RightToLeft.Yes ? TextFormatFlags.Left | TextFormatFlags.RightToLeft : TextFormatFlags.Right;
                     TextRenderer.DrawText(
-                        e.Graphics, Marked, Font, ClientRectangle, ForeColor,
-                        Shape | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | toward);
+                        e.Graphics, Text, Font, ClientRectangle, ForeColor,
+                        Shape | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.Right);
                 });
             }
         }

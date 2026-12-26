@@ -1677,25 +1677,17 @@ namespace KeePassGate.Tests
             }.Select(control => InDialog(control, dialog)).ToArray();
         }
 
-        [TestCase(1.00f, false)]
-        [TestCase(1.25f, false)]
-        [TestCase(1.50f, false)]
-        [TestCase(2.00f, false)]
-        [TestCase(1.00f, true)]
-        [TestCase(2.00f, true)]
-        public void Refresh_stands_at_the_table_s_edge_on_the_line_naming_the_table(float scaling, bool mirrored)
+        [TestCase(1.00f)]
+        [TestCase(1.25f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void Refresh_stands_at_the_table_s_edge_on_the_line_naming_the_table(float scaling)
         {
-            // On the line above the table, with no text of its own, its edge on the table's: the
-            // right edge, and the left in a right to left window. The footer holds the countdown
-            // and the answers and nothing else.
+            // On the line above the table, with no text of its own, its right edge on the
+            // table's. The footer holds the countdown and the answers and nothing else.
             using (var larger = Scaled(Control.DefaultFont, scaling))
             using (var dialog = New(larger, "ops", "reader"))
             {
-                if (mirrored)
-                {
-                    dialog.RightToLeft = RightToLeft.Yes;
-                }
-
                 ShownAway(dialog);
                 var list = InDialog(Profiles(dialog), dialog);
                 var refresh = Button(dialog, GateTab.ApprovalRefreshName);
@@ -1703,10 +1695,10 @@ namespace KeePassGate.Tests
                 var asking = InDialog(ControlTree.FindByName<Label>(dialog, "KpgApprovalAskingLabel"), dialog);
                 Assert.That(refresh.Text, Is.Empty, "Refresh has text");
                 Assert.That(refresh.AccessibleName, Is.EqualTo("Refresh"));
-                Assert.That(mirrored ? at.Left : at.Right, Is.EqualTo(mirrored ? list.Left : list.Right), "Refresh is off the table's edge at " + scaling);
+                Assert.That(at.Right, Is.EqualTo(list.Right), "Refresh is off the table's edge at " + scaling);
                 Assert.That(at.Bottom, Is.LessThanOrEqualTo(list.Top), "Refresh is not above the table at " + scaling);
                 Assert.That(asking.Top + (asking.Height / 2), Is.InRange(at.Top, at.Bottom), "Refresh is off the line naming the table at " + scaling);
-                Assert.That(mirrored ? at.Right <= asking.Left : at.Left >= asking.Right, Is.True, "Refresh covers the line naming the table at " + scaling);
+                Assert.That(at.Left, Is.GreaterThanOrEqualTo(asking.Right), "Refresh covers the line naming the table at " + scaling);
 
                 var footer = ControlTree.FindByName<Control>(dialog, "KpgApprovalFooter");
                 Assert.That(ControlTree.Descendants(footer).OfType<Label>().Select(label => label.Name), Is.EqualTo(new[] { GateTab.ApprovalCountdownName }),
@@ -2014,98 +2006,6 @@ namespace KeePassGate.Tests
             public void Dispose()
             {
                 Application.RemoveMessageFilter(this);
-            }
-        }
-
-        [Test]
-        public void In_a_right_to_left_window_every_sentence_of_either_dialog_reads_as_it_does_left_to_right()
-        {
-            // English drawn in a right to left reading takes its full stop at its start: ".The
-            // database changed". Each text of each dialog outside the table, the words beside
-            // Refresh in each of their states among them, is drawn under a right to left window
-            // the way it is drawn under a left to right window, wherever on the line it stands.
-            var renewal = new RenewalRequest(
-                "aaaabbbbccccdddd", "Invented Vault", "agent-fictitious",
-                new DateTimeOffset(2026, 4, 1, 9, 0, 0, TimeSpan.Zero), DateTimeOffset.UtcNow.AddDays(40),
-                Array.Empty<string>(), new[] { "gone" }, "127.0.0.1:60001", null);
-            var dialogs = new List<(string What, Func<ApprovalDialog> Make, string Words)>();
-            foreach (var words in new[] { "The database changed.", "The database cannot be read for now.", "The database cannot be read.", "Shown again: the table changed." })
-            {
-                dialogs.Add(("beside Refresh \"" + words + "\"", () => New("ops", "reader"), words));
-            }
-
-            dialogs.Add(("a renewal", () => new RenewalApprovalForm(renewal, Timeout, null), null));
-            foreach (var each in dialogs)
-            {
-                var plain = SentencesDrawn(each.Make, false, each.Words);
-                var mirrored = SentencesDrawn(each.Make, true, each.Words);
-                Assert.That(mirrored.Select(text => text.Key), Is.EqualTo(plain.Select(text => text.Key)), "other texts right to left, " + each.What);
-                if (each.Words != null)
-                {
-                    Assert.That(plain.Select(text => text.Key), Has.Some.StartsWith(GateTab.ApprovalChangeName), "no words beside Refresh");
-                }
-
-                for (var at = 0; at < plain.Count; at++)
-                {
-                    Assert.That(mirrored[at].Value, Is.EqualTo(plain[at].Value), plain[at].Key + " reads otherwise right to left, " + each.What);
-                }
-            }
-        }
-
-        /// <summary>
-        /// The ink of every text of a dialog outside its table, each by its name and text, in the
-        /// order of the controls, drawn in a window reading left to right or right to left, and
-        /// with these words beside Refresh where they are given: which columns of the text carry
-        /// ink, from its first to its last, which is the text as it reads, wherever on its line
-        /// it stands.
-        /// </summary>
-        private static IReadOnlyList<KeyValuePair<string, string>> SentencesDrawn(Func<ApprovalDialog> make, bool rightToLeft, string words)
-        {
-            using (var dialog = make())
-            {
-                if (rightToLeft)
-                {
-                    dialog.RightToLeft = RightToLeft.Yes;
-                }
-
-                ShownAway(dialog);
-
-                // No message handled from here on, so that no tick of the countdown changes a text
-                // between the two directions: the countdown is given the same text in both, and the
-                // words beside Refresh stay as given.
-                if (words != null)
-                {
-                    ((PairingApprovalForm)dialog).ShowStatus(words);
-                }
-
-                foreach (var countdown in ControlTree.Descendants(dialog).OfType<Label>().Where(label => label.Name.EndsWith("Countdown", StringComparison.Ordinal)))
-                {
-                    countdown.Text = "Times out in 120 s; nothing is issued.";
-                }
-
-                var table = ControlTree.Descendants(dialog).OfType<ProfileTable>().SingleOrDefault();
-                var inTable = table == null ? new HashSet<Control>() : new HashSet<Control>(ControlTree.Descendants(table));
-                return ControlTree.Descendants(dialog).OfType<Label>()
-                    .Where(label => label.Visible && label.Text.Length > 0 && !inTable.Contains(label))
-                    .Select(label => new KeyValuePair<string, string>(label.Name + " \"" + label.Text + "\"", Ink(label)))
-                    .ToList();
-            }
-        }
-
-        /// <summary>
-        /// Which columns of a control as drawn carry ink, from the first to the last, as runs of
-        /// the count of dark pixels in each column.
-        /// </summary>
-        private static string Ink(Control control)
-        {
-            using (var picture = Drawn(control))
-            {
-                var columns = Enumerable.Range(0, picture.Width)
-                    .Select(x => Enumerable.Range(0, picture.Height).Count(y => picture.GetPixel(x, y).GetBrightness() < 0.5f))
-                    .ToList();
-                var first = columns.FindIndex(count => count > 0);
-                var last = columns.FindLastIndex(count => count > 0);
-                return first < 0 ? string.Empty : string.Join(",", columns.Skip(first).Take(last - first + 1));
             }
         }
 
@@ -3419,7 +3319,7 @@ namespace KeePassGate.Tests
             // The view and every row in it are painted bottom to top into a single buffer, which
             // reaches the screen once the paint is over, `WS_EX_COMPOSITED`: no picture of the
             // screen shows part of a scroll's paint. The headings and the frame round the view
-            // stand outside it. A window made again, as a right to left layout makes it, keeps it.
+            // stand outside it.
             using (var dialog = New("ops", "reader"))
             {
                 ShownAway(dialog);
@@ -3427,10 +3327,6 @@ namespace KeePassGate.Tests
                 Assert.That(Composited(ProfileRows.View(list)), Is.True, "the view is painted a window at a time");
                 Assert.That(Composited(list), Is.False, "the table round the view is painted into the view's buffer");
                 Assert.That(Composited(dialog), Is.False, "the dialog is painted into the view's buffer");
-
-                dialog.RightToLeft = RightToLeft.Yes;
-                OffScreenForm.Pump();
-                Assert.That(Composited(ProfileRows.View(list)), Is.True, "the view made again is painted a window at a time");
             }
         }
 
@@ -4046,35 +3942,6 @@ namespace KeePassGate.Tests
                 var table = Profiles(dialog);
                 Assert.That(ProfileRows.Of(table), Has.Count.EqualTo(rows));
                 return (ControlTree.Descendants(table).Count(), layouts);
-            }
-        }
-
-        [Test]
-        public void In_a_right_to_left_window_the_columns_run_from_the_right_and_nothing_scrolls_sideways()
-        {
-            var names = Enumerable.Range(1, 12).Select(at => "profile-" + at).ToArray();
-            foreach (var asked in new[] { names.Take(2).ToArray(), names })
-            {
-                using (var dialog = New(asked))
-                {
-                    dialog.RightToLeft = RightToLeft.Yes;
-                    ShownAway(dialog);
-                    var list = Profiles(dialog);
-                    var view = ProfileRows.View(list);
-                    var grant = ControlTree.FindByName<Label>(list, GateTab.ApprovalGrantColumnName);
-                    foreach (var row in ProfileRows.Of(list))
-                    {
-                        var box = ProfileRows.Box(row);
-                        Assert.That(box.Left, Is.GreaterThan(ProfileRows.Cell(row, GateTab.ApprovalProfileColumnName).Left), "the box is not on the right");
-                        Assert.That(row.Left, Is.GreaterThanOrEqualTo(0));
-                        Assert.That(row.Right, Is.LessThanOrEqualTo(view.ClientSize.Width), "a row past the view");
-                        Assert.That(box.PointToScreen(Point.Empty).X, Is.InRange(
-                            grant.PointToScreen(Point.Empty).X - grant.Margin.Left, grant.PointToScreen(Point.Empty).X + grant.Width),
-                            "a box away from its heading");
-                    }
-
-                    Assert.That(Scrolls(view, HorizontalScrollBar), Is.False, "the table scrolls sideways");
-                }
             }
         }
 

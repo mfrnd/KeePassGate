@@ -6399,10 +6399,10 @@ reads among them, and behind the box in the mixed mark, on the box's own line, a
 read in a group do not all hold the same character, on each of them, a version that takes the
 rule off among them: a lost or unreadable row and a mask struck through take no bold, and a
 group with a single mask that reads has none. Every mask is drawn a letter at a time in the
-places the cell draws the mask itself, left to right also in a table that reads right to left,
-so a bold letter is the only difference between two masks, and a mask of every letter in bold
-ends inside its cell. Behind a row or a box that a press changed and that OK writes, a light
-yellow, #FFF3B0, over the red, beside the line of its tooltip and its accessible text: a rule
+places the cell draws the mask itself, so a bold letter is the only difference between two masks,
+and a mask of every letter in bold ends inside its cell. Behind a row or a box that a press changed
+and that OK writes, a light yellow, #FFF3B0, over the red, beside the line of its tooltip and its
+accessible text: a rule
 set, a rule removed and pending, a limit settled, a version removed, a version taken off shown
 with the letters OK records, a pending change with no letter to show, and each row whose state
 or letters a press on the box changes, a rule from above refused or arriving again and a limit

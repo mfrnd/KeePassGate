@@ -40,14 +40,14 @@ namespace KeePassGate.Tests
         [Test]
         public void A_bracket_binds_the_rows_of_a_group_closed_at_its_first_and_its_last_row()
         {
-            Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(AloneAndThree, 1f, (panel, grid, picture) =>
             {
                 Assert.That(Lines(panel), Is.EqualTo(new[]
                 {
                     "ops CR...L..", "reader .R...... Removed", "reader .R...L.. Unmerged", "reader CR...L.. Unmerged",
                 }));
 
-                var bracket = Bracket.Of(grid, false);
+                var bracket = Bracket.Of(grid);
                 Assert.That(bracket.Bar(picture, 0), Is.LessThan(bracket.BarHeight(0)), "a row standing alone is bound to nothing");
 
                 foreach (var row in new[] { 1, 2, 3 })
@@ -71,12 +71,12 @@ namespace KeePassGate.Tests
             {
                 // The name as a row standing alone draws the name, to hold the bound rows to.
                 var name = 0;
-                Show(Rules.Stored(("reader", "row:RL")), RightToLeft.No, scaling, (panel, grid, picture) =>
-                    name = Bracket.Of(grid, false).Text(picture, 0).Width);
+                Show(Rules.Stored(("reader", "row:RL")), scaling, (panel, grid, picture) =>
+                    name = Bracket.Of(grid).Text(picture, 0).Width);
 
-                Show(AloneAndThree, RightToLeft.No, scaling, (panel, grid, picture) =>
+                Show(AloneAndThree, scaling, (panel, grid, picture) =>
                 {
-                    var bracket = Bracket.Of(grid, false);
+                    var bracket = Bracket.Of(grid);
 
                     Assert.That(GrantMarks.Stroke(grid.Font), Is.GreaterThanOrEqualTo((int)(Spacing.Tight * scaling)), "at " + scaling);
                     Assert.That(bracket.BarWidth(picture, 2), Is.EqualTo(GrantMarks.Stroke(grid.Font)), "at " + scaling);
@@ -99,9 +99,9 @@ namespace KeePassGate.Tests
             var versions = new List<(string Profile, string Text)> { ("a", "row:R"), ("a", "row:RL"), ("a", "row:CRL") };
             versions.AddRange(Enumerable.Range(0, 24).Select(i => ("p" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture), "row:R")));
 
-            Show(Rules.Stored(versions.ToArray()), RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(Rules.Stored(versions.ToArray()), 1f, (panel, grid, picture) =>
             {
-                var bracket = Bracket.Of(grid, false);
+                var bracket = Bracket.Of(grid);
                 Assert.That(grid.FirstDisplayedScrollingRowIndex, Is.EqualTo(1), "the table scrolled past the first version");
                 Assert.That(bracket.TopArm(picture, 1), Is.Zero, "the group goes on above the table's edge");
                 Assert.That(bracket.Edge(picture, 1, true), Is.True);
@@ -110,13 +110,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        [TestCase(RightToLeft.No)]
-        [TestCase(RightToLeft.Yes)]
-        public void The_letters_two_versions_do_not_agree_on_are_bold_and_every_other_letter_is_drawn_as_on_a_row_alone(RightToLeft direction)
+        public void The_letters_two_versions_do_not_agree_on_are_bold_and_every_other_letter_is_drawn_as_on_a_row_alone()
         {
             var rule = Rules.Stored(("ops", "row:CRL"), ("reader", "row:RL"), ("reader", "row:CRL"));
 
-            Show(rule, direction, 1f, (panel, grid, picture) =>
+            Show(rule, 1f, (panel, grid, picture) =>
             {
                 Assert.That(Lines(panel), Is.EqualTo(new[] { "ops CR...L..", "reader .R...L.. Unmerged", "reader CR...L.. Unmerged" }));
 
@@ -135,7 +133,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_letters_three_versions_do_not_agree_on_are_bold_a_version_taking_the_rule_off_among_them()
         {
-            Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(AloneAndThree, 1f, (panel, grid, picture) =>
             {
                 var slots = Slots.Of(grid, picture, 0);
                 var bold = slots.Ink(picture, 3);
@@ -155,9 +153,9 @@ namespace KeePassGate.Tests
             // What the colors mark is told without them too: the bracket in the table's text color
             // and the bold letters in the row's, so the marks stay with every color alike and under
             // a high contrast setting, where no row takes a color.
-            Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(AloneAndThree, 1f, (panel, grid, picture) =>
             {
-                var bracket = Bracket.Of(grid, false);
+                var bracket = Bracket.Of(grid);
                 Assert.That(bracket.Bar(picture, 2), Is.EqualTo(bracket.BarHeight(2)));
                 Assert.That(bracket.TopArm(picture, 1), Is.GreaterThan(0));
                 Assert.That(bracket.LineColor(picture, 2).ToArgb(), Is.EqualTo(grid.DefaultCellStyle.ForeColor.ToArgb()));
@@ -175,44 +173,22 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Right_to_left_the_bracket_stands_before_the_name_at_the_right_of_its_cell()
-        {
-            Show(AloneAndThree, RightToLeft.Yes, 1f, (panel, grid, picture) =>
-            {
-                var bracket = Bracket.Of(grid, true);
-                Assert.That(bracket.Bar(picture, 0), Is.LessThan(bracket.BarHeight(0)));
-                Assert.That(bracket.Bar(picture, 2), Is.EqualTo(bracket.BarHeight(2)));
-                Assert.That(bracket.TopArm(picture, 1), Is.GreaterThan(0));
-                Assert.That(bracket.BottomArm(picture, 3), Is.GreaterThan(0));
-
-                Assert.That(bracket.BarWidth(picture, 2), Is.EqualTo(bracket.Stroke), "the line as thick as left to right");
-                Assert.That(bracket.Edge(picture, 2, true) && bracket.Edge(picture, 2, false), Is.True);
-
-                var text = bracket.Text(picture, 2);
-                Assert.That(text.Left, Is.GreaterThanOrEqualTo(bracket.Room), "the name runs into the bracket");
-            });
-        }
-
-        [Test]
-        [TestCase(1f, RightToLeft.No)]
-        [TestCase(1.25f, RightToLeft.No)]
-        [TestCase(1.5f, RightToLeft.No)]
-        [TestCase(2f, RightToLeft.No)]
-        [TestCase(1f, RightToLeft.Yes)]
-        [TestCase(2f, RightToLeft.Yes)]
-        public void A_mask_drawn_a_letter_at_a_time_is_the_mask_the_cell_draws_on_its_own(float scaling, RightToLeft direction)
+        [TestCase(1f)]
+        [TestCase(1.25f)]
+        [TestCase(1.5f)]
+        [TestCase(2f)]
+        public void A_mask_drawn_a_letter_at_a_time_is_the_mask_the_cell_draws_on_its_own(float scaling)
         {
             // Every pixel of a plain mask, a row standing alone and unchanged, against the grid's
-            // own drawing of the same text in a cell of the same size, font and direction. A mask
-            // with a letter at each end, which reads the same in either direction.
+            // own drawing of the same text in a cell of the same size and font.
             // cspell:ignore CRLP
-            Show(Rules.Stored(("ops", "row:CRLP")), direction, scaling, (panel, grid, picture) =>
+            Show(Rules.Stored(("ops", "row:CRLP")), scaling, (panel, grid, picture) =>
             {
                 Assert.That(Lines(panel)[0], Is.EqualTo("ops CR...L.P"), "a rule standing alone, unchanged");
                 var cell = InPicture(grid, MaskColumn, 0);
                 var font = grid.Columns[MaskColumn].DefaultCellStyle.Font;
 
-                Assert.That(Ink(picture, cell), Is.EqualTo(Plain("CR...L.P", font, SystemColors.ControlText, cell.Size, direction)));
+                Assert.That(Ink(picture, cell), Is.EqualTo(Plain("CR...L.P", font, SystemColors.ControlText, cell.Size)));
             });
         }
 
@@ -221,7 +197,7 @@ namespace KeePassGate.Tests
         {
             // Versions for a name the database no longer names: struck through, and with no letter
             // in bold, since a rule that grants nothing has nothing to differ in.
-            Show(Rules.Stored(("retired", "row:R"), ("retired", "row:RL")), RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(Rules.Stored(("retired", "row:R"), ("retired", "row:RL")), 1f, (panel, grid, picture) =>
             {
                 var at = Lines(panel).IndexOf("retired .R...L.. " + GrantTab.NoProfileWord);
                 Assert.That(at, Is.GreaterThanOrEqualTo(0), string.Join("; ", Lines(panel)));
@@ -230,14 +206,14 @@ namespace KeePassGate.Tests
                 var struck = grid.Rows[at].Cells[MaskColumn].Style.Font;
                 Assert.That(struck.Strikeout, Is.True);
 
-                Assert.That(Ink(picture, cell), Is.EqualTo(Plain(".R...L..", struck, SystemColors.ControlText, cell.Size, RightToLeft.No)));
+                Assert.That(Ink(picture, cell), Is.EqualTo(Plain(".R...L..", struck, SystemColors.ControlText, cell.Size)));
             });
         }
 
         [Test]
         public void A_limit_group_is_drawn_with_the_inherited_rule_in_gray_its_bold_letters_and_a_bracket_in_the_text_color()
         {
-            Show(Rules.Stored(("reader", "off:R")), RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(Rules.Stored(("reader", "off:R")), 1f, (panel, grid, picture) =>
             {
                 Assert.That(Lines(panel), Is.EqualTo(new[] { "reader CRU..L.. " + GrantTab.InheritedWord, "reader .R...... " + GrantTab.AtMostWord }));
 
@@ -247,10 +223,10 @@ namespace KeePassGate.Tests
                 Assert.That(Darkest(picture, InPicture(grid, MaskColumn, 1)), Is.LessThan(64), "the limit in the text color");
 
                 var font = grid.Columns[MaskColumn].DefaultCellStyle.Font;
-                Assert.That(Ink(picture, inherited).Length, Is.GreaterThan(Plain("CRU..L..", font, gray, inherited.Size, RightToLeft.No).Length),
+                Assert.That(Ink(picture, inherited).Length, Is.GreaterThan(Plain("CRU..L..", font, gray, inherited.Size).Length),
                     "the letters the limit takes away are bold on the gray row");
 
-                var bracket = Bracket.Of(grid, false);
+                var bracket = Bracket.Of(grid);
                 Assert.That(bracket.LineColor(picture, 0).ToArgb(), Is.EqualTo(grid.DefaultCellStyle.ForeColor.ToArgb()), "never gray on the inherited row");
                 Assert.That(bracket.LineColor(picture, 1).ToArgb(), Is.EqualTo(grid.DefaultCellStyle.ForeColor.ToArgb()));
             });
@@ -266,7 +242,7 @@ namespace KeePassGate.Tests
             // selected, then the limit's permissions.
             foreach (var selected in new[] { (Row: 0, Column: ProfileColumn), (Row: 1, Column: MaskColumn) })
             {
-                Show(Rules.Stored(("reader", "off:R")), RightToLeft.No, 1f, (panel, grid, picture) =>
+                Show(Rules.Stored(("reader", "off:R")), 1f, (panel, grid, picture) =>
                 {
                     var cell = InPicture(grid, selected.Column, selected.Row);
                     var other = InPicture(grid, selected.Column == ProfileColumn ? MaskColumn : ProfileColumn, selected.Row);
@@ -274,7 +250,7 @@ namespace KeePassGate.Tests
                     Assert.That(Paper(picture, cell).ToArgb(), Is.EqualTo(grid.DefaultCellStyle.SelectionBackColor.ToArgb()), "the selected cell");
                     Assert.That(Paper(picture, other).ToArgb(), Is.EqualTo(tints.Bound.ToArgb()), "the rest of the row keeps its color");
 
-                    var bracket = Bracket.Of(grid, false);
+                    var bracket = Bracket.Of(grid);
                     var line = selected.Column == ProfileColumn ? grid.DefaultCellStyle.SelectionForeColor : grid.DefaultCellStyle.ForeColor;
                     Assert.That(bracket.LineColor(picture, 0).ToArgb(), Is.EqualTo((selected.Row == 0 ? line : grid.DefaultCellStyle.ForeColor).ToArgb()));
                     Assert.That(bracket.LineColor(picture, 1).ToArgb(), Is.EqualTo(grid.DefaultCellStyle.ForeColor.ToArgb()));
@@ -324,7 +300,7 @@ namespace KeePassGate.Tests
         {
             var tints = RowTints.For(SystemInformation.HighContrast);
 
-            Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
+            Show(AloneAndThree, 1f, (panel, grid, picture) =>
             {
                 Assert.That(Paper(picture, InPicture(grid, StateColumn, 0)).ToArgb(), Is.EqualTo((tints.Changed.IsEmpty ? SystemColors.Window : tints.Changed).ToArgb()), "a changed row");
                 Assert.That(Paper(picture, InPicture(grid, StateColumn, 2)).ToArgb(), Is.EqualTo((tints.Bound.IsEmpty ? SystemColors.Window : tints.Bound).ToArgb()), "a bound row");
@@ -338,7 +314,7 @@ namespace KeePassGate.Tests
             WindowHandlers.Incidents = incidents;
             try
             {
-                Show(AloneAndThree, RightToLeft.No, 1f, (panel, grid, picture) =>
+                Show(AloneAndThree, 1f, (panel, grid, picture) =>
                 {
                     // Marks that cannot be drawn, on a row whose mask is drawn from them.
                     var drawn = GrantMarks.Of(new[] { (GrantRow)grid.Rows[3].Tag }, true)[0];
@@ -377,7 +353,6 @@ namespace KeePassGate.Tests
         /// </summary>
         private static void Show(
             NodeRule rule,
-            RightToLeft direction,
             float scaling,
             Action<GrantPanel, DataGridView, Bitmap> work,
             Action<DataGridView> before = null,
@@ -391,7 +366,6 @@ namespace KeePassGate.Tests
             using (var font = new Font(form.Font.FontFamily, form.Font.Size * scaling))
             {
                 form.ClientSize = new Size((int)(560 * scaling), (int)(420 * scaling));
-                form.RightToLeft = direction;
                 panel.Font = font;
                 panel.Dock = DockStyle.Fill;
                 form.Controls.Add(panel);
@@ -405,7 +379,6 @@ namespace KeePassGate.Tests
 
                 var grid = ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName);
                 Assert.That(grid, Is.Not.Null);
-                Assert.That(grid.RightToLeft, Is.EqualTo(direction), "the table follows the window");
 
                 grid.CurrentCell = null;
                 grid.ClearSelection();
@@ -451,10 +424,10 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What the grid draws on its own for a text in a cell of this size, font, color and
-        /// direction, with nothing of the editor's over it, as <see cref="Ink"/> reads a cell.
+        /// The pixels the grid draws on its own for a text in a cell of this size, font and color,
+        /// with nothing of the editor's over it, as <see cref="Ink"/> reads a cell.
         /// </summary>
-        private static string[] Plain(string text, Font font, Color color, Size size, RightToLeft direction)
+        private static string[] Plain(string text, Font font, Color color, Size size)
         {
             using (var form = OffScreenForm.New())
             using (var grid = new DataGridView
@@ -465,7 +438,6 @@ namespace KeePassGate.Tests
                 ScrollBars = ScrollBars.None,
                 BorderStyle = BorderStyle.None,
                 BackgroundColor = SystemColors.Window,
-                RightToLeft = direction,
                 Dock = DockStyle.Fill,
             })
             {
@@ -543,12 +515,10 @@ namespace KeePassGate.Tests
         private sealed class Bracket
         {
             private readonly DataGridView _grid;
-            private readonly bool _mirrored;
 
-            private Bracket(DataGridView grid, bool mirrored)
+            private Bracket(DataGridView grid)
             {
                 _grid = grid;
-                _mirrored = mirrored;
                 Room = GrantMarks.Room(grid.Font);
                 Stroke = GrantMarks.Stroke(grid.Font);
             }
@@ -557,9 +527,9 @@ namespace KeePassGate.Tests
 
             public int Stroke { get; }
 
-            public static Bracket Of(DataGridView grid, bool mirrored)
+            public static Bracket Of(DataGridView grid)
             {
-                return new Bracket(grid, mirrored);
+                return new Bracket(grid);
             }
 
             /// <summary>
@@ -719,7 +689,7 @@ namespace KeePassGate.Tests
             /// <summary>The column a distance in from the cell's leading edge, which is its right right to left.</summary>
             private int X(Rectangle cell, int offset)
             {
-                return _mirrored ? cell.Right - 1 - offset : cell.Left + offset;
+                return cell.Left + offset;
             }
         }
 
