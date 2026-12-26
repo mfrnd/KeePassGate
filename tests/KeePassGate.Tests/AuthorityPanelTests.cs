@@ -1715,7 +1715,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 Assert.That(panel.TakeAway("not a certificate"), Is.EqualTo("there is no certificate to take away"));
-                Assert.That(panel.TakeAway(new string('a', 64)), Is.EqualTo("the database holds no store to write a certificate taken away into"));
+                Assert.That(panel.TakeAway(new string('a', 64)), Is.EqualTo("the store cannot take a certificate taken away"));
 
                 StoreSeeds.Authority(_database.Store);
                 _database.Records.Unwritable = "the dialogs that would take a write back could not be watched";
@@ -1914,7 +1914,7 @@ namespace KeePassGate.Tests
             {
                 Assume.That(_database.Store.Read().InForce, Is.Null);
 
-                Assert.That(panel.Revoke(new string('a', 64)), Is.EqualTo("the database holds no store to write a revocation into"));
+                Assert.That(panel.Revoke(new string('a', 64)), Is.EqualTo("the store cannot take a revocation"));
                 Assert.That(_database.MarkedModifiedCount, Is.Zero);
                 Assert.That(_database.Records.Written, Is.Empty, "nothing was offered to the store");
             }
