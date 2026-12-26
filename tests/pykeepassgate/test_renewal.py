@@ -2500,9 +2500,13 @@ def test_what_a_refusal_names_on_the_clients_page_is_what_the_page_shows() -> No
     # alone. And by what each command does: Revoke and the X take the whole client, the client's
     # own row offers Take certificate away as every row holding a certificate does, and the first
     # row is the client's own, which carries the X.
+    #
+    # Skipped only where these tests are not in the repository, as test_errors.py skips.
     page = REPOSITORY / "src" / "KeePassGate" / "Ui" / "ClientList.cs"
-    if not page.exists():  # pragma: no cover, only outside the repository
-        pytest.skip(f"no clients page at {page} to hold the refusals to")
+    if not (REPOSITORY / "pyproject.toml").exists():  # pragma: no cover, only outside it
+        pytest.skip(f"no repository at {REPOSITORY}, so no clients page to hold the refusals to")
+    if not page.exists():
+        pytest.fail(f"no clients page at {page} to hold the refusals to")
     source = page.read_text("utf-8")
 
     shortened = re.search(r"internal const int ShortKeyLength = (\d+);", source)
