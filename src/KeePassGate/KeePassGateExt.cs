@@ -1137,9 +1137,9 @@ namespace KeePassGate
                         new MessageBoxPrompt().Tell(
                             GateName.Full,
                             refused + Environment.NewLine + Environment.NewLine
-                            + "No client can connect until KeePass is started again. Everything else "
-                            + "works as usual: settings, authorities and profiles can all be changed, "
-                            + "and the gate takes the port it is set to at the next start.");
+                            + "No client can connect. Choose another port in the " + GateName.Full + " window "
+                            + "under Tools, or free this one, and start KeePass again. Everything else "
+                            + "works as usual.");
                     },
                     error => Report(unsaid, error));
             }

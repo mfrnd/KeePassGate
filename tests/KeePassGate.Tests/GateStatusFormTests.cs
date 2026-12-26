@@ -107,7 +107,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_gate_that_could_not_bind_says_why_and_that_only_a_restart_changes_it()
+        public void A_gate_that_could_not_bind_says_why_and_what_mends_it()
         {
             // The port is taken once, at startup, so a refusal lasts the whole session. A line
             // saying the log knows why is a line asking somebody to go and look for something they
@@ -115,7 +115,10 @@ namespace KeePassGate.Tests
             var down = new Gate(false, 0) { Refusal = "127.0.0.1:51100 could not be taken: in use" };
 
             Assert.That(GateStatusForm.Advice(down), Does.Contain("could not be taken"));
-            Assert.That(GateStatusForm.Advice(down), Does.Contain("started again"));
+            Assert.That(
+                GateStatusForm.Advice(down),
+                Does.Contain("Choose another port here, or free this one, and start KeePass again."),
+                "a restart alone meets a port that is still taken");
         }
 
         [Test]
@@ -133,7 +136,7 @@ namespace KeePassGate.Tests
             Assert.That(advice, Does.StartWith(refused));
             Assert.That(advice, Does.Contain("KEEPASSGATE_PORT").And.Contain("\"80\""));
             Assert.That(advice, Does.Contain("1024").And.Contain("65535"));
-            Assert.That(advice, Does.Contain("started again"));
+            Assert.That(advice, Does.Contain("start KeePass again"));
             Assert.That(GateStatusForm.Facts(down, null)[0].Value, Does.StartWith("no"));
         }
 
@@ -147,8 +150,7 @@ namespace KeePassGate.Tests
 
             var advice = GateStatusForm.Advice(down);
 
-            Assert.That(advice, Does.Contain("settings"));
-            Assert.That(advice, Does.Contain("still works"));
+            Assert.That(advice, Does.Contain("Everything else still works"));
         }
 
         [Test]
