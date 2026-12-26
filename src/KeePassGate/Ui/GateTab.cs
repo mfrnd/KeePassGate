@@ -68,9 +68,8 @@ namespace KeePassGate.Ui
         public const string LoopbackAddress = "127.0.0.1";
 
         public const string StatusAddressHelp =
-            "Loopback only. Nothing outside this computer can reach the gate, which is what the "
-            + "rest of the plugin's security is written against. Other interfaces would need a "
-            + "threat model that admits them, and there is not one yet.";
+            "Loopback only: the gate takes no connection from another machine. A tunnel on this "
+            + "machine still passes such a connection on.";
 
         /// <summary>
         /// The two buttons that end this window, in the order and the place every other dialog
