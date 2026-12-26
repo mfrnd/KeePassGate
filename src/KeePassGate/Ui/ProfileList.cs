@@ -673,7 +673,7 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                Said("The Assignments page could not be opened: " + error.Message);
+                Said("The Assignments page could not be opened: " + Clipped.Message(error.Message));
             }
         }
 
