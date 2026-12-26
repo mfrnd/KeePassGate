@@ -252,6 +252,11 @@ namespace KeePassGate.Store
             var inForce = reading.InForce;
             var notRestated = inForce.NotRestated();
             var found = new HashSet<string>(reading.Found.Select(key => key.Name), StringComparer.Ordinal);
+            // The versions in force by object. A version a ledger in force names is out of force,
+            // and the seal's version names it nowhere: the ledger names it already, `STORE.md` §617.
+            var inForceOf = inForce.Versions.Values
+                .Where(version => version.InForce && !inForce.OutByLedger(version.Id))
+                .ToLookup(version => version.Object, StringComparer.Ordinal);
             var losses = new StoreLosses
             {
                 Reason = reading.Reason,
@@ -277,7 +282,7 @@ namespace KeePassGate.Store
                     .ToList(),
                 Unnamed = inForce.UnnamedByDeletion,
                 Withdrawn = inForce.WithdrawnByDeletion.OrderBy(statement => statement.Key, StringComparer.Ordinal).ToList(),
-                Lost = inForce.Objects.Where(objectText => inForce.LostOf(objectText).Count > 0).Select(objectText => Loss(inForce, objectText)).ToList(),
+                Lost = inForce.Objects.Where(objectText => inForce.LostOf(objectText).Count > 0).Select(objectText => Loss(inForce, inForceOf, objectText)).ToList(),
                 RefusesAfter = inForce.RefusesAfter,
                 LedgerDeletions = inForce.LostLedgers,
                 LedgerLost = inForce.LostLedgers.Count > 0 || reading.Damaged.Any(damaged => damaged.Kind == StoreKinds.Replaced),
@@ -330,22 +335,18 @@ namespace KeePassGate.Store
         /// object in force and what those name there, and in `lost` what was lost and what those
         /// name there, but what `after` names, `STORE.md` §625.
         /// </summary>
-        private static StoreLoss Loss(StoreInForce inForce, string objectText)
+        /// <param name="inForceOf">The versions in force of each object.</param>
+        private static StoreLoss Loss(StoreInForce inForce, ILookup<string, StoreNaming> inForceOf, string objectText)
         {
-            // A version a ledger in force names is out of force, and the seal's version names it
-            // nowhere: the ledger names it already, `STORE.md` §617.
-            var inForceOf = inForce.Versions.Values
-                .Where(version => version.InForce && !inForce.OutByLedger(version.Id) && string.Equals(version.Object, objectText, StringComparison.Ordinal))
-                .ToList();
             var after = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var version in inForceOf)
+            foreach (var version in inForceOf[objectText])
             {
                 after.Add(version.Id);
                 after.UnionWith(Listed(version.After));
             }
 
             var settles = new SortedSet<string>(inForce.LostOf(objectText), StringComparer.Ordinal);
-            foreach (var version in inForceOf)
+            foreach (var version in inForceOf[objectText])
             {
                 settles.UnionWith(Listed(version.Lost));
             }
