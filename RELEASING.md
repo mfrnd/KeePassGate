@@ -133,5 +133,6 @@ builds and checks everything and publishes nothing.
    changed, and a commit the gate did not pass on, which `release gate` has already refused. A
    tag the workflow refuses has published nothing: delete it, locally and with
    `git push origin :refs/tags/v0.1.0`, which only an administrator can, past the tag ruleset,
-   and tag the right commit. A tag that published is
+   and tag the right commit. A run that failed once the release was public is finished with Re-run
+   failed jobs, which keeps the release and reads its files back again. A tag that published is
    never moved, and a release found wrong is followed by the next patch.

@@ -320,9 +320,12 @@ jobs:
           latest=()
           if [ "$PLUGIN" != true ]; then latest=(--latest=false); fi
           if [ "$MODE" = release ]; then
+            # Made once: a run that failed as it read the files back is run again, and finds it.
             tag="v$VERSION"
-            gh release create "$tag" --verify-tag --title "KeePassGate $VERSION" --notes-file notes.md \
-              "${latest[@]}" "${files[@]}"
+            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --silent; then
+              gh release create "$tag" --verify-tag --title "KeePassGate $VERSION" --notes-file notes.md \
+                "${latest[@]}" "${files[@]}"
+            fi
           else
             # Named for the attempt as well as the run, as the client's version is. The draft is
             # deleted however the step ends, by its tag, so a step that stops anywhere after
