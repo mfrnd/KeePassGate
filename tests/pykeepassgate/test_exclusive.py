@@ -17,17 +17,19 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 
-from pykeepassgate import api, cli
+from pykeepassgate import api, cli, transport
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.client import GateClient
-from pykeepassgate.errors import IdentityInUse, NotPaired, StorageError
-from pykeepassgate.testing import Authority, FakeGate
+from pykeepassgate.errors import IdentityInUse, NotAdmitted, NotPaired, StorageError
+from pykeepassgate.testing import Authority, FakeGate, Issued
 from test_credentials import directory_link
 from test_pairing import INVITATION
 from test_renewal import Gate, bundle_for
@@ -382,6 +384,34 @@ def test_an_identity_written_while_its_password_is_typed_is_opened_as_it_is_then
     assert opened.credentials == api.load(where)
     assert opened._presenting == opened.credentials.admission_key
     assert opened.identity().admission_key == opened._presenting, "and it is what it presents"
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_a_client_kept_open_past_another_programs_renewal_is_told_to_open_it_again(
+    where: Path,
+    waiting: Waiting,
+    client_certificate: Issued,
+    monkeypatch: pytest.MonkeyPatch,
+    expired: bool,
+) -> None:
+    # Told to pair again, a person paired over the renewed identity, and told that nothing stored
+    # was of any use, they removed it: the only key of a certificate the gate admits either way.
+    waiting.answer.set()
+    kept_open = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    GateClient.open(where, connection_timeout=PEER_TIMEOUT).renew()
+    waiting.refused.add(
+        client_certificate.certificate.public_bytes(serialization.Encoding.DER)
+    )
+    if expired:
+        kept_open._expires = transport.now() - timedelta(days=1)
+
+    with pytest.raises(NotAdmitted, match="open the identity again") as refused:
+        kept_open.identity()
+
+    assert str(where) in str(refused.value)
+    assert "pair again" not in str(refused.value).lower()
+    renewed = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    assert renewed.identity()
 
 
 def test_a_directory_nothing_is_stored_in_gets_no_lock_file(

@@ -437,6 +437,10 @@ class NotAdmitted(GateError):
     all three for a client that still wants to reach the gate, because a renewal needs a certificate
     that is still admitted and has not expired; for one that does not, what is stored protects
     nothing, and `forget`, or the command line's `revoke`, takes it away.
+
+    **Unless the identity's directory holds another certificate by then**, renewed or paired by
+    another program while this client was open: the message asks to open the identity again, which
+    is all it takes.
     """
 
 

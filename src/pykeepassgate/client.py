@@ -2390,6 +2390,7 @@ class GateClient:
             sent.written = False
 
         if self._expires + CLOCK_LEEWAY < transport.now():
+            self._refuse_outdated()
             raise NotAdmitted(
                 f"this client's certificate expired at {self._expires:%Y-%m-%dT%H:%M:%SZ}, so the "
                 "gate refuses it. To go on reaching the gate, pair again, since a renewal needs a "
@@ -2409,10 +2410,31 @@ class GateClient:
             dial=self._dial,
         ) as connection:
             try:
-                return connection.send(method, path, payload, if_match)
+                reply = connection.send(method, path, payload, if_match)
             finally:
                 if sent is not None:
                     sent.written = connection.written
+
+        if reply.status == 401:
+            self._refuse_outdated()
+
+        return reply
+
+    def _refuse_outdated(self) -> None:
+        """Refuse a certificate the gate will not take where its directory holds a newer identity.
+
+        A renewal or a pairing by another program since this client was opened leaves that. Opening
+        the identity again is all it takes, where the advice for a client on its own, to pair again
+        or to remove what is stored, would lose the only key of a certificate the gate admits.
+        """
+        stored = self._credentials
+        with contextlib.suppress(StorageError):
+            if stored.admission_key != self._presenting:
+                raise NotAdmitted(
+                    "the gate does not take the certificate this client presents any more, and "
+                    f"{stored.directory} holds another identity by now, as a renewal or a pairing "
+                    "by another program leaves it: open the identity again"
+                )
 
 
 def _keeping(
