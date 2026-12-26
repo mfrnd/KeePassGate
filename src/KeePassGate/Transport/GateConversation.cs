@@ -242,6 +242,10 @@ namespace KeePassGate.Transport
             try
             {
                 handler.Handle(context);
+                if (!context.Answered)
+                {
+                    throw new InvalidOperationException("the request was left without an answer");
+                }
             }
             // codeql[cs/catch-of-all-exceptions] the connection thread's, kept here so the client is answered
             catch (Exception error)

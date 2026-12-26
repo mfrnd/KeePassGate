@@ -476,6 +476,8 @@ namespace KeePassGate.Tests
             GateConversation.Serve(stream, Paired(), new SpyHandler(context => { }), _options, _log);
 
             Assert.That(stream.Status, Is.EqualTo(500));
+            Assert.That(stream.Body, Does.Contain("internal error"));
+            Assert.That(_log.Surprises, Is.Not.Empty, "and a defect, counted like one a handler throws");
         }
 
         [Test]
@@ -610,16 +612,6 @@ namespace KeePassGate.Tests
             Assert.Throws<ArgumentNullException>(() => context.Respond(200, (Action<System.IO.TextWriter>)null, null));
             Assert.That(context.Answered, Is.False);
             Assert.That(context.Content, Is.Null);
-        }
-
-        [Test]
-        public void An_unanswered_context_is_a_500_rather_than_a_blank()
-        {
-            var context = NewContext();
-
-            Assert.That(context.Answered, Is.False);
-            Assert.That(context.Status, Is.EqualTo(500));
-            Assert.That(context.Json, Does.Contain("error"));
         }
 
         [Test]
