@@ -495,6 +495,8 @@ namespace KeePassGate.Bridge
         /// `MessageService.ShowSaveWarning` when `PwDatabase.Save` throws, and the verification
         /// warning `PostSavingEx` raises when the bytes on disk are not the bytes written. Neither
         /// can be known before the save, and both report damage an operator has to be told about.
+        /// For a database opened from a URL, a manual proxy KeePass cannot build adds a warning at
+        /// every read and write of the file, `DESIGN.md` §119.
         /// </remarks>
         private static string Asking(PwDatabase database)
         {

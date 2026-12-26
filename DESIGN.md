@@ -1761,6 +1761,13 @@ So the rules here:
   stated rather than denied: the request that provoked one waits on a person, and the earlier
   claim that no request ever raises a dialog was false for exactly these two.
 
+  **A manual proxy KeePass cannot build is a warning before the save.** With an address or a port
+  in KeePass's proxy settings that makes no proxy, every read and write of a database opened from a
+  URL shows a warning and goes on without the proxy. The operator meets it at every open and save
+  of their own, and a client's write or pairing raises it again. It is not foreseen here: the save
+  itself raises it, so leaving out the writer's own reads would not take it away, and correcting
+  the setting does.
+
   **And the second cost is that KeePass does not lock while one of them is up**, which is worth
   writing down because it is the one that runs against the operator's own settings rather than
   against a request. `MainForm.SaveDatabase` brackets everything from `PreSaveValidate` to those two
