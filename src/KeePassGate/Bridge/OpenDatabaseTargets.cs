@@ -339,7 +339,7 @@ namespace KeePassGate.Bridge
                     // why. By the file name alone, as `DatabaseName` names one: the log is a file
                     // anybody reading a support request may be sent, and a path says where
                     // somebody keeps their passwords.
-                    _log.Info("locked, but nothing was being served for it: " + UrlUtil.GetFileName(path));
+                    _log.Info("locked, but nothing was being served for it: " + KeePassPaths.FileName(path));
                     return false;
                 }
 
@@ -1832,7 +1832,7 @@ namespace KeePassGate.Bridge
                     var connection = database.IOConnectionInfo;
                     return connection == null || string.IsNullOrEmpty(connection.Path)
                         ? string.Empty
-                        : UrlUtil.GetFileName(connection.Path);
+                        : KeePassPaths.FileName(connection.Path);
                 }
             }
 

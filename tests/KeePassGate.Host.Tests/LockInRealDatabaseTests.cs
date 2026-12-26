@@ -105,6 +105,14 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_lock_of_a_database_nothing_was_served_for_is_logged_without_the_secrets_of_its_URL()
+        {
+            _targets.Lock("https://name:not-a-real-password@dav.invalid/folder/other.kdbx?token=not/a-real-token");
+
+            Assert.That(_log.Infos.Last(), Does.EndWith("nothing was being served for it: other.kdbx"));
+        }
+
+        [Test]
         public void A_served_database_whose_key_carrier_goes_answers_nothing_once_closed_and_opened_again()
         {
             Assume.That(_targets.Current(), Has.Count.EqualTo(1));
@@ -982,8 +990,11 @@ namespace KeePassGate.Host.Tests
 
         private sealed class RecordingLog : IGateLog
         {
+            public List<string> Infos { get; } = new List<string>();
+
             public void Info(string message)
             {
+                Infos.Add(message);
                 TestContext.Out.WriteLine("INFO  " + message);
             }
 
