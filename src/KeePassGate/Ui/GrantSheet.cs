@@ -506,7 +506,7 @@ namespace KeePassGate.Ui
                 return GrantTab.MaskRule;
             }
 
-            Take(name, new Press(RowChangeKind.Set, AclGrant.Of(held), _rule, _below));
+            Take(name, new Press(RowChangeKind.Set, AclGrant.Of(held), Shown(name), _below));
             return null;
         }
 
@@ -531,7 +531,8 @@ namespace KeePassGate.Ui
                 return false;
             }
 
-            var stored = _rule.Row(profile);
+            var reading = Shown(profile);
+            var stored = reading.Row(profile);
             if (stored.Versions.Count == 0 && stored.Lost.Count == 0)
             {
                 // A rule chosen on the tab for a profile the store holds nothing for: taking the
@@ -540,7 +541,7 @@ namespace KeePassGate.Ui
                 return true;
             }
 
-            Take(profile, new Press(RowChangeKind.TakeOff, Arriving(profile), _rule, _below));
+            Take(profile, new Press(RowChangeKind.TakeOff, Arriving(profile), reading, _below));
             return true;
         }
 
@@ -574,7 +575,7 @@ namespace KeePassGate.Ui
             Press press;
             if (!_presses.TryGetValue(profile, out press) || press.Kind != RowChangeKind.RemoveVersions)
             {
-                press = new Press(RowChangeKind.RemoveVersions, null, _rule, _below);
+                press = new Press(RowChangeKind.RemoveVersions, null, Shown(profile), _below);
                 _presses[profile] = press;
             }
 
@@ -600,7 +601,7 @@ namespace KeePassGate.Ui
             // lets through what arrives is the rule taken off: a single version naming every
             // version the tab showed, the removed ones among them, where settling would write the
             // version left anew and leave the removed versions standing.
-            Take(profile, new Press(removing ? RowChangeKind.TakeOff : RowChangeKind.Settle, Arriving(profile), _rule, _below));
+            Take(profile, new Press(removing ? RowChangeKind.TakeOff : RowChangeKind.Settle, Arriving(profile), Shown(profile), _below));
             return true;
         }
 
@@ -654,7 +655,12 @@ namespace KeePassGate.Ui
                 }
             }
 
-            _box = new BoxPress(refuses, _rule, arriving, _below);
+            _box = new BoxPress(refuses, BoxChanged ? _box.Shown : _rule, arriving, _below);
+            if (!BoxChanged)
+            {
+                _box = null;
+            }
+
             return true;
         }
 
@@ -704,6 +710,19 @@ namespace KeePassGate.Ui
 
             _offered.AddRange(_named.Where(AuthorityIssuer.IsUsableProfileName));
             _offered.Sort(StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// The node's rules as the table draws a profile's row from them, which a press on the row
+        /// keeps: the reading of the press the row is drawn from, and the sheet's own reading for
+        /// any other row, a row whose limit was settled among them.
+        /// </summary>
+        private NodeRule Shown(string profile)
+        {
+            Press press;
+            return _presses.TryGetValue(profile, out press) && press.Kind != RowChangeKind.Settle && Holds(profile, press)
+                ? press.Shown
+                : _rule;
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KeePassGate.Acl;
@@ -985,6 +986,56 @@ namespace KeePassGate.Tests
             var changes = sheet.Changes.Rows;
             Assert.That(changes.Select(change => change.Profile), Is.EqualTo(new[] { "ops", "reader" }));
             Assert.That(changes.Select(change => change.Shown), Is.EqualTo(shown), "the rules the tab showed at each press");
+        }
+
+        [Test]
+        public void A_row_pressed_again_after_a_reading_names_only_the_versions_the_table_drew()
+        {
+            // `STORE.md` §629: a version that arrived since the first press is on no row of the
+            // table, so no later press on the row names the version either.
+            var first = Rules.Stored(("reader", "row:R"));
+            var arrived = Rules.Stored(("reader", "row:R"), ("reader", "row:L"));
+            var presses = new Func<GrantSheet, bool>[]
+            {
+                sheet => sheet.Set("reader", "CRU.....") == null,
+                sheet => sheet.Remove("reader")
+            };
+
+            foreach (var press in presses)
+            {
+                var sheet = Sheets.Of(first, Sheets.Arriving(("reader", "RL")));
+                sheet.Set("reader", "CR......");
+                sheet.Rebase(arrived, Sheets.Arriving(("reader", "RL")), Sheets.Names, null);
+
+                Assert.That(press(sheet), Is.True);
+                Assert.That(sheet.Changes.Rows.Single().Shown, Is.SameAs(first));
+            }
+        }
+
+        [Test]
+        public void The_box_pressed_again_after_a_reading_names_only_the_versions_the_table_drew()
+        {
+            var first = Rules.Stored((null, "sw:deny"), (null, "sw:deny"));
+            var sheet = Sheets.Of(first, null);
+            sheet.PressBox();
+            sheet.Rebase(Rules.Stored((null, "sw:deny"), (null, "sw:deny"), (null, "sw:deny")), null, Sheets.Names, null);
+
+            sheet.PressBox();
+
+            Assert.That(sheet.Changes.Switch.Shown, Is.SameAs(first));
+        }
+
+        [Test]
+        public void The_box_pressed_and_pressed_back_follows_a_later_reading()
+        {
+            var sheet = Sheets.Of(NodeRule.None, null);
+            sheet.PressBox();
+            sheet.PressBox();
+
+            sheet.Rebase(Rules.Node(true), null, Sheets.Names, null);
+
+            Assert.That(sheet.Box, Is.EqualTo(GrantBox.Ticked));
+            Assert.That(sheet.Changes.IsEmpty, Is.True);
         }
 
         [Test]
