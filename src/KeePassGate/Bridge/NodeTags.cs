@@ -96,8 +96,8 @@ namespace KeePassGate.Bridge
     /// itself, keeping the object's own hash code in it once asked.
     /// <see cref="ConditionalWeakTable{TKey,TValue}"/> keys by the object itself and holds it
     /// weakly, so a digest goes when KeePass lets the attachment go and nothing here keeps one
-    /// alive. `KeePassContractTests` pins the immutability, because a KeePass that changed bytes in
-    /// place would leave a tag standing over content it no longer describes.
+    /// alive. `KeePassContractTests` pins that no public member changes them, because a KeePass
+    /// that changed bytes in place would leave a tag standing over content it no longer describes.
     ///
     /// **A digest is kept and a failure is not.** The digest is a <see cref="Lazy{T}"/> that
     /// publishes the first value made and caches no exception, so a decryption that fails once,
@@ -116,10 +116,10 @@ namespace KeePassGate.Bridge
     /// KeePass keeps the string.** The SHA-256 of the value as a read serves it, kept against
     /// the `ProtectedString` as an attachment's is kept against its `ProtectedBinary`, and on
     /// the same strength: KeePass replaces the object when a value changes and never changes
-    /// it in place, which `KeePassContractTests` pins. No write is refused for an entry's
-    /// size, so a value can be megabytes, and digested afresh for every tag, fifty protected
-    /// strings of a million characters cost every tagged answer about sixty milliseconds and a
-    /// copy of each. So a tag costs by how many strings an entry holds and not by how long
+    /// it in place, the public surface pinned by `KeePassContractTests`. No write is refused for an
+    /// entry's size, so a value can be megabytes, and digested afresh for every tag, fifty
+    /// protected strings of a million characters cost every tagged answer about sixty milliseconds
+    /// and a copy of each. So a tag costs by how many strings an entry holds and not by how long
     /// they are, once somebody has been handed a tag over them. This changed what an entry's
     /// tag is made of, so every entry's tag changed once with it, which costs a client a `412`
     /// and a read. A group's tag is made as it was.

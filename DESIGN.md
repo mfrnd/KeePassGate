@@ -1468,17 +1468,17 @@ So the rules here:
   million characters. What a read takes of an entry inside the hold is the caller's view of it,
   `VaultEntryView`, which keeps the objects the strings and attachments were held in at that
   moment and reads none of them. KeePass replaces a `ProtectedString` and a `ProtectedBinary` and
-  changes neither in place, and both are built to be read from a second thread, which
-  `KeePassContractTests` pins. So the values, the attachments' bytes and digests, the tag, the
-  condition asked of it and the answer are made on the connection's own thread once the hold is
-  over, of the entry as it stood inside, whatever the operator has done to it since: the same
-  request then held KeePass's thread for under a tenth of a millisecond. A read measured an
-  entry's strings there as well while it was held to a ceiling, §142. No length of a string is
-  taken now, and the values of an answer written as it is sent are read later still, where the
-  transport writes them, §143. Everything that reads the database stays inside the hold, the
-  audit line for a withheld value with it, which is composed there and written where the answer
-  is served. A change still takes its tags inside its own turn, where the comparison and the
-  change are one step.
+  changes neither in place, and both are built to be read from a second thread;
+  `KeePassContractTests` pins the public surface of both and that reading. So the values, the
+  attachments' bytes and digests, the tag, the condition asked of it and the answer are made on the
+  connection's own thread once the hold is over, of the entry as it stood inside, whatever the
+  operator has done to it since: the same request then held KeePass's thread for under a tenth of a
+  millisecond. A read measured an entry's strings there as well while it was held to a ceiling,
+  §142. No length of a string is taken now, and the values of an answer written as it is sent are
+  read later still, where the transport writes them, §143. Everything that reads the database stays
+  inside the hold, the audit line for a withheld value with it, which is composed there and written
+  where the answer is served. A change still takes its tags inside its own turn, where the
+  comparison and the change are one step.
 
   **The strings of a view are made after the hold as well, and a listing is written after it.**
   Whether each of an entry's strings is protected and whether a listing shows it are several

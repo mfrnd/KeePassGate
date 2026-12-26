@@ -2991,22 +2991,22 @@ strings pass the check under a key the file holds, and what they parse to, the i
 of its lists names among it, read once and searched at every hold after. It is kept by the
 identifier of the entry and by the very string objects the version holds, name for name.
 KeePass replaces a string object when a text changes and never changes a string object in
-place, which `KeePassContractTests` pins, so the same objects are the same text, and any other
-object is checked again. **Nothing else is kept as an answer**: no list of the entries that are
-candidates, no key that stands, no record that counts, no summary entry in force, no word, and
-no answer that admits or grants. **With a key its checked form gave, a reading keeps** the tags
-of every kind under it and the hash of every subject it was asked for, each subject's text with
-its hash, as long as the key is kept: a subject is asked for only where a deletion record under
-the key carries the tag of a kind about it, and in a store under several keys only the `id` of
-an authority present is. Every hold walks every entry of the database with its history, holds
-each version to what is kept by its objects, and works out everything else again. The
-reading of the last hold, its state and what the guard hides by, keys aside, is held until the
-next replaces it, and answers nothing after its hold: it is kept by a number that names its
-hold, `IReadHold.Stamp`, and no number is given to two holds. What is kept goes when the gate lets go
-of the database at a lock or a close, and a store key among it is overwritten then, as the gate
-key is, `CA.md` §208, even where a connection still holds what the database was served with, as a
-pairing can for its whole budget: that connection reads afresh from then on and keeps nothing.
-§632 states what of a key cannot be overwritten.
+place, `KeePassContractTests` pinning the public surface, so the same objects are the same text, and
+any other object is checked again. **Nothing else is kept as an answer**: no list of the entries
+that are candidates, no key that stands, no record that counts, no summary entry in force, no word,
+and no answer that admits or grants. **With a key its checked form gave, a reading keeps** the tags
+of every kind under it and the hash of every subject it was asked for, each subject's text with its
+hash, as long as the key is kept: a subject is asked for only where a deletion record under the key
+carries the tag of a kind about it, and in a store under several keys only the `id` of an authority
+present is. Every hold walks every entry of the database with its history, holds each version to
+what is kept by its objects, and works out everything else again. The reading of the last hold, its
+state and what the guard hides by, keys aside, is held until the next replaces it, and answers
+nothing after its hold: it is kept by a number that names its hold, `IReadHold.Stamp`, and no number
+is given to two holds. All of it goes when the gate lets go of the database at a lock or a close,
+and a store key among it is overwritten then, as the gate key is, `CA.md` §208, even where a
+connection still holds what the database was served with, as a pairing can for its whole budget:
+that connection reads afresh from then on and keeps nothing. §632 states what of a key cannot be
+overwritten.
 
 **Which deletion records a subject is hashed for, where the tag is a version's** (this
 document's own, with the answers of the measured reading; S8, S20). Every version that a write

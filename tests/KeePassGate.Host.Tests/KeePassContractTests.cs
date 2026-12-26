@@ -1054,7 +1054,7 @@ namespace KeePassGate.Host.Tests
         /// Where a method's body holds this opcode with the other method as its operand.
         /// </summary>
         /// <remarks>
-        /// Scanned as <see cref="Calls"/> scans, and wrong only the way it can be.
+        /// Scanned as <see cref="Calls"/> scans, and wrong the way it can be.
         /// </remarks>
         private static System.Collections.Generic.List<int> Sites(MethodBase caller, MethodBase callee, byte opcode)
         {
@@ -1248,10 +1248,10 @@ namespace KeePassGate.Host.Tests
         public void The_main_window_still_says_when_it_has_blocked_itself()
         {
             // The window a write refuses behind. Answered from the count `UIBlockInteraction`
-            // keeps, which is what a save, an import and a synchronize raise: the save is held to
-            // it here, off the IL, and the other two in the next test. Asked of the shape rather
-            // than driven: blocking the window reaches `Enabled` on a main window that a test
-            // cannot build, and the count is only ever written by that one method.
+            // keeps, which both read, and which is what a save, an import and a synchronize raise:
+            // the save is held to it here, off the IL, and the other two in the next test. Asked of
+            // the shape rather than driven: blocking the window reaches `Enabled` on a main window
+            // that a test cannot build, and the count is only ever written by that one method.
             var method = typeof(MainForm).GetMethod(
                 KeePassContract.MainFormInteractionBlockedMethod, Type.EmptyTypes);
             var block = typeof(MainForm).GetMethod("UIBlockInteraction", new[] { typeof(bool) });
@@ -1263,6 +1263,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(method.ReturnType, Is.EqualTo(typeof(bool)));
             Assert.That(block, Is.Not.Null,
                 "what raises the answer is gone, so a save may no longer be what makes it true");
+            var count = typeof(MainForm).GetField("m_uUIBlocked", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(count, Is.Not.Null, "the count of what blocks the window is gone");
+            Assert.That(Reads(method, count) && Reads(block, count), Is.True, "the answer is no longer that count");
             Assert.That(save, Is.Not.Null, "the save the plugin names a database to is gone");
             Assert.That(saveAs, Is.Not.Null, "the save under another name is gone");
             Assert.That(Calls(save, block), Is.True,
@@ -1397,9 +1400,17 @@ namespace KeePassGate.Host.Tests
             var locking = typeof(MainForm).GetMethod(nameof(MainForm.LockAllDocuments), Type.EmptyTypes);
 
             Assert.That(locking, Is.Not.Null);
-            Assert.That(Calls(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked))), Is.True,
+            var asked = Sites(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked)), 0x28);
+            Assert.That(asked, Has.Count.EqualTo(1),
                 "KeePass's lock no longer asks whether its interaction is blocked, so a lock during a save may "
                 + "no longer be dropped, and WorkspaceLock may be locking twice");
+
+            // The token's four bytes, a branch past the next instruction where the answer is no,
+            // 0x2C and 1, and the return, 0x2A.
+            Assert.That(
+                locking.GetMethodBody().GetILAsByteArray().Skip(asked[0] + 5).Take(3),
+                Is.EqualTo(new byte[] { 0x2C, 1, 0x2A }),
+                "KeePass's lock no longer returns where its interaction is blocked");
         }
 
         [Test]
@@ -1457,9 +1468,9 @@ namespace KeePassGate.Host.Tests
         /// <remarks>
         /// The token after every call, virtual call and constructor call opcode in the body is
         /// resolved against its module.
-        /// The scan is byte by byte rather than instruction by instruction, so an operand that
-        /// happens to hold one of those opcodes resolves to something else or to nothing, and can
-        /// only ever fail to match rather than match wrongly.
+        /// The scan is byte by byte rather than instruction by instruction, so an operand can
+        /// be read as one of those opcodes: a match is a call but for the rare operand that also
+        /// spells the token, and no call is ever missed.
         /// </remarks>
         internal static bool Calls(MethodBase caller, MethodBase callee)
         {
