@@ -683,7 +683,7 @@ namespace KeePassGate.Transport
             }
 
             _log.Warn(
-                "refused a connection: " + _options.MaxConnections + " are already being served" +
+                "refused a connection: " + _options.MaxConnections + " already being served" +
                 Since(since));
         }
 

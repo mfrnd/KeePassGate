@@ -463,8 +463,8 @@ namespace KeePassGate.Diagnostics
                 text.AppendLine(GateLogFormat.Line(
                     lines[0].At,
                     GateLogFormat.WarnLevel,
-                    "the log file is being written again, and " + Lines(_missed) +
-                    " written while it could not be are not in it",
+                    "the log file is being written again, and lacks " + Lines(_missed) +
+                    " written while it could not be",
                     null));
             }
 
@@ -491,8 +491,8 @@ namespace KeePassGate.Diagnostics
             return GateLogFormat.Line(
                 last,
                 GateLogFormat.WarnLevel,
-                "the log file fell behind by more than its queue holds, so " + Lines(dropped) +
-                " logged from " + Moments.Log(first) + " on are not in it",
+                "the log file fell behind by more than its queue holds, and lacks " + Lines(dropped) +
+                " logged from " + Moments.Log(first) + " on",
                 null);
         }
 

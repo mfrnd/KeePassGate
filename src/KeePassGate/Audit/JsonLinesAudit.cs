@@ -498,8 +498,8 @@ namespace KeePassGate.Audit
                 // lets go of it. Stated with what it cost, and the next failure is reported in
                 // its own turn rather than swallowed by this failure.
                 _reported = false;
-                _log.Warn("the audit at " + _path + " is being written again, and " +
-                          Decisions(_unrecorded) + " made while it could not be are not in it");
+                _log.Warn("the audit at " + _path + " is being written again, and lacks " +
+                          Decisions(_unrecorded) + " made while it could not be");
                 _unrecorded = 0;
             }
         }

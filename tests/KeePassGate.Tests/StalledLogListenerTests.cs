@@ -118,7 +118,7 @@ namespace KeePassGate.Tests
             // Nothing else was logged meanwhile, so the queue kept the refusal's line, and the
             // file has it once the storage answers.
             Assert.That(_log.Drain(TimeSpan.FromSeconds(10)), Is.True, "and once it answers, the log is written");
-            Assert.That(File.ReadAllText(_path), Does.Contain("KPG WARN refused a connection: 1 are already being served"));
+            Assert.That(File.ReadAllText(_path), Does.Contain("KPG WARN refused a connection: 1 already being served"));
         }
 
         [Test]

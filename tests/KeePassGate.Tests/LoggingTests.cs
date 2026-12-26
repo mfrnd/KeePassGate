@@ -244,9 +244,9 @@ namespace KeePassGate.Tests
             return GateLogFormat.Line(
                 start.AddSeconds(Behind + dropped),
                 GateLogFormat.WarnLevel,
-                "the log file fell behind by more than its queue holds, so " +
+                "the log file fell behind by more than its queue holds, and lacks " +
                 dropped.ToString(System.Globalization.CultureInfo.InvariantCulture) + " lines logged from " +
-                Moments.Log(start.AddSeconds(Behind + 1)) + " on are not in it",
+                Moments.Log(start.AddSeconds(Behind + 1)) + " on",
                 null);
         }
 
@@ -356,7 +356,7 @@ namespace KeePassGate.Tests
             Written(log);
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(4), string.Join(Environment.NewLine, lines));
-            Assert.That(lines[0], Does.Contain("KPG WARN the log file is being written again, and 1 line"));
+            Assert.That(lines[0], Does.Contain("KPG WARN the log file is being written again, and lacks 1 line"));
             Assert.That(lines[1], Does.Contain("KPG INFO from KeePass"));
             Assert.That(lines[2], Does.Contain("KPG INFO from a connection"));
             Assert.That(lines[3], Does.Contain("KPG WARN from the accept thread"));
@@ -383,7 +383,7 @@ namespace KeePassGate.Tests
             Written(log);
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(Behind + 2), "every line queued, and a line counting the rest");
-            Assert.That(lines[0], Does.Contain("KPG WARN the log file is being written again, and 1 line"));
+            Assert.That(lines[0], Does.Contain("KPG WARN the log file is being written again, and lacks 1 line"));
             Assert.That(lines[Behind], Does.EndWith(
                 "KPG INFO line " + (Behind - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(lines[Behind + 1], Is.EqualTo(Counted(dropped, start)),
@@ -418,9 +418,9 @@ namespace KeePassGate.Tests
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Is.EqualTo(Counted(dropped, start)), "the count carried, first");
             Assert.That(lines[1], Does.EndWith(
-                "KPG WARN the log file is being written again, and " +
+                "KPG WARN the log file is being written again, and lacks " +
                 refused.ToString(System.Globalization.CultureInfo.InvariantCulture) +
-                " lines written while it could not be are not in it"));
+                " lines written while it could not be"));
             Assert.That(lines[2], Does.EndWith("KPG INFO after the stall"));
         }
 
@@ -521,7 +521,7 @@ namespace KeePassGate.Tests
 
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(6), string.Join(Environment.NewLine, lines));
-            Assert.That(lines.Count(l => l.Contains("so 1 line logged from ")), Is.EqualTo(2), "a count for each run");
+            Assert.That(lines.Count(l => l.Contains("lacks 1 line logged from ")), Is.EqualTo(2), "a count for each run");
         }
 
         [Test]
@@ -649,7 +649,7 @@ namespace KeePassGate.Tests
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Does.Contain("KPG INFO before"));
-            Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and 2 lines"));
+            Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and lacks 2 lines"));
             Assert.That(lines[2], Does.Contain("KPG INFO after"));
             Assert.That(_listener.Lines.Count(l => l.Contains("log file not written")), Is.EqualTo(1),
                 "the trace is told once as the failure begins");
@@ -662,7 +662,7 @@ namespace KeePassGate.Tests
 
             log.Info("after again");
             Written(log);
-            Assert.That(File.ReadAllLines(path)[3], Does.Contain("being written again, and 1 line "),
+            Assert.That(File.ReadAllLines(path)[3], Does.Contain("being written again, and lacks 1 line "),
                 "a later failure is counted from the start");
         }
 
@@ -694,7 +694,7 @@ namespace KeePassGate.Tests
             Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
                 "what the failed write left");
             Assert.That(
-                lines[1], Does.Contain("KPG WARN the log file is being written again, and 1 line"),
+                lines[1], Does.Contain("KPG WARN the log file is being written again, and lacks 1 line"),
                 "and the pass after it, on a line of its own");
             Assert.That(lines[2], Does.EndWith("KPG INFO after"));
         }
@@ -747,7 +747,7 @@ namespace KeePassGate.Tests
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Is.Empty, "the line break a file that cannot be read is given");
-            Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and 1 line"));
+            Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and lacks 1 line"));
             Assert.That(lines[2], Does.EndWith("KPG INFO after"));
         }
 
