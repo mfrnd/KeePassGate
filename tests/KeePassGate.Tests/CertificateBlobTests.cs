@@ -40,12 +40,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_stored_form_is_the_shape_Windows_wrote()
+        public void The_stored_form_is_the_shape_every_reader_takes()
         {
-            // A SHA-1 MAC and both bags under three-key triple DES, which is what a database
-            // already holds. The certificate's bag is the one that would have changed: Bouncy
-            // Castle's own choice is RC2 with a forty-bit key, which OpenSSL reads only through
-            // its legacy provider, so wherever that provider is not loaded the client's
+            // A SHA-1 MAC and both bags under three-key triple DES. For the certificate's bag,
+            // Bouncy Castle's own choice is RC2 with a forty-bit key, which OpenSSL reads only
+            // through its legacy provider, so wherever that provider is not loaded the client's
             // `cryptography` would have refused the identity.
             //
             // And the rest of what `CertifiedKey.ToPkcs12` claims for it: Bouncy Castle's own count
@@ -116,22 +115,6 @@ namespace KeePassGate.Tests
                 verifier.Init(false, _certificate.Certificate.GetPublicKey());
                 verifier.BlockUpdate(data, 0, data.Length);
                 Assert.That(verifier.VerifySignature(signature), Is.True);
-            }
-        }
-
-        [Test]
-        public void A_certificate_Windows_stored_still_loads_with_its_key_and_its_name()
-        {
-            // Windows read it when it was stored, and its digest is the name every record and
-            // retirement in that database carries.
-            var stored = CertificateBlob.Load(SeededAuthority.Authority);
-
-            Assert.That(stored, Is.Not.Null);
-            using (var windows = new X509Certificate2(
-                       CertificateBlob.Bytes(SeededAuthority.Authority), (string)null, X509KeyStorageFlags.EphemeralKeySet))
-            {
-                Assert.That(CertificateDigest.Of(stored.CertificateDer), Is.EqualTo(CertificateDigest.Of(windows)),
-                    "the digest a database names it by has not moved");
             }
         }
 

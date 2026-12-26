@@ -73,9 +73,9 @@ the file already holds every secret the authority protects.
 | --- | --- |
 | Key | ECDSA P-256 |
 | Signature | SHA-256 with ECDSA |
-| Authority certificate | about 393 bytes, and about 384 for one written while Windows issued these |
+| Authority certificate | about 393 bytes |
 | Leaf certificate | about 436 bytes for the host, and a few dozen more for the responder's marker; a client's is 450 to 500 bytes with one or two profiles, and its name and each profile it names add to that |
-| Serial | 16 random bytes, high bit cleared so the INTEGER encodes positive; an authority written while Windows issued these carries the 8 that `CertificateRequest.CreateSelfSigned` chose |
+| Serial | 16 random bytes, high bit cleared so the INTEGER encodes positive |
 
 Each size moves by a few bytes from one certificate to the next, because an ECDSA signature is two
 integers and each is a byte longer when its top bit is set: over three hundred authorities the
@@ -89,13 +89,10 @@ and those it is handed under `EphemeralKeySet`, §222. The rest of the cryptogra
 Castle's too: it terminates the TLS, `DESIGN.md` §133, and it is the fixed-time comparison every
 certificate's bytes go through, §214, which .NET Framework does not have.
 
-**Names are written as UTF8String**, which holds an underscore where PrintableString cannot:
-Windows wrote PrintableString, and fell back to BMPString for a name holding one. RFC 5280 section
-4.1.2.4 allows either of the two, where RFC 3280 required UTF8String of every certificate issued
-after 2003. A leaf's issuer is its authority's subject copied as it is stored, never written again,
-so an authority written while Windows issued these, whose names are PrintableString, goes on
-chaining everything it issues: section 7.1 compares names after normalizing them, and the anchor
-pin compares bytes, §214.
+**Names are written as UTF8String**, which holds an underscore where PrintableString cannot, and
+which RFC 5280 section 4.1.2.4 allows. A leaf's issuer is its authority's subject copied as it is
+stored, never written again: section 7.1 compares names after normalizing them, and the anchor pin
+compares bytes, §214.
 
 ---
 
@@ -522,8 +519,8 @@ the certificate beside it, because a PKCS#12 pairs the two by a local identifier
 **A crafted value costs what refusing it costs, not what it asks for.** A PKCS#12 names its own
 work: how many times its MAC and each bag's key are derived, and how many bags there are. So before
 Bouncy Castle's PKCS#12 store is handed anything, a value over 64 KiB is refused, and so is one
-asking for more than 10,000 iterations of the MAC or of any bag, where this plugin writes 1024 and
-Windows wrote 2000, and one holding more than four parts, four bags or one key bag. The bags inside
+asking for more than 10,000 iterations of the MAC or of any bag, where this plugin writes 1024,
+and one holding more than four parts, four bags or one key bag. The bags inside
 an encrypted part are counted by opening it, once its own count has passed, since a key bag sealed
 in one is otherwise unseen until Bouncy Castle has done its work; and a key derivation whose count
 cannot be read without running it, PBES2, is refused. The MAC is checked first, both ways Bouncy

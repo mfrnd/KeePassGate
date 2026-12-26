@@ -65,16 +65,16 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The highest iteration count any key derivation in a stored PKCS#12 may ask for. This
-        /// plugin writes 1024 and Windows wrote 2000, and a derivation at this count takes a few
+        /// plugin writes 1024, and a derivation at this count takes a few
         /// milliseconds, where Bouncy Castle's own ceiling of five million took three seconds a
         /// bag.
         /// </summary>
         internal const int MostIterations = 10000;
 
         /// <summary>
-        /// How many parts a stored PKCS#12 may hold. This plugin and Windows both write two, one
-        /// for the key and one for the certificate, and twice that keeps what a reading can cost to
-        /// a handful of derivations at <see cref="MostIterations"/>.
+        /// The most parts a stored PKCS#12 may hold. This plugin writes two, one for the key and one
+        /// for the certificate, and twice that keeps what a reading can cost to a handful of
+        /// derivations at <see cref="MostIterations"/>.
         /// </summary>
         internal const int MostParts = 4;
 
@@ -137,13 +137,13 @@ namespace KeePassGate.Authority
         /// is what lets a bag inside one be bounded as well: Bouncy Castle reads key bags wherever
         /// they are.
         ///
-        /// **The key is checked against the certificate**, which nothing did while Windows read
-        /// these: a PKCS#12 pairs the two by a local identifier anybody can write, so a database
-        /// somebody crafted could hold an authority beside a key that is not its own, and that
-        /// authority would have issued every client a certificate that chains to nothing. Both are
-        /// held to P-256, named, with the point uncompressed, before the certificate's key is
-        /// decoded, because that is the only curve this plugin makes keys on and Bouncy Castle
-        /// reads every other one it knows, a curve of 112 bits among them.
+        /// **The key is checked against the certificate**: a PKCS#12 pairs the two by a local
+        /// identifier anybody can write, so a database somebody crafted could hold an authority
+        /// beside a key that is not its own, and that authority would have issued every client a
+        /// certificate that chains to nothing. Both are held to P-256, named, with the point
+        /// uncompressed, before the certificate's key is decoded, because that is the only curve
+        /// this plugin makes keys on and Bouncy Castle reads every other one it knows, a curve of
+        /// 112 bits among them.
         /// </remarks>
         public static CertifiedKey From(byte[] pkcs12)
         {
@@ -226,18 +226,15 @@ namespace KeePassGate.Authority
         /// each under three-key triple DES, and DER throughout.
         /// </summary>
         /// <remarks>
-        /// The algorithms Windows wrote while it exported these, measured rather than remembered: a
-        /// SHA-1 MAC and both bags under `pbeWithSHAAnd3-KeyTripleDES-CBC`. **The certificate's
+        /// A SHA-1 MAC and both bags under `pbeWithSHAAnd3-KeyTripleDES-CBC`. **The certificate's
         /// algorithm is set because Bouncy Castle's own is RC2 with a forty-bit key**, which
         /// OpenSSL keeps in its legacy provider only, so the client's `cryptography` would refuse
         /// the identity a pairing hands it unless that provider is loaded. **DER because Bouncy
         /// Castle's own is BER**, with lengths left open, which the client's `cryptography` reads
         /// only through a fallback it warns is deprecated and promises to turn into an error, on
-        /// every pairing and every renewal. The rest is Bouncy Castle's and differs from what
-        /// Windows wrote where nothing reads the difference, `CA.md` §222: 1024 iterations where
-        /// Windows wrote 2000, NULL parameters on the MAC's digest, and the key named
-        /// `KeePassGate`. The count protects nothing either way, since the password is empty: the
-        /// database's own encryption is what protects these, `CA.md` §202.
+        /// every pairing and every renewal. The rest is Bouncy Castle's, `CA.md` §222,
+        /// 1024 iterations among it. The count protects nothing either way, since the password is
+        /// empty: the database's own encryption is what protects these, `CA.md` §202.
         /// </remarks>
         public byte[] ToPkcs12()
         {
@@ -312,8 +309,8 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// An elliptic curve key on the named curve P-256, as one uncompressed point: the type
-        /// byte and two coordinates of thirty-two bytes, which is how this plugin and Windows both
-        /// wrote every key.
+        /// byte and two coordinates of thirty-two bytes, which is how this
+        /// plugin writes every key.
         /// </summary>
         private static bool IsUncompressedP256(SubjectPublicKeyInfo info)
         {
@@ -329,7 +326,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Whether a stored PKCS#12 is built the way this plugin and Windows build one, asked of
+        /// Whether a stored PKCS#12 is built the way this plugin builds one, asked of
         /// its structure before anything in it is derived at a count nobody has bounded.
         /// </summary>
         /// <remarks>
@@ -402,7 +399,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// Whether every attribute a bag carries is an identifier and a set of values, which is the
-        /// one shape RFC 7292 gives an attribute and the one this plugin and Windows both wrote.
+        /// one shape RFC 7292 gives an attribute.
         /// </summary>
         /// <remarks>
         /// **Asked because Bouncy Castle's store indexes an attribute without counting it.** One of
@@ -509,8 +506,8 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// Whether an encryption names its salt and a count no higher than
-        /// <see cref="MostIterations"/>, which is the shape of every algorithm this plugin and
-        /// Windows wrote. Any other shape is refused, since its count is then a cost nobody
+        /// <see cref="MostIterations"/>, which is the shape of every algorithm this plugin
+        /// writes. Any other shape is refused, since its count is then a cost nobody
         /// bounded.
         /// </summary>
         private static bool IsBounded(AlgorithmIdentifier algorithm)

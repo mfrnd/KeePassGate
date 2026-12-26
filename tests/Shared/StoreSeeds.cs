@@ -363,7 +363,7 @@ namespace KeePassGate.Testing
         /// </summary>
         /// <remarks>
         /// As they are written, rather than read and saved again, so that a database a picture is
-        /// taken of holds the very bytes `SeededAuthority` keeps, whichever program wrote them.
+        /// taken of holds the very bytes `SeededAuthority` keeps.
         /// </remarks>
         /// <param name="authority">The authority and its key, as base64 of a PKCS#12.</param>
         /// <param name="host">The host certificate and its key, as base64 of a PKCS#12.</param>

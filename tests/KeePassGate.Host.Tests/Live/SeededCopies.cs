@@ -11,9 +11,9 @@ namespace KeePassGate.Host.Tests.Live
     /// </summary>
     /// <remarks>
     /// **Written down for the reason `SeededAuthority` is**, and more of it. The chooser shows two
-    /// fingerprints, when each authority was created and until when it and its host certificate
-    /// are valid, and for the selected one every client's name, profiles and admission time. The
-    /// plugin's ECDSA picks a random k, so minted, every one of those would differ on every run.
+    /// fingerprints and when each authority was created, and for the selected one every client's
+    /// name, profiles and admission time. The plugin's ECDSA picks a random k, so minted, every one
+    /// of those would differ on every run.
     ///
     /// **Two new authorities rather than `SeededAuthority` beside one**, because that is the state a
     /// merge of two recreates leaves: each copy retired the authority both started from, and each
@@ -23,9 +23,7 @@ namespace KeePassGate.Host.Tests.Live
     /// clients, one of which the audit here saw last on the date below; the other copy recreated a
     /// week later and paired one client of its own. Minted by the plugin's own `AuthorityIssuer`
     /// with its clock fixed to those moments, which is why each certificate starts five minutes
-    /// before the moment it was issued, as every certificate the plugin issues does. That was
-    /// while Windows issued for it, so these names are written as Windows wrote them, like
-    /// `SeededAuthority`'s.
+    /// before the moment it was issued, as every certificate the plugin issues does.
     ///
     /// **Throwaway key material over a database of invented content**, like the rest of this
     /// fixture: it guards nothing and signs for nobody.

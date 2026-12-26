@@ -353,30 +353,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_authority_Windows_wrote_still_reads_as_the_authority_it_was_and_still_issues()
-        {
-            // What is stored keeps its shape, so parts written before Bouncy Castle issued anything
-            // read as the authority they were, under the digest every record names it by, and go
-            // on issuing certificates that chain to it.
-            var store = new MemoryStore();
-            var id = StoreSeeds.WrittenDown(store, SeededAuthority.Authority, SeededAuthority.Host, SeededAuthority.SniKey);
-
-            using (var reading = StoreAuthorities.Read(store.Read(), 0))
-            {
-                Assert.That(reading.IsPresent, Is.True, string.Join("; ", reading.Problems));
-                Assert.That(reading.Material.AuthorityDigest, Is.EqualTo(id));
-
-                // At a moment inside the authority's life rather than at the real moment, so that
-                // this tests what was written rather than the calendar.
-                var issuer = new AuthorityIssuer(() => SeededAuthority.During);
-                using (var client = issuer.IssueClient(reading.Material.AuthorityKey, "agent-fictitious", null).Read())
-                {
-                    Assert.That(AnchorPin.Chains(client, reading.Material.Authority), Is.True);
-                }
-            }
-        }
-
         /// <summary>An authority's record that passes its check and does not read whole, by the damage named.</summary>
         private static StoreRecord Damaged(byte[] key, string damage)
         {
