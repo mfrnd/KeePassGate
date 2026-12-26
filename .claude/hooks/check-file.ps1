@@ -18,7 +18,8 @@
     editing a file, and the gate, which a merge into `master` waits for, is what refuses it there.
 #>
 
-$ErrorActionPreference = 'Stop'
+# `$ErrorActionPreference` stays as it is: under `Stop`, Windows PowerShell ends the script at the
+# first line a program writes to standard error, and markdownlint-cli2 writes its findings there.
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $payload = [Console]::In.ReadToEnd()
