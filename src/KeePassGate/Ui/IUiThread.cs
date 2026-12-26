@@ -101,7 +101,9 @@ namespace KeePassGate.Ui
     /// **A read also starts on a slow timer**, because a loop that is not WinForms' never raises
     /// Idle: a message box's, or `DoEvents` itself. So reads are served during a long save, and
     /// the first read waiting may go ahead of work that cannot start yet. Otherwise the queue is
-    /// served in the order it was joined.
+    /// served in the order it was joined. The timer starts over after every turn, so that a call
+    /// of `DoEvents` serves a read and returns, and at KeePass's own loop Idle comes round before
+    /// the next tick however long the holds are.
     ///
     /// **No turn starts inside a merge**, which reverses the reason that timer was given: a read
     /// inside a pump was taken to be harmless, and inside a save it is, because the tree stands
@@ -570,11 +572,7 @@ namespace KeePassGate.Ui
 
                 if (_turns.Count == 0)
                 {
-                    if (_fallback != null)
-                    {
-                        _fallback.Stop();
-                    }
-
+                    _fallback.Stop();
                     return;
                 }
             }
@@ -617,11 +615,21 @@ namespace KeePassGate.Ui
             bool more;
             lock (_gate)
             {
-                more = _turns.Count > 0 && !_disposed;
+                if (_disposed)
+                {
+                    return;
+                }
+
+                more = _turns.Count > 0;
             }
 
+            // The timer starts over, since a turn longer than its interval leaves the next tick
+            // due already, and a read started on that tick goes ahead of Idle and of everything
+            // the turn kept waiting.
+            _fallback.Stop();
             if (more)
             {
+                _fallback.Start();
                 Wake();
             }
         }
