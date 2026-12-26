@@ -685,8 +685,8 @@ namespace KeePassGate.Ui
             /// Whether this was composed over a reading of these very entries, version for version,
             /// and these deletion records: the same objects are the same text, `StoreVersion.Same`.
             /// And with the same current recycle bin, which a release of a group is refused for,
-            /// `BinActs.Release`: KeePass's OK writes the General tab's choice of bin before the
-            /// buffer is written, with no entry of the store changed.
+            /// `BinActs.Release`: KeePass's OK writes the Recycle Bin tab's choice of bin before
+            /// the buffer is written, with no entry of the store changed.
             /// </summary>
             /// <remarks>
             /// **It rests on a reading's lists not changing once they are handed out**: a store
