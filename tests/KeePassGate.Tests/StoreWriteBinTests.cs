@@ -72,7 +72,7 @@ namespace KeePassGate.Tests
             Assert.That(Versions(store, Bin), Is.EqualTo(1));
 
             StoreSeeds.Name(store, "writer");
-            Assert.That(Versions(store, Bin), Is.EqualTo(1), "a bin held is recorded once");
+            Assert.That(store.LastPlan.Add.Select(record => record.Kind), Has.None.EqualTo(StoreKinds.Version), "a bin held is recorded once");
 
             // Another group named as the bin: recorded, and the former bin stays out of reach.
             store.RecycleBin = StoreRecycleBin.Of(Later);
@@ -106,18 +106,42 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_compaction_keeps_every_version_of_a_bin()
+        public void A_compaction_keeps_each_bin_held_and_each_release_as_it_stood()
         {
+            // Three bins: one recorded once, one released, and one released and recorded again,
+            // whose versions name the versions they replaced, which the ledger then names.
+            var again = StoreComposer.BytesOf(new string('7', 32));
             var store = new MemoryStore { RecycleBin = StoreRecycleBin.Of(Bin) };
             StoreSeeds.Authority(store);
+            store.RecycleBin = StoreRecycleBin.Of(again);
             StoreSeeds.Name(store, "reader");
+            store.RecycleBin = StoreRecycleBin.Of(Later);
+            Release(store, Bin);
+            Release(store, again);
+            store.RecycleBin = StoreRecycleBin.Of(again);
             StoreSeeds.Name(store, "writer");
+
             var compacted = new AuthorityService(store, NullGateLog.Instance).Compact();
             Assert.That(compacted.Succeeded, Is.True, compacted.Message);
+            string release;
             using (var reading = store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assert.That(reading.InForce.BinsOutOfReach, Is.EquivalentTo(new[] { KeePassGate.Hex.Of(Bin) }));
+                Assert.That(reading.InForce.BinsOutOfReach, Is.EquivalentTo(new[] { KeePassGate.Hex.Of(again), KeePassGate.Hex.Of(Later) }));
+                var standing = reading.InForce.VersionsOf(StoreBins.ObjectOf(KeePassGate.Hex.Of(Bin))).Single();
+                Assert.That(standing.Members[StoreKinds.Doc], Is.EqualTo(StoreBins.Released), "the release stands");
+                release = standing.Id;
+            }
+
+            // The group named as the bin again: its version names the release, and not the version
+            // before, which the ledger names.
+            store.RecycleBin = StoreRecycleBin.Of(Bin);
+            StoreSeeds.Name(store, "auditor");
+            using (var reading = store.Read())
+            {
+                var standing = reading.InForce.VersionsOf(StoreBins.ObjectOf(KeePassGate.Hex.Of(Bin))).Single();
+                Assert.That(standing.Members[StoreKinds.Doc], Is.EqualTo(StoreBins.Held));
+                Assert.That(standing.After, Is.EqualTo(release));
             }
         }
 
