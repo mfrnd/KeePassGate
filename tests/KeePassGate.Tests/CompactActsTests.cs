@@ -389,8 +389,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_store_frozen_for_want_of_an_item_is_not_compacted_since_it_would_still_be_full()
         {
-            // `STORE.md` §643: a compaction keeps every item, so it gives no room to a store with
-            // no item left, and the press is withheld with why.
+            // `STORE.md` §643: a compaction moves no item here, so it gives no room to a store
+            // with no item left, and the press is withheld with why.
             var store = new MemoryStore();
             StoreRecords.NearlyFullOfItems(store, 1);
             StoreSeeds.Revoke(store, new string('c', 64));
