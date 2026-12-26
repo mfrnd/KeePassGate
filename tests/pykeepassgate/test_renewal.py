@@ -3160,7 +3160,7 @@ def test_a_refusal_to_give_up_what_an_earlier_renewal_kept_is_let_go_with_the_er
                 weakref.ref(refused), *refusals, *presenting, weakref.ref(client)
             ]
         del client
-        assert "giving it up did not happen now either" in message
+        assert "giving it up was not confirmed now either" in message
         assert len(held) == 4
         assert [each() for each in held] == [None] * 4
     finally:

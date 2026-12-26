@@ -921,7 +921,7 @@ class GateClient:
                 # Not called admitted: a revocation answered `not verified` is refused already.
                 raise StorageError(
                     f"{retired} holds the identity an earlier renewal renewed from, and giving it "
-                    f"up did not happen now either: {unrevoked}. Give it up first, with "
+                    f"up was not confirmed now either: {unrevoked}. Give it up first, with "
                     f"{advised('revoke', retired)}"
                 )
         finally:
