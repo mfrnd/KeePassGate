@@ -598,10 +598,11 @@ carried, and a random value tells the operator reading it nothing.
 **What it costs the database.** An identifier made from a random key is as unpredictable as an
 identifier KeePass draws, since 122 of its bits come from a digest of the key where 122 of KeePass's
 are random. So it meets the tags the plugin's store begins its identifiers with, `STORE.md` §609, as
-rarely as KeePass's own do, and an entry is read as the store's only when it holds a string whose
-name begins `KPG.`, `STORE.md` §621, which no route makes. Copies of the database served by two
-hosts at once, `DESIGN.md` §113, make the entry in each copy where a try lands at each host before
-they meet, and the synchronize that joins them finds one identifier and keeps the later entry.
+rarely as KeePass's own do. Such an entry is none of the store's, for want of a string whose name
+begins `KPG.`, `STORE.md` §621, and every route leaves it out all the same, by its identifier alone,
+`STORE.md` §633. Copies of the database served by two hosts at once, `DESIGN.md` §113, make the
+entry in each copy where a try lands at each host before they meet, and the synchronize that joins
+them finds one identifier and keeps the later entry.
 
 ## Durability §408
 
