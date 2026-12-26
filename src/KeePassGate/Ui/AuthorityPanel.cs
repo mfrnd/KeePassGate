@@ -1652,7 +1652,7 @@ namespace KeePassGate.Ui
                 return _storeNotice;
             }
 
-            return ProfilesAreWaiting ? GateTab.PendingProfilesNotice : string.Empty;
+            return ProfilesAreWaiting && _authorityHeld ? GateTab.PendingProfilesNotice : string.Empty;
         }
 
         /// <summary>Puts the band over the invite button up to date, and hides it when empty.</summary>

@@ -2757,6 +2757,22 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_pairing_is_promised_after_OK_where_no_authority_is_left_to_pair_with()
+        {
+            var pending = new PendingDatabase(_database, null);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                panel.CreateAuthority();
+                Assume.That(new DatabaseProfiles(pending, null).Add("ops"), Is.Null);
+                panel.DeleteAuthority();
+
+                Assume.That(panel.ProfilesAreWaiting, Is.True);
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty);
+            }
+        }
+
+        [Test]
         public void Nobody_can_be_invited_while_a_profile_name_is_still_waiting()
         {
             // The tab holds its acts about names until OK, and a pairing writes its names live and
