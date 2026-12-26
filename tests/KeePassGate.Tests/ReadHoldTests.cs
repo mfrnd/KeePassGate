@@ -141,6 +141,32 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_message_sent_to_a_window_of_KeePass_s_thread_waits_for_the_hold_to_end()
+        {
+            // KeePass locks, exits and opens files from its window procedure, on messages another
+            // process sends, and a managed wait on this thread runs that procedure as it waits.
+            using (var form = new Told())
+            using (var ui = new ControlUiThread(form, NoMerge))
+            {
+                var window = form.Handle;
+                var during = -1;
+                Thread sender = null;
+
+                var reader = Start(() => ui.Hold(() =>
+                {
+                    sender = Start(() => TestNativeMethods.SendMessage(window, Told.Message, IntPtr.Zero, IntPtr.Zero));
+                    Thread.Sleep(300);
+                    return during = form.Received;
+                }));
+
+                PumpUntil(() => !reader.IsAlive && !sender.IsAlive);
+
+                Assert.That(during, Is.Zero, "nothing ran on the thread inside the hold");
+                Assert.That(form.Received, Is.EqualTo(1), "and the message was handled after it");
+            }
+        }
+
+        [Test]
         public void A_read_that_outlasts_the_hold_is_not_believed()
         {
             using (var form = Made())
@@ -535,6 +561,30 @@ namespace KeePassGate.Tests
         {
             Application.DoEvents();
             Application.RaiseIdle(EventArgs.Empty);
+        }
+
+        /// <summary>A window that counts a message sent to it.</summary>
+        private sealed class Told : Form
+        {
+            /// <summary>`WM_APP`, which nothing of WinForms' uses.</summary>
+            public const int Message = 0x8000;
+
+            private int _received;
+
+            public int Received
+            {
+                get { return Volatile.Read(ref _received); }
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == Message)
+                {
+                    Interlocked.Increment(ref _received);
+                }
+
+                base.WndProc(ref m);
+            }
         }
     }
 }

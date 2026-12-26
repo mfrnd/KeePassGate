@@ -78,6 +78,12 @@ namespace KeePassGate.Ui
             return Kernel32.GetCurrentThread();
         }
 
+        internal static uint WaitForSingleObject(SafeWaitHandle handle, uint milliseconds)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            return Kernel32.WaitForSingleObject(handle, milliseconds);
+        }
+
         internal static bool SetThreadPriorityBoost(IntPtr thread, bool disable)
         {
             // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
@@ -239,6 +245,10 @@ namespace KeePassGate.Ui
 
         private static class Kernel32
         {
+            [DllImport("kernel32.dll")]
+            // codeql[cs/unmanaged-code] a managed wait on a thread with windows runs the messages sent to them
+            internal static extern uint WaitForSingleObject(SafeWaitHandle handle, uint milliseconds);
+
             [DllImport("kernel32.dll", SetLastError = true)]
             [return: MarshalAs(UnmanagedType.Bool)]
             // codeql[cs/unmanaged-code] `File.Move` opens for backup, so a privileged account passes the ACLs
