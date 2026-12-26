@@ -890,12 +890,12 @@ namespace KeePassGate
             {
                 _log.Warn(
                     "nothing is read in place: " + nothing + ", so every read and every digest of an " +
-                    "attachment or of a protected value copies the whole of it for as long as it runs");
+                    "attachment or of a value KeePass keeps encrypted copies the whole of it for as long as it runs");
             }
             else if (guarded != null)
             {
                 _log.Warn(
-                    "no protected attachment and no protected value is read in place: " + guarded + ", so " +
+                    "no protected attachment and no value KeePass keeps encrypted is read in place: " + guarded + ", so " +
                     "every read and every digest of either copies the whole of it for as long as it runs");
             }
 
@@ -1083,8 +1083,8 @@ namespace KeePassGate
         /// and a modal loop pumps whatever was posted: a box posted from here arrived over that
         /// prompt, before the main window existed, and took the keyboard, so an Enter meant for
         /// the prompt dismissed it unread. The window's `Shown` comes after all of that, so the box
-        /// is posted from there, once. A KeePass that starts in the tray shows it when the window
-        /// is first brought up, which is when the operator is there to read it.
+        /// is posted from there, once. A KeePass that starts in the tray raises `Shown` as it
+        /// starts as well, and the box is then a window of its own.
         ///
         /// **The box is raised on the other side of a post, which is where the guard has to be.**
         /// A `try` around `BeginInvoke` covers the posting and nothing else: the work runs later,

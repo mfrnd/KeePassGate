@@ -305,7 +305,7 @@ namespace KeePassGate.Bridge
         /// </summary>
         /// <remarks>
         /// Asked as the plugin loads, `KeePassGateExt`, which logs what it is answered, so
-        /// that a KeePass on which every read of an attachment and of a protected value
+        /// that a KeePass on which every read of an attachment and of a value it keeps encrypted
         /// copies the whole of it is in the log, and by the test that pins it.
         /// </remarks>
         public static string WhyNothingInPlace
