@@ -693,6 +693,58 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_keep_writes_into_the_kept_store_s_group_and_protects_its_own_key_again()
+        {
+            // `STORE.md` §606 and §628, for a store split and for a store set aside kept later.
+            var database = Split(out var ourKey, out var theirKey);
+            var groups = database.Database.RootGroup.GetGroups(true)
+                .Where(group => StoreFormat.IsGroupIdentifier(group.Uuid.UuidBytes))
+                .ToDictionary(group => KeyUnder(database, group), StringComparer.Ordinal);
+            Assert.That(groups.Keys, Is.EquivalentTo(new[] { ourKey, theirKey }), "a group for each store");
+            var authorities = groups.ToDictionary(
+                pair => pair.Key, pair => pair.Value.Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"), StringComparer.Ordinal);
+
+            foreach (var kept in new[] { ourKey, theirKey })
+            {
+                var aside = kept == ourKey ? theirKey : ourKey;
+                foreach (var authority in authorities.Values)
+                {
+                    authority.Strings.Set("KPG.Data", authority.Strings.Get("KPG.Data").WithProtection(false));
+                }
+
+                var untouched = groups[aside].Entries.Select(entry => entry.Uuid).ToList();
+                using (var reading = Store(database).Read())
+                {
+                    var listed = reading.Found.Select(key => key.Name).ToList();
+                    var answer = new AuthorityService(Store(database), NullGateLog.Instance).KeepStore(kept, listed, reading.State == StoreState.Split);
+                    Assert.That(answer.Succeeded, Is.True, answer.Message);
+                }
+
+                Assert.That(
+                    database.Database.RootGroup.GetGroups(true).Count(group => StoreFormat.IsGroupIdentifier(group.Uuid.UuidBytes)), Is.EqualTo(2), "no group made");
+                Assert.That(groups[aside].Entries.Select(entry => entry.Uuid), Is.EqualTo(untouched), "nothing written into the group of the store set aside");
+                Assert.That(authorities[kept].Strings.Get("KPG.Data").IsProtected, Is.True, "the kept store's key");
+                Assert.That(authorities[aside].Strings.Get("KPG.Data").IsProtected, Is.False, "an entry of the store set aside is left alone");
+            }
+        }
+
+        /// <summary>The name of the store key whose authority lies in this group.</summary>
+        private static string KeyUnder(TemporaryDatabase database, PwGroup group)
+        {
+            var held = group.Entries.Select(entry => entry.Uuid.ToHexString().ToLowerInvariant()).ToList();
+            using (var reading = Store(database).Read())
+            {
+                return reading.Found.Select(key => key.Name).Single(name =>
+                {
+                    using (var alone = reading.AsIf(name))
+                    {
+                        return alone.InForce.Records.Any(record => record.Is(StoreKinds.Authority) && held.Contains(record.Hex));
+                    }
+                });
+            }
+        }
+
+        [Test]
         public void A_bin_only_the_store_set_aside_records_stays_out_of_reach()
         {
             // `STORE.md` §619 and §649: each copy's Create made a bin of its own, and a synchronize

@@ -729,7 +729,7 @@ namespace KeePassGate.Host.Tests.Live
                 }
 
                 var root = database.RootGroup;
-                var group = write.Starts ? SeededGroup(root) : KeePassGate.Bridge.StoreEntries.Into(database, reading);
+                var group = write.Starts ? SeededGroup(root) : KeePassGate.Bridge.StoreEntries.Into(database, write.Under);
                 foreach (var uuid in write.Delete.Select(hex => new PwUuid(StoreComposer.BytesOf(hex))))
                 {
                     var entry = root.FindEntry(uuid, true);

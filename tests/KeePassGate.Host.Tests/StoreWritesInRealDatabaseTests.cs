@@ -237,7 +237,7 @@ namespace KeePassGate.Host.Tests
                 Assume.That(write.Refused, Is.Null);
                 Assume.That(write.SetBack, Has.Count.EqualTo(1), "the version record set back");
                 applied = write.Applied(reading.Candidates, reading.Deletions);
-                Application.Apply(database.Database, write, reading, Tree(database));
+                Application.Apply(database.Database, write, Tree(database));
             }
 
             using (var inMemory = StoreReading.Afresh(applied.Key, applied.Value))
@@ -292,7 +292,7 @@ namespace KeePassGate.Host.Tests
                 var write = StoreWrite.Plan(reading, new[] { new StoreAct("a switch", key, StoreFormat.KeyName(key), new[] { replacing }, null) }, GateVersion.Current);
                 Assert.That(write.Refused, Is.Null, write.Refused);
                 Assert.That(write.Delete, Does.Contain(replaced.Hex));
-                undo = Application.Apply(database.Database, write, reading, Tree(database));
+                undo = Application.Apply(database.Database, write, Tree(database));
             }
 
             Assert.That(database.RootGroup.FindEntry(new PwUuid(replaced.Identifier), true), Is.Null, "the version replaced is deleted");
@@ -337,7 +337,7 @@ namespace KeePassGate.Host.Tests
                 });
                 var write = StoreWrite.Plan(reading, new[] { new StoreAct("a switch", key, StoreFormat.KeyName(key), new[] { replacing }, null) }, GateVersion.Current);
                 Assert.That(write.Refused, Is.Null, write.Refused);
-                undo = Application.Apply(database.Database, write, reading, Tree(database));
+                undo = Application.Apply(database.Database, write, Tree(database));
             }
 
             Assert.That(Under(database, replaced), Is.EqualTo(0), "both entries deleted");
@@ -569,10 +569,10 @@ namespace KeePassGate.Host.Tests
                         Application.Mark(db, undo);
                         break;
                     case "the group made":
-                        Application.Group(db, null, undo);
+                        Application.Group(db, Enumerable.Empty<string>(), undo);
                         break;
                     case "the entries added":
-                        Application.Add(Application.Group(db, reading, undo), write.Add, undo);
+                        Application.Add(Application.Group(db, write.Under, undo), write.Add, undo);
                         break;
                     case "the entries deleted":
                         Application.Delete(db, tree, write.Delete, Application.DeletionsHeld(db), undo);
@@ -584,16 +584,16 @@ namespace KeePassGate.Host.Tests
                         Application.SetBack(db, tree, write.SetBack, undo);
                         break;
                     case "the protection":
-                        Application.Protect(db, tree, reading, Enumerable.Empty<string>(), undo);
+                        Application.Protect(db, tree, write.Carriers, undo);
                         break;
                     default:
                         Application.Mark(db, undo);
-                        Application.Add(Application.Group(db, reading, undo), write.Add, undo);
+                        Application.Add(Application.Group(db, write.Under, undo), write.Add, undo);
                         var held = Application.DeletionsHeld(db);
                         Application.Delete(db, tree, write.Delete, held, undo);
                         Application.Record(db, write.Deletions, held, undo);
                         Application.SetBack(db, tree, write.SetBack, undo);
-                        Application.Protect(db, tree, reading, write.Delete, undo);
+                        Application.Protect(db, tree, write.Carriers, undo);
                         break;
                 }
 

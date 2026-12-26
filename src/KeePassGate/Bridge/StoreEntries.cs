@@ -56,9 +56,11 @@ namespace KeePassGate.Bridge
         /// Applies a write to a database, whole or not at all, answering the undo of everything it
         /// did but the database's mark, which runs once.
         /// </summary>
-        /// <param name="reading">The reading the write was planned against, in the same turn.</param>
-        /// <param name="tree">The entries of the tree that reading walked, by their identifiers.</param>
-        public static Action Apply(PwDatabase database, StoreWrite write, StoreReading reading, TreeEntries tree)
+        /// <param name="tree">
+        /// The entries of the tree walked by the reading the write was planned against, in the
+        /// same turn, by their identifiers.
+        /// </param>
+        public static Action Apply(PwDatabase database, StoreWrite write, TreeEntries tree)
         {
             if (database == null)
             {
@@ -84,15 +86,14 @@ namespace KeePassGate.Bridge
             try
             {
                 Mark(database, marked);
-                var group = Group(database, write.Starts ? null : reading, undo);
+                var group = Group(database, write.Under, undo);
                 Add(group, write.Add, undo);
                 MakeBin(database, write.MadeBin, undo);
                 var held = DeletionsHeld(database);
                 Delete(database, tree, write.Delete, held, undo);
                 Record(database, write.Deletions, held, undo);
                 SetBack(database, tree, write.SetBack, undo);
-                // A store started again touches nothing of the store it sets aside, `STORE.md` §632.
-                Protect(database, tree, write.Starts ? null : reading, write.Delete, undo);
+                Protect(database, tree, write.Carriers, undo);
                 applied = true;
             }
             finally
@@ -159,12 +160,12 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// The group the write goes into, `Into`, or a group of the plugin's own made at the root
-        /// where none is found or the write starts the store, which the undo removes.
+        /// where none is found, as for a write that starts the store, which the undo removes.
         /// </summary>
-        /// <param name="reading">The reading to find the group by, or null for a store started.</param>
-        internal static PwGroup Group(PwDatabase database, StoreReading reading, Stack<Action> undo)
+        /// <param name="under">The records to find the group by, `StoreWrite.Under`.</param>
+        internal static PwGroup Group(PwDatabase database, IEnumerable<string> under, Stack<Action> undo)
         {
-            var group = reading == null ? null : Into(database, reading);
+            var group = Into(database, under);
             if (group != null)
             {
                 return group;
@@ -298,12 +299,12 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// The content of every record holding the store key protected again where its protection
-        /// went, the same text, as an edited record is set back, `STORE.md` §628 (S18): every such
-        /// record the reading found but those the write deletes.
+        /// went, the same text, as an edited record is set back, `STORE.md` §628 (S18).
         /// </summary>
-        internal static void Protect(PwDatabase database, TreeEntries tree, StoreReading reading, IEnumerable<string> deleted, Stack<Action> undo)
+        /// <param name="carriers">The records holding the store key, `StoreWrite.Carriers`.</param>
+        internal static void Protect(PwDatabase database, TreeEntries tree, IEnumerable<string> carriers, Stack<Action> undo)
         {
-            foreach (var entry in Carriers(tree, reading, deleted).ToList())
+            foreach (var entry in carriers.Select(tree.First).Where(entry => entry != null))
             {
                 Protect(database, entry, undo);
             }
@@ -313,12 +314,12 @@ namespace KeePassGate.Bridge
         /// Every entry of the database a write deletes, sets back or protects again, which is what
         /// a window holding a copy of an entry would put back over, `STORE.md` §626.
         /// </summary>
-        internal static IEnumerable<PwEntry> Touched(TreeEntries tree, StoreWrite write, StoreReading reading)
+        internal static IEnumerable<PwEntry> Touched(TreeEntries tree, StoreWrite write)
         {
             return write.Delete
                 .SelectMany(tree.Under)
                 .Concat(write.SetBack.Select(pair => tree.First(pair.Key)).Where(entry => entry != null))
-                .Concat(Carriers(tree, write.Starts ? null : reading, write.Delete).Where(Unprotected));
+                .Concat(write.Carriers.Select(tree.First).Where(entry => entry != null && Unprotected(entry)));
         }
 
         /// <summary>
@@ -326,13 +327,13 @@ namespace KeePassGate.Bridge
         /// answer otherwise, or null where it does not, `TreeEntries.Unsound`: its additions, its
         /// deletions, the records it sets back and the records it protects again.
         /// </summary>
-        internal static string Unsound(TreeEntries tree, StoreWrite write, StoreReading reading)
+        internal static string Unsound(TreeEntries tree, StoreWrite write)
         {
             return tree.Unsound(
                 write.Add.Select(record => record.Hex),
                 write.Delete,
                 write.SetBack.Select(pair => pair.Key),
-                CarriersOf(write.Starts ? null : reading, write.Delete));
+                write.Carriers);
         }
 
         /// <summary>The entry that holds a record, in no group yet, `STORE.md` §607.</summary>
@@ -370,14 +371,10 @@ namespace KeePassGate.Bridge
         /// is never written into for carrying the prefix, and nothing is written into the recycle
         /// bin, where emptying it would delete what was just written.
         /// </remarks>
-        public static PwGroup Into(PwDatabase database, StoreReading reading)
+        /// <param name="under">The records under the store key, `StoreWrite.Under`.</param>
+        public static PwGroup Into(PwDatabase database, IEnumerable<string> under)
         {
-            if (reading == null || reading.InForce == null)
-            {
-                return null;
-            }
-
-            var records = new HashSet<string>(reading.InForce.Records.Select(record => record.Hex), StringComparer.Ordinal);
+            var records = new HashSet<string>(under, StringComparer.Ordinal);
             var bin = KdbxVault.Bin(database, database.RootGroup);
 
             PwGroup best = null;
@@ -463,34 +460,6 @@ namespace KeePassGate.Bridge
             }
 
             entry.Touch(true, false);
-        }
-
-        /// <summary>
-        /// The entry of every record holding the store key that the reading found, but those the
-        /// write deletes.
-        /// </summary>
-        private static IEnumerable<PwEntry> Carriers(TreeEntries tree, StoreReading reading, IEnumerable<string> deleted)
-        {
-            return CarriersOf(reading, deleted)
-                .Select(tree.First)
-                .Where(entry => entry != null);
-        }
-
-        /// <summary>
-        /// The identifier of every record holding the store key that the reading found, but those
-        /// the write deletes.
-        /// </summary>
-        private static IEnumerable<string> CarriersOf(StoreReading reading, IEnumerable<string> deleted)
-        {
-            if (reading == null || reading.InForce == null)
-            {
-                return Enumerable.Empty<string>();
-            }
-
-            var deleting = new HashSet<string>(deleted, StringComparer.Ordinal);
-            return reading.InForce.Records
-                .Where(record => record.Form.StoreKey != null && !deleting.Contains(record.Hex))
-                .Select(record => record.Hex);
         }
 
         /// <summary>Whether an entry's content went unprotected, which a write protects again.</summary>

@@ -37,6 +37,8 @@ namespace KeePassGate.Store
             Delete = Array.Empty<string>();
             Deletions = Array.Empty<string>();
             SetBack = Array.Empty<KeyValuePair<string, int>>();
+            Under = Array.Empty<string>();
+            Carriers = Array.Empty<string>();
             LeftOut = Array.Empty<string>();
             Taken = Array.Empty<StoreAct>();
         }
@@ -70,6 +72,19 @@ namespace KeePassGate.Store
 
         /// <summary>The records that count by their history, each with the version that passes, `STORE.md` §628.</summary>
         public IReadOnlyList<KeyValuePair<string, int>> SetBack { get; private set; }
+
+        /// <summary>
+        /// The records found under the key the write is made under: for a keep the records of the
+        /// store kept, and none for a start. The write goes into the group that holds the most of
+        /// them, `STORE.md` §606.
+        /// </summary>
+        public IReadOnlyList<string> Under { get; private set; }
+
+        /// <summary>
+        /// The records of <see cref="Under"/> that hold the store key and stay after the write,
+        /// each protected again where its protection went, `STORE.md` §628.
+        /// </summary>
+        public IReadOnlyList<string> Carriers { get; private set; }
 
         /// <summary>The acts taken.</summary>
         public IReadOnlyList<StoreAct> Taken { get; private set; }
@@ -670,6 +685,8 @@ namespace KeePassGate.Store
                     .Select(held => new KeyValuePair<string, int>(held.Key, held.First().Index))
                     .ToList();
 
+            var under = starts ? Array.Empty<FoundRecord>() : inForce.Records;
+
             // A compaction is the first act of its write, or the second, right after a keep.
             var compaction = taken.Take(keeps ? 2 : 1).FirstOrDefault(act => act.Compacts);
             return new StoreWrite
@@ -679,6 +696,8 @@ namespace KeePassGate.Store
                 Delete = delete,
                 Deletions = deletions,
                 SetBack = setBack,
+                Under = under.Select(record => record.Hex).ToList(),
+                Carriers = under.Where(record => record.Form.StoreKey != null && !deleting.Contains(record.Hex)).Select(record => record.Hex).ToList(),
                 Taken = taken,
                 LeftOut = leftOut,
                 _madeBin = madeBin,
