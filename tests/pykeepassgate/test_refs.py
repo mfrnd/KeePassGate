@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import tracemalloc
 from pathlib import Path
 from typing import Any
 
@@ -402,6 +403,45 @@ def test_a_malformed_reference_is_skipped_by_one_character_so_one_inside_it_is_f
 
     value = "{REF:Z@I:{REF:T@I:" + SERVICE + "}"
     assert refs.resolve(database, entry, value) == "{REF:Z@I:Invented Service"
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["{REF:P@I:}", "{REF:PxI:" + VAULT + "}", "{REF:P@Ix" + VAULT + "}"],
+    ids=["nothing searched for", "no at sign", "no colon"],
+)
+def test_a_reference_keepass_does_not_read_stays_as_text(value: str) -> None:
+    database = Database([])
+    entry = Entry.read(answer(SERVICE, {"Title": "x"}))
+
+    assert refs.resolve(database, entry, value) == value
+    assert database.asked == []
+
+
+def test_an_identifier_with_a_letter_that_is_no_digit_is_refused_before_anything_is_read() -> None:
+    database = Database([])
+    entry = Entry.read(answer(SERVICE, {"Title": "x"}))
+
+    with pytest.raises(Unresolved, match="names no whole identifier"):
+        refs.resolve(database, entry, "{REF:P@I:" + VAULT[:-1] + "G}")
+
+    assert database.asked == []
+
+
+def test_a_text_too_long_to_hold_is_refused_before_it_is_made() -> None:
+    # Made first, this one takes 600 MB.
+    text, value = "{A}" * 10_000, "x" * 63_000
+    found = refs._found(text, "{A}")
+
+    tracemalloc.start()
+    try:
+        with pytest.raises(Unresolved, match="characters"):
+            refs._splice(text, found, len("{A}"), value)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert peak < 1_000_000
 
 
 def test_a_reference_followed_leaves_the_search_where_it_was() -> None:
