@@ -455,7 +455,9 @@ as the first only for a hold with nothing kept. The filter names the fixture alo
 with another test by `|`, only the other test ran. `StoredRulesCostTests`, in the unit tier, is
 explicit in the same way: it times, and counts the bytes allocated for, working out the rules
 of a reading and walking every node where every version names many others, run alone since
-allocations are counted for the whole application domain.
+allocations are counted for the whole application domain. `StoreReadingBoundTests` holds a single
+explicit test beside its gated ones: it times a second reading of 20,000 entries that each bring a
+store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes.
 
 **What a write above costs is timed there as well**, in
 `What_an_OK_above_versions_that_follow_holds_the_thread_for`: an OK at the root group above

@@ -23,14 +23,15 @@ namespace KeePassGate.Tests
     {
         private const string Nonce = "00112233445566778899aabbccddeeff";
 
-        [TestCase(300)]
-        [TestCase(1000)]
-        public void A_file_that_brings_a_key_for_each_of_its_entries_is_read_in_bounded_time(int count)
+        [Test]
+        public void A_file_that_brings_a_key_for_each_of_its_entries_is_read_in_bounded_time()
         {
-            // Entries each an authority under a key of its own. The second reading is what every
-            // hold after the first costs: what the checked forms keep answers it. Measured in
-            // Release at a millisecond for a thousand, where it was 19 seconds while the keys were
-            // each asked of every version, so the bound passes a slow machine and fails that growth.
+            // Entries each an authority under a key of its own. The first reading is the hold that
+            // meets the file, and the second every hold after it, answered by what the checked
+            // forms keep. With every key asked of every version the first took 10 to 15 seconds
+            // for a thousand keys, past the five a hold may run, and it takes under a tenth of a
+            // second here.
+            const int count = 1000;
             var versions = new StoreVersions();
             var candidates = Enumerable.Range(0, count).Select(index => versions.Candidate(Authority(index))).ToList();
 
@@ -52,7 +53,28 @@ namespace KeePassGate.Tests
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Split));
             Assert.That(again.State, Is.EqualTo(StoreState.Split));
-            Assert.That(secondTime, Is.LessThan(TimeSpan.FromSeconds(2)));
+            Assert.That(firstTime, Is.LessThan(TimeSpan.FromSeconds(3)));
+            Assert.That(secondTime, Is.LessThan(TimeSpan.FromSeconds(1)));
+        }
+
+        [Test]
+        public void The_tags_of_a_key_are_made_once_and_kept_with_its_form()
+        {
+            // `STORE.md` §649: a hold past the ceiling takes no digest. Two readings that share
+            // the checked forms share each key's tags, by the very object.
+            var versions = new StoreVersions();
+            var candidates = Enumerable.Range(0, StoreFormat.MaxKeys + 1).Select(index => versions.Candidate(Authority(index))).ToList();
+            var kept = new StoreKept();
+            var reading = StoreReading.Of(candidates, Array.Empty<byte[]>(), null, kept);
+            var tags = reading.Found.Select(key => key.Tags).ToList();
+
+            var again = StoreReading.Of(candidates, Array.Empty<byte[]>(), kept, new StoreKept());
+
+            Assert.That(again.Found, Has.Count.EqualTo(tags.Count));
+            for (var index = 0; index < tags.Count; index++)
+            {
+                Assert.That(again.Found[index].Tags, Is.SameAs(tags[index]));
+            }
         }
 
         [Test]
