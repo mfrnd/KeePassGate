@@ -250,7 +250,7 @@ namespace KeePassGate.Ui
                                 // exception is the incident recorded.
                                 Lifted(database);
                                 SetAside(database, standing);
-                                foreach (var key in session.Apply())
+                                foreach (var key in session.Apply().Except(Landed(database, AdmissionActs.RevokeName, StoreKinds.Revoked, StoreKinds.ClientMember)))
                                 {
                                     Log().Info("renewals of the client " + CertificateDigest.Shorten(key)
                                         + " are asked about again: the operator lifted the answer for this session");

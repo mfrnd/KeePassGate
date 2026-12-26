@@ -374,6 +374,14 @@ namespace KeePassGate.Ui
                 return folded;
             }
 
+            // A client revoked asks for no renewal, so a lift held for it goes.
+            var revoked = act.Records.Where(record => record.Kind == StoreKinds.Revoked).Select(record => record.Member(StoreKinds.ClientMember)).ToList();
+            foreach (var lift in buffer.Where(held => RenewalActs.About(held) != null && revoked.Contains(RenewalActs.About(held))).ToList())
+            {
+                buffer.Remove(lift);
+                letGo.Add(lift);
+            }
+
             var retired = new HashSet<string>(
                 act.Records.Where(record => record.Kind == StoreKinds.Retired).Select(record => record.Member(StoreKinds.AuthorityMember)),
                 StringComparer.Ordinal);

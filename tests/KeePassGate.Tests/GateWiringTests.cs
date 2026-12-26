@@ -740,6 +740,43 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_client_whose_renewals_are_allowed_and_that_is_then_revoked_is_revoked_alone(bool stored)
+        {
+            var session = new SessionRefusals();
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            {
+                var admission = Admit(client);
+                if (stored)
+                {
+                    StoreSeeds.Refuse(_database.Store, admission.ClientKey, RenewalRefusal.Forever());
+                }
+                else
+                {
+                    session.Refuse(admission.ClientKey);
+                }
+
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
+                    new AdmissionAudit(NullGateAudit.Instance), session, new ApprovalBook());
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    Assert.That(panel.AllowRenewal(admission.ClientKey), Is.Null);
+                    Assert.That(panel.Revoke(admission.ClientKey), Is.Null);
+                    form.DialogResult = DialogResult.OK;
+                    form.RaiseClosed();
+                }
+
+                Assert.That(Admitted(admission.AdmissionKey), Is.Null, "the revocation is in the store");
+                Assert.That(_log.Entries.Select(entry => entry.Message), Has.None.Contains("are asked about again"));
+                Assert.That(_log.Entries.Select(entry => entry.Message), Has.None.Contains(RenewalActs.LiftName));
+            }
+        }
+
         [Test]
         public void A_defect_writing_a_revocation_s_lines_keeps_no_answer_lifted_for_the_session_standing()
         {
