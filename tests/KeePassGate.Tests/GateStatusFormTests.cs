@@ -261,6 +261,52 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_OK_refused_leaves_the_window_open_and_an_OK_taken_closes_it()
+        {
+            foreach (var refusal in new[] { "the configuration is read only", null })
+            {
+                using (var window = new GateStatusForm(Listening(45678), null, port => refusal, 45678))
+                {
+                    window.ChosenPort = 52000;
+                    window.CreateControl();
+
+                    Press(ControlTree.FindByName<Button>(window, GateTab.StatusOkButtonName));
+
+                    Assert.That(window.DialogResult, Is.EqualTo(refusal == null ? DialogResult.OK : DialogResult.None));
+                }
+            }
+        }
+
+        [Test]
+        public void The_window_opens_on_the_port_box_disabled_only_where_nothing_takes_a_port()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678))
+            using (var reading = new GateStatusForm(Listening(45678), null))
+            {
+                Assert.That(window.ActiveControl.Name, Is.EqualTo(GateTab.StatusPortBoxName));
+                Assert.That(window.ActiveControl.Enabled, Is.True);
+                Assert.That(ControlTree.FindByName<NumericUpDown>(reading, GateTab.StatusPortBoxName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
+        public void The_box_starts_on_the_port_in_use_where_the_next_start_takes_none()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 0))
+            {
+                Assert.That(window.ChosenPort, Is.EqualTo(45678));
+            }
+        }
+
+        /// <summary>A click on a button of a window nobody showed.</summary>
+        private static void Press(Button button)
+        {
+            typeof(Button)
+                .GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(button, new object[] { System.EventArgs.Empty });
+        }
+
+        [Test]
         public void An_untouched_OK_does_not_write_over_a_port_that_is_already_waiting()
         {
             // **The state every successful change leaves behind, and it lasts the session.** The
