@@ -65,6 +65,9 @@ fails at the step that needs it until it is done.
    workflow here pins by commit already.
 10. **GitHub**, under Settings then Advanced Security: **Private vulnerability reporting**, which is
     the form [`SECURITY.md`](SECURITY.md) points to.
+11. **GitHub**, under Settings then General then Releases: **Enable release immutability**, once a
+    [rehearsal](#a-rehearsal) has passed. A release published after that keeps its files and its
+    tag. A release does not fail without it.
 
 ## A rehearsal
 
