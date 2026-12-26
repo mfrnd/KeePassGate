@@ -504,11 +504,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_ends_in_OK_and_Cancel_where_every_other_dialog_puts_them()
+        public void It_ends_in_OK_and_Cancel_as_a_settings_dialog_does()
         {
             // Apply and Close said between them that the setting was already live and that leaving
             // was free, and a pair of buttons in the bottom right corner of a dialog is read as
-            // saying neither. Every other window this plugin shows is OK and Cancel.
+            // saying neither. This is a settings window, so it ends as KeePass's own do.
             using (var window = new GateStatusForm(Listening(45678), null, Takes, 0))
             {
                 var ok = ControlTree.FindByName<Button>(window, GateTab.StatusOkButtonName);

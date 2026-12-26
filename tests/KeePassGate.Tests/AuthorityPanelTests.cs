@@ -1174,7 +1174,7 @@ namespace KeePassGate.Tests
         {
             // J036: the page walks every rule in the tree and every record, the slowest thing on
             // the tab on a large database, and it was counted twice as the dialog was built and
-            // again for every button on the other two pages.
+            // again for every button on the other pages.
             var profiles = new CountedProfiles();
 
             using (var panel = new AuthorityPanel(_database, new FakePrompt(true), _log, null, profiles))
@@ -2052,8 +2052,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_record_this_authority_did_not_issue_is_named_as_a_stranger()
         {
-            // A recreate or a delete landing while a pairing does leaves the record behind, and a
-            // merge or a partial restore carries records past the authority that made sense of
+            // A merge or a partial restore carries records past the authority that made sense of
             // them. `ClientCredentials` pins the anchor first, so every one of those certificates
             // is refused; the clients page listed them as admitted clients all the same.
             using (var panel = NewPanel(true))

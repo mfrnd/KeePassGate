@@ -395,8 +395,8 @@ namespace KeePassGate.Tests
         {
             // The first box has the focus when the dialog is first activated, and a letter on it
             // reached the dialog's mnemonics without Alt, as on a button: "r" refused and spent the
-            // invitation, and "f" pressed Refresh. On a box it does nothing, and Space then toggles
-            // the box in front of the operator.
+            // invitation. On a box a letter does nothing, and Space then toggles the box in front
+            // of the operator.
             using (var dialog = Shown(New(Timeout, "ops", "reader")))
             {
                 var box = Focus(Profiles(dialog));
