@@ -150,6 +150,9 @@ namespace KeePassGate.Host.Tests
         private TemporaryDatabase _database;
         private SpecRouter _router;
 
+        /// <summary>The tags of the store keys of these tests, <see cref="Untagged"/>.</summary>
+        private List<int> _tags;
+
         private PwEntry _service;
         private PwEntry _stranger;
         private PwGroup _fictitious;
@@ -182,6 +185,12 @@ namespace KeePassGate.Host.Tests
             _database = TemporaryDatabase.New();
             var root = _database.RootGroup;
             DatabaseRules.Rule(_database.Database, root, (Profile, Everything));
+            using (var reading = DatabaseRules.Keyed(_database.Database).Read())
+            {
+                _tags = new[] { reading.InForce.Key.Bytes, Key("one"), Key("two") }
+                    .SelectMany(key => StoreKinds.All.Select(kind => StoreFormat.TagNumber(StoreFormat.Tag(key, kind.Name))))
+                    .ToList();
+            }
 
             // Rules naming the plugin's own group and a record of it, which the product writes for
             // no node of the store and a file can hold all the same: they reach nothing.
@@ -846,15 +855,32 @@ namespace KeePassGate.Host.Tests
             return group;
         }
 
-        private static PwEntry Entry(PwGroup parent, string title)
+        private PwEntry Entry(PwGroup parent, string title)
         {
-            var entry = new PwEntry(true, true);
+            var entry = new PwEntry(true, true) { Uuid = Untagged() };
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, title));
             entry.Strings.Set(PwDefs.UserNameField, new ProtectedString(false, "an invented user"));
             entry.Strings.Set(PwDefs.PasswordField, new ProtectedString(true, "an invented password"));
             entry.Binaries.Set("notes.txt", new ProtectedBinary(false, new byte[] { 7, 8 }));
             parent.AddEntry(entry, true);
             return entry;
+        }
+
+        /// <summary>
+        /// A random identifier that begins with no tag of a store key of these tests. An entry whose
+        /// identifier meets a tag is absent on every route, as `STORE.md` §633 has it, and a random
+        /// one did on a hosted runner.
+        /// </summary>
+        private PwUuid Untagged()
+        {
+            PwUuid identifier;
+            do
+            {
+                identifier = new PwUuid(true);
+            }
+            while (_tags.Contains(StoreFormat.TagNumber(identifier.UuidBytes)));
+
+            return identifier;
         }
 
         private static string Id(PwGroup group)
