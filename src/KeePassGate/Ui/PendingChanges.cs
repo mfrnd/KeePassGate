@@ -450,7 +450,6 @@ namespace KeePassGate.Ui
                             Start(Landed.FirstOrDefault(act => act.Starts), written.Started);
                             Keep(Landed.FirstOrDefault(act => act.Keeps), written.Kept);
                             Compact(Landed.FirstOrDefault(act => act.Compacts), written.Compacted);
-                            StillRefused(Landed);
                         }
                     }
                     else if (written != null)
@@ -470,6 +469,12 @@ namespace KeePassGate.Ui
                     if (wrote && landed != null)
                     {
                         landed();
+                    }
+
+                    // After the lines, since this reads the store again for a warning alone.
+                    if (wrote)
+                    {
+                        StillRefused(Landed);
                     }
                 }
                 finally
