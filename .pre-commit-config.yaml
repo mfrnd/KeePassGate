@@ -67,9 +67,9 @@ repos:
         entry: uv run --frozen ruff format
         language: system
         types: [python]
-        # Kept for running by hand and deliberately in no gate, because this repository's
-        # Python is written to be read and `ruff format` would reflow comments that were
-        # wrapped on purpose. `stages: [manual]` is what keeps it out of a commit.
+        # Kept for running by hand and deliberately in no gate, because it would rewrite where
+        # most of the files break their lines, which this repository leaves to the author.
+        # `stages: [manual]` is what keeps it out of a commit.
         stages: [manual]
 
       - id: mypy
