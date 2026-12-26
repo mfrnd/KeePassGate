@@ -2333,10 +2333,10 @@ whose certificate could not be issued admitted nobody, was answered as a failure
 plugin's log, and gets no line; nor does a request nobody could be asked about. A dialog a lock, a
 close of its database or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's
 thread, since at an exit nothing waits for the connection that would otherwise write it,
-`PAIRING.md` §308. Recreating or deleting the authority, which takes every record away, and the
-operator's changes to rules and profiles are not recorded: they wait for a design of audit levels.
-Never a profile: the one place the file names profiles is a refusal that a removed profile would
-have permitted, below.
+`PAIRING.md` §308. Recreating or deleting the authority, which takes every record away, the
+operator's changes to rules and profiles, **Allow renewal** and the release of a former recycle bin
+are not recorded: they wait for a design of audit levels. Never a profile: the one place the file
+names profiles is a refusal that a removed profile would have permitted, below.
 
 **Every line names the client as well as the certificate**, under the two names `/gate/whoami`
 answers with, so one word means one thing wherever it is read. `admissionKey` is the certificate on
@@ -2551,9 +2551,10 @@ stopped meets the bound and goes no further, and a thousand lines are well under
 **KeePass's own thread waits for nothing**, and nor does a thread holding it still for a read: what
 either records is queued past the bound at once, since a window waiting on the file is what handing
 lines over took away. That covers a pairing's, a renewal's and a client's own revocation's line as
-each lands, the operator's revocation at OK and a dialog taken away unanswered, and the audit asks
-`ControlUiThread.MayNotWait`, below. A pairing's line is queued that way before its client holds its
-certificate, so it still comes before that client's first request.
+each lands, the operator's revocation at OK, a dialog taken away unanswered and every line about the
+store or an authority kept, and the audit asks `ControlUiThread.MayNotWait`, below. A pairing's line
+is queued that way before its client holds its certificate, so it still comes before that client's
+first request.
 
 **What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
@@ -2561,9 +2562,10 @@ for room keeps its thread and its place among the thirty-two connections the gat
 ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
 behind it. Storage that stays stalled long enough therefore ends with every place held until the
 storage answers and the writer makes room. Each connection after that is refused as it is accepted,
-whatever the log's own storage does, since the plugin's log waits for nothing, below; the refusal's
-line reaches the log's file once that storage answers, unless the log had to drop it and count it
-instead. While a connection wrote its own lines, each waited on the file's lock in the same way, so
+whatever the log's own storage does, since the plugin's log waits for nothing, below; such refusals
+are logged once a minute at most, the first at once and the rest as a count, and those lines reach
+the log's file once that storage answers, unless the log had to drop them and count them instead.
+While a connection wrote its own lines, each waited on the file's lock in the same way, so
 the gate had this lockout then as well, with the difference that the queue's thousand lines are
 answered before it begins. Two other answers were refused. **Dropping a line at the bound**, the
 oldest queued or the newest recorded, keeps every client answered and loses audit lines, which is
@@ -2572,11 +2574,10 @@ newest leaves a request answered with no line at all. **A queue with no bound** 
 while it grows, and loses every line in it to a crash, however many that has become.
 
 **A thread holding KeePass's thread still for a read may not wait on a file either**, since the
-window waits for the reader as it waits for its own thread. A line given inside a hold went to the
-file with KeePass's window waiting for it, which mattered little while a hold was one step of a
-read. A request is now decided inside one hold, §119, and a caller can have a decision recorded
-there as often as it asks. `ControlUiThread.MayNotWait` is the question the audit asks of every
-line it is given, so that such a thread queues its line past the bound rather than waiting for
+window waits for the reader as it waits for its own thread. So the router keeps the lines of a
+request decided inside a hold, §119, and hands them over once the hold has ended, and they wait for
+room there. `ControlUiThread.MayNotWait` is the question the audit asks of every line it is given:
+KeePass's thread, or a thread inside a hold, queues its line past the bound rather than waiting for
 room, above. The plugin's log asked it as well, for the lines it then handed to a writer of its
 own, until it handed every line over, below.
 
@@ -2627,13 +2628,15 @@ answers to is paced instead**, since such a connection costs a peer one packet a
 the first of a run is written at once and the rest are counted into the next, once a minute at most
 for each reason. Any name still reaches the resolver's line for open databases it could not read,
 because KeePass's thread could not be held still for the read, and that line is not paced. It comes
-only once the connection has waited `ControlUiThread.HoldWait` in its place among the thirty-two the
-gate serves at once, so at most thirty-two every ten seconds from all peers together, and only while
-KeePass's thread lets no read in that long. **A drop is no incident** and the window
-under Tools counts none, since storage that does not answer is no defect of the plugin's, and the
-trace is told once as a run of drops begins, decided under the writer's own lock, and again once the
-writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits for
-it once the audit's has been waited for, since the audit's writer reports to the log as it ends,
+once the connection has waited `ControlUiThread.HoldWait` in its place among the thirty-two the gate
+serves at once, so at most thirty-two every ten seconds from all peers together, or once a read that
+was let in has outlasted `HoldLimit`, one read at a time. Two more lines are not paced and wait for
+nothing: a listing of the open databases that throws, and a reading of a database's authorities that
+throws. No content of a database is known to make either throw. **A drop is no incident** and the
+window under Tools counts none, since storage that does not answer is no defect of the plugin's, and
+the trace is told once as a run of drops begins, decided under the writer's own lock, and again once
+the writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits
+for it once the audit's has been waited for, since the audit's writer reports to the log as it ends,
 within what is left of the same two seconds, and then leaves it running. So a line logged after
 that, such as the audit's statement that a decision went unrecorded, is still written while the
 process lives, and after a refused load for as long as KeePass carries on, at the cost of a thread
@@ -2647,11 +2650,12 @@ reversed. The audit's lowered itself so that what a connection's own thread runs
 how many lines it handed over, because the audit's lines differ by what the rules decided. The log's
 lines do not. Every connection logs a line as it is served or turned away, whatever it asks, and
 beyond that what a request logs differs by what it sent, by the state of the database or of KeePass,
-or by the client's own standing, such as the certificate it presented or the answer to a pairing or
-a renewal it asked for, but never by a decision of the rules: a node the rules refuse and a node
-that is not there log the same, which is nothing either way. So lowering the log's writer bought
-nothing, and on a busy host it cost the log its file. Measured with the log in a program of its own
-and four threads busy at normal priority in another, both held to the same two of the host's twelve
+or by the client's own standing, such as the certificate it presented, the answer to a pairing or a
+renewal it asked for, or whether the client is handed tags, which a `412`'s warning names. A node
+the rules refuse and a node that is not there log the same, which is nothing either way. So lowering
+the log's writer bought nothing, and on a busy host it cost the log its file. Measured with the log
+in a program of its own and four threads busy at normal priority in another, both held to the same
+two of the host's twelve
 cores, and the queue sampled once a second straight after a line was handed over: a writer lowering
 itself for each file call fell behind in stretches, catching up, or nearly, within a few seconds
 between them. Handed five lines a second, it wrote four of the first 236 and held 232 at the 47th
@@ -2788,7 +2792,7 @@ who reaches the port grow the file.
 **And an admitted certificate turned away on an invitation's connection is written down too**, by
 both its keys, with the reason `this connection arrived on an invitation` and no node. That
 connection reaches the pairing routes alone, and a client holding an invitation beside its
-certificate that asks there for anything else gains no permission by it, but gets the pairing
+certificate that asks there for any other operation gains no permission by it, but gets the pairing
 budget on the thread; the line is how the operator sees it.
 
 **What the caller is told is less than what is recorded.** A node it may not reach and a node that
@@ -2814,16 +2818,17 @@ lines, as a line is. A turn is charged only where the rules would refuse a prote
 entry, and it spends the allowance inside the burst as well, so such a change counts as two of the
 thousand, as the refusal does. **Nothing is written for it**, because a line for a refusal that was
 never made would be untrue, and the pace itself, a thousand lines at once and ten a second after
-that, is unchanged. **Paced alike now runs alike but for a hand-off**, which reverses a concession
+that, is unchanged. **Paced alike now runs alike but for a hand-off and a few rule questions**, some
+ten microseconds, which reverses a concession
 made here the same day: the refusal's own line was appended to the file before its answer, a
 fraction of a millisecond inside the burst as well as past it, and the answer to a name that is not
-there made no such append. Every line now goes to the audit's own writer, above, so what the
-refusal's connection runs beyond the absent name's is the hand-off of its line, and the disk is paid
-by no answer: waking the writer never raises it above the connection that woke it, so its append
-seldom comes ahead of the answer, though on a host with no idle core the scheduler can put it there,
-which is its part and not the plugin's, as above. **A full queue holds the two alike as well**: the
-absent name's charge waits for room as the refusal's line does, `IGateAudit.WaitForRoom`, and queues
-nothing.
+there made no such append. Every line now goes to the audit's own writer, above, so the refusal's
+connection hands over a line, the absent name's asks a few more questions of the rules, and the disk
+is paid by no answer: waking the writer never raises it above the connection that woke it, so its
+append seldom comes ahead of the answer, though on a host with no idle core the scheduler can put it
+there, which is its part and not the plugin's, as above. **A full queue holds the two alike as
+well**: the absent name's charge waits for room as the refusal's line does,
+`IGateAudit.WaitForRoom`, and queues nothing.
 
 **The other writes that ask the switch need nothing of the kind.** A protected value refused on
 `createEntry`, `createField` or `updateEntry` is answered as a node out of reach is, with a line

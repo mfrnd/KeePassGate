@@ -154,8 +154,8 @@ and will not show it either.
 
 The plugin states more in its log than a window has room for: why the gate is not listening, what an
 incident was, why the plugin refused to start, which audit file it settled on, and why a change a
-program asked for was refused. It is a file, by default under the Windows account KeePass runs as,
-beside [the audit file](audit.md):
+program asked for met a conflict, was answered `busy` or was not saved. It is a file, by default
+under the Windows account KeePass runs as, beside [the audit file](audit.md):
 
 ```text
 %LOCALAPPDATA%\KeePassGate\plugin.log
