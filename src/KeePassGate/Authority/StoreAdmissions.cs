@@ -11,8 +11,9 @@ namespace KeePassGate.Authority
     /// </summary>
     /// <remarks>
     /// **Read from the reading of the hold, and kept nowhere**, `STORE.md` §620: the gate asks it
-    /// once for each connection, from the reading every question of that hold is answered from,
-    /// and a decision that is in the gate's copy when the hold begins holds in that hold.
+    /// when a connection is judged and again in the hold its request is decided in, each time from
+    /// the reading every question of that hold is answered from, and a decision that is in the
+    /// gate's copy when a hold begins holds in that hold.
     ///
     /// **A certificate is admitted** by a single admission in force that reads, whose client key
     /// no revocation names, whose certificate was not taken away, whose issuer no retirement names
