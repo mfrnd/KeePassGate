@@ -184,10 +184,19 @@ jobs:
             # carries. `build.ps1` is neither, though `Package` is in it: most of what changes
             # there is how things are checked, so a patch whose only change to the plugin is there
             # is refused below, and goes out as a minor version instead.
-            $changed = @(& git diff --name-only "$previous" HEAD)
+            #
+            # Renames are left as a file gone and a file added, since a file moved out of a half's
+            # directory changes that half as well.
+            $changed = @(& git diff --no-renames --name-only "$previous" HEAD)
+            if ($LASTEXITCODE -ne 0) {
+              throw "git could not list the files changed since $previous."
+            }
             $settings = @(& git diff --unified=0 "$previous" HEAD -- Directory.Build.props | Where-Object {
               $_ -match '^[-+]' -and $_ -notmatch '^(\+\+\+|---) ' -and $_ -notmatch '^[-+]\s*<Version>[^<]*</Version>\s*$'
             })
+            if ($LASTEXITCODE -ne 0) {
+              throw "git could not compare Directory.Build.props with $previous."
+            }
             $plugin = $settings.Count -gt 0 -or [bool] @($changed | Where-Object {
               $_ -like 'src/KeePassGate/*' -or $_ -in 'global.json', 'keepass.version', 'THIRD-PARTY-NOTICES.md', 'LICENSE'
             }).Count
