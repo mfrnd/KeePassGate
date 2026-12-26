@@ -844,13 +844,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_pairing_line_does_not_stand_for_a_request_and_a_renewal_or_a_revocation_line_does()
+        public void A_renewal_line_stands_for_a_request_and_a_pairing_or_an_operator_s_revocation_line_does_not()
         {
             // The admission lines: a pairing names the certificate it issued under `issued` and the
             // client key its record carries under `clientKey`, with `admissionKey` null, so a
             // certificate is last seen by its first request; a renewal is a request; the
-            // operator's revocation names its certificate under `admissionKey`, which nothing asks
-            // about afterwards. Here `aaaa` is paired as the client `eeee` and `bbbb` renews under
+            // operator's revocation names a certificate under `admissionKey` that made no request,
+            // and that another copy can still admit. Here `aaaa` is paired as the client `eeee` and `bbbb` renews under
             // that client key, which names no certificate, so no line is a request by `eeee`.
             var path = Paths.Join(_directory, "audit.jsonl");
             Directory.CreateDirectory(_directory);
@@ -872,7 +872,7 @@ namespace KeePassGate.Tests
             Assert.That(seen.ContainsKey("aaaa"), Is.False, "issued on a pairing is not a request");
             Assert.That(seen["bbbb"], Is.EqualTo(newer), "the certificate that asked to renew");
             Assert.That(seen.ContainsKey("cccc"), Is.False, "and not the one issued in its place");
-            Assert.That(seen["dddd"], Is.EqualTo(newer), "the revocation names the certificate it took away");
+            Assert.That(seen["dddd"], Is.EqualTo(older), "its request, and not the revocation that names it");
             Assert.That(seen.ContainsKey("eeee"), Is.False, "and a client key is read as no certificate, on any line");
         }
 

@@ -2776,8 +2776,8 @@ the lines it refuses are precisely the interesting ones, a question that never r
 every refused certificate is. A decision of the rules always names an admission key,
 since a caller that proved nothing to this authority is not written down at all. The shape is kept
 on its first reason alone. The plugin reads the audit back for one thing only, when each client
-last made a request, which the window asking which authority to keep shows, and it finds `at` and
-`admissionKey`, the two members that needs, by position rather than with `JsonBody`, in the last
+last made a request, which the window asking which authority to keep shows, and it finds the
+members that needs, `at`, `admissionKey` and `operation`, by position rather than with `JsonBody`, in the last
 eight megabytes of each file and no more, since a file that could not be set aside has no bound of
 its own and that window waits on the read. **The read waits on the storage as well**: where the
 audit is on a share or a disk that has stopped answering, KeePass's window stands still from the

@@ -514,15 +514,15 @@ namespace KeePassGate.Audit
         /// and the audit is the only place that records it. A client absent from the answer made no
         /// request the two files still hold, which is not the same as never having connected, and
         /// whatever shows this states as much. Asked by admission key, the certificate a record
-        /// admits, so every line naming a certificate under `admissionKey` is a request that
-        /// certificate made, but the operator's revocation, which names the certificate it took
-        /// away; nothing asks this about a certificate no longer admitted, so that line never
-        /// stands in for a request. A pairing names its certificate under `issued`, so a
-        /// certificate is last seen by its first request.
+        /// admits, so a line naming a certificate under `admissionKey` is a request that
+        /// certificate made, unless its `operation` is null: the operator's revocation is no
+        /// request, and another copy of the database can still admit the certificate it names. A
+        /// pairing names its certificate under `issued`, so a certificate is last seen by its first
+        /// request.
         ///
         /// **Cheap because what it reads is bounded**, which is what makes reading on the user
         /// interface thread acceptable: the last <see cref="RollAt"/> of each file at most, whole
-        /// lines only, read once, line by line, with the two members this needs found by position
+        /// lines only, read once, line by line, with the members this needs found by position
         /// rather than by parsing the line. `at` is always the first member and `admissionKey` is
         /// always written, so neither search can be fooled by anything a node or a reason could
         /// hold: both are this plugin's own text. A line whose `admissionKey` is null, a pairing's,
@@ -610,6 +610,7 @@ namespace KeePassGate.Audit
 
         private const string AtMember = "{\"at\":\"";
         private const string AdmissionKeyMember = "\"admissionKey\":\"";
+        private const string NoOperation = "\"operation\":null";
 
         private static void Seen(string line, HashSet<string> wanted, IDictionary<string, DateTimeOffset> seen)
         {
@@ -619,7 +620,7 @@ namespace KeePassGate.Audit
             }
 
             var member = line.IndexOf(AdmissionKeyMember, StringComparison.Ordinal);
-            if (member < 0)
+            if (member < 0 || line.IndexOf(NoOperation, member, StringComparison.Ordinal) >= 0)
             {
                 return;
             }
