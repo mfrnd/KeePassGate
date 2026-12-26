@@ -789,6 +789,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_limit_settled_and_the_box_cleared_write_the_rule_taken_off_once()
+        {
+            var store = Store();
+            var refusing = Put(store, SwitchOf(N), "sw:deny");
+            var takenOff = Put(store, RowOf(N, "pf"), "off:R");
+            var shown = Shown(store);
+
+            var act = Composed(
+                store, new RuleChanges(new[] { Settle("pf", "RU", shown) }, new SwitchChange(false, shown, Arriving(("pf", "RU")), null)), out var left);
+
+            Assert.That(left, Is.Empty);
+            Assert.That(Written(act), Is.EquivalentTo(new[]
+            {
+                (SwitchOf(N), "sw:inherit pf=RU", Sorted(refusing.Hex)),
+                (RowOf(N, "pf"), "off:RU", Sorted(takenOff.Hex)),
+            }));
+        }
+
+        [Test]
         public void Removing_a_lost_version_writes_each_version_left_again_settling_the_lost_version()
         {
             // `STORE.md` §617: each version left names itself in `after`, and the lost version the
@@ -1210,6 +1229,44 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_way_a_press_writes_a_version_anew_leaves_and_tells_one_that_no_longer_fits()
+        {
+            // Each composes the act again without it, and comes to an end.
+            Left(store => Put(store, RowOf(N, "pf"), "row:R", Crowd(store, RowOf(N, "pf"), "row:R")), true, shown => Rows(TakeOff("pf", "RU", shown), Set("pg", "R", shown)));
+
+            Left(
+                store =>
+                {
+                    Put(store, RowOf(N, "pf"), "row:R", Crowd(store, RowOf(N, "pf"), "row:R"));
+                    Put(store, RowOf(N, "pf"), "row:RL");
+                },
+                true,
+                shown => Rows(Remove(shown, "pf", shown.Row("pf").Versions.Single(version => version.Letters.Holds(AclVerb.List)).Id), Set("pg", "R", shown)));
+
+            Left(store => Put(store, RowOf(N, "pf"), "off:R", Crowd(store, RowOf(N, "pf"), "off:R")), true, shown => Rows(Settle("pf", "RU", shown), Set("pg", "R", shown)));
+
+            Left(
+                store =>
+                {
+                    Put(store, SwitchOf(N), "sw:deny");
+                    Put(store, RowOf(N, "pf"), "off:R", Crowd(store, RowOf(N, "pf"), "off:R"));
+                },
+                false,
+                shown => new RuleChanges(new[] { Set("pg", "R", shown) }, new SwitchChange(false, shown, Arriving(("pf", "RU")), null)));
+
+            void Left(Action<MemoryStore> held, bool pressed, Func<NodeRule, RuleChanges> press)
+            {
+                var store = Store();
+                held(store);
+
+                var act = Composed(store, press(Shown(store)), out var left);
+
+                Assert.That(Told(left), Is.EqualTo(new[] { ("pf", pressed, RuleLeftReason.TooLong) }));
+                Assert.That(Written(act).Select(version => version.Object), Does.Contain(RowOf(N, "pg")).And.Not.Contain(RowOf(N, "pf")));
+            }
+        }
+
+        [Test]
         public void A_renewal_that_no_longer_fits_is_left_and_told_as_a_renewal_and_the_rest_is_written()
         {
             var store = Store();
@@ -1293,6 +1350,24 @@ namespace KeePassGate.Tests
             Assert.That(Told(unknown), Is.EqualTo(new[] { ("pf", true, RuleLeftReason.OutOfForm) }));
             Assert.That(Composed(store, Rows(Remove(shown, "pf", only.Hex)), out var nothingLeft), Is.Null);
             Assert.That(Told(nothingLeft), Is.EqualTo(new[] { ("pf", true, RuleLeftReason.OutOfForm) }));
+
+            Put(store, RowOf(N, "pf"), "row:RU");
+            Assert.That(Composed(store, Rows(Remove(Shown(store), "pf", only.Hex, new string('e', 32))), out var oneUnknown), Is.Null);
+            Assert.That(Told(oneUnknown), Is.EqualTo(new[] { ("pf", true, RuleLeftReason.OutOfForm) }));
+        }
+
+        [Test]
+        public void Removing_a_single_lost_version_of_two_leaves_the_other_lost()
+        {
+            var store = Store();
+            Put(store, RowOf(N, "pf"), "row:R");
+            var removed = Lost(store, RowOf(N, "pf"), "row:L");
+            var other = Lost(store, RowOf(N, "pf"), "row:U");
+
+            Write(store, Act(store, Rows(Remove(Shown(store), "pf", removed.Hex))));
+
+            Assert.That(Shown(store).Row("pf").Lost, Is.EqualTo(new[] { other.Hex }));
+            Assert.That(Shown(store).Row("pf").Refuses, Is.True, "a rule nobody settled still refuses");
         }
 
         [Test]
