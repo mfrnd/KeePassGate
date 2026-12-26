@@ -63,6 +63,8 @@ fails at the step that needs it until it is done.
 9. **GitHub**, under Settings then Actions then General: **Require actions to be pinned to a
    full-length commit SHA**. A workflow that names an action by a tag then does not run. Every
    workflow here pins by commit already.
+10. **GitHub**, under Settings then Advanced Security: **Private vulnerability reporting**, which is
+    the form [`SECURITY.md`](SECURITY.md) points to.
 
 ## A rehearsal
 

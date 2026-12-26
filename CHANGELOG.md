@@ -248,6 +248,8 @@ none, since it releases both.
   a program catching that still catches them, and the command line names the class and exits as it
   does for any refusal. `pykeepassgate.testing` has `no_field()` and `no_attachment()`, the
   plugin's answers, for a handler to return.
+- **A private way to report a vulnerability**: [`SECURITY.md`](SECURITY.md) points to GitHub's own
+  form for it.
 
 ### Changed
 
