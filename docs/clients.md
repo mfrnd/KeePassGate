@@ -1,4 +1,4 @@
-# Who is in, renewing a client, and taking a client back out
+# Listing, renewing and revoking clients
 
 The **Clients** page of the **KPG** tab lists every program this database has admitted, with the
 certificates each holds, and revokes a program or takes a single certificate away. A program
@@ -51,7 +51,7 @@ standing answer, a second grayed line states the answer. Under them are **Revoke
 first row only, which does what the **X** does, **Take certificate away**, which
 [takes that row's certificate away](#taking-a-single-certificate-away) and leaves the client
 every other certificate it holds, and **Allow renewal**, on a client's first row only, which takes
-a standing answer back and is grayed out where none stands. Where the Certificate Authority page
+a standing answer back and is grayed out where none stands. When the Certificate Authority page
 states that nothing is written into the store of this database in this session, no row carries
 the **X** and the menu of a client's first row offers **Allow renewal** alone, which takes back
 an answer for this session; an answer kept in the database stays, and the line under the list
@@ -102,9 +102,9 @@ client stand together under the first of them. The plugin writes no such record;
 outside the plugin can hold such a record. It admits nobody and has little to show, so the row
 holds `Certificate` and the start of the fingerprint it names, or `Entry` and the start of its
 entry's identifier where it names no certificate, and `not counted` under **Until (UTC)**.
-Resting the pointer on it states why and names in full what it holds. Where such a row is the
-first row of a client it carries the **X**, which revokes that client as any other, once OK is
-pressed; a row that names no client has no **X**. Where such a row names a certificate, its
+Resting the pointer on it states why and names in full what it holds. When such a row is the first
+row of a client, it carries the **X**, which revokes that client as any other, once OK is
+pressed; a row that names no client has no **X**. When such a row names a certificate, its
 menu takes that certificate away, which clears the row and admits nobody: a certificate that
 was renewed from it stays `not counted`. The Certificate Authority page counts such records
 and states how many cannot be read.
@@ -209,7 +209,7 @@ record is what grants it anything.
 A revocation survives a synchronize and an import, including one from a copy of the file taken while
 the client was still admitted. An overwrite is the exception: a program that writes its own older
 copy over the file takes the revocation out with everything else written since, as
-[Other programs](other-programs.md#what-an-incompatible-program-costs) describes. Revoking writes an
+[Other programs](other-programs.md#the-cost-of-an-incompatible-program) describes. Revoking writes an
 entry of its own into the plugin's group, `KeePassGate (internal state)`, which is never changed
 afterwards, and every later change the plugin makes in that group states the revocation again in a
 second entry. KeePass merges by adding what the other copy has, so the client stays refused whatever
@@ -266,9 +266,9 @@ Open the menu of the certificate's row and choose **Take certificate away**.
 **It takes that certificate away and no other.** The row goes, and the client keeps every other
 certificate it holds, whichever of its certificates was taken away first: an earlier
 certificate taken away after a later certificate leaves the same certificates working as the
-other order does. Where the row was the client's first row, the next row of the client becomes
-its first row, with the client's name and the **X**. Where it was the only certificate the
-client held, the client leaves the list without being revoked, and the program pairs again. It
+other order does. When the row was the client's first row, the next row of the client becomes
+its first row, with the client's name and the **X**. When it was the only certificate the client
+held, the client leaves the list without being revoked, and the program pairs again. It
 is the command for a certificate the program no longer uses and did not give up itself, such as
 the earlier certificate a renewal left behind, or a certificate a renewal issued whose answer
 never reached the program.

@@ -24,9 +24,8 @@ which the copy button does not copy. Press **Invite**.
 
 ![The clients page with an invitation outstanding](images/clients-invitation.png)
 
-The gray bar in this picture covers the line above the box. What it states is new every time an
-invitation is handed out, so a picture of it would be a picture of one particular afternoon; on
-screen it reads normally.
+The gray bar in this picture covers the line above the box. That line changes with every invitation;
+on screen it reads normally.
 
 The code in the box is the invitation. Copy it with the button beside the box, or select it and copy
 it by hand, and send it to whoever is setting the program up.
@@ -67,7 +66,7 @@ code kept by an earlier **OK** is not the edit's to take back: it still pairs, a
 so over the invite button. A code a program has already used stays used, and the client it admitted
 is taken back by revoking it.
 
-**Send it over a second channel.** Whoever holds the code may ask to pair, and the answer to the
+**Send it over a second channel.** Anybody holding the code may ask to pair, and the answer to the
 dialog below is the only thing standing there.
 
 ## Answer the request
@@ -94,11 +93,11 @@ already known:
 | **Connected from** | always a loopback address, because the gate listens on nothing else, and a program that reaches it through a tunnel arrives from loopback as well. So this row cannot tell a program on this machine from one elsewhere: the invitation id above is what ties the request to the code handed out. |
 
 Underneath, a table of the profiles the program asked for, a row for each with a check box.
-**Uncheck anything it should not have.** What is left checked is what goes into the record, and
-what goes into the record is the whole of what the program may ever use. Asking for a profile does
-not grant it: approving does. A check changes only by a click on its box, or by Space on the box
-focused and in sight: Space on a box out of sight only brings it into view. A letter typed on a box
-changes nothing, and a double click counts as one click.
+**Uncheck anything it should not have.** The profiles left checked go into the record, and the
+program may use no other. Asking for a profile does not grant it: approving does. A check
+changes only by a click on its box, or by Space on the box focused and in sight: Space on a box out
+of sight only brings it into view. A letter typed on a box changes nothing, and a double click
+counts as one click.
 
 | | |
 | --- | --- |
@@ -125,7 +124,7 @@ moves to the table and from box to box. A box keeps the focus when the keys scro
 sight, and the table stays where the keys put it.
 A thin line parts each row from the next, and a long row scrolls as the rest do: once its name has
 left the table, the line under it is what tells where the next profile begins. Scroll to the end
-before approving: a program that wanted something past the tenth line would put it there. Where
+before approving: a program that wanted something past the tenth line would put it there. When
 **Refresh** makes the rows taller, the table grows with them, up to ten lines, and the dialog grows
 downward with it, **Refuse** and **Approve** lower by as much; Approve takes no press for a moment
 after a Refresh, so a click aimed at where it stood approves nothing. Rows a Refresh makes shorter
@@ -164,8 +163,8 @@ database takes the dialog away as unanswered.
 
 **Approve restores a profile that is off the list and that this database knows a removal of**, made
 here or in another copy and brought in by a synchronize, or that other clients still hold. Approving
-it puts the name back on the list, and every rule still naming it applies again. Where other
-clients still hold it, that brings more back than this one program: each of them regains it. The
+it puts the name back on the list, and every rule still naming it applies again. When other clients
+still hold it, that brings more back than this one program: each of them regains it. The
 tooltip of **restores the profile** states so, and **Regained by** names those clients before
 anything is pressed, the Profiles page naming them all. Each client is named once, however many of its
 certificates hold the name, and two that chose the same name are named apart by the start of their
@@ -197,7 +196,7 @@ mean no, and all spend the invitation, because dismissing a question about handi
 is an answer rather than an absence. Leaving the dialog alone until it closes itself is the way to
 state nothing.
 
-## What approving does, in order
+## The steps of an approval
 
 1. The certificate is issued by this database's authority.
 2. The invitation is spent, so nothing else can use it.
@@ -243,7 +242,7 @@ an approval was kept. **The program is not answered then, and
 the dialog comes straight back** for the same request, with no other program's dialog in
 between, over the profiles as they stand then, wherever a row reads otherwise than before. It
 states beside **Refresh** "Shown again: the table changed.", the same whatever Approve found: the
-rows show what changed. Where every row reads as before, as a change that went
+rows show what changed. When every row reads as before, as a change that went
 back meanwhile leaves it, or a further removal of a profile the dialog already showed as
 **restores the profile**, the dialog does not come back, and the approval is written as given. It
 opens with the lifetime picked on the dialog before, and with a profile checked only where it was
@@ -286,9 +285,9 @@ closed. If a pairing is reported refused for that reason, close the wizard and l
 ask again. KeePass's Database Maintenance dialog refuses nothing: a pairing is written while it is
 open as at any other time.
 
-## What the program gets
+## The answer to the program
 
-What it needs to come back as itself, and nothing about any other client:
+The program gets the parts it needs to come back as itself, and nothing about any other client:
 
 - **Its certificate, with the private key that goes with it**, both made by the plugin.
 - **The authority's certificate**, which the program checks the gate against from then on.
@@ -300,7 +299,7 @@ What it needs to come back as itself, and nothing about any other client:
   show and to keep beside the rest.
 
 The profiles in the record are the ones left checked, not the ones it asked for, and that list is
-how the program is told which it got. Whoever holds the first three can act as this client until
+how the program is told which it got. Anybody holding the first three can act as this client until
 the certificate expires or is revoked.
 
 From here it connects, and every request it makes is checked against that record and against the
