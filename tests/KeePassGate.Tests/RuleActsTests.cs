@@ -1543,6 +1543,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_tree_below_a_node_is_asked_for_only_where_the_act_changes_what_the_node_gives()
+        {
+            // `STORE.md` §617: a row that grants what arrives already changes nothing below.
+            var store = Store();
+            Put(store, RowOf(G, "pf"), "row:RL");
+
+            Assert.That(TreesAsked(store, "RL"), Is.Zero);
+            Assert.That(TreesAsked(store, "R"), Is.EqualTo(1));
+        }
+
+        [Test]
         public void The_box_ticked_and_cleared_above_leaves_a_limit_below_and_carries_the_version_that_followed()
         {
             // `STORE.md` §617: the root grants RL; under G, N took its rule off recording R, which
@@ -2437,6 +2448,30 @@ namespace KeePassGate.Tests
                 var above = tree.Above(node);
                 return RuleActs.Of(reading, node, above == null ? null : (Func<StoredRules, IAclNode>)(_ => Nodes(reading, tree, new[] { above })[above]), _ => tree, changes, out left);
             }
+        }
+
+        /// <summary>The number of times an OK at N asks for the tree below it, for a row of this mask.</summary>
+        private static int TreesAsked(MemoryStore store, string mask)
+        {
+            var tree = Three();
+            var tab = Tab(store, N, tree);
+            var asked = 0;
+            using (var reading = store.Read())
+            {
+                RuleActs.Of(
+                    reading,
+                    N,
+                    (Func<StoredRules, IAclNode>)(_ => Nodes(reading, tree, new[] { G })[G]),
+                    _ =>
+                    {
+                        asked++;
+                        return tree;
+                    },
+                    Rows(Set("pf", mask, tab.Shown, tab.Below)),
+                    out _).Forget();
+            }
+
+            return asked;
         }
 
         /// <summary>

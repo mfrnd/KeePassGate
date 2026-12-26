@@ -1053,6 +1053,7 @@ namespace KeePassGate.Tests
         [TestCase("forever")]
         [TestCase("until")]
         [TestCase("this session")]
+        [TestCase("this session, over a store that takes no write")]
         public void Allow_renewal_lifts_each_kind_of_answer_on_OK_and_leaves_it_on_Cancel(string kind)
         {
             // M001: Allow renewal on the clients page lifts whichever answer stands, and waits for
@@ -1075,8 +1076,12 @@ namespace KeePassGate.Tests
                     case "until":
                         StoreSeeds.Refuse(_database.Store, key, RenewalRefusal.Until(DateTimeOffset.UtcNow.AddDays(7)));
                         break;
+                    case "this session":
+                        session.Refuse(key);
+                        break;
                     default:
                         session.Refuse(key);
+                        _database.Records.Unwritable = "the dialogs were not watched";
                         break;
                 }
 
