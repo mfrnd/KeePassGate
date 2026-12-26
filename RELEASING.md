@@ -60,6 +60,9 @@ fails at the step that needs it until it is done.
    auto-merge on with its token, because GitHub merges as whoever switched it on, and a merge
    switched on with the workflow's own token reaches `master` with no gate and no CodeQL run on
    it. Without both, no update merges itself and each waits for a person; a release does not fail.
+9. **GitHub**, under Settings then Actions then General: **Require actions to be pinned to a
+   full-length commit SHA**. A workflow that names an action by a tag then does not run. Every
+   workflow here pins by commit already.
 
 ## A rehearsal
 
