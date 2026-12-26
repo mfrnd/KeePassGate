@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using KeePassGate.Authority;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
@@ -262,6 +263,16 @@ namespace KeePassGate.Tests
             pfx["der"] = Convert.ToBase64String(pkcs12);
             pfx["certificate"] = CertificateDigest.Of(pkcs12);
             Assert.That(AdmissionRecord.Read(null, pfx), Is.Null);
+
+            // The certificate its key names, with more than the certificate in the bytes.
+            var der = _issued.CertificateDer;
+            var pem = "-----BEGIN CERTIFICATE-----\n" + Convert.ToBase64String(der) + "\n-----END CERTIFICATE-----\n";
+            foreach (var bytes in new[] { Encoding.ASCII.GetBytes(pem), der.Concat(new byte[] { 0 }).ToArray(), der.Concat(der).ToArray() })
+            {
+                var members = Members();
+                members["der"] = Convert.ToBase64String(bytes);
+                Assert.That(AdmissionRecord.Read(null, members), Is.Null);
+            }
         }
 
         [Test]

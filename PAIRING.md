@@ -951,14 +951,15 @@ the code the approval was given on. The client was told `heldUntil`, and its ret
 succeed: a connection naming the replaced code afresh resolves to nothing and its handshake is
 refused, and a retry over a connection resolved before is answered `409 no invitation` at its
 hello. The approval stays held, unused, until its time is up, and nothing of it is written or
-used for a request on the new code, which is put to the operator as any request is. Another
-request on the same code, another name for instance, is put to the operator in the same way,
-and spends the code once approved, which leaves the held request the same answer. Held by
+used for a request on the new code, which is put to the operator as any request is, one for the
+same name and profiles included,
+`ApprovalBookTests.A_request_differing_in_anything_is_another_request`. Another request on the same
+code, another name for instance, is put to the operator in the same way, and spends the code once
+approved, which leaves the held request the same answer. Held by
 `PairingHandlerTests.A_new_invitation_for_the_database_beside_a_held_approval_leaves_the_retry_nothing_to_pair_on`
 and
 `PairingHandlerTests.A_request_for_something_else_on_the_invitation_of_a_held_approval_is_put_to_the_operator_and_spends_the_invitation`;
-a pairing on another database's code, which leaves the held approval to be written on its
-retry, by
+a pairing on another database's code, which leaves the held approval to be written on its retry, by
 `PairingHandlerTests.A_pairing_on_another_database_beside_a_held_approval_is_put_to_the_operator_and_the_retry_is_written_without_it`.
 
 **What it was approved against is compared at the write, under the writer's lock**: the authority

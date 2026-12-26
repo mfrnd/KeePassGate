@@ -526,7 +526,7 @@ namespace KeePassGate.Tests
             {
                 var lifetime = Lifetime(dialog);
 
-                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "in its place by length, among the presets");
+                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "each in its place by length");
                 Assert.That(lifetime.SelectedItem, Is.EqualTo(chosen));
                 if (days == null)
                 {

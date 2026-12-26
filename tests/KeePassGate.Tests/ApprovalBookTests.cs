@@ -44,8 +44,8 @@ namespace KeePassGate.Tests
             // Each part carries its length, so moving a character from one part to the next is not
             // the same request either.
             Assert.That(
-                ApprovalBook.Pairing("ab", "c", Array.Empty<string>(), null),
-                Is.Not.EqualTo(ApprovalBook.Pairing("a", "bc", Array.Empty<string>(), null)));
+                ApprovalBook.Pairing("a;b", "c", Array.Empty<string>(), null),
+                Is.Not.EqualTo(ApprovalBook.Pairing("a", "b;c", Array.Empty<string>(), null)));
         }
 
         [Test]

@@ -421,12 +421,18 @@ namespace KeePassGate.Tests
         [Test]
         public void A_challenge_hands_out_copies_rather_than_what_it_holds()
         {
-            var issued = _invitation.Challenge(new byte[] { 9 }, new byte[] { 8 }, Minute);
+            var binding = new byte[] { 9 };
+            var nonce = new byte[] { 8 };
+            var issued = _invitation.Challenge(binding, nonce, Minute);
 
-            var taken = issued.Value;
-            Array.Clear(taken, 0, taken.Length);
+            foreach (var array in new[] { binding, nonce, issued.Value, issued.Binding, issued.Nonce })
+            {
+                Array.Clear(array, 0, array.Length);
+            }
 
-            Assert.That(issued.Value, Is.Not.EqualTo(taken));
+            Assert.That(issued.Value, Has.Some.Not.Zero);
+            Assert.That(issued.Binding, Is.EqualTo(new byte[] { 9 }));
+            Assert.That(issued.Nonce, Is.EqualTo(new byte[] { 8 }));
         }
     }
 }

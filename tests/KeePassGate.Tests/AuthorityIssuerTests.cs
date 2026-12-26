@@ -171,14 +171,15 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_leaf_issued_by_a_clock_just_behind_its_authority_starts_when_the_authority_does()
+        [TestCase(false, TestName = "A_leaf_issued_by_a_clock_just_behind_its_authority_starts_when_the_authority_does")]
+        [TestCase(true, TestName = "A_leaf_issued_at_the_moment_its_authority_starts_is_issued_and_starts_then")]
+        public void A_leaf_starts_no_earlier_than_its_authority(bool atTheStart)
         {
             // A replica whose clock is behind the one that made the authority, by less than the
             // backdate. The backdated start would fall before the authority's own, which a reader
             // holding a chain's dates to nest would refuse, so it stops there.
-            var behind = new AuthorityIssuer(() => Now - TimeSpan.FromMinutes(1));
             var start = _authorityKey.Certificate.NotBefore;
+            var behind = new AuthorityIssuer(() => atTheStart ? start : Now - TimeSpan.FromMinutes(1));
 
             Assert.That(behind.IssueHost(_authorityKey).Certificate.NotBefore, Is.EqualTo(start));
             Assert.That(behind.IssueResponder(_authorityKey).Certificate.NotBefore, Is.EqualTo(start));

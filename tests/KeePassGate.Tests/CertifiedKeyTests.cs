@@ -195,6 +195,21 @@ namespace KeePassGate.Tests
             store.SetKeyEntry("two", new AsymmetricKeyEntry(authority.PrivateKey), new[] { new X509CertificateEntry(authority.Certificate) });
 
             Assert.That(CertifiedKey.From(Saved(store, Array.Empty<char>())), Is.Null);
+
+            // A key in the open counts as well.
+            var open = new SafeBag(PkcsObjectIdentifiers.KeyBag, PrivateKeyInfoFactory.CreatePrivateKeyInfo(authority.PrivateKey));
+            var crafted = Pkcs12(Written, Plain(KeyBag(_host.PrivateKey), open), Sealed(Written, CertificateBag(_host.Certificate)));
+            Assert.That(CertifiedKey.From(crafted), Is.Null);
+        }
+
+        [Test]
+        public void The_certificate_is_handed_out_as_a_copy()
+        {
+            var taken = _host.CertificateDer;
+            var before = (byte[])taken.Clone();
+            Array.Clear(taken, 0, taken.Length);
+
+            Assert.That(_host.CertificateDer, Is.EqualTo(before));
         }
 
         [Test]

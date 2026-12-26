@@ -209,6 +209,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_hello_is_answered_every_member_the_document_declares_and_no_other()
+        {
+            var answered = JsonBody.Read(Hello(ClientProof()).Json);
+
+            Assert.That(answered.Names, Is.EquivalentTo(DeclaredAnswer(GateOperations.PairHello)));
+            Assert.That(answered.Text("expires"), Does.Match(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"));
+        }
+
+        [Test]
         public void A_request_with_no_hello_before_it_is_refused()
         {
             var context = Send(
@@ -422,7 +431,8 @@ namespace KeePassGate.Tests
             var context = Request("agent-fictitious", Array.Empty<string>(), FakePairingApproval.Refusing());
 
             Assert.That(context.Status, Is.EqualTo(403));
-            Assert.That(context.Json, Does.Contain("refused"));
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("refused")));
+            Assert.That(_target.Admitted, Is.Null);
             Assert.That(_book.Outstanding(), Is.Empty, "a refusal is a decision, and it spends the invitation");
         }
 
@@ -1626,7 +1636,7 @@ namespace KeePassGate.Tests
             Assert.That(approval.Asked, Is.EqualTo(2));
             Assert.That(context.Status, Is.EqualTo(status), context.Json);
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
-            Assert.That(_book.Outstanding(), Has.Count.EqualTo(outstanding), "a refusal is a decision, and it spends the invitation");
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(outstanding), "a refusal alone spends the invitation");
             Assert.That(_target.Admitted, Is.Null);
             Assert.That(_target.KnownProfiles, Is.Empty);
             Assert.That(_held.Count, Is.Zero);
