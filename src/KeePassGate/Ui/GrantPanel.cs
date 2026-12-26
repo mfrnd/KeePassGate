@@ -369,6 +369,14 @@ namespace KeePassGate.Ui
         /// </remarks>
         public string SetGrant(string profile, string mask)
         {
+            // Asked again as the choice is taken: a merge read since the list opened can have
+            // brought a second version of the rule, `STORE.md` §657.
+            var rows = _sheet.Rows.Where(row => string.Equals(row.Profile, profile, StringComparison.Ordinal)).ToList();
+            if (rows.Count > 0 && !rows.Any(row => row.TakesRule))
+            {
+                return GrantTab.SeveralVersions;
+            }
+
             var complaint = _sheet.Set(profile, mask);
             if (complaint == null)
             {
