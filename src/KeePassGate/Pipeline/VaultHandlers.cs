@@ -1424,7 +1424,8 @@ namespace KeePassGate.Pipeline
                 var paired = char.IsSurrogatePair(name, at);
                 var code = paired ? char.ConvertToUtf32(name, at) : name[at];
 
-                if (CharUnicodeInfo.GetUnicodeCategory(name, at) == UnicodeCategory.Format || Ignored(code))
+                if (CharUnicodeInfo.GetUnicodeCategory(name, at) == UnicodeCategory.Format
+                    || Within(Ignorable, code) || Within(MissedFormats, code))
                 {
                     return true;
                 }
@@ -1467,11 +1468,22 @@ namespace KeePassGate.Pipeline
             0xE0000, 0xE0FFF,
         };
 
-        private static bool Ignored(int code)
+        /// <summary>
+        /// The format characters of Unicode 16.0 that .NET Framework's tables do not class as such.
+        /// </summary>
+        private static readonly int[] MissedFormats =
         {
-            for (var at = 0; at < Ignorable.Length; at += 2)
+            0x0890, 0x0891,
+            0x08E2, 0x08E2,
+            0x110CD, 0x110CD,
+            0x13430, 0x1343F,
+        };
+
+        private static bool Within(int[] ranges, int code)
+        {
+            for (var at = 0; at < ranges.Length; at += 2)
             {
-                if (code >= Ignorable[at] && code <= Ignorable[at + 1])
+                if (code >= ranges[at] && code <= ranges[at + 1])
                 {
                     return true;
                 }

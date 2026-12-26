@@ -3544,6 +3544,7 @@ namespace KeePassGate.Tests
         [TestCase("Pass\\uFE0Fword", "Pass\uFE0Fword", TestName = "a variation selector")]
         [TestCase("Pass\\u17B4word", "Pass\u17B4word", TestName = "a Khmer inherent vowel")]
         [TestCase("Pass\\uDB40\\uDD00word", "Pass\uDB40\uDD00word", TestName = "a variation selector beyond the first plane")]
+        [TestCase("Pass\\u08E2word", "Pass\u08E2word", TestName = "a format character the framework does not class as one")]
         public void A_name_holding_a_character_drawn_as_nothing_is_not_made(string spelled, string name)
         {
             // Each of these is drawn as nothing at all, so the name is drawn as `Password`: a
