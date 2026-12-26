@@ -387,7 +387,7 @@ namespace KeePassGate.Tests
 
             Assert.That(ReleaseBinsForm.Named(rows[0]), Is.EqualTo("Recycle Bin (bbbbbbbb)"));
             Assert.That(ReleaseBinsForm.Named(rows[1]), Is.EqualTo("Not in this database (cccccccc)"));
-            Assert.That(ReleaseBinsForm.Named(new ReleaseBinRow(FormerId, " ")), Is.EqualTo("Not in this database (bbbbbbbb)"));
+            Assert.That(ReleaseBinsForm.Named(new ReleaseBinRow(FormerId, " ")), Is.EqualTo("Group without a name (bbbbbbbb)"));
 
             using (var form = new ReleaseBinsForm(rows))
             {
