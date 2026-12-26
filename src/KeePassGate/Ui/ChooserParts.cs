@@ -34,6 +34,33 @@ namespace KeePassGate.Ui
             return label;
         }
 
+        /// <summary>
+        /// The two buttons that end a dialog, at the right edge of the widest line above, in a
+        /// column that flows downward.
+        /// </summary>
+        public static FlowLayoutPanel ButtonRow(string name, Button accept, Button cancel, int gap)
+        {
+            var row = new FlowLayoutPanel
+            {
+                Name = name,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                Margin = new Padding(0),
+                Anchor = AnchorStyles.Right
+            };
+
+            foreach (var button in new[] { accept, cancel })
+            {
+                button.AutoSize = true;
+                button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+                button.Margin = new Padding(0, 0, button == cancel ? 0 : gap, 0);
+                row.Controls.Add(button);
+            }
+
+            return row;
+        }
+
         /// <summary>A list in details view, a row selected at a time, as wide as the dialog's text.</summary>
         public static ListView NewList(string name, string accessibleName, int wrap)
         {

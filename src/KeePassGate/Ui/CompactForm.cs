@@ -35,8 +35,6 @@ namespace KeePassGate.Ui
         /// <summary>What the line counting what moves begins with, the counts following it.</summary>
         public const string MovedStart = "Moved into a record of their own: ";
 
-        private readonly int _wrap;
-
         internal CompactForm(int before, int after, int moved, int versions, int statements)
             : this(before, after, moved, versions, statements, null)
         {
@@ -66,13 +64,10 @@ namespace KeePassGate.Ui
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
-            using (var prototype = font == null ? SystemFonts.DefaultFont : new Font(font, font.Style))
-            {
-                _wrap = TextRenderer.MeasureText(new string('M', 56), prototype).Width;
-            }
-
             Padding = new Padding(LogicalToDeviceUnits(Spacing.Window));
 
+            var wrap = TextRenderer.MeasureText(new string('M', 56), Font).Width;
+            var gap = LogicalToDeviceUnits(Spacing.Gap);
             var layout = new FlowLayoutPanel
             {
                 Name = "KpgCompactLayout",
@@ -83,62 +78,16 @@ namespace KeePassGate.Ui
                 Dock = DockStyle.Fill
             };
 
-            layout.Controls.Add(Line("KpgCompactRoom", RoomLine(before, after), LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line("KpgCompactMoved", MovedLine(moved, versions, statements), LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line("KpgCompactConsequence", Consequence, 0));
+            layout.Controls.Add(ChooserParts.Line("KpgCompactRoom", RoomLine(before, after), null, gap, wrap));
+            layout.Controls.Add(ChooserParts.Line("KpgCompactMoved", MovedLine(moved, versions, statements), null, gap, wrap));
+            layout.Controls.Add(ChooserParts.Line("KpgCompactConsequence", Consequence, null, gap, wrap));
 
-            var footer = new TableLayoutPanel
-            {
-                Name = "KpgCompactFooter",
-                ColumnCount = 2,
-                RowCount = 1,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
-                MinimumSize = new Size(_wrap, 0),
-                Margin = new Padding(0, LogicalToDeviceUnits(Spacing.Gap), 0, 0)
-            };
-
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            var buttons = new FlowLayoutPanel
-            {
-                Name = "KpgCompactButtonRow",
-                FlowDirection = FlowDirection.LeftToRight,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = false,
-                Margin = new Padding(0),
-                Anchor = AnchorStyles.Right
-            };
-
-            var compact = new Button
-            {
-                Name = GateTab.CompactConfirmButtonName,
-                Text = GateTab.CompactConfirmButtonText,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0, 0, LogicalToDeviceUnits(Spacing.Gap), 0)
-            };
-
-            var cancel = new Button
-            {
-                Name = GateTab.CompactCancelButtonName,
-                Text = GateTab.CompactCancelButtonText,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0)
-            };
-
+            var compact = new Button { Name = GateTab.CompactConfirmButtonName, Text = GateTab.CompactConfirmButtonText };
+            var cancel = new Button { Name = GateTab.CompactCancelButtonName, Text = GateTab.CompactCancelButtonText };
             compact.Click += delegate { WindowHandlers.Run("Compact on the compaction's dialog could not be carried out", Compact); };
             cancel.Click += delegate { WindowHandlers.Run("Cancel on the compaction's dialog could not be carried out", Cancel); };
 
-            buttons.Controls.Add(compact);
-            buttons.Controls.Add(cancel);
-            footer.Controls.Add(buttons, 1, 0);
-            layout.Controls.Add(footer);
+            layout.Controls.Add(ChooserParts.ButtonRow("KpgCompactButtonRow", compact, cancel, gap));
             Controls.Add(layout);
 
             // Compact is the default, and Escape cancels.
@@ -209,18 +158,6 @@ namespace KeePassGate.Ui
                 base.OnHandleCreated(e);
                 CaptureGuard.Apply(this);
             });
-        }
-
-        private Label Line(string name, string text, int below)
-        {
-            return new TextLabel
-            {
-                Name = name,
-                Text = text,
-                AutoSize = true,
-                MaximumSize = new Size(_wrap, 0),
-                Margin = new Padding(0, 0, 0, below)
-            };
         }
 
         private static string Count(int count)

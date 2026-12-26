@@ -99,42 +99,12 @@ namespace KeePassGate.Ui
             layout.Controls.Add(ChooserParts.Line("KpgSealConsequence", Consequence, null, gap, wrap));
             layout.Controls.Add(ChooserParts.Line(GateTab.SealKeptLabelName, summary.Kept, null, gap, wrap));
 
-            // Held to the right edge of the widest line above.
-            var buttons = new FlowLayoutPanel
-            {
-                Name = "KpgSealButtonRow",
-                FlowDirection = FlowDirection.LeftToRight,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = false,
-                Margin = new Padding(0),
-                Anchor = AnchorStyles.Right
-            };
-
-            var seal = new Button
-            {
-                Name = GateTab.SealConfirmButtonName,
-                Text = GateTab.SealConfirmButtonText,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0, 0, gap, 0)
-            };
-
-            var cancel = new Button
-            {
-                Name = GateTab.SealCancelButtonName,
-                Text = GateTab.SealCancelButtonText,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0)
-            };
-
+            var seal = new Button { Name = GateTab.SealConfirmButtonName, Text = GateTab.SealConfirmButtonText };
+            var cancel = new Button { Name = GateTab.SealCancelButtonName, Text = GateTab.SealCancelButtonText };
             seal.Click += delegate { WindowHandlers.Run("Seal again on the seal's dialog could not be carried out", Seal); };
             cancel.Click += delegate { WindowHandlers.Run("Cancel on the seal's dialog could not be carried out", Cancel); };
 
-            buttons.Controls.Add(seal);
-            buttons.Controls.Add(cancel);
-            layout.Controls.Add(buttons);
+            layout.Controls.Add(ChooserParts.ButtonRow("KpgSealButtonRow", seal, cancel, gap));
             Controls.Add(layout);
 
             // Seal again is the default, and Escape cancels.
