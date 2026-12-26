@@ -162,6 +162,39 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_retirement_that_arrives_once_the_store_s_word_is_answered_ends_the_answer()
+        {
+            // The other order: the store stops first, a connection is answered its word, and the
+            // retirement comes after, with the store in the same state and nothing else changed.
+            var served = _targets.Current().Single().DatabaseId;
+            var store = Store();
+            byte[] key;
+            using (var reading = store.Read())
+            {
+                key = (byte[])reading.InForce.Key.Bytes.Clone();
+            }
+
+            // A second authority carries the store key on once the authority served is gone.
+            var original = Entry(StoreKinds.Authority);
+            StoreSeeds.Damaged(store);
+            DeleteForGood(original);
+            DeleteForGood(Entry(StoreKinds.Head));
+            Assume.That(State(store), Is.EqualTo(StoreState.Stopped));
+            Assume.That(_targets.Current().Single().Unavailable, Is.EqualTo("stopped"));
+
+            _database.RootGroup.AddEntry(
+                StoreEntries.Of(StoreComposer.Record(
+                    key,
+                    StoreKinds.Retired,
+                    "authority:" + served,
+                    StoreComposer.Content(("authority", served), ("storeKey", StoreComposer.HexOf(key))))),
+                true);
+            Assume.That(State(store), Is.EqualTo(StoreState.Stopped));
+
+            Assert.That(_targets.Current(), Is.Empty);
+        }
+
+        [Test]
         public void A_served_database_whose_authority_does_not_read_in_a_stopped_store_answers_stopped_from_what_it_served()
         {
             // The authority served stands in a record that passes and will not read, as an edit by

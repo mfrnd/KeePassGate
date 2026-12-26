@@ -896,7 +896,10 @@ namespace KeePassGate.Bridge
             string served = null;
             if (_cache.TryGetValue(database, out cached))
             {
-                if (cached.Matches(signature))
+                // An entry that answers from memory holds an authority that no longer stands, so
+                // its retirement leaves the signature as it was and is asked for by itself.
+                if (cached.Matches(signature)
+                    && !(cached.FromMemory && reading.Retires(cached.Remembered.DatabaseId, cached.Remembered.Entry)))
                 {
                     cached.Follow(PathOf(database));
                     return cached;
