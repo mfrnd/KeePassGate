@@ -69,8 +69,8 @@ namespace KeePassGate.Acl
 
         /// <summary>
         /// Whether this act, composed again over this reading to nothing, is an addition that a
-        /// removal of its name beyond those it names left so: the name is off the list, under a
-        /// key that stands.
+        /// removal of its name beyond those it names left so: the name is off the list, under the
+        /// key the act was pressed over.
         /// </summary>
         /// <remarks>
         /// Asked only of an act whose composition at the settings dialog's OK came to nothing, and
@@ -81,7 +81,9 @@ namespace KeePassGate.Acl
         /// </remarks>
         public static bool Overtaken(StoreReading reading, StoreAct act)
         {
-            if (reading.InForce == null || !string.Equals(act.Name, AddName, StringComparison.Ordinal))
+            if (reading.InForce == null
+                || !string.Equals(act.Name, AddName, StringComparison.Ordinal)
+                || !string.Equals(act.KeyName, reading.InForce.Key.Name, StringComparison.Ordinal))
             {
                 return false;
             }

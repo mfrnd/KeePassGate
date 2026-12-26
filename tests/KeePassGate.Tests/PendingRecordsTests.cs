@@ -609,15 +609,16 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_revocation_held_for_OK_is_composed_under_the_key_the_store_holds_at_OK()
+        public void A_revocation_held_for_OK_is_left_out_and_named_where_another_store_key_stands_at_OK()
         {
-            // The buffer holds the client to revoke, and the record is composed at OK against the
-            // store as it stands then: here a store started again under another key between the
-            // press and OK, under which the revocation is written.
+            // A store another copy started again arrives between the press and OK. The client was
+            // never admitted there, so a revocation written there would end nothing, while the log
+            // and the audit named the client as revoked.
+            var log = new RecordingGateLog();
             var live = new FakeGateDatabase();
             var first = StoreSeeds.Authority(live.Store);
             var admitted = Admitted(live, first);
-            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            var pending = new PendingDatabase(live, log);
             Assert.That(new Admissions(pending).Remove(admitted.AdmissionKey), Is.True);
 
             foreach (var candidate in live.Records.Candidates.ToList())
@@ -627,8 +628,10 @@ namespace KeePassGate.Tests
 
             StoreSeeds.Authority(live.Store);
 
-            Assert.That(pending.Apply(), Is.True);
-            Assert.That(live.Store.Read().InForce.Taken("revoked"), Does.Contain(admitted.ClientKey));
+            Assert.That(pending.Apply(), Is.False);
+            Assert.That(pending.Landed, Is.Empty, "no line of the audit names a client as revoked");
+            Assert.That(live.Store.Read().InForce.Taken("revoked"), Is.Empty);
+            Assert.That(log.Warnings.Any(line => line.Message.Contains("pressed over the store")), Is.True);
         }
 
         [Test]

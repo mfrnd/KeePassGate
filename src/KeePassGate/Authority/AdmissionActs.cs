@@ -100,8 +100,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// An act of a single record of kind `revoked` holding the client key alone, with no
-        /// ground, `STORE.md` §615 (S5), or null where the reading holds no store key. Composed
-        /// again under the key of each later reading.
+        /// ground, `STORE.md` §615 (S5), or null where the reading holds no store key.
         /// </summary>
         public static StoreAct Revoke(StoreReading reading, string clientKey)
         {

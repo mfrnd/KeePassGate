@@ -676,6 +676,12 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
+                var withheld = WithheldFirst();
+                if (withheld != null)
+                {
+                    return AuthorityChange.Refused("The store could not be kept: " + withheld);
+                }
+
                 StoreChoice choice;
                 using (var reading = _database.Store.Read())
                 {
@@ -697,6 +703,16 @@ namespace KeePassGate.Ui
                 var chosen = AskWhichStoreToKeep(choice, _database.Name);
                 return chosen == null ? null : _service.KeepStore(chosen, choice.Listed, choice.Split);
             });
+        }
+
+        /// <summary>
+        /// Why the acts held withhold a keep and a seal, or null: asked before the question each
+        /// puts to the operator, so that no answer is asked for that OK could not write.
+        /// </summary>
+        private string WithheldFirst()
+        {
+            var pending = _database as IPendingChanges;
+            return pending == null ? null : pending.WithheldFirst;
         }
 
         /// <summary>
@@ -803,6 +819,12 @@ namespace KeePassGate.Ui
         {
             Act(() =>
             {
+                var withheld = WithheldFirst();
+                if (withheld != null)
+                {
+                    return AuthorityChange.Refused("The store could not be sealed again: " + withheld);
+                }
+
                 SealSummary summary;
                 using (var reading = _database.Store.Read())
                 {
@@ -1358,12 +1380,6 @@ namespace KeePassGate.Ui
                         unsealable,
                         !open ? null : shown != null ? shown.Items : _database.HistoryLimit,
                         !open ? null : shown != null ? shown.Size : _database.HistorySizeLimit);
-                    var pending = _database as IPendingChanges;
-                    if (pending != null && (pending.StartWaiting || pending.SealHeld))
-                    {
-                        page.CanChoose = false;
-                    }
-
                     _store.Show(page);
                 }
             }
