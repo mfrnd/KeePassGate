@@ -10,6 +10,7 @@ import json
 import os
 import re
 import stat
+import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -1082,6 +1083,21 @@ def test_input_that_ended_at_the_prompt_is_refused_rather_than_sent_empty(
     assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 2
     assert "ended before a line was read" in capsys.readouterr().err
     assert sent == []
+
+
+def test_an_interrupt_at_a_prompt_is_reported_on_a_line_of_its_own(
+    kept: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def interrupted(prompt: str = "", *, echo_char: str | None = None) -> str:
+        print(prompt, end="", file=sys.stderr)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sys.stdin", _Terminal())
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+    monkeypatch.setattr("getpass.getpass", interrupted)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 130
+    assert capsys.readouterr().err.splitlines()[1:] == ["interrupted"]
 
 
 def _keys(monkeypatch: pytest.MonkeyPatch, line: str, waiting: str = "") -> list[str]:

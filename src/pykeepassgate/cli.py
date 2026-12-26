@@ -146,10 +146,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def _command(argv: list[str] | None) -> int:
     """Parse and run one command, answering every failure it knows with its exit code."""
-    parser = _parser()
-    arguments = parser.parse_args(argv)
-
     try:
+        arguments = _parser().parse_args(argv)
         return int(arguments.run(arguments))
     except KeyboardInterrupt as interrupt:
         # Ctrl+C, which is the way out of the minutes a pairing or a renewal waits on the operator,
@@ -398,6 +396,11 @@ class _Parser(argparse.ArgumentParser):
             message = " ".join([kind[0], *shown])
 
         super().error(message)
+
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        """Leave as `argparse` does, once the text it printed is written, `_write`."""
+        _write()
+        super().exit(status, message)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -925,7 +928,7 @@ def _parser() -> argparse.ArgumentParser:
     strip_attachment.set_defaults(run=_strip_attachment)
 
     # One command for every `head` the document declares, as one library method covers them: a
-    # kind of node to ask about, named as the read command of it is, and the same arguments.
+    # kind of node to ask about, with the read command's arguments but those about a body alone.
     head = commands.add_parser(
         "head",
         help="ask whether a route answers, and print the tag it answers with, reading nothing",
@@ -1671,7 +1674,15 @@ def _prompted(prompt: str, echo_char: str | None = None) -> str:
     UTF-8 cannot encode, so a key password holding one opened nothing.
     """
     # Python's own name for the handler: cspell:ignore surrogatepass
-    typed = getpass.getpass(prompt, echo_char=echo_char)
+    try:
+        typed = getpass.getpass(prompt, echo_char=echo_char)
+    except KeyboardInterrupt:
+        # The cursor still stands behind the prompt, and `interrupted` is a line of its own.
+        if sys.stderr.isatty():
+            print(file=sys.stderr)
+
+        raise
+
     return typed.encode("utf-16", "surrogatepass").decode("utf-16", "surrogatepass")
 
 
@@ -1983,8 +1994,8 @@ def _renew(arguments: argparse.Namespace) -> int:
 
     # The renewal itself worked, and this client is already the new identity, so this is said
     # after what was stored rather than instead of it. The exit code is the failure's, because
-    # what is left behind wants doing something about: a later renewal will not start until it
-    # is gone.
+    # what is left behind wants doing something about: a later renewal starts only
+    # once it has given that certificate up, or somebody has.
     unrevoked = renewal.unrevoked
     giving_up = advised("revoke", renewal.retired)
     if isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not verified":
@@ -2066,11 +2077,11 @@ def _revoke(arguments: argparse.Namespace) -> int:
         # The certificate is given up whatever happens to the files, so a file that will not go is
         # reported after the revocation rather than instead of it, as `renew` reports what it kept.
         # A person or a script would otherwise read a revocation that landed as refused.
-        left: StorageError | None = None
+        left: str | None = None
         try:
             api.forget(where, held=True)
         except StorageError as refused:
-            left = refused
+            left = str(refused)
 
         # An identity of its own each, which the next renewal would have given up or named, and
         # there is no next renewal now.
@@ -2408,7 +2419,7 @@ def _add(arguments: argparse.Namespace) -> int:
     client = _open(arguments)
     # Made here rather than by the library, so that whatever stops the create, Ctrl+C among it,
     # leaves the key and the identifier to name. Asked before a secret is read, so a key that
-    # cannot be sent is exit 2 with nothing typed.
+    # cannot be sent is exit 2 with no value of the entry typed.
     key = api.new_create_key() if arguments.create_key is None else arguments.create_key
     try:
         uuid = client.entry_uuid(key)

@@ -168,6 +168,18 @@ def test_a_reader_gone_points_standard_output_at_the_null_device(
     assert (tmp_path / "out").read_bytes() == b""
 
 
+@pytest.mark.parametrize("asked", ["--version", "--help"])
+def test_a_reader_gone_before_the_help_or_the_version_ends_the_command_alike(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], asked: str
+) -> None:
+    # `argparse` leaves through `SystemExit` and leaves its text for the interpreter to flush
+    # at exit, which reports a closed pipe.
+    monkeypatch.setattr(sys, "stdout", _Gone(None, BrokenPipeError(errno.EPIPE, "pipe")))
+
+    assert cli.main([asked]) == 1
+    assert capsys.readouterr().err == ""
+
+
 @pytest.mark.parametrize("rows", ROWS.values(), ids=ROWS)
 def test_standard_output_that_cannot_be_written_is_a_sentence_and_exit_1(
     tmp_path: Path, rows: str
