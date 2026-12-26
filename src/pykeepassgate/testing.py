@@ -609,6 +609,12 @@ class FakeGate:
                 etag: str | None = None
                 try:
                     status, answer = self.handler(path, body, client)
+                    if not isinstance(status, int) or not isinstance(answer, str):
+                        raise TypeError(
+                            "a handler returns a status and the text of the answer, and this one "
+                            f"returned {type(status).__name__} and {type(answer).__name__}"
+                        )
+
                     etag = self._answering.etag
                 except Exception as failure:
                     # A script's defect, answered rather than left to end the thread silently.

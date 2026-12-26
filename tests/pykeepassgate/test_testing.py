@@ -15,6 +15,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
@@ -735,3 +736,20 @@ def test_a_client_offering_only_tls_12_is_refused(gate: FakeGate, authority: Aut
         ("127.0.0.1", gate.port), timeout=PEER_TIMEOUT
     ) as raw, pytest.raises(ssl.SSLError):
         context.wrap_socket(raw, server_hostname="abc.def.kpg")
+
+
+@pytest.mark.parametrize("status", [200, 503])
+def test_a_handler_that_returns_no_text_is_recorded_and_answered(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, status: int
+) -> None:
+    # Returning the document instead of its text is an easy mistake, and it closed the connection
+    # with nothing in `failures`, which is where a test looks for a script's defect.
+    document: Any = {"groups": []}
+    gate.handler = lambda path, body, client: (status, document)
+    stored = api.save(tmp_path / "kept", gate.port, bundle)
+
+    with pytest.raises(RouteRefused, match="internal error"):
+        api.GateClient(stored, connection_timeout=PEER_TIMEOUT).groups()
+
+    assert [type(failure) for failure in gate.failures] == [TypeError]
+    assert "returned int and dict" in str(gate.failures[0])
