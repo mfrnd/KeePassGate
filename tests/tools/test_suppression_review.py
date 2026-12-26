@@ -224,7 +224,7 @@ class FakeGitHub:
         self.deleted_reviews: list[int] = []
 
     def review_comments(self, number: int) -> list[dict[str, Any]]:
-        return self.reviewed
+        return [{"user": {"login": review.AUTHOR}, **c} for c in self.reviewed]
 
     def _takes(self, thread: dict[str, Any]) -> bool:
         if thread["file"]:
@@ -278,7 +278,7 @@ class FakeGitHub:
         return self.files
 
     def issue_comments(self, number: int) -> list[dict[str, Any]]:
-        return self.conversation
+        return [{"user": {"login": review.AUTHOR}, **c} for c in self.conversation]
 
     def write_comment(self, number: int, existing: int | None, body: str) -> None:
         self.written.append((number, existing, body))
@@ -307,6 +307,19 @@ def test_the_summary_is_written_over_the_one_comment_it_keeps() -> None:
     assert review.post(github, 5, "abc", [], "now") == 0
     assert github.reviews == []
     assert github.written == [(5, 7, "now")]
+
+
+def test_a_mark_in_somebody_elses_comment_is_not_the_reviews_own(waits: list[float]) -> None:
+    person = {"user": {"login": "somebody"}}
+    github = FakeGitHub()
+    github.reviewed = [
+        {"id": 11, "path": "A.cs", "line": 9, "body": "<!-- code-scanning: gone -->", **person},
+        {"id": 12, "path": "A.cs", "line": 3, "body": "<!-- code-scanning: k1 -->", **person}]
+    github.conversation = [{"id": 7, "body": review.SUMMARY, **person}]
+    note = review.Note("added", "A.cs", 3, "RIGHT", "n", "k1")
+    assert review.post(github, 5, "abc", [note], "now") == 1
+    assert github.deleted == []
+    assert github.written == [(5, None, "now")]
 
 
 class _Api(BaseHTTPRequestHandler):

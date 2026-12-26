@@ -80,6 +80,8 @@ import code_scanning
 import suppressions
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+# The workflow's token as GitHub names it, whose comments alone the marks are read in.
+AUTHOR = "github-actions[bot]"
 MARK = "<!-- code-scanning: {} -->"
 SUMMARY = MARK.format("summary")
 # How far apart the threads of one review go in: GitHub refuses a review of more than 80 comments,
@@ -819,13 +821,17 @@ def post(github: Repository, number: int, commit: str, placed_notes: list[Note],
     threads it opened.
     """
     every = github.review_comments(number)
-    comments = [c for c in every if c.get("in_reply_to_id") is None]
+    comments = [c for c in every if c.get("in_reply_to_id") is None and _own(c)]
     posted = Posted(gone=_gone(comments, placed_notes))
     turn = _Turns()
     _post_reviews(github, number, commit, _not_posted(comments, placed_notes), posted, turn)
     _delete_gone(github, number, every, posted, turn)
     _write_summary(github, number, text if isinstance(text, str) else text(posted))
     return posted.lines + len(posted.files)
+
+
+def _own(comment: dict[str, Any]) -> bool:
+    return bool((comment.get("user") or {}).get("login") == AUTHOR)
 
 
 class _Turns:
@@ -1073,7 +1079,7 @@ def _write_summary(github: Repository, number: int, text: str) -> None:
     # Looked for again on every try, since a 5xx may have written it.
     for setbacks in range(len(RETRY_WAITS) + 1):
         existing = next((int(c["id"]) for c in github.issue_comments(number)
-                         if SUMMARY in str(c.get("body", ""))), None)
+                         if _own(c) and SUMMARY in str(c.get("body", ""))), None)
         try:
             github.write_comment(number, existing, text)
             return
