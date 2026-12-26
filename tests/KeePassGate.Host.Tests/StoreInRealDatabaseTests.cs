@@ -418,18 +418,20 @@ namespace KeePassGate.Host.Tests
         {
             // A connection can hold a target after the cache has let go of it at a lock, a pairing
             // for its whole budget: the key the kept forms hold is overwritten then, and the
-            // readings go on, keeping nothing.
+            // readings go on under a root already read, keeping nothing.
             Add(_group, Authority(One, 'a'));
-            var readings = Readings(CurrentThread.Instance);
-            readings.Now();
-            var keys = KeptKeys(readings);
-            Assume.That(keys, Is.Not.Empty);
+            using (var readings = Readings(CurrentThread.Instance))
+            {
+                readings.Now();
+                var keys = KeptKeys(readings);
+                Assume.That(keys, Is.Not.Empty);
 
-            readings.Forget();
+                readings.Dispose();
 
-            Assert.That(keys.SelectMany(key => key), Is.All.EqualTo(0), "the key kept is overwritten");
-            Assert.That(readings.Now().Found(One, Two), Is.EqualTo(1), "the readings go on");
-            Assert.That(KeptKeys(readings), Is.Empty, "and keep nothing");
+                Assert.That(keys.SelectMany(key => key), Is.All.EqualTo(0), "the key kept is overwritten");
+                Assert.That(readings.Now(_database.Database, _database.Database.RootGroup).Found(One, Two), Is.EqualTo(1), "the readings go on");
+                Assert.That(KeptKeys(readings), Is.Empty, "and keep nothing");
+            }
         }
 
         [Test]

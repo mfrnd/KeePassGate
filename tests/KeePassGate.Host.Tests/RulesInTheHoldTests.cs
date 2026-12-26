@@ -172,7 +172,7 @@ namespace KeePassGate.Host.Tests
                 hold.Hold(() => KdbxNodes.Of(_entry, hold, () => readings.Rules(database, database.RootGroup)).Parent.Rule);
                 Assert.That(KeptRules(readings), Is.Not.Null, "kept with the reading of the hold that walked");
 
-                readings.Forget();
+                readings.Dispose();
                 Assert.That(KeptRules(readings), Is.Null, "and let go with it");
             }
         }
@@ -286,16 +286,16 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_hold_of_a_target_the_cache_let_go_still_works_its_rules_out_once()
         {
-            // A connection can hold a target the cache let go of at a lock or a change of what is
-            // served, a pairing for the whole of its budget, and from then on nothing of the store
-            // is kept from a hold to the next. Inside a hold the rules are still worked out once,
-            // from a single reading, however many levels, profiles and verbs the walks ask about.
+            // A connection can hold a target whose readings the cache let go of, a pairing for the
+            // whole of its budget, and from then on nothing of the store is kept from a hold to the
+            // next. Inside a hold the rules are still worked out once, from a single reading,
+            // however many levels, profiles and verbs the walks ask about.
             var database = _database.Database;
             var hold = new Stamped();
             using (var readings = new StoreReadings(database, hold, null))
             {
                 Func<StoredRules> rules = () => readings.Rules(database, database.RootGroup);
-                readings.Forget();
+                readings.Dispose();
                 var counted = new ReadingsCounted(readings);
                 hold.Asked = counted.Look;
 

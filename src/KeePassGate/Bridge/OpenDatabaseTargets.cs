@@ -1316,7 +1316,6 @@ namespace KeePassGate.Bridge
         {
             foreach (var pair in _readings.Where(pair => which(pair.Key, pair.Value)).ToList())
             {
-                pair.Value.Readings.Forget();
                 pair.Value.Readings.Dispose();
                 _readings.Remove(pair.Key);
             }
