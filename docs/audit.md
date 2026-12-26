@@ -13,7 +13,7 @@ when it was last accessed and how many times it has been used. A change the gate
 moves both, and a read moves neither, so an entry a program reads and never changes looks unused in
 KeePass however often it is read: this file is where its reads are.
 
-## Where it is
+## Location
 
 By default, under this Windows account:
 
@@ -49,10 +49,10 @@ when each client last made a request.
 
 **That ACL is something the plugin works under, not a defense it provides.** Anything running as
 that account can do whatever the account can, and KeePassGate concedes code running as the user
-throughout. What keeps the file append only is that the account cannot change the ACL, which means
-somebody else owns the file, and arranging that is the administrator's.
+throughout. The file stays append only because the account cannot change the ACL, so somebody else
+has to own the file, and arranging that is the administrator's part.
 
-## What a line states
+## The contents of a line
 
 One JSON object per line, so that a line is a record and whatever the operator already greps with
 can read it.
@@ -87,10 +87,10 @@ the key stays the program's for good.
 answered and not what came of the request, so a request can be `permitted` here and still be
 answered with a refusal of its body, `404 no field` or `404 no attachment`, a conflict, `412`,
 `503 busy`, `503 locked` or a failure. None of those gets a line of its own: what the request came
-to is what the program was answered. Why a change was refused is in the plugin's log, a warning
+to is what the program was answered. The plugin's log has the reason for a refused change, a warning
 per refusal, a change's `412` and a text refused as `placeholder` or `control character` included,
-while a body that is `malformed` leaves none. That is where to look when a program's writes keep
-coming back `busy`: some of the reasons, a dialog left open or a database file changed on disk,
+while a body that is `malformed` leaves none. The log is the place to look when a program's writes
+keep coming back `busy`: some of the reasons, a dialog left open or a database file changed on disk,
 clear only when somebody at the desk acts.
 
 **`refused` can stand beside `busy` as well.** A read is decided while KeePass is held still for
@@ -198,9 +198,8 @@ wins, so a refusal is normally decided somewhere above the node asked about: wit
 one, a line refusing an entry sends whoever reads it to an entry with no rule on it.
 
 **No entry title, no field name, no value, no group path.** A log of titles would be an inventory
-of the database sitting beside the database, readable by anybody who can read a file. What
-identifies a node is its UUID, which means something to whoever holds the database and nothing to
-anybody else.
+of the database sitting beside the database, readable by anybody who can read a file. A node is
+identified by its UUID, which means something only to somebody holding the database.
 
 **Nothing a caller sent reaches a line.** The reason is a phrase this plugin chose out of a fixed
 set, so a client cannot write into the file that records what it did.
@@ -216,7 +215,7 @@ act's, so `permitted` goes on meaning only that the rules allowed something, and
 | --- | --- |
 | A pairing | `pairRequest`, with no `admissionKey`, since the program has no certificate yet. `approved`, `refused` or `unanswered`, as the operator answered the dialog or left it to close itself. One more member, `invitation`, names the invitation it arrived on, as the KPG tab and the dialog show it, and an approved pairing adds `issued`: the admission key of the certificate it admitted, which every later line from that program names under `admissionKey` until it renews, and its `clientKey` is the client key the record names the program by from then on, which the pairing assigned and handed over; a refused or unanswered pairing admitted nobody and its `clientKey` is `null` |
 | A renewal | `renewCertificate`, with the certificate that asked under `admissionKey` and its client under `clientKey`, which the renewal does not change. `approved`, with the new certificate's key under `issued`; `refused`, with a reason stating which answer the operator gave, once, in this session, until a later date or forever, or that an answer given before refused it without asking; or `unanswered` |
-| A revocation | `revoked`. The operator's revokes a client, so it is a line for each certificate of that client the database admitted until then, each with the certificate under `admissionKey` and the client under `clientKey`, or a single line with `admissionKey` as `null` where the database admitted no certificate of the client. A row the Clients page marks as admitting nobody, `not this authority`, `listed twice` or `not counted`, gets no line of its own, since the revocation ended nothing there. Each has `operation` as `null` and is written when the settings dialog's **OK** puts the revocation into the database, which is when it takes effect, and never on **Cancel**. Its `database` is the authority served once **OK** is through, which is the authority kept where the same dialog kept another. A single certificate taken away on the Clients page is written the same way and at the same moment, as a single line with that certificate under `admissionKey` and its client under `clientKey`, also where the row read `expired`, so the line states whose certificate ended. Where the row read `not this authority`, `listed twice` or `not counted`, `clientKey` is `null`: the line records that the operator took the certificate away, and names no client as having held it. A certificate whose client is revoked by the same **OK** has the revocation's line and no second line, and a certificate the program gave up before **OK** was pressed has the program's own line alone. A program giving its own certificate up, `revokeCertificate`, is a single line with that certificate under `admissionKey` and its client under `clientKey`, written once it is in the database |
+| A revocation | `revoked`. The operator's revokes a client, so it is a line for each certificate of that client the database admitted until then, each with the certificate under `admissionKey` and the client under `clientKey`, or a single line with `admissionKey` as `null` where the database admitted no certificate of the client. A row the Clients page marks as admitting nobody, `not this authority`, `listed twice` or `not counted`, gets no line of its own, since the revocation ended nothing there. Each has `operation` as `null` and is written when the settings dialog's **OK** puts the revocation into the database, which is when it takes effect, and never on **Cancel**. Its `database` is the authority served once **OK** is through, which is the authority kept where the same dialog kept another. A single certificate taken away on the Clients page is written the same way and at the same moment, as a single line with that certificate under `admissionKey` and its client under `clientKey`, also where the row read `expired`, so the line states whose certificate ended. When the row read `not this authority`, `listed twice` or `not counted`, `clientKey` is `null`: the line records that the operator took the certificate away, and names no client as having held it. A certificate whose client is revoked by the same **OK** has the revocation's line and no second line, and a certificate the program gave up before **OK** was pressed has the program's own line alone. A program giving its own certificate up, `revokeCertificate`, is a single line with that certificate under `admissionKey` and its client under `clientKey`, written once it is in the database |
 
 **`approved` always names a client that was admitted.** An approval whose record did not reach the
 database, or whose invitation had been spent or had run out by the time the operator answered,
@@ -257,8 +256,8 @@ long enough ends with every program locked out until the storage answers again. 
 connection is then refused, even where the plugin's log is on the same stalled storage, since
 nothing waits for the log. The log's file has the refusal once its storage answers, unless so much
 was logged meanwhile that the log dropped the refusal's line, which the file then counts among the
-lines missing. That is deliberate: locking programs out is better than losing their lines. **What a
-crash costs then is the lines waiting**: up to those thousand, each about a request already
+lines missing. That is deliberate: locking programs out is better than losing their lines. **A crash
+then costs the lines waiting**: up to those thousand, each about a request already
 answered, and anything KeePass queued past them.
 
 ## Sealing the store again
@@ -333,7 +332,7 @@ profiles. Those wait for a design of audit levels.
 approved, and a renewal line does not state what it kept: which profiles a program holds is in its
 record, and a second copy of that is what is worth stealing.
 
-## How large it gets
+## Size
 
 At eight megabytes the file is set aside as `audit.jsonl.1` and a new file is started. The size is
 checked before the plugin writes the lines waiting, up to a thousand at once, so a file set aside
@@ -381,7 +380,7 @@ reported in its turn.
 **A write that fails part way can leave some of what it was writing in the file**, which a share can
 do. Those lines are still counted among the decisions that went unrecorded, so a decision counted
 there can be in the file, whole or cut short, and the next write begins with a line break where the
-file ends partway through a line. Where the file cannot be read back, as an append-only file cannot,
+file ends partway through a line. When the file cannot be read back, as an append-only file cannot,
 the plugin cannot tell whether anything was left, and begins with a line break anyway, so such a
 file can hold an empty line after a failure. **KeePass ending in the middle of a write can leave
 part of a line too**, so the first write after KeePass starts also begins with a line break where
