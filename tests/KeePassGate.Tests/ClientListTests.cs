@@ -911,7 +911,7 @@ namespace KeePassGate.Tests
                     Assert.That(row.Cells[column].Style.ForeColor, Is.EqualTo(Color.Empty), "only the name is red");
                 }
 
-                var told = detail == null ? said : said + Environment.NewLine + detail;
+                var told = detail == null ? said : said + Environment.NewLine + Tooltips.Folded(detail);
                 for (var column = 0; column < 4; column++)
                 {
                     Assert.That(Plain(row.Cells[column].ToolTipText), Is.EqualTo(Keys(told, refused)),
