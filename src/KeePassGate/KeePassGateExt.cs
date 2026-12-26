@@ -1001,7 +1001,7 @@ namespace KeePassGate
             // work of its own, asked as the writer asks it before a write.
             var watch = _groupDialogs;
             var prompt = new PairingApprovalPrompt(
-                ui, _targets.Serving, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
+                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
             {
                 Messages = new FreeMessage(
                     mainWindow,

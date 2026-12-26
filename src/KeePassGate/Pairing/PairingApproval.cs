@@ -807,27 +807,11 @@ namespace KeePassGate.Pairing
             return new PairingApproval(PairingDecision.Locked, null, null, ClosedReason);
         }
 
-        /// <summary>
-        /// A request that waited for the screen while its database locked or closed, and was never
-        /// shown: locked, as a dialog the lock closed is, and asked of nobody.
-        /// </summary>
-        public static PairingApproval LockedWhileWaiting()
-        {
-            return new PairingApproval(PairingDecision.Locked, null, null, LockedWhileWaitingReason, false);
-        }
-
         /// <summary>What the log reads of a question a lock took away.</summary>
         internal const string LockedReason = "closed unanswered when KeePass locked";
 
         /// <summary>What the log reads of a question its database's close took away.</summary>
         internal const string ClosedReason = "closed unanswered when its database closed";
-
-        /// <summary>
-        /// What the log reads of a question a lock or a close kept off the screen, which the screen
-        /// cannot tell apart: either leaves the database no longer served.
-        /// </summary>
-        internal const string LockedWhileWaitingReason =
-            "never shown, because its database locked or closed while it waited for the screen";
     }
 
     /// <summary>

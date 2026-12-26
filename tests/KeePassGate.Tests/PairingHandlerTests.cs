@@ -475,7 +475,7 @@ namespace KeePassGate.Tests
             // lock, so nothing can be approved over a database that is gone. It is answered as a
             // dialog a lock closed is, unanswered, and the log names the close.
             var prompt = new KeePassGate.Ui.PairingApprovalPrompt(
-                KeePassGate.Ui.CurrentThread.Instance, null, null, new AdmissionAudit(_audit), _log);
+                KeePassGate.Ui.CurrentThread.Instance, null, new AdmissionAudit(_audit), _log);
             var writtenAsItClosed = -1;
             prompt.Dialog = (request, timeout) =>
             {
@@ -534,7 +534,7 @@ namespace KeePassGate.Tests
             // for a dialog the lock closed, written down as left unanswered, and logged as closed.
             // The screen writes that line itself, so it is given the audit the handler writes to.
             var prompt = new KeePassGate.Ui.PairingApprovalPrompt(
-                new FakeUiThread(), databaseId => false, null, new AdmissionAudit(_audit), _log);
+                new FakeUiThread { Meanwhile = () => _target.Shut = true }, null, new AdmissionAudit(_audit), _log);
             Hello(ClientProof());
 
             var context = Request("agent-fictitious", Array.Empty<string>(), prompt);

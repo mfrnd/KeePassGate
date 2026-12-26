@@ -30,6 +30,9 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>How long the thread takes to reach the work, as a busy thread does.</summary>
         public TimeSpan Late { get; set; }
 
+        /// <summary>Run as the thread reaches the work: what changed while the work was waiting.</summary>
+        public Action Meanwhile { get; set; }
+
         public Exception Throws { get; set; }
 
         public int Asked { get; private set; }
@@ -56,6 +59,7 @@ namespace KeePassGate.Tests.Fakes
                 System.Threading.Thread.Sleep(Late);
             }
 
+            Meanwhile?.Invoke();
             work();
             return !RunsLate;
         }

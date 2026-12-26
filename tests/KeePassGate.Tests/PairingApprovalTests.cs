@@ -5161,13 +5161,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_request_whose_database_locked_while_it_waited_is_answered_as_locked_and_never_shown()
+        public void A_request_whose_store_stopped_serving_it_while_it_waited_is_never_shown()
         {
-            // Asked on KeePass's thread just before the dialog would go up, which is the thread a
+            // Read on KeePass's thread just before the dialog would go up, which is the thread a
             // lock runs on, so a request that waited for the screen while KeePass locked finds
-            // its database no longer served.
+            // its database closed.
             var shown = 0;
-            var prompt = new PairingApprovalPrompt(new FakeUiThread(), databaseId => false, _log)
+            var prompt = new PairingApprovalPrompt(new FakeUiThread(), _log)
             {
                 Dialog = (request, timeout) =>
                 {
@@ -5181,11 +5181,12 @@ namespace KeePassGate.Tests
                 }
             };
 
-            var pairing = prompt.Ask(Request(), Timeout, Ample);
-            var renewal = prompt.Ask(Renewal(), Timeout, Ample);
+            var pairing = prompt.Ask(Reading(() => AskedProfiles.Unserved(LockedTarget.Error)), Timeout, Ample);
+            var renewal = prompt.Ask(Renewal(() => false), Timeout, Ample);
 
-            Assert.That(pairing.Decision, Is.EqualTo(PairingDecision.Locked));
-            Assert.That(renewal.Decision, Is.EqualTo(PairingDecision.Locked));
+            Assert.That(pairing.Decision, Is.EqualTo(PairingDecision.Unserved));
+            Assert.That(pairing.Word, Is.EqualTo(LockedTarget.Error));
+            Assert.That(renewal.Decision, Is.EqualTo(PairingDecision.Unserved));
             Assert.That(shown, Is.Zero);
 
             // S081: and the answer holds that, so the audit writes down no dialog that never stood.
@@ -5337,7 +5338,7 @@ namespace KeePassGate.Tests
             // So the line is recorded here, on KeePass's thread, before the dialog's loop returns.
             var audit = new RecordingAudit();
             var prompt = new PairingApprovalPrompt(
-                CurrentThread.Instance, null, null, new KeePassGate.Pipeline.AdmissionAudit(audit), _log);
+                CurrentThread.Instance, null, new KeePassGate.Pipeline.AdmissionAudit(audit), _log);
             var writtenAsItWent = -1;
             OffScreenRenewal(prompt, () =>
             {
@@ -5365,7 +5366,7 @@ namespace KeePassGate.Tests
             // already answered and closed nothing that was still a question.
             var audit = new RecordingAudit();
             var prompt = new PairingApprovalPrompt(
-                CurrentThread.Instance, null, null, new KeePassGate.Pipeline.AdmissionAudit(audit), _log);
+                CurrentThread.Instance, null, new KeePassGate.Pipeline.AdmissionAudit(audit), _log);
             prompt.Dialog = (request, timeout) =>
             {
                 using (var dialog = new PairingApprovalForm(request, timeout))
@@ -5412,7 +5413,7 @@ namespace KeePassGate.Tests
                 main.Show();
                 OffScreenForm.Pump();
 
-                var prompt = new PairingApprovalPrompt(CurrentThread.Instance, null, null, null, main, _log);
+                var prompt = new PairingApprovalPrompt(CurrentThread.Instance, null, null, main, _log);
                 var disabledUnderIt = false;
                 var enabledAfterKeePass = true;
                 OffScreenRenewal(prompt, () =>
@@ -5480,7 +5481,7 @@ namespace KeePassGate.Tests
             // plugin's own save is a few waits from over, so the request waits for it.
             var writes = new ScriptedWrites { SavingFor = 2 };
             var shown = 0;
-            var prompt = new PairingApprovalPrompt(new FakeUiThread(), null, writes, _log)
+            var prompt = new PairingApprovalPrompt(new FakeUiThread(), writes, _log)
             {
                 Dialog = (request, timeout) =>
                 {
@@ -5504,7 +5505,7 @@ namespace KeePassGate.Tests
             // as a write meeting them is, `503 busy`, which spends nothing.
             var writes = new ScriptedWrites { Busy = "KeePass is importing" };
             var shown = 0;
-            var prompt = new PairingApprovalPrompt(new FakeUiThread(), null, writes, _log)
+            var prompt = new PairingApprovalPrompt(new FakeUiThread(), writes, _log)
             {
                 Dialog = (request, timeout) =>
                 {
@@ -5532,7 +5533,7 @@ namespace KeePassGate.Tests
         {
             var writes = new ScriptedWrites { Quiets = false };
             var ui = new FakeUiThread();
-            var prompt = new PairingApprovalPrompt(ui, null, writes, _log)
+            var prompt = new PairingApprovalPrompt(ui, writes, _log)
             {
                 Dialog = (request, timeout) => PairingApproval.Approved(new[] { "ops" })
             };
@@ -5609,7 +5610,7 @@ namespace KeePassGate.Tests
             Assert.That(answer.Shown, Is.False);
         }
 
-        private static RenewalRequest Renewal()
+        private static RenewalRequest Renewal(Func<bool> stands = null)
         {
             return new RenewalRequest(
                 "aaaabbbbccccdddd",
@@ -5622,7 +5623,8 @@ namespace KeePassGate.Tests
                 "127.0.0.1:60001",
                 null,
                 "9f86d081",
-                "c0ffee11");
+                "c0ffee11",
+                stands);
         }
 
         /// <summary>The plugin's writes, saying what a test tells them to.</summary>
