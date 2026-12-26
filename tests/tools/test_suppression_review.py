@@ -331,6 +331,8 @@ class _Api(BaseHTTPRequestHandler):
         self._record()
         if "/code-scanning/alerts" in self.path:
             self._answer(200, [{"number": 9}])
+        elif "/git/ref/" in self.path:
+            self._answer(200, {"object": {"sha": "abc"}})
         elif "/pulls/5/reviews/9/comments" in self.path:
             self._answer(200, [{"id": 21, "path": "A.cs", "line": 3, "body": "c"}])
         elif self.path.endswith("/pulls/5/reviews/9"):
@@ -467,6 +469,11 @@ def test_the_client_asks_for_alerts_by_ref_and_changes_one(api: str) -> None:
         "per_page": ["100"]}
     assert "%2F" in asked.query
     assert _Api.calls[1][:3] == ("PATCH", "/repos/o/r/code-scanning/alerts/9", {"state": "open"})
+
+
+def test_the_client_reads_the_commit_a_branch_is_at(api: str) -> None:
+    assert review.GitHub("o/r", "secret", api).head("refs/heads/master") == "abc"
+    assert _Api.calls[0][:2] == ("GET", "/repos/o/r/git/ref/heads/master")
 
 
 def test_the_client_reads_which_threads_are_resolved_page_by_page(api: str) -> None:

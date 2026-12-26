@@ -37,6 +37,11 @@ class FakeAlerts:
     def __init__(self, opened: list[dict[str, Any]], dismissed: list[dict[str, Any]]) -> None:
         self.by_state = {"open": opened, "dismissed": dismissed}
         self.changes: list[tuple[int, dict[str, Any]]] = []
+        self.at = COMMIT
+
+    def head(self, ref: str) -> str:
+        assert ref == "refs/heads/master"
+        return self.at
 
     def alerts(self, ref: str, state: str) -> list[dict[str, Any]]:
         assert ref == "refs/heads/master"
@@ -130,3 +135,15 @@ def test_main_brings_each_language_to_what_its_analysis_suppresses(
     assert github.changes[0][1]["dismissed_comment"] == "Suppressed in code: the reason"
     printed = capsys.readouterr().out
     assert "/language:csharp: 1 suppressed in the code, 1 alert(s) dismissed now" in printed
+
+
+def test_main_leaves_every_alert_alone_once_the_branch_has_moved_on(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)  # noqa: S607
+    (tmp_path / "csharp.sarif").write_text('{"runs": [{"results": []}]}', encoding="utf-8")
+    github = FakeAlerts([], [_alert(3, 4, commit="n" * 40, comment="Suppressed in code: x")])
+    github.at = "n" * 40
+    monkeypatch.setattr(dismissals, "GitHub", lambda repository, token: github)
+    assert dismissals.main(["--analyzed", str(tmp_path), "--root", str(tmp_path), "--repository",
+                            "o/r", "--commit", COMMIT, "--ref", "refs/heads/master"]) == 0
+    assert github.changes == []

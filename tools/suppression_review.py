@@ -750,6 +750,11 @@ class GitHub:
         """One alert dismissed or opened again."""
         self._call("PATCH", f"/code-scanning/alerts/{number}", fields)
 
+    def head(self, ref: str) -> str:
+        """The commit a ref, `refs/heads/master` for instance, is at."""
+        found, _ = self._call("GET", f"/git/ref/{ref.removeprefix('refs/')}")
+        return str(found["object"]["sha"])
+
     def _graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         # GraphQL answers a refusal with 200 and its errors, so those are raised as REST's would
         # be, a refusal for rate among them, which `Refused.for_rate` reads from the message.

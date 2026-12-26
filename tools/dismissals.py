@@ -47,6 +47,9 @@ class Alerts(Protocol):
     def change_alert(self, number: int, fields: dict[str, Any]) -> None:
         """One alert dismissed or opened again."""
 
+    def head(self, ref: str) -> str:
+        """The commit a ref is at."""
+
 
 def reasons(scanned: Iterable[suppressions.Scanned]) -> dict[tuple[str, int, str], str]:
     """The reason each suppression gives, by the file, the line it covers and its rule."""
@@ -107,6 +110,10 @@ def main(argv: list[str] | None = None) -> int:
     root: Path = arguments.root.resolve()
     given = reasons(suppressions.scan(root, suppressions.tracked(root)))
     github = GitHub(arguments.repository, os.environ.get("GITHUB_TOKEN", ""))
+    # An older run that ends last would open again everything the newer run dismissed.
+    if github.head(arguments.ref) != arguments.commit:
+        print(f"  {arguments.ref} has moved past {arguments.commit}, whose alerts are left alone.")
+        return 0
     for log in code_scanning.logs(arguments.analyzed):
         category = f"/language:{log.stem}"
         found = code_scanning.findings(code_scanning.read(log))
