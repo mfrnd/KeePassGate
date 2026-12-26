@@ -114,7 +114,7 @@ namespace KeePassGate.Transport
         /// <remarks>
         /// `PAIRING.md` §308: a lock closes all of them but those waiting on the operator, since a
         /// socket thread must not be reading a database the user interface thread is closing and
-        /// KeePass locks every database at once. A close and an unlock close only their own
+        /// KeePass goes on to close every other database. A close and an unlock close only their own
         /// database's, by <see cref="_servedFor"/>, and a close spares those waiting on the
         /// operator as a lock does.
         /// </remarks>

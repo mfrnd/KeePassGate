@@ -293,8 +293,8 @@ namespace KeePassGate.Diagnostics
         /// that came.
         /// </summary>
         /// <remarks>
-        /// For KeePass exiting, the one moment its thread waits for the file, and only briefly:
-        /// `PluginFiles.ExitWait` states for how long and why.
+        /// For the plugin's unload, the one moment KeePass's thread waits for the file, and only
+        /// briefly: `PluginFiles.ExitWait` states for how long and why.
         /// </remarks>
         internal bool Drain(TimeSpan within)
         {

@@ -78,7 +78,7 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// Checked before each pass of the writer, which appends every line waiting at once, so a
         /// file set aside has passed this by at most the lines of a pass, <see cref="QueueBound"/>
-        /// at most, which are well under a megabyte.
+        /// at most.
         /// </remarks>
         public const long RollAt = 8 * 1024 * 1024;
 
@@ -94,9 +94,8 @@ namespace KeePassGate.Audit
         /// held to it is a line already answered that a crash would lose: the bound is what that
         /// cost is counted in. A thousand is the burst a single client is allowed at once,
         /// `DecisionPace.Burst`, so a client spending its whole burst against a writer that has
-        /// stopped meets the bound and goes no further, and a thousand lines are well under a
-        /// megabyte. The queue is made with room for that many, so that a line added below the
-        /// bound never grows it.
+        /// stopped meets the bound and goes no further. The queue is made with room for that many,
+        /// so that a line added below the bound never grows it.
         /// </remarks>
         public const int QueueBound = 1000;
 
@@ -353,9 +352,9 @@ namespace KeePassGate.Audit
         /// whether that came.
         /// </summary>
         /// <remarks>
-        /// For KeePass exiting, the one moment its thread waits for this file, and only briefly:
-        /// `PluginFiles.ExitWait` states for how long and why. An audit that keeps nothing has no
-        /// writer, and nothing to wait for.
+        /// For the plugin's unload, the one moment KeePass's thread waits for this file, and only
+        /// briefly: `PluginFiles.ExitWait` states for how long and why. An audit that keeps nothing
+        /// has no writer, and nothing to wait for.
         /// </remarks>
         internal bool Drain(TimeSpan within)
         {

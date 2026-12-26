@@ -272,7 +272,8 @@ namespace KeePassGate.Diagnostics
 
         /// <summary>
         /// How long KeePass's exit waits, at most, for what the audit and the log still have
-        /// queued, both together: two seconds.
+        /// queued, both together: two seconds. A load the plugin refused unloads it as well, and
+        /// waits the same.
         /// </summary>
         /// <remarks>
         /// **Long enough for the normal case to lose nothing.** What KeePass records and logs as it

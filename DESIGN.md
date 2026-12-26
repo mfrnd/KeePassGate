@@ -2478,8 +2478,8 @@ writer is a background thread, so storage that does not answer never keeps KeePa
 or holds up a logoff. The plugin's unload tells it to end once it has written what it was handed,
 and KeePass's exit waits for it, and for the plugin log's, two seconds at most,
 `PluginFiles.ExitWait`, so that what is recorded as KeePass closes is not lost. The unload also
-comes at a load the plugin refused, after which KeePass carries on with no writer of the plugin's
-left waiting. A line still queued when the process ends is lost. **So is every line recorded once
+comes at a load the plugin refused, which waits as long, and after which KeePass carries on with no
+writer of the plugin's left waiting. A line still queued when the process ends is lost. **So is every line recorded once
 the writer has ended, always**, which it does once the unload has closed the audit and it has
 written every line handed over before: such a line, from a connection the stopping gate did not
 wait for, is counted with the lines that could not be written and stated once in the log, where a
@@ -2634,19 +2634,19 @@ answers, the writer keeps the queue near empty, so the bound is met once the sto
 answering, or for as long as a burst outruns the writer. Every line held to it is a line already
 answered that a crash would lose: the bound is what that cost is counted in. A thousand is the burst
 a single client is allowed at once, so a client spending its whole burst against a writer that has
-stopped meets the bound and goes no further, and a thousand lines are well under a megabyte.
-**KeePass's own thread waits for nothing**: what it records is queued past the bound at once, since a
-window waiting on the file is what handing lines over took away. That covers a pairing's, a
-renewal's and a client's own revocation's line as each lands, the operator's revocation at OK, a
-dialog taken away unanswered, and every line about the store or an authority kept. A pairing's line
-is queued that way before its client holds its certificate, so it still comes before that client's
-first request.
+stopped meets the bound and goes no further. **KeePass's own thread waits for nothing**: what it
+records is queued past the bound at once, since a window waiting on the file is what handing lines
+over took away. That covers a pairing's, a renewal's and a client's own revocation's line as each
+lands, the operator's revocation at OK, a dialog taken away unanswered, and every line about the
+store or an authority kept. A pairing's line is queued that way before its client holds its
+certificate, so it still comes before that client's first request.
 
 **What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
 `GateOptions.MaxConnections`, with nothing to cut the wait short: a connection's ordinary deadline
 ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
-behind it. Storage that stays stalled long enough therefore ends with every place held until the
+behind it. The key material of a database locked meanwhile stays in memory with it.
+Storage that stays stalled long enough therefore ends with every place held until the
 storage answers and the writer makes room. Each connection after that is refused as it is accepted,
 whatever the log's own storage does, since the plugin's log waits for nothing, below; such refusals
 are logged once a minute at most, the first at once and the rest as a count, and those lines reach
@@ -2761,7 +2761,7 @@ which agent read which entry belongs in neither; `KEEPASSGATE_AUDIT_FILE` names 
 eight megabytes keeping one previous file, which is the smallest thing that stops an unbounded file
 while leaving the recent past readable. The size is checked before each pass of the writer rather
 than before each line, so a file set aside has passed eight megabytes by at most the lines of a
-pass, which is typically well under a megabyte. And **the decision is a word**, so a line has
+pass. And **the decision is a word**, so a line has
 `"decision":"refused"` rather than `false` and a person skimming the file
 reads a word rather than a flag whose sense they have to remember. A member every line has is
 written as an explicit `null` where it does not apply rather than
@@ -2832,7 +2832,8 @@ per client key, and a decision past that **waits** on the caller's own connectio
 being dropped or refused: a line left out is the loss being prevented, and a refusal would be a
 status the API does not have. That is a floor rather than a guarantee, since one flooding client now
 needs about half an hour to push a decision out of both files, a file holding about twenty thousand
-lines, and an hour only for a decision written at the start of a file; shipping the lines elsewhere
+lines, and an hour only for a decision written at the start of a file. A refusal naming removed
+profiles is longer, by the names, so a client holding many of them gets there sooner; shipping the lines elsewhere
 is still what makes the record durable. The wait keeps the connection's slot, so a paced client
 with many connections open holds them while it waits, which is conceded, the operator's ruling R6.
 

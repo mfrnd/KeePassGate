@@ -32,7 +32,8 @@ namespace KeePassGate.Pipeline
     /// lines, so a single client flooding as fast as it is allowed pushes a decision out of both
     /// files in about half an hour, where it needed two minutes: a line written just before the
     /// file is set aside goes once the next file fills, and only a line written at the start of a
-    /// file lasts about an hour. The operator issued every key this is counted against, so a flood
+    /// file lasts about an hour. A refusal naming many removed profiles is longer, and a client
+    /// holding them gets there sooner. The operator issued every key this is counted against, so a flood
     /// from several of them is several clients the operator approved, and every line the flood
     /// writes names the client doing it.
     ///

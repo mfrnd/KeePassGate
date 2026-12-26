@@ -735,7 +735,9 @@ by a check somebody has to remember.
 **A lock closes every connection but the ones below, and an unlock only that database's**, the
 operator's ruling of 2026-11-01. Closing at lock is obvious: a socket thread must not be reading a
 database the UI thread is closing, that race needs a real gate because the lock fires on the UI
-thread, and KeePass locks every database at once. An unlock lifts the lock on one database, the
+thread, and KeePass goes on to close every other database. A database whose save question is
+canceled or whose save fails stays open and is served, with its connections closed and its dialog
+withdrawn all the same. An unlock lifts the lock on one database, the
 database in front, and closes the connections its responder was answering, so that a client part way
 through a handshake with the responder connects again rather than being told `503 locked` by a
 database that no longer is.

@@ -248,10 +248,10 @@ answers is far more than it needs, so the lines written as KeePass closes reach 
 that does not answer, KeePass closes after those two seconds with the lines still waiting lost.
 
 **On storage that does not answer, the lines wait in memory, up to a thousand, and then the programs
-wait.** A thousand lines are well under a megabyte, and on storage that answers the writer keeps a
+wait.** On storage that answers the writer keeps a
 dozen waiting at most, as measured on a computer whose processors other programs kept busy. Past a
 thousand, a request's line waits for room before it is queued, and the request's answer waits with
-it, so no line is ever dropped. A change naming a string the entry does not hold waits there as
+it, so no line is dropped for want of room. A change naming a string the entry does not hold waits there as
 well, as the change of a protected value refused does, so the two are still answered alike. KeePass
 itself never waits: what it records goes past the thousand at once. A request waiting there keeps
 its connection, and the gate serves only so many connections at once, so storage that stays stalled
@@ -260,9 +260,9 @@ connection is then refused, even where the plugin's log is on the same stalled s
 nothing waits for the log. The log names such refusals once a minute at most, the first at once and
 the rest as a count, and its file has those lines once its storage answers, unless so much was
 logged meanwhile that the log dropped them, which the file then counts among the lines missing. That
-is deliberate: locking programs out is better than losing their lines. **A crash
-then costs the lines waiting**: up to those thousand, each about a request already
-answered, and anything KeePass queued past them.
+is deliberate: locking programs out is better than losing their lines. **A crash then costs the
+lines waiting**: up to those thousand, each about a request already answered, and anything KeePass
+queued past them. Storage that ends the stall with an error costs the lines it was writing, below.
 
 **Not everything that changes who is admitted is here.** Recreating or deleting the authority takes
 every record away and is not written down, and neither is a change to the rules or to the profiles,
@@ -348,7 +348,7 @@ beside a statement it moves, whatever write it was made for, a client's pairing 
 
 At eight megabytes the file is set aside as `audit.jsonl.1` and a new file is started. The size is
 checked before the plugin writes the lines waiting, up to a thousand at once, so a file set aside
-can be larger by those lines, well under a megabyte. A single previous file is kept, and the file
+can be larger by those lines. A single previous file is kept, and the file
 before that is deleted. Anybody who needs more than the recent past is shipping the lines somewhere
 else, which is what a line per decision is for.
 
@@ -365,7 +365,8 @@ certificate, a program is recorded at up to twice the pace. A file holds about t
 lines, so a single client flooding the gate needs about half an hour to push a line out of both
 files, and about a quarter of an hour while it also floods with refused certificates: a line
 written just before the file is set aside goes once the next file fills, and only a line at the
-start of a file lasts twice as long. Every line the client writes on the way names it, and where
+start of a file lasts twice as long. A refusal naming many removed profiles is longer, so a program
+holding them needs less time. Every line the client writes on the way names it, and where
 what a client did first matters, the lines are worth shipping somewhere else more often than
 that. A client's renewals and its revocation of itself count against the same allowance, since a
 renewal refused by an earlier answer is answered at once and as often as it is asked. A change
@@ -382,11 +383,11 @@ nobody, so neither is held back.
 
 ## When it is not being written
 
-A failed write costs the line and never the request. A full disk or a file somebody opened
-exclusively is reported in the plugin's log when it begins and the gate carries on answering,
-because a plugin that refused every request while it could not write a log would be a denial of
-service anybody could arrange. When a line can be written again the log states so, with how many
-decisions went unrecorded in between, and a later failure is reported in its turn.
+A failed write costs the lines it was writing, up to a thousand, and never the request. A full disk
+or a file somebody opened exclusively is reported in the plugin's log when it begins and the gate
+carries on answering, because a plugin that refused every request while it could not write a log
+would be a denial of service anybody could arrange. When a line can be written again the log states
+so, with how many decisions went unrecorded in between, and a later failure is reported in its turn.
 
 **A write that fails part way can leave some of what it was writing in the file**, which a share can
 do. Those lines are still counted among the decisions that went unrecorded, so a decision counted
