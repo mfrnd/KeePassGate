@@ -91,7 +91,7 @@ namespace KeePassGate.Host.Tests
             _held = new ApprovalBook();
             _audit = new OrderedAudit();
 
-            _prompt = new PairingApprovalPrompt(ui, _targets.Serving, _writer, NullGateLog.Instance);
+            _prompt = new PairingApprovalPrompt(ui, _writer, NullGateLog.Instance);
             _prompt.RenewalDialog = (request, timeout) =>
             {
                 var shown = Show(request.DatabaseId);

@@ -1460,6 +1460,9 @@ answered `401 unpaired` with the approval used up and nothing written, held by
 `RenewalHandlerTests.An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go`
 and
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_recreated_before_its_write_is_answered_unpaired_with_nothing_written`.
+**A renewal the store stops serving while it waits for the screen is never shown.** The turn that
+would put the dialog up asks once more whether the store serves the certificate and holds its
+record, and the request is answered as it would have been before the wait.
 **A store that holds the gate back is answered its word, and never `401 unpaired`.** The handler
 asks the target's word before the dialog and again once the operator has answered, each time
 before it reads the record and from the same reading, inside a single hold, so a word and a
