@@ -296,8 +296,8 @@ namespace KeePassGate
 
                 using (var window = new GateStatusForm(_listener, _incidents, ChangePort, Wanted()))
                 {
-                    // KeePass's main window held disabled under it, as under every dialog of the
-                    // plugin's: `WindowEnabling` gives the reason.
+                    // KeePass's main window held disabled under it: `WindowEnabling` gives the
+                    // reason.
                     var main = _pluginHost == null ? null : _pluginHost.MainWindow;
                     WindowEnabling.ShowDialog(window, null, main);
 
