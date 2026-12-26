@@ -112,7 +112,8 @@ namespace KeePassGate.Ui
     /// not yet moved to where the merge puts them, deletions not yet applied. So each round asks
     /// first whether the thread is inside a merge, <see cref="Bridge.MergeWatch"/>, and serves
     /// nothing while it is. The read keeps its place and is served from the merged tree on the
-    /// tick after, or answered as busy when its wait runs out. **With nobody to ask, the timer
+    /// tick after, or answered as busy when its wait runs out. An export that puts a copy in the
+    /// place of the root group is looked for with the merge. **With nobody to ask, the timer
     /// serves no read at all**, since a read it started could be inside a merge unseen: reads
     /// then wait for Idle like work, and a read under a long save or a message box is answered as
     /// busy.

@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
+using KeePass.DataExchange;
 using KeePassGate.Testing;
 using KeePassGate.Ui;
 using KeePassLib;
 using KeePassLib.Interfaces;
 using KeePassLib.Security;
+using KeePassLib.Serialization;
 using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests
@@ -92,6 +96,21 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_export_is_seen_from_inside_it_and_from_nowhere_else()
+        {
+            // With no database named, since KeePass asks for the master key of one it is given.
+            var looking = KeePassMerges.Watch();
+            bool? during = null;
+            var asked = new PwExportInfo(_elsewhere.Database.RootGroup.Groups.Single(), null);
+
+            Assert.That(looking(), Is.False, "before the export");
+            Assert.That(
+                ExportUtil.Export(asked, new Writing(() => during = looking()), new IOConnectionInfo(), null), Is.True);
+            Assert.That(during, Is.True, "the exporter is called from somewhere the watched method is not on the stack");
+            Assert.That(looking(), Is.False, "after the export");
+        }
+
+        [Test]
         public void A_read_asked_for_inside_a_merge_is_handed_the_tree_the_merge_leaves()
         {
             using (var loop = new UiLoop())
@@ -117,6 +136,43 @@ namespace KeePassGate.Host.Tests
 
                 Assert.That(read.ServedInside, Is.True);
                 Assert.That(read.Seen, Is.LessThan(Entries), "and it read a tree the merge had not finished");
+            }
+        }
+
+        /// <summary>An export format that does something where KeePass has it write.</summary>
+        private sealed class Writing : FileFormatProvider
+        {
+            private readonly Action _written;
+
+            public Writing(Action written)
+            {
+                _written = written;
+            }
+
+            public override bool SupportsImport
+            {
+                get { return false; }
+            }
+
+            public override bool SupportsExport
+            {
+                get { return true; }
+            }
+
+            public override bool RequiresFile
+            {
+                get { return false; }
+            }
+
+            public override string FormatName
+            {
+                get { return "invented"; }
+            }
+
+            public override bool Export(PwExportInfo asked, Stream output, IStatusLogger logger)
+            {
+                _written();
+                return true;
             }
         }
 

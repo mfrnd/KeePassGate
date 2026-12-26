@@ -1715,6 +1715,10 @@ So the rules here:
   other than KeePass's, which KeePass has none of. And a merge stopped part way: Cancel on XML
   Replace's progress window ends the method early, and the partly merged tree it leaves is from
   then on the database, for the operator's own eyes as for a client's.
+  **An export that takes the parent groups along is looked for the same way**, in the overload of
+  `ExportUtil.Export` that writes. For as long as that runs, KeePass has a copy of what is
+  exported in the place of the database's root group, without the plugin's store, and a read
+  served there would be answered `503 lost` for a database that has lost nothing.
   `ReadsDuringAMergeTests` drives KeePass's own merge under every merge method, and
   `KeePassContractTests` reads who calls it off the IL.
 
@@ -1906,11 +1910,11 @@ So the rules here:
   pumps as it starts logging, and blocks interaction only after, so for those pumps the window is
   the only sign of them as well. The question of which authority to keep, which is posted rather
   than queued, was delivered there, and waits on the writer's whole answer for that reason,
-  `CA.md` §204. **Reads are not refused by it**, since
-  every one of these hazards is a write: what keeps a read out of a merge is the queue's own
-  look at the thread, above. **And a database with unsaved changes is not refused
-  either**: an API write still saves what is in memory, the operator's own edits included, which is
-  a documented consequence rather than something to guard against.
+  `CA.md` §204. **Reads are not refused by it**: what keeps a read out of a merge, and out of an
+  export that swaps the root group, is the queue's own look at the thread, above. **And a database
+  with unsaved changes is not refused either**: an API write still saves what is in memory, the
+  operator's own edits included, which is a documented consequence rather than something to guard
+  against.
 
   **One write takes no turn, and that question is all that keeps it out.** The operator's answer
   to which authority to keep is written on KeePass's own thread already, from a post or a timer's

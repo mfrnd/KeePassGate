@@ -1622,6 +1622,17 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_export_still_puts_a_copy_in_the_place_of_the_root_group_in_the_method_watched()
+        {
+            var export = KeePassContract.ExportMethod;
+
+            Assert.That(export, Is.Not.Null, "the export every other one ends in is gone");
+            Assert.That(
+                Calls(export, typeof(KeePassLib.PwDatabase).GetProperty("RootGroup").GetSetMethod()), Is.True,
+                "an export no longer replaces the root group in the method a read looks for");
+        }
+
+        [Test]
         public void KeePass_still_announces_a_database_opening_and_closing()
         {
             // How the plugin learns about a lock. Without these it never drops the authority key

@@ -866,9 +866,10 @@ namespace KeePassGate
             // their turns on KeePass's thread from it, in order and behind whatever KeePass is
             // doing, `DESIGN.md` §119. Made here, on that thread, which is where it listens.
             //
-            // A read is kept out of a merge by looking for the merge on that thread's own stack,
-            // and a KeePass with no method of that name leaves nothing to look for.
-            var merging = MergeWatch.Over(typeof(KeePassLib.PwDatabase), KeePassContract.DatabaseMergeMethod);
+            // A read is kept out of a merge and of an export by looking for either on that thread's
+            // own stack, and a KeePass with no method of that name leaves nothing to look for.
+            var merging = MergeWatch.Over(
+                typeof(KeePassLib.PwDatabase), KeePassContract.DatabaseMergeMethod, KeePassContract.ExportMethod);
             if (merging == null)
             {
                 _log.Error(

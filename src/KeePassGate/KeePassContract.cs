@@ -1,3 +1,8 @@
+using System.Reflection;
+using KeePass.DataExchange;
+using KeePassLib.Interfaces;
+using KeePassLib.Serialization;
+
 namespace KeePassGate
 {
     /// <summary>
@@ -255,6 +260,21 @@ namespace KeePassGate
         /// what the host tests pin.
         /// </remarks>
         public const string DatabaseMergeMethod = nameof(KeePassLib.PwDatabase.MergeIn);
+
+        /// <summary>
+        /// The method that writes an export, the overload in which KeePass puts a copy in the place
+        /// of the database's root group, and not the overload that shows the export dialog. Null
+        /// for a KeePass without it. Never called by the plugin: `MergeWatch` looks for it.
+        /// </summary>
+        public static MethodInfo ExportMethod
+        {
+            get
+            {
+                return typeof(ExportUtil).GetMethod(
+                    nameof(ExportUtil.Export),
+                    new[] { typeof(PwExportInfo), typeof(FileFormatProvider), typeof(IOConnectionInfo), typeof(IStatusLogger) });
+            }
+        }
 
         /// <summary>
         /// KeePass's own resources, a class it keeps to itself, where the pictures of its menus and
