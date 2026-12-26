@@ -152,7 +152,7 @@ namespace KeePassGate.Ui
 
             _monospace = MaskFont(Font);
             _refusedMask = new Font(_monospace, FontStyle.Strikeout);
-            _tips = new ToolTip { AutoPopDelay = 32000, InitialDelay = 300, ReshowDelay = 100 };
+            _tips = Tooltips.New();
 
             // **Both of these are as tall as what is in them.** They were written down as 32 and
             // 44 pixels, which is two guesses at how many lines a sentence takes at a font size

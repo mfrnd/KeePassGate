@@ -83,7 +83,6 @@ namespace KeePassGate.Ui
             {
                 layout.Controls.Add(ChooserParts.Line("KpgSealOver", summary.Over, null, LogicalToDeviceUnits(Spacing.Tight), wrap));
                 _list = ChooserParts.NewList(GateTab.SealListName, GateTab.SealListLabel, wrap);
-                _list.ShowItemToolTips = true;
                 _list.Margin = new Padding(0, 0, 0, gap);
                 ChooserParts.AddColumns(_list, Columns, Shares, wrap);
                 foreach (var row in summary.Rows)

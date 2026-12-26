@@ -225,6 +225,31 @@ namespace KeePassGate.Ui
             return folded.ToString();
         }
 
+        /// <summary>
+        /// How long a tooltip stays, in milliseconds: Windows takes no more than 32767, and its own
+        /// five seconds are less than reading one of these takes.
+        /// </summary>
+        internal const int Stays = 32000;
+
+        /// <summary>The tooltips of a page or a window of this plugin's.</summary>
+        internal static ToolTip New()
+        {
+            return new ToolTip { AutoPopDelay = Stays, InitialDelay = 300, ReshowDelay = 100 };
+        }
+
+        /// <summary>
+        /// Shows the tooltip of each row of a list for as long: the list keeps these itself, and
+        /// WinForms names no delay for them.
+        /// </summary>
+        internal static void OfRows(ListView list)
+        {
+            list.ShowItemToolTips = true;
+            list.HandleCreated += delegate
+            {
+                WindowHandlers.Run("the tooltips of a list could not be kept up", () => NativeMethods.KeepRowTips(list.Handle, Stays));
+            };
+        }
+
         /// <summary>Sets a tooltip on a control, folded.</summary>
         public static void Set(ToolTip tips, Control control, string text)
         {

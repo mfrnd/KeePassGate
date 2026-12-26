@@ -61,10 +61,13 @@ namespace KeePassGate.Ui
             return row;
         }
 
-        /// <summary>A list in details view, a row selected at a time, as wide as the dialog's text.</summary>
+        /// <summary>
+        /// A list in details view, a row selected at a time, as wide as the dialog's text, whose
+        /// rows' tooltips stay as long as every other tooltip of the plugin's.
+        /// </summary>
         public static ListView NewList(string name, string accessibleName, int wrap)
         {
-            return new ListView
+            var list = new ListView
             {
                 Name = name,
 
@@ -76,6 +79,8 @@ namespace KeePassGate.Ui
                 HideSelection = false,
                 Width = wrap
             };
+            Tooltips.OfRows(list);
+            return list;
         }
 
         /// <summary>

@@ -221,7 +221,7 @@ namespace KeePassGate.Ui
                 });
             };
 
-            _tips = new ToolTip();
+            _tips = Tooltips.New();
             Tooltips.Set(_tips, _addresses, GateTab.StatusAddressHelp);
 
             var addressName = Cell("KpgStatusAddressLabel", GateTab.StatusAddressLabelText, false);

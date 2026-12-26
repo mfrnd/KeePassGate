@@ -225,6 +225,23 @@ namespace KeePassGate.Tests
             }
         }
 
+        /// <summary>How long the window of the list's own tooltips shows a tooltip, asked of Windows.</summary>
+        private static int Stay(ListView list)
+        {
+            var tips = TestNativeMethods.SendMessage(list.Handle, 0x104E, IntPtr.Zero, IntPtr.Zero);
+            return TestNativeMethods.SendMessage(tips, 0x0415, new IntPtr(2), IntPtr.Zero).ToInt32();
+        }
+
+        [Test]
+        public void The_tooltip_of_a_row_stays_long_enough_to_be_read()
+        {
+            using (var list = ChooserParts.NewList("KpgInvented", "Invented", 200))
+            {
+                list.CreateControl();
+                Assert.That(Stay(list), Is.EqualTo(Tooltips.Stays), "Windows takes it away after five seconds otherwise");
+            }
+        }
+
         [Test]
         public void A_row_of_a_store_with_many_profiles_names_why_it_cannot_be_kept_within_what_the_list_holds()
         {
