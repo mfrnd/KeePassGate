@@ -1790,7 +1790,9 @@ def entry(path: str, body: str, client: bytes | None) -> tuple[int, str]:
 `gate.requests` and `gate.names` record what arrived, and `retry_after`, `declare`, `truncate` and
 `linger` make the answers a gate in trouble gives. `held(until)` is the answer the plugin gives a
 pairing or a renewal whose approval it holds until a moment, `503 busy` with `heldUntil`, for a
-handler to return while a test watches `pair` or `renew` ask again. Its answer to `whoami` is
+handler to return while a test watches `pair` or `renew` ask again. `renew` asks only where the
+directory holds a `client.json` as well, and one holding `{}` is enough here. The answer to
+`whoami` is
 `identified(subject, admission_key, expires, profiles=(), removed_profiles=(), *, client_key)`:
 `client_key` is a required keyword, since no admission key stands for it, and `removed_profiles` are
 the names its record holds that the database does not name. `granted(grants, sealed=...)` is its

@@ -224,6 +224,8 @@ def held(until: dt.datetime) -> tuple[int, str]:
     busy to write it, and the same request asked again before then is written without the dialog.
     A handler returns it, as it would any answer, to test what a program does while
     `pair` or `renew` asks again by itself, and with the `GateBusy` that comes once it runs out.
+    `renew` asks only where the identity's directory holds a `client.json` beside the three files
+    `Credentials` needs, and one holding `{}` is enough.
     """
     moment = until.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     return 503, json.dumps({"error": "busy", "heldUntil": moment}, separators=(",", ":"))
