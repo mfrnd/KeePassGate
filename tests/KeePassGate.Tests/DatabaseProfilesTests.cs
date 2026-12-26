@@ -205,7 +205,7 @@ namespace KeePassGate.Tests
 
             Assert.That(profiles.Remove("ops"), Is.Null);
 
-            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops is gone, so it grants nothing."));
+            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops grants nothing once OK is pressed."));
         }
 
         [Test]
@@ -383,7 +383,7 @@ namespace KeePassGate.Tests
                 "the record is exactly what was approved");
             Assert.That(Counted(profiles.Clients(), "ops"), Is.EqualTo(2));
             Assert.That(profiles.LastRemoval, Is.EqualTo(
-                "The profile ops is gone, so it grants nothing. The rule naming it stays, inert. "
+                "The profile ops grants nothing once OK is pressed. The rule naming it stays, inert. "
                 + "2 clients still hold it."));
         }
 
@@ -508,7 +508,7 @@ namespace KeePassGate.Tests
 
             Assert.That(Counted(profiles.Rules(), "ops"), Is.Zero);
             Assert.That(profiles.Remove("ops"), Is.Null);
-            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops is gone, so it grants nothing."));
+            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops grants nothing once OK is pressed."));
         }
 
         [Test]

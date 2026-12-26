@@ -1546,6 +1546,9 @@ namespace KeePassGate.Ui
                 var writable = _database == null || !_database.IsOpen || _database.Store.Unwritable == null;
                 _clients.Writable = writable;
                 _profiles.Writable = writable && admitted.Complete;
+                var pending = _database as IPendingChanges;
+                _clients.Waiting = pending != null && pending.Waiting;
+                _assignments.Waiting = _clients.Waiting;
                 var now = DateTimeOffset.UtcNow;
                 _clients.Fill(admitted, reaches, named, StandingAnswers(admitted, stored, now));
 

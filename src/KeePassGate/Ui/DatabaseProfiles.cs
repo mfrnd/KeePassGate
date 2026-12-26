@@ -424,7 +424,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         internal static string Said(string name, int rules, int clients)
         {
-            var said = "The profile " + name + " is gone, so it grants nothing.";
+            var said = "The profile " + name + " grants nothing once OK is pressed.";
 
             if (rules == 1)
             {

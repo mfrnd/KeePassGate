@@ -101,8 +101,8 @@ namespace KeePassGate.Ui
         public const string NobodyText = "No client has been admitted to this database.";
 
         /// <summary>
-        /// The line under a list that revocations or certificates taken away on this page emptied,
-        /// while the database still holds every client they took off it.
+        /// The line under an empty list while something held in the dialog waits for OK, a
+        /// revocation or a new authority for instance: the database may still hold clients.
         /// </summary>
         /// <remarks>
         /// <see cref="NobodyText"/> there read as though no client had ever been admitted, when
@@ -335,10 +335,12 @@ namespace KeePassGate.Ui
         // list that nobody has filled yet is empty, not unreadable.
         private bool _readable = true;
 
-        // Whether a revocation or a certificate taken away on this list went through, which lands
-        // only on OK. Kept across a refill, since what the host lists is the page's own copy, with
-        // what went taken off it.
-        private bool _removed;
+        /// <summary>
+        /// Whether something held in the dialog waits for OK, set by the host before a fill and by
+        /// a press on this list that went through: the database may still hold clients an empty
+        /// list does not show.
+        /// </summary>
+        public bool Waiting { get; set; }
 
         private readonly Label _reappeared;
 
@@ -804,7 +806,7 @@ namespace KeePassGate.Ui
                 return Said("That client is still admitted: " + refused);
             }
 
-            _removed = true;
+            Waiting = true;
 
             // Found again rather than trusting the index, because what the callback does is the
             // host's business: a host that refills the list in answer to the change is a reasonable
@@ -859,7 +861,7 @@ namespace KeePassGate.Ui
                 return Said("That certificate was not taken away: " + refused);
             }
 
-            _removed = true;
+            Waiting = true;
 
             // Drawn again from the listing the list holds, without that certificate, so that the
             // groups are what the listing makes of what is left. A host that refilled the list in
@@ -1918,7 +1920,7 @@ namespace KeePassGate.Ui
                     ? _said
                     : _rows.Count > 0
                         ? string.Empty
-                        : _removed ? EmptiedText : NobodyText;
+                        : Waiting ? EmptiedText : NobodyText;
 
             _note.Text = text;
             _note.Visible = text.Length > 0;

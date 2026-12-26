@@ -421,6 +421,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_page_a_waiting_change_of_the_authority_emptied_names_OK()
+        {
+            StoreSeeds.Authority(_database.Store);
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                var clients = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
+                var assignments = ControlTree.FindByName<AssignmentList>(panel, AssignmentList.ControlName);
+                Assert.That(Label(clients, ClientList.ResultLabelName).Text, Is.EqualTo(ClientList.NobodyText));
+                Assert.That(assignments.Stated, Is.EqualTo(AssignmentList.EmptyText));
+
+                panel.RecreateAuthority();
+
+                Assume.That(pending.Waiting, Is.True);
+                Assert.That(Label(clients, ClientList.ResultLabelName).Text, Is.EqualTo(ClientList.EmptiedText));
+                Assert.That(assignments.Stated, Is.EqualTo(AssignmentList.EmptiedText));
+            }
+        }
+
+        [Test]
         public void Recreate_is_offered_where_its_write_alone_would_leave_the_store_full_since_that_write_compacts_first()
         {
             // Room for a single write more, past the line, and an authority that does not read:

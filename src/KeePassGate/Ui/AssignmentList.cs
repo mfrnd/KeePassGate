@@ -120,6 +120,9 @@ namespace KeePassGate.Ui
         /// <summary>What the page states when no admitted client holds a profile.</summary>
         public const string EmptyText = "No admitted client holds a profile.";
 
+        /// <summary>The same while something held in the dialog waits for OK, as `ClientList.EmptiedText`.</summary>
+        public const string EmptiedText = "No client holds a profile once OK is pressed.";
+
         /// <summary>The heading of the clients' column.</summary>
         public const string ClientHeader = "Client";
 
@@ -254,6 +257,9 @@ namespace KeePassGate.Ui
         {
             get { return _reversed; }
         }
+
+        /// <summary>As `ClientList.Waiting`: whether something held in the dialog waits for OK.</summary>
+        public bool Waiting { get; set; }
 
         /// <summary>The line under the grid, or null where there is none.</summary>
         public string Stated
@@ -638,7 +644,7 @@ namespace KeePassGate.Ui
         /// <summary>The one line under the grid, where there is something to state.</summary>
         private void Tell()
         {
-            var text = !_readable ? ClientList.UnreadableText : _rows.Count == 0 ? EmptyText : string.Empty;
+            var text = !_readable ? ClientList.UnreadableText : _rows.Count > 0 ? string.Empty : Waiting ? EmptiedText : EmptyText;
             _note.Text = text;
             _note.Visible = text.Length > 0;
         }

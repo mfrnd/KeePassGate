@@ -411,7 +411,7 @@ namespace KeePassGate.Ui
 
             _name.Text = string.Empty;
             Describe();
-            var said = Said("The profile " + wanted + " is available to grant.");
+            var said = Said("The profile " + wanted + " is available to grant once OK is pressed.");
             _added = wanted;
             OnEdited();
             return said;
@@ -436,7 +436,7 @@ namespace KeePassGate.Ui
             }
 
             Describe();
-            var gone = Said(_profiles.LastRemoval ?? ("The profile " + name + " is gone."));
+            var gone = Said(_profiles.LastRemoval ?? ("The profile " + name + " is removed once OK is pressed."));
             OnEdited();
             return gone;
         }
