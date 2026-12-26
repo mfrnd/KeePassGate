@@ -554,7 +554,7 @@ namespace KeePassGate.Ui
                 }
             });
 
-            Open(drop, list, MaskColumn, rowIndex, keys);
+            Open(drop, MaskColumn, rowIndex, keys);
         }
 
         /// <summary>
@@ -662,7 +662,7 @@ namespace KeePassGate.Ui
                 Later(Opened, () => OpenPicker(IndexOf(profile)));
             });
 
-            Open(drop, list, ProfileColumn, rowIndex, keys);
+            Open(drop, ProfileColumn, rowIndex, keys);
         }
 
         /// <summary>
@@ -1349,7 +1349,7 @@ namespace KeePassGate.Ui
         /// every row on every edit and the rule picker opens on whichever row a profile just
         /// landed on.
         /// </remarks>
-        private void Open(Picker drop, Control inside, int column, int rowIndex, IDisposable keys)
+        private void Open(Picker drop, int column, int rowIndex, IDisposable keys)
         {
             try
             {
@@ -1371,9 +1371,6 @@ namespace KeePassGate.Ui
                 drop.Held = keys;
                 _open = drop;
                 drop.Show(_grid, new Point(cell.Left, cell.Bottom));
-
-                // So the keyboard reaches the list rather than the grid underneath.
-                inside.Select();
                 return;
             }
             catch (Exception error) when (Expected.OfUserInterface(error))

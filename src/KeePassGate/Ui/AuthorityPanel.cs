@@ -1437,25 +1437,14 @@ namespace KeePassGate.Ui
             _assignments.SelectGroup(grouping, key);
         }
 
-        /// <summary>Whether the page of this name is the page showing.</summary>
+        /// <summary>
+        /// Whether the page of this name is the page showing: none is before the pages have a
+        /// window, while the panel is being built, when each page has just drawn itself.
+        /// </summary>
         private bool InFront(string name)
         {
             var page = _tabs.SelectedTab;
             return page != null && string.Equals(page.Name, name, StringComparison.Ordinal);
-        }
-
-        /// <summary>Whether the profiles page is the one showing.</summary>
-        /// <remarks>
-        /// False before the pages have a window, which is while the panel is being built: the page
-        /// has just drawn itself then, and nothing is in front of anybody yet.
-        /// </remarks>
-        private bool ProfilesInFront
-        {
-            get
-            {
-                var page = _tabs.SelectedTab;
-                return page != null && string.Equals(page.Name, GateTab.ProfilesPageName, StringComparison.Ordinal);
-            }
         }
 
         /// <summary>The first page, the invitation band and the buttons, from one reading.</summary>
@@ -1612,7 +1601,7 @@ namespace KeePassGate.Ui
                 // and like every page it is read again whenever it is brought forward. Drawn on
                 // every redraw, it was counted for each button on the other two pages and twice as
                 // the dialog was built, once by its own constructor and once by this panel's.
-                if (ProfilesInFront)
+                if (InFront(GateTab.ProfilesPageName))
                 {
                     _profiles.Describe();
                 }

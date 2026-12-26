@@ -213,7 +213,7 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The background of a row that changed after the profile was first shown, on a dialog
-        /// shown again or by a Refresh, a light yellow, #FFF3B0.
+        /// shown again or by a Refresh, the light yellow of the grant editor's changed rows.
         /// </summary>
         /// <remarks>
         /// **Light enough to read the row's text on**: with the window's text of the normal theme,
@@ -224,7 +224,7 @@ namespace KeePassGate.Ui
         /// change in words, so that the meaning rests on no color alone. Under a high contrast
         /// setting no fixed color is drawn, <see cref="ChangedColors"/>.
         /// </remarks>
-        public static readonly Color ChangedBackground = Color.FromArgb(0xFF, 0xF3, 0xB0);
+        public static readonly Color ChangedBackground = RowTints.ChangedColor;
 
         /// <summary>
         /// The tooltip anywhere on a row whose state changed after the profile was first shown, on
