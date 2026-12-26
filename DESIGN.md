@@ -661,13 +661,11 @@ this is what the rest of the design depends on.
   missing is inert.
 
 That last point is the one that carries the design, and it exists because of a measured failure
-rather than a preference. `GroupForm` snapshots a group's `CustomData` when it opens and writes the
-snapshot back on OK, so a record written to the root group while that dialog was open was silently
-destroyed. The records left the root group for the database's own `CustomData`, CA.md §204, where no
-group dialog reaches them, and what can still lose one is a copy of that dictionary put back:
-Database Maintenance's, which the writer refused to write under while the records were there, a
-stale copy merged in, or a save the operator declined. Making the record load bearing turns each
-of those from an invisible, irrevocable certificate into a client that must pair again.
+rather than a preference: a record kept in a group's `CustomData` was destroyed by the OK of a group
+dialog opened before it was written. The records are entries of the plugin's store now, `STORE.md`
+§615, and a record can still be lost to a save the operator declined, to an older copy of the file
+put back, or to a deletion by hand. Making the record load bearing turns each of those from an
+invisible, irrevocable certificate into a client that must pair again.
 [`PAIRING.md`](PAIRING.md) has the full sequence.
 
 ### The gate §112
@@ -3141,8 +3139,8 @@ It is not, though the shape of the answer changed. The certificate no longer nam
 the issuing authority does that. What remains is an **admission record**, and it is not redundant
 with the ACL: the record says whether this client exists at all and which profiles it was granted,
 the ACL says what those profiles reach. Two independent answers that fail independently, and the
-record additionally fails **closed** when it goes missing, which is what makes a stale copy of the
-database's custom data survivable, whether a dialog, a merge or a declined save put it back.
+record additionally fails **closed** when it goes missing, which is what makes a lost record
+survivable, whether a declined save, an older copy of the file or a deletion by hand took it.
 
 ### C8. "A removal is a removal, so the rules have decided everything" §138
 
@@ -3231,16 +3229,9 @@ Written down so that it is possible to be wrong about this on purpose rather tha
   trivial. If chunked request bodies, keep-alive or upgrade become necessary, writing it here
   stops being the cheaper trade, and uHttpSharp is the candidate to reopen, with its license the
   question to answer first, §107.
-- **If a stale copy of the database's custom data proves unavoidable in practice**, rather than
-  merely survivable. The design absorbs it by making a lost admission record fail closed, and
-  `SnapshotHazardTests` and the end to end tier exercise it deliberately. If records turn out to be
-  lost often enough to be a support burden, to Database Maintenance, a merge or a declined save,
-  `CustomData` is the wrong store and that decision has to reopen. The group dialog's own copy was
-  a hazard to grants, which lived on the node, and the editor answered it by writing into that
-  copy.
-
-  **That decision has reopened, on a measurement of other programs rather than on lost records.**
-  A KeePassXC merge replaces the custom data of the database it merges into whole and never merges
-  a group's, `CA.md` §204, and a record that fails closed absorbs none of that for a rule that
-  narrows. So `CustomData` was the wrong store, and the plugin's data is entries in a group of its
-  own: `STORE.md` §601 holds what is decided and §604 what it reverses.
+- **If records turn out to be lost often enough to be a support burden.** This bullet was about
+  `CustomData`, and it has been met, on a measurement of other programs rather than on lost records:
+  a KeePassXC merge replaces the custom data of the database it merges into whole and never merges a
+  group's, `CA.md` §204, and a record that fails closed absorbs none of that for a rule that
+  narrows. The plugin's data is entries in a group of its own instead: `STORE.md` §601 holds what is
+  decided and §604 what it reverses.
