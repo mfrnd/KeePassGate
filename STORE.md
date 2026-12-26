@@ -3185,10 +3185,10 @@ a single reading; a change takes a single hold before its turn, and a reading in
 its turn; and the hold a connection is judged in works out no rule. A node the store holds no rule
 for lets through what arrives, a database closed under a walk grants nothing, and a store that is
 split or of a kind the plugin does not know grants nothing. **Not measured yet**, but for what
-§643 has of an OK above many nodes and of a hold beside the versions it renews: what the rules
-cost a listing and a write, and a hold beside a deletion record that nothing answers for, each
-left to a later commit (§644 item 24). *Held by* `StoreInForceTests`, among them that a store
-the plugin's writes left hashes nothing and walks no tree, and
+§643 has of an OK above many nodes and of a hold beside the versions it renews, and `DESIGN.md` §119
+of the rules asked of a listing: what the rules cost a write, and a hold beside a deletion record
+that nothing answers for, each left to a later commit (§644 item 24). *Held by* `StoreInForceTests`,
+among them that a store the plugin's writes left hashes nothing and walks no tree, and
 `StoreInForceTests.A_deletion_record_named_only_by_a_version_of_another_object_tells_of_the_object_whose_place_it_holds`;
 `StoreSourceNodesTests`;
 `RuleWritesInRealDatabaseTests.A_reading_tells_of_a_rule_lost_at_a_node_no_object_of_the_file_names`;

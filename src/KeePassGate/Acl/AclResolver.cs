@@ -237,33 +237,26 @@ namespace KeePassGate.Acl
             // One level already walked: the node being edited, whose own rules the editor holds.
             // Counted from there, `MaxDepth` gives up at the same group `Decide` does rather than
             // one further up, where a grant it would show is one the resolver never reaches.
-            var walked = Edited;
-            var tooDeep = false;
+            var climb = new Climb(node, Edited);
 
-            for (var current = node; current != null; current = current.Parent)
+            for (var index = 0; climb.Reaches(index); index++)
             {
-                if (++walked > MaxDepth)
+                if (climb.Rule(index) != null)
                 {
-                    tooDeep = true;
-                    break;
-                }
-
-                if (current.Rule != null)
-                {
-                    named.UnionWith(current.Rule.Profiles);
+                    named.UnionWith(climb.Rule(index).Profiles);
                 }
             }
 
             foreach (var profile in named)
             {
-                var walk = Walked(node, profile, Edited);
+                var walk = Walked(climb, profile);
                 if (walk.Row != null)
                 {
                     grants[profile] = walk.Letters;
                 }
             }
 
-            return new AclInheritance(grants, tooDeep);
+            return new AclInheritance(grants, climb.GaveUpAt != null);
         }
 
         /// <summary>
@@ -274,7 +267,7 @@ namespace KeePassGate.Acl
         /// </summary>
         public static AclGrant Arrives(IAclNode above, string profile)
         {
-            return above == null ? AclGrant.Nothing : above.Held(() => Walked(above, profile, Edited).Letters);
+            return above == null ? AclGrant.Nothing : above.Held(() => Walked(new Climb(above, Edited), profile).Letters);
         }
 
         /// <summary>Whether these profiles may do this to this entry's fields.</summary>
@@ -356,6 +349,7 @@ namespace KeePassGate.Acl
                 return new AclDecision(false, "the client holds no profiles", null);
             }
 
+            var climb = new Climb(node, 0);
             var grants = new List<KeyValuePair<string, AclGrant>>();
             AclDecision granted = null;
             AclDecision refusal = null;
@@ -371,7 +365,7 @@ namespace KeePassGate.Acl
                         continue;
                     }
 
-                    var decision = Decide(node, profile, verb, AclReach.Fields);
+                    var decision = Decide(climb, profile, verb, AclReach.Fields);
                     if (decision.Permitted)
                     {
                         verbs.Add(verb);
@@ -385,12 +379,12 @@ namespace KeePassGate.Acl
 
                 var holds = new HashSet<AclVerb>(verbs);
 
-                if (Reaches(node, profile, verbs, AclReach.Attachments))
+                if (Reaches(climb, profile, verbs, AclReach.Attachments))
                 {
                     holds.Add(AclVerb.Attachments);
                 }
 
-                if (Reaches(node, profile, verbs, AclReach.Protected))
+                if (Reaches(climb, profile, verbs, AclReach.Protected))
                 {
                     holds.Add(AclVerb.Protected);
                 }
@@ -414,12 +408,12 @@ namespace KeePassGate.Acl
         /// Whether a switch reaches one of these verbs, all granted to this profile here, that a
         /// switch can qualify.
         /// </summary>
-        private static bool Reaches(IAclNode node, string profile, IEnumerable<AclVerb> verbs, AclReach reach)
+        private static bool Reaches(Climb climb, string profile, IEnumerable<AclVerb> verbs, AclReach reach)
         {
             foreach (var verb in verbs)
             {
                 if (verb != AclVerb.Strip && verb != AclVerb.Delete
-                    && Decide(node, profile, verb, reach).Permitted)
+                    && Decide(climb, profile, verb, reach).Permitted)
                 {
                     return true;
                 }
@@ -467,9 +461,10 @@ namespace KeePassGate.Acl
 
         private static AclDecision First(IAclNode node, IEnumerable<string> held, AclVerb verb, AclReach reach)
         {
+            var climb = new Climb(node, 0);
             AclDecision refusal = null;
 
-            foreach (var decision in held.Select(profile => Decide(node, profile, verb, reach)))
+            foreach (var decision in held.Select(profile => Decide(climb, profile, verb, reach)))
             {
                 if (decision.Permitted)
                 {
@@ -485,9 +480,9 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>A single profile's question, answered from its walk.</summary>
-        private static AclDecision Decide(IAclNode node, string profile, AclVerb verb, AclReach reach)
+        private static AclDecision Decide(Climb climb, string profile, AclVerb verb, AclReach reach)
         {
-            var walk = Walked(node, profile, 0);
+            var walk = Walked(climb, profile);
             var at = walk.At == null ? null : walk.At.Name;
             if (walk.Row == null || walk.Row.Refuses)
             {
@@ -551,24 +546,21 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The walk of `STORE.md` §617 for a single profile, from <paramref name="node"/> upward,
-        /// with <paramref name="walked"/> levels already counted against <see cref="MaxDepth"/>.
+        /// The walk of `STORE.md` §617 for a single profile, from the node of <paramref name="climb"/>
+        /// upward.
         /// </summary>
-        private static Walk Walked(IAclNode node, string profile, int walked)
+        private static Walk Walked(Climb climb, string profile)
         {
             var walk = new Walk();
             var limit = AclGrant.Every;
 
-            for (var current = node; current != null; current = current.Parent)
+            for (var index = 0; climb.Reaches(index); index++)
             {
-                if (++walked > MaxDepth)
-                {
-                    return walk.Ended(AclGrant.Nothing, current, TooDeep, null);
-                }
+                var current = climb.Node(index);
 
                 // Never null; one that is would be a node whose rules nobody could read, and that
                 // refuses where it is found rather than being walked past.
-                var rule = current.Rule;
+                var rule = climb.Rule(index);
                 if (rule == null)
                 {
                     return walk.Ended(AclGrant.Nothing, current, OutOfForm, null);
@@ -605,7 +597,73 @@ namespace KeePassGate.Acl
                 limit = cut;
             }
 
-            return walk.Ended(AclGrant.Nothing, null, NoRule, null);
+            return climb.GaveUpAt != null
+                ? walk.Ended(AclGrant.Nothing, climb.GaveUpAt, TooDeep, null)
+                : walk.Ended(AclGrant.Nothing, null, NoRule, null);
+        }
+
+        /// <summary>
+        /// A node and the groups above it that hold anything, with the rules of each: read once for
+        /// every profile and every verb asked about in a hold, and no further up than a question
+        /// goes.
+        /// </summary>
+        /// <remarks>
+        /// A node with no rules lets through what arrives, so a walk has nothing to ask it. Left out
+        /// here, it costs a listing for a client of many profiles once an entry and not once for
+        /// each profile.
+        /// </remarks>
+        private sealed class Climb
+        {
+            private readonly List<KeyValuePair<IAclNode, NodeRule>> _ruled = new List<KeyValuePair<IAclNode, NodeRule>>();
+            private IAclNode _next;
+            private int _walked;
+
+            /// <summary>A climb that has read nothing yet.</summary>
+            /// <param name="node">The node the walks start at.</param>
+            /// <param name="walked">How many levels count against <see cref="MaxDepth"/> already.</param>
+            public Climb(IAclNode node, int walked)
+            {
+                _next = node;
+                _walked = walked;
+            }
+
+            /// <summary>The node <see cref="MaxDepth"/> stopped the climb at, once it has.</summary>
+            public IAclNode GaveUpAt { get; private set; }
+
+            /// <summary>Whether more nodes than this hold anything, on the way to the root or the bound.</summary>
+            public bool Reaches(int index)
+            {
+                while (_ruled.Count <= index && _next != null)
+                {
+                    if (++_walked > MaxDepth)
+                    {
+                        GaveUpAt = _next;
+                        _next = null;
+                        break;
+                    }
+
+                    var rule = _next.Rule;
+                    if (rule != NodeRule.None)
+                    {
+                        _ruled.Add(new KeyValuePair<IAclNode, NodeRule>(_next, rule));
+                    }
+
+                    _next = _next.Parent;
+                }
+
+                return index < _ruled.Count;
+            }
+
+            public IAclNode Node(int index)
+            {
+                return _ruled[index].Key;
+            }
+
+            /// <summary>The rules of that node; null where nobody could read them.</summary>
+            public NodeRule Rule(int index)
+            {
+                return _ruled[index].Value;
+            }
         }
 
         /// <summary>Where a walk ended, what it gives there, and each node on the way that cut it.</summary>

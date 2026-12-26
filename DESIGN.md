@@ -1543,8 +1543,12 @@ So the rules here:
   seconds, which every hold would have outlasted. So the walk is what
   grows with the database, as `STORE.md` §620 estimated, and a database in which every entry
   carries a full history is where it shows: under a tenth of a second of KeePass's thread for that
-  listing, against the five seconds a hold is let run. A listing's hold grows with the depth of the
-  tree and with the profiles the client holds as well. `FINDINGS.md` has the figures beside the
+  listing, against the five seconds a hold is let run. **A listing also grows with the depth of the
+  tree and with the profiles a client holds**, since the rules are asked of each entry: ten thousand
+  entries under twenty levels of groups, for a client of thirty-two profiles whose last alone is
+  granted anything, took 291 milliseconds, and 905 under sixty levels with protected titles. Each
+  question reads every node on its way once for all the profiles, and asks a profile only of the
+  nodes that hold a rule. `FINDINGS.md` has the figures beside the
   table above.
 
   **A write of the operator's into the store is made on KeePass's thread, in memory**, `STORE.md`
@@ -1605,8 +1609,9 @@ So the rules here:
   change's asking before its turn alike. **The name of a connection is resolved in such a hold too,
   before TLS**, so where that hold fails the connection is closed with no answer: no certificate can
   be chosen for a name that was compared with nothing. A turn is normally under a millisecond away.
-  With every connection the gate allows reading at once it is as many holds away, of the lengths
-  measured above.
+  With every connection the gate allows reading at once it is as far away as the holds in front of
+  it are long together: under a second for reads of an entry in the largest database measured, and
+  one to three seconds for listings.
 
   **An in-memory mutation travels with its save**, which is a correction to an earlier draft of
   this list rather than a refinement of it: the objects belong to no thread, as the reads show,

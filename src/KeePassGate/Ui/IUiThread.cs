@@ -136,17 +136,19 @@ namespace KeePassGate.Ui
     {
         /// <summary>How long a read waits for its turn before it is answered as busy.</summary>
         /// <remarks>
-        /// A turn normally comes round in under a millisecond, and in about half a second with
-        /// every connection the gate allows reading at once. What holds one off longer is KeePass
-        /// working without pumping, such as deriving a key, and a read that has waited this long
-        /// is better told to come back.
+        /// A turn normally comes round in under a millisecond, and with every connection the gate
+        /// allows reading at once after the holds in front of it: a second for reads of an entry in
+        /// a large database, up to three for listings. KeePass working without pumping, such as
+        /// deriving a key, can hold it off longer, and a read that has waited this long is better
+        /// told to come back.
         /// </remarks>
         public static readonly TimeSpan HoldWait = TimeSpan.FromSeconds(10);
 
         /// <summary>How long KeePass's thread is held for one read before it is let go.</summary>
         /// <remarks>
-        /// A bound on a defect rather than on a read: a sweep of ten thousand entries holds the
-        /// thread for about seventeen milliseconds. A read that is still going when this passes is
+        /// A bound on a defect rather than on a read: a listing of ten thousand entries holds the
+        /// thread for some forty milliseconds, and for under a second at every ceiling the plugin
+        /// allows, `DESIGN.md` §119. A read that is still going when this passes is
         /// answered as busy rather than trusted, because the tree was free to move under the end of
         /// it, and the operator's window was frozen for exactly this long.
         /// </remarks>

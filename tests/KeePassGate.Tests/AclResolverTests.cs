@@ -117,6 +117,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_question_reads_each_node_once_however_many_profiles_it_is_asked_for()
+        {
+            // Asked of every entry a listing walks, inside a single hold of KeePass's thread.
+            var root = TestNode.Root("root").Granting("reader", AclVerb.Read);
+            var node = root.Child("a group").Child("an entry");
+            var profiles = Enumerable.Range(1, 31).Select(index => "invented-" + index).Concat(Reader).ToList();
+
+            Assert.That(AclResolver.Permits(node, profiles, AclVerb.Read), Is.True);
+            Assert.That(root.Reads, Is.EqualTo(1));
+
+            Assert.That(AclResolver.DecideAny(node, profiles).Permitted, Is.True);
+            Assert.That(root.Reads, Is.EqualTo(2));
+        }
+
+        [Test]
         public void One_profile_being_stopped_does_not_stop_another()
         {
             // Each profile is walked on its own. Resolving them together would let the nearest rule
