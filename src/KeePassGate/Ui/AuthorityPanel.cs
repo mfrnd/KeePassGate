@@ -2724,12 +2724,9 @@ namespace KeePassGate.Ui
                 return error.Message;
             }
 
+            // With neither, the renewals are allowed already, as where the day an answer named has
+            // come since the page was drawn.
             var session = _sessionRefusals != null && _sessionRefusals.Answer(clientKey) != null;
-            if (!stored && !session)
-            {
-                return "no answer to its renewals stands";
-            }
-
             if (stored)
             {
                 // Nothing logged here: the lift waits for the dialog's OK, which logs what it

@@ -1103,6 +1103,33 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Allow_renewal_takes_the_red_off_a_client_whose_answer_ran_out_under_the_page()
+        {
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+
+            using (var client = _issuer.IssueClientToRead("agent-fictitious", "reader"))
+            {
+                var key = Admit(client).ClientKey;
+                var sessions = new SessionRefusals();
+                sessions.Refuse(key);
+                var factory = new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
+                    new AdmissionAudit(NullGateAudit.Instance), sessions, new ApprovalBook());
+
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    var list = ControlTree.FindByName<ClientList>(panel, ClientList.ControlName);
+                    Assume.That(list.StandingAt(0), Is.Not.Null, "the page shows the answer");
+                    sessions.Lift(key);
+
+                    Assert.That(list.AllowRenewal(0), Is.Null);
+                    Assert.That(list.StandingAt(0), Is.Null);
+                }
+            }
+        }
+
+        [Test]
         public void An_answer_the_store_takes_no_write_for_is_not_lifted_and_the_page_says_why()
         {
             // `STORE.md` §636: where the store takes no write in the session, Allow renewal is
