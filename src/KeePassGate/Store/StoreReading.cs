@@ -344,8 +344,37 @@ namespace KeePassGate.Store
 
             var asIf = Owned(Candidates, Deletions, _presentEntries, _nodes, keyName, _owned);
             asIf.RecycleBin = RecycleBin;
+            _binsUnder[keyName] = asIf.InForce == null ? Enumerable.Empty<string>() : asIf.InForce.BinsOutOfReach;
             return asIf;
         }
+
+        /// <summary>
+        /// Every group a keep of this store takes over as a recycle bin held out of reach,
+        /// `STORE.md` §619: each group a store under another key found holds so, that store read
+        /// as if its key were kept, and that the store kept has no version of. A group it has
+        /// released stays released.
+        /// </summary>
+        /// <param name="kept">The store kept, read as if its key were kept, <see cref="AsIf"/>.</param>
+        internal IEnumerable<string> BinsBeside(StoreReading kept)
+        {
+            var others = Found.Select(key => key.Name).Except(kept.Standing).ToList();
+            foreach (var other in others.Where(name => !_binsUnder.ContainsKey(name)))
+            {
+                AsIf(other).Dispose();
+            }
+
+            return others.SelectMany(name => _binsUnder[name])
+                .Distinct(StringComparer.Ordinal)
+                .Where(group => kept.InForce == null || kept.InForce.VersionsOf(StoreBins.ObjectOf(group)).Count == 0)
+                .OrderBy(group => group, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        /// <summary>
+        /// The groups held out of reach under each key this was read as if kept for, by the key's
+        /// name: worked out once for the reading, since the choice of a store plans a keep of each.
+        /// </summary>
+        private readonly Dictionary<string, IEnumerable<string>> _binsUnder = new Dictionary<string, IEnumerable<string>>(StringComparer.Ordinal);
 
         /// <summary>
         /// The store read afresh from these candidates and deletion records, with no tree, as

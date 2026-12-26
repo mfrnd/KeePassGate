@@ -11,7 +11,8 @@ namespace KeePassGate.Authority
     /// restates; then, under the key kept, a keep record naming each other key found, each naming
     /// in `after` every keep record the reading read under any key found and every stop of the
     /// same write. Its write restates every keep record under the key kept, a stop a store started
-    /// again or kept wrote there among them, and deletes nothing under any other key, `StoreWrite`.
+    /// again or kept wrote there among them, records every former recycle bin the stores set aside
+    /// hold out of reach, and deletes nothing under any other key, `StoreWrite`.
     /// </summary>
     /// <remarks>
     /// **Every other key found, standing or set aside**, never the standing keys alone: a key set

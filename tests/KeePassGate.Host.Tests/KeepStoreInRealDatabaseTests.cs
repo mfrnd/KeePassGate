@@ -692,6 +692,81 @@ namespace KeePassGate.Host.Tests
             into.Database.MergeIn(from.Database, method, null);
         }
 
+        [Test]
+        public void A_bin_only_the_store_set_aside_records_stays_out_of_reach()
+        {
+            // `STORE.md` §619 and §649: each copy's Create made a bin of its own, and a synchronize
+            // keeps the bin of a single copy.
+            var ours = MadeApart(out var theirs);
+            var ourKey = KeyOf(ours);
+            var theirBin = KdbxVault.Bin(theirs.Database, theirs.RootGroup).Uuid;
+            Assume.That(theirBin, Is.Not.EqualTo(ours.Database.RecycleBinUuid));
+            theirs.Save();
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+            Assume.That(ours.Database.RecycleBinUuid, Is.Not.EqualTo(theirBin));
+            Assume.That(ours.RootGroup.FindGroup(theirBin, true), Is.Not.Null, "an ordinary group from now on");
+
+            KeptAtTheMainWindow(ours, ourKey);
+
+            var vault = new KdbxVault(ours.Database, new DatabaseWriter(CurrentThread.Instance, saved => { }, null, null, null), TestTags.Fixed, null);
+            Assert.That(vault.Group(theirBin.ToHexString()), Is.Null, "served by no route");
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(theirBin.UuidBytes)), "recorded in the store kept");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_later_keep_leaves_a_released_bin_released_and_takes_over_a_bin_recorded_since(bool keepDeleted)
+        {
+            // `STORE.md` §619: the bin of the store set aside is taken over by the keep and then
+            // released. Its own copy goes on writing and records another bin there, and a third
+            // store arrives, so the operator is asked again. The keep's own record may be gone by
+            // hand, the summary entry carrying it.
+            var ours = MadeApart(out var theirs);
+            var ourKey = KeyOf(ours);
+            var theirBin = KeePassGate.Hex.Of(theirs.Database.RecycleBinUuid.UuidBytes);
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+            KeptAtTheMainWindow(ours, ourKey);
+            StoreAct release;
+            using (var reading = Store(ours).Read())
+            {
+                var former = BinActs.Releasable(reading).Single(bin => bin.Group == theirBin);
+                release = BinActs.Release(reading, former.Group, former.Standing, former.Lost);
+            }
+
+            Assert.That(Store(ours).Write(new[] { release }).Taken, Is.True);
+            if (keepDeleted)
+            {
+                var kept = ours.RootGroup.GetEntries(true).Single(
+                    entry => entry.Strings.ReadSafe(StoreComposer.Kind) == StoreKinds.Kept && entry.Strings.ReadSafe(StoreComposer.Data).Contains(KeyOf(theirs)));
+                kept.ParentGroup.Entries.Remove(kept);
+                ours.Database.DeletedObjects.Add(new PwDeletedObject(kept.Uuid, DateTime.UtcNow));
+            }
+
+            var later = new PwGroup(true, true, "Later bin", PwIcon.TrashBin);
+            theirs.RootGroup.AddGroup(later, true);
+            theirs.Database.RecycleBinUuid = later.Uuid;
+            theirs.Database.RecycleBinChanged = ours.Database.RecycleBinChanged.AddDays(-1);
+            StoreSeeds.Name(Store(theirs), "later");
+            Merge(ours, theirs, PwMergeMethod.Synchronize);
+
+            var third = Seeded();
+            third.RootGroup.Uuid = ours.RootGroup.Uuid;
+            Merge(ours, third, PwMergeMethod.Synchronize);
+            Assume.That(ours.Database.RecycleBinUuid, Is.Not.EqualTo(later.Uuid), "the later bin is an ordinary group here");
+
+            KeptAtTheMainWindow(ours, ourKey);
+
+            using (var reading = Store(ours).Read())
+            {
+                Assert.That(reading.InForce.BinsOutOfReach, Has.No.Member(theirBin), "released, and not taken over again");
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(later.Uuid.UuidBytes)), "recorded since in the store set aside");
+                Assert.That(reading.InForce.BinsOutOfReach, Has.Member(KeePassGate.Hex.Of(third.Database.RecycleBinUuid.UuidBytes)), "the third store's");
+            }
+        }
+
         /// <summary>The key named kept through the real chooser and writer, answered by the test.</summary>
         private void KeptAtTheMainWindow(TemporaryDatabase database, string keyName)
         {

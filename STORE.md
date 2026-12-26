@@ -2906,6 +2906,12 @@ store's word, and a database with no store has nothing to record a bin in. A bin
 plugin's own group, or inside it, an arrangement §637 names as unsupported, is out of reach as the
 store is and is not recorded.
 
+**Carried over by a keep** (§649). Two stores that meet can each record bins of their own. A keep
+adds a version `bin`, under the key kept, for every group a store it sets aside holds out of reach
+and the store kept has no version of, in its own write. So a former bin stays out of reach whichever
+store is kept, also a bin recorded in a store after that store was set aside, once the next keep is
+made. A group the store kept has released stays released.
+
 **Made with the store.** Create where it starts a store, and Start store again, in a database
 whose recycle bin is switched on and not there yet, make the bin as KeePass makes it, a group named
 Recycle Bin under
@@ -2968,7 +2974,8 @@ operator's own entries or groups.
 *Held by* `StoreBinsTests`, the versions read, restated, lost, released and met apart;
 `StoreWriteBinTests`, the version every write adds, the bin a start makes, a write refused for want
 of room for the version, and a store of an earlier format refused and started again; and over real
-databases by `RecycleBinRecordTests`, the bin made at Create and at Start store again, a removal
+databases by `KeepStoreInRealDatabaseTests`, the bin of a store set aside held by the store kept,
+and by `RecycleBinRecordTests`, the bin made at Create and at Start store again, a removal
 that makes the first bin recording it in its own save, a former bin out of the vault's reach
 wherever it sits, and a change taken back over a stopped store and over a store with no room for
 the record, answered `frozen`; by `StoreOnEveryRouteTests`, every
@@ -3377,7 +3384,11 @@ synchronize from the menu, by `LiveStoreChooserTests`.
 **What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
 writer: under the key kept a keep record for each other key found, which the write's summary
 entry restates, and under each other key found a stop, which no summary entry restates ("The keep
-is built as measured", below). A keep record names a key by a digest of that key. Computing the
+is built as measured", below). With them go the versions of the recycle bins the keep takes over
+(§619), as part of the write: a keep with no room for them is refused as a keep with no room is. A
+file from outside can bring so many of them that its presence refuses the keep.
+Deleting the entries it brought, by hand in KeePass, ends that. A keep record names a key by a
+digest of that key. Computing the
 digest takes the key, and a keep record needs the whole of it. **The plugin shows and writes the
 name outside the database only shortened**, to its first 16 characters: in the audit's `storeKey`
 and `setAside`, in the log, and in the dialog that asks which store to keep. That is enough to tell
@@ -3413,8 +3424,9 @@ ever removed, and by what, is S30.
 
 **What becomes of the records under a key not kept.** They count for nothing from that write on,
 in that copy and in every copy the keep record reaches, and they are passed over and shown. The
-API hides them (§633). Nothing of them is carried over: a client admitted under that key pairs
-again, and a rule written under it is entered again. The operator can keep the other store
+API hides them (§633). Only the recycle bins they hold out of reach are carried over (§619): a
+client admitted under that key pairs again, and a rule written under it is entered again. The
+operator can keep the other store
 later, with a keep record that names the earlier keep record in `after`.
 
 **Copies that keep different stores are asked again.** Each copy's keep record names the other
@@ -6714,7 +6726,8 @@ the bin by a time, a KeePassXC merge bringing the source's bin in as a group, or
 Synchronize or KeePassDX's merges, which choose the bin as KeePass's Synchronize does.
 *What happens:* clients reach what was deleted, where no write of the plugin's own recorded the bin
 before the merge. *What covers it:* the version every write of the plugin's own adds for the bin,
-kept for good, and the bin made with the store, so every copy shares a recorded bin from the start
+kept for good and carried over where another store is kept (§649), and the bin made with the store,
+so every copy shares a recorded bin from the start
 (§619). Open: a copy that Create new IDs makes of a bin; a bin made after the recorded bin was
 deleted for good and merged away before the plugin's next write; and a store started again, which
 passes over the records under the key set aside (§619). After a synchronize or an import the

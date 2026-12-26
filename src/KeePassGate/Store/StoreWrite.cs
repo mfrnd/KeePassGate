@@ -187,7 +187,7 @@ namespace KeePassGate.Store
 
                 using (var made = kept == null ? reading.AsIf(acts[0].KeyName) : null)
                 {
-                    var write = PlanOver(kept ?? made, acts, plugin, true);
+                    var write = PlanOver(kept ?? made, acts, plugin, reading.BinsBeside(kept ?? made));
                     if (write.Refused != null || write.Empty)
                     {
                         return write;
@@ -212,16 +212,21 @@ namespace KeePassGate.Store
                 }
             }
 
-            return PlanOver(reading, acts, plugin, false);
+            return PlanOver(reading, acts, plugin, null);
         }
 
         /// <summary>
         /// The plan of writing these acts into the store as this reading holds it: the store as
         /// found, or, for a keep, the store under the key kept read as if that key stood alone.
         /// </summary>
-        /// <param name="keeps">Whether the first act keeps the store this reading holds under its key.</param>
-        private static StoreWrite PlanOver(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, bool keeps)
+        /// <param name="bins">
+        /// The groups the stores set aside hold out of reach, `StoreReading.BinsBeside`, for a
+        /// write whose first act keeps the store this reading holds; null for any other write.
+        /// </param>
+        private static StoreWrite PlanOver(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, IEnumerable<string> bins)
         {
+            var keeps = bins != null;
+
             // Step 1, the state, `STORE.md` §627: a store started where no key stands, or started
             // again over keys found and judged, whatever its state, with room or without, §632; a
             // whole store, frozen or not; and a stopped store whose write is sealed again, the seal
@@ -327,7 +332,7 @@ namespace KeePassGate.Store
             var key = starts ? taken[0].Key() : (byte[])inForce.Key.Bytes.Clone();
             try
             {
-                return Planned(reading, inForce, starts, seals, keeps, key, taken, leftOut, plugin);
+                return Planned(reading, inForce, starts, seals, bins, key, taken, leftOut, plugin);
             }
             finally
             {
@@ -386,18 +391,22 @@ namespace KeePassGate.Store
 
         /// <summary>Steps 3 to 8 of `STORE.md` §627, once the acts taken are known.</summary>
         /// <param name="seals">Whether the write seals a stopped store again, its first act the seal.</param>
-        /// <param name="keeps">Whether the write keeps a store among several keys found, its first act the keep.</param>
+        /// <param name="bins">
+        /// The groups the stores set aside hold out of reach, for a write whose first act keeps a
+        /// store among several keys found; null for any other write.
+        /// </param>
         private static StoreWrite Planned(
             StoreReading reading,
             StoreInForce inForce,
             bool starts,
             bool seals,
-            bool keeps,
+            IEnumerable<string> bins,
             byte[] key,
             IReadOnlyList<StoreAct> taken,
             IReadOnlyList<string> leftOut,
             string plugin)
         {
+            var keeps = bins != null;
             var added = taken.SelectMany(act => act.Records).ToList();
 
             // An authority this write adds and retires again reaches no database, and neither does
@@ -452,10 +461,10 @@ namespace KeePassGate.Store
 
             // The database's recycle bin, `STORE.md` §619: a version holding it out of reach where
             // no version in force holds it, and a start makes it where the database keeps a bin
-            // and has none.
-            // The version is part of the write, and the ceilings below refuse the write it does
+            // and has none. A keep adds a version for every bin of the stores it sets aside.
+            // The versions are part of the write, and the ceilings below refuse a write they do
             // not fit, `STORE.md` §643.
-            var madeBin = Binned(reading.RecycleBin, starts ? null : inForce, starts, key, added);
+            var madeBin = Binned(reading.RecycleBin, bins, starts ? null : inForce, starts, key, added);
 
             // A decision the store holds with no subject is carried as it is, a record of this
             // write naming its subject among them, `STORE.md` §611: the write after it reads the
@@ -691,41 +700,38 @@ namespace KeePassGate.Store
 
 
         /// <summary>
-        /// Adds to these records a version holding the database's recycle bin out of reach, where
-        /// the reading found a bin or a start makes one, no version in force holds it, and no
-        /// record added is of its object, `STORE.md` §619; answering the identifier of the bin a
-        /// start makes, or null.
+        /// Adds to these records a version holding out of reach the database's recycle bin, which
+        /// the reading found or a start makes, and every bin of the stores a keep sets aside,
+        /// where no version in force holds the group and no record added is of its object,
+        /// `STORE.md` §619; answering the identifier of the bin a start makes, or null.
         /// </summary>
+        /// <param name="beside">The groups the stores a keep sets aside hold out of reach, or null for any other write.</param>
         /// <param name="inForce">What is in force in the store written into, or null for a store a start makes.</param>
-        private static byte[] Binned(StoreRecycleBin bin, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
+        private static byte[] Binned(
+            StoreRecycleBin bin, IEnumerable<string> beside, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
         {
-            if (bin == null)
+            var making = bin != null && bin.Current == null && starts ? bin.ToMake : null;
+            var current = making != null ? Hex.Of(making) : bin == null ? null : bin.Current;
+            var groups = new HashSet<string>(beside ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
+            if (current != null)
             {
-                return null;
+                groups.Add(current);
             }
 
-            var making = bin.Current == null && starts ? bin.ToMake : null;
-            var group = making != null ? Hex.Of(making) : bin.Current;
-            if (group == null || StoreBins.HoldsOutOfReach(inForce, group))
+            groups.ExceptWith(added.Where(record => record.Kind == StoreKinds.Version)
+                .Select(record => StoreBins.GroupOf(record.Member(StoreKinds.ObjectMember))));
+            foreach (var group in groups.Where(group => !StoreBins.HoldsOutOfReach(inForce, group)))
             {
-                return null;
+                // A version of the object that stands, a release, is replaced by the bin's.
+                added.Add(StoreBins.Compose(
+                    key,
+                    inForce,
+                    group,
+                    StoreBins.Held,
+                    inForce == null ? null : inForce.VersionsOf(StoreBins.ObjectOf(group)).Select(standing => standing.Id),
+                    null));
             }
 
-            var objectText = StoreBins.ObjectOf(group);
-            if (added.Any(record => record.Kind == StoreKinds.Version
-                                    && string.Equals(record.Member(StoreKinds.ObjectMember), objectText, StringComparison.Ordinal)))
-            {
-                return null;
-            }
-
-            // A version of the object that stands, a release, is replaced by the bin's.
-            added.Add(StoreBins.Compose(
-                key,
-                inForce,
-                group,
-                StoreBins.Held,
-                inForce == null ? null : inForce.VersionsOf(objectText).Select(standing => standing.Id),
-                null));
             return making;
         }
 
