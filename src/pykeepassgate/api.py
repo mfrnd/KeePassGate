@@ -13,6 +13,7 @@ made every caller drive both halves by hand would be teaching the wrong lesson.
 
 from __future__ import annotations
 
+import contextlib
 from datetime import timedelta
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from cryptography import x509
 from .client import ROOT, GateClient, NewField, Renewal, Status
 from .create_key import entry_uuid, new_create_key
 from .credentials import (
+    FILES,
     IDENTITY_FILE,
     Credentials,
     Prepared,
@@ -32,6 +34,7 @@ from .credentials import (
     load,
     prepare,
     save,
+    stored_key,
 )
 from .errors import (
     AmbiguousName,
@@ -263,7 +266,13 @@ def pair(
     not complete takes away again whatever files opening created. `allow_shared_directory` is
     passed to it, and accepts a directory other accounts can reach; see `prepare`. The directory
     is held for the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`.
-    A write that fails all the same is a `StorageError` naming the certificate the gate admits.
+    A write that fails all the same is a `StorageError` naming the certificate the gate admits, and
+    an identity there before is written back, or named as well where that fails too. An interrupt
+    in the middle of the write is raised as it came, once the identity there before is written back.
+
+    **An identity already there is written over once the operator approves**, and with it the only
+    key of its certificate, which the gate may still admit. `load` tells whether there is one, and
+    its `admission_key` is what the operator finds that certificate by.
 
     **`key_password` stores the client's key encrypted under it**: the password, as text or
     bytes, or a callable returning it, which is asked once and before the hello, since a password
@@ -296,6 +305,7 @@ def pair(
     key_password_limit(key_password)
 
     with prepare(where, allow_shared_directory=allow_shared_directory) as prepared:
+        replaced, before = stored_key(where), _whole(where)
         # Last, once nothing else can be refused before the hello, the directory among them,
         # because a callable may be asking a person.
         password = None if key_password is None else key_secret(key_password)
@@ -327,18 +337,57 @@ def pair(
             try:
                 prepared.write(fresh)
                 return load(where)
-            except StorageError as error:
-                raise _unstored(where, fresh, error, whole=prepared._written) from error
+            except BaseException as error:
+                # Ctrl+C between two of the files among them, which is raised as it came.
+                whole = prepared._written
+                back = False
+                if before is not None and not whole:
+                    with contextlib.suppress(StorageError):
+                        prepared.write(before)
+                    back = _whole(where) == before
+
+                if not isinstance(error, StorageError):
+                    raise
+
+                raise _unstored(where, fresh, error, replaced, whole=whole, back=back) from error
+
+
+def _whole(where: Path) -> dict[str, bytes] | None:
+    """The four files in a directory, or `None` where they do not load as an identity."""
+    with contextlib.suppress(StorageError, OSError):
+        load(where)
+        return {name: (where / name).read_bytes() for name in FILES}
+
+    return None
 
 
 def _unstored(
-    where: Path, fresh: dict[str, bytes], error: StorageError, *, whole: bool
+    where: Path,
+    fresh: dict[str, bytes],
+    error: StorageError,
+    replaced: str | None,
+    *,
+    whole: bool,
+    back: bool,
 ) -> StorageError:
-    """The refusal of an identity that would not store, which the gate admits by then."""
+    """The refusal of an identity that would not store, which the gate admits by then.
+
+    `replaced` is the admission key of the identity that was there, which `back` states is in place
+    again. Its only key is gone with any of the four files written over otherwise.
+    """
+    if replaced is None:
+        former = ""
+    elif back:
+        former = f". The identity there before, admission key {replaced}, is in place again"
+    else:
+        former = (
+            f". The identity there before, admission key {replaced}, was written over, and the "
+            "gate may still admit it: the operator takes its certificate away on the clients page"
+        )
     if whole:
         return StorageError(
             f"the pairing is done and its identity is stored in {where}, and then: {error}. Open "
-            "it to go on, rather than pairing again"
+            f"it to go on, rather than pairing again{former}"
         )
 
     key = admission_key_of(x509.load_pem_x509_certificate(fresh[IDENTITY_FILE]))
@@ -346,5 +395,5 @@ def _unstored(
         f"the pairing was approved and its identity could not be stored: {error}. The gate admits "
         "the certificate all the same, and the invitation is spent. Have the operator take the "
         "certificate away on the KPG tab's clients page, where the tooltip of its row shows its "
-        f"admission key, {key}, and pair again with another invitation"
+        f"admission key, {key}, and pair again with another invitation{former}"
     )

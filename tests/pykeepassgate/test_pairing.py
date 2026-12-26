@@ -55,6 +55,7 @@ from pykeepassgate.pairing import Pairing, lifetime_text
 from pykeepassgate.testing import Authority, FakeGate, Issued
 from test_api_routes import resolved
 from test_reference import operations, routing_table
+from test_renewal import bundle_for
 from timeouts import PEER_TIMEOUT
 
 TOKEN = bytes(range(32))
@@ -934,6 +935,85 @@ def test_an_approved_identity_that_will_not_store_names_what_the_gate_admits(
         assert key in str(refused.value)
         assert "the invitation is spent" in str(refused.value)
         assert list(where.iterdir()) == []
+
+
+@pytest.mark.parametrize("back", [True, False], ids=["written back", "not written back"])
+@pytest.mark.parametrize("failing", credentials_module.FILES)
+def test_a_pairing_that_will_not_store_keeps_the_identity_there_or_names_it(
+    gate: FakeGate,
+    host: Issued,
+    authority: Authority,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    failing: str,
+    back: bool,
+) -> None:
+    # Its only key went with any file written over, though the pairing gave nothing in its place.
+    where = tmp_path / "kept"
+    before = credentials_module.save(where, gate.port, bundle).admission_key
+    again = authority.issue("agent-again", ExtendedKeyUsageOID.CLIENT_AUTH, "again.pem")
+    approved = bundle_for(authority, again, "2127-01-02T03:04:05Z", client_key="0" * 64)
+    gate.handler = Gate(gate, host, bundle=approved)
+    write = credentials_module._write
+    files = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    failures: list[Path] = []
+
+    def full(path: Path, descriptor: int, content: bytes) -> None:
+        if path == where / failing and not (back and failures):
+            failures.append(path)
+            os.ftruncate(descriptor, 0)
+            raise StorageError(f"{path} could not be written: no space")
+        write(path, descriptor, content)
+
+    monkeypatch.setattr(credentials_module, "_write", full)
+
+    with pytest.raises(StorageError, match="no space") as refused:
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    assert credentials_module.admission_key_of(again.certificate) in str(refused.value)
+    assert f"admission key {before}, {'is in place again' if back else 'was written over'}" in str(
+        refused.value
+    )
+    if back:
+        assert {name: (where / name).read_bytes() for name in files} == files
+
+
+@pytest.mark.parametrize("last", credentials_module.FILES[:3])
+def test_an_interrupt_between_the_files_of_a_pairing_keeps_the_identity_there(
+    gate: FakeGate,
+    host: Issued,
+    authority: Authority,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    last: str,
+) -> None:
+    # Part of each identity stayed, with neither key named.
+    where = tmp_path / "kept"
+    credentials_module.save(where, gate.port, bundle)
+    again = authority.issue("agent-again", ExtendedKeyUsageOID.CLIENT_AUTH, "again.pem")
+    approved = bundle_for(authority, again, "2127-01-02T03:04:05Z", client_key="0" * 64)
+    approved["gateKey"] = base64.b64encode(b"another gate key".ljust(32)).decode()
+    gate.handler = Gate(gate, host, bundle=approved)
+    write = credentials_module._write
+    files = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    interrupted: list[Path] = []
+
+    def pressed(path: Path, descriptor: int, content: bytes) -> None:
+        write(path, descriptor, content)
+        if path == where / last and not interrupted:
+            interrupted.append(path)
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(credentials_module, "_write", pressed)
+
+    with pytest.raises(KeyboardInterrupt):
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    assert interrupted
+    assert {name: (where / name).read_bytes() for name in files} == files
+    assert api.load(where)
 
 
 def test_an_interrupt_while_the_operator_reads_ends_the_pairing_with_nothing_kept(

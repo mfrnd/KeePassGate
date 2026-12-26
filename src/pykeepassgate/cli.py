@@ -1877,6 +1877,10 @@ def _pair(arguments: argparse.Namespace) -> int:
         if key_password is None:
             return 2
 
+    # Read before the identity there is written over, since only its key names the row of the
+    # clients page afterwards.
+    replaced = stored_key(_where(arguments))
+
     credentials = api.pair(
         port=arguments.port,
         invitation=invitation,
@@ -1893,7 +1897,7 @@ def _pair(arguments: argparse.Namespace) -> int:
 
     _emit(
         arguments,
-        _stored(credentials),
+        _stored(credentials) | {"replaced": replaced},
         [
             f"paired as {credentials.subject} with database {credentials.database}",
             # The key the record names this client by, as the gate handed it over and as it is
@@ -1909,6 +1913,14 @@ def _pair(arguments: argparse.Namespace) -> int:
             # What the operator picked, which is not always the lifetime that was asked for.
             f"expires: {credentials.expires}",
             f"stored in {credentials.directory}",
+            *(
+                []
+                if replaced is None
+                else [
+                    f"replaced the identity there, admission key {replaced}, which the gate may "
+                    "still admit: the operator takes its certificate away on the clients page"
+                ]
+            ),
         ],
     )
     return 0

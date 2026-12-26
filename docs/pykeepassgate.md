@@ -114,9 +114,18 @@ gate has answered, the invitation is spent and the record is written, and an ide
 be stored cannot be asked for again. A directory that cannot be made or written to, or a file name
 taken by a link or by anything but a regular file, is refused with `StorageError`, and nothing is
 spent. A write that fails all the same, on a disk that filled meanwhile, is a `StorageError` naming
-the certificate the gate then admits, for the operator to take away. A hard link at a file's name is
-a link as well, and a file already there that another account owns is refused too, where the
-platform has owners. A file already there is narrowed to its owner before the key goes into it.
+the certificate the gate then admits, for the operator to take away. An identity that was there
+before is written back, and where that fails too, the message names its certificate as well. Ctrl+C
+in the middle of the write has it written back too, and prints `interrupted` alone. A hard link at a
+file's name is a link as well, and a file already there that another account owns is refused too,
+where the platform has owners. A file already there is narrowed to its owner before the key goes
+into it.
+
+**An identity already in the directory is written over once the operator approves**, and the gate
+may still admit its certificate, with nobody holding the key. `pair` names the admission key of the
+certificate it replaced, for the operator to take it away on the Clients page. A program reads that
+key before it pairs, `load(directory).admission_key`. A second program on the account pairs under a
+profile of its own. `revoke` before pairing again leaves nothing behind.
 
 **So is a directory another account can reach**, where the platform has file modes: one that already
 existed and belongs to another account, or that another account may write to. That account could

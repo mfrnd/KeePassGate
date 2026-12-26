@@ -356,6 +356,27 @@ def test_pairing_says_what_was_approved_and_where_it_was_stored(
     assert INVITATION not in json.dumps(shown)
 
 
+def test_pairing_names_the_certificate_of_the_identity_it_replaced(
+    kept: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Its only key goes, and nothing named the certificate the gate went on admitting.
+    from test_pairing import INVITATION, Gate
+
+    before = credentials_module.load(kept).admission_key
+    gate.handler = Gate(gate, gate.host_certificate, bundle=bundle)
+    pairing = ["pair", "--port", str(gate.port), "--name", "agent-invented"]
+    pairing += ["--invitation", INVITATION, "--directory", str(kept)]
+
+    assert cli.main(pairing) == 0
+    assert f"admission key {before}, which the gate may still admit" in capsys.readouterr().out
+
+    assert cli.main([*pairing, "-o", "json"]) == 0
+    assert printed(capsys)["replaced"] == credentials_module.load(kept).admission_key
+
+
 def test_revoke_says_what_it_gave_up(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
