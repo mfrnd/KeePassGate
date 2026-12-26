@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import hashlib
 import io
 import json
@@ -584,9 +585,7 @@ def test_the_warning_is_pythons_own_and_a_filter_silences_it(
     assert "OutputEncodingWarning" not in capsys.readouterr().err
 
 
-def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself() -> None:
     shown = io.StringIO()
     cli._warned("decodes otherwise", cli.OutputEncodingWarning, "cli.py", 1, shown)
     assert shown.getvalue() == "OutputEncodingWarning: decodes otherwise\n"
@@ -597,9 +596,37 @@ def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself(
 
     cli._warned("cannot be written", UserWarning, "cli.py", 1, Gone())
 
-    # No standard error at all, as under `pythonw`. cspell:ignore pythonw
+
+# A process started with no console has neither stream: cspell:ignore pythonw
+@pytest.mark.parametrize("output", ["plain", "json"])
+def test_a_command_that_worked_with_no_standard_output_exits_with_0(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch, output: str
+) -> None:
+    # As under `pythonw`. The entry is made by then, and a failure would have a script make it
+    # again.
+    answering(gate, {"uuid": UUID})
+    monkeypatch.setattr("sys.stdout", None)
+
+    assert cli.main(["add", "--title", "x", "--directory", str(kept), "-o", output]) == 0
+    assert sys.stdout is None
+
+
+@pytest.mark.parametrize(
+    "arguments", [["field", UUID, "Password"], ["field"]], ids=["a refusal", "a wrong argument"]
+)
+def test_a_failure_with_no_standard_error_leaves_standard_output_empty(
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    arguments: list[str],
+) -> None:
+    # `$(pykeepassgate field ... 2>&-)`, where a script takes standard output for the value.
     monkeypatch.setattr("sys.stderr", None)
-    cli._warned("nowhere to go", UserWarning, "cli.py", 1)
+
+    with contextlib.suppress(SystemExit):
+        assert cli.main([*arguments, "--directory", str(kept)]) == 1
+
+    assert capsys.readouterr().out == ""
 
 
 @pytest.mark.skipif(os.name != "nt", reason="a console decodes with a code page on Windows")

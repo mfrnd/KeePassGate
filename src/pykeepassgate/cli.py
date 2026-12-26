@@ -105,11 +105,19 @@ class OutputEncodingWarning(UserWarning):
 
 def main(argv: list[str] | None = None) -> int:
     """Run one command and return what the shell should see."""
-    _encoded_streams()
-    # A warning is shown as a failure is, its class and its sentence on standard error, rather
-    # than with the file and line Python names by default, which are about this program and not
-    # about anything the person running it can change. Python's own display is back afterwards.
-    with warnings.catch_warnings():
+    # A process may have no standard output or error, as under `pythonw`, and Python then holds
+    # `None` for it. The null device stands in: `print` given `None` writes to standard output,
+    # so a failure's sentence would reach a script as the value it asked for.
+    with (
+        Path(os.devnull).open("w", encoding="utf-8") as null,
+        contextlib.redirect_stdout(sys.stdout or null),
+        contextlib.redirect_stderr(sys.stderr or null),
+        warnings.catch_warnings(),
+    ):
+        _encoded_streams()
+        # A warning is shown as a failure is, its class and its sentence on standard error, rather
+        # than with the file and line Python names by default, which are about this program and not
+        # about anything the person running it can change. Python's own display is back afterwards.
         warnings.showwarning = _warned
         return _command(argv)
 
@@ -318,17 +326,13 @@ def _warned(
 ) -> None:
     """Show a warning as the command line shows a failure: its class and its sentence.
 
-    Written where Python's own display writes, and failing as quietly: with no standard error, as
-    under `pythonw`, or a standard error that cannot be written, nothing is shown.
+    Written where Python's own display writes, and failing as quietly: with a standard error that
+    cannot be written, nothing is shown.
     """
     # Python's display is handed where the warning was raised, which is this program's business.
     del filename, lineno, line
-    stream = sys.stderr if file is None else file
-    if stream is None:
-        return
-
     try:
-        stream.write(f"{category.__name__}: {message}\n")
+        (file or sys.stderr).write(f"{category.__name__}: {message}\n")
     except OSError:
         return
 
