@@ -336,14 +336,15 @@ def test_every_placeholder_keepass_replaces_and_this_does_not_is_refused(placeho
     value = placeholder if placeholder.endswith("}") else placeholder + "/x/}"
     entry = Entry.read(answer(SERVICE, {"Title": "Invented Service"}))
 
-    with pytest.raises(Unresolved, match="KeePass replaces and this client does not"):
+    with pytest.raises(Unresolved, match="is a placeholder this client does not follow here"):
         refs.resolve(Database([]), entry, "a" + value.lower() + "b")
 
 
 def test_the_plugin_refuses_to_store_the_placeholders_this_refuses_to_follow() -> None:
-    # The two lists are the same strings but for these: `{S:` is followed here, a new password is
-    # refused here by what both of its forms begin with, and the plugin makes the forms of a
-    # reference out of the letters. So a string lost from either list fails here.
+    # The two lists are the same strings but for these: `{S:` is followed here but for the plugin's
+    # own names, a new password is refused here by what both of its forms begin with, and the
+    # plugin makes the forms of a reference out of the letters. So a string lost from either list
+    # fails here.
     path = REPOSITORY / "src" / "KeePassGate" / "Pipeline" / "Placeholders.cs"
     if not path.exists():  # pragma: no cover, only outside the repository
         pytest.skip(f"no list at {path} to hold this list to")
@@ -351,17 +352,17 @@ def test_the_plugin_refuses_to_store_the_placeholders_this_refuses_to_follow() -
     listed = set(re.findall(r'"([A-Z{][A-Z0-9_:}-]+)"', path.read_text("utf-8")))
 
     assert listed ^ set(refs.REFUSED) == {
-        "{S:", "{NEWPASSWORD", "{NEWPASSWORD}", "{NEWPASSWORD:",
+        "{S:", "{S:KPG.", "{NEWPASSWORD", "{NEWPASSWORD}", "{NEWPASSWORD:",
         "{REF:", "".join(refs.WANTED) + "I", "".join(refs._SEARCHES) + "I",
     }
 
 
 def test_a_placeholder_a_replacement_made_is_refused_for_what_it_is() -> None:
     # KeePass handles `{C:` before the entry's strings, so one an earlier replacement made is left
-    # as text there: refused all the same, but not by saying KeePass replaces it.
+    # as text there: refused all the same.
     entry = Entry.read(answer(SERVICE, {"Title": "Invented Service", "Brace": "{"}))
 
-    with pytest.raises(Unresolved, match="after a replacement, which may have made it"):
+    with pytest.raises(Unresolved, match="is a placeholder this client does not follow here"):
         refs.resolve(Database([]), entry, "{S:Brace}C:an invented comment}")
 
 
@@ -373,7 +374,7 @@ def test_a_placeholder_the_strings_made_is_refused_before_any_reference_is_follo
     database = Database([lending])
     entry = Entry.read(answer(SERVICE, {"Title": "UID}"}))
 
-    with pytest.raises(Unresolved, match="after a replacement"):
+    with pytest.raises(Unresolved, match="is a placeholder this client does not follow here"):
         refs.resolve(database, entry, "{U{TITLE} {REF:P@I:" + VAULT + "}")
 
     assert database.asked == [], "no other entry was read"
@@ -387,7 +388,7 @@ def test_a_placeholder_a_reference_made_is_refused_for_what_it_is(placeholder: s
     database = Database([{"uuid": VAULT, "fields": {"Title": "{"}}])
     entry = Entry.read(answer(SERVICE, {"Title": "Invented Service"}))
 
-    with pytest.raises(Unresolved, match="after a replacement"):
+    with pytest.raises(Unresolved, match="is a placeholder this client does not follow here"):
         refs.resolve(database, entry, "{REF:T@I:" + VAULT + "}" + placeholder)
 
 

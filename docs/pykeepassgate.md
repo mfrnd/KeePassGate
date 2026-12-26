@@ -704,8 +704,9 @@ change, `resolve_entry` is the call to use, since its `protected` is true for su
   one in the recycle bin, which the API does not serve though KeePass follows a reference into it,
   and one it may not reach alike;
 - any other placeholder KeePass replaces, from `{UUID}` and `{URL:HOST}` to `{CMD:...}` and
-  `{NEWPASSWORD}`, which `refs.REFUSED` lists, and one of those that an earlier replacement made,
-  which KeePass replaces or leaves by where in its order that placeholder is handled;
+  `{NEWPASSWORD}`, which `refs.REFUSED` lists, whether the value held it or an earlier replacement
+  made it. The start of a placeholder that takes parameters is enough, so `{C:` left open is
+  refused although KeePass leaves it as text;
 - references that go round in a circle, or twelve deep, where KeePass gives up at the deepest level
   and answers that value as empty, keeping the text around it, which this refuses whole;
 - a call that takes more than five seconds of processor time, `refs.SECONDS`, or goes through more

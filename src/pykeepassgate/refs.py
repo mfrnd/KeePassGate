@@ -96,14 +96,16 @@ WANTED = {"T": TITLE, "U": USERNAME, "P": PASSWORD, "A": URL, "N": NOTES}
 # cspell:ignore APPDIR DIRSEP DOCDIR GOOGLECHROME GROUPPATH HMACOTP INTERNETEXPLORER PICKCHARS
 # cspell:ignore PICKPASSWORDCHARS RMVSCM SELPATH TIMEOTP USERINFO
 
-#: Every placeholder KeePass 2.61.1 replaces that this does not follow, read off `SprEngine`,
+#: Every placeholder KeePass replaces that this does not follow, read off `SprEngine`,
 #: `EntryUtil` and `AppLocator`, and the start of each one that takes parameters. Some answer out
 #: of what this client cannot see: the machine KeePass runs on, its clock, its clipboard, the group
 #: selected in its window. Some act rather than answer: running a command, generating a password,
 #: showing a dialog, setting the clipboard. And the rest, an entry's identifier, the parts of its
 #: URL, its group, a comment or a text transformation, are outside what this was given to follow.
+#: A string whose name begins `KPG.` is the plugin's own, which the gate hands out to nobody.
 #: Each is refused rather than left as text KeePass would have changed.
 REFUSED = (
+    "{S:KPG.",
     "{C:",
     "{CMD:",
     "{T-CONV:",
@@ -465,9 +467,9 @@ class _Resolution:
         _refuse(text, REFUSED)
         stored = text
         text = self._strings(text, entry, level)
-        _refuse(text, LATE, made=True)
+        _refuse(text, LATE)
         text = self._references(text, stored, level)
-        _refuse(text, LATE, made=True)
+        _refuse(text, LATE)
 
         self._characters += len(text)
         if self._characters > CHARACTERS:
@@ -682,13 +684,11 @@ def _upper(letter: str) -> str:
     return letter.upper() if letter.isascii() else letter
 
 
-def _refuse(text: str, refused: tuple[str, ...], made: bool = False) -> None:
-    """Raise for the first placeholder in the text KeePass would replace and this does not.
+def _refuse(text: str, refused: tuple[str, ...]) -> None:
+    """Raise for the first placeholder in the text that this does not follow.
 
-    `made` is for the checks after a replacement, where a placeholder may have been made by one:
-    KeePass handles each placeholder at one step of its order, and replaces one made after that
-    step no more, so whether it would is a question of where the step falls, and the refusal says
-    so rather than claiming KeePass replaces it.
+    A placeholder that takes parameters is found by its start alone, so a text that only begins
+    like one, such as `{C:` left open, is refused as well although KeePass leaves it.
     """
     folded = _fold(text)
     for placeholder in refused:
@@ -696,15 +696,7 @@ def _refuse(text: str, refused: tuple[str, ...], made: bool = False) -> None:
         if at >= 0:
             spelled = text[at : at + len(placeholder)]
             named = spelled if spelled.endswith("}") else spelled + "...}"
-            if made:
-                raise Unresolved(
-                    f"{named} is a placeholder this client does not follow, and it is here after "
-                    "a replacement, which may have made it: whether KeePass would still replace "
-                    "it depends on where in its own order that placeholder is handled, so this "
-                    "value cannot be given as KeePass would give it"
-                )
-
             raise Unresolved(
-                f"{named} is a placeholder KeePass replaces and this client does not, so this "
-                "value cannot be given as KeePass would give it"
+                f"{named} is a placeholder this client does not follow here, and KeePass may "
+                "replace it, so this value cannot be given as KeePass would give it"
             )
