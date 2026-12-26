@@ -74,6 +74,9 @@ namespace KeePassGate.Ui
         /// </summary>
         private int _band = Spacing.Gap;
 
+        /// <summary>Whether a record landed under an open picker, so that the picker's close reads again.</summary>
+        private bool _landed;
+
         /// <summary>The masks' own font, built again whenever the panel's changes.</summary>
         private Font _monospace;
 
@@ -400,10 +403,12 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// Asked when a record lands, which is when a pairing may have named a profile, and a
         /// write of the plugin's own may have brought versions of the node's rules. Public for the
-        /// reason `SetGrant` is.
+        /// reason `SetGrant` is. A picker keeps its rows until it closes, and the reading waits for
+        /// that.
         /// </remarks>
         public void Resync()
         {
+            _landed = Picking;
             if (Picking || _again == null)
             {
                 return;
@@ -1509,6 +1514,10 @@ namespace KeePassGate.Ui
                         {
                             keys.Dispose();
                             work();
+                            if (_landed)
+                            {
+                                Resync();
+                            }
                         }
                         catch (Exception error) when (Expected.OfUserInterface(error))
                         {
