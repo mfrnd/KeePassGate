@@ -397,7 +397,7 @@ namespace KeePassGate.Tests
                 Assert.That(list.Items.Cast<string>(), Is.EqualTo(rows.Select(ReleaseBinsForm.Named)));
                 var release = ControlTree.FindByName<Button>(form, GateTab.ReleaseBinsConfirmButtonName);
                 Assert.That(release.Enabled, Is.False, "nothing ticked");
-                Assert.That(form.AcceptButton, Is.Null, "Enter releases nothing");
+                Assert.That(form.AcceptButton, Is.Null, "Enter in the list releases nothing");
                 Assert.That(form.CancelButton, Is.SameAs(ControlTree.FindByName<Button>(form, GateTab.ReleaseBinsCancelButtonName)));
 
                 form.Tick(1);
@@ -440,6 +440,9 @@ namespace KeePassGate.Tests
                     Assert.That(inside.Right, Is.LessThanOrEqualTo(room.Width), name + " is off the side at " + scaling);
                     Assert.That(inside.Bottom, Is.LessThanOrEqualTo(room.Height), name + " is off the bottom at " + scaling);
                 }
+
+                var list = ControlTree.FindByName<CheckedListBox>(form, GateTab.ReleaseBinsListName);
+                Assert.That(list.ClientSize.Height / list.ItemHeight, Is.GreaterThanOrEqualTo(8), "rows in view at " + scaling);
 
                 var consequence = ControlTree.FindByName<Label>(form, "KpgReleaseBinsConsequence");
                 Assert.That(consequence.Height, Is.GreaterThan(consequence.Font.Height), "the sentences wrap rather than widen the dialog");
