@@ -84,7 +84,10 @@ namespace KeePassGate.Ui
             get { return Group > 1; }
         }
 
-        /// <summary>What the gate grants the profile at the node once OK is written, as a mask.</summary>
+        /// <summary>
+        /// What the gate grants the profile at the node once OK is written, as a mask, by the
+        /// versions the row shows: a version that arrived since the press can leave less.
+        /// </summary>
         public string Granted { get; private set; }
 
         /// <summary>
@@ -218,7 +221,8 @@ namespace KeePassGate.Ui
     /// records, and a rule removed where nothing arrives keeps a row with no letter until the
     /// dialog closes, so that every change waiting for OK has a row. A press OK would write
     /// nothing for holds no change and leaves the row as the store gives it, which is also how a
-    /// press that undoes an earlier press of the same row takes that change away.
+    /// press that undoes an earlier press of the same row takes that change away. A version that
+    /// arrived since the press is not on the row, `STORE.md` §629.
     ///
     /// **A press is kept per profile, the last taking the place of the presses before it**, so a
     /// rule chosen after the versions of a rule were removed down to a single row writes a single

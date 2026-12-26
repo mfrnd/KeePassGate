@@ -4856,7 +4856,9 @@ stands beside the new version, and the gate grants what both allow until the ope
 version (§657). That is §610: records made apart give the narrower answer, and a change the operator
 never saw is not overruled by a press made before it arrived. While the dialog stands, the tab reads
 the store again where a record lands: a row the operator did not touch follows the store, and a row
-the operator touched keeps its press and the versions it named. It rules out a version composed at
+the operator touched keeps its press and the versions it named. A touched row does not show a
+version that arrived since: the gate grants less than the row shows then, and the tab opened again
+shows every version. It rules out a version composed at
 OK against whatever stands then. *Held by* `GrantSheetTests`, `RuleActsTests` and
 `GrantEditorInRealDialogsTests`.
 
