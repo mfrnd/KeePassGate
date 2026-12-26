@@ -934,6 +934,30 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_choice_on_a_client_s_menu_reaches_the_client_a_renewal_moved_to_another_row()
+        {
+            var first = Record("agent-fictitious", "ops");
+            var renewed = Renewal(first);
+            var revoked = new List<string>();
+
+            using (var list = new ClientList(key =>
+                   {
+                       revoked.Add(key);
+                       return null;
+                   }, Allows, Allows))
+            {
+                list.Fill(new AdmissionListing(new[] { first }, true), null, null, null);
+                var opened = list.Rows[0];
+
+                // The renewal lands under the open menu, and the client gives the first up.
+                list.Fill(new AdmissionListing(new[] { renewed }, true), null, null, null);
+                list.Choose(list.Menu.Items[ClientList.RevokeItemName], opened);
+
+                Assert.That(revoked, Is.EqualTo(new[] { first.ClientKey }));
+            }
+        }
+
+        [Test]
         public void An_earlier_certificate_is_indented_by_the_page_s_scaled_gap()
         {
             var first = Record("agent-fictitious", "ops");

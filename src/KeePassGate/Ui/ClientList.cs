@@ -308,11 +308,8 @@ namespace KeePassGate.Ui
 
         private IDictionary<string, ClientReach> _reaches;
 
-        /// <summary>
-        /// The row the menu was opened on, by <see cref="ClientListRow.Id"/>, so that a choice acts
-        /// on that row whatever a redraw has done to the rows meanwhile.
-        /// </summary>
-        private string _menuRow;
+        /// <summary>The row the menu was opened on, as it was then.</summary>
+        private ClientListRow _menuRow;
 
         /// <summary>What was chosen while the menu was open, acted on once it has closed.</summary>
         private ToolStripItem _chosen;
@@ -1477,7 +1474,7 @@ namespace KeePassGate.Ui
             _allowItem.Available = Answerable(listed);
             _allowItem.Enabled = answer != null;
             _commandsSeparator.Available = _revokeItem.Available || _takeAwayItem.Available || _allowItem.Available;
-            _menuRow = listed.Id;
+            _menuRow = listed;
             return true;
         }
 
@@ -1570,21 +1567,12 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The place in the list of the row of this <see cref="ClientListRow.Id"/>, or -1.
-        /// </summary>
-        private int RowOf(string id)
-        {
-            return _rows.FindIndex(row => string.Equals(row.Id, id, StringComparison.Ordinal));
-        }
-
-        /// <summary>
-        /// Acts on what was chosen, in the message after the menu closed, on the row it was opened
-        /// on, wherever that row is now.
+        /// Acts on what was chosen, in the message after the menu closed.
         /// </summary>
         private void OnMenuClosed(object sender, ToolStripDropDownClosedEventArgs e)
         {
             var chosen = _chosen;
-            var id = _menuRow;
+            var opened = _menuRow;
             _chosen = null;
 
             if (chosen != _allowItem && chosen != _revokeItem && chosen != _takeAwayItem)
@@ -1592,22 +1580,31 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            Later("a choice from a client's menu could not be carried out", () =>
+            Later("a choice from a client's menu could not be carried out", () => Choose(chosen, opened));
+        }
+
+        /// <summary>
+        /// Carries out a choice made on the menu of a row: on that row's certificate, or on its
+        /// client, wherever either is listed now. A renewal that lands under the open menu puts
+        /// another certificate on the client's own row.
+        /// </summary>
+        internal void Choose(ToolStripItem chosen, ClientListRow opened)
+        {
+            if (chosen == _takeAwayItem)
             {
-                var row = RowOf(id);
-                if (chosen == _allowItem)
-                {
-                    AllowRenewal(row);
-                }
-                else if (chosen == _takeAwayItem)
-                {
-                    TakeAway(row);
-                }
-                else
-                {
-                    Revoke(row);
-                }
-            });
+                TakeAway(_rows.FindIndex(row => string.Equals(row.Id, opened.Id, StringComparison.Ordinal)));
+                return;
+            }
+
+            var client = _rows.FindIndex(row => row.Own && string.Equals(row.ClientKey, opened.ClientKey, StringComparison.Ordinal));
+            if (chosen == _allowItem)
+            {
+                AllowRenewal(client);
+            }
+            else
+            {
+                Revoke(client);
+            }
         }
 
         /// <summary>
