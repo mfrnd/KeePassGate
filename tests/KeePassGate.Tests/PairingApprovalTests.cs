@@ -5410,6 +5410,7 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Refused));
             Assert.That(audit.Entries, Is.Empty);
+            Assert.That(_log.Warnings.Select(entry => entry.Message), Has.None.Contains("closed unanswered"));
         }
 
         [Test]

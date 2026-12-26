@@ -359,8 +359,7 @@ namespace KeePassGate.Ui
 
             _showing = null;
             _showingFor = null;
-            _log.Warn("KeePass locked while a request was in front of the operator, so it was closed unanswered");
-            Withdraw(showing, databaseClosed: false);
+            Withdraw(showing, databaseClosed: false, "KeePass locked while a request was in front of the operator, so it was closed unanswered");
         }
 
         /// <summary>
@@ -391,9 +390,7 @@ namespace KeePassGate.Ui
 
             _showing = null;
             _showingFor = null;
-            _log.Warn("a database closed while a request about it was in front of the operator, so it was " +
-                      "closed unanswered");
-            Withdraw(showing, databaseClosed: true);
+            Withdraw(showing, databaseClosed: true, "a database closed while a request about it was in front of the operator, so it was closed unanswered");
         }
 
         /// <summary>
@@ -405,11 +402,17 @@ namespace KeePassGate.Ui
         /// class remarks set out: at KeePass's exit, nothing waits for that thread. Only once,
         /// since a dialog is withdrawn once and the line goes with it.
         /// </remarks>
-        private void Withdraw(ApprovalDialog showing, bool databaseClosed)
+        private void Withdraw(ApprovalDialog showing, bool databaseClosed, string line)
         {
             var unanswered = _unanswered;
             _unanswered = null;
-            if (showing.Withdraw(databaseClosed) && unanswered != null)
+            if (!showing.Withdraw(databaseClosed))
+            {
+                return;
+            }
+
+            _log.Warn(line);
+            if (unanswered != null)
             {
                 unanswered();
             }
@@ -467,9 +470,9 @@ namespace KeePassGate.Ui
             var waiting = Stopwatch.StartNew();
             if (!Monitor.TryEnter(_screen, wait))
             {
-                _log.Warn("another request was already in front of the operator, so this " + what +
-                          " waited and gave up");
-                return unavailable("another request is already being decided");
+                _log.Warn("another request kept the screen until the wait for it ran out, so this " + what +
+                          " was never shown");
+                return unavailable("another request is still being answered");
             }
 
             try
