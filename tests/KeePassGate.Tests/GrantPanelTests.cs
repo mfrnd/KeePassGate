@@ -249,6 +249,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_rule_chosen_for_a_rule_that_has_several_versions_by_then_is_refused()
+        {
+            var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", "row:RL")), null);
+            using (var panel = new GrantPanel(sheet, GrantTab.GroupScope, null, null, null))
+            {
+                Assert.That(panel.SetGrant("reader", "CR......"), Is.EqualTo(GrantTab.SeveralVersions));
+                Assert.That(sheet.Rows.Any(row => row.Changed), Is.False);
+            }
+        }
+
+        [Test]
         public void A_lost_version_in_a_group_is_removed_by_its_X_and_takes_no_rule()
         {
             var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", null)), null);

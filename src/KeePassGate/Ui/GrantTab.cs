@@ -333,6 +333,9 @@ namespace KeePassGate.Ui
         /// <summary>What a second rule chosen for a profile the table shows is answered with.</summary>
         public const string AlreadyShown = "This profile has a row in the table already.";
 
+        /// <summary>What a rule chosen for a profile whose rule has several versions by then is answered with.</summary>
+        public const string SeveralVersions = "This rule has several versions now. A rule can be chosen once a single row is left.";
+
         /// <summary>What a rule chosen with no profile is answered with.</summary>
         public const string NameTheProfile = "Name the profile of the rule.";
 

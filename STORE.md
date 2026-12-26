@@ -6345,8 +6345,8 @@ stands for and what each press hands to OK, with no window in it: a rule of the 
 rule arriving from above, in force or refused by the box, the limit row under a profile that
 the node cuts, a row for each standing version of a rule in several versions in the order of
 their masks, a lost row, missing or unreadable, and a rule for a name the database no longer
-names. It takes a rule
-chosen on a row of the node's own, on an inherited row and on a lost row that stands alone,
+names. A rule is
+offered on a row of the node's own, on an inherited row and on a lost row that stands alone,
 and none on a row of a group but where no version of the group reads; every row carries the X
 but an inherited row and the last version that reads beside a lost version, whose removal no
 write could make; the X on a limit
