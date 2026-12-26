@@ -6498,9 +6498,14 @@ and on real files, where the copy that removed a narrowed rule's new version and
 script ended wider (`measured-store-as-a-whole` 2.4; `measured-decided-store` 5).
 
 **Every deletion record is removed while a loss of both carriers stands, and a stale copy is then
-synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothing. *What happens:*
+synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothing; or an export of
+selected entries as KeePass XML that fails, since KeePass clears the open database's deletion
+records before that export writes and puts them back only once it has written (read off KeePass
+2.62), and the next save writes the file without them. *What happens:*
 the older rule is back. Sealing the store again before the stale copy arrives does not help: the
-node inherits after the press and gives what the older rule gave after the merge. *What covers
+node inherits after the press and gives what the older rule gave after the merge. With no stale
+copy at all, a store stopped only for a deletion record reads as whole once the records are gone,
+and the lost decision counts for nothing (reasoning). *What covers
 it:* nothing in the store. The mark that the design paper put on a ruled node held this replay,
 and the mark is left out (§612). Database Maintenance is named as unsupported (§637). No write is
 refused while the window is open (§626): the next write of the plugin's own writes back the
