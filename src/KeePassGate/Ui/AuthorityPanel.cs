@@ -119,10 +119,14 @@ namespace KeePassGate.Ui
         private string _judgedBy;
 
         /// <summary>
-        /// The digest of the authority the invitation band was last drawn against, or null for
-        /// none, kept so that the band can follow the clock without reading the database again.
+        /// The digest of the authority the gate resolves a code against, or null for none, kept so
+        /// that the invitation band can follow the clock without reading the database again. While
+        /// a change to the authority waits for OK it is the authority read before that change.
         /// </summary>
         private string _offered;
+
+        /// <summary>Whether the store as the dialog holds it has an authority to pair with.</summary>
+        private bool _authorityHeld;
 
         /// <summary>
         /// Why the store keeps the invite button off, as the band over it states it, or null: a
@@ -1517,8 +1521,13 @@ namespace KeePassGate.Ui
                 // against one of the things it can say missed the other two, and the case it missed
                 // by name was a deleted authority, where the box kept a code for something that no
                 // longer exists.
-                _offered = reading != null && reading.IsPresent ? reading.Material.AuthorityDigest : null;
-                WithdrawForProfiles();
+                _authorityHeld = reading != null && reading.IsPresent;
+                if (!AuthorityIsWaiting)
+                {
+                    _offered = _authorityHeld ? reading.Material.AuthorityDigest : null;
+                }
+
+                WithdrawBeforeAChange();
                 ShowOutstanding(OutstandingCodes(DateTimeOffset.UtcNow));
             }
             catch (Exception error) when (Expected.OfCustomData(error)
@@ -1617,7 +1626,7 @@ namespace KeePassGate.Ui
         ///
         /// The authority comes first, because it is the one that stops a code resolving at all.
         ///
-        /// **A profile edit over a code still out is worded for that code.** The edit takes back
+        /// **A change waiting over a code still out is worded for that code.** The change takes back
         /// the code made on this dialog, and a code from an accepted dialog stays good, so whatever
         /// is still out is the second kind, and a program can pair with it before OK. Telling the
         /// operator to press OK and reopen the dialog to pair, over that code's countdown, denied
@@ -1625,8 +1634,13 @@ namespace KeePassGate.Ui
         /// </remarks>
         private string InviteNotice(bool codeOut)
         {
-            // Against what the dialog is holding, as `_offered` was read: a change that leaves an
-            // authority is one to pair with once OK has landed it, and a delete is not.
+            if (codeOut && _storeNotice == null && (AuthorityIsWaiting || ProfilesAreWaiting))
+            {
+                return GateTab.PendingCodeOutNotice;
+            }
+
+            // Against what the dialog is holding: a change that leaves an authority is one to pair
+            // with once OK has landed it, and a delete is not.
             if (AuthorityIsWaiting)
             {
                 // A seal changes no authority, and over a store with none it deletes none.
@@ -1638,10 +1652,10 @@ namespace KeePassGate.Ui
 
                 if (pending != null && pending.SealWaiting)
                 {
-                    return _offered == null ? GateTab.PendingSealNoAuthorityNotice : GateTab.PendingSealNotice;
+                    return _authorityHeld ? GateTab.PendingSealNotice : GateTab.PendingSealNoAuthorityNotice;
                 }
 
-                return _offered == null ? GateTab.PendingDeleteNotice : GateTab.PendingAuthorityNotice;
+                return _authorityHeld ? GateTab.PendingAuthorityNotice : GateTab.PendingDeleteNotice;
             }
 
             // Before a profile edit, since a full store stays full at OK.
@@ -1650,17 +1664,12 @@ namespace KeePassGate.Ui
                 return _storeNotice;
             }
 
-            if (!ProfilesAreWaiting)
-            {
-                return string.Empty;
-            }
-
-            return codeOut ? GateTab.PendingProfilesCodeOutNotice : GateTab.PendingProfilesNotice;
+            return ProfilesAreWaiting ? GateTab.PendingProfilesNotice : string.Empty;
         }
 
         /// <summary>Puts the band over the invite button up to date, and hides it when empty.</summary>
         /// <remarks>
-        /// Also from <see cref="ShowOutstanding"/>, because which sentence a profile edit gets
+        /// Also from <see cref="ShowOutstanding"/>, because which sentence a change waiting gets
         /// turns on whether a code is out, and that changes on the clock as well as on a redraw.
         /// </remarks>
         private void ShowNotice(bool codeOut)
@@ -1670,21 +1679,22 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Takes back the code made on this dialog while a profile edit waits for its OK, as
-        /// Cancel takes it back, and clears it from the box.
+        /// Takes back the code made on this dialog while a profile edit or a change to the authority
+        /// waits for its OK, as Cancel takes it back, and clears it from the box.
         /// </summary>
         /// <remarks>
         /// The operator's ruling of 2026-11-08, for the reason the invite button is dead while the
         /// edit waits: a client approved for a profile the operator is part way through removing
         /// is admitted to a name OK takes off the list, where it grants nothing. The dead button
         /// stopped a new code, and a code made before the edit stayed in the box, copyable and
-        /// good, under a band telling the operator to press OK and reopen the dialog to pair. A
-        /// code made on an earlier dialog that was accepted is not this dialog's to take back.
+        /// good, under a band telling the operator to press OK and reopen the dialog to pair. Over a
+        /// change to the authority it paired a client whose certificate the same OK ends. A code
+        /// made on an earlier dialog that was accepted is not this dialog's to take back.
         /// </remarks>
-        private void WithdrawForProfiles()
+        private void WithdrawBeforeAChange()
         {
             var made = _invitations as PendingInvitations;
-            if (made == null || !ProfilesAreWaiting)
+            if (made == null || !(ProfilesAreWaiting || AuthorityIsWaiting))
             {
                 return;
             }
@@ -1693,7 +1703,7 @@ namespace KeePassGate.Ui
             {
                 _token.Text = string.Empty;
                 _log.Info("the invitation made on the " + GateName.OnATab +
-                          " tab was withdrawn: a profile edit waits for the dialog's OK");
+                          " tab was withdrawn: a change waits for the dialog's OK");
             }
         }
 
