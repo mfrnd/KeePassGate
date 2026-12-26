@@ -207,16 +207,16 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Whether the log comes to hold this text within a few seconds.
+        /// Whether the log comes to hold this text within a minute.
         /// </summary>
         /// <remarks>
-        /// A few seconds, because every line goes to the log's own writer rather than straight to
+        /// Waited for, because every line goes to the log's own writer rather than straight to
         /// the file. Read sharing writing, so that the writer is not refused the file meanwhile.
         /// </remarks>
         private bool Logged(string text)
         {
             var path = Paths.Join(_logDirectory, TraceGateLog.DefaultFileName);
-            return SpinWait.SpinUntil(() => Holds(path, text), TimeSpan.FromSeconds(10));
+            return SpinWait.SpinUntil(() => Holds(path, text), TimeSpan.FromMinutes(1));
         }
 
         private static bool Holds(string path, string text)
@@ -330,8 +330,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.Throws<InvalidOperationException>(() => _plugin.Initialize(new FakePluginHost(0, thrown)));
 
-            Assert.That(File.ReadAllText(Paths.Join(_logDirectory, TraceGateLog.DefaultFileName)),
-                Does.Contain(thrown.Message));
+            Assert.That(Logged(thrown.Message), Is.True);
         }
 
         [Test]

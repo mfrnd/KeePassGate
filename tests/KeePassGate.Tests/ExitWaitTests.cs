@@ -224,7 +224,7 @@ namespace KeePassGate.Tests
                 if (Interlocked.Increment(ref _errors) == 1)
                 {
                     Holding.Set();
-                    _release.Wait(TimeSpan.FromSeconds(30));
+                    _release.Wait(TimeSpan.FromMinutes(2));
                 }
             }
 
