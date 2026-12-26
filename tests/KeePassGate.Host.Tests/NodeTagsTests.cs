@@ -903,6 +903,16 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Two_groups_holding_the_same_never_share_a_tag()
+        {
+            var twin = _group.CloneDeep();
+            twin.Uuid = new PwUuid(true);
+            _group.ParentGroup.AddGroup(twin, true);
+
+            Assert.That(_vault.GroupTag(Uuid(twin)), Is.Not.EqualTo(GroupTag()));
+        }
+
+        [Test]
         public void A_database_saved_and_opened_again_keeps_every_tag()
         {
             // The case a tag holding the time to a fraction cannot survive: the file keeps whole

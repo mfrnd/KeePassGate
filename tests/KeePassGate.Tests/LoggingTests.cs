@@ -854,10 +854,10 @@ namespace KeePassGate.Tests
             // holding the previous file stops it being replaced, and the log goes on regardless.
             var path = Paths.Join(_directory, "gate.log");
             Grow(path, TraceGateLog.RollAt + 1);
+            var log = Opened(path);
 
             using (new FileStream(path + ".1", FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
             {
-                var log = Opened(path);
                 log.Info("one");
                 log.Info("two");
                 Written(log);
@@ -867,6 +867,18 @@ namespace KeePassGate.Tests
                     "said once rather than at every line");
                 Assert.That(_listener.Lines.Any(l => l.Contains("log file not written")), Is.False);
             }
+
+            // Set aside at the next line, and a failure after that is a new one.
+            log.Info("three");
+            Written(log);
+            Grow(path, TraceGateLog.RollAt + 1);
+            using (new FileStream(path + ".1", FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                log.Info("four");
+                Written(log);
+            }
+
+            Assert.That(_listener.Lines.Count(l => l.Contains("not set aside")), Is.EqualTo(2));
         }
 
         [Test]
