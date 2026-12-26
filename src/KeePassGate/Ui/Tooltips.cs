@@ -250,7 +250,7 @@ namespace KeePassGate.Ui
             };
         }
 
-        /// <summary>Sets a tooltip on a control, folded.</summary>
+        /// <summary>Sets a tooltip on a control, folded, and on a label its help text as well.</summary>
         public static void Set(ToolTip tips, Control control, string text)
         {
             if (tips == null || control == null)
@@ -259,6 +259,10 @@ namespace KeePassGate.Ui
             }
 
             tips.SetToolTip(control, Wrapped(text));
+            if (control is TextLabel label)
+            {
+                label.Help = text;
+            }
         }
     }
 }

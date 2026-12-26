@@ -141,6 +141,7 @@ namespace KeePassGate.Tests
                         var cell = ControlTree.FindByName<Label>(panel, row[0] + end);
                         Assert.That(cell, Is.Not.Null, "no cell called " + row[0] + end);
                         Assert.That(Tip(panel, cell), Is.EqualTo(Tooltips.Wrapped(row[1])), row[0] + end);
+                        Assert.That(cell.AccessibilityObject.Help, Is.EqualTo(row[1]), "read by a screen reader");
                     }
                 }
             }
