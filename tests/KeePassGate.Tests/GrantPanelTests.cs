@@ -251,6 +251,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Tab_leaves_the_table_instead_of_going_through_its_cells()
+        {
+            using (var panel = new GrantPanel(Sheets.Of(Rules.Stored(("reader", "row:R")), null), GrantTab.GroupScope, null, null, null))
+            {
+                Assert.That(ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName).StandardTab, Is.True);
+            }
+        }
+
+        [Test]
         public void A_rule_chosen_for_a_rule_that_has_several_versions_by_then_is_refused()
         {
             var sheet = Sheets.Of(Rules.Stored(("reader", "row:R"), ("reader", "row:RL")), null);
