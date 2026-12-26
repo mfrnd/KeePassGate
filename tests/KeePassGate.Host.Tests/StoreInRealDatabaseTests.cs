@@ -479,10 +479,10 @@ namespace KeePassGate.Host.Tests
         {
             // A change's turn on KeePass's thread, where every question used to read afresh: the
             // lookup of its node, and the client read again inside the rules, `ClientCredentials`,
-            // which asks whether the store holds the gate back. A database that keeps no recycle
+            // which asks whether the store holds the gate back. A database that names no recycle
             // bin, since a change that leaves a bin no version holds is taken back under a store
             // that holds the gate back, `STORE.md` §619, and what this counts is the turn's readings.
-            _database.Database.RecycleBinEnabled = false;
+            _database.Database.RecycleBinUuid = PwUuid.Zero;
             var entry = new PwEntry(true, true);
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "an invented service"));
             _database.RootGroup.AddEntry(entry, true);

@@ -2888,10 +2888,13 @@ names in `after` every version of the object that stands, and nothing in `lost` 
 versions a release settles. An object whose text after `bin:` is no identifier in that form is the
 object of nothing (§617).
 
-**Written at every write of the plugin's own** where the database keeps a bin, the group
-`RecycleBinUuid` names is in the tree, and no version in force holds it out of reach: a version
+**Written at every write of the plugin's own** where the group `RecycleBinUuid` names is in the
+tree and no version in force holds it out of reach, with the recycle bin switched on or off: KeePass
+leaves the group named when the switch goes off, and it still holds what was deleted into it. That
+is a version
 `bin`, under the key the write writes under, in the same write, restated by the summary entry the
-write writes. That is a pairing, a renewal, a certificate given up, the KPG tab's OK, a rule set at
+write writes. Those writes are a pairing, a renewal, a certificate given up, the KPG tab's OK, a
+rule set at
 a node dialog's OK, Seal store again, Compact store and the compaction a write makes first, and a
 change to the operator's own entries through the API, whose removal may have made the bin: there
 the version is staged after the change, in the change's own turn of the writer, and saved with it.
@@ -2904,7 +2907,8 @@ plugin's own group, or inside it, an arrangement §637 names as unsupported, is 
 store is and is not recorded.
 
 **Made with the store.** Create where it starts a store, and Start store again, in a database
-that keeps a bin and has none, make the bin as KeePass makes it, a group named Recycle Bin under
+whose recycle bin is switched on and not there yet, make the bin as KeePass makes it, a group named
+Recycle Bin under
 the root with the trash icon, auto-type and searching off and `RecycleBinChanged` as it was, and
 record it in the same write. So every copy of the database shares a recorded bin from the start,
 and the operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
@@ -5102,8 +5106,9 @@ records; no identifier and no reading depends on the order of a write's records.
 over a store in which keys are found and judged, whatever its state: whole, stopped, with or without
 room (§643), split within `StoreFormat.MaxKeys` and outdated; it is refused where no key is found,
 which Create starts, and past the ceiling on keys, where no key can be named. It goes into a group
-of the plugin's own made for it (§606). Where the database keeps a recycle bin, the write records it
-under the new key in a version of its own, and makes it first where the database has none (§619).
+of the plugin's own made for it (§606). The write records the database's recycle bin under the new
+key in a version of its own, and makes it first where the bin is switched on and not there yet
+(§619).
 **Held at the write to the keys found then**: a key found
 that it names no keep record for would stand beside the new key, so the act is left out and named.
 Every act composed under the earlier key and held beside it is left out and named, as for a key that

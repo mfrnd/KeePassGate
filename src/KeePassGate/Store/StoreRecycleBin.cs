@@ -19,15 +19,15 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The identifier of the current bin, 32 lowercase hexadecimal characters: the group the
-        /// database names as its recycle bin, where it keeps a bin and the tree holds that group.
+        /// database names as its recycle bin, switched on or off, where the tree holds that group.
         /// Null otherwise.
         /// </summary>
         public string Current { get; private set; }
 
         /// <summary>
-        /// The identifier a store started makes the bin under, where the database keeps a bin and
-        /// has none, or null: drawn once for the reading, so that every plan over it names the
-        /// same group.
+        /// The identifier a store started makes the bin under, where the recycle bin is switched
+        /// on and the tree holds none, or null: drawn once for the reading, so that every plan over
+        /// it names the same group.
         /// </summary>
         public byte[] ToMake
         {
@@ -45,7 +45,7 @@ namespace KeePassGate.Store
             return new StoreRecycleBin(Hex.Of(current), null);
         }
 
-        /// <summary>A database that keeps a bin and has none, which a store started makes under this identifier.</summary>
+        /// <summary>A database whose recycle bin is on and not there yet, which a store started makes under this identifier.</summary>
         public static StoreRecycleBin Making(byte[] toMake)
         {
             if (toMake == null)
@@ -56,7 +56,7 @@ namespace KeePassGate.Store
             return new StoreRecycleBin(null, (byte[])toMake.Clone());
         }
 
-        /// <summary>A database that keeps no bin.</summary>
+        /// <summary>A database with no bin to record and none to make.</summary>
         public static StoreRecycleBin None()
         {
             return new StoreRecycleBin(null, null);

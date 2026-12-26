@@ -71,6 +71,34 @@ namespace KeePassGate.Host.Tests
             Assert.That(OutOfReach(), Is.Empty);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_bin_switched_off_is_recorded_and_stays_out_of_reach_once_another_group_is_named(bool madeBefore)
+        {
+            // Switching the bin off in KeePass leaves the group named, with what was deleted into
+            // it. The first case records it with the store's first write, the second with a change
+            // through the API.
+            var former = new PwGroup(true, true, RecycleBins.Name, PwIcon.TrashBin);
+            _database.RootGroup.AddGroup(former, true);
+            _database.Database.RecycleBinEnabled = false;
+            _database.Database.RecycleBinUuid = madeBefore ? PwUuid.Zero : former.Uuid;
+            StoreSeeds.Authority(Store());
+            var vault = Vault();
+            if (madeBefore)
+            {
+                _database.Database.RecycleBinUuid = former.Uuid;
+                Created(vault.CreateEntry(vault.RootAlias, Named("an invented service")));
+            }
+
+            Assert.That(OutOfReach(), Is.EqualTo(new[] { Hex.Of(former.Uuid.UuidBytes) }));
+
+            var other = new PwGroup(true, true, "Another bin", PwIcon.TrashBin);
+            _database.RootGroup.AddGroup(other, true);
+            _database.Database.RecycleBinEnabled = true;
+            _database.Database.RecycleBinUuid = other.Uuid;
+            Assert.That(vault.Group(former.Uuid.ToHexString()), Is.Null);
+        }
+
         [Test]
         public void Start_store_again_makes_the_bin_where_the_database_has_none_and_records_it()
         {

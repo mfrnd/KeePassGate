@@ -262,7 +262,8 @@ getting a removed entry back is done in KeePass, where it is visible.
 single recycle bin, so when two copies of it each made a bin, a synchronize keeps one copy's choice
 and the other bin stays in the tree as an ordinary group, holding what was deleted into it. The
 plugin records the bin so that such a group stays out of reach: every write of its own records the
-group the database names as its bin, a program's removal that made the bin among them, and creating
+group the database names as its bin, with the recycle bin switched on or off and a program's
+removal that made the bin among them, and creating
 the authority, or starting the store again, makes the bin where the database uses a recycle bin and
 has no bin yet, so that every copy deletes into the same recorded bin from the start. A recorded
 group stays out of reach, with everything in it, until it is released on the Store page, and its

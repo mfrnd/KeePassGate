@@ -378,7 +378,7 @@ namespace KeePassGate.Bridge
             }
 
             var records = new HashSet<string>(reading.InForce.Records.Select(record => record.Hex), StringComparer.Ordinal);
-            var bin = database.RecycleBinEnabled ? database.RootGroup.FindGroup(database.RecycleBinUuid, true) : null;
+            var bin = KdbxVault.Bin(database, database.RootGroup);
 
             PwGroup best = null;
             var most = 0;

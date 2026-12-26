@@ -1541,13 +1541,13 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the database keeps a bin a write records and holds it, and no version in force
-        /// holds it out of reach, `STORE.md` §619.
+        /// Whether the database names a group of the tree as its bin that a write records, and no
+        /// version in force holds it out of reach, `STORE.md` §619.
         /// </summary>
         private bool Unrecorded()
         {
             var root = _database.RootGroup;
-            var bin = _database.RecycleBinEnabled ? Bin(root) : null;
+            var bin = Bin(root);
             if (!RecycleBins.Recordable(bin))
             {
                 return false;

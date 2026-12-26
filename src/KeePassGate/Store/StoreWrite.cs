@@ -692,9 +692,9 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Adds to these records a version holding the database's recycle bin out of reach, where
-        /// the database keeps a bin, no version in force holds it, and no record added is of its
-        /// object, `STORE.md` §619; answering the identifier of the bin a start makes where the
-        /// database has none, or null.
+        /// the reading found a bin or a start makes one, no version in force holds it, and no
+        /// record added is of its object, `STORE.md` §619; answering the identifier of the bin a
+        /// start makes, or null.
         /// </summary>
         /// <param name="inForce">What is in force in the store written into, or null for a store a start makes.</param>
         private static byte[] Binned(StoreRecycleBin bin, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)

@@ -38,7 +38,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The act recording the database's bin as this reading found it, or null where there is
-        /// nothing to record: the database keeps no bin or has none, no store key stands, or a
+        /// nothing to record: the database names no group of the tree, no store key stands, or a
         /// version in force holds the bin already.
         /// </summary>
         /// <remarks>
