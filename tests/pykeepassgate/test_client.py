@@ -1968,8 +1968,9 @@ def test_the_identifier_a_key_gives_is_known_before_anything_is_sent(
     assert paired.entry_uuid(key) == create_key.entry_uuid(CLIENT_KEY, key)
     assert gate.requests == []
 
-    with pytest.raises(ValueError, match="at least one character"):
-        paired.entry_uuid("")
+    for refused in ("", 7):
+        with pytest.raises(ValueError, match="at least one character"):
+            paired.entry_uuid(refused)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("given", [None, "0f1e2d3c" * 4], ids=["made here", "given"])
