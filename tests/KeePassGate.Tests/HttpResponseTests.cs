@@ -56,8 +56,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Every_refusal_that_is_worth_retrying_says_when_to_try_again()
         {
-            // RFC 9110 section 10.2.3. Decided here rather than at each of the four places that
-            // answer `503`, so that a client sees one behavior and a refusal added later cannot
+            // RFC 9110 section 10.2.3. Decided here rather than at each place that
+            // answers `503`, so that a client sees one behavior and a refusal added later cannot
             // be the one that forgets it.
             Assert.That(Write(503, HttpResponse.ErrorBody("busy"), false), Does.Contain("Retry-After: 2\r\n"));
             Assert.That(Write(503, HttpResponse.ErrorBody("locked"), false), Does.Contain("Retry-After: 2\r\n"));

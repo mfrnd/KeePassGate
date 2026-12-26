@@ -1183,7 +1183,8 @@ namespace KeePassGate.Host.Tests
                     Volatile.Read(ref decrypted),
                     Is.GreaterThan(once),
                     "a view keeps no value it read, so the asking after reads it again");
-            }            finally
+            }
+            finally
             {
                 ProtectedBinary.ExtCrypt = was;
             }

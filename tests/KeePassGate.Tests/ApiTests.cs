@@ -349,8 +349,9 @@ namespace KeePassGate.Tests
         public void Every_route_an_entry_answers_for_carries_the_entry_s_one_tag()
         {
             // A field and an attachment are not nodes of their own, so the rules answer for them
-            // by the entry and so does the tag: one condensation of everything the entry holds,
-            // whichever of its routes was asked, and the same again for the head beside each.
+            // by the entry and so does the tag: one digest of what this caller may read of the
+            // entry, whichever of its routes was asked, and the same again for the head beside
+            // each.
             _vault.Granting(_group, AllButProtected);
             _vault.CreateField(_entry, "Account", "an invented account", false, VaultAskings.Free);
             _vault.CreateAttachment(_entry, "notes.txt", Encoding.UTF8.GetBytes("invented"), VaultAskings.Free);
@@ -1777,8 +1778,8 @@ namespace KeePassGate.Tests
         public void A_listing_and_a_read_show_a_caller_the_same_of_a_protected_title_and_address(
             string listing, string lister, string reader, bool shown, bool reads)
         {
-            // The one rule for both routes: a protected title or URL is shown to a caller that
-            // holds `protected` beside `list` or beside `read` in one rule on the entry, on
+            // The one rule for a listing and a read: a protected title or URL is shown to a caller
+            // that holds `protected` beside `list` or beside `read` in one rule on the entry, on
             // whichever route its rules let it ask. So what a listing shows of the two strings is
             // what a read of the entry serves, whenever the caller may read the entry at all.
             _profiles = new[] { "lister", "reader" };
@@ -1809,7 +1810,7 @@ namespace KeePassGate.Tests
             Assert.That(read.Json.Contains("\"URL\":\"https://invented.example\""), Is.EqualTo(shown), read.Json);
             Assert.That(read.Json.Contains("\"Title\":null"), Is.EqualTo(!shown));
 
-            // The tag covers the title exactly where the two routes show it.
+            // The tag covers the title exactly where a listing and a read show it.
             _vault.Plant(_entry, "Title", "renamed by the operator");
             Assert.That(Get("/entries/" + _entry).Tag != read.Tag, Is.EqualTo(shown));
         }
