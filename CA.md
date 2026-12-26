@@ -685,10 +685,11 @@ plugin memory. While locked it is the only identity available and it can do noth
 
 A lock with no responder to answer it really is a bare connection failure. A KeePass that has never
 been unlocked since starting has minted none yet. A database holding several authorities, none of
-them kept, mints none, since minting a responder would be choosing between them, §204. And a lock at
-which a fresh responder could not be minted, while the responder held had expired, has none to
-answer with. A lock that outlasts the ninety days above answers with a responder the client refuses,
-which the client meets the same way.
+them kept, mints none, since minting a responder would be choosing between them, §204. A database
+whose store holds the gate back and gives no authority has none to mint a responder under,
+`STORE.md` §656. And a lock at which a fresh responder could not be minted, while the responder held
+had expired, has none to answer with. A lock that outlasts the ninety days above answers with a
+responder the client refuses, which the client meets the same way.
 
 ---
 

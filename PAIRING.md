@@ -108,7 +108,7 @@ sequenceDiagram
 
     Note over OP,CL: Phase 4. Approval, on the KeePass screen
     CL->>KPG: POST /pair/request + wanted profiles, and a lifetime if it wants one
-    KPG->>KPG: 503 if a dialog is open that would take the write back
+    KPG->>KPG: 503 if KeePass is busy, or a save would stop to ask
     Note right of KPG: before the dialog, so the invitation is<br/>not spent and a new hello can still work
     KPG->>OP: dialog: database, fingerprint, name, invitation id, profiles, peer, lifetime
     OP-->>KPG: approve, confirming the profiles and picking the lifetime
@@ -204,8 +204,8 @@ a save never is, `DESIGN.md` §119, and the dialog is shown only once nothing is
 this plugin is making for another client is waited for**: the request waits for it within the
 same wait it has for the screen, and answers `503 busy` only if that wait runs out first.
 **KeePass's own work is not**: its own saves, an import, XML Replace, a message box of its own or of
-Windows', its progress window, the TAN wizard and the dialogs that would take the record back are
-answered `503 busy` at once, before the dialog and again just before it would be shown. Database
+Windows' and its progress window are answered `503 busy` at once, before the dialog and again just
+before it would be shown, and the TAN wizard before the dialog. Database
 Maintenance is not among them, `STORE.md` §626.
 
 **The dialog does not take the focus, and no key approves it.** A client chooses when it comes up,
@@ -1398,8 +1398,9 @@ answer going once no admission named its certificate.
 
 The database's answer is read before the session's. The dialog is raised only while neither
 refuses, and a renewal waiting behind another of the same certificate is answered at once rather
-than kept for a second dialog, so the two meet only when a merge brings a stored answer in from
-another copy of the file. Then the stored one is what the client is told, since forever tells it
+than kept for a second dialog, so the two meet only when the file comes to hold a stored answer the
+session's was not given over, by a merge, or by opening the file again or another copy of it. Then
+the stored one is what the client is told, since forever tells it
 that nothing short of the operator allowing renewal again, or pairing again, helps. A stored until
 a date says less there: once its day begins the session's answer is told in its place,
 `409 this session`, so its `notBefore` is the moment the session's refusal takes over rather than
@@ -1411,14 +1412,15 @@ issued in its place once its record is saved; refused, with which of the four an
 refused without the dialog, by an answer given before; or unanswered.
 
 **The order is pairing's, kept exactly.** Refused with `503 busy` before anybody is disturbed while
-a dialog would take the record back, asked again once the operator has answered, then issued,
-written and saved, and only then handed over. Refused `503 busy` the second time, when KeePass is
-still busy a moment after the answer, the approval is held, as a pairing's is, keyed by the
-admission key and the lifetime as written, and the answer carries `heldUntil`: nothing is issued
-yet, the audit has its line when the write lands, and the renewal asked again before then is
-written without the dialog, **unless an answer refusing it stands by then**: a merge can bring
-one in, and so can the dialog of another renewal of the client. That answer is what the retry is
-told, as it would be told before any dialog, and the approval is let go.
+KeePass is part way through work of its own, the TAN wizard is open on the database or a save would
+stop to ask, asked again once the operator has answered, then issued, written and saved, and only
+then handed over. An entry dialog that holds an entry the write touches is met at the write. Refused
+`503 busy` the second time, when KeePass is still busy a moment after the answer, the approval is
+held, as a pairing's is, keyed by the admission key and the lifetime as written, and the answer
+carries `heldUntil`: nothing is issued yet, the audit has its line when the write lands, and the
+renewal asked again before then is written without the dialog, **unless an answer refusing it stands
+by then**: a merge can bring one in, and so can the dialog of another renewal of the client. That
+answer is what the retry is told, as it would be told before any dialog, and the approval is let go.
 
 **A held approval belongs to the request exactly as written, and not to the client.** Another
 request of the client while it is held, by another certificate of the client or by the same
@@ -1486,11 +1488,11 @@ to the writer, since what is left between the two is the same list of waits.
 
 **One renewal per client is in flight at a time.** A second renewal of a client whose first is
 still being answered, by the same certificate or another of the client's, is told `503 busy` at
-once, before anything about it is read, and the first stays in flight until its answer has been
-kept, the standing half included. So two dialogs for one client never stand at once, and the
-next renewal after the first is answered meets whatever standing answer the operator gave. A
-first renewal answered `503 busy` with `heldUntil` is answered, and its approval belongs to that
-request alone, above: another request of the client raises the dialog again. This reverses "the
+once, before the record or any answer about the client is read, and the first stays in flight until
+its answer has been kept, the standing half included. So two dialogs for one client never stand at
+once, and the next renewal after the first is answered meets whatever standing answer the operator
+gave. A first renewal answered `503 busy` with `heldUntil` is answered, and its approval belongs to
+that request alone, above: another request of the client raises the dialog again. This reverses "the
 dialog is never raised twice for one client", which a held approval made untrue.
 
 **The old record is left valid.** Nothing is revoked by a renewal: the client gives the old
@@ -1530,9 +1532,10 @@ programs may share a name.
   has minted no responder certificate yet, so the failure really is a bare connection error. Every
   later lock is answered with `503 locked`, unless there is no responder then either: a database
   holding several authorities, none of them kept, mints none, since minting a responder would be
-  choosing between them, and a lock at which a fresh responder could not be minted, while the
-  responder held had expired, has none to answer with. A lock that outlasts the responder's ninety
-  days answers with a certificate the client refuses, `CA.md` §208.
+  choosing between them, a database whose store holds the gate back and gives no authority has none
+  to mint a responder under, `STORE.md` §656, and a lock at which a fresh responder could not be
+  minted, while the responder held had expired, has none to answer with. A lock that outlasts the
+  responder's ninety days answers with a certificate the client refuses, `CA.md` §208.
 - **Two copies of one database open at once.** They share an authority and a `SniKey` and are
   genuinely indistinguishable, so the plugin refuses to serve and logs how many answered.
 - **A spent exchange.** The name a client connects under travels in the clear and can be replayed,
