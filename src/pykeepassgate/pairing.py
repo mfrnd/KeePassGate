@@ -196,10 +196,9 @@ class Pairing:
                     "the gate's proof did not verify, so this is not the right KeePass"
                 )
 
-            # Absent from a gate older than the member, which this client leads.
-            version = body.get("version", "")
+            version = body.get("version")
             if not isinstance(version, str):
-                raise ProtocolError("the gate answered the hello with a version that is not text")
+                raise ProtocolError("the gate answered the hello without its version as text")
 
             compatibility.refuse_incompatible(version)
             return Exchange(challenge=challenge, binding=bound, nonce=nonce)

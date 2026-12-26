@@ -95,7 +95,7 @@ class Gate:
 
         #: The version the hello answers with beside its proof, this client's own unless a test
         #: plays a gate it does not work with, or a gate answering what is not text. `None` leaves
-        #: the member out, as a gate older than it does.
+        #: the member out.
         self.version: object = __version__
 
     def __call__(self, path: str, body: str, client: bytes | None) -> tuple[int, str]:

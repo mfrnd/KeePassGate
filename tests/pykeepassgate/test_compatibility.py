@@ -120,6 +120,7 @@ def test_a_client_ahead_of_its_gate_is_told_which_client_would_do(
     "gate",
     [
         "unknown",
+        "",
         "2.3",
         "2.3.4.5",
         "2.3.4-beta",
@@ -131,6 +132,7 @@ def test_a_client_ahead_of_its_gate_is_told_which_client_would_do(
     ],
     ids=[
         "a word",
+        "nothing",
         "two parts",
         "four parts",
         "a suffix",
@@ -162,11 +164,6 @@ def test_a_client_whose_own_version_does_not_read_works_with_no_gate(
 
     with pytest.raises(IncompatibleGate, match="this client's own version is not a version"):
         compatibility.refuse_incompatible("2.3.4")
-
-
-def test_a_gate_that_reports_no_version_is_refused_as_reporting_none() -> None:
-    with pytest.raises(IncompatibleGate, match="the gate reports no version"):
-        compatibility.refuse_incompatible("")
 
 
 def test_this_client_works_with_a_gate_of_its_own_version() -> None:
@@ -309,23 +306,13 @@ def test_pairing_through_the_library_keeps_nothing_from_a_gate_it_does_not_work_
     assert list((tmp_path / "kept").iterdir()) == [], "the files opening created are taken away"
 
 
-@pytest.mark.parametrize(
-    ("version", "kind", "refusal"),
-    [
-        (None, IncompatibleGate, "the gate reports no version"),
-        (2, ProtocolError, "version that is not text"),
-    ],
-    ids=[
-        "a hello without a version is from a gate older than this client",
-        "a hello whose version is not text is a protocol error",
-    ],
-)
+@pytest.mark.parametrize("version", [None, 2], ids=["none", "a number"])
 def test_a_hello_whose_version_is_no_text_is_refused(
-    gate: FakeGate, pairing_gate: Gate, version: object, kind: type[Exception], refusal: str
+    gate: FakeGate, pairing_gate: Gate, version: object
 ) -> None:
     pairing_gate.version = version
 
-    with pytest.raises(kind, match=refusal):
+    with pytest.raises(ProtocolError, match="without its version as text"):
         Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT).hello()
 
 
