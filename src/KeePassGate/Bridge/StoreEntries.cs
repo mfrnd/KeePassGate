@@ -347,13 +347,13 @@ namespace KeePassGate.Bridge
             var entry = new PwEntry(true, true) { Uuid = new PwUuid(record.Identifier) };
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, record.Title));
             entry.Strings.Set(PwDefs.UserNameField, new ProtectedString(false, string.Empty));
-            entry.Strings.Set(PwDefs.PasswordField, new ProtectedString(true, string.Empty));
+            entry.Strings.Set(PwDefs.PasswordField, StoredStrings.Of(true, string.Empty));
             entry.Strings.Set(PwDefs.UrlField, new ProtectedString(false, string.Empty));
             entry.Strings.Set(PwDefs.NotesField, new ProtectedString(false, record.Notes));
             foreach (var pair in record.Strings)
             {
                 var protect = record.Protected && string.Equals(pair.Key, StoreFormat.DataField, StringComparison.Ordinal);
-                entry.Strings.Set(pair.Key, new ProtectedString(protect, pair.Value));
+                entry.Strings.Set(pair.Key, StoredStrings.Of(protect, pair.Value));
             }
 
             entry.AutoType.Enabled = false;

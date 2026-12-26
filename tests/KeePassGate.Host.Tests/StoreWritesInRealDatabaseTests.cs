@@ -377,6 +377,28 @@ namespace KeePassGate.Host.Tests
             return database.RootGroup.GetEntries(true).Count(entry => entry.Uuid.Equals(new PwUuid(record.Identifier)));
         }
 
+        [Test]
+        public void KeePass_keeps_no_text_of_a_record_holding_the_store_key_from_the_write_that_makes_it()
+        {
+            // An authority's record holds both private keys, the gate key and the store key, and
+            // the retirement a Delete writes holds the store key.
+            var database = Database();
+            StoreSeeds.Authority(Store(database));
+            HoldsNoText(PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority"));
+
+            Assert.That(new AuthorityService(Store(database), NullGateLog.Instance).Delete().Succeeded, Is.True);
+            HoldsNoText(PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "retired"));
+        }
+
+        private static void HoldsNoText(PwEntry entry)
+        {
+            Assert.That(entry.Strings.Get("KPG.Data").IsProtected, Is.True);
+            foreach (var pair in entry.Strings.Where(pair => pair.Value.IsProtected))
+            {
+                Assert.That(KeePassMemory.KeepsText(pair.Value), Is.False, pair.Key);
+            }
+        }
+
         [TestCase(10)]
         [TestCase(1)]
         public void A_record_edited_in_the_entry_dialog_is_set_back_at_the_next_write_with_the_edit_kept_in_its_history(int limit)
