@@ -4201,7 +4201,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(Texts(dialog), Does.Contain(PairingApprovalForm.Consequence));
                 Assert.That(PairingApprovalForm.Consequence, Is.EqualTo(
-                    "Approve issues a certificate and saves this database. The KPG tab revokes the certificate."));
+                    "Approve issues a certificate and saves this database. The KPG tab revokes the client."));
             }
         }
 

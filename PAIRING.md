@@ -332,7 +332,7 @@ that names no profile "The client asks for no profile.", its tooltip "Approved, 
 nothing.", short enough that the words beside Refresh stand whole at the size the dialog is
 designed at; and above that,
 "Approve issues a certificate and saves this database. The
-KPG tab revokes the certificate." **Nothing under the table explains a state**: each cell under
+KPG tab revokes the client." **Nothing under the table explains a state**: each cell under
 **Approve also** that holds text carries a sentence on what Approve does as its tooltip,
 `PairingApprovalForm.NewTip`, "Approve adds the profile to this database. Rules already naming the
 profile apply at once.", and `PairingApprovalForm.RemovedTip`, "Approve restores the profile for
