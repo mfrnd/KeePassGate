@@ -62,8 +62,8 @@ namespace KeePassGate.Tests
                 box.Focus();
                 OffScreenForm.Pump();
 
-                // An assertion rather than an assumption, as `RenewalApprovalTests` gives the
-                // reason for: this is the one test of a dialog never taking the focus, and an
+                // An assertion rather than an assumption, as `RenewalApprovalFormTests` gives
+                // the reason for: this is the one test of a dialog never taking the focus, and an
                 // assumption that never holds leaves it measuring nothing without a word.
                 Assert.That(TestNativeMethods.GetActiveWindow(), Is.EqualTo(owner.Handle),
                     "the owner did not become active, so nothing below is measured");
