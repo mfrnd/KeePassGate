@@ -153,6 +153,7 @@ pairing to writing entries.
 | [`API.md`](API.md) | why the routes look the way they do, with each route specified in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuing, claims, validation and revocation |
 | [`PAIRING.md`](PAIRING.md) | how a new program becomes a client, with flow diagrams |
+| [`STORE.md`](STORE.md) | how the plugin keeps its data in a database, and how it is written, read and merged |
 | [`FINDINGS.md`](FINDINGS.md) | what was measured instead of assumed, including what turned out wrong |
 | [`ANALYSIS.md`](ANALYSIS.md) | the original design argument, including conclusions that were later reversed |
 
@@ -183,8 +184,9 @@ retakes all of them.
 **Some measurements live on branches of their own** that were never merged into `master`:
 `spikes/tls-and-certificates` covers TLS and X.509 on .NET Framework, `spikes/build-environment`
 whether the gate can fail when nothing is wrong, `spikes/revocation-merge` how KeePass and KeePassXC
-merge a database, and `spikes/pykeepass-compatibility` how much of `pykeepass` the API could serve.
-Each keeps its findings in a `RESULTS.md`.
+merge a database's custom data, `spikes/storage-survival` what other programs do to the entries the
+plugin's store is made of, and `spikes/pykeepass-compatibility` how much of `pykeepass` the API
+could serve. Each keeps its findings in a `RESULTS.md`.
 
 ## License
 
