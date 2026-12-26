@@ -278,6 +278,45 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void XML_Replace_still_names_its_database_and_replaces_from_inside_its_OK()
+        {
+            var form = typeof(KeePass.Forms.XmlReplaceForm);
+            var field = form.GetField(
+                KeePassContract.XmlReplaceFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(form.FullName, Is.EqualTo(KeePassContract.XmlReplaceFormTypeName));
+            Assert.That(field, Is.Not.Null, "Without this, no database is saved while the dialog is open.");
+            Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwDatabase)));
+
+            var pressed = form.GetMethod("OnBtnOK", BindingFlags.NonPublic | BindingFlags.Instance);
+            var replace = KeePassAssembly.GetType("KeePass.Util.XmlUtil", true).GetMethod(
+                "Replace", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(Calls(pressed, replace), Is.True,
+                "The replace no longer runs while the click is handled, so the refusal may have no reason left.");
+        }
+
+        [Test]
+        public void OTP_generator_settings_still_hold_a_copy_that_the_command_puts_back()
+        {
+            var form = typeof(KeePass.Forms.OtpGeneratorForm);
+            var field = form.GetField(
+                KeePassContract.OtpGeneratorFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(form.FullName, Is.EqualTo(KeePassContract.OtpGeneratorFormTypeName));
+            Assert.That(field, Is.Not.Null, "Without this, no entry is written while the dialog is open.");
+            Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwDatabase)));
+
+            var command = typeof(KeePass.Forms.MainForm).GetMethod(
+                "OnEntryOtpGenSettings", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.That(
+                Calls(command, typeof(KeePassLib.Collections.ProtectedStringDictionary).GetMethod("CloneDeep")),
+                Is.True, "The dialog is no longer handed a copy of the entry's strings.");
+            Assert.That(
+                Calls(command, typeof(KeePassLib.PwEntry).GetProperty("Strings").GetSetMethod()),
+                Is.True, "The copy is no longer put back.");
+        }
+
+        [Test]
         public void The_group_dialog_still_says_when_it_is_adding_a_group()
         {
             var type = KeePassAssembly.GetType(KeePassContract.GroupFormTypeName, false);

@@ -83,7 +83,7 @@ namespace KeePassGate.Host.Tests
         {
             // The same names the contract tests pin, asked the way `Start` asks them: of the KeePass
             // that is loaded rather than of the constants.
-            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(8));
+            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(10));
             Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Needed, null), Is.Empty);
         }
 
@@ -534,6 +534,66 @@ namespace KeePassGate.Host.Tests
             Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
 
             Assert.That(_dialogs.BlockingRemoval(group), Is.Null, "and closing it lets the group go again");
+        }
+
+        [Test]
+        public void XML_Replace_keeps_its_database_from_being_saved_while_it_is_open()
+        {
+            // Its OK merges into the live tree while the click is handled, inside whatever save is
+            // pumping messages then. Opened on no database, it could be replacing in any.
+            using (var other = TemporaryDatabase.New())
+            {
+                foreach (var on in new[] { _database.Database, null })
+                {
+                    using (var form = new XmlReplaceForm())
+                    {
+                        form.InitEx(on);
+                        GlobalWindowManager.AddWindow(form);
+
+                        try
+                        {
+                            Assert.That(_dialogs.BlockingSaves(_database.Database), Does.Contain("XML Replace"));
+                            Assert.That(_dialogs.BlockingSaves(other.Database), on == null ? Is.Not.Null : Is.Null);
+                        }
+                        finally
+                        {
+                            GlobalWindowManager.RemoveWindow(form);
+                        }
+                    }
+
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
+                }
+            }
+        }
+
+        [Test]
+        public void OTP_generator_settings_refuse_a_write_to_any_entry_of_their_database()
+        {
+            // KeePass hands the dialog a copy of all of an entry's strings and assigns the copy to
+            // the entry on OK. The dialog holds the database and nothing of which entry.
+            var entry = EntryUnderRoot();
+
+            using (var other = TemporaryDatabase.New())
+            using (var form = new OtpGeneratorForm())
+            {
+                var elsewhere = new PwEntry(true, true);
+                other.RootGroup.AddEntry(elsewhere, true);
+                form.InitEx(entry.Strings.CloneDeep(), _database.Database);
+                GlobalWindowManager.AddWindow(form);
+
+                try
+                {
+                    Assert.That(_dialogs.Blocking(entry), Does.Contain("OTP Generator Settings"));
+                    Assert.That(_dialogs.Blocking(elsewhere), Is.Null, "the entry of another database is free");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and nothing else is refused");
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+
+            Assert.That(_dialogs.Blocking(entry), Is.Null, "and closing it lets the entry be written again");
         }
 
         [Test]

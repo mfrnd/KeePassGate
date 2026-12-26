@@ -227,14 +227,15 @@ asked for or kept.
 
 **If KeePass is busy when Approve is pressed**, saving or with a dialog open that would take the
 record back, as KeePass's entry dialog does while it is open on an entry of the plugin's own
-group that the pairing replaces, the approval is not lost. The plugin keeps it in memory, nothing
-is issued yet, and the program is told to ask again and until when: the end of the six minutes
-it was given for the whole pairing. When the same program asks again for exactly the same thing
-before then, it is written without the dialog coming back. A lock of KeePass, closing the
-database or exiting KeePass lets go of every approval kept this way, and asking again after that
-shows the dialog again. **Start store again**, **Recreate authority** and **Delete authority** let
-go of it too, once the settings dialog's OK is pressed, and there asking again shows nothing: the
-code was made under the authority they set aside, so the program needs a new code.
+group that the pairing replaces, and its OTP Generator Settings dialog while it is open on this
+database, the approval is not lost. The plugin keeps it in memory, nothing is issued yet, and the
+program is told to ask again and until when: the end of the six minutes it was given for the whole
+pairing. When the same program asks again for exactly the same thing before then, it is written
+without the dialog coming back. A lock of KeePass, closing the database or exiting KeePass lets go
+of every approval kept this way, and asking again after that shows the dialog again. **Start store
+again**, **Recreate authority** and **Delete authority** let go of it too, once the settings
+dialog's OK is pressed, and there asking again shows nothing: the code was made under the authority
+they set aside, so the program needs a new code.
 
 **The dialog can come back after Approve.** It shows the profiles as the database held them when
 it last read them, and the approval is written only while they still stand that way. If, by the
@@ -279,12 +280,14 @@ profiles moved, gets the same dialog back in the same way, opening with the prof
 lifetime the kept approval carries. Every other request's first dialog carries no such line, opens
 with every profile checked and takes a press on Approve at once.
 
-**KeePass's TAN wizard refuses the whole thing before anybody is disturbed**, under Tools, open
-on the same database: it adds its entries from inside its own OK, which can land part way through
-the save a pairing ends in and stop it, so nothing is saved to that database until the wizard is
-closed. If a pairing is reported refused for that reason, close the wizard and let the program
-ask again. KeePass's Database Maintenance dialog refuses nothing: a pairing is written while it is
-open as at any other time.
+**KeePass's TAN wizard and its XML Replace dialog refuse the whole thing before anybody is
+disturbed**, both under Tools, open on the same database: each changes entries from inside its own
+OK, which can land part way through the save a pairing ends in, so nothing is saved to that database
+until the dialog is closed. If a pairing is reported refused for that reason, close the dialog and
+let the program ask again. **KeePass's OTP Generator Settings dialog is met after Approve instead**:
+while it is open on the same database, the approval is kept, as above, and written once the dialog
+is closed and the program asks again. KeePass's Database Maintenance dialog refuses nothing: a
+pairing is written while it is open as at any other time.
 
 ## The answer to the program
 

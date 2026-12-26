@@ -1925,8 +1925,9 @@ So the rules here:
   pressed through UI automation: the save threw, KeePass showed its save warning, and the write
   was answered `500 not saved`. An OK waiting while the key was derived is handled before the
   walk and goes into the save harmlessly, which was measured too, so the window is as long as the
-  group takes to write. So nothing is saved to a database the wizard is open on, which §124 lists
-  with the other windows watched.
+  group takes to write. So nothing is saved to a database the wizard is open on. XML Replace merges
+  into the tree from inside its OK too, and its database is refused the same way. §124 lists the
+  windows watched.
 
   **A command of KeePass's own can run inside that save as well.** A menu that is open as a write
   begins to save stays open, and the command chosen from it runs in the pump, though the window
@@ -3051,6 +3052,12 @@ pairing is refused.
 - **The TAN wizard** fills its group on OK, so that group is not removed, and adds those entries
   from inside its OK, which can be handled part way through a save of the plugin's own (§119), so
   nothing is saved to its database while it is open.
+- **XML Replace** merges into the live tree from inside its OK as well, so nothing is saved to its
+  database while it is open. An OK handled inside a save left part of the replacement out of the
+  file with the database marked as saved, measured in a real KeePass.
+- **OTP Generator Settings** is handed a copy of every string of an entry, and the command that
+  opened it assigns the copy to the entry on OK. The dialog holds nothing that tells which entry
+  that is, so a write to any entry of that database is refused.
 - **Database Settings** puts its recycle bin choice back on OK, so a removal that would make the
   database's first bin is refused.
 - **KeePass's attachment editor** holds an attachment's name and bytes and nothing of the entry,
@@ -3076,12 +3083,13 @@ the watch of the window that refused them.
 `STORE.md` §626, measured by `StoreWritesUnderDialogsTests` over each window's own code and every
 type nested in it. Of the windows above only the entry dialog's code puts an entry's strings,
 history or attachments back, so once a write's plan exists it is refused while an entry dialog holds
-any entry the plan deletes, sets back or protects again. Database Maintenance removes history items
+any entry the plan deletes, sets back or protects again, and while OTP Generator Settings is open on
+the database, which may hold any of them. Database Maintenance removes history items
 from entries at the press of a button and puts no copy of an entry back over a write, so no write is
 refused for it: pressed where a record counts by its history, the removal is the loss `STORE.md`
-§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard, while
-the store write of the settings dialog's OK is refused under the TAN wizard as a whole; the
-wizard cannot stand beside that dialog, each being modal. A pairing's and
+§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard and XML
+Replace, while the store write of the settings dialog's OK is refused under either as a whole;
+neither can stand beside that dialog, each being modal. A pairing's and
 a renewal's admission, a certificate given up and a standing answer to a renewal are writes into
 the store as well: each is answered `503 busy` while an entry dialog holds an entry its plan
 deletes or sets back, the summary entry among them, with a pairing's or a renewal's approval

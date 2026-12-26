@@ -202,9 +202,10 @@ leaves the list on its own, without OK being pressed, and the program's other ce
 working, which is how a program that renewed lets go of its older certificate. Nobody is asked,
 the database is saved before the program is told, and this dialog being open at the time changes
 nothing. It is refused while KeePass's entry dialog is open on an entry of the plugin's own group
-that the change would delete or put back, and while KeePass's TAN wizard is open on the database;
-the program can ask again once the dialog is closed. The audit file records it too, once it is
-in the database. A program that gives up the only certificate it holds has to pair again.
+that the change would delete or put back, and while KeePass's TAN wizard, XML Replace or OTP
+Generator Settings dialog is open on the database; the program can ask again once the dialog is
+closed. The audit file records it too, once it is in the database. A program that gives up the only
+certificate it holds has to pair again.
 
 The client keeps holding a certificate. It has simply stopped meaning anything to this database,
 which is the point of the record existing separately: a certificate proves who a program is, and a
@@ -356,26 +357,26 @@ click anywhere else puts it away, and a click on **Approve** that puts it away a
 The last two are kept in the database, and **choosing either saves the database**, as **Approve**
 does, which the dialog states in its second line: the answer is in the file before the program
 is told it was refused, and nothing is left for a later save. If the answer cannot be written
-then, because KeePass is part way through work of its own, the TAN wizard is open on that
-database, an entry of the plugin's own group the answer would change is open in KeePass's entry
-dialog, the plugin is still writing another change, another copy has replaced the file, or [the
-store is full](getting-started.md#when-the-store-is-full), it holds until KeePass exits instead, as
-**Refuse in this session** does, and a message under the
-plugin's name comes up once the renewal dialog has gone: "The answer to the renewal was not
-written:" and the reason, then "Renewal stays refused until KeePass exits." **This is where a
-refusal differs from Approve**: an approval KeePass or the plugin was too busy to write is kept
-and written when the program asks again, while a refusal is answered at once and has nothing to
-wait for. An approval kept that way is for that one request: the same program asking with
-another of its certificates, or for another length, raises the dialog again, and every approval
-given is written. **Any refusal of the program lets go of every approval kept for it**, refusing
-once included, so the program asking again after that is answered by the refusal that stands, or
-raises the dialog again where nothing stands. The next renewal after KeePass starts again raises
-the dialog, where the answer can be given again. If the save ran and the file then does not hold
-what KeePass wrote, the answer stays in force, KeePass shows the database as changed, and the
-message states that the save of the answer could not be confirmed; a save of the database that
-goes through keeps the answer. **Of two answers about the same program, the stricter counts**:
-forever over a day, and of two days the later, so an answer a synchronize brought in from another
-copy that refuses for longer stands beside the answer given here.
+then, because KeePass is part way through work of its own, the TAN wizard, XML Replace or OTP
+Generator Settings is open on that database, an entry of the plugin's own group the answer would
+change is open in KeePass's entry dialog, the plugin is still writing another change, another copy
+has replaced the file, or [the store is full](getting-started.md#when-the-store-is-full), it holds
+until KeePass exits instead, as **Refuse in this session** does, and a message under the plugin's
+name comes up once the renewal dialog has gone: "The answer to the renewal was not written:" and the
+reason, then "Renewal stays refused until KeePass exits." **This is where a refusal differs from
+Approve**: an approval KeePass or the plugin was too busy to write is kept and written when the
+program asks again, while a refusal is answered at once and has nothing to wait for. An approval
+kept that way is for that one request: the same program asking with another of its certificates, or
+for another length, raises the dialog again, and every approval given is written. **Any refusal of
+the program lets go of every approval kept for it**, refusing once included, so the program asking
+again after that is answered by the refusal that stands, or raises the dialog again where nothing
+stands. The next renewal after KeePass starts again raises the dialog, where the answer can be given
+again. If the save ran and the file then does not hold what KeePass wrote, the answer stays in
+force, KeePass shows the database as changed, and the message states that the save of the answer
+could not be confirmed; a save of the database that goes through keeps the answer. **Of two answers
+about the same program, the stricter counts**: forever over a day, and of two days the later, so an
+answer a synchronize brought in from another copy that refuses for longer stands beside the answer
+given here.
 
 The plugin's log states what was answered and when, and the audit file records every renewal the
 operator answered or left unanswered, one refused without asking included. An approval is written

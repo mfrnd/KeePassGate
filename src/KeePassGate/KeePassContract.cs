@@ -158,6 +158,25 @@ namespace KeePassGate
         /// </summary>
         public const string DataEditorFormNameField = "m_strDataDesc";
 
+        /// <summary>The dialog behind Tools then Database Tools then XML Replace.</summary>
+        /// <remarks>
+        /// Its OK replaces inside the live tree while the click is handled, by a merge.
+        /// </remarks>
+        public const string XmlReplaceFormTypeName = "KeePass.Forms.XmlReplaceForm";
+
+        /// <summary>The database that dialog replaces in.</summary>
+        public const string XmlReplaceFormDatabaseField = "m_pd";
+
+        /// <summary>KeePass's OTP Generator Settings dialog.</summary>
+        /// <remarks>
+        /// It edits a copy of every string of one entry, and the command that opened it assigns the
+        /// copy to the entry on OK.
+        /// </remarks>
+        public const string OtpGeneratorFormTypeName = "KeePass.Forms.OtpGeneratorForm";
+
+        /// <summary>The database of the entry that dialog's copy came from.</summary>
+        public const string OtpGeneratorFormDatabaseField = "m_pd";
+
         /// <summary>
         /// The tab strip on the group and entry dialogs, which both call it what the database
         /// settings dialog does.

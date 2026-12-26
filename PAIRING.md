@@ -205,7 +205,7 @@ this plugin is making for another client is waited for**: the request waits for 
 same wait it has for the screen, and answers `503 busy` only if that wait runs out first.
 **KeePass's own work is not**: its own saves, an import, XML Replace, a message box of its own or of
 Windows' and its progress window are answered `503 busy` at once, before the dialog and again just
-before it would be shown, and the TAN wizard before the dialog. Database
+before it would be shown, and the TAN wizard and the XML Replace dialog before the dialog. Database
 Maintenance is not among them, `STORE.md` §626.
 
 **The dialog does not take the focus, and no key approves it.** A client chooses when it comes up,
@@ -654,15 +654,16 @@ refusal** of a pairing while that dialog stood open, kept for as long as a press
 pairing's save was not measured. The profile names are records of the store, as the admission is.
 What can take the admission itself back is KeePass's entry dialog, which puts its copy of an entry
 back at its OK: the write is answered `503 busy`, with the approval held, while that dialog holds an
-entry the write deletes or sets back, the store's summary entry among them. Nothing of the order
-changed. The admission and the summary entry written with it are saved, found in the database as
-they were written, and the file hashed back, before the certificate is handed over, and a write that
-does not land is taken back out whole, the entries it added and the entries it deleted alike, an
-addition of a name among each, `STORE.md` §627. A write whose plan adds no admission is refused
-before the approval is used up or the invitation spent, so no certificate is handed over on a save
-of nothing. A lost admission still makes its certificate inert. Held by
-`PairingInRealDatabaseTests`, whose save failures leave every entry and every deletion record of
-the store as before, among them
+entry the write deletes or sets back, the store's summary entry among them. KeePass's OTP Generator
+Settings dialog puts back a copy of an entry it does not name, so the write is answered the same
+while that dialog is open on the database. Nothing of the order changed. The admission and the
+summary entry written with it are saved, found in the database as they were written, and the file
+hashed back, before the certificate is handed over, and a write that does not land is taken back out
+whole, the entries it added and the entries it deleted alike, an addition of a name among each,
+`STORE.md` §627. A write whose plan adds no admission is refused before the approval is used up or
+the invitation spent, so no certificate is handed over on a save of nothing. A lost admission still
+makes its certificate inert. Held by `PairingInRealDatabaseTests`, whose save failures leave every
+entry and every deletion record of the store as before, among them
 `A_pairing_that_does_not_land_puts_an_admission_that_came_back_back_as_well`,
 `A_pairing_whose_save_fails_puts_back_the_addition_its_write_deleted` and
 `A_write_whose_plan_leaves_the_admission_out_is_not_believed_and_spends_nothing`.
@@ -1342,32 +1343,32 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   turn of the writer, saved through `MainForm.SaveDatabase`, and believed on the flag and the
   file, `DESIGN.md` §119, so the file holds the answer once the dialog has closed. **Where the
   write cannot be made or its save does not land**, KeePass part way through work of its own,
-  the TAN wizard open on the database, the file replaced by another copy, an entry dialog
-  holding an entry the write's plan touches, the summary entry among them, the
-  store not whole, out of room or of a form the plugin does not write into, the dialogs that would
-  take a write back not watched, the database gone, the plugin's own writer still busy with
-  another change once its wait is over, or a save that left the database with unsaved changes,
-  the change is taken back out as Approve's is, and the answer holds for this session instead,
-  answered `409 this session` until KeePass exits. **Here a refusal and Approve part ways**: an
-  approval that meets a busy KeePass or a busy writer is held and written when the client asks
-  again, while a refusal has no later request to be written on, the client being answered
-  `403 refused` at once, so every cause above holds it for this session alike. The operator
-  is told at once, by a message of the plugin's own under its name, shown once the dialog has
-  closed and KeePass is not part way through work of its own: "The answer to the renewal was not
-  written: " and the writer's reason, then "Renewal stays refused until KeePass exits." **Where
-  the save ran and the file does not hold what KeePass wrote**, the answer is not taken back out:
-  it stays in the open database, in force, with the database marked, as a change made through the
-  API stays, and the message reads "The save of the answer to the renewal could not be
-  confirmed: " and the reason. The client is answered `403 refused` whatever came of the write,
-  and nothing waits for a later save: no listener on KeePass's saves writes an answer, and nothing
-  is told at exit. Held by `RenewalHandlerTests` and
+  the TAN wizard or XML Replace open on the database, the file replaced by another copy, an entry
+  dialog holding an entry the write's plan touches, the summary entry among them, the OTP Generator
+  Settings dialog open on the database, the store not whole, out of room or of a form the plugin
+  does not write into, the dialogs that would take a write back not watched, the database gone, the
+  plugin's own writer still busy with another change once its wait is over, or a save that left the
+  database with unsaved changes, the change is taken back out as Approve's is, and the answer holds
+  for this session instead, answered `409 this session` until KeePass exits. **Here a refusal and
+  Approve part ways**: an approval that meets a busy KeePass or a busy writer is held and written
+  when the client asks again, while a refusal has no later request to be written on, the client
+  being answered `403 refused` at once, so every cause above holds it for this session alike. The
+  operator is told at once, by a message of the plugin's own under its name, shown once the dialog
+  has closed and KeePass is not part way through work of its own: "The answer to the renewal was not
+  written: " and the writer's reason, then "Renewal stays refused until KeePass exits." **Where the
+  save ran and the file does not hold what KeePass wrote**, the answer is not taken back out: it
+  stays in the open database, in force, with the database marked, as a change made through the API
+  stays, and the message reads "The save of the answer to the renewal could not be confirmed: " and
+  the reason. The client is answered `403 refused` whatever came of the write, and nothing waits for
+  a later save: no listener on KeePass's saves writes an answer, and nothing is told at exit. Held
+  by `RenewalHandlerTests` and
   `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told`.
-  **This reverses holding an answer the database could not take in the plugin's memory for the
-  next save of its database**, the plugin's own writes from 2026-10-14 and every save from
-  2026-11-04, with a message at exit, from 2026-11-08, naming each answer no save had taken. Whether
-  an answer outlasted KeePass then turned on a save that might never come, and on a baseline kept
-  in memory to tell a later answer from an earlier answer; saved at once, or held for this session
-  and told, neither question is left.
+  **This reverses holding an answer the database could not take in the plugin's memory for the next
+  save of its database**, the plugin's own writes from 2026-10-14 and every save from 2026-11-04,
+  with a message at exit, from 2026-11-08, naming each answer no save had taken. Whether an answer
+  outlasted KeePass then turned on a save that might never come, and on a baseline kept in memory to
+  tell a later answer from an earlier answer; saved at once, or held for this session and told,
+  neither question is left.
 
 **The operator can take any of the three back**, which is the operator's ruling on review 3: on the
 clients page the client's own row has its name in red while an answer refuses now, the row's
@@ -1409,14 +1410,15 @@ issued in its place once its record is saved; refused, with which of the four an
 refused without the dialog, by an answer given before; or unanswered.
 
 **The order is pairing's, kept exactly.** Refused with `503 busy` before anybody is disturbed while
-KeePass is part way through work of its own, the TAN wizard is open on the database or a save would
-stop to ask, asked again once the operator has answered, then issued, written and saved, and only
-then handed over. An entry dialog that holds an entry the write touches is met at the write. Refused
-`503 busy` the second time, when KeePass is still busy a moment after the answer, the approval is
-held, as a pairing's is, keyed by the admission key and the lifetime as written, and the answer
-carries `heldUntil`: nothing is issued yet, the audit has its line when the write lands, and the
-renewal asked again before then is written without the dialog, **unless an answer refusing it stands
-by then**: a merge can bring one in, and so can the dialog of another renewal of the client. That
+KeePass is part way through work of its own, the TAN wizard or XML Replace is open on the database or
+a save would stop to ask, asked again once the operator has answered, then issued, written and
+saved, and only then handed over. An entry dialog that holds an entry the write touches is met at
+the write, and so is the OTP Generator Settings dialog open on the database. Refused `503 busy` the
+second time, when KeePass is still busy a moment after the answer, the approval is held, as a
+pairing's is, keyed by the admission key and the lifetime as written, and the answer carries
+`heldUntil`: nothing is issued yet, the audit has its line when the write lands, and the renewal
+asked again before then is written without the dialog, **unless an answer refusing it stands by
+then**: a merge can bring one in, and so can the dialog of another renewal of the client. That
 answer is what the retry is told, as it would be told before any dialog, and the approval is let go.
 
 **A held approval belongs to the request exactly as written, and not to the client.** Another

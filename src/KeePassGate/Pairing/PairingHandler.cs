@@ -602,7 +602,8 @@ namespace KeePassGate.Pairing
 
             // Before the operator is disturbed. The challenge is already spent by now, so a
             // client turned away here needs a fresh hello rather than a second try. The TAN wizard
-            // open on this database would add its entries inside the save the record ends in.
+            // or XML Replace open on this database would change entries inside the save the record
+            // ends in.
             var blocked = Blocked(target);
             if (blocked != null)
             {

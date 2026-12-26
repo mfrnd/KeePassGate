@@ -31,13 +31,14 @@ namespace KeePassGate.Bridge
     /// the tree that its Cancel takes back out, which `BlockingAdditions` answers. **The TAN
     /// wizard is answered for its whole database as well**, because it adds those entries from
     /// inside its own OK, which can be handled part way through a save of the plugin's own, and
-    /// `BlockingSaves` is that question.
+    /// `BlockingSaves` is that question. XML Replace merges from inside its OK the same way.
     ///
     /// **KeePass's attachment editor holds an attachment and not the entry it came from.** The main
     /// window keeps the entry while the editor is open and writes the edited bytes back onto it
     /// when the editor closes, so a write to that entry underneath is undone or overwritten.
     /// Nothing on the editor tells which entry that is, so `Blocking(PwEntry)` refuses every entry
-    /// holding an attachment of the name it is open on.
+    /// holding an attachment of the name it is open on. OTP Generator Settings holds a copy of every
+    /// string of an entry and nothing of which entry, so every entry of its database is refused.
     ///
     /// **The database settings dialog is here for one thing only**, and it is not custom data:
     /// that dialog copies nothing of the kind, which is what makes the KPG tab's own buttons safe
@@ -79,8 +80,7 @@ namespace KeePassGate.Bridge
         private readonly HashSet<Form> _creating = new HashSet<Form>();
         private readonly Dictionary<Form, PwGroup> _filling = new Dictionary<Form, PwGroup>();
 
-        // The dialogs whose own OK changes the tree while it runs, by a group in the tree each
-        // changes.
+        // The dialogs whose own OK changes the tree while it runs, by the top of that tree.
         private readonly Dictionary<Form, PwGroup> _changing = new Dictionary<Form, PwGroup>();
 
         private readonly Dictionary<Form, PwEntry> _openEntries = new Dictionary<Form, PwEntry>();
@@ -140,6 +140,8 @@ namespace KeePassGate.Bridge
             KeePassContract.TanWizardFormTypeName,
             KeePassContract.StatusProgressFormTypeName,
             KeePassContract.DataEditorFormTypeName,
+            KeePassContract.XmlReplaceFormTypeName,
+            KeePassContract.OtpGeneratorFormTypeName,
         }.Concat(KeePassContract.MainFormLockDeadlineFields).ToArray();
 
         /// <summary>
@@ -362,6 +364,10 @@ namespace KeePassGate.Bridge
         /// nothing is saved to the wizard's database while it is open, whatever the write is
         /// about. The database refused is the database whose tree holds the group it fills, and
         /// a wizard whose group could not be read refuses every database.
+        ///
+        /// **XML Replace merges into the tree from inside its own OK**, so its database is refused
+        /// the same way: an OK handled part way through a save left entries replaced in memory and
+        /// not in the file, with the database marked as saved.
         /// </remarks>
         public string BlockingSaves(PwDatabase database)
         {
@@ -386,12 +392,12 @@ namespace KeePassGate.Bridge
                 {
                     if (pair.Value == null)
                     {
-                        return "the TAN wizard dialog is open, and which database it adds to could not be read";
+                        return Named(pair.Key) + " is open, and which database its OK changes could not be read";
                     }
 
-                    if (ReferenceEquals(Top(pair.Value), database.RootGroup))
+                    if (ReferenceEquals(pair.Value, database.RootGroup))
                     {
-                        return "the TAN wizard dialog is open on this database, and its OK adds entries inside "
+                        return Named(pair.Key) + " is open on this database, and its OK changes entries inside "
                                + "whatever save is running when it is pressed";
                     }
                 }
@@ -612,12 +618,12 @@ namespace KeePassGate.Bridge
                 {
                     if (pair.Value == null)
                     {
-                        return "an Edit Entries dialog is open, and which database it is editing could not be read";
+                        return Named(pair.Key) + " is open, and which database it is editing could not be read";
                     }
 
                     if (Within(pair.Value, entry))
                     {
-                        return "an Edit Entries dialog is open on entries of this database, and this may be one of them";
+                        return Named(pair.Key) + " is open on entries of this database, and this may be one of them";
                     }
                 }
 
@@ -656,7 +662,7 @@ namespace KeePassGate.Bridge
         private static PwGroup Top(PwGroup group)
         {
             var top = group;
-            while (top.ParentGroup != null)
+            while (top?.ParentGroup != null)
             {
                 top = top.ParentGroup;
             }
@@ -746,7 +752,7 @@ namespace KeePassGate.Bridge
                         lock (_lock)
                         {
                             _filling[form] = filled;
-                            _changing[form] = filled;
+                            _changing[form] = Top(filled);
                         }
 
                         break;
@@ -769,6 +775,24 @@ namespace KeePassGate.Bridge
                         lock (_lock)
                         {
                             _editing[form] = name;
+                        }
+
+                        break;
+
+                    case KeePassContract.XmlReplaceFormTypeName:
+                        var replaced = Behind<PwDatabase>(form, KeePassContract.XmlReplaceFormDatabaseField);
+                        lock (_lock)
+                        {
+                            _changing[form] = replaced?.RootGroup;
+                        }
+
+                        break;
+
+                    case KeePassContract.OtpGeneratorFormTypeName:
+                        var holding = Behind<PwDatabase>(form, KeePassContract.OtpGeneratorFormDatabaseField);
+                        lock (_lock)
+                        {
+                            _openBulk[form] = holding;
                         }
 
                         break;
@@ -832,6 +856,22 @@ namespace KeePassGate.Bridge
             {
                 // As above: a KeePass event handler may not throw.
                 _incidents.Record("a group dialog closing could not be noted", error);
+            }
+        }
+
+        /// <summary>A dialog that is refused for by its database, as KeePass names it.</summary>
+        private static string Named(Form form)
+        {
+            switch (form.GetType().FullName)
+            {
+                case KeePassContract.TanWizardFormTypeName:
+                    return "the TAN wizard dialog";
+                case KeePassContract.XmlReplaceFormTypeName:
+                    return "the XML Replace dialog";
+                case KeePassContract.OtpGeneratorFormTypeName:
+                    return "the OTP Generator Settings dialog";
+                default:
+                    return "an Edit Entries dialog";
             }
         }
 

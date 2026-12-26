@@ -371,25 +371,24 @@ paths:
         needs. It takes no body, because the certificate on the connection is what is given up and
         there is no way to name another.
 
-        It takes that single certificate away by a record of the plugin's store, written through
-        the single writer every change goes through, and answers once the database is saved and
-        the file read back. From the next connection on the certificate is refused with
-        `401 unpaired`. A certificate renewed from it stays admitted, which is why a client calls
-        this with its old certificate once a renewal's new identity is stored. Revoking the
-        client, which the Clients page's X does, is another act: it refuses every certificate the
-        client holds. A write that does not land is taken back out. It is answered in the words
-        every write is: `503 busy` covers an entry dialog open on an entry the write changes, and
-        the TAN wizard open on the database, and nothing was written, so asking again is safe. A
-        plugin's store that came to hold the gate back by the time of the write is answered its word
-        under `503`, as a connection is, and nothing was written; so is a second authority standing
-        by then, as `undecided`. A store with no room for its next write that a compaction would
-        give it, or with none left to record the certificate given up, is answered `503 frozen`
-        before anything is written, and the certificate stays admitted until the operator gives the
-        store room. `401 unpaired` is also the answer when the certificate stopped being admitted in
-        the instant between this connection and its write.
-        `x-kpg-verb: none`, because a rule says what a profile may do to groups and entries and
-        this is neither: a client the rules let reach nothing may still give up the admission it
-        holds.
+        It takes that single certificate away by a record of the plugin's store, written through the
+        single writer every change goes through, and answers once the database is saved and the file
+        read back. From the next connection on the certificate is refused with `401 unpaired`. A
+        certificate renewed from it stays admitted, which is why a client calls this with its old
+        certificate once a renewal's new identity is stored. Revoking the client, which the Clients
+        page's X does, is another act: it refuses every certificate the client holds. A write that
+        does not land is taken back out. It is answered in the words every write is: `503 busy`
+        covers an entry dialog open on an entry the write changes, and the TAN wizard, XML Replace
+        or OTP Generator Settings open on the database, and nothing was written, so asking again is
+        safe. A plugin's store that came to hold the gate back by the time of the write is answered
+        its word under `503`, as a connection is, and nothing was written; so is a second authority
+        standing by then, as `undecided`. A store with no room for its next write that a compaction
+        would give it, or with none left to record the certificate given up, is answered
+        `503 frozen` before anything is written, and the certificate stays admitted until the
+        operator gives the store room. `401 unpaired` is also the answer when the certificate
+        stopped being admitted in the instant between this connection and its write.
+        `x-kpg-verb: none`, because a rule sets what a profile may do to groups and entries and this
+        is neither: a client the rules let reach nothing may still give up the admission it holds.
       x-kpg-verb: none
       responses:
         "200":
@@ -2664,47 +2663,46 @@ components:
         store room at KeePass, by starting it again, and a client waits for the operator as for
         `split`, `outdated` and `stopped`.
 
-        `busy` is five things: a read meets the first, and a write meets the first as readily as
-        the others. KeePass's own thread could not be held still for a read, or for the asking a
-        change makes before it waits for its turn: every read waits its turn on that thread and
-        holds it from the rules being asked until what it is answered with has been taken, so
-        neither the tree nor the rules can move under it. A change holds it while its group or
-        entry is found and the rules are asked, and both can move once that hold is let go, so the
-        change is asked about again inside its own turn, and that answer is the answer acted on. A
-        turn that does not come round within ten seconds, or a hold that outlasts five, is answered
-        `busy` rather than trusted. That is
-        KeePass busy with something it does not pause in, such as deriving a key, rather than a
-        fault here, or KeePass part way through a merge, which no read is started inside: a
-        synchronize, an import and XML Replace leave the tree between two databases until they
-        end. A dialog is open on what a write would change,
-        and a change made underneath it is a change the operator's OK destroys. KeePass's
-        attachment editor destroys it as it closes, writing the attachment back onto the entry it
-        came from, and since nothing tells which entry that is, every entry holding an attachment
-        of that name is answered `busy` while it is open; a dialog that is
-        adding something is answered for where it adds, so a group that Add Entry or the TAN wizard
-        will fill on OK is not removed while either is open, and nothing is created in a group whose
-        Add Group dialog is still open, since its Cancel takes the group back out with whatever was
-        put in it. And nothing at all is written to a database the TAN wizard is open on, since its
-        OK adds its entries from inside whatever save is running when it is pressed, and every
-        write ends in a save. Another change is already being written, or the user interface did not
-        answer in time: a write waits up to 20 seconds for the one ahead of it and up to 30 more for
-        KeePass's own thread to take it, which it does once that thread is idle, so `busy` for
-        either can take close to a minute to arrive, and a client waiting less gives up on a write
-        that may still land. A message box, or any other dialog of Windows' own open in KeePass, is
-        answered at once instead, since KeePass's thread takes nothing while one is open. One
-        KeePass has started is bounded by its save rather than by these waits, and is answered when
-        the save is over, which takes as long as the database's size and its storage make it; for a
-        database KeePass opened from a URL the storage is a server, and a save waits on it for as
-        long as KeePass's network timeouts allow. And a save that would stop and ask: KeePass
-        answers three conditions with a question on the operator's screen rather than by writing,
-        which are saving disallowed by policy, a database with no file yet, and a file on disk that
-        is not the one KeePass read, and a request from an unattended client must not raise a modal
-        box that would hold the connection until somebody answered it. The third is the one a client
-        meets in the ordinary course of things, on a database kept on a share or in a synced folder,
-        and it clears when the operator lets KeePass reconcile the file, which is why it is a retry
-        rather than an error. It is refused as well where KeePass is set to synchronize without
-        asking, because that merge would run inside the request and underneath the write, and can
-        still stop to ask for the other file's key.
+        `busy` is five things: a read meets the first, and a write meets the first as readily as the
+        others. KeePass's own thread could not be held still for a read, or for the asking a change
+        makes before it waits for its turn: every read waits its turn on that thread and holds it
+        from the rules being asked until what it is answered with has been taken, so neither the
+        tree nor the rules can move under it. A change holds it while its group or entry is found
+        and the rules are asked, and both can move once that hold is let go, so the change is asked
+        about again inside its own turn, and that answer is the answer acted on. A turn that does
+        not come round within ten seconds, or a hold that outlasts five, is answered `busy` rather
+        than trusted. That is KeePass busy with something it does not pause in, such as deriving a
+        key, rather than a fault here, or KeePass part way through a merge, which no read is started
+        inside: a synchronize, an import and XML Replace leave the tree between two databases until
+        they end. A dialog is open on what a write would change, and a change made underneath it is
+        a change the operator's OK destroys. KeePass's attachment editor destroys it as it closes,
+        writing the attachment back onto the entry it came from, and since nothing tells which entry
+        that is, every entry holding an attachment of that name is answered `busy` while it is open,
+        and so is every entry of a database whose OTP Generator Settings dialog is open, for the
+        same reason; a dialog that is adding something is answered for where it adds, so a group
+        that Add Entry or the TAN wizard will fill on OK is not removed while either is open, and
+        nothing is created in a group whose Add Group dialog is still open, since its Cancel takes
+        the group back out with whatever was put in it. And nothing at all is written to a database
+        the TAN wizard or XML Replace is open on, since the OK of either changes entries from inside
+        whatever save is running when it is pressed, and every write ends in a save. Another change
+        is already being written, or the user interface did not answer in time: a write waits up to
+        20 seconds for the one ahead of it and up to 30 more for KeePass's own thread to take it,
+        which it does once that thread is idle, so `busy` for either can take close to a minute to
+        arrive, and a client waiting less gives up on a write that may still land. A message box, or
+        any other dialog of Windows' own open in KeePass, is answered at once instead, since
+        KeePass's thread takes nothing while one is open. One KeePass has started is bounded by its
+        save rather than by these waits, and is answered when the save is over, which takes as long
+        as the database's size and its storage make it; for a database KeePass opened from a URL the
+        storage is a server, and a save waits on it for as long as KeePass's network timeouts allow.
+        And a save that would stop and ask: KeePass answers three conditions with a question on the
+        operator's screen rather than by writing, which are saving disallowed by policy, a database
+        with no file yet, and a file on disk that is not the one KeePass read, and a request from an
+        unattended client must not raise a modal box that would hold the connection until somebody
+        answered it. The third is the one a client meets in the ordinary course of things, on a
+        database kept on a share or in a synced folder, and it clears when the operator lets KeePass
+        reconcile the file, which is why it is a retry rather than an error. It is refused as well
+        where KeePass is set to synchronize without asking, because that merge would run inside the
+        request and underneath the write, and can still stop to ask for the other file's key.
 
         The fifth is KeePass being part way through something of its own. A write is made and
         saved on KeePass's own thread, and the operations that take it for a while, saving,

@@ -324,8 +324,10 @@ authority** and then OK.
 
 **Keep this authority** is refused while an entry's dialog is open on an entry of that group that
 the choice would delete or put back, the entry keeping the group's account among them, since every
-choice replaces that entry, and the dialog's OK would write its own copy back over the choice. The
-operator is told the choice was not kept: close the entry's dialog, and choose again.
+choice replaces that entry, and the dialog's OK would write its own copy back over the choice. It is
+refused as well while KeePass's OTP Generator Settings dialog is open on the database, which writes
+back a copy of an entry too. The operator is told the choice was not kept: close the dialog, and
+choose again.
 
 ## When a database holds more than one authority
 

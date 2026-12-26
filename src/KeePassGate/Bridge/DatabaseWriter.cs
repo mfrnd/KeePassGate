@@ -237,9 +237,10 @@ namespace KeePassGate.Bridge
                 // group, asked about once the write's plan exists, `STORE.md` §626. No group dialog
                 // is asked: a group dialog's OK puts back no entry. Nor is Database Maintenance,
                 // which puts no entry back either, and a press of whose buttons inside this
-                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard is asked
-                // about the save rather than the write, since its OK adds entries inside a save of
-                // its database, and this write ends in a save.
+                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard and
+                // XML Replace are asked about the save rather than the write, since the OK of
+                // either changes entries inside a save of its database, and this write ends in a
+                // save.
                 var open = _dialogs.BlockingSaves(database);
                 if (open != null)
                 {
@@ -878,8 +879,8 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// **Saved at once, and never left for a later save.** Through
         /// <see cref="Change(PwDatabase, Func{VaultChange})"/>, so it waits its turn, is refused
-        /// inside an operation KeePass is running, under the TAN wizard and before a save that
-        /// would ask, and is believed on the flag and the file. Taken back out when the save does
+        /// inside an operation KeePass is running, under the TAN wizard or XML Replace and before a
+        /// save that would ask, and is believed on the flag and the file. Taken back out when the save does
         /// not land; left where it is, with the database marked, when the file does not hold what
         /// KeePass wrote. The caller tells the operator of either, and holds an answer that was
         /// not written for this session.
@@ -1060,8 +1061,8 @@ namespace KeePassGate.Bridge
         /// from a connection.** It still goes through the same lock as every other write, and is
         /// refused while an entry dialog holds an entry the write deletes, sets back or protects,
         /// the summary entry among them, and while KeePass is part way through something of its
-        /// own, and the operator is told why. It saves nothing, so the TAN wizard refuses it
-        /// nothing, `STORE.md` §626.
+        /// own, and the operator is told why. It saves nothing, so neither the TAN wizard
+        /// nor XML Replace refuses it, `STORE.md` §626.
         ///
         /// **Not saved, which is operator answer 5**: the database is marked, the window says so,
         /// and the operator saves as they would any other change. Serving starts at once all the
@@ -1125,7 +1126,7 @@ namespace KeePassGate.Bridge
             }
 
             // No window is asked about the database as a whole: a keep saves nothing, so no save
-            // the TAN wizard is inside is met. What a window can take back is an entry the keep
+            // the TAN wizard or XML Replace is inside is met. What a window can take back is an entry the keep
             // deletes, sets back or protects, asked of each once the plan exists, `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
             var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);

@@ -82,6 +82,8 @@ namespace KeePassGate.Host.Tests
         [TestCase(KeePassContract.TanWizardFormTypeName, "", "")]
         [TestCase(KeePassContract.StatusProgressFormTypeName, "", "")]
         [TestCase(KeePassContract.DataEditorFormTypeName, "", "")]
+        [TestCase(KeePassContract.XmlReplaceFormTypeName, "", "")]
+        [TestCase(KeePassContract.OtpGeneratorFormTypeName, "", "")]
         public void What_each_watched_window_and_Database_Maintenance_write_into_an_entry(string window, string puts, string removes)
         {
             // The entry dialog alone puts an entry's strings, history and attachments back, which
@@ -115,7 +117,8 @@ namespace KeePassGate.Host.Tests
         {
             // The windows' own code is not all of it: `MainForm.OnEntryBinaryClick` and
             // `MainForm.OnEntryOtpGenSettings` each take a copy before a window opens and put it
-            // back once the window has closed. So this is every method of KeePass outside the
+            // back once the window has closed, and `GroupDialogs` watches both windows, so that no
+            // write lands in the entry meanwhile. So this is every method of KeePass outside the
             // importers, which make new entries, and the library. A name that is new here has to
             // be read for a copy it puts back over a write of the plugin's own.
             var known = new[]
