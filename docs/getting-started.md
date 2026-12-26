@@ -341,9 +341,9 @@ waits and opens once that is over, since an answer given before then could not b
 ![The window asking which authority to keep](images/authority-chooser.png)
 
 **Keep this authority** keeps the selected authority and retires every other authority for good: the
-programs those admitted stop working and have to pair again, and their rows stay on the clients page
-as **not this authority** until they are removed. The database is marked changed and not saved, so
-save it to keep the choice. It takes a click, or Space on the button: no letter presses it and
+programs those admitted stop working and have to pair again, and their rows leave the clients page,
+so note the clients the window lists for them first. The database is marked changed and not saved,
+so save it to keep the choice. It takes a click, or Space on the button: no letter presses it and
 Enter does nothing on this window, wherever the focus is.
 
 **The answer is about the authorities the window lists, and no others.** A synchronize can run

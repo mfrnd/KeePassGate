@@ -59,8 +59,9 @@ states why.
 
 A certificate that has expired is refused like any other, and **Until (UTC)** states `expired`
 instead of a date, by this computer's clock. The row stays: nothing takes a row away for its age,
-so a certificate that ran out and a client somebody revoked never look the same. It goes when
-the certificate is taken away, its client is revoked or the authority is recreated or deleted.
+so a certificate that ran out and a client somebody revoked never look the same. It goes when the
+certificate is taken away, its client is revoked, the authority is recreated or deleted, or another
+authority is kept.
 
 **Until (UTC)** states `not this authority` for a certificate that the authority this database
 serves did not issue, for a record that names another authority than that as the issuer of its
