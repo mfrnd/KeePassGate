@@ -458,7 +458,10 @@ def _refuse(reply: transport.Response) -> None:
         )
 
     if reply.status == 409 and error == "no invitation":
-        raise PairingError("the invitation is gone: it expired, or it was spent")
+        raise PairingError(
+            "the invitation is gone: it expired, it was spent, or the database no longer serves "
+            "the authority it was made under"
+        )
 
     raise RouteRefused(reply.status, error)
 

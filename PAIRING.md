@@ -920,7 +920,7 @@ What a refusal says, and deliberately no more:
 | `401 unpaired` | the connection did not arrive on an invitation. Every route answers a caller the database does not admit this way, and nothing is spent |
 | `404 no such route` | the caller is a client the database already admits, which has nothing to pair. Answered as an undeclared path is, and nothing is spent |
 | `401 proof` | the proof did not verify. No dialog was raised and nothing was spent |
-| `409 no exchange` | there was no hello, or it was answered by a different certificate |
+| `409 no exchange` | there was no hello, its challenge ran out or an earlier request took it, or it was answered by a different certificate |
 | `409 no invitation` | it was spent or it ran out between the gate and here, or the authority it was made under was recreated or deleted before the dialog's reading, or while the dialog stood, which closes it, §303, or before the write: then any approval is used up, and the invitation is left unspent and pairs with nothing, its authority being gone |
 | `400 name` / `400 profile` / `400 malformed` | it could never have been issued as asked |
 | `403 refused` | the operator said no, and the invitation is spent |

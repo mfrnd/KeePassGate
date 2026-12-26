@@ -2927,11 +2927,12 @@ components:
 
     NoInvitation:
       description: |
-        One of two, and the body names which. `no invitation` is the invitation gone, expired or
-        spent, and pairing again needs a new invitation from the operator. `no exchange`, which
-        only `pairRequest` answers, is a request that did not follow its own hello: there was no
-        hello, or a different certificate answered it. That spends the hello's challenge and
-        nothing else, so the same invitation starts again from a hello.
+        One of two, and the body names which. `no invitation` is the invitation expired or spent, or
+        made under an authority the database no longer serves, and pairing again needs a new
+        invitation from the operator. `no exchange`, which only `pairRequest` answers, is a request
+        that did not follow its own hello: there was no hello, its challenge ran out or an earlier
+        request took it, or a different certificate answered it. That spends the hello's challenge
+        and nothing else, so the same invitation starts again from a hello.
       content:
         application/json:
           schema:
