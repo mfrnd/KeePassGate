@@ -6089,8 +6089,10 @@ edit does, and in KeePass 2.62, as measured:
   refused beside it, and a keep that no
   longer applies at OK left out and named, the presses after it written over the store as it
   stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
-  and names the entries under them among every entry passed over (above). What the tab shows
-  past the ceiling on keys stays owed (§644 item 27).
+  and names the entries under them among every entry passed over (above).
+- **Past the ceiling on store keys** (§649) nothing is judged, so the dialog that keeps a store
+  has nothing to offer. The Certificate Authority page states the keys found and the entries
+  hidden, and that the entries that brought the keys are to be deleted (`AuthorityDescriptionTests`).
 - **The Store page offers Former bins** where the store stands whole or full and records a group
   out of reach that is not the database's bin now, nor the bin a start makes (§619): a dialog
   over every such group, by its name and the first eight characters of its identifier, or
@@ -8123,11 +8125,7 @@ that finds a measurement against a decision reports it and does not design aroun
     `undecided` among them (`PairingInRealDatabaseTests`, `GiveUpInRealDatabaseTests`), for a
     renewal `stopped`, `frozen` and `undecided` (`RenewalInRealDatabaseTests`). Still owed is
     the same in a real KeePass.
-27. **What the tab shows past the ceiling on store keys** (§649). A store past it is split with
-    nothing judged, and the dialog that keeps a store has nothing to offer, since no keep record
-    is read: the tab states the number of keys found and the number of entries hidden, and that
-    the entries that brought the keys are to be deleted first. Owed by the pull request that
-    builds the tab's listing of the store.
+27. **No item.** The number is kept so that the items after it keep theirs.
 28. **Copies that keep different authorities** (§614), of which nothing was run with the store key
     in each retirement: each copy keeping another authority, then brought together by Synchronize,
     by each import method that keeps identifiers and by KeePassXC, read before and after a Create.

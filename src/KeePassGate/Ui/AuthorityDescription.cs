@@ -178,6 +178,12 @@ namespace KeePassGate.Ui
         /// <summary><see cref="SplitLine"/> where the page offers no start.</summary>
         public const string SplitAskLine = "KeePass asks which store to keep.";
 
+        /// <summary>
+        /// The line under a store past the ceiling on store keys, `StoreFormat.MaxKeys`: nothing
+        /// of it is judged, so KeePass asks no question about it and no start is offered.
+        /// </summary>
+        public const string BeyondLine = "Delete the entries that brought the store keys. The store is judged again after that.";
+
         /// <summary>The line under a stopped store whose seal the page offers.</summary>
         public const string SealLine = "Seal store again lifts the stop. The losses are shown first.";
 
@@ -306,7 +312,7 @@ namespace KeePassGate.Ui
                 var lines = new List<string> { HeldBackLine(word), ReasonLine(store.Reason) };
                 if (word == StoreWords.Split)
                 {
-                    lines.Add(offersStart ? SplitLine : SplitAskLine);
+                    lines.Add(!store.Judged ? BeyondLine : offersStart ? SplitLine : SplitAskLine);
                 }
                 else if (store.Later)
                 {

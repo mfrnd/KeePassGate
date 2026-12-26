@@ -667,6 +667,10 @@ at the next open, unlock or save of that database. When the store kept holds sev
 the question of which authority to keep follows. The audit records the answer, [Keeping a
 store](audit.md#keeping-a-store).
 
+**At 32 store keys no start is offered any more, and past 32 nothing is asked either**: the
+Certificate Authority page counts the keys, and the entries that brought them have to be deleted
+first.
+
 **A store set aside can be kept again later.** The Store page of the KPG tab counts the store keys
 found and those set aside wherever there is more than one, and **Choose store** opens the same
 dialog over every key found. Keeping a store set aside sets the store that stands aside in its turn,

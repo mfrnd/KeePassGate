@@ -117,6 +117,22 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void Past_the_ceiling_on_store_keys_the_page_names_the_entries_to_delete_and_no_question()
+        {
+            // Nothing is judged there, so KeePass never asks which store to keep.
+            var candidates = StoreReadingBoundTests.Keyed(StoreFormat.MaxKeys + 1).Candidates;
+            using (var authority = new AuthorityService(new MemoryStore(), null).Read())
+            using (var reading = StoreReading.Afresh(candidates, Array.Empty<byte[]>()))
+            {
+                Assume.That(reading.Judged, Is.False);
+                var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
+                Assert.That(page.CanStartAgain, Is.False);
+                Assert.That(page.Details[1], Does.Contain("33 store keys"));
+                Assert.That(page.Details[page.Details.Count - 1], Is.EqualTo("Delete the entries that brought the store keys. The store is judged again after that."));
+            }
+        }
+
         [TestCase("split")]
         [TestCase("outdated")]
         public void Under_a_split_or_an_outdated_store_Start_store_again_is_offered_and_named(string word)
