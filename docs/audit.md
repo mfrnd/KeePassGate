@@ -301,7 +301,7 @@ the new store's key, as the plugin's log writes it; `setAside`, the same of ever
 aside; and `clients`, how many clients the earlier store admitted, counted as the Clients page and
 the
 question Start store again asks count them: each client with an admission that gets in, none of
-whom the new store admits.
+whom the new store admits. A revocation pressed before the same **OK** is not taken off it.
 
 ## Keeping a store
 

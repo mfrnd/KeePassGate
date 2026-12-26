@@ -575,9 +575,9 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// How many clients a reading of the store admits, as the clients page counts them and
-        /// the question Start store again asks counts them, `ClientReaches.Admitted`, so that the
-        /// audit of a store started again counts what the operator was told the start costs; none
-        /// where nothing is in force.
+        /// the question Start store again asks counts them, `ClientReaches.Admitted`, over the
+        /// store the write is planned over: a revocation held for the same OK is not taken off it.
+        /// None where nothing is in force.
         /// </summary>
         private static int ClientsAdmitted(StoreReading reading)
         {

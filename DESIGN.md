@@ -2277,7 +2277,9 @@ accept loop has to do if it cannot. The audit's own writer, which writes every l
 handed, is a root of the same kind: shaping a line catches everything, as a reporter, and every
 file call it makes is filtered, as `LineWriter.WriteInTurn` and `JsonLinesAudit.Write` explain. So
 is the plugin log's own writer, which writes every line the log is handed, as the `TraceGateLog`
-constructor explains.
+constructor explains. The handlers that only hand KeePass's events on, `MainWindowDatabases`' and
+`GlobalWindowManagerWindows`', read properties and forward to a handler of a kind above, and the
+two `WindowEnabling.ShowDialog` subscribes ask and set whether one window is enabled.
 
 **Places that catch everything without being a kind**, since each throws what it caught again where
 a place of a kind sees it, must add no exception of its own, or records what it caught as a kind
@@ -3062,6 +3064,12 @@ is adding something is about a group it does not hold, and is answered for there
 Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is created
 in a group whose Add Group dialog is still open, since its Cancel takes the group back out with
 whatever was put in it.
+
+**A generated password with collected entropy is left open.** Generate Password under Tools puts its
+new entry into the group, then shows the entropy window where the profile collects any, and sets the
+password as that window closes, with no revision kept. A client's write to that entry's password in
+those seconds is replaced. The window is not watched, since the entry is new and only a client
+listing the group at that moment knows of it.
 
 These are the windows of KeePass's that the plugin watches, and what each refuses. A KeePass that
 lacks any of them, or a deadline of its lock, §119, starts no watch, and every write and every

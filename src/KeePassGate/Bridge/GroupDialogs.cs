@@ -304,7 +304,8 @@ namespace KeePassGate.Bridge
         ///
         /// An entry dialog on an entry that is already there names its group the same way, and
         /// that costs nothing: a group holding an entry is not empty, and nothing removes one that
-        /// is not.
+        /// is not. The exception is a version shown from an entry that has moved since: it names
+        /// the group the entry was in, which is refused a removal while the version is shown.
         ///
         /// **The TAN wizard is the same case**: it is handed the selected group and adds one entry
         /// per TAN to it on OK, and a group made for TANs is empty until then.

@@ -79,7 +79,8 @@ namespace KeePassGate.Tests
         public void Every_refusal_that_is_worth_retrying_names_its_word_in_a_field_as_well()
         {
             // For the answer to a HEAD, which has no body to name it in: a client asking whether
-            // something was there told `busy` from `locked` by nothing, and waited out neither. A GET carries it too, since a HEAD carries the fields a GET would.
+            // something was there told `busy` from `locked` by nothing, and waited out neither. A
+            // GET carries it too, since a HEAD carries the fields a GET would.
             foreach (var word in new[] { "busy", "locked", "undecided" })
             {
                 foreach (var head in new[] { false, true })

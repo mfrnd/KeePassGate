@@ -1840,7 +1840,7 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// A moment, to the second, in UTC: the one shape `Moments.OnScreen` gives every moment the
-        /// plugin shows, because reading two formats is reading twice.
+        /// plugin shows with its time, because reading two formats is reading twice.
         /// </summary>
         private static string Stamp(DateTimeOffset moment)
         {

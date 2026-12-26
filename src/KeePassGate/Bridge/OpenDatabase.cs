@@ -152,7 +152,8 @@ namespace KeePassGate.Bridge
         /// current culture held to its minimum and maximum, and cut to a whole number as the
         /// dialog's OK casts it; a text that does not read leaves that limit on the database's own
         /// setting, since what OK would make of it is the box's last value, which only `Value`
-        /// answers. The size limit is in whole MB of 1,048,576 bytes, as OK writes it.
+        /// answers. A limit typed, left and then cleared is therefore missed: OK writes the value
+        /// typed. The size limit is in whole MB of 1,048,576 bytes, as OK writes it.
         /// </remarks>
         public HistoryLimits ShownHistory
         {
