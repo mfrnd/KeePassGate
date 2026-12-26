@@ -98,14 +98,16 @@ namespace KeePassGate.Ui
         /// <summary>Whether the operator pressed Compact.</summary>
         public bool Compacted { get; private set; }
 
+        /// <summary>The words the first line starts with, before its first count.</summary>
+        public const string RoomStart = "Changes left in the store: about ";
+
         /// <summary>
         /// The first line: about how many changes the store has room for, and about how many once
         /// compacted, worded for any number.
         /// </summary>
         public static string RoomLine(int before, int after)
         {
-            return "The store has room for about " + Count(before) + " more changes. Compacted, it has room for about "
-                   + Count(after) + ".";
+            return RoomStart + Count(before) + ". After compacting: about " + Count(after) + ".";
         }
 
         /// <summary>
