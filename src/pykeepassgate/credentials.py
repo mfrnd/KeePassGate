@@ -825,14 +825,17 @@ def load(directory: Path) -> Credentials:
 
     **No `client.json` at all is `NotPaired`**, a `StorageError` rather than a
     `FileNotFoundError`: nothing is stored here, which is a state and not damage, and it is the
-    one a caller meets first, so it is this library's to name like every other.
+    one a caller meets first, so it is this library's to name like every other. So is a directory
+    with nothing in any of the four files, as a first pairing leaves it while it waits for the
+    operator, and after it was killed there. A directory this account may not look into is a plain
+    `StorageError`, since what it holds is not known.
 
     **Every member is held to what `save` writes**, and the text ones and the profiles are not
     converted into it: `str` makes a `null` the four letters `None`, and `tuple` spells a string
     out one character at a time, which `identity` would then show as that many profiles approved.
     """
     details_path = directory / DETAILS_FILE
-    if not details_path.exists():
+    if _absent(details_path) or all(_nothing(directory / name) for name in FILES):
         raise _unpaired(directory)
 
     # `RecursionError` as well, which a file nested deeper than the decoder's stack allows raises,
@@ -887,6 +890,11 @@ def _absent(path: Path) -> bool:
         raise StorageError(f"{path} will not read: {error}") from error
 
     return False
+
+
+def _nothing(path: Path) -> bool:
+    """Whether a file is not there or holds nothing."""
+    return _absent(path) or path.stat().st_size == 0
 
 
 def _unpaired(directory: Path) -> NotPaired:

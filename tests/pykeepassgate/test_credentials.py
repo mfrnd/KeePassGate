@@ -190,6 +190,44 @@ def test_loading_from_nowhere_says_where_it_looked(tmp_path: Path) -> None:
     assert str(tmp_path / "nothing") in str(refused.value)
 
 
+def test_a_pairing_killed_while_it_waited_leaves_nothing_paired(
+    tmp_path: Path, bundle: dict[str, Any]
+) -> None:
+    # The four files are made before the gate is asked, and a killed process takes none away. Read
+    # as damage, a program that pairs on `NotPaired` never did.
+    where = tmp_path / "kept"
+    where.mkdir()
+    for name in credentials.FILES:
+        (where / name).touch()
+
+    with pytest.raises(NotPaired, match="pair first"):
+        credentials.load(where)
+
+    credentials.save(where, 45678, bundle)
+    (where / credentials.DETAILS_FILE).write_bytes(b"")
+    with pytest.raises(StorageError, match="will not read") as damaged:
+        credentials.load(where)
+    assert not isinstance(damaged.value, NotPaired), "an identity beside it is damage"
+
+
+def test_a_directory_this_account_may_not_look_into_is_not_called_unpaired(
+    tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    status = Path.stat
+
+    def refusing(self: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if self.parent == stored.directory:
+            raise PermissionError(13, "not for this account", str(self))
+        return status(self, follow_symlinks=follow_symlinks)
+
+    monkeypatch.setattr(Path, "stat", refusing)
+
+    with pytest.raises(StorageError, match="not for this account") as refused:
+        credentials.load(stored.directory)
+    assert not isinstance(refused.value, NotPaired)
+
+
 def test_nothing_stored_is_this_librarys_to_name_and_nobody_elses(tmp_path: Path) -> None:
     # A `StorageError`, so one `except GateError` holds it with everything else this client
     # raises, and not a `FileNotFoundError` as well: a caller written against the standard
