@@ -649,13 +649,13 @@ namespace KeePassGate.Vault
             return new VaultWrite(false, false, true, null, reason) { IsAlreadyCreated = true };
         }
 
-        /// <summary>Nothing was attempted, because this plugin could not attempt it.</summary>
+        /// <summary>Nothing was changed, because this plugin could not change it.</summary>
         public static VaultWrite Failed(string reason)
         {
             return new VaultWrite(false, false, false, null, reason) { IsFailed = true };
         }
 
-        /// <summary>Made, and not on the disk. The database is holding an unsaved change.</summary>
+        /// <summary>Made, not saved, and taken back out: the database is as it was.</summary>
         public static VaultWrite Unsaved(string reason)
         {
             return new VaultWrite(false, false, false, null, reason) { IsUnsaved = true };

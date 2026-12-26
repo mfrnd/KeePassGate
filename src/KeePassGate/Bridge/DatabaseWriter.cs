@@ -1924,9 +1924,9 @@ namespace KeePassGate.Bridge
 
                 if (staged.Write.NoRoom)
                 {
-                    // A store with room for a further item and none for this write, as a renewal
-                    // whose record names an origin more: the word of a store with no room,
-                    // `STORE.md` §656, with nothing planned spent.
+                    // A store with room for a further item and none for this write, as a profile
+                    // whose list of removals outgrew the longest string written: the word of a
+                    // store with no room, `STORE.md` §656, with nothing planned spent.
                     _log.Warn("an admission was not written into the plugin's store: " + staged.Refused);
                     return VaultWrite.Unavailable(StoreWords.Frozen);
                 }

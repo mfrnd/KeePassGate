@@ -2396,7 +2396,7 @@ namespace KeePassGate.Pipeline
 
             if (write.IsFailed)
             {
-                // Nothing was attempted: the database closed under the request, KeePass answered
+                // Nothing was changed: the database closed under the request, KeePass answered
                 // the attempt with an error, or the vault was handed a name the routing table
                 // never lets through. Answered as this plugin's own failure for the reason the one
                 // above is, and it was the same defect: a caller was told its request had nowhere

@@ -243,10 +243,10 @@ namespace KeePassGate.Host.Tests
         {
             // A string whose name begins `KPG.` is not there whatever it carries, `STORE.md` §633,
             // so the flag such a string carries is never asked about. Asked, it wrote a refusal of
-            // protected values that a name the entry does not hold never writes, and the audit,
-            // and the pace its lines are written at, told a hidden string from an absent name
-            // behind the same `no field`. `CRUL` may not set a protected value and `CRSL` could
-            // put a value back in the place of a protected string it took away, so each rule
+            // protected values that a custom name the entry does not hold never writes, and the
+            // audit, and the pace its lines are written at, told a hidden string from an absent
+            // name behind the same `no field`. `CRUL` may not set a protected value and `CRSL`
+            // could put a value back in the place of a protected string it took away, so each rule
             // would be refused such a string if it were asked about.
             DatabaseRules.Rule(_database.Database, _group, ("agent", rule));
             _entry.Strings.Set("KPG.Hidden", new ProtectedString(true, "invented"));

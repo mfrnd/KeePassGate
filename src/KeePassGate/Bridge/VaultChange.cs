@@ -15,7 +15,7 @@ namespace KeePassGate.Bridge
     /// stays the single line it was rather than restating that there is nothing to take back.
     ///
     /// **And an update that found the node already holding what it asked for carries none either**,
-    /// because it touched nothing as well, and says so with <see cref="Unchanged"/>: unlike a
+    /// where its caller may read that, <see cref="Unchanged"/>: unlike a
     /// refusal it is answered as having worked, so the writer has to be told that there is nothing
     /// to save rather than work it out.
     /// </remarks>
@@ -134,10 +134,9 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// `openapi.yaml` §504 argues it: writing anyway took a history revision, moved the node's
         /// modification time and usage count, and saved the whole database, for a request whose
-        /// answer would have been the same without any of it. So a client with `update` and no
-        /// other verb could move an entry's timestamps at will and, in `HistoryMaxItems` calls,
-        /// push every real revision out of the history KeePass keeps so that an overwritten
-        /// password can be recovered.
+        /// answer would have been the same without any of it. **Only for a caller that may read
+        /// what it names**, `VaultEntryView.Reads`: skipped for any other, the missing revision
+        /// would tell it what the node holds.
         ///
         /// **A body naming nothing is one of these**, since every value it names is already held,
         /// and it goes through the writer like any other update rather than being answered on the

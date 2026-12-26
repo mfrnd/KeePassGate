@@ -182,8 +182,9 @@ namespace KeePassGate.Pipeline
         /// changes nothing about what the profiles asked may do.
         ///
         /// **Not written for a case answered as the refusal is with nothing in it to refuse**, a
-        /// string the entry does not hold, so that the two are paced alike, `DESIGN.md` §120: a
-        /// line recording a refusal of a protected value where there was none would be untrue.
+        /// custom string the entry does not hold, so that the two are paced alike, `DESIGN.md`
+        /// §120: a line recording a refusal of a protected value where there was none would be
+        /// untrue.
         /// </remarks>
         /// <param name="profiles">The client's profiles to ask with, or null for all of them.</param>
         /// <param name="lines">

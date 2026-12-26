@@ -252,8 +252,7 @@ namespace KeePassGate.Bridge
         /// `ProtectedBinary` in place, so what is read then is what the entry held
         /// when the view was taken, however long after: a read asks its view once the hold
         /// it took the view in has ended, `Pipeline.ServedAfter`. The entry is described for the
-        /// view without its title and its URL, <see cref="Placed"/>, since a description holding
-        /// either would have read both whatever the sight.
+        /// view without its title and its URL, <see cref="Placed"/>.
         /// </remarks>
         /// <param name="asked">
         /// What the caller may read, asked of the entry as described here. Null is answered as
@@ -965,8 +964,8 @@ namespace KeePassGate.Bridge
 
                 // What the rules are asked about is what is stored: protected because the caller
                 // marked it or because the database protects the name, as the database decides
-                // that now. Asked on one and stored on the other, a caller could put a standard
-                // field back unprotected after stripping it, and every later client with `read`
+                // that now. Asked on one and stored on the other, a caller could add a standard
+                // field the entry lacks unprotected, and every later client with `read`
                 // and no `protected` was handed it in clear until KeePass next normalized the file.
                 var guarded = isProtected || Protects(name);
                 VaultTagging tagging;
@@ -1012,8 +1011,8 @@ namespace KeePassGate.Bridge
 
                 // Never a protected value under a name of the plugin's store, which is not there,
                 // `STORE.md` §633: asked of the flag such a string carries, the question wrote a
-                // refusal of protected values that a name the entry does not hold never writes,
-                // and the audit told the two apart.
+                // refusal of protected values that a custom name the entry does not hold never
+                // writes, and the audit told the two apart.
                 VaultTagging tagging;
                 var guarded = name != null && !StoreNodes.IsField(name) && Guards(entry, name);
                 var found = VaultFound.Naming(Describe(entry), guarded, !Holds(entry, name));
@@ -1501,12 +1500,13 @@ namespace KeePassGate.Bridge
         /// </summary>
         /// <remarks>
         /// **A caller is told the kind of refusal and the operator is told the reason.** The route
-        /// answers `503 busy`, `409 conflict`, `412` or `500 internal error`, which is all a client
-        /// can act on, and several of the reasons behind them are something only the operator can
-        /// clear: a dialog left open on the node, a file on disk that is not the one KeePass read,
-        /// a database with no file yet, saving disallowed by policy. None of them was written
-        /// anywhere, so an agent retrying a `503 busy` for as long as it was allowed to left the
-        /// operator nothing to find. At `Warn`, the level `IGateLog` keeps for something refused.
+        /// answers `503 busy`, `503 locked`, `409 conflict`, `412` or `500 internal error`, which
+        /// is all a client can act on, and several of the reasons behind them are something only
+        /// the operator can clear: a dialog left open on the node, a file on disk that is not the
+        /// one KeePass read, a database with no file yet, saving disallowed by policy. None of them
+        /// was written anywhere, so an agent retrying a `503 busy` for as long as it was allowed to
+        /// left the operator nothing to find. At `Warn`, the level `IGateLog` keeps for something
+        /// refused.
         ///
         /// Not an absence, which every route answers alike and whose node the audit names, and not
         /// a change that was made and could not be saved, which the writer logs itself with the
@@ -2619,9 +2619,8 @@ namespace KeePassGate.Bridge
         /// </summary>
         /// <remarks>
         /// **A view holds a string only as one of its fields**, where the sight decides whether
-        /// the value is there. A title or a URL in the description beside them would be read to
-        /// build every view and held whatever the sight, a protected title among them, with
-        /// nothing to stop a later route rendering it. So both are null here and neither is
+        /// the value is there. A title or a URL in the description beside them could be rendered by
+        /// a later route whatever the sight. So both are null here and neither is
         /// read, and what a listing shows of them comes from <see cref="Describe(PwEntry)"/>.
         /// </remarks>
         private VaultEntry Placed(PwEntry entry)

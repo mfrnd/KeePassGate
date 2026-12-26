@@ -147,8 +147,9 @@ namespace KeePassGate.Bridge
         /// **Held before the cache lock is taken, and never asked for inside it.** KeePass's thread
         /// takes that lock too, at a lock, an unlock and a close, so a connection holding it while
         /// it waited its turn on that thread would be waiting on a thread that is waiting on it.
-        /// Held this way round, KeePass's thread cannot be inside the lock when the hold begins,
-        /// since it is handed out only when that thread is idle.
+        /// Held this way round, KeePass's thread cannot be inside the lock when the hold begins:
+        /// a hold begins only from that thread's message loop, and nothing it does under the lock
+        /// pumps messages.
         /// </remarks>
         public IReadOnlyList<IGateTarget> Current()
         {
@@ -199,11 +200,12 @@ namespace KeePassGate.Bridge
                 }
                 finally
                 {
-                    // A later database that cannot be read leaves the references already taken held
-                    // by nobody: the count never reaches zero, so the gate key and the host PKCS#12
-                    // of a database that was perfectly readable are never wiped. Given back here
-                    // rather than in a `catch`, so the throw goes on to the resolver untouched and
-                    // this is no kind of catch-all `DESIGN.md` §141 lists.
+                    // A defect while a later database is read, which `TargetOrNone` lets travel,
+                    // leaves the references already taken held by nobody: the count never reaches
+                    // zero, so the gate key and the host PKCS#12 of a database that was perfectly
+                    // readable are never wiped. Given back here rather than in a `catch`, so the
+                    // throw goes on to the resolver untouched and this is no kind of catch-all
+                    // `DESIGN.md` §141 lists.
                     if (!handedOver)
                     {
                         // codeql[cs/missed-using-statement] disposed only when it is not kept, which no `using` can do
