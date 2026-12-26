@@ -72,27 +72,34 @@ def test_a_marker_is_placed_with_the_comment_and_the_line_it_covers() -> None:
     ]
 
 
-def test_a_marker_that_only_moved_is_neither_added_nor_removed() -> None:
-    assert review.compare([_marker(line=3)], [_marker(line=30)]) == ([], [])
+def test_a_marker_only_pushed_down_by_lines_above_it_is_the_same_one() -> None:
+    assert review.compare([_marker(line=3)], [_marker(line=30)], [(1, 0, 2, 27)]) == ([], [], [])
 
 
-def test_a_new_marker_is_added_and_a_lost_one_removed() -> None:
+def test_a_new_marker_and_a_lost_one_are_told_from_one_that_stays() -> None:
     kept, lost = _marker("cs/a"), _marker("cs/gone", comment="g")
     new = _marker("cs/new", comment="n")
-    assert review.compare([kept, lost], [kept, new]) == ([new], [lost])
+    assert review.compare([kept, lost], [kept, new], []) == ([new], [], [lost])
 
 
-@pytest.mark.parametrize("changed", [
-    _marker(comment="codeql[cs/a] a better reason"),
-    _marker(target="CallSomethingElse();"),
+@pytest.mark.parametrize(("changed", "over"), [
+    (_marker(comment="codeql[cs/a] a better reason"), (3, 1, 3, 1)),
+    (_marker(target="CallSomethingElse();"), (4, 1, 4, 1)),
 ])
-def test_a_changed_reason_or_line_is_a_change_and_no_removal(changed: review.Placed) -> None:
-    assert review.compare([_marker()], [changed]) == ([changed], [])
+def test_a_changed_reason_or_line_is_a_change_and_no_removal(
+        changed: review.Placed, over: tuple[int, int, int, int]) -> None:
+    assert review.compare([_marker()], [changed], [over]) == ([], [changed], [])
 
 
 def test_a_marker_changed_in_both_is_added_and_its_old_one_removed() -> None:
     old, new = _marker(), _marker(comment="codeql[cs/a] other", target="Other();")
-    assert review.compare([old], [new]) == ([new], [old])
+    assert review.compare([old], [new], [(3, 2, 3, 2)]) == ([new], [], [old])
+    assert review.carried([new], [old]) == ([], [old])
+
+
+def test_a_marker_that_moved_takes_the_place_of_one_gone_and_no_more() -> None:
+    gone = [_marker(line=9), _marker(line=15), _marker(target="Other();")]
+    assert review.carried([_marker(path="B.cs")], gone) == ([_marker(path="B.cs")], gone[1:])
 
 
 def test_a_marker_suppressing_nothing_of_its_rule_is_stale() -> None:
@@ -148,10 +155,19 @@ def test_the_summary_lists_and_counts_what_is_suppressed() -> None:
     assert text.endswith(review.SUMMARY)
 
 
+def test_a_changed_suppression_is_listed_apart_and_adds_nothing_to_the_count() -> None:
+    found = review.Review(changed=[_marker("cs/a")], totals=Counter({"cs/a": 3}))
+    text = review.summary(found, [_finding("cs/a", 4)], pull_request=True)
+    assert "**Newly suppressed in this pull request: 0**" in text
+    assert "**Suppressions changed or moved in this pull request: 1**" in text
+    assert "| `cs/a` | quality | `A.cs:4` | why |" in text
+    assert "| `cs/a` | 3 |" in text
+
+
 def test_without_a_pull_request_the_summary_counts_and_warns_only() -> None:
     found = review.Review(added=[_marker()], totals=Counter({"cs/a": 2}))
     text = review.summary(found, [], pull_request=False)
-    assert "Newly suppressed" not in text
+    assert "in this pull request" not in text
     assert "| `cs/a` | 2 |" in text
 
 
@@ -1094,6 +1110,38 @@ def test_a_suppression_s_file_that_is_not_utf_8_stops_the_review_rather_than_goi
                            "keep.cs": "class K { }\n"}, {"A.cs": None})
     with pytest.raises(UnicodeDecodeError):
         _gathered(tmp_path / "r")
+
+
+def _twins(*methods: str) -> str:
+    """A class of `methods`, each marked with `!` under the same suppression as every other."""
+    why = "    // codeql[cs/a] why\n"
+    body = "".join((why if name.startswith("!") else "")
+                   + f"    void {name.lstrip('!')}() {{ Call(); }}\n    // end\n"
+                   for name in methods)
+    return f"class A\n{{\n{body}}}\n"
+
+
+@pytest.mark.parametrize(("base", "head", "expected"), [
+    (("One", "!One"), ("!One", "!One"), [("added", 3)]),
+    (("!One", "!Two", "!Three"), ("!One", "Two", "!Three"), [("removed", 6)]),
+    (("!One", "Two", "Three"), ("One", "Two", "!Three"), [("added", 7), ("removed", 3)]),
+], ids=["a twin added above", "one of three removed", "one removed and one added"])
+def test_suppressions_with_the_same_reason_are_told_apart_by_their_place(
+        tmp_path: Path, base: tuple[str, ...], head: tuple[str, ...],
+        expected: list[tuple[str, int]]) -> None:
+    _pull(tmp_path / "r", {"A.cs": _twins(*base)}, {"A.cs": _twins(*head)})
+    _, placed = _gathered(tmp_path / "r")
+    assert [(n.kind, n.line) for n in placed if n.kind != "stale"] == expected
+
+
+def test_a_suppression_moved_inside_its_file_gets_a_thread_where_it_is_now(tmp_path: Path) -> None:
+    apart = "    void N() { }\n" * 9
+    marked = "    // codeql[cs/a] why\n    void M() { }\n"
+    _pull(tmp_path / "r", {"A.cs": f"class A\n{{\n{marked}{apart}}}\n"},
+          {"A.cs": f"class A\n{{\n{apart}{marked}}}\n"})
+    found, placed = _gathered(tmp_path / "r", _finding("cs/a", 13))
+    assert [(n.kind, n.line) for n in placed] == [("added", 12)]
+    assert (found.added, len(found.changed), found.removed) == ([], 1, [])
 
 
 def test_a_twin_added_beside_one_already_there_is_the_one_added(tmp_path: Path) -> None:

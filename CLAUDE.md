@@ -1570,16 +1570,17 @@ anywhere in the code. **And no suppression merges unseen**: `tools/suppression_r
 review thread on every suppression a pull request adds, changes or removes, which the merge waits
 for, and deletes its own thread again once that suppression is no longer in the pull request,
 unless somebody answered in it or resolved it. It keeps one comment on the pull request listing
-what it suppresses and counting the rest by rule, and warns about a suppression under which CodeQL
-found nothing and a finding CodeQL suppressed that no comment accounts for. It fails only when it
-cannot write to the pull request, which is what a fork's pull request is given. **And the Security
-tab lists every suppression**: on `master` and the weekly run, `tools/dismissals.py` dismisses the
-alert of each finding the code suppresses, with the comment's reason, and opens again every one it
-dismissed that the code no longer suppresses, since GitHub leaves an alert dismissed after its
-finding is gone. **And the ruleset holds a merge to all of it**: it requires `code scanning passed`,
-every conversation resolved, and no new CodeQL alert at any severity, the last because the CodeQL
-check succeeds with a new warning and only the ruleset's threshold stops one, as
-`spikes/codeql-suppressions` measured. The PowerShell is left out, because CodeQL reads none.
+what it suppresses anew and what it changes, and counting the rest by rule, and warns about a
+suppression under which CodeQL found nothing and a finding CodeQL suppressed that no comment
+accounts for. It fails only when it cannot write to the pull request, which is what a fork's pull
+request is given. **And the Security tab lists every suppression**: on `master` and the weekly run,
+`tools/dismissals.py` dismisses the alert of each finding the code suppresses, with the comment's
+reason, and opens again every one it dismissed that the code no longer suppresses, since GitHub
+leaves an alert dismissed after its finding is gone. **And the ruleset holds a merge to all of it**:
+it requires `code scanning passed`, every conversation resolved, and no new CodeQL alert at any
+severity, the last because the CodeQL check succeeds with a new warning and only the ruleset's
+threshold stops one, as `spikes/codeql-suppressions` measured. The PowerShell is left out, because
+CodeQL reads none.
 
 ## Testing
 

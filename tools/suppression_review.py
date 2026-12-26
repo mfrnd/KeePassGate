@@ -21,8 +21,9 @@ analysis, with the files CodeQL wrote:
 
 **What a pull request changes is what GitHub's diff shows**: the files GitHub lists for it, by the
 names GitHub gives them, a renamed one with its old name, and GitHub's own hunks, the head against
-where its branch left the one it merges into. A suppression only moved, with its file or to another,
-is no removal. What CodeQL made of the code is judged on the checkout, the commit merging the two,
+where its branch left the one it merges into. A suppression that diff leaves where it was is no part
+of the review, and one moved elsewhere, in its file or to another, is a change there rather than a
+removal. What CodeQL made of the code is judged on the checkout, the commit merging the two,
 and each suppression's comment, a line of the pull request's own, is moved onto the head to be
 placed, so a branch behind the one it merges into gets its threads where GitHub shows its lines.
 
@@ -164,13 +165,14 @@ class View:
 
 @dataclass
 class Review:
-    """What the review found: what the pull request suppresses anew, removes, and what is amiss.
+    """What the review found: what the pull request adds, changes and removes, and what is amiss.
 
     `findings` are what CodeQL found, on the lines the review's suppressions are on: a pull
     request's head's for one, the checkout's otherwise.
     """
 
     added: list[Placed] = field(default_factory=list)
+    changed: list[Placed] = field(default_factory=list)
     removed: list[Placed] = field(default_factory=list)
     stale: list[Placed] = field(default_factory=list)
     unaccounted: list[code_scanning.Finding] = field(default_factory=list)
@@ -264,29 +266,42 @@ def moved(line: int, file_changes: list[tuple[int, int, int, int]]) -> int | Non
     return line + shift
 
 
-def compare(base: list[Placed], head: list[Placed]) -> tuple[list[Placed], list[Placed]]:
-    """The markers the head adds or changes, and the ones it takes away, compared by their text.
+def compare(base: list[Placed], head: list[Placed], file_changes: list[tuple[int, int, int, int]],
+            ) -> tuple[list[Placed], list[Placed], list[Placed]]:
+    """One file's markers its head has anew, those it changes, and its base's that are gone.
 
-    A marker is the same one in both when its rule, its comment and the line it covers read the
-    same, wherever it moved. A head marker with no such twin is added or changed. A base marker is
-    removed only when nothing in the head keeps its rule with either the same comment or the same
-    line under it, since a changed reason or a changed line is a change rather than a removal.
+    A marker is in both when the diff keeps its comment, or the line it covers, where the head has
+    a marker of its rule, and it is changed when the two read differently. The place tells apart
+    markers that read alike.
     """
-    unmatched = Counter((m.path, m.rule, m.comment, m.target) for m in base)
-    added: list[Placed] = []
-    for marker in head:
-        key = (marker.path, marker.rule, marker.comment, marker.target)
-        if unmatched[key] > 0:
-            unmatched[key] -= 1
+    new = list(head)
+    changed: list[Placed] = []
+    gone: list[Placed] = []
+    for marker in base:
+        line, covered = (moved(at, file_changes) for at in (marker.line, marker.covered))
+        kept = next((m for m in new if m.rule == marker.rule
+                     and (m.line == line or m.covered == covered)), None)
+        if kept is None:
+            gone.append(marker)
+            continue
+        new.remove(kept)
+        if (kept.comment, kept.target) != (marker.comment, marker.target):
+            changed.append(kept)
+    return new, changed, gone
+
+
+def carried(new: list[Placed], gone: list[Placed]) -> tuple[list[Placed], list[Placed]]:
+    """The new markers that read as one that is gone, which moved, and the rest of the gone."""
+    arrived: list[Placed] = []
+    left: list[Placed] = []
+    for marker in gone:
+        there = next((m for m in new if m not in arrived and (m.rule, m.comment, m.target)
+                      == (marker.rule, marker.comment, marker.target)), None)
+        if there is None:
+            left.append(marker)
         else:
-            added.append(marker)
-    kept_comments = {(m.path, m.rule, m.comment) for m in head}
-    kept_targets = {(m.path, m.rule, m.target) for m in head}
-    removed = [m for m in base
-               if unmatched[(m.path, m.rule, m.comment, m.target)] > 0
-               and (m.path, m.rule, m.comment) not in kept_comments
-               and (m.path, m.rule, m.target) not in kept_targets]
-    return added, removed
+            arrived.append(there)
+    return arrived, left
 
 
 def _suppressed_at(findings: list[code_scanning.Finding]) -> dict[tuple[str, int], set[str]]:
@@ -383,7 +398,7 @@ def notes(review: Review, view: View) -> list[Note]:
         return view.patches.get(path, Patch()).changed[side]
 
     placed_notes: list[Note] = []
-    for marker in review.added:
+    for marker in [*review.added, *review.changed]:
         finding = _finding(review.findings, marker)
         title = f", {finding.name}" if finding is not None and finding.name else ""
         end = (finding.end_line or finding.line) if finding is not None else 0
@@ -458,14 +473,16 @@ def summary(review: Review, findings: list[code_scanning.Finding], pull_request:
     """The comment on a pull request, or the run's summary: what is suppressed, what is amiss."""
     parts = ["### Code scanning: suppressions", ""]
     if pull_request:
-        security = sum(1 for m in review.added if _severity(findings, m).startswith("security"))
-        parts += [f"**Newly suppressed in this pull request: {len(review.added)}**"
-                  + (f", {security} of them security findings" if security else ""), ""]
-        if review.added:
-            parts += ["| Rule | Severity | Where | Reason |", "| --- | --- | --- | --- |"]
-            parts += [f"| `{m.rule}` | {_severity(findings, m)} | `{m.path}:{m.covered}` | "
-                      f"{_cell(m.reason)} |" for m in review.added]
-            parts.append("")
+        for title, markers in (("Newly suppressed", review.added),
+                               ("Suppressions changed or moved", review.changed)):
+            security = sum(1 for m in markers if _severity(findings, m).startswith("security"))
+            parts += [f"**{title} in this pull request: {len(markers)}**"
+                      + (f", {security} of them security findings" if security else ""), ""]
+            if markers:
+                parts += ["| Rule | Severity | Where | Reason |", "| --- | --- | --- | --- |"]
+                parts += [f"| `{m.rule}` | {_severity(findings, m)} | `{m.path}:{m.covered}` | "
+                          f"{_cell(m.reason)} |" for m in markers]
+                parts.append("")
         if review.removed:
             parts += [f"**Suppressions this pull request removes: {len(review.removed)}**", ""]
             parts += [f"- `{m.rule}` at `{m.path}:{m.covered}`" for m in review.removed]
@@ -1150,13 +1167,18 @@ def onto_head(root: Path, commit: str) -> Callable[[str, int], tuple[str, int | 
     def onto(path: str, line: int) -> tuple[str, int | None]:
         head = named.get(path, path)
         if path not in moves:
-            done = subprocess.run(["git", "diff", "--no-color", "--unified=0", f"HEAD:{path}",  # noqa: S603, S607
-                                   f"{commit}:{head}"], cwd=root, capture_output=True, text=True,
-                                  encoding="utf-8", check=False)
-            moves[path] = changes(done.stdout) if done.returncode == 0 else []
+            moves[path] = _changes_between(root, f"HEAD:{path}", f"{commit}:{head}")
         return head, moved(line, moves[path])
 
     return onto
+
+
+def _changes_between(root: Path, old: str, new: str) -> list[tuple[int, int, int, int]]:
+    # Every change from one version of a file to another, each named as git names a blob, and none
+    # where either is not there.
+    done = subprocess.run(["git", "diff", "--no-color", "--unified=0", old, new],  # noqa: S603, S607
+                          cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
+    return changes(done.stdout) if done.returncode == 0 else []
 
 
 def _renamed(root: Path, old: str, new: str) -> dict[str, str]:
@@ -1198,18 +1220,22 @@ def gather(root: Path, findings: list[code_scanning.Finding], base: str | None,
               "its threads are placed on the lines of the commit merging it.")
         merge_base, commit = base, "HEAD"
     listed = files if files is not None else local_files(root, merge_base, commit)
-    heads: list[Placed] = []
-    bases: list[Placed] = []
-    for changed in listed:
-        if changed.status != "removed":
-            heads.extend(_markers_at(root, commit, changed.path, changed.path))
-        if changed.status != "added":
-            bases.extend(_markers_at(root, merge_base, changed.previous, changed.path))
-    added, removed = compare(bases, heads)
-    # A suppression moved to another file has its thread there, and is no removal.
-    elsewhere = {(m.rule, m.comment, m.target) for m in added}
-    pulled = Review(added=added,
-                    removed=[m for m in removed if (m.rule, m.comment, m.target) not in elsewhere])
+    new: list[Placed] = []
+    changed: list[Placed] = []
+    gone: list[Placed] = []
+    for file in listed:
+        bases = (_markers_at(root, merge_base, file.previous, file.path)
+                 if file.status != "added" else [])
+        heads = _markers_at(root, commit, file.path, file.path) if file.status != "removed" else []
+        moves = (_changes_between(root, f"{merge_base}:{file.previous}", f"{commit}:{file.path}")
+                 if bases and heads else [])
+        in_file = compare(bases, heads, moves)
+        new += in_file[0]
+        changed += in_file[1]
+        gone += in_file[2]
+    arrived, removed = carried(new, gone)
+    pulled = Review(added=[m for m in new if m not in arrived], changed=[*changed, *arrived],
+                    removed=removed)
     # What CodeQL made of the code is the checkout's, so every judgment is made there, and only a
     # suppression's own comment, a line of the pull request's, is moved onto the head to be placed.
     onto = onto_head(root, commit)
@@ -1219,7 +1245,7 @@ def gather(root: Path, findings: list[code_scanning.Finding], base: str | None,
         path, line = onto(marker.path, marker.line)
         if line is not None and path in on:
             checkout[path, line, marker.rule] = marker
-    for marker in pulled.added:
+    for marker in [*pulled.added, *pulled.changed]:
         if (there := checkout.get((marker.path, marker.line, marker.rule))) is not None and (
                 finding := _finding(findings, there)) is not None:
             end = onto(finding.path, finding.end_line)[1] if finding.end_line else None
@@ -1237,7 +1263,8 @@ def gather(root: Path, findings: list[code_scanning.Finding], base: str | None,
         if line is not None and path in on:
             end = onto(finding.path, finding.end_line)[1] if finding.end_line else None
             pulled.unaccounted.append(replace(finding, path=path, line=line, end_line=end))
-    review.added, review.removed, review.findings = pulled.added, pulled.removed, pulled.findings
+    review.added, review.changed = pulled.added, pulled.changed
+    review.removed, review.findings = pulled.removed, pulled.findings
     return review, notes(pulled, view_of(root, listed, merge_base, commit))
 
 
