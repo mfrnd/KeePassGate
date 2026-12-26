@@ -4008,7 +4008,8 @@ why, and where the seal could be written and lift the stop offers **Seal store a
 place; where it could not, for want of an item, or because its write would leave no entry holding
 the store key, it offers no seal and states why, and offers Start store again wherever the store
 takes a start (§632). The press asks the same of the store as it stands at the press, and opens no
-dialog over a seal OK could not write. The dialog is the plugin's own, built as the choosers are:
+dialog over a seal OK could not write, nor while another press waits, since a seal is the first
+press on a dialog (§627). The dialog is the plugin's own, built as the choosers are:
 the first condition of §624 that the store fails, in a sentence, a deleted ledger before the
 summary entries it answered, and a row for each loss the listing
 shows: each stop of a store set aside, the summary entries deleted that nothing replaces, each
@@ -4452,7 +4453,7 @@ revocation is an addition that cannot fail in the buffer.
 
 **What the buffer holds for a name** (this document's own). An act about a name, an addition or a
 removal, holds what is to be done, as an act on a client does: it is composed again wherever the
-buffer is read and at OK, under the key that stands then. **The buffer holds the operator's last
+buffer is read and at OK, under the key it was pressed over. **The buffer holds the operator's last
 press for each name and no earlier press**: a press about a name takes every act held about that
 name out of the buffer, and is held itself only where it still has something to write against
 the store with the acts left. So a name added and removed on a single dialog, or removed and
@@ -4491,10 +4492,15 @@ its certificates and its keys, is composed at the press, from the store as the p
 revoke, the certificate to take away or the name to add or remove, and its records are composed
 wherever the buffer is read and in
 the write at OK, against the store as it stands then with the acts pressed before it planned
-over it together, as the single write OK makes of them. So a revocation is written under the
-store key that OK finds, a certificate taken away names the renewals the store holds at OK, a
-renewal that landed under the dialog among them (§648), and the second of two presses sees the
-first. **The pages read the store with every act held planned as that single write**, applied
+over it together, as the single write OK makes of them. So a certificate taken away names the
+renewals the store holds at OK, a renewal that landed under the dialog among them (§648), and the
+second of two presses sees the first. **Every act belongs to the store it was pressed over**: where
+another store key stands at OK, as where a merge brought a store another copy started again, the
+act is left out and the log names it with both keys, since a client revoked in a store that never
+admitted it is still admitted by its own. **So a keep and a seal are the first press on a dialog**:
+each is refused while any other press waits, before its question is asked, and the line under the
+page names OK or Cancel as the way on (`PendingDatabase.WithheldFirst`). **The pages read the
+store with every act held planned as that single write**, applied
 in memory over the live entries, so a page shows what OK would write now: a single summary
 entry more than the live store however many acts are held, and so the room the page shows,
 the state and from half of a ceiling the count of writes that still fit (§643), is the room OK
@@ -4514,7 +4520,8 @@ key that went since never starts the store again under it (§632). A press is pl
 every act held, against the store as it stands, as OK plans them, and is refused with nothing
 held where OK would refuse them all or leave it out. Every other act's records are written in
 a single write, with the summary entry over what is then in force. A revocation has no such
-ground and is always written. A certificate taken away has none either, and is written unless
+ground and is always written under the key it was pressed over. A certificate taken away has
+none either, and is written unless
 nothing of the certificate is left to end by then: a statement took it away, by its client or
 in a copy merged in, or no record of kind `client` in force names it under a client the store
 still admits, as where a revocation ended it with its client or its records were deleted by
@@ -4537,9 +4544,9 @@ left out at OK leaves a revocation refusing an admission that a copy brings, and
 at OK deletes every admission of the authority it retires as the store stands then; a Recreate
 and then a Delete write what the Delete alone writes; a press that OK would refuse with the
 acts held is refused with nothing held; a Create and a Delete on the same dialog write nothing
-and change nothing; a page reads a revoked client as gone before OK; a revocation is composed
-under the key the store holds at OK
-(`A_revocation_held_for_OK_is_composed_under_the_key_the_store_holds_at_OK`); a revocation
+and change nothing; a page reads a revoked client as gone before OK; a revocation is left out
+where another store key stands at OK
+(`A_revocation_held_for_OK_is_left_out_and_named_where_another_store_key_stands_at_OK`); a revocation
 held while the store lost its key stays as pressed and writes nothing
 (`A_revocation_held_while_the_store_lost_its_key_stays_as_pressed_and_writes_nothing`); each
 act is composed once until the store or the acts held change, with the live store read no
@@ -6074,9 +6081,9 @@ edit does, and in KeePass 2.62, as measured:
   that over its main window, and again at the next open, unlock or save where the question was
   dismissed. **The Store page offers Choose store** where the store stands whole and more than one
   key is found, with a row counting the keys found and set aside: the same dialog over every key
-  found, the store that stands listed and not kept again, the keep held for OK first among the
-  presses, no code handed out while it waits, Start store again and Seal store again refused beside
-  it and a keep refused beside either, the press hidden while either waits, and a keep that no
+  found, the store that stands listed and not kept again, the keep held for OK as the first press
+  on the dialog (§627), no code handed out while it waits, Start store again and Seal store again
+  refused beside it, and a keep that no
   longer applies at OK left out and named, the presses after it written over the store as it
   stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
   and names the entries under them among every entry passed over (above). What the tab shows

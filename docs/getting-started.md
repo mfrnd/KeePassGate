@@ -670,7 +670,9 @@ store](audit.md#keeping-a-store).
 found and those set aside wherever there is more than one, and **Choose store** opens the same
 dialog over every key found. Keeping a store set aside sets the store that stands aside in its turn,
 and is held for **OK** like every other press: no code is handed out until then, and **Start store
-again** and **Seal store again** wait for **Cancel**. A keep that another copy's answer made moot by
+again** and **Seal store again** wait for **Cancel**. **Choose store** is refused while another
+change made on the same dialog waits: a client revoked or a name removed belongs to the store it was
+changed in, so press **OK** and open the dialog again first. A keep that another copy's answer made moot by
 the time of **OK** is left out, and the log names it.
 
 ## Locking while a program writes

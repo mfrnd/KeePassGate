@@ -46,10 +46,10 @@ namespace KeePassGate.Ui
         bool KeepWaiting { get; }
 
         /// <summary>
-        /// Whether a seal of the store is waiting, `STORE.md` §625, whatever acts wait beside it:
-        /// what Choose store is hidden for, as for a store started again.
+        /// Why a store is not kept and not sealed again now, or null where it can be: each is the
+        /// first press on the dialog, `STORE.md` §625 and §649.
         /// </summary>
-        bool SealHeld { get; }
+        string WithheldFirst { get; }
 
         /// <summary>
         /// The store a press of Compact store would be composed over at OK, read for the caller to
@@ -190,10 +190,10 @@ namespace KeePassGate.Ui
             get { return _records.Acts.Any(act => act.Keeps); }
         }
 
-        /// <summary>Whether a seal is waiting on the plugin's store, `STORE.md` §625, whatever waits beside it.</summary>
-        public bool SealHeld
+        /// <summary>Why a store is not kept and not sealed again while acts wait, or null.</summary>
+        public string WithheldFirst
         {
-            get { return _records.Acts.Any(act => act.Seals); }
+            get { return _records.WithheldFirst; }
         }
 
         /// <summary>
@@ -357,7 +357,8 @@ namespace KeePassGate.Ui
                 {
                     // Composed against the store as it stands now, on KeePass's thread with no
                     // other write between. An act with nothing left to write writes nothing, and
-                    // the log names it: a certificate taken away by then, by its client or in a
+                    // the log names it: an act pressed over a store whose key no longer stands; a
+                    // certificate taken away by then, by its client or in a
                     // copy merged in, or with no record left in force under a client the store
                     // does not take away, as after a revocation held before it or a record deleted
                     // by hand; a name already where the press would put it; an Add that a
@@ -371,6 +372,10 @@ namespace KeePassGate.Ui
                     {
                         using (var live = _database.Store.Read())
                         {
+                            // The store the acts are written to: the store a keep leaves, or the
+                            // store as it stands.
+                            var keep = composed.FirstOrDefault(act => act != null && act.Keeps);
+                            var key = keep != null ? keep.KeyName : live.InForce == null ? null : live.InForce.Key.Name;
                             for (var at = 0; at < composed.Count; at++)
                             {
                                 if (composed[at] != null)
@@ -378,7 +383,13 @@ namespace KeePassGate.Ui
                                     continue;
                                 }
 
-                                if (ProfileActs.Overtaken(live, held[at]))
+                                if (held[at].Again != null && key != null && !string.Equals(held[at].KeyName, key, StringComparison.Ordinal))
+                                {
+                                    _log.Warn(Described(held[at]) + ": not written at OK, since it was pressed over the store "
+                                              + CertificateDigest.Shorten(held[at].KeyName) + " and the store "
+                                              + CertificateDigest.Shorten(key) + " stands now");
+                                }
+                                else if (ProfileActs.Overtaken(live, held[at]))
                                 {
                                     _log.Warn(Described(held[at]) + ": not written at OK, since a removal of the name "
                                               + "that the press did not see stands in the database");
