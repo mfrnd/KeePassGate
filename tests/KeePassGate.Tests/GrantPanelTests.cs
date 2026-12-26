@@ -218,7 +218,7 @@ namespace KeePassGate.Tests
             // state of such a row tells of a grant, read only or not.
             var sheet = GrantSheet.Of(
                 Rules.Stored(("gone", "row:R"), ("cut", "off:R"), ("group", "row:R"), ("group", "row:RL"), ("taken", "row:RL"), ("taken", "off:R")),
-                Sheets.Arriving(("above", "RL"), ("cut", "RL"), ("taken", "RUL")),
+                Sheets.Arriving(("above", "RL"), ("cut", "RL"), ("gone", "RL"), ("taken", "RUL")),
                 new[] { "ops" },
                 null);
             var grants = new Regex(@"gate grants (?!nothing)");
@@ -235,6 +235,8 @@ namespace KeePassGate.Tests
                 {
                     Assert.That(grants.IsMatch(tip), Is.False, row + ": " + tip);
                 }
+
+                Assert.That(GrantTab.MaskTip(row, true), Is.Empty, row + ": no rule widens or narrows another");
             }
         }
 

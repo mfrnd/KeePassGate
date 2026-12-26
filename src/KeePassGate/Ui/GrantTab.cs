@@ -600,7 +600,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The tooltip of a row's Permissions cell: on a rule here over an inherited rule, which
-        /// way the rule here replaces the inherited rule; and whether the row changed on the tab.
+        /// way the rule here replaces the inherited rule, where the database knows the profile, and
+        /// neither rule grants anything elsewhere; and whether the row changed on the tab.
         /// </summary>
         /// <param name="editable">Whether the tab takes a press, which is whether OK writes a change.</param>
         public static string MaskTip(GrantRow row, bool editable)
@@ -611,7 +612,7 @@ namespace KeePassGate.Ui
             }
 
             var lines = new List<string>();
-            if (row.Kind == GrantRowKind.Own && row.InheritedMask != null)
+            if (row.Kind == GrantRowKind.Own && row.InheritedMask != null && !row.States.Contains(GrantState.NoProfile))
             {
                 lines.Add(Replacing(row.Mask, row.InheritedMask) + " " + row.InheritedMask + InheritedFrom);
             }
