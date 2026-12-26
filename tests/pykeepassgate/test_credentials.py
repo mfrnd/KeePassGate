@@ -515,6 +515,27 @@ def test_a_directory_already_there_that_cannot_be_flushed_is_refused_before_it_i
     assert list(where.iterdir()) == []
 
 
+@pytest.mark.parametrize("existed", [False, True])
+def test_a_write_that_fails_leaves_no_part_of_a_secret_in_a_file_it_made(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existed: bool
+) -> None:
+    path = tmp_path / "fetched.bin"
+    if existed:
+        path.write_bytes(b"what was there")
+    real = os.write
+
+    def full(descriptor: int, content: bytes) -> int:
+        if len(content) < 100:
+            raise OSError("no space")
+        return real(descriptor, content[:50])
+
+    monkeypatch.setattr(os, "write", full)
+
+    with pytest.raises(StorageError, match="no space"):
+        credentials.write_owner_only(path, bytes(100))
+    assert path.exists() is existed
+
+
 #: What a member of a damaged bundle is given to mean that it is taken out rather than replaced.
 ABSENT = object()
 

@@ -1144,7 +1144,8 @@ def write_owner_only(path: Path, content: bytes) -> None:
     `Prepared.open` does, and narrows a file already there through the handle before anything is
     written into it. On Windows the mode means nothing and the file takes its directory's ACL, as
     the identity's files do. A file already there is held to what `_held_to` asks of such a file. A
-    failure is a `StorageError` naming the path.
+    failure is a `StorageError` naming the path, and a write that fails takes away again a file
+    this made, while the content of a file already there is gone by then.
     """
     try:
         try:
@@ -1157,10 +1158,16 @@ def write_owner_only(path: Path, content: bytes) -> None:
         raise StorageError(f"{path} could not be opened for writing: {error}") from error
 
     try:
-        _held_to(path, descriptor, existed)
-        _write(path, descriptor, content)
-    finally:
-        os.close(descriptor)
+        try:
+            _held_to(path, descriptor, existed)
+            _write(path, descriptor, content)
+        finally:
+            os.close(descriptor)
+    except BaseException:
+        if not existed:
+            with contextlib.suppress(OSError):
+                path.unlink()
+        raise
 
 
 #: How a file this client writes a key into is opened: for writing, never through a symbolic link

@@ -1032,7 +1032,8 @@ stripping a field does.
 **`fetch` writes the file as the identity's own files are written**: only its owner may read it,
 `0600`, a file already there is narrowed before the attachment goes in, and a link at the name is
 refused, exit 2, rather than followed. An attachment is as often a key as anything. On Windows the
-file takes its directory's ACL, as the identity's do.
+file takes its directory's ACL, as the identity's do. A write that fails, as on a full disk, leaves
+no file where there was none, and has already emptied a file that was there.
 
 ## Write against what was read
 
