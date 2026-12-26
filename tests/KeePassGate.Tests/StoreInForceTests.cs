@@ -1094,6 +1094,31 @@ namespace KeePassGate.Tests
             Assert.That(reading.InForce.RefusesAfter, Is.EqualTo(new[] { RowAt(Below, "pf") }), "the version in force at the node names its damaged version");
         }
 
+        [Test]
+        public void A_lost_version_beside_damage_is_lost_now_and_only_another_object_refuses_after()
+        {
+            // The row at the node holds a damaged version and a deletion record of another
+            // version: it refuses now, so it is lost and is not listed again among the objects
+            // that refuse after the seal. The row below holds damage alone.
+            var store = new ComposedStore(One);
+            var alone = store.Add(StoreComposer.RuleVersion(One, RowAt(Below, "pf"), "row:R"));
+            store.Replace(alone, "{\"edited\":\"\"}");
+            var beside = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:C"));
+            store.Replace(beside, "{\"edited\":\"\"}");
+            var standing = store.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:RU"));
+            store.Deleted.Add(StoreComposer.RuleVersion(One, RowAt(Node, "pf"), "row:D").Identifier);
+            store.RestateAll(new[] { ItemOf(standing) });
+            store.Tree.AddRange(new[] { Root, Node, Below }.Select(StoreComposer.BytesOf));
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(reading.Damage, Is.EqualTo(2));
+            Assert.That(reading.InForce.LostOf(RowAt(Node, "pf")), Has.Count.EqualTo(1));
+            Assert.That(reading.InForce.LostOf(RowAt(Below, "pf")), Is.Empty);
+            Assert.That(reading.InForce.RefusesAfter, Is.EqualTo(new[] { RowAt(Below, "pf") }));
+        }
+
         private static StoreComposer.Composed Retired(byte[] key, char authority)
         {
             return StoreComposer.Record(key, "retired", "authority:" + Hex(authority), StoreComposer.Content(("authority", Hex(authority))));
