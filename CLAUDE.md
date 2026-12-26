@@ -279,7 +279,8 @@ designing around them.
   2026-12-19, so that neither KeePass's thread nor an answer waits on the file. A thread holding
   KeePass's thread still for a read may wait for a file no more than that thread may, so what the
   audit is given inside a hold is queued the same way, `ControlUiThread.MayNotWait`; every line
-  keeps its place, an answer can reach its client a few milliseconds before its line is in the
+  keeps its place, an answer can reach its client a few milliseconds, or a few tens on a busy
+  computer, before its line is in the
   file, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`, and
   a line still queued when the process ends is lost. **The audit's queue is bounded at a thousand
   lines**, the operator's ruling of 2026-12-20, because locking clients out is better than losing

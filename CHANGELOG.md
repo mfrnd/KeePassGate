@@ -259,10 +259,11 @@ none, since it releases both.
   does not hold appended nothing, also left the two cases `updateField` and `stripField` answer
   alike a fraction of a millisecond apart. Each line still takes its turn on the program's
   connection, and is then handed over and written in the order it was handed over, so an answer can
-  reach its program a few milliseconds before its line is in the file, and a crash in between loses
-  the line. The writer writes every line waiting at once, up to the thousand, and a line being
-  written counts among the thousand until it is in the file, so a file set aside at eight megabytes
-  can be larger by the lines of a single write, well under a megabyte. A write that fails part way
+  reach its program a few milliseconds before its line is in the file, a few tens of milliseconds
+  where other programs keep the processors busy, and a crash in between loses the line. The writer
+  writes every line waiting at once, up to the thousand, and a line being written counts among the
+  thousand until it is in the file, so a file set aside at eight megabytes can be larger by the
+  lines of a single write, well under a megabyte. A write that fails part way
   can leave some of its lines in the file though they are counted as unrecorded, and the next write
   then begins on a line of its own, as does the first write after KeePass starts where the file ends
   partway through a line. Closing KeePass still waits two seconds at most for the lines handed over,
