@@ -480,25 +480,52 @@ def test_a_later_renewal_will_not_start_while_an_old_identity_waits_to_be_given_
     assert api.load(paired.credentials.directory.with_name("default.retired"))
 
 
-@pytest.mark.parametrize(
-    ("status", "body"), [(200, {"ok": True}), (401, {"error": "unpaired"})]
-)
+@pytest.mark.parametrize("ended", ["answer lost", "not verified", "taken away by the operator"])
+def test_a_later_renewal_goes_on_by_itself_where_the_old_certificate_is_refused_already(
+    gate: FakeGate, paired: GateClient, renewing: Gate, client_certificate: Issued, ended: str
+) -> None:
+    # A client nobody attends has to renew again however the last give-up ended. The gate admits
+    # this client by a newer certificate, so the files kept are not the only identity it admits.
+    def losing(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        gate.lose_answers = int(path == "/gate/certificate")
+        return renewing(path, body, client)
+
+    if ended == "answer lost":
+        gate.handler = losing
+    else:
+        word = "not verified" if ended == "not verified" else "not saved"
+        renewing.revocation = (500, json.dumps({"error": word}))
+
+    retired = paired.renew().retired
+    assert retired is not None and api.load(retired)
+
+    gate.handler = renewing
+    renewing.revocation = (200, json.dumps({"ok": True}))
+    renewing.refused.add(der(client_certificate))
+    asked = len(gate.requests)
+
+    renewal = paired.renew()
+
+    assert gate.requests[asked:][:3] == [
+        ("GET", "/gate/whoami"), ("DELETE", "/gate/certificate"), ("POST", "/gate/renew")
+    ]
+    assert renewing.seen[-3][2] == der(client_certificate)
+    assert renewal.retired is None and not retired.exists()
+    assert renewal.credentials.admission_key == paired.credentials.admission_key
+
+
 def test_a_later_renewal_gives_up_what_the_last_one_kept_and_goes_on(
     gate: FakeGate,
     paired: GateClient,
     renewing: Gate,
     client_certificate: Issued,
     renewed_certificate: Issued,
-    status: int,
-    body: dict[str, Any],
 ) -> None:
-    # Taken back now, or already refused: the operator revoked it on the Clients page, or an
-    # earlier `not verified` left it refused. Either way nothing can use it, so it is forgotten.
     renewing.revocation = (500, json.dumps({"error": "not saved"}))
     paired.renew()
     retired = paired.credentials.directory.with_name("default.retired")
     asked = len(gate.requests)
-    renewing.revocation = (status, json.dumps(body))
+    renewing.revocation = (200, json.dumps({"ok": True}))
 
     renewal = paired.renew()
 
@@ -627,11 +654,10 @@ def test_a_renewed_identity_expiring_while_it_is_asked_about_is_judged_as_expire
     client_certificate: Issued,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Current when the renewal looked at it and expired by the time it was presented, so that it
-    # was refused before anything was dialed, which read as the gate's refusal: a renewed identity
-    # the gate admits was forgotten with nothing asked, where the certificate it renewed from may
-    # be given up already. Let go now as an expired identity is, once the gate admits this client,
-    # which the gate refuses here.
+    # Current when the renewal looked at it and expired by the time it was presented, so nothing was
+    # dialed for it and the gate refused nothing. It is let go as an expired identity is, once the
+    # gate admits this client, which the gate refuses here: the certificate it renewed from may be
+    # given up already.
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     kept = tmp_path / "kept.renewing"
     issued = authority.issue(
@@ -1620,7 +1646,6 @@ def test_a_copy_of_the_identity_in_place_is_forgotten_rather_than_given_up(
     [
         ("default.renewing", "a copy of the identity in place"),
         ("default.renewing", "expired"),
-        ("default.renewing", "refused"),
         ("default.retired", "a copy of the identity in place"),
         ("default.retired", "expired"),
     ],
@@ -1631,15 +1656,12 @@ def test_a_key_nothing_can_use_is_forgotten_though_the_renewal_is_refused(
     paired: GateClient,
     renewing: Gate,
     bundle: dict[str, Any],
-    renewed_certificate: Issued,
     beside: str,
     kind: str,
 ) -> None:
     # A renewal that succeeds clears both directories in any case, so only a renewal that fails
     # shows that the key went before the operator was asked.
-    left = {"expired": expired(authority, bundle), "refused": renewing.renewed}.get(kind, bundle)
-    if kind == "refused":
-        renewing.refused.add(der(renewed_certificate))
+    left = expired(authority, bundle) if kind == "expired" else bundle
     kept = paired.credentials.directory.with_name(beside)
     credentials_module.save(kept, gate.port, left)
     renewing.renewal = (403, json.dumps({"error": "refused"}))
@@ -2186,23 +2208,27 @@ def test_a_renewed_certificate_nothing_can_present_stops_a_renewal_until_it_is_r
     assert [method for method, _ in gate.requests] == ["POST", "DELETE"]
 
 
-def test_a_renewed_identity_the_gate_refuses_is_forgotten_and_the_renewal_goes_on(
+def test_a_renewed_identity_the_gate_refuses_is_kept_until_it_is_removed(
     gate: FakeGate, paired: GateClient, renewing: Gate, renewed_certificate: Issued
 ) -> None:
-    # Given up since, by `revoke --directory`, by the operator, or by a renewal of another process:
-    # the gate is asked before anything is stated about it, and an identity it refuses holds nothing
-    # worth keeping. Taken at its word, the renewal refused to start and advised finishing a
-    # renewal whose certificate nothing admits.
+    # Given up since, or refused by an older copy of the database that is open for a while, and
+    # nothing tells the two apart.
     staging = paired.credentials.directory.with_name("default.renewing")
     credentials_module.save(staging, gate.port, renewing.renewed)
     renewing.refused.add(der(renewed_certificate))
 
-    renewal = paired.renew()
+    with pytest.raises(StorageError, match="Its files were kept") as refused:
+        paired.renew()
 
-    assert renewal.retired is None
-    assert [method for method, _ in gate.requests] == ["GET", "POST", "DELETE"]
+    assert f"pykeepassgate revoke --directory {staging}" in str(refused.value)
+    assert gate.requests == [("GET", "/gate/whoami")]
     assert renewing.seen[0][2] == der(renewed_certificate), "the renewed identity, asked about"
-    assert api.load(paired.credentials.directory).expires == "2127-01-02T03:04:05Z"
+    assert api.load(staging).expires == "2127-01-02T03:04:05Z", "whole"
+
+    credentials_module.forget(staging)
+    renewing.refused.clear()
+
+    assert paired.renew().retired is None
     assert not staging.exists()
 
 

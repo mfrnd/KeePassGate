@@ -285,13 +285,11 @@ change was taken back out and this client is still admitted, so running `revoke`
 certificate is already refused, `status` states so, and what the file keeps is the operator's to
 settle.
 
-A certificate the gate already refuses counts as given up, since that is what `revoke` asks for:
-a certificate of a client the operator revoked on the Clients page, and a certificate an earlier
-`not verified` left refused. `revoke` then removes the files as well, states the gate already
-refused it, and exits 0. It does the same for a certificate that has expired by this machine's
-clock, and states that the gate was not asked. A clock running ahead can be wrong about that, and
-the operator then takes the certificate away on the Clients page, by the admission key `revoke`
-prints.
+**`revoke` removes the files once the gate confirms the revocation or answers that it refuses the
+certificate already, or where the certificate has expired by this machine's clock, and after any
+other answer it keeps them.** For an expired certificate the gate is not asked, and a clock running
+ahead can be wrong about that: the operator then takes the certificate away on the Clients page, by
+the admission key `revoke` prints.
 
 A renewal can have kept a second identity in the directory ending `.retired` or `.renewing`, whose
 certificate the gate may still admit. `revoke` leaves both alone, names each that holds an identity,
@@ -360,27 +358,34 @@ a renewal in another program leaves them, `renew` refuses to start with nothing 
 directory to open again. The certificate this client presents is the certificate it opened with, or
 the new certificate once a renewal puts it in place.
 
+**A renewal keeps the files of an identity as long as they may be the only identity the gate
+admits.** The identity in `.renewing` is newer than the identity in place, and a copy of the
+database from before that renewal refuses it, so its files stay after a `401` until
+`revoke --directory` removes them. The identity in `.retired` is older than the identity in place.
+Once the gate admits the identity in place, a `401` for the older certificate means that it is given
+up, so its files go and the renewal goes on, with nobody asked.
+
 **A renewal that stops once the new identity is stored, before it is in place, leaves it whole in
 `.renewing`**, and the gate already admits it: `renew` states so, but for a renewal ended with
 Ctrl+C there, which prints `interrupted` and leaves the telling to the next renewal. That renewal
 presents the new identity to ask the gate about it first, and where the gate admits it, refuses to
 start rather than write over the only key for it, and states how to finish: by copying its four
 files over the identity's, or, where that leaves a whole identity in place, by giving it up with
-`revoke --directory`. If the gate refuses it, given up since, the renewal forgets it and goes on,
-and so it does where its certificate has expired by this machine's clock, but only once the gate
-admits the certificate this client presents: a clock running ahead of the gate's makes a certificate
-the gate admits look expired, and where the old certificate was given up already, the new identity
-is the only identity of this client the gate admits. If the gate does not admit this client, `renew`
-raises `NotAdmitted` naming `.renewing`, with nothing touched. If nothing keeps a copy of the old
-identity, the steps give the old certificate up first, or have the operator take it away alone, and
-copy the new identity in after that, since copying over the old identity first would leave its
-certificate admitted with nobody holding its key. If the identity's own files no longer hold that
-certificate either, the steps ask the operator to keep the new certificate, by its admission key,
-and to take away alone the certificate it renewed from where the clients page still lists it,
-usually the client's earlier row. A row whose certificate a program on another machine presents, as
-a copy of this identity renewed there leaves it, is that program's, and stays. Each certificate is
-named by its admission key, which the tooltip of its row shows, since the order of the rows follows
-the gate's clock.
+`revoke --directory`. If the gate refuses it, `renew` refuses to start as well. If its
+certificate has expired by this machine's clock, the renewal forgets it and goes on, but
+only once the gate admits the certificate this client presents: a clock running ahead of the gate's
+makes a certificate the gate admits look expired, and where the old certificate was given up
+already, the new identity is the only identity of this client the gate admits. If the gate does not
+admit this client, `renew` raises `NotAdmitted` naming `.renewing`, with nothing touched. If nothing
+keeps a copy of the old identity, the steps give the old certificate up first, or have the operator
+take it away alone, and copy the new identity in after that, since copying over the old identity
+first would leave its certificate admitted with nobody holding its key. If the identity's own files
+no longer hold that certificate either, the steps ask the operator to keep the new certificate, by
+its admission key, and to take away alone the certificate it renewed from where the clients page
+still lists it, usually the client's earlier row. A row whose certificate a program on another
+machine presents, as a copy of this identity renewed there leaves it, is that program's, and stays.
+Each certificate is named by its admission key, which the tooltip of its row shows, since the order
+of the rows follows the gate's clock.
 
 **A new certificate in `.renewing` that nothing can present stops the renewal too**, with nothing
 asked: a key cut short, or files beside it that do not load as an identity, as a crash while the new
@@ -444,13 +449,13 @@ admits the certificate this client presents, which it asks with `GET /gate/whoam
 refuses that certificate, the kept identity may be the identity of this client the gate still
 admits, so `renew` raises `NotAdmitted` naming `whoami --directory` on `.retired`, with nothing
 given up. It then gives the kept certificate up itself, and forgets it once the gate takes it back
-or already refuses it, or where it has expired by the certificate's own dates, since the gate admits
-this client, without presenting it. The renewal refuses to start while giving the kept certificate
-up does not happen, and while a kept certificate that nothing can present has not expired: a key cut
-short, files that do not load or open as an identity, or an `identity.pem` alone, as a removal that
-could not take it away leaves it. Nothing can give that certificate up, so the renewal names it by
-its admission key, for the operator to take away alone with **Take certificate away** in the menu of
-its row on the [clients page](clients.md#taking-a-single-certificate-away), and removing `.retired`
+or already refuses it, or, without presenting it, where it has expired by the certificate's own
+dates. The renewal refuses to start while giving the kept certificate up does not happen, and while
+a kept certificate that nothing can present has not expired: a key cut short, files that do not load
+or open as an identity, or an `identity.pem` alone, as a removal that could not take it away leaves
+it. Nothing can give that certificate up, so the renewal names it by its admission key, for the
+operator to take away alone with **Take certificate away** in the menu of its row on the
+[clients page](clients.md#taking-a-single-certificate-away), and removing `.retired`
 then lets the renewal go on; for an `identity.pem` alone, a certificate given up already, removing
 `.retired` once the file is let go is all there is to do. Revoking the client there would revoke the
 certificate in place as well. A key under a password PyKeePassGate is not given, or that does not
@@ -475,15 +480,16 @@ The client carries on as the new identity, so every call after `renew` presents 
 settles. A `GateUnavailable`, and a `RouteRefused` whose `.error` is `not saved`, leave the old
 certificate admitted. After anything else, a lost answer or `internal error` among it, the gate may
 have taken it away already. `unrevoked` is `None` when the gate took the certificate back and only
-removing its files failed. In each case `revoke --directory` on
-`renewal.retired` tries again, and so does the next renewal before it asks for anything. An
-[`on_wait`](#wait-out-a-refusal-instead-of-reporting-it) that raises while the old certificate is
-given up stops giving it up there, and `renew` returns all the same: `renewal.stopped_by` is what
-the callback raised, or the `TypeError` for what it handed back, `unrevoked` the refusal it was
-called to wait out, and `retired` where the old identity is kept. `stopped_by` is `None` otherwise.
-A `dial` of the program's own that raises there is reported the same way, with a `TransportError` as
-`unrevoked`. Only an `Exception` is carried that way: a `KeyboardInterrupt` or a `SystemExit` the
-callback raises leaves `renew` as it came, with the renewal made all the same.
+removing its files failed. In each case `revoke --directory` on `renewal.retired` tries again, and
+so does the next renewal before it asks for anything. An
+[`on_wait`](#wait-out-a-refusal-instead-of-reporting-it) that raises while the old
+certificate is given up stops giving it up there, and `renew` returns all the same:
+`renewal.stopped_by` is what the callback raised, or the `TypeError` for what it handed back,
+`unrevoked` the refusal it was called to wait out, and `retired` where the old identity is kept.
+`stopped_by` is `None` otherwise. A `dial` of the program's own that raises there is reported the
+same way, with a `TransportError` as `unrevoked`. Only an `Exception` is carried that way: a
+`KeyboardInterrupt` or a `SystemExit` the callback raises leaves `renew` as it came, with the
+renewal made all the same.
 
 ## Reach a KeePass on another machine
 
