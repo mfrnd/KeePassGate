@@ -16,9 +16,10 @@ from typing import Any
 
 import pytest
 from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import Encoding
 
-from pykeepassgate import credentials
+from pykeepassgate import credentials, transport
 from pykeepassgate.client import GateClient
 from pykeepassgate.errors import NotPaired, ProtocolError, StorageError
 from pykeepassgate.testing import Issued
@@ -63,6 +64,31 @@ def test_whether_the_key_is_under_a_password_is_read_off_its_label(
 
     assert plain.key_encrypted is False
     assert kept.key_encrypted is True
+
+
+@pytest.mark.parametrize("password", [None, b"not-a-real-one"])
+def test_a_key_openssl_wrote_in_its_older_form_is_read_as_every_request_reads_it(
+    tmp_path: Path, bundle: dict[str, Any], password: bytes | None
+) -> None:
+    # `openssl ec` puts a password on a key in this form, and `ssl` opens it, so `identity` called
+    # a key unreadable that every other command worked with.
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    held = stored.identity.read_bytes()
+    key = serialization.load_pem_private_key(held, password=None)
+    stored.identity.write_bytes(
+        held[: held.index(b"-----BEGIN PRIVATE KEY-----")]
+        + key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.TraditionalOpenSSL,
+            serialization.NoEncryption()
+            if password is None
+            else serialization.BestAvailableEncryption(password),
+        )
+    )
+
+    assert stored.key_encrypted is (password is not None)
+    assert credentials.holds_key(stored.identity.read_bytes())
+    transport.paired_context(stored.authority, stored.identity, lambda: password or b"")
 
 
 def test_an_identity_holding_no_key_is_neither_encrypted_nor_not(

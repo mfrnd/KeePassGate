@@ -255,9 +255,8 @@ class Credentials:
         """Whether the key in `identity.pem` is stored under a password.
 
         Read off the label the key was written under, so nothing is decrypted and nobody is asked
-        for anything to say so: `save` writes a key it was given a password for as an `ENCRYPTED
-        PRIVATE KEY`, and any other as a `PRIVATE KEY`. A file holding neither holds no key this
-        client can use, which is a `StorageError` rather than an answer either way.
+        for anything to tell it, `encrypts_key`. A file holding no key is a `StorageError` rather
+        than an answer either way.
         """
         try:
             held = self.identity.read_bytes()
@@ -267,7 +266,7 @@ class Credentials:
         if encrypts_key(held):
             return True
 
-        if b"-----BEGIN PRIVATE KEY-----" in held:
+        if b"PRIVATE KEY-----" in held:
             return False
 
         raise StorageError(f"{self.identity} holds no key this client can read")
@@ -328,9 +327,14 @@ def encrypts_key(identity: bytes) -> bool:
     """Whether the bytes of an `identity.pem` hold a key stored under a password, by its label.
 
     `save` writes a key it was given a password for as an `ENCRYPTED PRIVATE KEY`, so nothing is
-    decrypted to tell.
+    decrypted to tell. `openssl ec`, which a person may put a password on the key with, writes an
+    `EC PRIVATE KEY` with the password's use on a line of its own, and `ssl` opens either.
     """
-    return b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in identity
+    # cspell:ignore Proc
+    return (
+        b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in identity
+        or b"Proc-Type: 4,ENCRYPTED" in identity
+    )
 
 
 def holds_key(identity: bytes) -> bool:
