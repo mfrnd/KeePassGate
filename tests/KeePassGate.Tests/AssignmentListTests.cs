@@ -153,7 +153,18 @@ namespace KeePassGate.Tests
 
                 Assert.That(grid.Rows[1].AccessibilityObject.Name, Is.EqualTo("agent-nightly, reader"));
 
+                // The focus is on a cell, so each cell names both halves too, and the empty cell is
+                // an empty value.
+                Assert.That(grid.Rows[1].Cells.Cast<DataGridViewCell>().Select(cell => cell.AccessibilityObject.Name),
+                    Is.All.EqualTo("agent-nightly, reader"));
+                Assert.That(grid.Rows[1].Cells[0].AccessibilityObject.Value, Is.Empty);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by client"));
+
+                list.GroupBy(AssignmentGrouping.Client);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by client, in reverse order"));
+
                 list.GroupBy(AssignmentGrouping.Profile);
+                Assert.That(grid.AccessibilityObject.Description, Is.EqualTo("Grouped by profile"));
 
                 Assert.That(Shown(list)[1], Is.EqualTo(new[] { "agent-nightly", "reader" }));
                 Assert.That(grid.Rows[0].AccessibilityObject.Name, Is.EqualTo("ops" + ClientList.RemovedSuffix + ", agent-nightly"),

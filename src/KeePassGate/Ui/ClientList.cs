@@ -1209,7 +1209,7 @@ namespace KeePassGate.Ui
             var grid = new ListGrid(ListName, ListLabel, "a message to the clients list could not be handled")
             {
                 // Rows that tell a screen reader the standing answer about their certificate.
-                RowTemplate = new ClientRow()
+                RowTemplate = new SpokenRow()
             };
 
             // The name, which is as long as somebody made it, takes whatever the rest leave. The
@@ -1329,7 +1329,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Draws a client's name in red on its own row while an answer refuses its renewals, and
-        /// tells which in the tooltip of every text cell and in the row's description.
+        /// tells which in the tooltip of every text cell and in the description of the row and of
+        /// its name.
         /// </summary>
         /// <remarks>
         /// **The name alone is red**, and the rest of the row as it was: the name is what the eye
@@ -1341,23 +1342,22 @@ namespace KeePassGate.Ui
         /// **The tooltip always names the client key and the certificate in full**, under the
         /// answer when one stands: nothing else on the row shows either, the client key is what
         /// tells two clients under one name apart, and the audit file names a certificate by its
-        /// whole key. The description a screen reader is told stays the answer alone.
+        /// whole key. The description a screen reader is told stays the answer alone, and the
+        /// description of the count names the profiles counted.
         /// </remarks>
         private void Mark(DataGridViewRow row, ClientListRow listed, ClientAnswer standing)
         {
             var answer = AnswerText(standing);
             var detail = AnswerDetail(standing);
 
-            var described = row as ClientRow;
-            if (described != null)
-            {
-                described.Answer = answer;
-            }
-
+            ((SpokenRow)row).Description = answer;
+            ((SpokenCell)row.Cells[ClientColumn]).Description = answer;
             var told = answer == null ? null : detail == null ? answer : answer + Environment.NewLine + detail;
+            var profiles = listed.Record == null ? Array.Empty<string>() : Profiles(listed.Record);
+            ((SpokenCell)row.Cells[ProfilesColumn]).Description = string.Join(", ", profiles);
             var tip = Tooltips.Laid(listed.Record == null
                 ? Unidentified(listed.Unread, told)
-                : Identified(listed.Record, told, Profiles(listed.Record), listed.Standing));
+                : Identified(listed.Record, told, profiles, listed.Standing));
             foreach (DataGridViewCell cell in row.Cells)
             {
                 if (cell.ColumnIndex == RevokeColumn)
@@ -1664,47 +1664,6 @@ namespace KeePassGate.Ui
             }
 
             base.Dispose(disposing);
-        }
-
-        /// <summary>
-        /// A row that tells UI automation the standing answer about its certificate.
-        /// </summary>
-        /// <remarks>
-        /// As the row's description rather than its name, which UI automation builds from the
-        /// cells and a screen reader already reads: the answer is something more about the row,
-        /// in the words its tooltip uses.
-        /// </remarks>
-        private sealed class ClientRow : DataGridViewRow
-        {
-            public string Answer { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (ClientRow)base.Clone();
-                clone.Answer = Answer;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewRowAccessibleObject
-            {
-                private readonly ClientRow _row;
-
-                public Described(ClientRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Description
-                {
-                    get { return _row.Answer ?? base.Description; }
-                }
-            }
         }
 
         private string[] Profiles(AdmissionRecord record)

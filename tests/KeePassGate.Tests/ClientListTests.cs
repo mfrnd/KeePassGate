@@ -922,6 +922,9 @@ namespace KeePassGate.Tests
                 Assert.That(Plain(row.Cells[ClientList.RevokeColumnName].ToolTipText), Does.Not.Contain(said),
                     "the X shows what it does");
                 Assert.That(row.AccessibilityObject.Description, Is.EqualTo(said));
+                Assert.That(row.AccessibilityObject.Help, Is.EqualTo(said), "the help text UI automation reads");
+                Assert.That(row.Cells[0].AccessibilityObject.Help, Is.EqualTo(said), "on the cell the focus is on");
+                Assert.That(row.Cells[1].AccessibilityObject.Help, Is.EqualTo(string.Join(", ", refused.Profiles)));
 
                 var other = Grid(list).Rows[1];
                 Assert.That(list.StandingAt(1), Is.Null);

@@ -41,8 +41,8 @@ for a column of keys beside the names, and it does not scroll.
 the client, every certificate it holds, so the red is on the client's own row, and a row of an
 earlier certificate carries none. Resting the pointer on any of the row's text states which one,
 above the keys: refused forever, until a day, in this session, or refused because an answer was
-deleted from the database or does not read. A screen reader is told the same words as the row's
-description. A selected row keeps the list's own colors, so the red shows only while the row is
+deleted from the database or does not read. A screen reader is told the same words as the
+description of the client's name. A selected row keeps the list's own colors, so the red shows only while the row is
 not selected.
 
 **Each row has a menu**, opened with the right button on the row, or with Shift and F10 or the menu

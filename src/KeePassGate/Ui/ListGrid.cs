@@ -271,6 +271,7 @@ namespace KeePassGate.Ui
         {
             var column = new DataGridViewTextBoxColumn
             {
+                CellTemplate = new SpokenCell(),
                 HeaderText = header,
                 AutoSizeMode = width,
                 SortMode = DataGridViewColumnSortMode.NotSortable,

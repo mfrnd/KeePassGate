@@ -1788,7 +1788,7 @@ namespace KeePassGate.Ui
             {
                 Name = GrantTab.StateColumnName,
                 HeaderText = GrantTab.StateColumnHeader,
-                CellTemplate = new StateCell(),
+                CellTemplate = new SpokenCell(),
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
                 ReadOnly = true,
@@ -2219,7 +2219,7 @@ namespace KeePassGate.Ui
             added.Cells[MaskColumn].ToolTipText = Tooltips.Wrapped(maskTip);
 
             var stateTip = GrantTab.StateTip(row, editable);
-            var state = (StateCell)added.Cells[StateColumn];
+            var state = (SpokenCell)added.Cells[StateColumn];
             state.ToolTipText = Tooltips.Wrapped(stateTip);
             state.Description = stateTip;
 
@@ -2443,59 +2443,6 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// A State cell that tells UI automation what its word means.
-        /// </summary>
-        /// <remarks>
-        /// As the cell's description rather than its name, which UI automation builds from the
-        /// word a screen reader already reads: what the word means is something more about the
-        /// cell, in the words its tooltip uses, without the marks that keep a tooltip read left to
-        /// right.
-        /// </remarks>
-        private sealed class StateCell : DataGridViewTextBoxCell
-        {
-            public string Description { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (StateCell)base.Clone();
-                clone.Description = Description;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewCellAccessibleObject
-            {
-                private readonly StateCell _cell;
-
-                public Described(StateCell cell)
-                    : base(cell)
-                {
-                    _cell = cell;
-                }
-
-                public override string Description
-                {
-                    get { return string.IsNullOrEmpty(_cell.Description) ? base.Description : _cell.Description; }
-                }
-
-                /// <summary>
-                /// The same text as the cell's help, which is what UI automation reads as the help
-                /// text, through its bridge to the accessible object and through the table's own
-                /// provider alike; the description reaches UI automation only in the legacy pattern
-                /// of the accessible object, where nothing reads a help text.
-                /// </summary>
-                public override string Help
-                {
-                    get { return string.IsNullOrEmpty(_cell.Description) ? base.Help : _cell.Description; }
-                }
-            }
-        }
-
-        /// <summary>
         /// A line of the table that tells UI automation whether the line changed on the tab.
         /// </summary>
         /// <remarks>
@@ -2503,49 +2450,16 @@ namespace KeePassGate.Ui
         /// shows no word in its State cell, and a screen reader reading the row hears that the row
         /// waits for OK.
         /// </remarks>
-        private sealed class RuleRow : DataGridViewRow
+        private sealed class RuleRow : SpokenRow
         {
-            public string Description { get; set; }
-
             /// <summary>What the line draws beyond its texts, or null on the empty line.</summary>
             public GrantMarks Marks { get; set; }
 
             public override object Clone()
             {
                 var clone = (RuleRow)base.Clone();
-                clone.Description = Description;
                 clone.Marks = Marks;
                 return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewRowAccessibleObject
-            {
-                private readonly RuleRow _row;
-
-                public Described(RuleRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Description
-                {
-                    get { return _row.Description ?? base.Description; }
-                }
-
-                /// <summary>
-                /// The same text as the row's help, which UI automation reads, as the State
-                /// cell's is.
-                /// </summary>
-                public override string Help
-                {
-                    get { return _row.Description ?? base.Help; }
-                }
             }
         }
     }

@@ -96,7 +96,7 @@ namespace KeePassGate.Ui
     /// **The group's key is on its first line only**, so that where one group ends is seen down
     /// the column, and a line is drawn under each group so that it is seen across it as well. What
     /// the empty cells leave out is kept for the pointer and for a screen reader: every line's
-    /// tooltip and accessible name carry both halves of its pair.
+    /// tooltip and the accessible name of each of its cells carry both halves of its pair.
     ///
     /// **Filled by the host from the same reading the Clients page is filled from**, through the
     /// buffer the KPG tab writes into, so it shows what the dialog's OK would apply: a client
@@ -585,7 +585,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// A line's tooltip and accessible name, both halves of its pair whichever cell is empty,
+        /// A line's tooltip and the accessible name of the line and of its cells, both halves of its pair whichever cell is empty,
         /// and a removed profile dimmed where it is shown.
         /// </summary>
         /// <remarks>
@@ -601,17 +601,14 @@ namespace KeePassGate.Ui
                 "Client key " + line.ClientKey
             }));
 
-            foreach (DataGridViewCell cell in row.Cells)
+            var spoken = _grouping == AssignmentGrouping.Client
+                ? line.Client + ", " + line.ProfileText
+                : line.ProfileText + ", " + line.Client;
+            ((SpokenRow)row).Spoken = spoken;
+            foreach (SpokenCell cell in row.Cells)
             {
                 cell.ToolTipText = tip;
-            }
-
-            var spoken = row as SpokenRow;
-            if (spoken != null)
-            {
-                spoken.Spoken = _grouping == AssignmentGrouping.Client
-                    ? line.Client + ", " + line.ProfileText
-                    : line.ProfileText + ", " + line.Client;
+                cell.Spoken = spoken;
             }
 
             if (line.Removed)
@@ -624,7 +621,10 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>The heading of the column that groups carries the order's arrow, and the other none.</summary>
+        /// <summary>
+        /// The heading of the column that groups carries the order's arrow, and the other none, and
+        /// the list's description tells a screen reader the same.
+        /// </summary>
         private void Glyphs()
         {
             var order = _reversed ? SortOrder.Descending : SortOrder.Ascending;
@@ -632,6 +632,9 @@ namespace KeePassGate.Ui
                 _grouping == AssignmentGrouping.Client ? order : SortOrder.None;
             _grid.Columns[ProfileColumn].HeaderCell.SortGlyphDirection =
                 _grouping == AssignmentGrouping.Profile ? order : SortOrder.None;
+            _grid.AccessibleDescription = "Grouped by "
+                + (_grouping == AssignmentGrouping.Client ? "client" : "profile")
+                + (_reversed ? ", in reverse order" : string.Empty);
         }
 
         /// <summary>The one line under the grid, where there is something to state.</summary>
@@ -820,43 +823,6 @@ namespace KeePassGate.Ui
             public string Profile { get; }
 
             public bool Removed { get; }
-        }
-
-        /// <summary>
-        /// A line that tells UI automation both halves of its pair as its name, the group's key
-        /// first, whichever cell is empty.
-        /// </summary>
-        private sealed class SpokenRow : DataGridViewRow
-        {
-            public string Spoken { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (SpokenRow)base.Clone();
-                clone.Spoken = Spoken;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Named(this);
-            }
-
-            private sealed class Named : DataGridViewRowAccessibleObject
-            {
-                private readonly SpokenRow _row;
-
-                public Named(SpokenRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Name
-                {
-                    get { return _row.Spoken ?? base.Name; }
-                }
-            }
         }
     }
 }
