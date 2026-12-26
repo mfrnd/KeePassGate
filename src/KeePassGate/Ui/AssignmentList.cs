@@ -373,10 +373,6 @@ namespace KeePassGate.Ui
         /// What a click on a heading does: groups by that heading's column, or, where that column
         /// groups already, reverses the order of the groups.
         /// </summary>
-        /// <remarks>
-        /// Public, like the commands of the other pages, because a click on a heading of a form
-        /// nobody showed reaches nothing: what the tests reach is the decision.
-        /// </remarks>
         public void GroupBy(AssignmentGrouping grouping)
         {
             if (grouping == _grouping)
