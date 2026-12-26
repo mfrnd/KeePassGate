@@ -520,7 +520,7 @@ namespace KeePassGate.Ui
             var reason = lifted == null ? null : lifted.Stopped;
             var deleted = lifted == null ? new List<string>() : lifted.Deleted.ToList();
             var refusing = lifted == null ? new List<string>() : lifted.Refusing.ToList();
-            Sealed = new SealLanded(reason, seal.Records.Select(record => record.Hex).ToList(), deleted);
+            Sealed = new SealLanded(reason, seal.Records.Where(record => record.Kind != StoreKinds.Replaced).Select(record => record.Hex).ToList(), deleted);
             _log.Info(SealActs.Name + ": the store was stopped: " + (reason ?? "unknown")
                       + "; versions granting nothing for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Version).Select(record => record.Member(StoreKinds.ObjectMember)))
                       + "; kept over the keys it was set aside for " + Listed(seal.Records.Where(record => record.Kind == StoreKinds.Kept).Select(record => CertificateDigest.Shorten(record.Member(StoreKinds.Key))))
@@ -714,7 +714,7 @@ namespace KeePassGate.Ui
         /// <summary>Why the store was stopped, as the store the write was planned over held it.</summary>
         public string Stopped { get; private set; }
 
-        /// <summary>The identifiers of the records the seal wrote: versions granting nothing, and keep records over a stop.</summary>
+        /// <summary>The identifiers of the versions granting nothing and the keep records the seal wrote, without its ledger.</summary>
         public IReadOnlyList<string> Written { get; private set; }
 
         /// <summary>The identifiers of the entries the seal deleted as damage.</summary>

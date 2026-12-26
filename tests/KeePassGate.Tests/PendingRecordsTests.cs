@@ -1339,6 +1339,12 @@ namespace KeePassGate.Tests
             var line = log.Entries.Select(entry => entry.Message).Single(message => message.StartsWith(SealActs.Name + ": the store was stopped: ", StringComparison.Ordinal));
             Assert.That(line, Does.Contain("; versions granting nothing for none; "), "a keep record is no version");
             Assert.That(line, Does.Contain("; kept over the keys it was set aside for " + CertificateDigest.Shorten(named) + ";"));
+            using (var reading = live.Store.Read())
+            {
+                var kept = reading.Candidates.Select(candidate => candidate.Hex).Where(pending.Sealed.Written.Contains).ToList();
+                Assert.That(kept, Has.Count.EqualTo(1), "the keep record alone");
+                Assert.That(pending.Sealed.Written, Is.EqualTo(kept), "and no ledger");
+            }
         }
 
         [Test]
