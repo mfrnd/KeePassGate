@@ -295,6 +295,18 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_guard_over_an_operation_nothing_handles_stops_the_plugin_loading()
+        {
+            var raised = Assert.Throws<InvalidOperationException>(
+                () => new SpecRouter(
+                    GateOperations.Document,
+                    GateOperations.Handlers("9.9.9", string.Empty, null),
+                    new Dictionary<string, OperationGuard> { { "nothing", context => true } }));
+
+            Assert.That(raised.Message, Does.Contain("nothing is guarded and not handled"));
+        }
+
+        [Test]
         public void A_head_guarded_apart_from_its_own_get_stops_the_plugin_loading()
         {
             // A guard is looked up under the operation that matched, so one on the `get` alone
@@ -1158,10 +1170,15 @@ namespace KeePassGate.Tests
         public void A_host_certificate_presented_as_a_client_is_a_stranger()
         {
             // The same authority signs both, and hostname verification is deliberately abandoned,
-            // so the extended key usage is the only thing that separates them.
-            var identity = ClientCredentials.For(_ours.HostCertificateAsClient(), _ours, _log);
+            // so the extended key usage is the only thing that separates them. Admitted here, or
+            // the missing admission would refuse it with the usage unread.
+            var host = _ours.HostCertificateAsClient();
+            _ours.Admit(host, "ops");
+
+            var identity = ClientCredentials.For(host, _ours, _log);
 
             Assert.That(identity.IsPaired, Is.False);
+            Assert.That(identity.Refusal, Is.EqualTo("this certificate is not for client authentication"));
         }
 
         [Test]
@@ -1224,12 +1241,35 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_admission_that_cannot_be_read_admits_nobody()
+        {
+            using (var certificate = _ours.IssueAdmittedClientToRead("ops", "gone"))
+            {
+                _ours.KnownProfiles = new[] { "ops" };
+                var paired = ClientCredentials.For(certificate, _ours, _log);
+                Assume.That(paired.IsPaired, Is.True);
+                Assert.That(ClientCredentials.Again(paired, _ours, _log).Removed, Is.EqualTo(new[] { "gone" }),
+                    "a client judged again keeps the names its audit lines are answered from");
+
+                _ours.AdmissionThrows = new System.Security.Cryptography.CryptographicException("an invented failure");
+
+                var identity = ClientCredentials.For(certificate, _ours, _log);
+                Assert.That(identity.IsPaired, Is.False);
+                Assert.That(identity.Refusal, Is.Null, "a stranger");
+
+                var again = ClientCredentials.Again(paired, _ours, _log);
+                Assert.That(again.IsPaired, Is.False);
+                Assert.That(again.Refusal, Is.EqualTo("this certificate could not be checked"));
+                Assert.That(_log.Errors.Count(), Is.EqualTo(2));
+            }
+        }
+
+        [Test]
         public void A_certificate_with_no_extended_key_usage_is_refused()
         {
-            // Unconstrained is not the same as permitted. Asked of the check itself, because a
-            // certificate carrying the wrong usage and the right issuer is not something the
-            // authority will issue, and routing this through a connection would only ever prove
-            // that the anchor pin runs first.
+            // Unconstrained is not the same as permitted. Asked of the check itself, because the
+            // authority issues no certificate without a usage, and routing this through a
+            // connection would only ever prove that the anchor pin runs first.
             using (var unconstrained = SelfSigned(null))
             {
                 Assert.That(ClientCredentials.IsForClientAuthentication(unconstrained), Is.False);

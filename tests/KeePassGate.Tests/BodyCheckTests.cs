@@ -665,6 +665,58 @@ namespace KeePassGate.Tests
             Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 9)), Is.False, "what each member holds");
         }
 
+        [TestCase("type")]
+        [TestCase("pattern")]
+        [TestCase("maxItems")]
+        [TestCase("additionalProperties")]
+        [TestCase("items")]
+        [TestCase("required")]
+        [TestCase("a property more")]
+        public void Two_schemas_that_differ_in_a_keyword_do_not_agree(string keyword)
+        {
+            OpenApiSchema Schema(bool changed)
+            {
+                var text = new OpenApiSchema { Type = "string", Pattern = "^a$" };
+                var list = new OpenApiSchema { Type = "array", MaxItems = 3, Items = new OpenApiSchema { Type = "string" } };
+                var body = new OpenApiSchema
+                {
+                    Type = "object",
+                    AdditionalPropertiesAllowed = false,
+                    Properties = { { "text", text }, { "list", list } }
+                };
+
+                switch (changed ? keyword : string.Empty)
+                {
+                    case "type":
+                        text.Type = "integer";
+                        break;
+                    case "pattern":
+                        text.Pattern = "^b$";
+                        break;
+                    case "maxItems":
+                        list.MaxItems = 4;
+                        break;
+                    case "additionalProperties":
+                        body.AdditionalPropertiesAllowed = true;
+                        break;
+                    case "items":
+                        list.Items.MaxLength = 4;
+                        break;
+                    case "required":
+                        body.Required.Add("text");
+                        break;
+                    case "a property more":
+                        body.Properties.Add("more", new OpenApiSchema { Type = "string" });
+                        break;
+                }
+
+                return body;
+            }
+
+            Assert.That(BodyCheck.Agree(Schema(false), Schema(false)), Is.True);
+            Assert.That(BodyCheck.Agree(Schema(false), Schema(true)), Is.False);
+        }
+
         /// <summary>A map's member: a value it requires, and a string beside it.</summary>
         private static OpenApiSchema Member()
         {

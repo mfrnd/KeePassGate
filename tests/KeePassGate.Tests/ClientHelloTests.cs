@@ -87,6 +87,36 @@ namespace KeePassGate.Tests
                 Assert.DoesNotThrow(() => name = ClientHello.ReadServerName(truncated, 0, truncated.Length),
                     "threw on a " + length + " byte prefix");
                 Assert.That(name, Is.Null, "read a name out of a " + length + " byte prefix");
+
+                // With the lengths in front made to fit, or the record's own length refuses every
+                // prefix and nothing behind it is read.
+                if (length >= RecordHeader)
+                {
+                    Lengthen(truncated, 3, 2, length - RecordHeader);
+                    Assert.DoesNotThrow(() => name = ClientHello.ReadServerName(truncated, 0, truncated.Length),
+                        "threw on a record of " + length + " bytes");
+                    Assert.That(name, Is.Null);
+                }
+
+                if (length >= RecordHeader + MessageHeader)
+                {
+                    Lengthen(truncated, RecordHeader + 1, 3, length - RecordHeader - MessageHeader);
+                    Assert.DoesNotThrow(() => name = ClientHello.ReadServerName(truncated, 0, truncated.Length),
+                        "threw on a message of " + length + " bytes");
+                    Assert.That(name, Is.Null);
+                }
+            }
+        }
+
+        private const int RecordHeader = 5;
+        private const int MessageHeader = 4;
+
+        /// <summary>Writes a length into the bytes from an offset, the highest first.</summary>
+        private static void Lengthen(byte[] hello, int offset, int bytes, int length)
+        {
+            for (var i = bytes - 1; i >= 0; i--, length >>= 8)
+            {
+                hello[offset + i] = (byte)length;
             }
         }
 

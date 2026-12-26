@@ -403,23 +403,26 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_length_given_twice_announces_the_larger()
+        [TestCase("9", "5")]
+        [TestCase("5", "9")]
+        public void A_length_given_twice_announces_the_larger(string first, string second)
         {
             // Refused for being repeated, and all that is left to decide is how much to take off
             // the wire before closing. Taking more than arrives costs the wait for a peer that has
             // finished to hang up, and taking less is the reset.
-            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: 9\r\nContent-Length: 5\r\n\r\n");
+            var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: " + first +
+                              "\r\nContent-Length: " + second + "\r\n\r\n");
 
             Assert.That(result.Status, Is.EqualTo(400));
             Assert.That(result.Announced, Is.EqualTo(9));
         }
 
-        [Test]
-        public void An_expect_after_the_refused_line_still_announces_nothing()
+        [TestCase("Expect: 100-continue\r\n")]
+        [TestCase("Expect: 100-continue\r\nExpect:\r\n")]
+        public void An_expect_after_the_refused_line_still_announces_nothing(string asked)
         {
             // A client that asked first is waiting wherever in the head it asked.
-            var result = Read("POST /thing|x HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n");
+            var result = Read("POST /thing|x HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\n" + asked + "\r\n");
 
             Assert.That(result.Status, Is.EqualTo(400));
             Assert.That(result.Announced, Is.Zero);
@@ -471,6 +474,35 @@ namespace KeePassGate.Tests
             Assert.That(result.Status, Is.EqualTo(400));
             Assert.That(result.Reason, Is.EqualTo(reason));
             Assert.That(result.Method, Is.EqualTo("HEAD"));
+        }
+
+        [Test]
+        public void A_target_of_exactly_the_most_characters_is_read()
+        {
+            Assert.That(Read("GET /" + new string('a', 2047) + " HTTP/1.1\r\nHost: gate\r\n\r\n").Status, Is.Zero);
+            Assert.That(Read("GET /" + new string('a', 2048) + " HTTP/1.1\r\nHost: gate\r\n\r\n").Status, Is.EqualTo(414));
+        }
+
+        [Test]
+        public void A_query_parameter_with_no_name_is_refused()
+        {
+            Assert.That(Read("GET /thing?=x HTTP/1.1\r\nHost: gate\r\n\r\n").Status, Is.EqualTo(400));
+        }
+
+        [Test]
+        public void A_PATCH_with_no_length_is_told_that_one_is_required()
+        {
+            Assert.That(Read("PATCH /thing HTTP/1.1\r\nHost: gate\r\n\r\n").Status, Is.EqualTo(411));
+        }
+
+        [Test]
+        public void A_carriage_return_ahead_of_the_blank_line_still_lets_the_head_end()
+        {
+            var stream = Stream("GET /thing HTTP/1.1\r\nHost: gate\r\r\n\r\nthe body");
+
+            HttpRequestReader.ReadHead(stream, _options);
+
+            Assert.That(Encoding.ASCII.GetString(Remaining(stream)), Is.EqualTo("the body"));
         }
 
         [Test]

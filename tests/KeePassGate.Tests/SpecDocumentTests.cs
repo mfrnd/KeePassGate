@@ -553,6 +553,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_keyword_the_reader_does_not_know_stops_the_document_being_read()
+        {
+            // Handed back whole, with the keyword left out of the schema and named as an error.
+            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
+                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                "\"parameters\":[{\"name\":\"limit\",\"in\":\"query\"," +
+                "\"schema\":{\"type\":\"string\",\"maxLenght\":5}}]," + // cspell:ignore Lenght
+                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
+
+            Assert.That(raised.Message, Does.Contain("does not parse").And.Contain("maxLenght")); // cspell:ignore Lenght
+        }
+
+        [Test]
         public void An_operation_carries_the_query_parameters_it_declares()
         {
             // Read off the document rather than assumed empty, which is what lets the router
@@ -1083,6 +1096,13 @@ namespace KeePassGate.Tests
                 "A_method_that_carries_a_body_and_declares_none_is_refused",
                 Document(
                     "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "declares no requestBody");
+
+            yield return Refusal(
+                "A_PUT_that_declares_no_body_is_refused",
+                Document(
+                    "\"/a\":{\"put\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\"," +
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "declares no requestBody");
 

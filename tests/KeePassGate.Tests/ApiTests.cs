@@ -2655,6 +2655,17 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_removal_with_a_query_the_document_does_not_declare_removes_nothing()
+        {
+            _vault.Granting(_group, AllButProtected);
+
+            var asked = Request("DELETE", "/entries/" + _entry, null, null, null, "recursive", "true");
+
+            Assert.That(asked.Status, Is.EqualTo(404));
+            Assert.That(Get("/entries/" + _entry).Status, Is.EqualTo(200), "the entry is still there");
+        }
+
         [TestCase("/groups", true)]
         [TestCase("/groups/{group}/groups", true)]
         [TestCase("/groups/{group}/entries", true)]
@@ -2782,6 +2793,8 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Status, Is.EqualTo(415));
             Assert.That(answer.Json, Does.Contain("media type"));
+
+            Assert.That(Get("/entries/" + _entry + "/fields/invented").Status, Is.EqualTo(404), "nothing was written");
 
             // RFC 9110 section 15.5.16. A status with no phrase behind it went out as
             // `Status 415`, which names nothing a client or a proxy can look up.

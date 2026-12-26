@@ -273,8 +273,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_presenting_a_host_certificate_is_told_it_is_unpaired()
         {
-            var reply = GateClient.Get(
-                _listener.Port, _first.NewName(), _first.HostCertificateAsClient(), GateOperations.StatusPath);
+            var host = _first.HostCertificateAsClient();
+            _first.Admit(host, "ops");
+
+            var reply = GateClient.Get(_listener.Port, _first.NewName(), host, GateOperations.StatusPath);
 
             Assert.That(reply.Status, Is.EqualTo(401), reply.Failure);
         }
