@@ -1165,21 +1165,19 @@ function Invoke-Deploy {
 
             $stale = Join-Path $target $name
             if (Test-Path $stale) {
-                Remove-Item $stale -Force
+                Remove-Item $stale -Force -ErrorAction Stop
             }
         }
     }
 
-    # Recorded like everything else here, so the next deploy takes each file away before writing it
-    # again.
-    $deployed = @()
-    foreach ($file in Get-ShippedFiles $output) {
+    # Recorded before the first copy, so that the next deploy takes away what a deploy that failed
+    # part way left as well.
+    $files = @(Get-ShippedFiles $output)
+    Set-Content -Path $manifest -Value $files.Name -ErrorAction Stop
+    foreach ($file in $files) {
         Copy-Item $file.FullName $target -Force -ErrorAction Stop
-        $deployed += $file.Name
         Write-Host "  $($file.Name)"
     }
-
-    Set-Content -Path $manifest -Value $deployed
 
     Write-Host "Deployed to $target" -ForegroundColor Green
 }
