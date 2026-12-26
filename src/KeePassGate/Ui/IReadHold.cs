@@ -34,8 +34,8 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **Throws `VaultUnsettled` when the read cannot be trusted**, which a handler answers as
         /// `503 busy`: KeePass's thread could not be held within the wait, or the read outlasted
-        /// the limit and KeePass's thread was let go before it finished. Whatever the read itself
-        /// threw is thrown as it was.
+        /// the limit and KeePass's thread was let go before it finished, whether it returned or
+        /// threw. Anything else the read threw is thrown as it was.
         ///
         /// A read already inside a hold, or running on KeePass's own thread, is simply run: the
         /// tree cannot move under it either way.
