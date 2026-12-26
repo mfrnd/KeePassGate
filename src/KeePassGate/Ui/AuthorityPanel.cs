@@ -1099,6 +1099,9 @@ namespace KeePassGate.Ui
         /// </summary>
         public Func<string> AuditPath { get; set; }
 
+        /// <summary>Whether the gate is listening, or null where there is none to ask.</summary>
+        public Func<bool> Listening { get; set; }
+
         /// <summary>
         /// Whether a save of the plugin's own is running, `IWriterState.Saving`, or null where no
         /// writer is behind the tab.
@@ -1164,6 +1167,14 @@ namespace KeePassGate.Ui
             if (ProfilesAreWaiting)
             {
                 Said(InvitationText.ProfilesWaiting);
+                return;
+            }
+
+            // **Nor while the gate is not listening**, as where its port was taken: no program
+            // reaches it before KeePass starts again, and the code does not live that long.
+            if (Listening != null && !Listening())
+            {
+                Said(InvitationText.NotListening);
                 return;
             }
 

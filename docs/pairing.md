@@ -16,7 +16,8 @@ there is not.
 
 **It is dead while a profile change is waiting too**, for the same kind of reason and with the same
 remedy: press **OK**, open the dialog again, and hand out the code then. See
-[`access-control.md`](access-control.md).
+[`access-control.md`](access-control.md). No code is made while the gate is not listening either; the
+**KeePassGate (KPG)** window under **Tools** gives the reason.
 
 Open **File**, **Database Settings**, the **KPG** tab, and the **Clients** page. While no code is
 out, the box beside the button reads "No code is outstanding." in gray, which is not a code and

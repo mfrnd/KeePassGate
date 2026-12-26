@@ -387,6 +387,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_code_is_made_while_the_gate_is_not_listening()
+        {
+            using (var panel = NewPanel())
+            {
+                panel.CreateAuthority();
+                panel.Listening = () => false;
+                panel.InviteClient();
+
+                Assert.That(_book.Outstanding(), Is.Empty);
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(
+                    "The gate is not listening, so no code was made. The KeePassGate (KPG) window under Tools gives the reason."));
+
+                panel.Listening = () => true;
+                panel.InviteClient();
+                Assert.That(_book.Outstanding(), Has.Count.EqualTo(1));
+            }
+        }
+
+        [Test]
         public void The_page_s_own_timer_takes_a_code_that_ran_out_off_the_page()
         {
             // The single test on the real clock and the real timer, `TESTING.md`: with the timer

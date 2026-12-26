@@ -555,7 +555,8 @@ namespace KeePassGate
                             // The chooser on the tab reads the file the audit opened, as the
                             // chooser over the main window does.
                             AuditPath = () => _audit == null ? null : _audit.Path,
-                            Saving = () => _writer.Saving
+                            Saving = () => _writer.Saving,
+                            Listening = () => _listener != null && _listener.IsListening
                         },
                         _log,
                         KeePassContract.DatabaseSettingsTabControlName,
