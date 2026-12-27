@@ -138,6 +138,14 @@ none, since it releases both.
 - **What is stored already is left as it is.** The gate now refuses the texts above where a program
   writes them, and changes none that an earlier release stored. A copy of the database served by an
   earlier release still takes them, and a synchronization brings them along.
+- **Auto-type is off for an entry a program makes, and goes off for an entry whose title or URL a
+  program changes**, until the operator switches it on again on the **Auto-Type** tab of the entry's
+  dialog. KeePass picks the entry it types into a window by the title, so a program that may rename
+  an entry and not read its password could have the password typed into a window of its own. A new
+  password, user name, note, custom field or attachment leaves the switch alone. An entry a program
+  made or renamed under an earlier release still has auto-type on, so look through those once: the
+  column **Auto-Type - Enabled** of KeePass's entry list shows it for each entry. `DESIGN.md` §147,
+  and `docs/access-control.md` has where the switch and the column are.
 - **A client paired from this release on has a client key that differs from its certificate's
   admission key.** The tooltip on its row of the Clients page shows two different keys, where a
   client paired before shows the same key twice until it renews, and the audit file's `clientKey`

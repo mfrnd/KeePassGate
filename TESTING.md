@@ -970,6 +970,11 @@ and into `REFUSED` in the reference client's `refs.py`, and a string that is gon
 `test_refs.py` holds the two lists to each other. The files are read for what they do and nothing is
 copied out of them, since KeePass's license is not this repository's.
 
+**And the release notes are read for a new way of picking the entry for a window**, beside its
+title, its URL and the tags: a write that decides the window switches auto-type off, `DESIGN.md`
+§147, and no test finds another way. That KeePass picks the entry by its title, and types nothing
+for an entry whose own switch is off, is held by `AutoTypeAfterWritesTests`.
+
 ## What the client tier is for
 
 PyKeePassGate has tiers of its own, and the first two draw the same line the C# ones do.

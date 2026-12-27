@@ -1355,6 +1355,9 @@ class GateClient:
         on; or `False`, or leaving it out, for an entry that does not expire. Nothing is assumed:
         the options apply only when asked for.
 
+        KeePass does not auto-type the entry until the operator switches that on for it, since it
+        picks the entry for a window by the title, which is the caller's here.
+
         `fields` are the custom fields the entry is made with, by name, each a `NewField`, at most
         32 of them, and the entry is made with all of them or with none, in one write, so a failure
         cannot leave an entry missing a field, as making it and then calling `create_field` for each
@@ -1456,6 +1459,9 @@ class GateClient:
         `expires` moves the entry's expiry to a moment, and `False` takes it off, which is how a
         program that rotates an expired password leaves it unmarked. Left out, the expiry stays
         as it is. `"auto"` is a new entry's alone and is refused here with `ValueError`.
+
+        A new title or a new URL switches KeePass's auto-type off for the entry until the operator
+        switches it on again. Nothing else here does, a new password least of all.
 
         `if_match` and what comes back are `update_group`'s, about the entry.
         """

@@ -96,6 +96,10 @@ rather than a control. `client.entries(include_expired=False)` leaves the expire
 entry's `expires` says when it expires, and `client.update_entry(uuid, expires=False)` takes the
 mark off a password that has just been rotated.
 
+KeePass does not auto-type an entry a program made, and stops where a program changes the title or
+the URL, until the operator switches auto-type on again for that entry. Rotating a password changes
+nothing about it.
+
 **A create is sent again when its answer is lost.** `create_entry` sends every create under a
 create key, a random value made fresh for that one create and never used for another, and the gate
 makes the entry under an identifier derived from it and the client's client key. So once a try may

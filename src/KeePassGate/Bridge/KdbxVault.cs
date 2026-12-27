@@ -755,6 +755,10 @@ namespace KeePassGate.Bridge
                     return VaultWrite.Busy(blocked);
                 }
 
+                // The title is the client's, so where KeePass would type the entry is as well: `Put`
+                // has the reason, and what switches auto-type on again.
+                entry.AutoType.Enabled = false;
+
                 // Nothing is in the tree until here, so every refusal above leaves it as it was,
                 // and the change's undo takes the entry out with every field it was made with.
                 ExpireAsAsked(entry, group, expiry);
@@ -883,7 +887,7 @@ namespace KeePassGate.Bridge
                     // with `read` and no `protected` was handed the value in clear.
                     var existing = entry.Strings.Get(field.Key);
 
-                    entry.Strings.Set(field.Key, existing == null
+                    Put(entry, field.Key, existing == null
                         ? Protect(field.Key, field.Value)
                         : StoredStrings.Of(existing.IsProtected, field.Value));
                 }
@@ -993,7 +997,7 @@ namespace KeePassGate.Bridge
 
                 return Altered(
                     entry,
-                    () => entry.Strings.Set(name, StoredStrings.Of(guarded, value)),
+                    () => Put(entry, name, StoredStrings.Of(guarded, value)),
                     () => VaultWrite.Created(name, After(asking, entry)),
                     () => entry.Strings.Remove(name));
             });
@@ -1059,7 +1063,7 @@ namespace KeePassGate.Bridge
 
                 return Altered(
                     entry,
-                    () => entry.Strings.Set(name, replacement),
+                    () => Put(entry, name, replacement),
                     () => VaultWrite.Done(After(asking, entry)),
                     () => entry.Strings.Set(name, existing));
             });
@@ -1339,7 +1343,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// The timestamps and the usage count `Touch` is about to move, and how to put them back.
+        /// The timestamps and the usage count `Touch` is about to move, with the auto-type switch
+        /// `Put` may be about to turn, and how to put them back.
         /// </summary>
         /// <remarks>
         /// Called before the change, because it captures what is there now. `LocationChanged` is in
@@ -1355,6 +1360,7 @@ namespace KeePassGate.Bridge
             var accessed = entry.LastAccessTime;
             var located = entry.LocationChanged;
             var used = entry.UsageCount;
+            var typed = entry.AutoType.Enabled;
 
             return () =>
             {
@@ -1362,7 +1368,44 @@ namespace KeePassGate.Bridge
                 entry.LastAccessTime = accessed;
                 entry.LocationChanged = located;
                 entry.UsageCount = used;
+                entry.AutoType.Enabled = typed;
             };
+        }
+
+        /// <summary>The fields KeePass's global auto-type picks the entry for a window by.</summary>
+        /// <remarks>
+        /// The title by default, and the URL where an option of KeePass's asks for it. Whether it is
+        /// on is not looked at, since it can be switched on after the write. A third option matches
+        /// by the tags of the entry and of the groups above it, which no route writes.
+        /// </remarks>
+        private static readonly string[] Matched = { PwDefs.TitleField, PwDefs.UrlField };
+
+        /// <summary>
+        /// Puts a string into an entry that is there already, and switches auto-type off for the
+        /// entry where that changes what KeePass picks its window by.
+        /// </summary>
+        /// <remarks>
+        /// **KeePass types an entry into the window in front where the window's title holds the
+        /// entry's**, the password with it, and asks nothing where a single entry matches. So a
+        /// client that may change a title and not read the password chose the window the password
+        /// went to, `DESIGN.md` §147, and nothing in such a title tells it from another.
+        ///
+        /// **The switch is the entry's own**, which the operator sets in KeePass's entry dialog and
+        /// no route serves or sets, so what a client's write switches off the operator alone
+        /// switches on again. Only where the string changes: a title sent back as it was leaves the
+        /// switch as the operator set it, and so does every other field, a new password among them,
+        /// since KeePass matches none of them to a window by itself. A title or a window of the
+        /// operator's own that takes in another field does, and is the operator's to answer for.
+        /// </remarks>
+        private static void Put(PwEntry entry, string field, ProtectedString value)
+        {
+            var was = entry.Strings.Get(field) ?? ProtectedString.Empty;
+            if (Matched.Any(matched => Names(field, matched)) && !was.Equals(value, false))
+            {
+                entry.AutoType.Enabled = false;
+            }
+
+            entry.Strings.Set(field, value);
         }
 
         /// <summary>

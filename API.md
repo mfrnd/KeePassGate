@@ -132,16 +132,17 @@ value the rules withhold, while the audit records an update and nothing more. Th
 govern it either, since the value never crosses the gate. So an entry's auto-type settings stay the
 operator's, set in KeePass's own entry dialog.
 
-**That does not keep auto-type the operator's, which is what this used to conclude.** KeePass's
+**That alone does not keep auto-type the operator's, which is what this used to conclude.** KeePass's
 global auto-type needs no association to choose an entry: by default an entry matches when its
 title is contained in the title of the window in front, and a single match is typed at once, with
 the default sequence of the user name, a tab, the password and Enter. The title is a field
-`update` may change. So a client allowed to update an entry and not to read its password can give
-the entry the title of a window it controls, a web page it serves among them, and the operator's
-next press of the hotkey there types the password into it. Refusing a title change to a client
-without `protected` would change what `update` means across the API, so the operator's ruling of
-2026-11-01 leaves that to a change of its own, and `docs/access-control.md` warns the operator
-beside the warning about URLs.
+`update` may change. So a client allowed to update an entry and not to read its password could give
+the entry the title of a window it controls, a web page it serves among them, and have the password
+typed into it. Refusing a title change to a client without `protected` would change what `update`
+means across the API, so the operator's ruling of 2026-11-01 left that to a change of its own. That
+change switches auto-type off for an entry a client makes, and for an entry whose title or URL a
+client changes, until the operator switches it on again, `DESIGN.md` §147. So a client's write
+reaches this one setting, in the one direction that takes something away from the client.
 
 **The database's name, description and default username**, and which group is its recycle bin, are
 neither served nor accepted. The name and the description are what the operator wrote in KeePass for
@@ -189,8 +190,10 @@ out of reach as the bin is, until the operator releases it, `STORE.md` §619.
 
 **Tags are not here yet, and nothing refuses them.** An entry's tags and a group's are neither
 served nor accepted, and nothing in the rules stands against serving them, or filtering a listing on
-them, since each is a field of a node the rules already answer for, §401. Of what a program reading
-entries finds missing, they matter most, and they wait for a change of their own.
+them, since each is a field of a node the rules already answer for, §401. Writing them takes a thing
+more: an option of KeePass's matches an entry to a window by its tags and its groups', so a new tag
+has to switch auto-type off as a new title does, `DESIGN.md` §147. Of what a program reading entries
+finds missing, tags matter most, and they wait for a change of their own.
 
 ## Optimistic concurrency §410
 
