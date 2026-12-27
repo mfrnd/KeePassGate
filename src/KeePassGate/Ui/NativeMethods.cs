@@ -111,10 +111,10 @@ namespace KeePassGate.Ui
         /// </summary>
         internal static void KeepRowTips(IntPtr list, int milliseconds)
         {
-            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            // codeql[cs/call-to-unmanaged-code] called only here, for every caller in the plugin
             var tips = User32.SendMessage(list, GetRowTips, IntPtr.Zero, IntPtr.Zero);
 
-            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            // codeql[cs/call-to-unmanaged-code] called only here, for every caller in the plugin
             User32.SendMessage(tips, SetDelayTime, new IntPtr(AutoPopTime), new IntPtr(milliseconds));
         }
 
