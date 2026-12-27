@@ -121,6 +121,13 @@ def test_a_comment_after_a_string_is_still_found_where_it_starts() -> None:
         (1, 17, "//", " after a character")]
 
 
+def test_a_marker_is_found_in_every_branch_of_a_condition() -> None:
+    text = _method("#if DEBUG", "// codeql[cs/a] first", "Call();", "#elif TRACE",
+                   "// codeql[cs/b] second", "Call();", "#else", "// codeql[cs/c] third", "Call();",
+                   "#endif")
+    assert [m.rule for f in _found(text) for m in f.markers] == ["cs/a", "cs/b", "cs/c"]
+
+
 def test_line_endings_and_a_byte_order_mark_change_no_line() -> None:
     text = "int a = 1;\r\n// codeql[cs/x] the reason\r\nint b = 2;\r\n"
     found = _found(text)

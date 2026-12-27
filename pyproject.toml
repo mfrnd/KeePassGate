@@ -83,7 +83,9 @@ dev = [
     # in, so that a comment is found where the language has one and never inside a string. Chosen
     # over Roslyn and `tokenize` once both were built and found the same comments in every file.
     "tree-sitter>=0.26",
-    "tree-sitter-c-sharp>=0.23.5",
+    # Below 0.25, whose grammar reads only the first branch of an `#if` and reports no parse error
+    # for the others, so a suppression in one of those would pass the lint unseen.
+    "tree-sitter-c-sharp>=0.23.5,<0.25",
     "tree-sitter-python>=0.25",
 ]
 # What the client is built with, so that a release is built with what the gate built with rather
