@@ -318,8 +318,8 @@ none, since it releases both.
   before, which could be a store brought in by a merge from outside, or an authority no client uses.
 - **The tooltips of the pages and dialogs stay for 32 seconds.**
 - **The lists of the KPG tab are easier to use without a mouse.** The Tab key leaves
-  them, Enter on them is the dialog's OK, they follow the high contrast colors of Windows, and a
-  screen reader is told more.
+  them, Enter on them is the dialog's OK, Space on a count opens the Assignments page at what it
+  counts, they follow the high contrast colors of Windows, and a screen reader is told more.
 - **A database that KeePass is due to lock is answered `503 locked` at once.** Programs that write
   without a pause no longer hold off the lock after global user inactivity, nor the locks that
   Windows asks for. Every save still counts as activity for **Lock workspace after KeePass

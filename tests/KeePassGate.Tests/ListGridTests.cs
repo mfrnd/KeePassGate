@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
@@ -93,6 +94,30 @@ namespace KeePassGate.Tests
 
                 Press(grid, Keys.Escape);
                 Assert.That(canceled, Is.EqualTo(1), "Escape is the dialog's again");
+            }
+        }
+
+        [Test]
+        public void Space_on_a_cell_is_a_double_click_on_it_and_on_an_X_a_press()
+        {
+            using (var form = OffScreenForm.New())
+            using (var grid = Filled("first", "second"))
+            {
+                var heard = new List<string>();
+                grid.CellClick += (sender, e) => heard.Add("press " + e.ColumnIndex + " " + e.RowIndex);
+                grid.CellDoubleClick += (sender, e) => heard.Add("double " + e.ColumnIndex + " " + e.RowIndex);
+                form.Controls.Add(grid);
+                form.Show();
+                OffScreenForm.Pump();
+
+                grid.CurrentCell = grid.Rows[1].Cells[0];
+                Press(grid, Keys.Space);
+                Assert.That(heard, Is.EqualTo(new[] { "double 0 1" }));
+
+                heard.Clear();
+                grid.CurrentCell = grid.Rows[1].Cells[1];
+                Press(grid, Keys.Space);
+                Assert.That(heard, Is.EqualTo(new[] { "press 1 1" }));
             }
         }
 

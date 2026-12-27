@@ -22,6 +22,9 @@ namespace KeePassGate.Ui
     /// **Enter and Escape are the dialog's OK and Cancel** wherever the keyboard stands on the
     /// list, as on the access table of a group or an entry, `DialogGrid`.
     ///
+    /// **Space on a cell is a double-click on it**, as Space on an X presses the X, so that what a
+    /// page answers a double-click with is reached from the keyboard as well.
+    ///
     /// **A page may open a menu of its own on it.** `WM_CONTEXTMENU` is what all three gestures
     /// send: the right button released over the grid, Shift and F10, and the menu key, the
     /// keyboard's with no position. Taken here rather than by giving the grid a
@@ -243,6 +246,21 @@ namespace KeePassGate.Ui
                         e.CellBounds.Left + ((e.CellBounds.Width - bin.Width) / 2),
                         e.CellBounds.Top + ((e.CellBounds.Height - bin.Height) / 2));
                 }
+            });
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            WindowHandlers.Run(_what, () =>
+            {
+                if (e.KeyData == Keys.Space && CurrentCell != null && !(CurrentCell is DataGridViewButtonCell))
+                {
+                    e.Handled = true;
+                    OnCellDoubleClick(new DataGridViewCellEventArgs(CurrentCell.ColumnIndex, CurrentCell.RowIndex));
+                    return;
+                }
+
+                base.OnKeyDown(e);
             });
         }
 

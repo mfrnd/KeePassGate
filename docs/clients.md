@@ -19,7 +19,7 @@ no **X**.
 | | |
 | --- | --- |
 | **Client** | the name the program asked to be called when it paired, or `earlier certificate` on a row under it. A name too long for the column is cut, and the row's tooltip holds it whole; the column is always wide enough for the text of a row under a client, at every display scaling |
-| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile, and double-clicking the count opens the [Assignments](#assignments) page at the client |
+| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile, and double-clicking the count, or Space on it, opens the [Assignments](#assignments) page at the client |
 | **Admitted (UTC)** | when that certificate was approved, to the second |
 | **Until (UTC)** | when that certificate stops working, or why it does not work at all |
 | **X** | on a client's first row: revokes the client, with every certificate it holds |
@@ -155,11 +155,11 @@ yet valid, a row marked `not this authority`, `not for client use`, `listed twic
 `not counted`, and a record that cannot be read. A client that renewed holds the profiles of each
 of its certificates that the gate lets in, and a client that holds no profile has no line.
 
-**Double-clicking a count opens the page at what it counts.** The count of profiles on a row of
-the Clients page opens it grouped by client, with that client's lines selected and in view, and
-the **Clients** count on the [Profiles page](access-control.md#naming-profiles) opens it grouped
-by profile, with that profile's lines selected. A client or a profile with no line there selects
-nothing, and a line under the list states that.
+**Double-clicking a count, or Space on it, opens the page at what it counts.** The count of
+profiles on a row of the Clients page opens it grouped by client, with that client's lines selected
+and in view, and the **Clients** count on the [Profiles page](access-control.md#naming-profiles)
+opens it grouped by profile, with that profile's lines selected. A client or a profile with no line
+there selects nothing, and a line under the list states that.
 
 **The page shows what OK would apply.** A client revoked or a certificate taken away on the
 Clients page, or a profile removed or added back on the Profiles page, is on this page at once,
