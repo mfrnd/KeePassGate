@@ -36,120 +36,46 @@ namespace KeePassGate.Tests
         [Test]
         public void A_ledger_lost_by_its_deletion_record_is_a_row_above_the_summary_entries_it_answered()
         {
-            // `STORE.md` §625: the ledger named the summary entry before the compaction's, and is
+            // `STORE.md` §625: the ledger named the summary entries before the compaction's, and is
             // deleted for good with a deletion record; deleted with none, there is no row for it.
             var store = new ComposedStore(One);
-            var before = store.Head;
-            store.Drop(before);
-            store.Delete(before);
-            store.Add(Head(One, 2, string.Empty));
-            var ledger = StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { before.Hex });
-            var rowsOf = new System.Func<IReadOnlyList<SealRow>>(() =>
-            {
-                using (var reading = store.Read())
-                {
-                    return SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, client => null);
-                }
-            });
-
-            Assert.That(rowsOf().Select(row => row.Kind + " | " + row.After), Is.EqualTo(new[] { "Summary entry | named as replaced" }), "no row for a ledger nothing tells of");
-
-            store.Deleted.Add(ledger.Identifier);
-            var rows = rowsOf();
-            Assert.That(
-                rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After),
-                Is.EqualTo(new[] { "Ledger of replaced entries | lost | 1 deletion record is taken as the plugin's own", "Summary entry | height 1 | named as replaced" }));
-            Assert.That(rows[0].Tip, Does.Contain(ledger.Hex));
-            Assert.That(rows[0].Tip, Does.EndWith(
-                "Every summary entry deleted that nothing answers is taken as replaced by the plugin. "
-                + "A summary entry deleted by hand in another copy since cannot be told apart from those."));
-        }
-
-        [Test]
-        public void A_ledger_lost_over_trimmed_versions_has_a_row_counting_their_deletion_records_and_the_rules_that_grant_nothing()
-        {
-            // `STORE.md` §625, the seal writing the refusals: the ledger named the row's replaced
-            // versions, each deleted with a deletion record, and is deleted for good with its own.
-            // A row under the ledger's counts the deletion records of versions nothing answers and
-            // the rules that refuse for them, which the seal writes granting nothing.
-            var store = new ComposedStore(One);
-            var row = StoreComposer.RowObject(Node, "ops");
-            var first = StoreComposer.RuleVersion(One, row, "row:R");
-            var second = StoreComposer.RuleVersion(One, row, "row:RU");
-            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
-            store.Deleted.Add(first.Identifier);
-            store.Deleted.Add(second.Identifier);
-            store.Add(standing);
-            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
-            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { string.Join(" ", new[] { first.Hex, second.Hex }.OrderBy(hex => hex, StringComparer.Ordinal)) }));
-            store.Drop(ledger);
-            store.Delete(ledger);
-
-            using (var reading = store.Read())
-            {
-                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
-
-                Assert.That(
-                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
-                    Is.EqualTo(new[]
-                    {
-                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
-                        "Ledger of replaced entries | 2 deletion records of versions | 1 rule grants nothing until set again",
-                        "Rule of a profile | Banking, ops | an empty rule",
-                    }));
-                Assert.That(rows[1].Tip, Does.StartWith(ledger.Hex));
-                Assert.That(rows[1].Tip, Does.EndWith(
-                    "No deletion record of a version is taken as the plugin's own, since a version deleted by hand cannot be told apart from a version the ledger named. "
-                    + "Each rule such a deletion record tells of is written granting nothing, and grants nothing until it is set again."));
-            }
-        }
-
-        [Test]
-        public void The_row_of_a_ledger_lost_counts_deletion_records_alone_and_the_rules_they_leave_refusing()
-        {
-            // `STORE.md` §617 and §625: beside the deletion records of versions the lost ledger
-            // named, a version of another row whose record and item differ refuses that row too. The
-            // ledger's second row counts the deletion records and the rule they tell of; the row
-            // refusing for the version that differs is a row of its own, and of neither count.
-            var store = new ComposedStore(One);
-            var row = StoreComposer.RowObject(Node, "ops");
-            var other = StoreComposer.RowObject(Node, "pg");
-            var first = StoreComposer.RuleVersion(One, row, "row:R");
-            var second = StoreComposer.RuleVersion(One, row, "row:RU");
-            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
-            var differing = StoreComposer.RuleVersion(One, other, "row:R");
-            store.Deleted.Add(first.Identifier);
-            store.Deleted.Add(second.Identifier);
-            store.Add(standing);
-            store.Add(differing);
-            store.RestateAll(new[] { StoreComposer.RuleVersionItem(standing, row, "row:RUD"), StoreComposer.RuleVersionItem(differing, other, "row:RU") });
-            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { string.Join(" ", new[] { first.Hex, second.Hex }.OrderBy(hex => hex, StringComparer.Ordinal)) }));
-            store.Drop(ledger);
-            store.Delete(ledger);
+            var first = store.Head;
+            store.Drop(first);
+            store.Delete(first);
+            var second = store.Add(Head(One, 2, string.Empty));
+            store.Drop(second);
+            store.Delete(second);
+            store.Add(Head(One, 3, string.Empty));
+            var ledger = StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { first.Hex, second.Hex });
 
             using (var reading = store.Read())
             {
                 var losses = StoreLosses.Of(reading);
-                Assume.That(losses.Lost.Select(loss => loss.Object), Is.EqualTo(new[] { row, other }), "both rows refuse");
-                var rows = SealRows.Of(losses, Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
+                Assert.That(Shown(Rows(losses)), Is.EqualTo(new[] { "2 summary entries | The store | Replaced by a new one" }), "no row for a ledger nothing tells of");
+                Assert.That(SealSummary.ReasonOf(losses), Is.EqualTo("The store is stopped: 2 summary entries were deleted."));
+            }
 
-                Assert.That(
-                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
-                    Is.EqualTo(new[]
-                    {
-                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
-                        "Ledger of replaced entries | 2 deletion records of versions | 1 rule grants nothing until set again",
-                        "Rule of a profile | Banking, ops | an empty rule",
-                        "Rule of a profile | Banking, pg | an empty rule",
-                    }));
+            store.Deleted.Add(ledger.Identifier);
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assert.That(SealSummary.ReasonOf(losses), Is.EqualTo("The store is stopped: its list of replaced entries was deleted."));
+                var rows = Rows(losses);
+                Assert.That(Shown(rows), Is.EqualTo(new[]
+                {
+                    "List of replaced entries | The store | Replaced by a new one",
+                    "2 summary entries | The store | Replaced by a new one",
+                }));
+                Assert.That(Plain(rows[0].Tip), Does.StartWith("Every deleted summary entry is taken as replaced by the plugin").And.Contain(ledger.Hex));
+                Assert.That(rows[1].Tip, Does.Contain(first.Hex).And.Contain(second.Hex));
             }
         }
 
         [Test]
-        public void A_single_deletion_record_of_a_version_has_the_row_that_counts_it()
+        public void A_ledger_lost_over_trimmed_versions_leaves_each_of_their_rules_a_row_that_grants_nothing()
         {
-            // `STORE.md` §625, with a single version trimmed: its deletion record is counted on a
-            // row of its own under the ledger's, as two or more are.
+            // `STORE.md` §625: the ledger named the row's replaced versions, each deleted with a
+            // deletion record, and is deleted for good with its own.
             var store = new ComposedStore(One);
             var row = StoreComposer.RowObject(Node, "ops");
             var trimmed = StoreComposer.RuleVersion(One, row, "row:R");
@@ -163,181 +89,103 @@ namespace KeePassGate.Tests
 
             using (var reading = store.Read())
             {
-                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
-
-                Assert.That(
-                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
-                    Is.EqualTo(new[]
-                    {
-                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
-                        "Ledger of replaced entries | 1 deletion record of a version | 1 rule grants nothing until set again",
-                        "Rule of a profile | Banking, ops | an empty rule",
-                    }));
+                var losses = StoreLosses.Of(reading);
+                Assert.That(SealSummary.ReasonOf(losses), Is.EqualTo("The store is stopped: its list of replaced entries was deleted."));
+                Assert.That(losses.DeletedAlone, Is.True);
+                Assert.That(Shown(Rows(losses)), Is.EqualTo(new[]
+                {
+                    "List of replaced entries | The store | Replaced by a new one",
+                    "Rule for \"ops\" | Banking | Grants nothing until set again",
+                }));
             }
         }
 
         [Test]
-        public void Only_rules_and_switches_are_counted_among_the_rules_that_grant_nothing()
+        public void A_rule_lost_by_a_version_that_differs_from_its_item_is_no_deleted_entry()
         {
-            // An answer to a renewal and a recycle bin are held in versions too, and the lost
-            // ledger named an earlier version of each.
-            var client = new string('c', 64);
-            var objects = new Dictionary<string, string>
-            {
-                { StoreComposer.RowObject(Node, "ops"), "row:R" },
-                { StoreComposer.SwitchObject(Node), "sw:deny" },
-                { RenewalText.ObjectOf(client), RenewalText.Forever },
-                { "bin:" + new string('5', 32), StoreBins.Held },
-            };
-            var store = new ComposedStore(One);
-            var trimmed = new List<string>();
-            var items = new List<string>();
-            foreach (var pair in objects)
-            {
-                var earlier = StoreComposer.RuleVersion(One, pair.Key, pair.Value);
-                var standing = StoreComposer.RuleVersion(One, pair.Key, pair.Value, new string('7', 32));
-                store.Deleted.Add(earlier.Identifier);
-                store.Add(standing);
-                trimmed.Add(earlier.Hex);
-                items.Add(StoreComposer.RuleVersionItem(standing, pair.Key, pair.Value, new string('7', 32)));
-            }
-
-            store.RestateAll(items);
-            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, trimmed.OrderBy(hex => hex, StringComparer.Ordinal).ToArray()));
-            store.Drop(ledger);
-            store.Delete(ledger);
-
-            using (var reading = store.Read())
-            {
-                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, key => null);
-                Assert.That(rows.Count(row => row.Kind != "Ledger of replaced entries"), Is.EqualTo(4), "each object in a row of its own");
-                Assert.That(rows.Select(row => row.Of + " | " + row.After), Has.Member("4 deletion records of versions | 2 rules grant nothing until set again"));
-            }
-        }
-
-        [Test]
-        public void A_rule_only_some_of_whose_lost_versions_were_deleted_is_counted_among_the_rules_that_grant_nothing()
-        {
-            // `STORE.md` §617 and §625: a version of the row the lost ledger named is deleted with
-            // a deletion record, and another version of the same row is present with a record and
-            // an item that differ. The rule is lost by both, and a single deletion record telling
-            // of it is enough for it to be counted.
             var store = new ComposedStore(One);
             var row = StoreComposer.RowObject(Node, "ops");
-            var trimmed = StoreComposer.RuleVersion(One, row, "row:R");
             var differing = StoreComposer.RuleVersion(One, row, "row:RU");
-            store.Deleted.Add(trimmed.Identifier);
             store.Add(differing);
             store.Restate(StoreComposer.RuleVersionItem(differing, row, "row:RUD"));
-            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { trimmed.Hex }));
-            store.Drop(ledger);
-            store.Delete(ledger);
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
 
             using (var reading = store.Read())
             {
                 var losses = StoreLosses.Of(reading);
-                Assert.That(
-                    losses.Lost.Single().Lost, Is.EquivalentTo(new[] { trimmed.Hex, differing.Hex }),
-                    "the rule is lost by the version deleted and by the version that differs");
-                var rows = SealRows.Of(losses, Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
-
-                Assert.That(
-                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
-                    Is.EqualTo(new[]
-                    {
-                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
-                        "Ledger of replaced entries | 1 deletion record of a version | 1 rule grants nothing until set again",
-                        "Rule of a profile | Banking, ops | an empty rule",
-                    }));
+                Assume.That(losses.Lost.Select(loss => loss.Object), Is.EqualTo(new[] { row }));
+                Assert.That(losses.DeletedAlone, Is.False);
             }
         }
 
         [Test]
-        public void The_row_of_a_ledger_lost_counts_each_number_in_any_count()
-        {
-            Assert.That(SealRows.VersionsLine(1), Is.EqualTo("1 deletion record of a version"));
-            Assert.That(SealRows.VersionsLine(2402), Is.EqualTo(2402.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " deletion records of versions"));
-            Assert.That(SealRows.GrantNothingLine(4), Is.EqualTo("4 rules grant nothing until set again"));
-        }
-
-        [Test]
-        public void The_row_of_a_ledger_lost_counts_the_deletion_records_taken_as_the_plugin_s_own_for_any_number()
-        {
-            // `STORE.md` §625: two summary entries the ledger named, each deleted with a deletion
-            // record, and the ledger deleted for good with its own.
-            var store = new ComposedStore(One);
-            var first = store.Head;
-            store.Drop(first);
-            store.Delete(first);
-            var second = store.Add(Head(One, 2, string.Empty));
-            store.Drop(second);
-            store.Delete(second);
-            store.Add(Head(One, 3, string.Empty));
-            var ledger = StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { first.Hex, second.Hex });
-            store.Deleted.Add(ledger.Identifier);
-
-            using (var reading = store.Read())
-            {
-                var losses = StoreLosses.Of(reading);
-                Assume.That(losses.TakenAsOwn, Is.EqualTo(2));
-                var rows = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
-                Assert.That(rows[0].Kind + " | " + rows[0].After, Is.EqualTo("Ledger of replaced entries | 2 deletion records are taken as the plugin's own"));
-            }
-        }
-
-        [Test]
-        public void Each_kind_of_loss_is_a_row_of_its_kind_what_it_is_about_and_what_the_seal_makes_of_it()
+        public void Each_kind_of_loss_is_a_row_of_its_entry_its_owner_and_its_state_after_sealing()
         {
             var store = Stopped(out var revokedApart, out var damaged);
             using (var reading = store.Read())
             {
                 var losses = StoreLosses.Of(reading);
-                var rows = SealRows.Of(
+                var rows = SealSummary.RowsOf(
                     losses,
-                    Array.Empty<string>(),
                     node => node == Node ? "Banking" : null,
                     client => client == Hex('e') ? "agent-7" : null);
 
-                Assert.That(
-                    rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After),
-                    Is.EquivalentTo(new[]
-                    {
-                        "Summary entry | height 9 | named as replaced",
-                        "Rule of a profile | Banking, ops | an empty rule",
-                        "Switch | Banking | the switch refusing",
-                        "Answer to renewals | agent-7 (eeeeeeee) | refused forever",
-                        "Revocation | " + revokedApart.Substring(0, 8) + " | restated, stays in force",
-                        "Damaged entry | " + damaged.Substring(0, 8) + " | deleted with a record",
-                    }));
-                Assert.That(rows.Single(row => row.Kind == SealRows.Damaged).Tip, Does.StartWith(damaged).And.Contain("deletion record"));
+                Assert.That(Shown(rows), Is.EquivalentTo(new[]
+                {
+                    "Summary entry | The store | Replaced by a new one",
+                    "Rule for \"ops\" | Banking | Grants nothing until set again",
+                    "Switch for unnamed profiles | Banking | Refuses them until set again",
+                    "Answer to renewals | agent-7 (eeeeeeee) | Refused until allowed again",
+                    "Revocation | agent-7 (" + revokedApart.Substring(0, 8) + ") | Stays revoked",
+                    "Damaged entry | " + damaged.Substring(0, 8) + " | Deleted",
+                }));
+                Assert.That(rows.Single(row => row.Entry == SealSummary.Damaged).Tip, Does.Contain(damaged));
 
-                using (var form = new SealForm(losses.Reason, rows, "Kept: 1 authority."))
+                using (var form = new SealForm(new SealSummary(SealSummary.ReasonOf(losses), SealSummary.OverAffected, rows, "Kept: 1 authority.")))
                 {
                     Assert.That(form.Text, Is.EqualTo("Seal the store again"));
-                    Assert.That(Text(form, "KpgSealReason"), Is.EqualTo(SealForm.StoppedStart + losses.Reason));
-                    Assert.That(Text(form, "KpgSealOver"), Is.EqualTo("Deletion records show these as deleted:"));
+                    Assert.That(Text(form, "KpgSealReason"), Is.EqualTo("The store is stopped: its summary entry was deleted."));
+                    Assert.That(Text(form, "KpgSealOver"), Is.EqualTo("Affected entries:"));
+                    Assert.That(Text(form, "KpgSealLimit"), Is.EqualTo("Entries deleted without a deletion record are missing from this list."));
                     Assert.That(Text(form, "KpgSealConsequence"), Is.EqualTo(
-                        "What was deleted with no deletion record cannot be shown. Sealing makes the state shown the state, "
-                        + "in this copy and in every copy that takes the file in."));
+                        "Sealing accepts the current state, in this copy and in every copy synchronized with it."));
                     Assert.That(Text(form, GateTab.SealKeptLabelName), Is.EqualTo("Kept: 1 authority."));
                     var list = ControlTree.FindByName<ListView>(form, GateTab.SealListName);
                     Assert.That(
                         list.Items.Cast<ListViewItem>().Select(item => item.Text + " | " + item.SubItems[1].Text + " | " + item.SubItems[2].Text),
-                        Is.EqualTo(rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After)));
-                    Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Deleted", "Of", "After sealing" }));
+                        Is.EqualTo(Shown(rows)));
+                    Assert.That(list.Items.Cast<ListViewItem>().Select(item => item.ToolTipText), Is.EqualTo(rows.Select(row => row.Tip)));
+                    Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Entry", "Belongs to", "After sealing" }));
                 }
             }
         }
 
         [Test]
-        public void A_loss_the_seal_leaves_out_and_an_object_a_damaged_version_leaves_refusing_refuse_until_set_again()
+        public void A_node_and_a_client_the_database_does_not_hold_are_named_as_such()
         {
-            var losses = StoreLosses.Of(Stopped(out _, out _).Read());
-            var row = StoreComposer.RowObject(Node, "ops");
-            var rows = SealRows.Of(losses, new[] { row }, node => null, client => null);
+            using (var reading = Stopped(out _, out _).Read())
+            {
+                var rows = SealSummary.RowsOf(StoreLosses.Of(reading), node => null, client => null);
 
-            Assert.That(rows.Single(listed => listed.Kind == SealRows.RuleOfAProfile).Of, Is.EqualTo("a node this database does not hold, ops"));
-            Assert.That(rows.Single(listed => listed.Kind == SealRows.RuleOfAProfile).After, Is.EqualTo("refuses until set again"));
+                Assert.That(rows.Single(row => row.Entry == "Rule for \"ops\"").BelongsTo, Is.EqualTo("Not in this database"));
+                Assert.That(rows.Single(row => row.Entry == SealSummary.Answer).BelongsTo, Is.EqualTo("Client eeeeeeee"));
+            }
+        }
+
+        [Test]
+        public void A_row_s_tooltip_holds_a_long_name_whole_under_the_result()
+        {
+            var title = "A group with a title longer than the column that shows it, " + new string('x', 60);
+            using (var reading = Stopped(out _, out _).Read())
+            {
+                var row = SealSummary.RowsOf(StoreLosses.Of(reading), node => title, client => null).Single(listed => listed.Entry == "Rule for \"ops\"");
+
+                Assert.That(Plain(row.Tip).Split(new[] { Environment.NewLine }, StringSplitOptions.None).Take(2), Is.EqualTo(new[]
+                {
+                    "The rule can be set again on the KPG tab of the group or the entry.",
+                    "Rule for \"ops\", " + title,
+                }));
+            }
         }
 
         [Test]
@@ -356,43 +204,54 @@ namespace KeePassGate.Tests
             {
                 var losses = StoreLosses.Of(reading);
                 Assume.That(losses, Is.Not.Null, "the store is stopped");
-                var named = SealRows.Of(losses, Array.Empty<string>(), node => node == group ? "Recycle Bin (2)" : null, client => null);
-                var unnamed = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
+                var named = SealSummary.RowsOf(losses, node => node == group ? "Recycle Bin (2)" : null, client => null);
+                var row = named.Single(listed => listed.Entry == SealSummary.RecycleBin);
 
-                Assert.That(
-                    named.Where(row => row.Kind != SealRows.SummaryEntry).Select(row => row.Kind + " | " + row.Of + " | " + row.After),
-                    Is.EqualTo(new[] { "Recycle bin | Recycle Bin (2) | stays out of reach" }));
-                Assert.That(
-                    unnamed.Where(row => row.Kind != SealRows.SummaryEntry).Select(row => row.Kind + " | " + row.Of + " | " + row.After),
-                    Is.EqualTo(new[] { "Recycle bin | a node this database does not hold | stays out of reach" }));
-                Assert.That(named.Single(row => row.Kind == SealRows.RecycleBin).Tip, Does.Contain("released on the Store page"));
+                Assert.That(Shown(new[] { row }), Is.EqualTo(new[] { "Recycle bin | Recycle Bin (2) | Stays hidden from clients" }));
+                Assert.That(Plain(row.Tip), Does.StartWith("Clients cannot see this group until it is released on the Store page."));
             }
         }
 
         [Test]
-        public void A_store_a_start_set_aside_is_a_row_naming_the_key_found_nowhere_and_the_store_kept()
+        public void A_recycle_bin_a_damaged_version_leaves_refusing_reads_as_a_lost_version_of_the_bin_does()
         {
-            // The stop a start wrote under the store key, whose new key is found nowhere: listed
-            // first, by the key's start, with the store kept over it; the line over the list names
-            // the start beside the deletion records.
+            // The bin's version is damage and no summary entry restates it: the deletion record the
+            // seal writes for it holds the group out of reach, and only a release settles that.
+            var group = new string('b', 32);
+            var store = new ComposedStore(One);
+            store.Tree.Add(StoreComposer.BytesOf(group));
+            var version = store.Add(StoreComposer.RuleVersion(One, StoreBins.ObjectOf(group), StoreBins.Held));
+            store.Replace(version, "{\"edited\":\"\"}");
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assume.That(losses.RefusesAfter, Is.EqualTo(new[] { StoreBins.ObjectOf(group) }));
+
+                Assert.That(
+                    Shown(SealSummary.RowsOf(losses, node => "Recycle Bin (2)", client => null)),
+                    Has.Member("Recycle bin | Recycle Bin (2) | Stays hidden from clients"));
+            }
+        }
+
+        [Test]
+        public void A_store_set_aside_is_a_row_naming_the_key_that_is_gone()
+        {
+            // The stop a start or a store kept wrote under the store key, naming a key found nowhere.
             var store = new ComposedStore(One);
             var stop = store.Kept(One, Two);
             using (var reading = store.Read())
             {
-                var losses = StoreLosses.Of(reading);
-                var rows = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
+                var summary = SealSummary.Of(StoreLosses.Of(reading), reading, node => null, client => null);
 
-                Assert.That(
-                    rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After),
-                    Is.EqualTo(new[] { "Set aside by a start | key " + StoreComposer.KeyName(Two).Substring(0, 8) + ", found nowhere | this store kept" }));
-                Assert.That(rows.Single().Tip, Does.StartWith(stop.Hex).And.Contain("keeps this store"));
-
-                using (var form = new SealForm(losses.Reason, rows, "Kept: 1 authority."))
+                Assert.That(summary.Reason, Is.EqualTo("The store is stopped: it was replaced by a store that is no longer in this database."));
+                Assert.That(summary.Over, Is.EqualTo("Affected entries:"));
+                Assert.That(Shown(summary.Rows), Is.EqualTo(new[]
                 {
-                    Assert.That(Text(form, "KpgSealOver"), Is.EqualTo("A start and deletion records show these:"));
-                    var list = ControlTree.FindByName<ListView>(form, GateTab.SealListName);
-                    Assert.That(list.Items.Cast<ListViewItem>().Select(item => item.Text), Is.EqualTo(new[] { "Set aside by a start" }));
-                }
+                    "Record of a replaced store | Store key " + StoreComposer.KeyName(Two).Substring(0, 8) + " | This store is served again",
+                }));
+                Assert.That(summary.Rows.Single().Tip, Does.Contain(stop.Hex));
             }
         }
 
@@ -405,7 +264,7 @@ namespace KeePassGate.Tests
             var lost = losses.Lost.Single(loss => loss.Object == StoreComposer.RowObject(Node, "ops")).Lost;
             Assume.That(lost, Has.Count.EqualTo(2), "two deletion records tell of the row");
 
-            var row = SealRows.Of(losses, Array.Empty<string>(), node => "Banking", client => null).Single(listed => listed.Kind == SealRows.RuleOfAProfile);
+            var row = SealSummary.RowsOf(losses, node => "Banking", client => null).Single(listed => listed.Entry == "Rule for \"ops\"");
 
             foreach (var identifier in lost)
             {
@@ -421,12 +280,12 @@ namespace KeePassGate.Tests
             store.Delete(retirement);
             var losses = StoreLosses.Of(store.Read());
 
-            var rows = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
+            var rows = SealSummary.RowsOf(losses, node => null, client => null);
 
-            var revocation = rows.Single(row => row.Kind == SealRows.Revocation);
+            var revocation = rows.Single(row => row.Entry == SealSummary.Revocation);
             Assert.That(revocation.Tip, Does.Contain(revoked));
             Assert.That(revocation.Tip, Does.Contain(StoreComposer.HexOf(StoreComposer.IdentifierOf(One, "revoked", "client:" + Hex('e'), 0, new string('7', 64)))));
-            var retired = rows.Single(row => row.Kind == SealRows.Retirement);
+            var retired = rows.Single(row => row.Entry == SealSummary.Retirement);
             Assert.That(retired.Tip, Does.Contain(Hex('a')));
             Assert.That(retired.Tip, Does.Contain(StoreComposer.HexOf(retirement)));
         }
@@ -454,34 +313,37 @@ namespace KeePassGate.Tests
             store.Restate(StoreComposer.Item(("hash", StoreComposer.HexOf(carried).Substring(0, 16)), ("kind", "revoked")));
             using (var reading = store.Read())
             {
-                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, client => null);
+                var rows = SealSummary.RowsOf(StoreLosses.Of(reading), node => null, client => null);
 
                 Assert.That(
-                    rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After),
+                    Shown(rows),
                     Is.EqualTo(new[]
                     {
-                        "Summary entry | height 9 | named as replaced",
-                        "Revocation | a client named nowhere | restated, stays in force",
-                        "Removal of a name | a name held nowhere | restated, stays in force",
-                        "Certificate taken away | a certificate named nowhere | restated, stays in force",
-                        "Retirement | an authority named nowhere | restated, stays in force",
+                        "Summary entry | The store | Replaced by a new one",
+                        "Revocation | Not in this database | Stays revoked",
+                        "Removal of a profile | Not in this database | Stays removed",
+                        "Certificate taken away | Not in this database | Stays taken away",
+                        "Retirement of an authority | Not in this database | Stays retired",
                     }));
-                var revoked = rows.Single(row => row.Kind == SealRows.Revocation);
-                Assert.That(revoked.Tip, Does.Contain(StoreComposer.HexOf(revocation)).And.Contain(StoreComposer.HexOf(again)).And.Contain("restates it"));
+                var revoked = rows.Single(row => row.Entry == SealSummary.Revocation);
+                Assert.That(revoked.Tip, Does.Contain(StoreComposer.HexOf(revocation)).And.Contain(StoreComposer.HexOf(again)));
                 Assert.That(revoked.Tip, Does.Not.Contain(StoreComposer.HexOf(carried)), "the revocation an item carries is no row");
-                Assert.That(rows.Single(row => row.Kind == SealRows.Retirement).Tip, Does.StartWith(StoreComposer.HexOf(retirement)));
-                Assert.That(rows.Single(row => row.Kind == SealRows.Removal).Tip, Does.StartWith(StoreComposer.HexOf(removal)));
-                Assert.That(rows.Single(row => row.Kind == SealRows.Withdrawn).Tip, Does.StartWith(StoreComposer.HexOf(withdrawal)));
+                Assert.That(rows.Single(row => row.Entry == SealSummary.Retirement).Tip, Does.Contain(StoreComposer.HexOf(retirement)));
+                Assert.That(rows.Single(row => row.Entry == SealSummary.Removal).Tip, Does.Contain(StoreComposer.HexOf(removal)));
+                Assert.That(rows.Single(row => row.Entry == SealSummary.Withdrawn).Tip, Does.StartWith("The certificate is refused, as before.").And.Contain(StoreComposer.HexOf(withdrawal)));
             }
         }
 
         [Test]
-        public void With_no_deletion_record_showing_a_loss_the_dialog_says_so_in_the_list_s_place()
+        public void With_nothing_to_list_a_line_takes_the_list_s_place()
         {
-            using (var form = new SealForm("no summary entry of the store is in force", Array.Empty<SealRow>(), "Kept: 1 authority."))
+            var store = new ComposedStore(One);
+            store.Drop(store.Head);
+            using (var reading = store.Read())
+            using (var form = new SealForm(SealSummary.Of(StoreLosses.Of(reading), reading, node => null, client => null)))
             {
-                Assert.That(Text(form, "KpgSealNoneShown"), Is.EqualTo("No deletion record shows a loss."));
-                Assert.That(ControlTree.FindByName<Control>(form, "KpgSealOver"), Is.Null);
+                Assert.That(Text(form, "KpgSealReason"), Is.EqualTo("The store is stopped: it has no valid summary entry."));
+                Assert.That(Text(form, "KpgSealOver"), Is.EqualTo("Deleted entries: none found."));
                 Assert.That(ControlTree.FindByName<ListView>(form, GateTab.SealListName), Is.Null, "no list");
             }
         }
@@ -489,7 +351,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Seal_again_is_the_default_and_Escape_cancels()
         {
-            using (var form = new SealForm("reason", Array.Empty<SealRow>(), "Kept: nothing."))
+            using (var form = new SealForm(new SealSummary("The store is stopped.", SealSummary.NoneFound, Array.Empty<SealRow>(), "Kept: nothing.")))
             {
                 Assert.That(((Button)form.AcceptButton).Name, Is.EqualTo(GateTab.SealConfirmButtonName));
                 Assert.That(((Button)form.AcceptButton).Text, Is.EqualTo("Seal again"));
@@ -498,7 +360,7 @@ namespace KeePassGate.Tests
                 Assert.That(form.Sealed, Is.False);
             }
 
-            using (var form = new SealForm("reason", Array.Empty<SealRow>(), "Kept: nothing."))
+            using (var form = new SealForm(new SealSummary("The store is stopped.", SealSummary.NoneFound, Array.Empty<SealRow>(), "Kept: nothing.")))
             {
                 form.Seal();
                 Assert.That(form.Sealed, Is.True);
@@ -506,19 +368,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_seal_keeps_is_counted_for_any_number()
+        public void The_line_of_what_the_seal_keeps_leaves_out_a_count_of_none()
         {
             var store = new MemoryStore();
             StoreSeeds.Authority(store);
             using (var reading = store.Read())
             {
-                Assert.That(SealRows.Kept(reading), Is.EqualTo("Kept: 1 authority, 0 clients, 0 profile names, 0 ruled nodes, 0 standing answers."));
+                Assert.That(SealSummary.KeptOf(reading), Is.EqualTo("Kept: 1 authority."));
+            }
+
+            using (var reading = Stopped(out _, out _).Read())
+            {
+                Assert.That(SealSummary.KeptOf(reading), Is.EqualTo("Kept: 1 authority, 1 group or entry with rules, 1 refusal of renewals."));
             }
 
             var none = new ComposedStore(One);
             none.Drop(none.Authority);
             none.Add(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')), ("storeKey", StoreComposer.HexOf(One)))));
-            Assert.That(SealRows.Kept(none.Read()), Does.StartWith("Kept: no authority, "));
+            Assert.That(SealSummary.KeptOf(none.Read()), Is.EqualTo("Kept: nothing."));
         }
 
         [Test]
@@ -530,16 +397,16 @@ namespace KeePassGate.Tests
         {
             var rows = Enumerable.Range(0, 100)
                 .Select(at => new SealRow(
-                    SealRows.Withdrawn,
-                    new string('W', 32) + ", " + new string('w', 64),
-                    SealRows.Restated,
-                    new string('5', 32)))
+                    "Rule for \"" + new string('w', 64) + "\"",
+                    new string('W', 64),
+                    SealSummary.GrantsNothing,
+                    "The rule can be set again on the KPG tab of the group or the entry.",
+                    new[] { new string('5', 32) }))
                 .ToList();
-            // A reason in words, as a reading composes a reason, longer than the dialog shows of it,
-            // so that it wraps onto every line the clipped text takes.
-            var reason = string.Join(" ", Enumerable.Repeat("a summary entry was deleted that nothing in force replaces, and entries have no version that passes;", 8));
+            const string reason = "The store is stopped: it was replaced by a store that is no longer in this database.";
+            const string kept = "Kept: 9,999 authorities, 9,999 clients, 9,999 profiles, 9,999 groups or entries with rules, 9,999 refusals of renewals.";
             using (var larger = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling, Control.DefaultFont.Style))
-            using (var form = new SealForm(reason, rows, "Kept: 9,999 authorities, 9,999 clients, 9,999 profile names, 9,999 ruled nodes, 9,999 standing answers.", larger))
+            using (var form = new SealForm(new SealSummary(reason, SealSummary.OverAffected, rows, kept), larger))
             {
                 form.CreateControl();
                 form.PerformLayout();
@@ -547,13 +414,20 @@ namespace KeePassGate.Tests
                 var room = form.PreferredSize - (form.Size - form.ClientSize);
                 Assert.That(form.PreferredSize.Width, Is.LessThanOrEqualTo(SmallestScreenWidth * scaling), "wider than the smallest screen at " + scaling);
                 Assert.That(form.PreferredSize.Height, Is.LessThanOrEqualTo(SmallestWorkingHeight * scaling), "taller than the smallest screen's working area at " + scaling);
-                var shownReason = ControlTree.FindByName<Label>(form, "KpgSealReason");
-                Assert.That(shownReason.Height, Is.GreaterThan(shownReason.Font.Height), "the reason wraps as a reading's does");
                 var list = ControlTree.FindByName<ListView>(form, GateTab.SealListName);
                 Assert.That(
                     list.Columns.Cast<ColumnHeader>().Sum(column => column.Width),
                     Is.LessThanOrEqualTo(list.Width - SystemInformation.VerticalScrollBarWidth),
                     "the columns share the list's width less a scroll bar's");
+                foreach (var text in new[]
+                {
+                    SealSummary.Ledger, SealSummary.Switch, SealSummary.SetAside, SealSummary.Retirement,
+                    SealSummary.NotHeld, SealSummary.GrantsNothing, SealSummary.RefusesUnnamed, SealSummary.ServedAgain,
+                })
+                {
+                    Assert.That(TextRenderer.MeasureText(text, larger).Width, Is.LessThan(list.Columns[0].Width), text + " is cut at " + scaling);
+                }
+
                 foreach (var name in new[] { GateTab.SealConfirmButtonName, GateTab.SealCancelButtonName, GateTab.SealListName, GateTab.SealKeptLabelName, "KpgSealConsequence" })
                 {
                     var control = ControlTree.FindByName<Control>(form, name);
@@ -590,6 +464,21 @@ namespace KeePassGate.Tests
             store.Put(edited.Identifier, StoreVersions.With(edited.Strings, StoreComposer.Data, "{\"edited\":\"\"}"));
             damaged = edited.Hex;
             return store;
+        }
+
+        private static IReadOnlyList<SealRow> Rows(StoreLosses losses)
+        {
+            return SealSummary.RowsOf(losses, node => node == Node ? "Banking" : null, client => null);
+        }
+
+        private static IEnumerable<string> Shown(IEnumerable<SealRow> rows)
+        {
+            return rows.Select(row => row.Entry + " | " + row.BelongsTo + " | " + row.After);
+        }
+
+        private static string Plain(string tip)
+        {
+            return tip.Replace(Tooltips.LeftToRightMark.ToString(), string.Empty);
         }
 
         private static string Text(Form form, string name)

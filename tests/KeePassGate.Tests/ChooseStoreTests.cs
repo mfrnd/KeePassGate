@@ -74,9 +74,6 @@ namespace KeePassGate.Tests
                     return _foreign;
                 };
 
-                // A name pressed first: the keep is held first all the same, and the name, composed
-                // under the store set aside, is left out at OK.
-                StoreSeeds.Name(pending.Store, "early");
                 panel.ChooseStore();
 
                 Assert.That(listed.Split, Is.False, "over a whole store");
@@ -122,6 +119,73 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_set_aside_is_listed_with_the_clients_keeping_it_would_admit()
+        {
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(new AuthorityService(_database.Store, NullGateLog.Instance).KeepStore(_foreign, reading.Found.Select(key => key.Name).ToList(), false).Succeeded, Is.True);
+            }
+
+            using (var reading = _database.Store.Read())
+            {
+                var set = StoreChoice.From(reading, _database.Store.Line, null, _log).Options.Single(option => option.Name == _own);
+                Assert.That(set.State, Is.EqualTo("set aside"));
+                Assert.That(set.CanKeep, Is.True);
+                Assert.That(set.Clients, Has.Count.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void A_store_is_not_kept_while_a_press_made_over_the_store_that_stands_waits()
+        {
+            // The revocation or the name pressed over the store that stands would be written into
+            // the store kept, and be missing from its own once that store is kept again.
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                StoreSeeds.Name(pending.Store, "early");
+                panel.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    Assert.Fail("the store was asked about");
+                    return null;
+                };
+                panel.ChooseStore();
+                Assert.That(
+                    Result(panel),
+                    Is.EqualTo("The store could not be kept: other changes made on this dialog wait for its OK or Cancel"));
+            }
+
+            pending.Apply();
+            using (var live = _database.Store.Read())
+            {
+                Assert.That(live.Standing, Is.EqualTo(new[] { _own }));
+                Assert.That(ProfileNames.Of(live).Holds("early"), Is.True, "written into the store it was pressed over");
+            }
+        }
+
+        [Test]
+        public void A_store_kept_is_not_kept_otherwise_before_its_Cancel()
+        {
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.ChooseStore();
+                panel.AskWhichStoreToKeep = (choice, name) =>
+                {
+                    Assert.Fail("the store was asked about again");
+                    return null;
+                };
+                panel.ChooseStore();
+                Assert.That(
+                    Result(panel),
+                    Is.EqualTo("The store could not be kept: a store kept waits for this dialog's OK. Cancel takes the keep back"));
+            }
+
+            pending.Discard();
+        }
+
+        [Test]
         public void A_start_is_refused_while_a_keep_waits_and_a_keep_while_a_start_waits()
         {
             var pending = new PendingDatabase(_database, _log);
@@ -150,9 +214,6 @@ namespace KeePassGate.Tests
             {
                 panel.StartStoreAgain();
                 Assume.That(((IPendingChanges)started).StartWaiting, Is.True);
-                Front(panel);
-                Assert.That(ChooseButton(panel).Visible, Is.False, "Choose store hidden while the start waits");
-
                 var asked = 0;
                 panel.AskWhichStoreToKeep = (choice, name) =>
                 {
@@ -160,7 +221,7 @@ namespace KeePassGate.Tests
                     return _foreign;
                 };
                 panel.ChooseStore();
-                Assert.That(asked, Is.EqualTo(1), "a press of the command all the same is asked");
+                Assert.That(asked, Is.Zero, "no store is asked about");
                 Assert.That(((IPendingChanges)started).KeepWaiting, Is.False, "no keep beside the start");
                 Assert.That(
                     Result(panel),
@@ -203,11 +264,9 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskToSeal = (reason, rows, kept) => true;
+                panel.AskToSeal = summary => true;
                 panel.SealAgain();
-                Assume.That(((IPendingChanges)pending).SealHeld, Is.True, Result(panel));
-                Front(panel);
-                Assert.That(ChooseButton(panel).Visible, Is.False, "Choose store hidden while the seal waits");
+                Assume.That(((IPendingChanges)pending).SealWaiting, Is.True, Result(panel));
 
                 panel.AskWhichStoreToKeep = (choice, name) => _foreign;
                 panel.ChooseStore();
@@ -215,6 +274,33 @@ namespace KeePassGate.Tests
                 Assert.That(
                     Result(panel),
                     Is.EqualTo("The store could not be kept: a seal waits for this dialog's OK. Cancel takes the seal back"));
+            }
+
+            pending.Discard();
+        }
+
+        [Test]
+        public void A_seal_is_refused_before_its_dialog_while_a_press_made_before_the_store_stopped_waits()
+        {
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
+            {
+                StoreSeeds.Name(pending.Store, "early");
+                using (var reading = _database.Store.Read())
+                {
+                    var own = reading.Found.Single(found => found.Name == _own).Bytes;
+                    _database.Records.Delete(StoreComposer.IdentifierOf(own, "head", "store", 7, new string('a', 64)));
+                }
+
+                panel.AskToSeal = summary =>
+                {
+                    Assert.Fail("the seal was asked about");
+                    return false;
+                };
+                panel.SealAgain();
+                Assert.That(
+                    Result(panel),
+                    Is.EqualTo("The store could not be sealed again: other changes made on this dialog wait for its OK or Cancel"));
             }
 
             pending.Discard();
@@ -301,20 +387,6 @@ namespace KeePassGate.Tests
         private static string Result(Control panel)
         {
             return ControlTree.FindByName<Label>(panel, GateTab.ResultLabelName).Text;
-        }
-
-        private static Button ChooseButton(Control panel)
-        {
-            return ControlTree.FindByName<Button>(panel, GateTab.ChooseStoreButtonName);
-        }
-
-        /// <summary>The Store page brought to the front of a panel with a window, so that what it shows is shown.</summary>
-        private static void Front(AuthorityPanel panel)
-        {
-            panel.CreateControl();
-            var tabs = ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName);
-            tabs.SelectedTab = ControlTree.FindByName<TabPage>(panel, GateTab.StorePageName);
-            panel.PerformLayout();
         }
     }
 }

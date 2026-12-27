@@ -368,36 +368,6 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the database with this authority is served unlocked now.
-        /// </summary>
-        /// <remarks>
-        /// For the approval dialogs, asked on KeePass's thread just before one is shown. A lock
-        /// takes the database out of the cache on that same thread, so a request that waited for
-        /// the screen while KeePass locked finds it gone and is answered as locked, never shown.
-        /// </remarks>
-        public bool Serving(string databaseId)
-        {
-            if (string.IsNullOrEmpty(databaseId))
-            {
-                return false;
-            }
-
-            lock (_cacheLock)
-            {
-                foreach (var cached in _cache.Values)
-                {
-                    if (cached.Target != null
-                        && string.Equals(cached.Target.DatabaseId, databaseId, StringComparison.Ordinal))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary>
         /// What this database answers with once it is locked, built from what is cached for it.
         /// Null when there is no responder to answer with at all. Called with the lock held.
         /// </summary>

@@ -169,8 +169,9 @@ namespace KeePassGate.Host.Tests
 
         [Test]
         public void Stored_bytes_that_are_not_UTF_8_are_handed_out_as_a_decoding_of_the_whole_replaces_them(
-            [ValueSource(nameof(Malformed))] byte[] stored)
+            [Range(0, 10)] int at)
         {
+            var stored = Malformed().ElementAt(at);
             var value = new ProtectedString(true, stored);
 
             var expected = Encoding.UTF8.GetString(stored);

@@ -127,7 +127,7 @@ namespace KeePassGate.Host.Tests
         {
             // `STORE.md` §625 and §643: the ledger's deletion record is told of by no ledger in
             // force, and every deletion record of a summary entry it answered is answered by
-            // nothing. The seal's row names the ledger lost and counts what it takes as its own.
+            // nothing. The seal's row names the ledger lost.
             StoreSeeds.Revoke(Seeds(), Client(1));
             StoreSeeds.Name(Seeds(), "ops");
             CompactAtOk();
@@ -140,7 +140,6 @@ namespace KeePassGate.Host.Tests
                 Assert.That(losses.Stops, Does.Contain(StoreStop.LedgerDeleted), reading.Reason);
                 Assert.That(losses.LedgerLost, Is.True, "the seal's row for the ledger");
                 Assert.That(losses.LedgerDeletions, Is.EqualTo(new[] { Hex.Of(ledger.Uuid.UuidBytes) }));
-                Assert.That(losses.TakenAsOwn, Is.GreaterThan(0), "the deletion records the ledger answered");
             }
 
             SealAtOk();

@@ -619,11 +619,11 @@ namespace KeePassGate.Host.Tests
                     {
                         var clock = Stopwatch.StartNew();
                         shown = 0;
-                        panel.AskToSeal = (reason, listed, counted) =>
+                        panel.AskToSeal = summary =>
                         {
                             shown = clock.Elapsed.TotalMilliseconds;
-                            rows = listed.Count;
-                            kept = counted;
+                            rows = summary.Rows.Count;
+                            kept = summary.Kept;
                             return false;
                         };
                         panel.SealAgain();

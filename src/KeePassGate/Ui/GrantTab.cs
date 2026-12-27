@@ -55,7 +55,7 @@ namespace KeePassGate.Ui
         public const string RulePickerName = "KpgGrantRulePicker";
 
         /// <summary>What a screen reader calls the rule picker, a list with no text of its own.</summary>
-        public const string RulePickerLabel = "What a profile may do here";
+        public const string RulePickerLabel = "Permissions of the profile here";
 
         /// <summary>The list of profiles a rule is added for.</summary>
         public const string ProfilePickerName = "KpgGrantProfilePicker";
@@ -123,10 +123,10 @@ namespace KeePassGate.Ui
         public const string MaskColumnName = "KpgGrantMaskColumn";
 
         /// <summary>What the Permissions column's heading tells the operator, where a rule can be chosen.</summary>
-        public const string MaskColumnHelp = "Click to choose what a profile may do here.";
+        public const string MaskColumnHelp = "Click to choose the permissions of a profile here.";
 
         /// <summary>The same, on a tab where nothing can be changed.</summary>
-        public const string MaskColumnReadOnlyHelp = "What a profile may do here.";
+        public const string MaskColumnReadOnlyHelp = "The permissions of a profile here.";
 
         /// <summary>
         /// What the Permissions column is called on screen. The heading names what the column is
@@ -140,7 +140,7 @@ namespace KeePassGate.Ui
 
         /// <summary>What the State column's heading tells the operator.</summary>
         public const string StateColumnHelp =
-            "Where a rule comes from, and what keeps a rule from being in force as shown.";
+            "The origin of a rule, and anything that keeps the rule from being in force as shown.";
 
         public const string ForgetColumnName = "KpgGrantForgetColumn";
 
@@ -155,7 +155,7 @@ namespace KeePassGate.Ui
             "Removes the rule set at this node, or the rule of a copy on a row bound to other rows. On an "
             + AtMostWord + " row, lets the whole rule from above through.";
 
-        /// <summary>The word that starts the tooltip of a rule here over an inherited rule, and the end of it.</summary>
+        /// <summary>The end of the tooltip of a rule here over an inherited rule.</summary>
         public const string InheritedFrom = ", inherited from a group above.";
 
         public const string SealCheckBoxName = "KpgGrantSealCheckBox";
@@ -333,6 +333,9 @@ namespace KeePassGate.Ui
         /// <summary>What a second rule chosen for a profile the table shows is answered with.</summary>
         public const string AlreadyShown = "This profile has a row in the table already.";
 
+        /// <summary>The answer to a rule chosen for a profile whose rule has several versions by then.</summary>
+        public const string SeveralVersions = "This rule has several versions now. A rule can be chosen once a single row is left.";
+
         /// <summary>What a rule chosen with no profile is answered with.</summary>
         public const string NameTheProfile = "Name the profile of the rule.";
 
@@ -350,8 +353,8 @@ namespace KeePassGate.Ui
         /// <summary>What the tab shows where a choice could not be applied; the log holds why.</summary>
         public const string ChoiceNotTaken = "The choice could not be applied. The log holds the reason.";
 
-        /// <summary>What the tab shows where a choice was taken and the table could not be drawn again; the log holds why.</summary>
-        public const string ChoiceNotDrawn = "The choice waits for OK, and the table could not be drawn again. The log holds the reason.";
+        /// <summary>The line on the tab where the table could not be drawn; the log holds the reason.</summary>
+        public const string NotDrawn = "The table could not be drawn. Changes made still wait for OK. The log holds the reason.";
 
         /// <summary>What the tab shows where a list of choices could not be opened; the log holds why.</summary>
         public const string PickerNotOpened = "The list could not be opened. The log holds the reason.";
@@ -486,7 +489,7 @@ namespace KeePassGate.Ui
         /// <summary>Read only: a dialog with no node behind it.</summary>
         public const string NoNode = "This dialog is about no group or entry.";
 
-        /// <summary>Why nothing can be changed on that page, under the line above.</summary>
+        /// <summary>The answer to a rule chosen on a tab that takes no press.</summary>
         public const string NothingToChange = "Nothing here can be changed.";
 
         /// <summary>The word the State column shows for a row: its first state, or nothing.</summary>
@@ -597,7 +600,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The tooltip of a row's Permissions cell: on a rule here over an inherited rule, which
-        /// way the rule here replaces the inherited rule; and whether the row changed on the tab.
+        /// way the rule here replaces the inherited rule, where the database knows the profile, and
+        /// neither rule grants anything elsewhere; and whether the row changed on the tab.
         /// </summary>
         /// <param name="editable">Whether the tab takes a press, which is whether OK writes a change.</param>
         public static string MaskTip(GrantRow row, bool editable)
@@ -608,7 +612,7 @@ namespace KeePassGate.Ui
             }
 
             var lines = new List<string>();
-            if (row.Kind == GrantRowKind.Own && row.InheritedMask != null)
+            if (row.Kind == GrantRowKind.Own && row.InheritedMask != null && !row.States.Contains(GrantState.NoProfile))
             {
                 lines.Add(Replacing(row.Mask, row.InheritedMask) + " " + row.InheritedMask + InheritedFrom);
             }

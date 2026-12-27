@@ -1802,6 +1802,8 @@ namespace KeePassGate.Tests
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
+        [NonParallelizable]
+        [Desktop]
         public void A_renewal_whose_dialog_a_lock_took_away_is_written_down_as_the_lock_takes_it()
         {
             // At KeePass's exit the close of every database takes the dialog away inside the press
@@ -1810,7 +1812,7 @@ namespace KeePassGate.Tests
             // line written here was usually lost.
             var admissions = new AdmissionAudit(_audit);
             var prompt = new KeePassGate.Ui.PairingApprovalPrompt(
-                KeePassGate.Ui.CurrentThread.Instance, null, null, admissions, _log);
+                KeePassGate.Ui.CurrentThread.Instance, null, admissions, _log);
             var writtenAsItClosed = -1;
             prompt.RenewalDialog = (request, timeout) =>
             {
@@ -1858,24 +1860,53 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_renewal_a_lock_kept_off_the_screen_is_not_written_down_as_unanswered()
+        [TestCase("locked", 503, "locked")]
+        [TestCase("a second authority", 503, "undecided")]
+        [TestCase("its record revoked", 401, "unpaired")]
+        public void A_renewal_the_store_stopped_serving_while_it_waited_is_never_shown_and_is_answered_as_before_the_wait(
+            string meanwhile, int status, string answer)
         {
-            // S081, as pairing has it: never shown, so nobody was asked. The screen and the
+            // Never shown, so nobody was asked and the audit records nothing. The screen and the
             // handler write to the same audit, since the screen writes the line of a dialog it
             // takes away.
             var audit = new AdmissionAudit(_audit);
-            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(new FakeUiThread(), databaseId => false, null, audit, _log);
+            var ui = new FakeUiThread();
+            var prompt = new KeePassGate.Ui.PairingApprovalPrompt(ui, null, audit, _log)
+            {
+                RenewalDialog = (request, timeout) =>
+                {
+                    Assert.Fail("the operator was asked");
+                    return null;
+                }
+            };
             var handler = new RenewalHandler(
                 prompt, _options, new AuthorityIssuer(), () => _now, _session, audit, _log, _held);
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                ui.Meanwhile = () =>
+                {
+                    switch (meanwhile)
+                    {
+                        case "locked":
+                            _authority.UnavailableThrows = new DatabaseShut("the database closed");
+                            break;
+
+                        case "a second authority":
+                            _authority.Unavailable = HeldBackTarget.Undecided;
+                            break;
+
+                        default:
+                            Assume.That(_authority.Revoke(old), Is.True);
+                            break;
+                    }
+                };
+
                 var context = Context(old, "{}");
                 Router(handler).Handle(context);
 
-                Assert.That(context.Status, Is.EqualTo(503));
-                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
+                Assert.That(context.Status, Is.EqualTo(status), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(answer)));
                 Assert.That(_audit.Entries, Is.Empty, "nobody was asked");
                 Assert.That(_log.Warnings.Any(w => w.Message.Contains("closed unanswered")), Is.False,
                     "and no dialog was closed");

@@ -220,8 +220,9 @@ designing around them.
   where it used to see the connection end with the database's others. **Nor do they hold KeePass's
   periodic trigger off**, so a synchronize or a save it runs happens inside their modal loop and
   ends by enabling KeePass's main window behind them. `WindowEnabling.ShowDialog` disables it again
-  for as long as any dialog of the plugin's stands, the authority chooser and the window under
-  Tools among them, and that, not registering a dialog, is the answer to it. **The pairing dialog
+  for as long as a dialog shown through it stands, the authority chooser and the window under
+  Tools among them, and that, not registering a dialog, is the answer to it. The plugin's message
+  boxes are shown without it. **The pairing dialog
   reads the store on KeePass's thread with the store key**, afresh, as it comes up and on each tick
   of its countdown, skipping a tick while KeePass is part way through work of its own, and lets the
   reading go within the turn, `PAIRING.md` §303. **It does not change by itself**: a change it

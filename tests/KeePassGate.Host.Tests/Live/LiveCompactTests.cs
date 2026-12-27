@@ -122,7 +122,7 @@ namespace KeePassGate.Host.Tests.Live
                     "No dialog appeared after Compact store. Windows: " + NativeWindows.Titles(keePass.Process) +
                     Environment.NewLine + driver.Diagnostics + Environment.NewLine + keePass.ReadPluginLog());
 
-                _room = driver.TextStartingWith(compactDialog, "The store has room for about ");
+                _room = driver.TextStartingWith(compactDialog, CompactForm.RoomStart);
                 _moved = driver.TextStartingWith(compactDialog, CompactForm.MovedStart);
                 _consequence = driver.TextMatching(compactDialog, Regex.Escape(CompactForm.Consequence));
                 Assert.That(driver.PressButton(compactDialog, GateTab.CompactConfirmButtonText), Is.True, driver.Diagnostics);
@@ -198,7 +198,7 @@ namespace KeePassGate.Host.Tests.Live
         public void The_press_raised_the_compaction_s_dialog_with_the_room_the_names_and_what_it_rests_on()
         {
             Assert.That(_compactDialogAppeared, Is.True);
-            Assert.That(_room, Does.Contain(" more changes. Compacted, it has room for about "));
+            Assert.That(_room, Does.Contain(". After compacting: about "));
             Assert.That(_moved, Is.Not.Null, "the line counting what moves");
             Assert.That(CountAfter(_moved, "summary entries, "), Is.GreaterThan(Seeded), "every summary entry the seeded summary entry names, and those the store wrote");
             Assert.That(CountAfter(_moved, "taken away, "), Is.EqualTo(1), "the statement of the certificate given up");

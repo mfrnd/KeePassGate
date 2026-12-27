@@ -91,12 +91,12 @@ namespace KeePassGate.Ui
     ///
     /// **A group is kept by the client key, never by the name.** A name is the program's own
     /// choice and need not be unique, so two clients under one name are two groups, each named with
-    /// the start of its client key, "agent (3f2a9c1e)", the way the Clients page tells them apart.
+    /// the start of its client key, "agent (3f2a9c1e)". The Clients page has the key in its tooltip.
     ///
     /// **The group's key is on its first line only**, so that where one group ends is seen down
     /// the column, and a line is drawn under each group so that it is seen across it as well. What
     /// the empty cells leave out is kept for the pointer and for a screen reader: every line's
-    /// tooltip and accessible name carry both halves of its pair.
+    /// tooltip and the accessible name of each of its cells carry both halves of its pair.
     ///
     /// **Filled by the host from the same reading the Clients page is filled from**, through the
     /// buffer the KPG tab writes into, so it shows what the dialog's OK would apply: a client
@@ -120,6 +120,15 @@ namespace KeePassGate.Ui
         /// <summary>What the page states when no admitted client holds a profile.</summary>
         public const string EmptyText = "No admitted client holds a profile.";
 
+        /// <summary>The same while something held in the dialog waits for OK, as `ClientList.EmptiedText`.</summary>
+        public const string EmptiedText = "No client holds a profile once OK is pressed.";
+
+        /// <summary>The line where the page is opened at a client that has no line.</summary>
+        public const string ClientMissingText = "That client is not listed: no certificate of it gets in, or it holds no profile.";
+
+        /// <summary>The line where the page is opened at a profile that has no line.</summary>
+        public const string ProfileMissingText = "No admitted client holds that profile.";
+
         /// <summary>The heading of the clients' column.</summary>
         public const string ClientHeader = "Client";
 
@@ -130,7 +139,7 @@ namespace KeePassGate.Ui
         public const string MenuName = "KpgAssignmentMenu";
 
         /// <summary>What a screen reader calls the menu.</summary>
-        public const string MenuLabel = "How the profiles admitted clients hold are grouped";
+        public const string MenuLabel = "Grouping of clients and profiles";
 
         public const string ByClientItemName = "KpgAssignmentsByClient";
 
@@ -152,7 +161,7 @@ namespace KeePassGate.Ui
         private const int ClientColumn = 0;
         private const int ProfileColumn = 1;
 
-        private readonly DataGridView _grid;
+        private readonly ListGrid _grid;
         private readonly Label _note;
         private readonly ContextMenuStrip _menu;
         private readonly ToolStripMenuItem _byClientItem;
@@ -214,7 +223,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("the Assignments menu could not note the choice", () => _chosen = e.ClickedItem);
             _menu.Closed += (sender, e) =>
                 WindowHandlers.Run("the Assignments menu could not be closed", OnMenuClosed);
-            ((MenuGrid)_grid).MenuAsked = ShowMenu;
+            _grid.MenuAsked = ShowMenu;
 
             // Under the grid rather than over it, as on the Clients page: an empty grid still has
             // its headings, which state what would be listed here.
@@ -254,6 +263,9 @@ namespace KeePassGate.Ui
         {
             get { return _reversed; }
         }
+
+        /// <summary>As `ClientList.Waiting`: whether something held in the dialog waits for OK.</summary>
+        public bool Waiting { get; set; }
 
         /// <summary>The line under the grid, or null where there is none.</summary>
         public string Stated
@@ -361,10 +373,6 @@ namespace KeePassGate.Ui
         /// What a click on a heading does: groups by that heading's column, or, where that column
         /// groups already, reverses the order of the groups.
         /// </summary>
-        /// <remarks>
-        /// Public, like the commands of the other pages, because a click on a heading of a form
-        /// nobody showed reaches nothing: what the tests reach is the decision.
-        /// </remarks>
         public void GroupBy(AssignmentGrouping grouping)
         {
             if (grouping == _grouping)
@@ -384,7 +392,8 @@ namespace KeePassGate.Ui
         /// Groups by a column, the groups in their own order, and selects a group, brought into
         /// view: what a double-click on a count on the Clients or the Profiles page opens. Where the
         /// list already groups by that column, the order stays as the operator left it. A group
-        /// the list does not hold selects nothing.
+        /// the list does not hold selects nothing, and the line under the list tells that until
+        /// the list is drawn again.
         /// </summary>
         /// <param name="grouping">The column to group by.</param>
         /// <param name="key">The group: a client key, or a profile's name.</param>
@@ -392,11 +401,8 @@ namespace KeePassGate.Ui
         {
             if (grouping != _grouping)
             {
-                _grouping = grouping;
-                _reversed = false;
+                GroupBy(grouping);
             }
-
-            Redraw();
 
             var lines = new List<int>();
             for (var at = 0; at < _rows.Count; at++)
@@ -407,7 +413,12 @@ namespace KeePassGate.Ui
                 }
             }
 
-            Select(lines, -1, true);
+            Select(lines);
+            Tell();
+            if (lines.Count == 0 && _rows.Count > 0 && _readable)
+            {
+                Tell(grouping == AssignmentGrouping.Client ? ClientMissingText : ProfileMissingText);
+            }
         }
 
         /// <summary>The lines selected, by their place in the list, in order.</summary>
@@ -482,12 +493,6 @@ namespace KeePassGate.Ui
         /// </remarks>
         private void Redraw()
         {
-            var kept = new HashSet<Tuple<string, string>>(
-                SelectedLines.Where(at => at < _rows.Count).Select(at => PairOf(_rows[at])));
-            var current = _grid.CurrentCell == null || _grid.CurrentCell.RowIndex >= _rows.Count
-                ? null
-                : PairOf(_rows[_grid.CurrentCell.RowIndex]);
-
             // Each pair under its client, or under its profile, the lines of a group ordered by
             // the other column: a client's profiles by name, and a profile's clients by the name
             // they are shown with and then by client key.
@@ -520,35 +525,15 @@ namespace KeePassGate.Ui
             _filling = true;
             try
             {
-                _grid.Rows.Clear();
-                foreach (var row in _rows)
+                _grid.Refill(() =>
                 {
-                    var at = _grid.Rows.Add(Cells(row));
-                    Mark(_grid.Rows[at], row);
-                }
-
-                // The lines that were selected, by pair, wherever the refill put them. A list
-                // where nothing was is left as the grid leaves a list it is given.
-                if (kept.Count > 0 || current != null)
-                {
-                    var selected = new List<int>();
-                    var currentAt = -1;
-                    for (var at = 0; at < _rows.Count; at++)
+                    foreach (var row in _rows)
                     {
-                        var pair = PairOf(_rows[at]);
-                        if (kept.Contains(pair))
-                        {
-                            selected.Add(at);
-                        }
-
-                        if (current != null && pair.Equals(current))
-                        {
-                            currentAt = at;
-                        }
+                        var added = _grid.Rows[_grid.Rows.Add(Cells(row))];
+                        added.Tag = Tuple.Create(row.ClientKey, row.Profile);
+                        Mark(added, row);
                     }
-
-                    Select(selected, currentAt, false);
-                }
+                });
             }
             finally
             {
@@ -560,16 +545,11 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Selects these lines, <paramref name="current"/> or else the first of them the current
-        /// line, or no line where there are none.
+        /// Selects these lines, in order, the first of them the current line, or no line where there
+        /// are none, and brings them into view from the first of them where they are not all in view
+        /// already.
         /// </summary>
-        /// <param name="lines">The lines, in order.</param>
-        /// <param name="current">The line to make current, or -1 for the first of them.</param>
-        /// <param name="reveal">
-        /// Whether to bring the lines into view from the first of them, as a group asked for is,
-        /// where they are not all in view already.
-        /// </param>
-        private void Select(IList<int> lines, int current, bool reveal)
+        private void Select(IList<int> lines)
         {
             try
             {
@@ -581,7 +561,7 @@ namespace KeePassGate.Ui
                 }
 
                 // The current cell first, which a grid selects on its own and scrolls to.
-                _grid.CurrentCell = _grid.Rows[current >= 0 ? current : lines[0]].Cells[ClientColumn];
+                _grid.CurrentCell = _grid.Rows[lines[0]].Cells[ClientColumn];
                 _grid.ClearSelection();
                 foreach (var at in lines)
                 {
@@ -590,7 +570,7 @@ namespace KeePassGate.Ui
 
                 // The group from its first line, where any of it is out of view: a group running
                 // off the bottom of the list is a group whose end is a guess.
-                if (reveal && _grid.IsHandleCreated)
+                if (_grid.IsHandleCreated)
                 {
                     var top = _grid.FirstDisplayedScrollingRowIndex;
                     var shown = _grid.DisplayedRowCount(false);
@@ -619,8 +599,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// A line's tooltip and accessible name, both halves of its pair whichever cell is empty,
-        /// and a removed profile dimmed where it is shown.
+        /// A line's tooltip and the accessible name of the line and of its cells, both halves of
+        /// its pair whichever cell is empty, and a removed profile dimmed where it is shown.
         /// </summary>
         /// <remarks>
         /// The tooltip is laid out a fact to a line, the client key whole on a line of its own, as
@@ -635,36 +615,28 @@ namespace KeePassGate.Ui
                 "Client key " + line.ClientKey
             }));
 
-            foreach (DataGridViewCell cell in row.Cells)
+            var spoken = _grouping == AssignmentGrouping.Client
+                ? line.Client + ", " + line.ProfileText
+                : line.ProfileText + ", " + line.Client;
+            ((SpokenRow)row).Spoken = spoken;
+            foreach (SpokenCell cell in row.Cells)
             {
                 cell.ToolTipText = tip;
-            }
-
-            var spoken = row as SpokenRow;
-            if (spoken != null)
-            {
-                spoken.Spoken = _grouping == AssignmentGrouping.Client
-                    ? line.Client + ", " + line.ProfileText
-                    : line.ProfileText + ", " + line.Client;
+                cell.Spoken = spoken;
             }
 
             if (line.Removed)
             {
-                // Gray on the selection's blue is barely there, so a selected line dims to a light
-                // shade of its own background instead, as the Clients page dimmed it.
-                var profile = row.Cells[ProfileColumn].Style;
-                profile.ForeColor = SystemColors.GrayText;
-                profile.SelectionForeColor = ControlPaint.Light(_grid.DefaultCellStyle.SelectionBackColor);
+                // Not on a selected line, which keeps the selection's own colors: gray on its blue
+                // is barely there, and the word after the name marks the profile on any line.
+                row.Cells[ProfileColumn].Style.ForeColor = SystemColors.GrayText;
             }
         }
 
-        /// <summary>The pair a line is of, which is what the selection is kept by.</summary>
-        private static Tuple<string, string> PairOf(AssignmentRow row)
-        {
-            return Tuple.Create(row.ClientKey, row.Profile);
-        }
-
-        /// <summary>The heading of the column that groups carries the order's arrow, and the other none.</summary>
+        /// <summary>
+        /// The heading of the column that groups carries the order's arrow, and the other none, and
+        /// the list's description tells a screen reader the same.
+        /// </summary>
         private void Glyphs()
         {
             var order = _reversed ? SortOrder.Descending : SortOrder.Ascending;
@@ -672,50 +644,38 @@ namespace KeePassGate.Ui
                 _grouping == AssignmentGrouping.Client ? order : SortOrder.None;
             _grid.Columns[ProfileColumn].HeaderCell.SortGlyphDirection =
                 _grouping == AssignmentGrouping.Profile ? order : SortOrder.None;
+            _grid.AccessibleDescription = "Grouped by "
+                + (_grouping == AssignmentGrouping.Client ? "client" : "profile")
+                + (_reversed ? ", in reverse order" : string.Empty);
         }
 
         /// <summary>The one line under the grid, where there is something to state.</summary>
         private void Tell()
         {
-            var text = !_readable ? ClientList.UnreadableText : _rows.Count == 0 ? EmptyText : string.Empty;
+            Tell(!_readable ? ClientList.UnreadableText : _rows.Count > 0 ? string.Empty : Waiting ? EmptiedText : EmptyText);
+        }
+
+        private void Tell(string text)
+        {
             _note.Text = text;
             _note.Visible = text.Length > 0;
         }
 
-        private DataGridView BuildGrid()
+        private ListGrid BuildGrid()
         {
-            var grid = new MenuGrid("a message to the Assignments list could not be handled")
+            var grid = new ListGrid(ListName, ListLabel, "a message to the Assignments list could not be handled")
             {
-                Name = ListName,
                 RowTemplate = new SpokenRow(),
-                AccessibleName = ListLabel,
-                Dock = DockStyle.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                AllowUserToOrderColumns = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
 
                 // A group is several lines, and the group a double-click opens the page at is
                 // selected whole.
                 MultiSelect = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackgroundColor = SystemColors.Window,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
 
                 // **No line between the lines of a group**, so that the line drawn under each group
                 // is the only line across the list and a group reads as a block. The line between
                 // the two columns stays.
-                CellBorderStyle = DataGridViewCellBorderStyle.SingleVertical,
-                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
+                CellBorderStyle = DataGridViewCellBorderStyle.SingleVertical
             };
-
-            // Nothing wraps: a name or a profile is one value, and a value cut by its column ends in an
-            // ellipsis, with the line's tooltip holding it whole.
-            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
             // Both halves of a pair are as long as somebody made them, so the two share the width.
             grid.Columns.Add(Column(ClientHeader));
@@ -737,19 +697,13 @@ namespace KeePassGate.Ui
 
         private static DataGridViewTextBoxColumn Column(string header)
         {
-            var column = new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+            var column = ListGrid.Filling(header);
+            column.ToolTipText = HeaderTip;
 
-                // Programmatic, so that the heading carries the arrow of the order in force and a
-                // click on it is this list's to answer: the grid sorting a column on its own would
-                // sort the empty cells of a group's later lines apart from their group.
-                SortMode = DataGridViewColumnSortMode.Programmatic,
-                ReadOnly = true,
-                ToolTipText = HeaderTip
-            };
-            column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
+            // Programmatic, so that the heading carries the arrow of the order in force and a
+            // click on it is this list's to answer: the grid sorting a column on its own would
+            // sort the empty cells of a group's later lines apart from their group.
+            column.SortMode = DataGridViewColumnSortMode.Programmatic;
             return column;
         }
 
@@ -885,43 +839,6 @@ namespace KeePassGate.Ui
             public string Profile { get; }
 
             public bool Removed { get; }
-        }
-
-        /// <summary>
-        /// A line that tells UI automation both halves of its pair as its name, the group's key
-        /// first, whichever cell is empty.
-        /// </summary>
-        private sealed class SpokenRow : DataGridViewRow
-        {
-            public string Spoken { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (SpokenRow)base.Clone();
-                clone.Spoken = Spoken;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Named(this);
-            }
-
-            private sealed class Named : DataGridViewRowAccessibleObject
-            {
-                private readonly SpokenRow _row;
-
-                public Named(SpokenRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Name
-                {
-                    get { return _row.Spoken ?? base.Name; }
-                }
-            }
         }
     }
 }

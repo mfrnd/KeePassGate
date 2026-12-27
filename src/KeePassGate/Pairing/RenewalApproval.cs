@@ -26,6 +26,10 @@ namespace KeePassGate.Pairing
         /// <param name="clientKey">
         /// The client key on that certificate's record, or null as well.
         /// </param>
+        /// <param name="stands">
+        /// Whether the store serves the certificate that asked and holds its record, asked on
+        /// KeePass's thread as the dialog is to come up, or null for always.
+        /// </param>
         public RenewalRequest(
             string databaseId,
             string databaseName,
@@ -37,8 +41,10 @@ namespace KeePassGate.Pairing
             string peer,
             TimeSpan? lifetime,
             string client = null,
-            string clientKey = null)
+            string clientKey = null,
+            Func<bool> stands = null)
         {
+            Stands = stands ?? (() => true);
             DatabaseId = databaseId ?? string.Empty;
             DatabaseName = databaseName ?? string.Empty;
             Name = name ?? string.Empty;
@@ -89,6 +95,12 @@ namespace KeePassGate.Pairing
 
         /// <summary>The client key on the record of the certificate that asked, or null.</summary>
         public string ClientKey { get; private set; }
+
+        /// <summary>
+        /// Whether the renewal can still be put to the operator: the store serves the certificate
+        /// that asked and holds its record.
+        /// </summary>
+        public Func<bool> Stands { get; private set; }
     }
 
     /// <summary>What the operator decided about a renewal.</summary>
@@ -187,11 +199,10 @@ namespace KeePassGate.Pairing
             return new RenewalApproval(PairingDecision.Locked, null, null, null, PairingApproval.ClosedReason);
         }
 
-        /// <summary>A renewal a lock or a close kept off the screen, as a pairing's is.</summary>
-        public static RenewalApproval LockedWhileWaiting()
+        /// <summary>No dialog, since the renewal no longer stood as it was to come up.</summary>
+        public static RenewalApproval Unserved()
         {
-            return new RenewalApproval(
-                PairingDecision.Locked, null, null, null, PairingApproval.LockedWhileWaitingReason, false);
+            return new RenewalApproval(PairingDecision.Unserved, null, null, null, "never shown", false);
         }
     }
 

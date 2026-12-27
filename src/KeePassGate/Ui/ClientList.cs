@@ -101,8 +101,8 @@ namespace KeePassGate.Ui
         public const string NobodyText = "No client has been admitted to this database.";
 
         /// <summary>
-        /// The line under a list that revocations or certificates taken away on this page emptied,
-        /// while the database still holds every client they took off it.
+        /// The line under an empty list while something held in the dialog waits for OK, a
+        /// revocation or a new authority for instance: the database may still hold clients.
         /// </summary>
         /// <remarks>
         /// <see cref="NobodyText"/> there read as though no client had ever been admitted, when
@@ -280,16 +280,6 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string MenuLabel = "Client actions";
 
-        /// <summary>
-        /// The red a client's name is drawn in while an answer to its renewals refuses: the tab's
-        /// own, the notice over the invite button's, 6.68 to 1 on the window's white.
-        /// </summary>
-        /// <remarks>
-        /// The foreground only, so a selected row keeps the grid's own colors, as a dimmed profile
-        /// on a selected row does: red on the selection's blue would be read by nobody.
-        /// </remarks>
-        public static readonly Color StandingColor = Color.Firebrick;
-
         private const int ClientColumn = 0;
         private const int ProfilesColumn = 1;
         private const int AdmittedColumn = 2;
@@ -299,7 +289,7 @@ namespace KeePassGate.Ui
         private readonly Func<string, string> _revoke;
         private readonly Func<string, string> _allowRenewal;
         private readonly Func<string, string> _takeAway;
-        private readonly DataGridView _grid;
+        private readonly ListGrid _grid;
         private readonly Label _note;
 
         private readonly ContextMenuStrip _menu;
@@ -318,11 +308,8 @@ namespace KeePassGate.Ui
 
         private IDictionary<string, ClientReach> _reaches;
 
-        /// <summary>
-        /// The row the menu was opened on, by <see cref="ClientListRow.Id"/>, so that a choice acts
-        /// on that row whatever a redraw has done to the rows meanwhile.
-        /// </summary>
-        private string _menuRow;
+        /// <summary>The row the menu was opened on, as it was then.</summary>
+        private ClientListRow _menuRow;
 
         /// <summary>What was chosen while the menu was open, acted on once it has closed.</summary>
         private ToolStripItem _chosen;
@@ -348,10 +335,12 @@ namespace KeePassGate.Ui
         // list that nobody has filled yet is empty, not unreadable.
         private bool _readable = true;
 
-        // Whether a revocation or a certificate taken away on this list went through, which lands
-        // only on OK. Kept across a refill, since what the host lists is the page's own copy, with
-        // what went taken off it.
-        private bool _removed;
+        /// <summary>
+        /// Whether something held in the dialog waits for OK, set by the host before a fill and by
+        /// a press on this list that went through: the database may still hold clients an empty
+        /// list does not show.
+        /// </summary>
+        public bool Waiting { get; set; }
 
         private readonly Label _reappeared;
 
@@ -468,7 +457,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("a client's menu could not note the choice", () => _chosen = e.ClickedItem);
             _menu.Closed += (sender, e) =>
                 WindowHandlers.Run("a client's menu could not be closed", () => OnMenuClosed(sender, e));
-            ((MenuGrid)_grid).MenuAsked = ShowMenu;
+            _grid.MenuAsked = ShowMenu;
 
             // **One line under the grid rather than two.** What the last gesture did wins where
             // it and the line stating nobody is admitted would collide, because it is the newer
@@ -571,9 +560,9 @@ namespace KeePassGate.Ui
         public static string ReappearedText(int count)
         {
             return count == 1
-                ? "1 removed client came back in a merge; still refused."
-                : count.ToString(CultureInfo.InvariantCulture)
-                  + " removed clients came back in a merge; still refused.";
+                ? "Refused certificates of 1 client came back in a merge; still refused."
+                : "Refused certificates of " + count.ToString(CultureInfo.InvariantCulture)
+                  + " clients came back in a merge; still refused.";
         }
 
         /// <summary>
@@ -817,7 +806,7 @@ namespace KeePassGate.Ui
                 return Said("That client is still admitted: " + refused);
             }
 
-            _removed = true;
+            Waiting = true;
 
             // Found again rather than trusting the index, because what the callback does is the
             // host's business: a host that refills the list in answer to the change is a reasonable
@@ -872,7 +861,7 @@ namespace KeePassGate.Ui
                 return Said("That certificate was not taken away: " + refused);
             }
 
-            _removed = true;
+            Waiting = true;
 
             // Drawn again from the listing the list holds, without that certificate, so that the
             // groups are what the listing makes of what is left. A host that refilled the list in
@@ -900,29 +889,6 @@ namespace KeePassGate.Ui
                 listing.Unreadable.Where(unread => !string.Equals(unread.Certificate, certificate, StringComparison.Ordinal)).ToList(),
                 listing.Waiting,
                 listing.Complete);
-        }
-
-        /// <summary>
-        /// What a sentence under the list calls the client of a row: its name, and the start of
-        /// its client key as well when another client listed here goes by the same name.
-        /// </summary>
-        private string Named(ClientListRow row)
-        {
-            if (row.Record == null)
-            {
-                return CertificateText(row);
-            }
-
-            var record = row.Record;
-            var name = Describe(record);
-            var listed = Clients;
-            var shared = listed.Any(other =>
-                string.Equals(Describe(other), name, StringComparison.Ordinal)
-                && !string.Equals(other.ClientKey, record.ClientKey, StringComparison.Ordinal));
-
-            return shared
-                ? name + " (" + ShortKeys(listed.Select(other => other.ClientKey))[record.ClientKey] + ")"
-                : name;
         }
 
         /// <summary>
@@ -980,7 +946,6 @@ namespace KeePassGate.Ui
                 _reaches = reaches;
                 _rows.Clear();
                 _standing.Clear();
-                _grid.Rows.Clear();
 
                 // Taken as a listing rather than as admissions, because the difference between a
                 // database that admitted nobody and one that would not say is invisible in the
@@ -1001,11 +966,19 @@ namespace KeePassGate.Ui
                         }
 
                         _rows.Add(row);
-                        var at = _grid.Rows.Add(Cells(row, reaches, DateTimeOffset.UtcNow));
-                        Shape(_grid.Rows[at], row);
-                        Mark(_grid.Rows[at], row, Standing(row));
                     }
                 }
+
+                _grid.Refill(() =>
+                {
+                    foreach (var row in _rows)
+                    {
+                        var added = _grid.Rows[_grid.Rows.Add(Cells(row, reaches, DateTimeOffset.UtcNow))];
+                        added.Tag = row.Id;
+                        Shape(added, row);
+                        Mark(added, row, Standing(row));
+                    }
+                });
             }
             finally
             {
@@ -1179,7 +1152,7 @@ namespace KeePassGate.Ui
         /// A row's shape: indented under its client where it is not the client's own row, and an X
         /// only where pressing it revokes a client.
         /// </summary>
-        private static void Shape(DataGridViewRow row, ClientListRow listed)
+        private void Shape(DataGridViewRow row, ClientListRow listed)
         {
             if (!listed.Own)
             {
@@ -1193,72 +1166,33 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How far a further row of a group is indented under the client's own row.
+        /// The indent of a further row of a group under the client's own row: twice the page's own
+        /// gap, which was scaled with the page.
         /// </summary>
-        private const int Indent = Spacing.Gap * 2;
-
-        private DataGridView BuildGrid()
+        private int Indent
         {
-            var grid = new MenuGrid("a message to the clients list could not be handled")
+            get { return Padding.Top * 2; }
+        }
+
+        private ListGrid BuildGrid()
+        {
+            var grid = new ListGrid(ListName, ListLabel, "a message to the clients list could not be handled")
             {
-                Name = ListName,
-
                 // Rows that tell a screen reader the standing answer about their certificate.
-                RowTemplate = new ClientRow(),
-                AccessibleName = ListLabel,
-                Dock = DockStyle.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                AllowUserToOrderColumns = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackgroundColor = SystemColors.Window,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
-
-                // **One row per certificate, a line tall**, as tall as the font makes a line at
-                // whatever size the dialog scales the page to. What the certificate was admitted to
-                // is a count, and the names are in the row's tooltip and on the Assignments page.
-                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
+                RowTemplate = new SpokenRow()
             };
-
-            // **Nothing wraps.** A wrapped name, date or fingerprint is one value that reads as
-            // two. A name wider than its column ends in an ellipsis, read whole in the row's
-            // tooltip.
-            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
             // The name, which is as long as somebody made it, takes whatever the rest leave. The
             // count, the two timestamps and the mark are as wide as their content, because what
             // they hold has one shape and room beyond it is room nothing can use.
-            grid.Columns.Add(Filling("Client"));
+            grid.Columns.Add(ListGrid.Filling("Client"));
 
-            var profiles = Fitted(ProfilesHeader);
+            var profiles = ListGrid.Fitted(ProfilesHeader);
             profiles.ToolTipText = ProfilesTip;
             grid.Columns.Add(profiles);
-            grid.Columns.Add(Fitted(AdmittedHeader));
-            grid.Columns.Add(Fitted(UntilHeader));
-
-            var revoke = new DataGridViewButtonColumn
-            {
-                Name = RevokeColumnName,
-
-                // The name of every X under it, and nothing else: the heading is a bin painted
-                // over the words, and the column is as wide as the Xs, so the words cost no room.
-                HeaderText = RevokeHeading,
-                Text = RevokeMark,
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCellsExceptHeader,
-                MinimumWidth = GateIcon.Room,
-                ToolTipText = RevokeTip
-            };
-
-            // One line, so that words nobody sees do not make the heading row taller.
-            revoke.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
-            grid.Columns.Add(revoke);
+            grid.Columns.Add(ListGrid.Fitted(AdmittedHeader));
+            grid.Columns.Add(ListGrid.Fitted(UntilHeader));
+            grid.Columns.Add(ListGrid.Removing(RevokeColumnName, RevokeHeading, RevokeMark, RevokeTip));
 
             grid.CellClick += (sender, e) =>
                 WindowHandlers.Run("a press on the clients list could not be carried out",
@@ -1266,59 +1200,10 @@ namespace KeePassGate.Ui
             grid.CellDoubleClick += (sender, e) =>
                 WindowHandlers.Run("a double-click on the clients list could not be carried out",
                     () => OnCellDoubleClick(e));
-            grid.CellPainting += (sender, e) =>
-                WindowHandlers.Run("the clients list could not be drawn", () => OnCellPainting(sender, e));
             grid.FontChanged += (sender, e) =>
                 WindowHandlers.Run("the clients list could not be fitted to its font", HoldIndented);
 
             return grid;
-        }
-
-        /// <summary>
-        /// Draws a bin over the heading of the column that revokes a client.
-        /// </summary>
-        /// <remarks>
-        /// The heading only. The buttons under it keep their mark: what a button does is named by
-        /// the column it is in, to the eye by the bin and to a screen reader by the heading's
-        /// words, and a picture in every row is a picture repeated once per row. The words are
-        /// never drawn, bin or no bin, since the column is as wide as an X and not as the words.
-        /// </remarks>
-        private void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.ColumnIndex != RevokeColumn || e.RowIndex >= 0)
-            {
-                return;
-            }
-
-            e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
-            e.Handled = true;
-
-            var bin = GateIcon.Bin;
-            if (bin != null)
-            {
-                e.Graphics.DrawImageUnscaled(
-                    bin,
-                    e.CellBounds.Left + ((e.CellBounds.Width - bin.Width) / 2),
-                    e.CellBounds.Top + ((e.CellBounds.Height - bin.Height) / 2));
-            }
-        }
-
-        /// <summary>A column of text that shares the width the fitted columns leave.</summary>
-        /// <remarks>
-        /// **No column sorts at a press on its heading**, which a text column does unless told
-        /// otherwise. A row is acted on by its place in the list as it was filled, so a grid that
-        /// put its rows in another order left every X, every menu and every count of profiles on
-        /// another client's row: the X beside a client revoked another client.
-        /// </remarks>
-        private static DataGridViewTextBoxColumn Filling(string header)
-        {
-            return new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                ReadOnly = true
-            };
         }
 
         /// <summary>The heading of the column holding when a certificate was admitted.</summary>
@@ -1330,24 +1215,6 @@ namespace KeePassGate.Ui
 
         /// <summary>The heading of the column holding when a certificate stops working.</summary>
         public const string UntilHeader = "Until (UTC)";
-
-        private static DataGridViewTextBoxColumn Fitted(string header)
-        {
-            var column = new DataGridViewTextBoxColumn
-            {
-                HeaderText = header,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                ReadOnly = true
-            };
-
-            // One line, as the revoke column's heading is. Sized to what it holds, a column with no
-            // rows under it holds only its heading, and a heading free to wrap was given the width
-            // that folds it: "Admitted (UTC)" and "Until (UTC)" made the heading row two lines tall
-            // on a page that had admitted nobody yet.
-            column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
-            return column;
-        }
 
         private void OnCellClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -1432,7 +1299,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Draws a client's name in red on its own row while an answer refuses its renewals, and
-        /// tells which in the tooltip of every text cell and in the row's description.
+        /// tells which in the tooltip of every text cell and in the description of the row and of
+        /// its name.
         /// </summary>
         /// <remarks>
         /// **The name alone is red**, and the rest of the row as it was: the name is what the eye
@@ -1444,23 +1312,22 @@ namespace KeePassGate.Ui
         /// **The tooltip always names the client key and the certificate in full**, under the
         /// answer when one stands: nothing else on the row shows either, the client key is what
         /// tells two clients under one name apart, and the audit file names a certificate by its
-        /// whole key. The description a screen reader is told stays the answer alone.
+        /// whole key. The description a screen reader is told stays the answer alone, and the
+        /// description of the count names the profiles counted.
         /// </remarks>
         private void Mark(DataGridViewRow row, ClientListRow listed, ClientAnswer standing)
         {
             var answer = AnswerText(standing);
             var detail = AnswerDetail(standing);
 
-            var described = row as ClientRow;
-            if (described != null)
-            {
-                described.Answer = answer;
-            }
-
+            ((SpokenRow)row).Description = answer;
+            ((SpokenCell)row.Cells[ClientColumn]).Description = answer;
             var told = answer == null ? null : detail == null ? answer : answer + Environment.NewLine + detail;
+            var profiles = listed.Record == null ? Array.Empty<string>() : Profiles(listed.Record);
+            ((SpokenCell)row.Cells[ProfilesColumn]).Description = string.Join(", ", profiles);
             var tip = Tooltips.Laid(listed.Record == null
                 ? Unidentified(listed.Unread, told)
-                : Identified(listed.Record, told, Profiles(listed.Record), listed.Standing));
+                : Identified(listed.Record, told, profiles, listed.Standing));
             foreach (DataGridViewCell cell in row.Cells)
             {
                 if (cell.ColumnIndex == RevokeColumn)
@@ -1472,7 +1339,10 @@ namespace KeePassGate.Ui
                 cell.ToolTipText = tip;
             }
 
-            row.Cells[ClientColumn].Style.ForeColor = answer == null ? Color.Empty : StandingColor;
+            // The foreground only, so a selected row keeps the grid's own colors: red on the
+            // selection's blue would be read by nobody.
+            row.Cells[ClientColumn].Style.ForeColor =
+                answer == null ? Color.Empty : RowTints.Warning(SystemInformation.HighContrast);
         }
 
         /// <summary>
@@ -1482,9 +1352,9 @@ namespace KeePassGate.Ui
         /// own key, each whole on a line.
         /// </summary>
         /// <remarks>
-        /// Broken into lines here, which `Tooltips.Laid` leaves as they are, because a key is
-        /// sixty-four characters with no space to fold at, and one folded onto a line of its own
-        /// would leave its label behind.
+        /// Broken into lines here, the sentences folded, which `Tooltips.Laid` leaves as they are,
+        /// because a key is sixty-four characters with no space to fold at, and one folded onto a
+        /// line of its own would leave its label behind.
         ///
         /// **The name first**, because the column cuts a long name and a cell with a tip of its own
         /// never shows its cut value whole: two programs named alike but for their last characters
@@ -1496,16 +1366,16 @@ namespace KeePassGate.Ui
             var lines = new List<string> { Describe(record) };
             if (standing == AdmissionStanding.Twice)
             {
-                lines.Add(ListedTwiceReason);
+                lines.Add(Tooltips.Folded(ListedTwiceReason));
             }
             else if (standing == AdmissionStanding.Uncounted)
             {
-                lines.Add(UncountedReason);
+                lines.Add(Tooltips.Folded(UncountedReason));
             }
 
             if (answer != null)
             {
-                lines.Add(answer);
+                lines.Add(Tooltips.Folded(answer));
             }
 
             lines.AddRange(profiles.Select(profile => "Profile " + profile));
@@ -1536,10 +1406,10 @@ namespace KeePassGate.Ui
         /// </summary>
         internal static string Unidentified(UnreadAdmission unread, string answer = null)
         {
-            var lines = new List<string> { UnreadReason };
+            var lines = new List<string> { Tooltips.Folded(UnreadReason) };
             if (answer != null)
             {
-                lines.Add(answer);
+                lines.Add(Tooltips.Folded(answer));
             }
 
             if (unread.ClientKey != null)
@@ -1583,7 +1453,7 @@ namespace KeePassGate.Ui
             _allowItem.Available = Answerable(listed);
             _allowItem.Enabled = answer != null;
             _commandsSeparator.Available = _revokeItem.Available || _takeAwayItem.Available || _allowItem.Available;
-            _menuRow = listed.Id;
+            _menuRow = listed;
             return true;
         }
 
@@ -1676,21 +1546,12 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The place in the list of the row of this <see cref="ClientListRow.Id"/>, or -1.
-        /// </summary>
-        private int RowOf(string id)
-        {
-            return _rows.FindIndex(row => string.Equals(row.Id, id, StringComparison.Ordinal));
-        }
-
-        /// <summary>
-        /// Acts on what was chosen, in the message after the menu closed, on the row it was opened
-        /// on, wherever that row is now.
+        /// Acts on what was chosen, in the message after the menu closed.
         /// </summary>
         private void OnMenuClosed(object sender, ToolStripDropDownClosedEventArgs e)
         {
             var chosen = _chosen;
-            var id = _menuRow;
+            var opened = _menuRow;
             _chosen = null;
 
             if (chosen != _allowItem && chosen != _revokeItem && chosen != _takeAwayItem)
@@ -1698,22 +1559,31 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            Later("a choice from a client's menu could not be carried out", () =>
+            Later("a choice from a client's menu could not be carried out", () => Choose(chosen, opened));
+        }
+
+        /// <summary>
+        /// Carries out a choice made on the menu of a row: on that row's certificate, or on its
+        /// client, wherever either is listed now. A renewal that lands under the open menu puts
+        /// another certificate on the client's own row.
+        /// </summary>
+        internal void Choose(ToolStripItem chosen, ClientListRow opened)
+        {
+            if (chosen == _takeAwayItem)
             {
-                var row = RowOf(id);
-                if (chosen == _allowItem)
-                {
-                    AllowRenewal(row);
-                }
-                else if (chosen == _takeAwayItem)
-                {
-                    TakeAway(row);
-                }
-                else
-                {
-                    Revoke(row);
-                }
-            });
+                TakeAway(_rows.FindIndex(row => string.Equals(row.Id, opened.Id, StringComparison.Ordinal)));
+                return;
+            }
+
+            var client = _rows.FindIndex(row => row.Own && string.Equals(row.ClientKey, opened.ClientKey, StringComparison.Ordinal));
+            if (chosen == _allowItem)
+            {
+                AllowRenewal(client);
+            }
+            else
+            {
+                Revoke(client);
+            }
         }
 
         /// <summary>
@@ -1769,47 +1639,6 @@ namespace KeePassGate.Ui
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// A row that tells UI automation the standing answer about its certificate.
-        /// </summary>
-        /// <remarks>
-        /// As the row's description rather than its name, which UI automation builds from the
-        /// cells and a screen reader already reads: the answer is something more about the row,
-        /// in the words its tooltip uses.
-        /// </remarks>
-        private sealed class ClientRow : DataGridViewRow
-        {
-            public string Answer { get; set; }
-
-            public override object Clone()
-            {
-                var clone = (ClientRow)base.Clone();
-                clone.Answer = Answer;
-                return clone;
-            }
-
-            protected override AccessibleObject CreateAccessibilityInstance()
-            {
-                return new Described(this);
-            }
-
-            private sealed class Described : DataGridViewRowAccessibleObject
-            {
-                private readonly ClientRow _row;
-
-                public Described(ClientRow row)
-                    : base(row)
-                {
-                    _row = row;
-                }
-
-                public override string Description
-                {
-                    get { return _row.Answer ?? base.Description; }
-                }
-            }
-        }
-
         private string[] Profiles(AdmissionRecord record)
         {
             var names = new string[record.Profiles.Count];
@@ -1857,8 +1686,8 @@ namespace KeePassGate.Ui
         /// **And one name is not always one client**: a client chooses its own name when it pairs,
         /// and nothing holds two programs to different ones, such as one program on two machines.
         /// Those are two clients, and where two of them share a name each is named with the start
-        /// of its client key as the Clients page shows it, "agent (3f2a9c1e)", so a sentence naming
-        /// them names two clients the operator can tell apart.
+        /// of its client key, "agent (3f2a9c1e)", as the Assignments page names them, so a sentence
+        /// naming them names two clients the operator can tell apart.
         /// </remarks>
         internal static IReadOnlyList<string> ClientNames(IEnumerable<AdmissionRecord> records)
         {
@@ -2068,7 +1897,7 @@ namespace KeePassGate.Ui
                     ? _said
                     : _rows.Count > 0
                         ? string.Empty
-                        : _removed ? EmptiedText : NobodyText;
+                        : Waiting ? EmptiedText : NobodyText;
 
             _note.Text = text;
             _note.Visible = text.Length > 0;

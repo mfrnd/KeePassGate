@@ -141,8 +141,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Canceling_the_dialog_leaves_the_database_as_it_was()
         {
-            // What the whole waiting arrangement is for. This dialog keeps no copy of anything this
-            // plugin writes, so before it, Cancel undid nothing the tab had done.
+            // The reason a press waits for OK. This dialog keeps no copy of anything the
+            // tab writes, so before it, Cancel undid nothing the tab had done.
             _injector.Attach(_form);
 
             // Cleared rather than assumed, for the reason the test below says: a fresh database
@@ -297,7 +297,6 @@ namespace KeePassGate.Host.Tests
             Assert.That(Captions().Count(c => c == GateTab.Text), Is.EqualTo(1));
         }
 
-        /// <summary>Whether any authority stands in the real database's store.</summary>
         [Test]
         public void A_history_limit_typed_on_the_Advanced_tab_is_stated_when_the_KPG_tab_comes_forward_and_left_as_typed()
         {
@@ -421,6 +420,7 @@ namespace KeePassGate.Host.Tests
             return line;
         }
 
+        /// <summary>Whether any authority stands in the real database's store.</summary>
         private bool HoldsAnAuthority()
         {
             using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())

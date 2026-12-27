@@ -151,6 +151,7 @@ namespace KeePassGate.Bridge
                 }
             }
         }
+
         /// <summary>
         /// Starts watching, or answers false and watches nothing, which refuses every question
         /// this class answers.
@@ -167,7 +168,6 @@ namespace KeePassGate.Bridge
         /// against the KeePass they build with; this is the same question asked of the KeePass
         /// the plugin is running in.
         /// </remarks>
-
         public bool Start()
         {
             lock (_lock)
@@ -832,6 +832,12 @@ namespace KeePassGate.Bridge
             }
         }
 
+        /// <summary>
+        /// Called once KeePass's progress window closed, on KeePass's thread: a synchronize or an
+        /// import may have changed the database under a page drawn from it.
+        /// </summary>
+        public Action WorkEnded { get; set; }
+
         private void OnWindowRemoved(object sender, GateWindowEventArgs e)
         {
             try
@@ -842,6 +848,7 @@ namespace KeePassGate.Bridge
                     return;
                 }
 
+                bool worked;
                 lock (_lock)
                 {
                     _open.Remove(form);
@@ -852,8 +859,13 @@ namespace KeePassGate.Bridge
                     _editing.Remove(form);
                     _openBulk.Remove(form);
                     _openSettings.Remove(form);
-                    _progress.Remove(form);
+                    worked = _progress.Remove(form);
                     _unnoted.Remove(form);
+                }
+
+                if (worked && WorkEnded != null)
+                {
+                    WorkEnded();
                 }
             }
             // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events, a kind of catch-all DESIGN.md §141 lists

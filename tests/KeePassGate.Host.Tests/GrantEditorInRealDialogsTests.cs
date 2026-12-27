@@ -26,10 +26,10 @@ namespace KeePassGate.Host.Tests
     /// the plugin's store as the dialog closes with OK**, marking the database, and nothing of the
     /// node itself changes for it.
     ///
-    /// KeePass's dialogs are constructed and read, never shown: shown outside a running KeePass
-    /// they throw inside the message pump, `KeePassDialogs.Close`. Where the close itself is what
-    /// is measured, the tab KeePass's dialog gives is put on a plain modal form, whose own loop
-    /// raises the close as KeePass's dialog raises it.
+    /// KeePass's dialogs are constructed and read, never shown: the group dialog, shown outside a
+    /// running KeePass, throws inside the message pump. For the tests of the close itself, the tab
+    /// from KeePass's dialog is put on a plain modal form, whose own loop raises the close as
+    /// KeePass's dialog raises it.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]

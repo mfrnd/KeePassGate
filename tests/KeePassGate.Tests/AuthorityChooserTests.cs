@@ -187,6 +187,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Clients_are_counted_under_the_candidates_that_read_beside_a_damaged_candidate()
+        {
+            StoreSeeds.Damaged(_records);
+
+            Assert.That(ClientReaches.Admitted(_records.Read(), DateTimeOffset.UtcNow), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_certificate_that_has_expired_is_not_told_as_not_yet_valid()
+        {
+            using (var certificate = _admission.Certificate())
+            {
+                Assert.That(ClientReaches.Dated(ClientReach.Reaches, certificate, certificate.NotAfter.AddDays(1)), Is.EqualTo(ClientReach.Reaches),
+                    "the row prints the end");
+                Assert.That(ClientReaches.Dated(ClientReach.Reaches, certificate, certificate.NotBefore.AddDays(-1)), Is.EqualTo(ClientReach.NotYetValid));
+            }
+        }
+
+        [Test]
         public void A_record_naming_an_algorithm_no_candidate_can_check_belongs_to_none_rather_than_throwing()
         {
             // Issued under the first candidate and then named as signed with Ed25519. The pin threw

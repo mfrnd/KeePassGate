@@ -14,8 +14,7 @@ namespace KeePassGate.Acl
     ///
     /// **Read, and never written.** Removing a profile takes it off the database's list and
     /// touches no rule: a rule for a name the list does not hold grants nothing, because a
-    /// client's profiles are its record's less every name missing from the list. So the one
-    /// thing this plugin does across the whole tree is count.
+    /// client's profiles are its record's less every name missing from the list.
     /// </remarks>
     public interface IRuledNodes
     {

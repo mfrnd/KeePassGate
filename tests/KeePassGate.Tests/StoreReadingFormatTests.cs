@@ -30,7 +30,10 @@ namespace KeePassGate.Tests
 
             var record = new ComposedStore(One);
             record.Add(Format(One, above));
-            Assert.That(record.Read().State, Is.EqualTo(StoreState.Outdated), "a version record");
+            var raised = record.Read();
+            Assert.That(raised.State, Is.EqualTo(StoreState.Outdated), "a version record");
+            Assert.That(raised.Later, Is.True, "an update of the plugin reads it");
+            Assert.That(raised.Reason, Does.Contain("written by version "));
 
             var item = new ComposedStore(One, above);
             Assert.That(item.Read().State, Is.EqualTo(StoreState.Outdated), "the item of a summary entry");
@@ -51,10 +54,11 @@ namespace KeePassGate.Tests
             var item = new ComposedStore(One, below);
             var read = item.Read();
             Assert.That(read.State, Is.EqualTo(StoreState.Outdated), "the item of a summary entry");
+            Assert.That(read.Later, Is.False, "no update of the plugin reads it");
             Assert.That(
                 read.Reason,
                 Is.EqualTo("the store is of format " + below.ToString(CultureInfo.InvariantCulture)
-                           + ", and this plugin reads format " + StoreFormat.Number.ToString(CultureInfo.InvariantCulture)));
+                           + ", written by version 0.3.0, and this plugin, version " + GateVersion.Current + ", reads format " + StoreFormat.Number.ToString(CultureInfo.InvariantCulture)));
 
             var record = new ComposedStore(One, below);
             record.Add(Format(One, below));

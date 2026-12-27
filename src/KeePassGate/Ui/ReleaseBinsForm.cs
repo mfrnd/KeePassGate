@@ -31,6 +31,9 @@ namespace KeePassGate.Ui
         /// <summary>What stands in the place of a group's name where the tree no longer holds the group.</summary>
         public const string Gone = "Not in this database";
 
+        /// <summary>A group in the tree whose name is empty or blank.</summary>
+        public const string Nameless = "Group without a name";
+
         /// <summary>How many characters of its identifier follow a group's name.</summary>
         public const int IdentifierShown = 8;
 
@@ -100,7 +103,7 @@ namespace KeePassGate.Ui
                 Name = GateTab.ReleaseBinsListName,
                 CheckOnClick = true,
                 IntegralHeight = true,
-                Size = new Size(_wrap, (line + LogicalToDeviceUnits(Spacing.Tight)) * 8),
+                Size = new Size(_wrap, (line + LogicalToDeviceUnits(Spacing.Tight)) * 8 + SystemInformation.Border3DSize.Height * 2),
                 Margin = new Padding(0),
                 AccessibleName = Title
             };
@@ -152,14 +155,17 @@ namespace KeePassGate.Ui
             layout.Controls.Add(buttons);
             Controls.Add(layout);
 
-            // Nothing is released by Enter alone, and Escape cancels.
+            // Enter reaches Release only once Release has the focus, and Escape cancels.
             CancelButton = cancel;
         }
 
         /// <summary>The groups the operator chose to release, by identifier; none until Release is pressed.</summary>
         public IReadOnlyList<string> Chosen { get; private set; } = Array.Empty<string>();
 
-        /// <summary>A group as the list names it: its name, or <see cref="Gone"/>, and the first characters of its identifier.</summary>
+        /// <summary>
+        /// A group as the list names it: its name, <see cref="Nameless"/> or <see cref="Gone"/>,
+        /// and the first characters of its identifier.
+        /// </summary>
         public static string Named(ReleaseBinRow row)
         {
             if (row == null)
@@ -168,7 +174,7 @@ namespace KeePassGate.Ui
             }
 
             var name = row.Name == null ? Gone : Clipped.Name(row.Name);
-            return (name.Length == 0 ? Gone : name) + " (" + row.Group.Substring(0, IdentifierShown) + ")";
+            return (name.Length == 0 ? Nameless : name) + " (" + row.Group.Substring(0, IdentifierShown) + ")";
         }
 
         /// <summary>Ticks the row at this place, as a click on it does.</summary>

@@ -584,7 +584,7 @@ namespace KeePassGate.Host.Tests.Live
                 var dialog = Dialog(driver, "asking to renew");
                 if (dialog != null)
                 {
-                    driver.PressButton(dialog, GateTab.ApproveButtonText);
+                    driver.PressButton(dialog, GateTab.ApproveButtonName);
                 }
             }
 

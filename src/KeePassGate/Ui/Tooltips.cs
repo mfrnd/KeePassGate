@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -22,7 +24,8 @@ namespace KeePassGate.Ui
     ///
     /// **A text whose every line was laid out by hand is handed to <see cref="Laid"/>**, which
     /// folds nothing: a key of sixty-four characters has no space to fold at, and folded onto a
-    /// line of its own leaves its label behind.
+    /// line of its own leaves its label behind. The tooltip of a row of a `ListView` is Windows'
+    /// own, which folds at 400 pixels, so there a key does go onto the line below its label.
     ///
     /// Folded on characters rather than on measured pixels, because a tooltip is drawn in whatever
     /// font the desktop gives it and this has no window to ask. What that costs is a ragged right
@@ -41,6 +44,9 @@ namespace KeePassGate.Ui
         /// somewhere around here, and a tooltip is prose.
         /// </remarks>
         public const int Width = 72;
+
+        /// <summary>The number of characters the native list holds of a row's tooltip, less the end it needs.</summary>
+        internal const int RowLimit = 1023;
 
         /// <summary>
         /// Marks the ends of a line as left to right, and draws as nothing.
@@ -74,6 +80,38 @@ namespace KeePassGate.Ui
         public static string Laid(string text)
         {
             return string.IsNullOrEmpty(text) ? text : LeftToRight(text);
+        }
+
+        /// <summary>
+        /// The tooltip of a row of a `ListView`: its first lines as they are, then as many of the
+        /// lines listed as the tooltip holds, and the number of those left out.
+        /// </summary>
+        /// <remarks>
+        /// The native list holds <see cref="RowLimit"/> characters of a row's tooltip and cuts a
+        /// longer text with no end to it, so the tooltip drawn went on into other memory. The
+        /// lines that matter most go into <paramref name="head"/>.
+        /// </remarks>
+        internal static string OnARow(string head, IEnumerable<string> listed)
+        {
+            // Room for the line that counts the lines left out.
+            const int Rest = 40;
+            const int Longest = RowLimit / 2;
+
+            var tip = new StringBuilder(LeftToRight(head.Length <= Longest ? head : head.Substring(0, Longest) + "..."));
+            var lines = listed.ToList();
+            for (var at = 0; at < lines.Count; at++)
+            {
+                var line = Environment.NewLine + LeftToRight(lines[at]);
+                if (tip.Length + line.Length > RowLimit - Rest)
+                {
+                    tip.Append(Environment.NewLine).Append(LeftToRight("and " + (lines.Count - at).ToString("N0", CultureInfo.CurrentCulture) + " more"));
+                    break;
+                }
+
+                tip.Append(line);
+            }
+
+            return tip.ToString();
         }
 
         /// <summary>
@@ -121,6 +159,12 @@ namespace KeePassGate.Ui
             }
 
             return marked.Append(LeftToRightMark).ToString();
+        }
+
+        /// <summary>The text folded at <see cref="Width"/> with no marks, for a line of <see cref="OnARow"/>.</summary>
+        internal static string Folded(string text)
+        {
+            return Folded(text, Width);
         }
 
         private static string Folded(string text, int width)
@@ -182,7 +226,32 @@ namespace KeePassGate.Ui
             return folded.ToString();
         }
 
-        /// <summary>Sets a tooltip on a control, folded.</summary>
+        /// <summary>
+        /// The time a tooltip stays, in milliseconds: Windows takes no more than 32767, and its own
+        /// five seconds are less than reading one of these takes.
+        /// </summary>
+        internal const int Stays = 32000;
+
+        /// <summary>The tooltips of a page or a window of this plugin's.</summary>
+        internal static ToolTip New()
+        {
+            return new ToolTip { AutoPopDelay = Stays, InitialDelay = 300, ReshowDelay = 100 };
+        }
+
+        /// <summary>
+        /// Shows the tooltip of each row of a list for as long: the list keeps these itself, and
+        /// WinForms names no delay for them.
+        /// </summary>
+        internal static void OfRows(ListView list)
+        {
+            list.ShowItemToolTips = true;
+            list.HandleCreated += delegate
+            {
+                WindowHandlers.Run("the tooltips of a list could not be kept up", () => NativeMethods.KeepRowTips(list.Handle, Stays));
+            };
+        }
+
+        /// <summary>Sets a tooltip on a control, folded, and on a label its help text as well.</summary>
         public static void Set(ToolTip tips, Control control, string text)
         {
             if (tips == null || control == null)
@@ -191,6 +260,10 @@ namespace KeePassGate.Ui
             }
 
             tips.SetToolTip(control, Wrapped(text));
+            if (control is TextLabel label)
+            {
+                label.Help = text;
+            }
         }
     }
 }

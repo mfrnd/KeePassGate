@@ -17,10 +17,9 @@ namespace KeePassGate.Ui
     /// by whole rows, so a row taller than the grid is never shown to its end. Here each row is a
     /// `TableLayoutPanel` holding a `CheckBox` and a label for each cell, which gives the rest
     /// through the controls themselves: Space toggles the focused box, UI automation reads each
-    /// box as a check box named by the row's text read out, a right to left window mirrors the
-    /// columns, the theme's colors draw every part, a tooltip belongs to each cell, the row's
-    /// background is its highlight over its whole height, and a check is the box's own state,
-    /// which nothing laying the table again resets.
+    /// box as a check box named by the row's text read out, the theme's colors draw every part, a
+    /// tooltip belongs to each cell, the row's background is its highlight over its whole height,
+    /// and a check is the box's own state, which nothing laying the table again resets.
     ///
     /// - **Every cell keeps to the top of its row**, the box level with the first line of text,
     ///   and **every line of a cell is a line of its own**, cut with an ellipsis where its column
@@ -416,13 +415,12 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Where a box sits on a row this wide: a box's glyph, its column's margin from the row's
-        /// start, which is its right edge in a right to left window, and level with the first line.
+        /// The place of a box on a row: a box's glyph, its column's margin from the row's start and
+        /// level with the first line.
         /// </summary>
-        private Rectangle CrossPlace(int width)
+        private Rectangle CrossPlace()
         {
-            var x = RightToLeft == RightToLeft.Yes ? width - _inset - _glyph.Width : _inset;
-            return new Rectangle(new Point(x, _pad + ((_line - _glyph.Height) / 2)), _glyph);
+            return new Rectangle(new Point(_inset, _pad + ((_line - _glyph.Height) / 2)), _glyph);
         }
 
         /// <summary>
@@ -461,16 +459,15 @@ namespace KeePassGate.Ui
 
             var height = Math.Max(0, ClientSize.Height - single - (2 * Frame));
             var scrolls = content > height;
-            var mirrored = RightToLeft == RightToLeft.Yes;
 
             SuspendLayout();
-            LayRow(_headings, null, widths, new Rectangle(Frame + (mirrored ? bar : 0), 0, room, single));
+            LayRow(_headings, null, widths, new Rectangle(Frame, 0, room, single));
             _rows.Bounds = new Rectangle(Frame, single + Frame, wide, height);
 
             // From the top, and then back to the place scrolled to as far as the rows still reach:
             // a row placed while the view is scrolled is placed against the scrolled origin. A row
             // is as wide as the view leaves beside a scroll bar, or as the view where none is
-            // shown, its columns laid from its start in either direction, so that a highlight
+            // shown, its columns laid from its start, so that a highlight
             // reaches the edge; a line under every row but the last.
             var scrolled = -_rows.AutoScrollPosition.Y;
             _rows.SuspendLayout();
@@ -484,7 +481,7 @@ namespace KeePassGate.Ui
                 row.Panel.Cross = CrossColor(SystemInformation.HighContrast);
                 row.Panel.Around = _pad;
                 LayRow(row.Panel, row.Box, widths, new Rectangle(0, y, scrolls ? room : wide, heights[at]));
-                row.Panel.CrossAt = CrossPlace(row.Panel.Width);
+                row.Panel.CrossAt = CrossPlace();
                 y += heights[at];
             }
 
@@ -942,8 +939,7 @@ namespace KeePassGate.Ui
                     // Not the base implementation, which wraps words and would put a client's
                     // name on two lines; the background is painted by `OnPaintBackground`.
                     var band = Math.Max(1, Line);
-                    var shape = LineShape | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter
-                                | (RightToLeft == RightToLeft.Yes ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left);
+                    var shape = LineShape | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
                     var lines = Lines(Text);
                     for (var at = 0; at < lines.Length; at++)
                     {

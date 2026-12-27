@@ -232,25 +232,9 @@ namespace KeePassGate.Pairing
             // since this connection was admitted, or to hold several authorities with this
             // connection's among them, is told as such and not as a record that went. Several
             // without this connection's are a record that went, which no decision brings back.
-            string word;
             Admitted admitted;
-            if (!Read(context, target, key, out word, out admitted))
+            if (!Found(context, target, key, what, out admitted))
             {
-                return;
-            }
-
-            if (word != null)
-            {
-                _log.Warn(what + " was not put to the operator, since " + HeldBackTarget.Why(word));
-                context.Respond(503, HttpResponse.ErrorBody(word));
-                return;
-            }
-
-            if (admitted == null)
-            {
-                // Revoked between this connection and now. What it is told is what every connection
-                // with this certificate is told from here on.
-                context.Respond(401, HttpResponse.ErrorBody("unpaired"));
                 return;
             }
 
@@ -306,6 +290,7 @@ namespace KeePassGate.Pairing
             // several authorities with this connection's among them**, is answered its word as a
             // connection made now is and as the write would answer it, `undecided` for the second,
             // with the approval let go.
+            string word;
             Admitted still;
             if (!Read(context, target, key, out word, out still))
             {
@@ -413,6 +398,18 @@ namespace KeePassGate.Pairing
                     _log.Warn("a renewal by " + CertificateDigest.Shorten(key) + " could not be put to anybody: " +
                               decision.Reason);
                     context.Respond(503, HttpResponse.ErrorBody("busy"));
+                    return null;
+
+                case PairingDecision.Unserved:
+                    // No dialog came up, since the store stopped serving this certificate while the
+                    // request waited for the screen. Answered as before the wait, and `busy` where
+                    // it serves the certificate again by now, so that the client asks again.
+                    Admitted again;
+                    if (Found(context, target, key, "a renewal by " + CertificateDigest.Shorten(key), out again))
+                    {
+                        context.Respond(503, HttpResponse.ErrorBody("busy"));
+                    }
+
                     return null;
 
                 case PairingDecision.Locked:
@@ -704,7 +701,8 @@ namespace KeePassGate.Pairing
                 ConnectionPeer.Of(context),
                 lifetime,
                 key,
-                record.ClientKey);
+                record.ClientKey,
+                () => Stands(target, key));
         }
 
         /// <summary>Issue, write, save, and only then hand anything over, as pairing does.</summary>
@@ -969,6 +967,52 @@ namespace KeePassGate.Pairing
 
             var name = subject.Substring(Prefix.Length);
             return AuthorityIssuer.IsUsableSubjectName(name) ? name : null;
+        }
+
+        /// <summary>
+        /// Reads the record a renewal rests on before the operator is asked, and answers and
+        /// returns false where there is none to ask about.
+        /// </summary>
+        private bool Found(IGateContext context, IGateTarget target, string key, string what, out Admitted admitted)
+        {
+            string word;
+            if (!Read(context, target, key, out word, out admitted))
+            {
+                return false;
+            }
+
+            if (word != null)
+            {
+                _log.Warn(what + " was not put to the operator, since " + HeldBackTarget.Why(word));
+                context.Respond(503, HttpResponse.ErrorBody(word));
+                return false;
+            }
+
+            if (admitted == null)
+            {
+                // Revoked between this connection and now. The answer is the one every connection
+                // with this certificate gets from here on.
+                context.Respond(401, HttpResponse.ErrorBody("unpaired"));
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the store serves the certificate and holds its record, as the dialog is to come
+        /// up; a reading that could not be made is a no, and the answer is read again for it.
+        /// </summary>
+        private static bool Stands(IGateTarget target, string key)
+        {
+            try
+            {
+                return target.Unavailable == null && target.Admission(key) != null;
+            }
+            catch (Exception error) when (error is DatabaseShut || Expected.OfCustomData(error))
+            {
+                return false;
+            }
         }
 
         /// <summary>

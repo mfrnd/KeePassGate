@@ -329,8 +329,7 @@ namespace KeePassGate.Ui
             _lifetime = new LifetimeChoice(request.Lifetime, Font);
             layout.Controls.Add(_lifetime);
 
-            // From tomorrow to the day the certificate it holds now ends, because a day before that
-            // asks nothing of anybody and this certificate cannot ask on a day after it. Tomorrow
+            // From tomorrow to the day the certificate that asks ends, `RefuseUntilForm`. Tomorrow
             // is asked of the clock each time, since the dialog can be answered after midnight.
             //
             // **Both ends where the operator is**, since the refusal begins at the start of the day
@@ -448,6 +447,7 @@ namespace KeePassGate.Ui
 
             buttons.Controls.Add(_refuse);
             buttons.Controls.Add(approve);
+            HoldBack(approve);
             footer.Controls.Add(buttons, 1, 0);
             layout.Controls.Add(footer);
 
@@ -704,7 +704,11 @@ namespace KeePassGate.Ui
                     return;
                 }
 
-                Decide(PairingDecision.Refused, null);
+                if (e.CloseReason != CloseReason.WindowsShutDown)
+                {
+                    Decide(PairingDecision.Refused, null);
+                }
+
                 Abandon();
             });
         }

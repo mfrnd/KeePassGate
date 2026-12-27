@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The pieces the two choosers over KeePass's main window are built of, the authority's and
-    /// the store's, so that the second adds no copy of the first: a line of text held to the
-    /// dialog's width, a list in details view, its columns in shares of that width, and its
-    /// height, estimated and then measured.
+    /// The pieces the plugin's own dialogs with a list are built of, so that none holds a copy of
+    /// another: a line of text held to the dialog's width, a list in details view, its columns in
+    /// shares of that width, and its height, estimated and then measured.
     /// </summary>
     internal static class ChooserParts
     {
@@ -33,10 +33,40 @@ namespace KeePassGate.Ui
             return label;
         }
 
-        /// <summary>A list in details view, a row selected at a time, as wide as the dialog's text.</summary>
+        /// <summary>
+        /// The two buttons that end a dialog, at the right edge of the widest line above, in a
+        /// column that flows downward.
+        /// </summary>
+        public static FlowLayoutPanel ButtonRow(string name, Button accept, Button cancel, int gap)
+        {
+            var row = new FlowLayoutPanel
+            {
+                Name = name,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                Margin = new Padding(0),
+                Anchor = AnchorStyles.Right
+            };
+
+            foreach (var button in new[] { accept, cancel })
+            {
+                button.AutoSize = true;
+                button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+                button.Margin = new Padding(0, 0, button == cancel ? 0 : gap, 0);
+                row.Controls.Add(button);
+            }
+
+            return row;
+        }
+
+        /// <summary>
+        /// A list in details view, a row selected at a time, as wide as the dialog's text, whose
+        /// rows' tooltips stay as long as every other tooltip of the plugin's.
+        /// </summary>
         public static ListView NewList(string name, string accessibleName, int wrap)
         {
-            return new ListView
+            var list = new ListView
             {
                 Name = name,
 
@@ -48,6 +78,8 @@ namespace KeePassGate.Ui
                 HideSelection = false,
                 Width = wrap
             };
+            Tooltips.OfRows(list);
+            return list;
         }
 
         /// <summary>
@@ -67,6 +99,22 @@ namespace KeePassGate.Ui
             {
                 list.Columns.Add(headings[i], room * shares[i] / total);
             }
+        }
+
+        /// <summary>
+        /// A client's row: its name, its profiles, when it was admitted and its last request, with
+        /// the name and each profile whole in the tooltip.
+        /// </summary>
+        public static ListViewItem ClientRow(ChoiceClient client, bool lastSeenKnown)
+        {
+            var row = new ListViewItem(client.Name)
+            {
+                ToolTipText = Tooltips.OnARow(client.Name, client.Profiles.Select(profile => "Profile " + profile))
+            };
+            row.SubItems.Add(string.Join(", ", client.Profiles));
+            row.SubItems.Add(Moments.OnScreen(client.Admitted));
+            row.SubItems.Add(AuthorityChooserForm.LastRequest(client, lastSeenKnown));
+            return row;
         }
 
         /// <summary>

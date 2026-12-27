@@ -905,7 +905,7 @@ namespace KeePassGate.Authority
         /// <remarks>
         /// **Never Compact store**: a write past the line compacts first, `CompactActs.Planned`,
         /// so a write refused for its room is a write a compaction gives no room, as a store with
-        /// no item left, which keeps every item.
+        /// no item left and no statement of a certificate taken away to move.
         /// </remarks>
         internal static string NoRoomFor(StoreReading reading)
         {

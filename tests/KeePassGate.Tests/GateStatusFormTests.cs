@@ -107,7 +107,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_gate_that_could_not_bind_says_why_and_that_only_a_restart_changes_it()
+        public void A_gate_that_could_not_bind_says_why_and_what_mends_it()
         {
             // The port is taken once, at startup, so a refusal lasts the whole session. A line
             // saying the log knows why is a line asking somebody to go and look for something they
@@ -115,7 +115,10 @@ namespace KeePassGate.Tests
             var down = new Gate(false, 0) { Refusal = "127.0.0.1:51100 could not be taken: in use" };
 
             Assert.That(GateStatusForm.Advice(down), Does.Contain("could not be taken"));
-            Assert.That(GateStatusForm.Advice(down), Does.Contain("started again"));
+            Assert.That(
+                GateStatusForm.Advice(down),
+                Does.Contain("Choose another port here, or free this one, and start KeePass again."),
+                "a restart alone meets a port that is still taken");
         }
 
         [Test]
@@ -133,7 +136,7 @@ namespace KeePassGate.Tests
             Assert.That(advice, Does.StartWith(refused));
             Assert.That(advice, Does.Contain("KEEPASSGATE_PORT").And.Contain("\"80\""));
             Assert.That(advice, Does.Contain("1024").And.Contain("65535"));
-            Assert.That(advice, Does.Contain("started again"));
+            Assert.That(advice, Does.Contain("start KeePass again"));
             Assert.That(GateStatusForm.Facts(down, null)[0].Value, Does.StartWith("no"));
         }
 
@@ -147,8 +150,7 @@ namespace KeePassGate.Tests
 
             var advice = GateStatusForm.Advice(down);
 
-            Assert.That(advice, Does.Contain("settings"));
-            Assert.That(advice, Does.Contain("still works"));
+            Assert.That(advice, Does.Contain("Everything else still works"));
         }
 
         [Test]
@@ -256,6 +258,52 @@ namespace KeePassGate.Tests
                 Assert.That(said, Does.Contain("not remembered"));
                 Assert.That(said, Does.Contain("the configuration is read only"));
             }
+        }
+
+        [Test]
+        public void An_OK_refused_leaves_the_window_open_and_an_OK_taken_closes_it()
+        {
+            foreach (var refusal in new[] { "the configuration is read only", null })
+            {
+                using (var window = new GateStatusForm(Listening(45678), null, port => refusal, 45678))
+                {
+                    window.ChosenPort = 52000;
+                    window.CreateControl();
+
+                    Press(ControlTree.FindByName<Button>(window, GateTab.StatusOkButtonName));
+
+                    Assert.That(window.DialogResult, Is.EqualTo(refusal == null ? DialogResult.OK : DialogResult.None));
+                }
+            }
+        }
+
+        [Test]
+        public void The_window_opens_on_the_port_box_disabled_only_where_nothing_takes_a_port()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678))
+            using (var reading = new GateStatusForm(Listening(45678), null))
+            {
+                Assert.That(window.ActiveControl.Name, Is.EqualTo(GateTab.StatusPortBoxName));
+                Assert.That(window.ActiveControl.Enabled, Is.True);
+                Assert.That(ControlTree.FindByName<NumericUpDown>(reading, GateTab.StatusPortBoxName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
+        public void The_box_starts_on_the_port_in_use_where_the_next_start_takes_none()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 0))
+            {
+                Assert.That(window.ChosenPort, Is.EqualTo(45678));
+            }
+        }
+
+        /// <summary>A click on a button of a window nobody showed.</summary>
+        private static void Press(Button button)
+        {
+            typeof(Button)
+                .GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(button, new object[] { System.EventArgs.Empty });
         }
 
         [Test]
@@ -476,12 +524,37 @@ namespace KeePassGate.Tests
             }
         }
 
+        [TestCase("45700.6")]
+        [TestCase("45700.5")]
+        [TestCase("45701.4")]
+        public void A_fraction_typed_is_taken_as_the_box_shows_it(string typed)
+        {
+            var taken = 0;
+            using (var window = new GateStatusForm(
+                Listening(45678), null,
+                port =>
+                {
+                    taken = port;
+                    return null;
+                },
+                0))
+            {
+                var box = ControlTree.FindByName<NumericUpDown>(window, GateTab.StatusPortBoxName);
+                box.Value = decimal.Parse(typed, System.Globalization.CultureInfo.InvariantCulture);
+
+                window.Keep();
+
+                Assert.That(box.Text, Is.EqualTo("45701"));
+                Assert.That(taken, Is.EqualTo(45701));
+            }
+        }
+
         [Test]
-        public void It_ends_in_OK_and_Cancel_where_every_other_dialog_puts_them()
+        public void It_ends_in_OK_and_Cancel_as_a_settings_dialog_does()
         {
             // Apply and Close said between them that the setting was already live and that leaving
             // was free, and a pair of buttons in the bottom right corner of a dialog is read as
-            // saying neither. Every other window this plugin shows is OK and Cancel.
+            // saying neither. This is a settings window, so it ends as KeePass's own do.
             using (var window = new GateStatusForm(Listening(45678), null, Takes, 0))
             {
                 var ok = ControlTree.FindByName<Button>(window, GateTab.StatusOkButtonName);
@@ -493,7 +566,7 @@ namespace KeePassGate.Tests
                 Assert.That(window.AcceptButton, Is.SameAs(ok), "Enter takes what is in the box");
                 Assert.That(window.CancelButton, Is.SameAs(cancel), "Escape leaves it alone");
 
-                Assert.That(ok.DialogResult, Is.EqualTo(DialogResult.OK));
+                Assert.That(ok.DialogResult, Is.EqualTo(DialogResult.None), "only a port taken closes the window");
                 Assert.That(cancel.DialogResult, Is.EqualTo(DialogResult.Cancel));
 
                 // Cancel on the outside, OK beside it, which is the order Windows uses and the

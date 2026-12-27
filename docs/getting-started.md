@@ -122,10 +122,11 @@ revoked on the [clients page](clients.md).
 
 **If the port cannot be taken**, nothing listens for the whole of that run of KeePass. Another
 program or a second KeePass holds the port, or Windows has reserved it. The plugin states so when it
-starts and this window repeats it, with the reason. Everything else still works: settings,
-authorities and profiles can all be changed, and they are waiting for the next start along with the
-port. But no client can connect until the port is free or another is chosen, and KeePass is started
-again.
+starts and this window repeats it, with the reason. No client can connect until the port is freed or
+another port is chosen on this window, and KeePass is started again. Access permissions as the
+reason mean a port that Windows has reserved or that another program holds for itself, and another
+port is the way out there. Everything else still works: settings, authorities and profiles can all
+be changed.
 
 **A port can come from the environment instead**, as `KEEPASSGATE_PORT`, which is read when KeePass
 starts and only when no port has been chosen on this window. It has to name a port from 1024 to
@@ -385,31 +386,28 @@ the edit reaches. A store that has no room left is not stopped but [full](#when-
 
 ![The Certificate Authority page over a stopped store](images/store-stopped.png)
 
-**Seal store again**, in the place of **Recreate authority**, lifts the stop. It opens a window
-listing what the deletion records show as deleted, a row for each: what kind of thing it was, what
-it was about, and what sealing makes of it. A rule, a switch or an answer to a renewal whose version
-was lost is written again as granting nothing, so that nothing arrives that the lost version held
-back; a group that was a recycle bin stays out of reach until it is released on the Store page; a
-revocation, a retirement, a removal of a name or a certificate taken away known by its deletion
-record alone stays in force and is restated; an entry that no longer passes is deleted; and a
-summary entry deleted is named as replaced. The database can lose every mention of the client, the
-authority, the name or the certificate a decision was about. Its row then reads **a client named
-nowhere**, **an authority named nowhere**, **a name held nowhere** or **a certificate named
-nowhere**, with its deletion records in the row's tooltip. The decision is restated all the same: a
-copy from before it that brings the client, the authority, the name or the certificate back finds it
-refused. A rule or an answer that refuses until set again is set
-again in the grant editor or lifted on the Clients page. The window counts what the seal keeps: the
-authorities, the clients, the profile names, the ruled nodes and the standing answers.
+**Seal store again**, in the place of **Recreate authority**, lifts the stop. It opens a window that
+names the reason and lists every entry known to be lost, with the group, entry or client it belongs
+to and its state after sealing. The row's tooltip shows long names whole, and the identifiers of the
+deletion records. A lost rule grants nothing until it is set again in the grant editor, and a lost
+switch refuses every profile not named until it is set again there. Renewals whose answer was lost
+are refused until they are allowed again on the Clients page. A group that was a recycle bin stays
+hidden from clients until it is released on the Store page. A revocation, a retirement, a removal of
+a profile or a certificate taken away stays in force, also where the client, the authority, the
+profile or the certificate is **Not in this database** any more: a copy that brings it back finds it
+refused. A damaged entry is deleted, and a deleted summary entry is replaced by a new one. The last
+line counts everything the seal keeps.
 
 ![The window Seal store again opens](images/seal-again.png)
 
-**Entries deleted with no deletion record cannot be shown**, and the window states it: sealing
-makes the state shown the state, in this copy and in every copy that takes the file in. So the
+**Entries deleted without a deletion record are missing from the list**, and the window states it:
+sealing accepts the current state, in this copy and in every copy synchronized with it. So the
 Clients and Profiles pages, which read the store as the seal leaves it from the press on, and the
 grant editor are worth reading before **OK**: a client back on the list that was revoked, or a name
 back that was removed, is a decision that was lost with no record, and can be taken away again on
 the same dialog. **Seal again** in the window holds the seal, like every other press on the tab, and
-the settings dialog's **OK** writes it, with whatever else the dialog holds, in a single write;
+the settings dialog's **OK** writes it, with whatever else the dialog holds, in a single write, over
+the store as it stands then, with anything a synchronize brought in since;
 **Cancel** on either takes it away. The gate answers `stopped` until **OK**. The audit records the
 seal, [Sealing the store again](audit.md#sealing-the-store-again).
 
@@ -423,21 +421,18 @@ key would be deleted by the seal's own write. **Start store again** is the way o
 
 **The ledger of replaced entries is an entry of the plugin's group as well.** Deleted for good, it
 stops the store in this copy and in every copy its deletion record reaches, and the seal's window
-then lists it as **Ledger of replaced entries**, lost, with how many deletion records of summary
-entries that nothing else answers sealing takes as the plugin's own, which a summary entry deleted
-by hand in another copy since cannot be told from. **The ledger also names the earlier versions of
-every rule**, which keeps what each later change of a rule writes short. Lost, it leaves the
-deletion records of those versions answered by nothing, and every rule they tell of refuses: the
-window lists it a second time, with how many such deletion records there are and **N rules grant
-nothing until set again**. Sealing takes none of them as the plugin's own, since a version deleted
-by hand cannot be told from them, and writes each of those rules as granting nothing, listed as a
-rule of its own below. Each grants nothing from then on, until it is set again in the grant editor,
-which puts it back in force at once. The ledger names earlier answers to renewals and earlier
-records of recycle bins as well. These are not among the N rules, and each has a row of its own
-below: the renewal is refused until it is allowed again on the Clients page, and the recycle bin
-stays out of reach. A ledger deleted with no deletion record has no row, and the rules it answered
-for are listed
-each as a rule of its own all the same.
+then lists it as **List of replaced entries**. Sealing takes every deleted summary entry as
+replaced by the plugin, since a summary entry deleted by hand in another copy cannot be told apart
+from those. **The ledger also names the earlier versions of every rule**, which keeps what each
+later change of a rule writes short. Lost, it leaves the deletion records of those versions answered
+by nothing, and every rule they tell of refuses, each with a row of its own in the window. Sealing
+takes none of them as the plugin's own, since a version deleted by hand cannot be told from them,
+and writes each of those rules as granting nothing. Each grants nothing from then on, until it is
+set again in the grant editor, which puts it back in force at once. The ledger names earlier answers
+to renewals and earlier records of recycle bins as well, and each of these has a row of its own too:
+the renewals are refused until they are allowed again on the Clients page, and the group stays
+hidden from clients until it is released on the Store page. A ledger deleted with no deletion record
+has no row, and the rules it answered for are listed each as a rule of its own all the same.
 
 ## When the store is full
 
@@ -618,11 +613,12 @@ back: stopped, held by more than one store key, or written by an earlier or a la
 first, with **No** as the default, and names the cost: every client has to be paired again, and
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried
-over, and no command takes it back. The entries of the earlier store stay in the database, passed
-over, its authority's private key among them, and the new store goes into a group of its own beside
-them. The new store records the database's recycle bin, and makes the bin where the database uses a
-recycle bin and has no bin yet, as Create does; a group that the earlier store recorded as a former
-bin is served again, so empty or delete it.
+over. **Choose store** on the Store page can keep an earlier store again, unless that store is
+stopped, outdated or full. The entries of the earlier store stay in the database, passed over, its
+authority's private key among them, and the new store goes into a group of its own beside them. The
+new store records the database's recycle bin, and makes the bin where the database uses a recycle
+bin and has no bin yet, as Create does; a group that the earlier store recorded as a former bin is
+served again, so empty or delete it.
 
 **Yes** holds the start, like every other press on the tab: the pages read the new store from the
 press on, its authority and no client, and no invitation is handed out until **OK**. Every other
@@ -637,9 +633,10 @@ the start, [Starting the store again](audit.md#starting-the-store-again).
 **The earlier store is stopped, not deleted.** Should the entry that holds the new store's key be
 lost, deleted for good or edited until no version of it passes, the earlier store is not served
 again: it reads **The store of this database is stopped.**, and **Seal store again** lists it as
-set aside by a start, under a key found nowhere. Sealing it keeps the earlier store, with its
-clients and its rules as they were before the start; should the new key come back by a merge, both
-stores stand and nothing is served until a store is kept or started again.
+**Record of a replaced store**, with the key that is gone. A store set aside by **Keep this store**
+reads the same once the store kept is lost. Sealing it keeps the earlier store, with its clients and
+its rules as they were before the start; should the new key come back by a merge, both stores stand
+and nothing is served until a store is kept or started again.
 
 ## When a database holds more than one store
 
@@ -672,11 +669,17 @@ at the next open, unlock or save of that database. When the store kept holds sev
 the question of which authority to keep follows. The audit records the answer, [Keeping a
 store](audit.md#keeping-a-store).
 
+**At 32 store keys no start is offered any more, and past 32 nothing is asked either**: the
+Certificate Authority page counts the keys, and the entries that brought them have to be deleted
+first.
+
 **A store set aside can be kept again later.** The Store page of the KPG tab counts the store keys
 found and those set aside wherever there is more than one, and **Choose store** opens the same
 dialog over every key found. Keeping a store set aside sets the store that stands aside in its turn,
 and is held for **OK** like every other press: no code is handed out until then, and **Start store
-again** and **Seal store again** wait for **Cancel**. A keep that another copy's answer made moot by
+again** and **Seal store again** wait for **Cancel**. **Choose store** is refused while another
+change made on the same dialog waits: a client revoked or a name removed belongs to the store it was
+changed in, so press **OK** and open the dialog again first. A keep that another copy's answer made moot by
 the time of **OK** is left out, and the log names it.
 
 ## Locking while a program writes

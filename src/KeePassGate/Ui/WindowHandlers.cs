@@ -13,9 +13,8 @@ namespace KeePassGate.Ui
     /// them wherever KeePass pumps messages, which includes the middle of KeePass's own save and
     /// its lock: a click, a timer's tick or a repaint is handled there as readily as anywhere. An
     /// exception escaping one reaches WinForms' own dialog, which inside such work holds every lock
-    /// off while the gate goes on serving reads. So every handler on the Tools window, the approval
-    /// dialogs, the question of a day, the authority chooser and the KPG pages with their pickers
-    /// and menus runs through here.
+    /// off while the gate goes on serving reads. So every handler on a window or a page of this
+    /// plugin's own, their pickers and menus among them, runs through here.
     ///
     /// What a handler names it still catches itself and puts on its window. What reaches here is a
     /// defect, and the handler's work stops where the defect was, with the window left standing.

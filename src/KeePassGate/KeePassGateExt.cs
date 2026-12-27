@@ -296,8 +296,8 @@ namespace KeePassGate
 
                 using (var window = new GateStatusForm(_listener, _incidents, ChangePort, Wanted()))
                 {
-                    // KeePass's main window held disabled under it, as under every dialog of the
-                    // plugin's: `WindowEnabling` gives the reason.
+                    // KeePass's main window held disabled under it: `WindowEnabling` gives the
+                    // reason.
                     var main = _pluginHost == null ? null : _pluginHost.MainWindow;
                     WindowEnabling.ShowDialog(window, null, main);
 
@@ -511,7 +511,7 @@ namespace KeePassGate
                 // that would take the write back is open, and has to have been watching from the
                 // start to know whether one is.
                 _windows = new GlobalWindowManagerWindows();
-                _groupDialogs = new GroupDialogs(_windows, _incidents, _log);
+                _groupDialogs = new GroupDialogs(_windows, _incidents, _log) { WorkEnded = _admissions.Raise };
 
                 if (!_groupDialogs.Start())
                 {
@@ -554,7 +554,9 @@ namespace KeePassGate
                         {
                             // The chooser on the tab reads the file the audit opened, as the
                             // chooser over the main window does.
-                            AuditPath = () => _audit == null ? null : _audit.Path
+                            AuditPath = () => _audit == null ? null : _audit.Path,
+                            Saving = () => _writer.Saving,
+                            Listening = () => _listener != null && _listener.IsListening
                         },
                         _log,
                         KeePassContract.DatabaseSettingsTabControlName,
@@ -1001,7 +1003,7 @@ namespace KeePassGate
             // work of its own, asked as the writer asks it before a write.
             var watch = _groupDialogs;
             var prompt = new PairingApprovalPrompt(
-                ui, _targets.Serving, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
+                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
             {
                 Messages = new FreeMessage(
                     mainWindow,
@@ -1135,9 +1137,9 @@ namespace KeePassGate
                         new MessageBoxPrompt().Tell(
                             GateName.Full,
                             refused + Environment.NewLine + Environment.NewLine
-                            + "No client can connect until KeePass is started again. Everything else "
-                            + "works as usual: settings, authorities and profiles can all be changed, "
-                            + "and the gate takes the port it is set to at the next start.");
+                            + "No client can connect. Choose another port in the " + GateName.Full + " window "
+                            + "under Tools, or free this one, and start KeePass again. Everything else "
+                            + "works as usual.");
                     },
                     error => Report(unsaid, error));
             }

@@ -157,6 +157,17 @@ namespace KeePassGate.Authority
         /// </summary>
         public static readonly TimeSpan Backdate = TimeSpan.FromMinutes(5);
 
+        /// <summary>
+        /// When an authority was made, rather than when it starts to be valid: the backdating
+        /// taken off, or its own start where a certificate from outside starts at the last moment
+        /// a `DateTime` holds.
+        /// </summary>
+        public static DateTime MadeAt(System.Security.Cryptography.X509Certificates.X509Certificate2 authority)
+        {
+            var valid = authority.NotBefore;
+            return valid > DateTime.MaxValue - Backdate ? valid : valid + Backdate;
+        }
+
         private readonly Func<DateTimeOffset> _clock;
 
         public AuthorityIssuer()

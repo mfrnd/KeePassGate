@@ -891,7 +891,12 @@ namespace KeePassGate.Host.Tests
                             foreach (var grouping in new[] { AssignmentGrouping.Client, AssignmentGrouping.Profile })
                             {
                                 list.Fill(new AdmissionListing(records, !unreadable), reaches, named, now);
-                                list.SelectGroup(grouping, null);
+
+                                // A group with no line, so that the line telling so is on the page.
+                                list.SelectGroup(grouping, string.Empty);
+                                var missing = grouping == AssignmentGrouping.Client
+                                    ? AssignmentList.ClientMissingText
+                                    : AssignmentList.ProfileMissingText;
                                 list.PerformLayout();
 
                                 var grid = ControlTree.FindByName<DataGridView>(list, AssignmentList.ListName);
@@ -929,7 +934,7 @@ namespace KeePassGate.Host.Tests
                                 Assert.That(cut, Is.Empty, what + ": " + string.Join("; ", cut));
                                 Assert.That(grid.Height, Is.GreaterThanOrEqualTo(MinimumListHeight),
                                     what + " leaves the list " + grid.Height + " pixels, which is not a list.");
-                                Assert.That(list.Stated, Is.EqualTo(unreadable ? ClientList.UnreadableText : null));
+                                Assert.That(list.Stated, Is.EqualTo(unreadable ? ClientList.UnreadableText : missing));
                             }
                         }
                     }

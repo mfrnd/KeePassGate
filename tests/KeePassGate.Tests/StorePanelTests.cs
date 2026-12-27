@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -88,6 +89,38 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_table_s_gaps_are_the_page_s_scaled_ones()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            using (var panel = NewPanel())
+            {
+                panel.Scale(new SizeF(2F, 2F));
+                Front(panel);
+
+                Assert.That(ControlTree.FindByName<Label>(panel, "KpgFactItemsLabel").Margin.Right, Is.EqualTo(Spacing.Gap * 2));
+            }
+        }
+
+        [Test]
+        public void A_row_drawn_again_leaves_no_tooltip_behind_for_the_label_it_replaced()
+        {
+            StoreSeeds.Authority(_database.Store);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                var store = ControlTree.FindByName<StorePanel>(panel, "KpgStoreColumn");
+                var replaced = ControlTree.FindByName<Label>(panel, "KpgFactItemsLabel");
+                Assert.That(store.Tips.GetToolTip(replaced), Is.Not.Empty);
+
+                store.Show(StorePanel.Longest());
+
+                Assert.That(replaced.IsDisposed, Is.True);
+                Assert.That(store.Tips.GetToolTip(replaced), Is.Empty);
+            }
+        }
+
+        [Test]
         public void Each_row_of_the_table_states_what_it_counts_in_its_tooltip_on_its_name_and_its_value()
         {
             StoreSeeds.Authority(_database.Store);
@@ -111,7 +144,7 @@ namespace KeePassGate.Tests
                 {
                     "KpgFactItems",
                     "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store "
-                    + "leaves them as they are.",
+                    + "moves the statements of certificates taken away into a record of their own and keeps every other item.",
                 },
                 new[] { "KpgFactEntries", "Entries of the database that hold the store's strings." },
                 new[] { "KpgFactDeletionRecords", "Deletion records the database holds, which KeePass keeps for good." },
@@ -126,6 +159,7 @@ namespace KeePassGate.Tests
                         var cell = ControlTree.FindByName<Label>(panel, row[0] + end);
                         Assert.That(cell, Is.Not.Null, "no cell called " + row[0] + end);
                         Assert.That(Tip(panel, cell), Is.EqualTo(Tooltips.Wrapped(row[1])), row[0] + end);
+                        Assert.That(cell.AccessibilityObject.Help, Is.EqualTo(row[1]), "read by a screen reader");
                     }
                 }
             }
@@ -639,7 +673,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_store_full_for_want_of_an_item_is_headed_full_and_withholds_Compact_store_with_why()
         {
-            // A compaction keeps every item, so it gives no room to a store with no item left.
+            // A compaction moves no item here, so it gives no room to a store with no item left.
             StoreRecords.NearlyFullOfItems(_database.Records, 1);
             StoreSeeds.Revoke(_database.Store, new string('c', 64));
             using (var reading = _database.Store.Read())
@@ -739,7 +773,7 @@ namespace KeePassGate.Tests
                 Front(panel);
                 Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is " + word + "."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(help)));
-                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Line(panel).Text, Is.EqualTo(word == StoreWords.Outdated ? "Updating the plugin lifts this." : string.Empty));
                 Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False);
             }

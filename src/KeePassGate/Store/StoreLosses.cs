@@ -115,19 +115,20 @@ namespace KeePassGate.Store
     /// **Every condition that holds, and not the first alone**, which the reading's own reason,
     /// naming the first, does not give: the page tells a stop the seal lifts from a store with no
     /// room, which it does not, whatever condition comes first, and the seal is composed from every
-    /// loss the listing holds, of whichever condition. The dialog's first line is the reading's
-    /// reason, and its rows are the losses.
+    /// loss the listing holds, of whichever condition.
     ///
     /// **What a deletion record alone states is told apart**: a revocation, a retirement, a
     /// removal and a certificate taken away in force only by a deletion record, which the union
-    /// of `STORE.md` §623 step 2 keeps in force and the seal's summary entry restates, so that the
-    /// dialog can show what was deleted with a record and what the seal restates; and apart from
-    /// those, a revocation, a retirement and a removal whose subject the file names nowhere, which
-    /// the seal's summary entry restates by an item with no subject, `STORE.md` §611.
+    /// of `STORE.md` §623 step 2 keeps in force and the seal restates, so that the dialog can show
+    /// what was deleted with a record and what the seal restates; and apart from those, the same
+    /// four about a subject the file names nowhere. The seal's summary entry restates a
+    /// revocation, a retirement and a removal, by an item with no subject where the file names
+    /// none, and the seal's ledger carries a certificate taken away, `STORE.md` §611.
     ///
-    /// **A store a start stopped is told apart**: a keep record under the store key that names a
-    /// key found nowhere and that no summary entry restates is the stop a start wrote, `STORE.md`
-    /// §632, listed with the key it names, so that the dialog can show the store set aside.
+    /// **A store set aside is told apart**: a keep record under the store key that names a key
+    /// found nowhere and that no summary entry restates is the stop a start or a store kept wrote,
+    /// `STORE.md` §632 and §649, listed with the key it names, so that the dialog can show the
+    /// store set aside.
     ///
     /// **Pure**: it reads the reading and nothing else, and hashes nothing, everything having been
     /// worked out as the reading was made.
@@ -137,9 +138,6 @@ namespace KeePassGate.Store
         private StoreLosses()
         {
         }
-
-        /// <summary>The reading's reason for its state, which names the first condition only.</summary>
-        public string Reason { get; private set; }
 
         /// <summary>Every condition of `STORE.md` §624 the store fails, and its room, in that order.</summary>
         public IReadOnlyList<StoreStop> Stops { get; private set; }
@@ -186,7 +184,9 @@ namespace KeePassGate.Store
         /// <summary>
         /// The revocations, the retirements and the removals of names a deletion record alone
         /// tells of whose subject the file names nowhere, each with every deletion record that
-        /// tells of it, by kind and then by what the seal's item holds of it.
+        /// tells of it, by kind and then by what the seal's item holds of it. The certificates
+        /// taken away of that sort come after them, each by its own deletion record, which the
+        /// seal's ledger carries.
         /// </summary>
         public IReadOnlyList<StoreUnnamed> Unnamed { get; private set; }
 
@@ -200,14 +200,10 @@ namespace KeePassGate.Store
         public IReadOnlyList<StoreLoss> Lost { get; private set; }
 
         /// <summary>
-        /// The deletion records of versions among what <see cref="Lost"/> lists, each once,
-        /// ascending: a version present that refuses its object, beside its own deletion record
-        /// or restated otherwise, `STORE.md` §617, is among them only by that deletion record.
+        /// Whether a deletion record tells of everything listed, so that none of it is about an
+        /// entry the file still holds: a stop, damage, or a version that differs from its item.
         /// </summary>
-        public IReadOnlyList<string> VersionDeletions { get; private set; }
-
-        /// <summary>The objects of <see cref="Lost"/> that refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
-        public IReadOnlyList<string> LostToDeletions { get; private set; }
+        public bool DeletedAlone { get; private set; }
 
         /// <summary>
         /// Every object the deletion record of a damaged version would make refuse once the seal
@@ -228,16 +224,10 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> LedgerDeletions { get; private set; }
 
         /// <summary>
-        /// How many deletion records of summary entries the seal takes as the plugin's own because
-        /// the ledger was lost: those <see cref="Heads"/> lists where a summary entry is in force,
-        /// none otherwise, and none where <see cref="LedgerLost"/> is false.
-        /// </summary>
-        public int TakenAsOwn { get; private set; }
-
-        /// <summary>
-        /// Every stop a start wrote under the store key, `STORE.md` §632: a keep record that no
-        /// summary entry restates and that names a key found nowhere, each its identifier and the
-        /// name of the key it names, by identifier. The seal keeps this store over each.
+        /// Every stop a start or a store kept wrote under the store key, `STORE.md` §632: a keep
+        /// record that no summary entry restates and that names a key found nowhere, each its
+        /// identifier and the name of the key it names, by identifier. The seal keeps this store
+        /// over each.
         /// </summary>
         public IReadOnlyList<KeyValuePair<string, string>> SetAside { get; private set; }
 
@@ -259,7 +249,6 @@ namespace KeePassGate.Store
                 .ToLookup(version => version.Object, StringComparer.Ordinal);
             var losses = new StoreLosses
             {
-                Reason = reading.Reason,
                 Damaged = reading.Damaged,
                 Heads = inForce.HeadsInForce.Count > 0
                     ? inForce.LostHeads
@@ -287,15 +276,13 @@ namespace KeePassGate.Store
                 LedgerDeletions = inForce.LostLedgers,
                 LedgerLost = inForce.LostLedgers.Count > 0 || reading.Damaged.Any(damaged => damaged.Kind == StoreKinds.Replaced),
             };
-            losses.TakenAsOwn = losses.LedgerLost && inForce.HeadsInForce.Count > 0 ? inForce.LostHeads.Count : 0;
-            var deleted = reading.Deleted;
-            Func<string, bool> isDeleted = hex =>
-            {
-                StoreId identifier;
-                return StoreId.TryParse(hex, out identifier) && deleted.Contains(identifier);
-            };
-            losses.VersionDeletions = Ascending(losses.Lost.SelectMany(loss => loss.Lost).Where(isDeleted).Distinct(StringComparer.Ordinal));
-            losses.LostToDeletions = losses.Lost.Where(loss => loss.Lost.Any(isDeleted)).Select(loss => loss.Object).ToList();
+            losses.DeletedAlone = losses.SetAside.Count == 0
+                && losses.Damaged.Count == 0
+                && losses.Lost.SelectMany(loss => loss.Lost).All(hex =>
+                {
+                    StoreId identifier;
+                    return StoreId.TryParse(hex, out identifier) && reading.Deleted.Contains(identifier);
+                });
 
             var stops = new List<StoreStop>();
             if (inForce.HeadsInForce.Count == 0)
@@ -319,8 +306,8 @@ namespace KeePassGate.Store
 
             // Asked only where a summary entry is present, as the measured reading asked it: with
             // none, a record nothing restates is no loss of its own but the summary entry's. A
-            // stop a start wrote is a condition of its own wherever it is, since it is written to
-            // be restated by nothing.
+            // stop is a condition of its own wherever it is, since it is written to be restated by
+            // nothing.
             if (losses.SetAside.Count > 0 || (losses.NotRestated.Count > 0 && inForce.Heads.Count > 0))
             {
                 stops.Add(StoreStop.NotRestated);

@@ -34,7 +34,12 @@ namespace KeePassGate.Tests
         private const int WmKeyDown = 0x0100;
         private const int WmKeyUp = 0x0101;
         private const int WmChar = 0x0102;
+        private const int WmSysKeyDown = 0x0104;
         private const int WmSysChar = 0x0106;
+
+        /// <summary>The bit of a key message that Alt was down with it.</summary>
+        private const int AltContext = 1 << 29;
+
         private const int ExStyle = -20;
         private const int TopmostStyle = 0x00000008;
 
@@ -202,6 +207,143 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void For_its_first_second_Approve_takes_no_press_and_its_caption_tells_so()
+        {
+            // The dialog can come up where another stood, just after Approve on that was pressed:
+            // the second press of a double click would approve a request nobody read. Held back by
+            // a timer on the dialog's own loop, and waited out here.
+            using (var dialog = New())
+            {
+                var since = new System.Diagnostics.Stopwatch();
+                dialog.Shown += delegate { since.Start(); };
+                ShownHeldBack(dialog);
+
+                Assert.That(Approve(dialog).Enabled, Is.False);
+                Assert.That(Approve(dialog).Text, Is.EqualTo("Approve (cooldown...)"));
+                Approve(dialog).PerformClick();
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+
+                Assert.That(PumpUntil(() => Approve(dialog).Enabled, TimeSpan.FromSeconds(10)), Is.True);
+                Assert.That(since.Elapsed, Is.GreaterThanOrEqualTo(ApprovalDialog.HeldBack - TimeSpan.FromMilliseconds(50)));
+                Assert.That(Approve(dialog).Text, Is.EqualTo("Approve"));
+                Assert.That(Approve(dialog).Focused, Is.False, "enabling it takes no focus");
+            }
+        }
+
+        [TestCase(1f)]
+        [TestCase(1.25f)]
+        [TestCase(1.5f)]
+        [TestCase(2f)]
+        public void The_caption_of_Approve_changes_with_nothing_moved_and_nothing_cut(float scaling)
+        {
+            using (var font = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling))
+            using (var dialog = New(Timeout, font, "ops"))
+            {
+                ShownHeldBack(dialog);
+                var approve = Approve(dialog);
+                var row = approve.Parent.Parent.Controls.Cast<Control>().Concat(new Control[] { approve, Refuse(dialog) }).ToList();
+                var held = row.Select(control => control.Bounds).ToList();
+                var size = dialog.Size;
+                Assert.That(approve.Width, Is.GreaterThanOrEqualTo(TextRenderer.MeasureText(approve.Text, approve.Font).Width), "the caption is cut");
+                var edge = approve.Parent.Parent.ClientRectangle;
+                Assert.That(row.Take(2).All(control => edge.Contains(control.Bounds)), Is.True, "the row is cut");
+                Assert.That(row[0].Bounds.IntersectsWith(row[1].Bounds), Is.False, "the countdown and the buttons overlap");
+
+                dialog.EndHeldBack();
+                OffScreenForm.Pump();
+
+                Assert.That(row.Select(control => control.Bounds), Is.EqualTo(held));
+                Assert.That(dialog.Size, Is.EqualTo(size));
+                TestContext.Out.WriteLine(_kind + " at " + scaling + ": dialog " + dialog.ClientSize.Width + ", row " + edge.Width
+                    + ", countdown " + row[0].Width + ", buttons " + row[1].Width + ", Approve " + approve.Size);
+            }
+        }
+
+        [TestCase("Refuse")]
+        [TestCase("the box that closes the window")]
+        [TestCase("Enter")]
+        [TestCase("Escape")]
+        public void For_its_first_second_the_dialog_refuses_as_at_any_other_time(string by)
+        {
+            using (var dialog = New())
+            {
+                ShownHeldBack(dialog);
+                Assert.That(Approve(dialog).Enabled, Is.False, "Approve is not held back");
+
+                switch (by)
+                {
+                    case "Refuse":
+                        Refuse(dialog).PerformClick();
+                        break;
+                    case "the box that closes the window":
+                        TestNativeMethods.SendMessage(dialog.Handle, WmSysCommand, (IntPtr)ScClose, IntPtr.Zero);
+                        break;
+                    default:
+                        PressAny(ControlTree.FindByName<ComboBox>(dialog, GateTab.ApprovalLifetimeName), by == "Enter" ? Keys.Enter : Keys.Escape);
+                        break;
+                }
+
+                Assert.That(dialog.Visible, Is.False);
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.Refused));
+            }
+        }
+
+        [TestCase(Keys.Enter)]
+        [TestCase(Keys.Escape)]
+        public void For_its_first_second_an_open_list_takes_Enter_and_Escape_for_itself(Keys key)
+        {
+            using (var dialog = New())
+            {
+                ShownHeldBack(dialog);
+                var lifetime = ControlTree.FindByName<ComboBox>(dialog, GateTab.ApprovalLifetimeName);
+                lifetime.DroppedDown = true;
+                OffScreenForm.Pump();
+
+                PressAny(lifetime, key);
+
+                Assert.That(Approve(dialog).Enabled, Is.False, "the key came too late to measure");
+                Assert.That(lifetime.DroppedDown, Is.False, "the key closes the list");
+                Assert.That(dialog.Visible, Is.True);
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+            }
+        }
+
+        [TestCase(Keys.Alt | Keys.R)]
+        [TestCase(Keys.Space)]
+        public void For_its_first_second_no_other_key_presses_Refuse(Keys key)
+        {
+            using (var dialog = New())
+            {
+                ShownHeldBack(dialog);
+
+                PressAny(Refuse(dialog), key);
+
+                Assert.That(Approve(dialog).Enabled, Is.False, "the key came too late to measure");
+                Assert.That(dialog.Visible, Is.True);
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+            }
+        }
+
+        [Test]
+        public void Refuse_pressed_twice_refuses_two_requests_and_Approve_pressed_twice_approves_the_first_alone()
+        {
+            foreach (var approving in new[] { false, true })
+            {
+                using (var first = Shown())
+                using (var next = New())
+                {
+                    (approving ? Approve(first) : Refuse(first)).PerformClick();
+                    ShownHeldBack(next);
+                    (approving ? Approve(next) : Refuse(next)).PerformClick();
+
+                    Assert.That(Decision(first), Is.EqualTo(approving ? PairingDecision.Approved : PairingDecision.Refused));
+                    Assert.That(Decision(next), Is.EqualTo(approving ? PairingDecision.TimedOut : PairingDecision.Refused));
+                    Assert.That(next.Visible, Is.EqualTo(approving));
+                }
+            }
+        }
+
+        [Test]
         public void A_click_on_Approve_approves()
         {
             using (var dialog = Shown())
@@ -253,8 +395,8 @@ namespace KeePassGate.Tests
         {
             // The first box has the focus when the dialog is first activated, and a letter on it
             // reached the dialog's mnemonics without Alt, as on a button: "r" refused and spent the
-            // invitation, and "f" pressed Refresh. On a box it does nothing, and Space then toggles
-            // the box in front of the operator.
+            // invitation. On a box a letter does nothing, and Space then toggles the box in front
+            // of the operator.
             using (var dialog = Shown(New(Timeout, "ops", "reader")))
             {
                 var box = Focus(Profiles(dialog));
@@ -315,6 +457,9 @@ namespace KeePassGate.Tests
         /// <summary>What the window menu and the taskbar send straight to the window.</summary>
         private const int WmClose = 0x0010;
 
+        /// <summary>Windows asking every window whether the session may end.</summary>
+        private const int WmQueryEndSession = 0x0011;
+
         [TestCase(WmSysCommand, ScClose, "the close box, and Alt with F4")]
         [TestCase(WmClose, 0, "the window menu and the taskbar")]
         public void Dismissing_the_dialog_rather_than_answering_it_refuses(int message, int command, string how)
@@ -336,6 +481,20 @@ namespace KeePassGate.Tests
                 Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.Refused),
                     "somebody was at the screen, and what they did with " + how + " was refuse");
                 Assert.That(Standing(dialog), Is.Null, "refused once");
+            }
+        }
+
+        [Test]
+        public void A_dialog_Windows_closes_to_end_the_session_is_left_unanswered()
+        {
+            // A restart, a remote shutdown or a sign-out needs nobody at this dialog. KeePass
+            // closing its databases then withdraws the dialog, which has no answer yet.
+            using (var dialog = New())
+            {
+                TestNativeMethods.SendMessage(Windowed(dialog), WmQueryEndSession, IntPtr.Zero, IntPtr.Zero);
+
+                Assert.That(Decision(dialog), Is.EqualTo(PairingDecision.TimedOut));
+                Assert.That(dialog.Withdraw(databaseClosed: false), Is.True, "still unanswered");
             }
         }
 
@@ -440,9 +599,14 @@ namespace KeePassGate.Tests
         /// </summary>
         private ApprovalDialog New(TimeSpan timeout, params string[] profiles)
         {
+            return New(timeout, null, profiles);
+        }
+
+        private ApprovalDialog New(TimeSpan timeout, Font font, params string[] profiles)
+        {
             if (_kind == "pairing")
             {
-                return new PairingApprovalForm(PairingRequests.Shown(PairingRequests.Listing(profiles), profiles), timeout);
+                return new PairingApprovalForm(PairingRequests.Shown(PairingRequests.Listing(profiles), profiles), timeout, font);
             }
 
             var today = new DateTime(2026, 10, 3);
@@ -458,7 +622,7 @@ namespace KeePassGate.Tests
                     "127.0.0.1:60001",
                     null),
                 timeout,
-                null,
+                font,
                 today,
                 null);
         }
@@ -494,22 +658,43 @@ namespace KeePassGate.Tests
 
         private static ApprovalDialog Shown(ApprovalDialog dialog)
         {
-            Place(dialog);
-            dialog.Show();
-            OffScreenForm.Pump();
+            ShownHeldBack(dialog);
+            dialog.EndHeldBack();
             return dialog;
         }
 
+        /// <summary>The dialog shown where nobody sees it, in its first second.</summary>
+        private static void ShownHeldBack(ApprovalDialog dialog)
+        {
+            Place(dialog);
+            dialog.Show();
+            OffScreenForm.Pump();
+        }
+
+        private static void TickASecondOn(ApprovalDialog dialog)
+        {
+            var pairing = dialog as PairingApprovalForm;
+            if (pairing != null)
+            {
+                pairing.TickASecondOn();
+                return;
+            }
+
+            ((RenewalApprovalForm)dialog).TickASecondOn();
+        }
+
         /// <summary>
-        /// The dialog's window, forced into existence without the dialog being shown.
+        /// The dialog's window, forced into existence without the dialog being shown, with the
+        /// second the dialog is held back over.
         /// </summary>
         /// <remarks>
         /// A form with no window of its own is disposed by `Close` rather than closed by it, so
         /// nothing about closing such a form can be seen without this.
         /// </remarks>
-        private static IntPtr Windowed(Form dialog)
+        private static IntPtr Windowed(ApprovalDialog dialog)
         {
             dialog.CreateControl();
+            dialog.EndHeldBack();
 
             var window = dialog.Handle;
 
@@ -555,6 +740,11 @@ namespace KeePassGate.Tests
             return control;
         }
 
+        private static Button Refuse(Control dialog)
+        {
+            return ControlTree.FindByName<Button>(dialog, GateTab.RefuseButtonName);
+        }
+
         private static Button Approve(Control dialog)
         {
             var approve = ControlTree.FindByName<Button>(dialog, GateTab.ApproveButtonName);
@@ -580,6 +770,22 @@ namespace KeePassGate.Tests
         {
             var name = dialog is PairingApprovalForm ? GateTab.ApprovalProfilesListName : GateTab.RenewalProfilesListName;
             return ProfileRows.Boxes(ProfileRows.Table(dialog, name));
+        }
+
+        /// <summary>
+        /// A key, or a key with Alt as the message Windows makes of it, with the letter it types.
+        /// </summary>
+        private static void PressAny(Control control, Keys key)
+        {
+            if ((key & Keys.Alt) == Keys.None)
+            {
+                Press(control, key);
+                return;
+            }
+
+            // Posted for the loop to type the letter from, as a keyboard's own press is.
+            TestNativeMethods.PostMessage(control.Handle, WmSysKeyDown, (IntPtr)(int)(key & Keys.KeyCode), (IntPtr)AltContext);
+            OffScreenForm.Pump();
         }
 
         private static void Press(Control control, Keys key)

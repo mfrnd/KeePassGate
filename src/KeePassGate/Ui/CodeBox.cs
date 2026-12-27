@@ -41,6 +41,12 @@ namespace KeePassGate.Ui
 
         private string _placeholder = string.Empty;
 
+        public CodeBox()
+        {
+            // UI automation reads the help and not the description, which an empty box needs as well.
+            QueryAccessibilityHelp += (sender, e) => e.HelpString = AccessibleDescription;
+        }
+
         /// <summary>What the box shows in gray while it holds nothing, which is never its text.</summary>
         public string Placeholder
         {

@@ -121,7 +121,14 @@ namespace KeePassGate.Ui
         public TextLabel()
         {
             UseMnemonic = false;
+            QueryAccessibilityHelp += (sender, e) => e.HelpString = Help;
         }
+
+        /// <summary>
+        /// The text of the label's tooltip, without its breaks and marks, which UI automation reads
+        /// as the label's help text: a label takes no focus and answers nothing about a tooltip.
+        /// </summary>
+        internal string Help { get; set; }
 
         /// <summary>
         /// The text with a break put inside any word that will not fit the width on its own.

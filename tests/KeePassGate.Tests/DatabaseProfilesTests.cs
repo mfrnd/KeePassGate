@@ -205,7 +205,7 @@ namespace KeePassGate.Tests
 
             Assert.That(profiles.Remove("ops"), Is.Null);
 
-            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops is gone, so it grants nothing."));
+            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops grants nothing once OK is pressed."));
         }
 
         [Test]
@@ -287,7 +287,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_write_that_fails_with_a_long_message_is_answered_with_the_message_cut()
         {
-            // The page does not scroll, and the other two pages cut a foreign message the same way.
+            // The page does not scroll, and the other pages cut a foreign message the same way.
             var database = Serving(new FakeGateDatabase());
             database.Records.ThrowOnWrite = new InvalidOperationException(new string('m', 5000));
 
@@ -383,7 +383,7 @@ namespace KeePassGate.Tests
                 "the record is exactly what was approved");
             Assert.That(Counted(profiles.Clients(), "ops"), Is.EqualTo(2));
             Assert.That(profiles.LastRemoval, Is.EqualTo(
-                "The profile ops is gone, so it grants nothing. The rule naming it stays, inert. "
+                "The profile ops grants nothing once OK is pressed. The rule naming it stays, inert. "
                 + "2 clients still hold it."));
         }
 
@@ -508,7 +508,7 @@ namespace KeePassGate.Tests
 
             Assert.That(Counted(profiles.Rules(), "ops"), Is.Zero);
             Assert.That(profiles.Remove("ops"), Is.Null);
-            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops is gone, so it grants nothing."));
+            Assert.That(profiles.LastRemoval, Is.EqualTo("The profile ops grants nothing once OK is pressed."));
         }
 
         [Test]
@@ -685,6 +685,7 @@ namespace KeePassGate.Tests
             Assert.That(profiles.Remove("ops"), Does.Contain("No database"));
             Assert.That(Counted(profiles.Rules(), "ops"), Is.Zero);
         }
+
         /// <summary>
         /// Two records of one client, as a renewal leaves them until the older certificate is
         /// given up: the second carries the client key of the first.

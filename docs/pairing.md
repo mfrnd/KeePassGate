@@ -16,7 +16,8 @@ there is not.
 
 **It is dead while a profile change is waiting too**, for the same kind of reason and with the same
 remedy: press **OK**, open the dialog again, and hand out the code then. See
-[`access-control.md`](access-control.md).
+[`access-control.md`](access-control.md). No code is made while the gate is not listening either; the
+**KeePassGate (KPG)** window under **Tools** gives the reason.
 
 Open **File**, **Database Settings**, the **KPG** tab, and the **Clients** page. While no code is
 out, the box beside the button reads "No code is outstanding." in gray, which is not a code and
@@ -60,10 +61,10 @@ back a code made on it that nobody has used yet. After **OK** it stays good unti
 KeePass closes, and the page shows it counting down when the dialog is opened again. To take one
 back sooner, open the dialog, press **Renew invite** and then **Cancel**: the old code stops working
 when it is replaced, and Cancel takes back the new code. Adding or removing a profile on the
-**Profiles** page takes back a code made on the dialog too, since the list a program would be
-approved against is about to change, and a new code waits for **OK** and the dialog opened again. A
-code kept by an earlier **OK** is not the edit's to take back: it still pairs, and the page states
-so over the invite button. A code a program has already used stays used, and the client it admitted
+**Profiles** page takes back a code made on the dialog too, and so does a change to the authority,
+since what a program would be approved against is about to change, and a new code waits for **OK**
+and the dialog opened again. A code kept by an earlier **OK** is not taken back: it still pairs until
+**OK**, and the page states so over the invite button. A code a program has already used stays used, and the client it admitted
 is taken back by revoking it.
 
 **Send it over a second channel.** Anybody holding the code may ask to pair, and the answer to the
@@ -74,7 +75,10 @@ dialog below is the only thing standing there.
 When the program asks, KeePass raises this. It comes up in front without taking the keyboard from
 whatever was being typed into, and KeePass flashes on the taskbar: click the dialog to answer it.
 No key approves it. Enter and Escape refuse, and approving is a click on **Approve**, or Space once
-Tab has reached it.
+Tab has reached it. For the first second **Approve** is disabled and reads "Approve (cooldown...)":
+the dialog can come up where another stood, and a second click meant for that dialog would otherwise
+approve this request, unread. **Refuse**, Enter, Escape and closing the window refuse from the first
+moment, since refusing is the safe side, and no other key does anything in that second.
 
 ![The approval dialog while a client waits](images/pairing-approval.png)
 
@@ -126,9 +130,9 @@ A thin line parts each row from the next, and a long row scrolls as the rest do:
 left the table, the line under it is what tells where the next profile begins. Scroll to the end
 before approving: a program that wanted something past the tenth line would put it there. When
 **Refresh** makes the rows taller, the table grows with them, up to ten lines, and the dialog grows
-downward with it, **Refuse** and **Approve** lower by as much; Approve takes no press for a moment
-after a Refresh, so a click aimed at where it stood approves nothing. Rows a Refresh makes shorter
-leave the table as tall as it stood.
+downward with it, **Refuse** and **Approve** lower by as much; **Approve** takes no press for a
+second after a Refresh, so a click aimed at where it stood approves nothing. Rows a Refresh makes
+shorter leave the table as tall as it stood.
 
 **Approve adds a profile that this database does not name now and knows no removal of**, so that
 approval does two things: it admits the program, and it adds the name. It is shown because a
@@ -149,11 +153,11 @@ disabled **Refresh** shows "Refresh (F5)". F5 presses **Refresh** wherever the f
 **Refresh** shows the profiles as they stand, unchecks a row whose
 change makes approving do more and keeps every other check, highlights in light yellow each row
 whose entry under **Approve also** or **Regained by** it changed, with a tooltip stating what
-changed, and brings the first such row into view; **Approve** is
-enabled again a second later, and in that second no key does anything but Enter and Escape, which
-refuse as ever. A change that alters nothing the table shows enables nothing. While the database
-cannot be read, both buttons are disabled and beside **Refresh** the dialog reads "The database
-cannot be read for now.", and the next second reads again; where the plugin cannot read the
+changed, and brings the first such row into view; **Approve** is enabled a second later, and in
+that second no key but Enter and Escape does anything. A change that alters nothing the table shows
+enables nothing. While the database cannot be read, **Refresh** and **Approve** are
+disabled and beside **Refresh** the dialog reads "The database cannot be read for now.", and the next
+second reads again; where the plugin cannot read the
 database at all, it reads "The database cannot be read." until the dialog ends, with **Refuse**
 the only button
 enabled. A database that no longer serves this program's authority, as a second authority
@@ -258,10 +262,7 @@ only the clients changed, whether clients were added, removed, or added and remo
 contrast setting
 the row keeps the theme's background and its text takes the theme's link color. A profile left
 unchecked on the dialog before whose state did not change comes back unchecked with no highlight.
-**Approve on it takes no press for a second**
-after it comes up, since it comes up where the dialog before stood and a second click meant for
-that dialog would otherwise answer the dialog that came back, unread; Refuse can be pressed at
-once. Each profile Approve found removed that is still off the list reads
+Each profile Approve found removed that is still off the list reads
 **restores the profile**, even where no client holds it, and approving it writes the profile
 back. Refusing it is a refusal, and
 leaving it alone until it closes itself leaves the invitation unspent, as on any dialog. The program

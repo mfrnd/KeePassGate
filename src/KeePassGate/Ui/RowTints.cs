@@ -3,8 +3,8 @@ using System.Drawing;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The backgrounds that mark a row of a table, or a control beside a table, beyond what the row
-    /// tells in words: a change that waits for OK, and rows bound together.
+    /// The colors that mark a row of a table, or a control beside a table, beyond what the row
+    /// tells in words: a change that waits for OK, rows bound together, and a warning.
     /// </summary>
     /// <remarks>
     /// **The light yellow of a change is defined here and nowhere else**, so that every page of
@@ -39,6 +39,17 @@ namespace KeePassGate.Ui
 
         /// <summary>No color at all: every row keeps the background the table gives it.</summary>
         public static readonly RowTints None = new RowTints(Color.Empty, Color.Empty);
+
+        /// <summary>
+        /// The red of a warning's text and of the name of a client whose renewals stand refused,
+        /// 6.68 to 1 on the window's white, or empty under a high contrast setting, where a control
+        /// or a cell given no color of its own takes the setting's.
+        /// </summary>
+        /// <param name="highContrast">As for <see cref="For"/>.</param>
+        public static Color Warning(bool highContrast)
+        {
+            return highContrast ? Color.Empty : Color.Firebrick;
+        }
 
         private RowTints(Color changed, Color bound)
         {

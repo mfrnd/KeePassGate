@@ -131,6 +131,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_warning_is_red_and_in_the_theme_s_own_color_under_a_high_contrast_setting()
+        {
+            Assert.That(RowTints.Warning(false), Is.EqualTo(Color.Firebrick));
+            Assert.That(RowTints.Warning(true), Is.EqualTo(Color.Empty));
+        }
+
+        [Test]
         public void A_row_bound_and_changed_at_once_takes_the_light_yellow()
         {
             var sheet = Sheets.Of(Rules.Stored(("reader", "row:RL"), ("reader", "row:CRL"), ("reader", "row:R")), null);

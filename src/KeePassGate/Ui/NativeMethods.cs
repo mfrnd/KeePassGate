@@ -78,6 +78,12 @@ namespace KeePassGate.Ui
             return Kernel32.GetCurrentThread();
         }
 
+        internal static uint WaitForSingleObject(SafeWaitHandle handle, uint milliseconds)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            return Kernel32.WaitForSingleObject(handle, milliseconds);
+        }
+
         internal static bool SetThreadPriorityBoost(IntPtr thread, bool disable)
         {
             // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
@@ -98,6 +104,29 @@ namespace KeePassGate.Ui
             User32.SendMessage(edit, EmGetRect, IntPtr.Zero, ref area);
             return System.Drawing.Rectangle.FromLTRB(area.Left, area.Top, area.Right, area.Bottom);
         }
+
+        /// <summary>
+        /// Keeps the tooltips a list shows for its own rows for this many milliseconds, once it has
+        /// a window.
+        /// </summary>
+        internal static void KeepRowTips(IntPtr list, int milliseconds)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            var tips = User32.SendMessage(list, GetRowTips, IntPtr.Zero, IntPtr.Zero);
+
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the plugin
+            User32.SendMessage(tips, SetDelayTime, new IntPtr(AutoPopTime), new IntPtr(milliseconds));
+        }
+
+        /// <summary>The message answering the window of a list's own tooltips.</summary>
+        private const int GetRowTips = 0x104E;
+
+        /// <summary>
+        /// The message setting a time of a tooltip window, and the number of the time a tooltip
+        /// stays.
+        /// </summary>
+        private const int SetDelayTime = 0x0403;
+        private const int AutoPopTime = 2;
 
         /// <summary>`EM_GETRECT`, which asks an edit control for its formatting rectangle.</summary>
         private const int EmGetRect = 0x00B2;
@@ -235,10 +264,18 @@ namespace KeePassGate.Ui
             [DllImport("user32.dll")]
             // codeql[cs/unmanaged-code] WinForms keeps an edit control's margins to itself
             internal static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, ref Rect lParam);
+
+            [DllImport("user32.dll")]
+            // codeql[cs/unmanaged-code] WinForms names no delay for the tooltips of a list's rows
+            internal static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
         }
 
         private static class Kernel32
         {
+            [DllImport("kernel32.dll")]
+            // codeql[cs/unmanaged-code] a managed wait on a thread with windows runs the messages sent to them
+            internal static extern uint WaitForSingleObject(SafeWaitHandle handle, uint milliseconds);
+
             [DllImport("kernel32.dll", SetLastError = true)]
             [return: MarshalAs(UnmanagedType.Bool)]
             // codeql[cs/unmanaged-code] `File.Move` opens for backup, so a privileged account passes the ACLs

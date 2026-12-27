@@ -286,7 +286,7 @@ namespace KeePassGate.Tests
             next.Clear();
         }
 
-        private static (List<StoreCandidate> Candidates, byte[] Stranger, byte[] Stripped) Keyed(int keys)
+        internal static (List<StoreCandidate> Candidates, byte[] Stranger, byte[] Stripped) Keyed(int keys)
         {
             var versions = new StoreVersions();
             var candidates = Enumerable.Range(0, keys).Select(index => versions.Candidate(Authority(index))).ToList();

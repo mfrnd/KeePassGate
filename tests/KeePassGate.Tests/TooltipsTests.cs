@@ -78,6 +78,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_row_s_tooltip_stays_within_what_the_list_holds_and_counts_the_lines_left_out()
+        {
+            var listed = Enumerable.Range(0, 40).Select(at => new string((char)(97 + (at % 26)), 32)).ToList();
+
+            var tip = Tooltips.OnARow("Deleted", listed);
+
+            Assert.That(tip.Length, Is.LessThanOrEqualTo(Tooltips.RowLimit));
+            var lines = tip.Replace(Tooltips.LeftToRightMark.ToString(), string.Empty).Split(new[] { Environment.NewLine }, StringSplitOptions.None);
+            Assert.That(lines[0], Is.EqualTo("Deleted"));
+            var held = lines.Length - 2;
+            Assert.That(lines.Skip(1).Take(held), Is.EqualTo(listed.Take(held)));
+            Assert.That(lines.Last(), Is.EqualTo("and " + (40 - held) + " more"));
+
+            Assert.That(Tooltips.OnARow(new string('x', 5000), listed).Length, Is.LessThanOrEqualTo(Tooltips.RowLimit), "a long first line");
+            Assert.That(Tooltips.OnARow("Deleted", listed.Take(3)), Does.Not.Contain("more"));
+        }
+
+        [Test]
         public void Nothing_is_added_to_nothing()
         {
             Assert.That(Tooltips.Wrapped(null), Is.Null);

@@ -1798,7 +1798,7 @@ namespace KeePassGate.Tests
             var done = store.Write(composed);
 
             Assert.That(done.Taken, Is.True, done.Reason);
-            Assert.That(done.LeftOut.Single(), Does.Contain("composed under a store key that does not stand"));
+            Assert.That(done.LeftOut.Single(), Does.Contain("which sets aside the store it was pressed for"));
             using (var after = store.Read())
             {
                 Assert.That(KeePassGate.Acl.ProfileNames.Of(after).Names, Is.EqualTo(new[] { "late" }));

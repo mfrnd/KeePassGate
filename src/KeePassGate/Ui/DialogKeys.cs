@@ -108,8 +108,14 @@ namespace KeePassGate.Ui
             }
 
             Outstanding.Remove(_form);
-            _form.AcceptButton = held.Accept;
-            _form.CancelButton = held.Cancel;
+            try
+            {
+                _form.AcceptButton = held.Accept;
+            }
+            finally
+            {
+                _form.CancelButton = held.Cancel;
+            }
         }
 
         /// <summary>The buttons a form had before it was suspended, and how many tokens hold it.</summary>

@@ -49,7 +49,9 @@ namespace KeePassGate.Ui
     /// refusal arrived under the dialog would otherwise leave standing the version the first
     /// press lifted.
     ///
-    /// **A revocation has no ground**, so OK always writes it; the pages read the client's
+    /// **An act belongs to the store it was pressed over**: where another store key stands at OK,
+    /// it is left out and named. **A revocation has no other ground**, so OK writes it wherever
+    /// that key stands; the pages read the client's
     /// admissions as gone while it waits, since the plan deletes what it refuses, `STORE.md` §627.
     /// </remarks>
     public sealed class PendingRecords : IGateStore
@@ -105,11 +107,10 @@ namespace KeePassGate.Ui
                 if (after != null)
                 {
                     // A reading of its own, which the caller lets go: what is kept stays. With the
-                    // recycle bin the live reading found, which the Store page leaves out of the
-                    // bins it offers to release, `STORE.md` §619.
-                    var fresh = StoreReading.Afresh(after.Candidates, after.Deletions);
-                    fresh.RecycleBin = live.RecycleBin;
-                    return fresh;
+                    // recycle bin the acts were composed over, which the Store page leaves out of
+                    // the bins it offers to release, `STORE.md` §619: the live reading draws the
+                    // identifier of a bin still to make anew each time.
+                    return after.AsHeld(after.Candidates, after.Deletions);
                 }
             }
 
@@ -200,7 +201,7 @@ namespace KeePassGate.Ui
                 return StoreWritten.Refused(unwritable);
             }
 
-            var withheld = WithheldBesideKeep(_acts, acts) ?? WithheldUnderStart(_acts, acts);
+            var withheld = WithheldBehind(_acts, acts) ?? WithheldUnderStart(_acts, acts);
             if (withheld != null)
             {
                 return StoreWritten.Refused(withheld);
@@ -322,20 +323,6 @@ namespace KeePassGate.Ui
         /// <param name="letGo">Where the acts taken out are put, for the caller to let go once the press is held.</param>
         private static StoreAct Fold(List<StoreAct> buffer, StoreAct act, ICollection<StoreAct> letGo)
         {
-            // A store kept is written first, `STORE.md` §649, and every act after it is planned
-            // over the store it keeps. A second press takes the place of the first.
-            if (act.Keeps)
-            {
-                foreach (var earlier in buffer.Where(held => held.Keeps).ToList())
-                {
-                    buffer.Remove(earlier);
-                    letGo.Add(earlier);
-                }
-
-                buffer.Insert(0, act);
-                return act;
-            }
-
             // A compaction is written first, `STORE.md` §643, after a seal or a start only, which
             // leave it out: the acts pressed before it are composed again over the store it
             // leaves, as they are at OK. A second press takes the place of the first.
@@ -387,6 +374,14 @@ namespace KeePassGate.Ui
                 return folded;
             }
 
+            // A client revoked asks for no renewal, so a lift held for it goes.
+            var revoked = act.Records.Where(record => record.Kind == StoreKinds.Revoked).Select(record => record.Member(StoreKinds.ClientMember)).ToList();
+            foreach (var lift in buffer.Where(held => RenewalActs.About(held) != null && revoked.Contains(RenewalActs.About(held))).ToList())
+            {
+                buffer.Remove(lift);
+                letGo.Add(lift);
+            }
+
             var retired = new HashSet<string>(
                 act.Records.Where(record => record.Kind == StoreKinds.Retired).Select(record => record.Member(StoreKinds.AuthorityMember)),
                 StringComparer.Ordinal);
@@ -433,32 +428,40 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a press is withheld beside a store kept, or null where it is not: a start or a seal
-        /// pressed while a keep waits, and a keep pressed while a start or a seal waits.
+        /// The reason a press is withheld behind the acts held, or null where it is not: a keep or
+        /// a seal is the first press on the dialog, and a start is not pressed over a store kept.
         /// </summary>
-        private static string WithheldBesideKeep(IEnumerable<StoreAct> held, IEnumerable<StoreAct> pressed)
+        private static string WithheldBehind(IEnumerable<StoreAct> held, IEnumerable<StoreAct> pressed)
         {
-            // A start pressed over a store kept would set the store kept aside in the same write,
-            // which is the start alone; a keep pressed over a store started again keeps a store
-            // the start sets aside, `STORE.md` §632 and §649. A seal is written first over a
-            // stopped store and a keep first over several keys found, and neither is planned
-            // behind the other, so a write holding both would leave the seal or the keep out at OK,
-            // §625. Each waits for the other's Cancel.
+            // A keep and a seal are each written first, over a store the acts held were not pressed
+            // over or can no longer be written to, `STORE.md` §625 and §649. A start pressed over a
+            // store kept would set the store kept aside in the same write, which is the start alone.
             var holding = held.ToList();
             var pressing = pressed.ToList();
-            if (holding.Any(act => act.Keeps) && pressing.Any(act => act.Starts || act.Seals))
-            {
-                return "a store kept waits for this dialog's OK. Cancel takes the keep back";
-            }
+            var first = pressing.Any(act => act.Keeps || act.Seals);
+            return first || (pressing.Any(act => act.Starts) && holding.Any(act => act.Keeps)) ? Behind(holding) : null;
+        }
 
-            if (pressing.Any(act => act.Keeps) && holding.Any(act => act.Starts))
-            {
-                return "a store started again waits for this dialog's OK. Cancel takes the start back";
-            }
+        /// <summary>
+        /// The reason a store is not kept and not sealed again while these acts wait, or null where
+        /// none does.
+        /// </summary>
+        private static string Behind(IReadOnlyCollection<StoreAct> held)
+        {
+            return held.Count == 0 ? null
+                : held.Any(act => act.Keeps) ? "a store kept waits for this dialog's OK. Cancel takes the keep back"
+                : held.Any(act => act.Starts) ? "a store started again waits for this dialog's OK. Cancel takes the start back"
+                : held.Any(act => act.Seals) ? "a seal waits for this dialog's OK. Cancel takes the seal back"
+                : "other changes made on this dialog wait for its OK or Cancel";
+        }
 
-            return pressing.Any(act => act.Keeps) && holding.Any(act => act.Seals)
-                ? "a seal waits for this dialog's OK. Cancel takes the seal back"
-                : null;
+        /// <summary>
+        /// The reason a keep or a seal pressed now would be withheld, or null: asked before the
+        /// question each of them puts to the operator.
+        /// </summary>
+        public string WithheldFirst
+        {
+            get { return Behind(_acts); }
         }
 
         /// <summary>
@@ -617,8 +620,13 @@ namespace KeePassGate.Ui
                                     since = false;
                                 }
 
+                                // An act belongs to the store it was pressed over: under another
+                                // key, as after a merge brought a store another copy started
+                                // again, it has nothing to write, `STORE.md` §627.
                                 var over = left.Reading ?? live;
-                                made = over.InForce == null ? act : act.Again(over);
+                                made = over.InForce == null ? act
+                                    : string.Equals(over.InForce.Key.Name, act.KeyName, StringComparison.Ordinal) ? act.Again(over)
+                                    : null;
                             }
 
                             composed.Add(made);
@@ -685,8 +693,8 @@ namespace KeePassGate.Ui
             /// Whether this was composed over a reading of these very entries, version for version,
             /// and these deletion records: the same objects are the same text, `StoreVersion.Same`.
             /// And with the same current recycle bin, which a release of a group is refused for,
-            /// `BinActs.Release`: KeePass's OK writes the General tab's choice of bin before the
-            /// buffer is written, with no entry of the store changed.
+            /// `BinActs.Release`: KeePass's OK writes the Recycle Bin tab's choice of bin before
+            /// the buffer is written, with no entry of the store changed.
             /// </summary>
             /// <remarks>
             /// **It rests on a reading's lists not changing once they are handed out**: a store
@@ -754,12 +762,10 @@ namespace KeePassGate.Ui
                 }
 
                 var applied = write.Applied(live.Candidates, live.Deletions);
-                var fresh = StoreReading.Afresh(applied.Key, applied.Value);
 
-                // With the recycle bin the live reading found, which an act composed over it
-                // asks, `BinActs.Release`.
-                fresh.RecycleBin = live.RecycleBin;
-                return fresh;
+                // In the tree and with the recycle bin of the live reading, which an act composed
+                // over it asks, `BinActs.Release`.
+                return live.AsHeld(applied.Key, applied.Value);
             }
 
             /// <summary>

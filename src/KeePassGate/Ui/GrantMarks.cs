@@ -149,8 +149,7 @@ namespace KeePassGate.Ui
         /// the line down the row, and an arm toward the name over the first row and under the last.
         /// </summary>
         /// <param name="cell">The cell's bounds, its border at the bottom included.</param>
-        /// <param name="rightToLeft">Whether the table reads right to left, which puts the room at the cell's right.</param>
-        public void DrawBracket(Graphics graphics, Rectangle cell, Color color, Font font, bool rightToLeft)
+        public void DrawBracket(Graphics graphics, Rectangle cell, Color color, Font font)
         {
             if (!Bound)
             {
@@ -167,16 +166,16 @@ namespace KeePassGate.Ui
 
             using (var brush = new SolidBrush(color))
             {
-                graphics.FillRectangle(brush, Across(cell, stroke, stroke, top, bottom - top, rightToLeft));
+                graphics.FillRectangle(brush, new Rectangle(cell.Left + stroke, top, stroke, bottom - top));
 
                 if (First)
                 {
-                    graphics.FillRectangle(brush, Across(cell, stroke, arm, cell.Top + stroke, stroke, rightToLeft));
+                    graphics.FillRectangle(brush, new Rectangle(cell.Left + stroke, cell.Top + stroke, arm, stroke));
                 }
 
                 if (Last)
                 {
-                    graphics.FillRectangle(brush, Across(cell, stroke, arm, cell.Bottom - CellBorder - (2 * stroke), stroke, rightToLeft));
+                    graphics.FillRectangle(brush, new Rectangle(cell.Left + stroke, cell.Bottom - CellBorder - (2 * stroke), arm, stroke));
                 }
             }
         }
@@ -190,18 +189,13 @@ namespace KeePassGate.Ui
         /// ordinary weight puts the letter, so a bold letter changes the weight and nothing else:
         /// the masks of every row stand letter under letter, and the column the grid sized to the
         /// ordinary weight holds the bold one.
-        ///
-        /// **Read left to right in either direction**, at the cell's leading edge. A mask is a fixed
-        /// order of places, and a mask read right to left puts the dots at its ends on the wrong
-        /// side of its letters.
         /// </remarks>
         /// <param name="cell">The cell's bounds, its borders included.</param>
-        public void DrawMask(Graphics graphics, Rectangle cell, DataGridViewCellStyle style, string mask, Color color, bool rightToLeft)
+        public void DrawMask(Graphics graphics, Rectangle cell, DataGridViewCellStyle style, string mask, Color color)
         {
-            // The cell's own border stands on its trailing side: at its right left to right, and at
-            // its left right to left.
+            // The cell's own border stands at its right and its bottom.
             var area = new Rectangle(
-                cell.Left + (rightToLeft ? CellBorder + style.Padding.Right : style.Padding.Left),
+                cell.Left + style.Padding.Left,
                 cell.Top + style.Padding.Top + TextMarginTop,
                 cell.Width - CellBorder - style.Padding.Horizontal,
                 cell.Height - CellBorder - style.Padding.Vertical - TextMarginTop - TextMarginBottom);
@@ -211,16 +205,13 @@ namespace KeePassGate.Ui
             }
 
             var font = style.Font;
-            var flags = Drawn | (rightToLeft ? TextFormatFlags.Right : TextFormatFlags.Left);
-            var whole = Width(graphics, mask, font);
+            var flags = Drawn | TextFormatFlags.Left;
 
             using (var bold = Bold.Count == 0 ? null : new Font(font, font.Style | FontStyle.Bold))
             {
                 for (var at = 0; at < mask.Length; at++)
                 {
-                    var place = rightToLeft
-                        ? new Rectangle(area.Left, area.Top, area.Width - (whole - Width(graphics, mask.Substring(0, at + 1), font)), area.Height)
-                        : Inset(area, Width(graphics, mask.Substring(0, at), font));
+                    var place = Inset(area, Width(graphics, mask.Substring(0, at), font));
 
                     TextRenderer.DrawText(graphics, mask.Substring(at, 1), Bold.Contains(at) ? bold : font, place, color, flags);
                 }
@@ -277,13 +268,6 @@ namespace KeePassGate.Ui
         private static int Scaled(int designed, Font font)
         {
             return Math.Max(designed, (int)Math.Round((double)designed * font.Height / Spacing.Designed.Height));
-        }
-
-        /// <summary>A band across the cell an offset in from its leading edge, as wide as given.</summary>
-        private static Rectangle Across(Rectangle cell, int offset, int width, int top, int height, bool rightToLeft)
-        {
-            var left = rightToLeft ? cell.Right - offset - width : cell.Left + offset;
-            return new Rectangle(left, top, width, height);
         }
 
         private static Rectangle Inset(Rectangle area, int by)

@@ -42,6 +42,40 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_accept_button_that_throws_on_its_return_leaves_the_cancel_button_given_back()
+        {
+            using (var form = new Form())
+            using (var ok = new Refusing())
+            using (var cancel = new Button())
+            {
+                form.AcceptButton = ok;
+                form.CancelButton = cancel;
+                var keys = DialogKeys.Suspend(form);
+                ok.Refuses = true;
+
+                Assert.That(() => keys.Dispose(), Throws.InstanceOf<System.InvalidOperationException>());
+
+                Assert.That(form.CancelButton, Is.SameAs(cancel));
+            }
+        }
+
+        /// <summary>A button that throws on being made the default button, once told to.</summary>
+        private sealed class Refusing : Button
+        {
+            public bool Refuses { get; set; }
+
+            public override void NotifyDefault(bool value)
+            {
+                if (Refuses)
+                {
+                    throw new System.InvalidOperationException("an invented refusal");
+                }
+
+                base.NotifyDefault(value);
+            }
+        }
+
+        [Test]
         public void A_form_with_no_buttons_to_take_is_left_as_it_was()
         {
             using (var form = new Form())

@@ -136,7 +136,7 @@ namespace KeePassGate.Tests.Gallery
             {
                 get
                 {
-                    return "The profile reader is gone, so it grants nothing. The 12 rules naming it "
+                    return "The profile reader grants nothing once OK is pressed. The 12 rules naming it "
                         + "stay, inert. 12 clients still hold it.";
                 }
             }

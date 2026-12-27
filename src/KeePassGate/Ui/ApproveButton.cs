@@ -4,12 +4,12 @@ using System.Windows.Forms;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The Approve button on the pairing and renewal dialogs, and the authority chooser's Keep,
-    /// which no stray key presses.
+    /// The Approve button on the pairing and renewal dialogs, and Keep on the two choosers, which
+    /// no stray key presses.
     /// </summary>
     /// <remarks>
-    /// <see cref="ApprovalDialog"/> gives the reason for Approve, and the chooser's own remark for
-    /// Keep, which retires every other authority for good. Three things an ordinary button does
+    /// <see cref="ApprovalDialog"/> gives the reason for Approve, and each chooser's own remark
+    /// for Keep. Three things an ordinary button does
     /// are taken away:
     /// a mnemonic, which a bare letter fires whenever a button has the focus, Alt or not; being
     /// drawn as the default button once it has the focus; and the form's Enter, which the dialog

@@ -1736,6 +1736,7 @@ namespace KeePassGate.Host.Tests
                     var before = Rows(dialog);
                     Assert.That(before, Does.Contain(Row("ops", string.Empty)), "on the list");
                     Assert.That(refresh.Enabled, Is.False);
+                    dialog.EndHeldBack();
                     Assert.That(approve.Enabled, Is.True);
 
                     Synchronized(copy, 1);

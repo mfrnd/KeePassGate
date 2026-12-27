@@ -41,9 +41,9 @@ for a column of keys beside the names, and it does not scroll.
 the client, every certificate it holds, so the red is on the client's own row, and a row of an
 earlier certificate carries none. Resting the pointer on any of the row's text states which one,
 above the keys: refused forever, until a day, in this session, or refused because an answer was
-deleted from the database or does not read. A screen reader is told the same words as the row's
-description. A selected row keeps the list's own colors, so the red shows only while the row is
-not selected.
+deleted from the database or does not read. A screen reader is told the same words as the
+description of the client's name. A selected row keeps the list's own colors, so the red shows only
+while the row is not selected, and under a high contrast setting every name keeps the setting's.
 
 **Each row has a menu**, opened with the right button on the row, or with Shift and F10 or the menu
 key on the selected row. Its first line names the certificate the menu is about, grayed out: the
@@ -114,8 +114,8 @@ and states how many cannot be read.
 
 The list is read from the open database rather than remembered, so it never shows a client that
 has gone or misses one that has arrived. A program that pairs while this dialog is open is added
-to the list as it is approved, without the page having to be left and come back to, and bringing
-the page to the front reads the database again anyway.
+to the list as it is approved, without the page having to be left and come back to, and so are the
+clients a synchronize brings. Bringing the page to the front reads the database again anyway.
 
 ## Assignments
 
@@ -158,7 +158,8 @@ of its certificates that the gate lets in, and a client that holds no profile ha
 **Double-clicking a count opens the page at what it counts.** The count of profiles on a row of
 the Clients page opens it grouped by client, with that client's lines selected and in view, and
 the **Clients** count on the [Profiles page](access-control.md#naming-profiles) opens it grouped
-by profile, with that profile's lines selected.
+by profile, with that profile's lines selected. A client or a profile with no line there selects
+nothing, and a line under the list states that.
 
 **The page shows what OK would apply.** A client revoked or a certificate taken away on the
 Clients page, or a profile removed or added back on the Profiles page, is on this page at once,
@@ -230,9 +231,10 @@ with **Create new IDs** changes nothing about which clients the database importe
 so a copy that still admitted the client goes on admitting it until it is synchronized.
 
 The other copy can still bring the client's certificates back. They admit nobody and are not
-listed: a line under the list states how many removed clients came back in a merge, and that they
-stay refused. The next change the plugin itself makes in its group takes them away and the line with
-them, a pairing or a rule set among such changes.
+listed: a line under the list counts the clients whose refused certificates came back in a merge.
+A client admitted by a renewed certificate is counted as well where the certificate it gave up came
+back. The next change the plugin itself makes in its group takes them away and the line with them, a
+pairing or a rule set among such changes.
 
 **A revocation has no end.** It stays in the database for good, so a revoked client comes back
 only by [pairing again](#getting-a-client-back), as a new client. The entries of the plugin's group

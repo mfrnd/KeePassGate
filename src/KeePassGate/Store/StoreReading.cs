@@ -74,6 +74,7 @@ namespace KeePassGate.Store
             _passing = passing;
             State = judged.State;
             Reason = judged.Reason;
+            Later = judged.Later;
             Damaged = judged.Damage;
             Passed = judged.Passed;
             _passedOverOf = judged.PassedOver;
@@ -141,6 +142,12 @@ namespace KeePassGate.Store
         /// of their identifiers, and nothing of any content. Null for a store that is whole.
         /// </summary>
         public string Reason { get; private set; }
+
+        /// <summary>
+        /// Whether a later release wrote what holds the store back, `STORE.md` §652: a format above
+        /// the plugin's own, or a record of a kind the plugin does not know. An update reads it.
+        /// </summary>
+        public bool Later { get; private set; }
 
         /// <summary>How many entries are damage under the store key, `STORE.md` §621.</summary>
         public int Damage
@@ -392,6 +399,18 @@ namespace KeePassGate.Store
             var applied = Owned(candidates, deletions, null, null, null, _owned);
             applied.RecycleBin = RecycleBin;
             return applied;
+        }
+
+        /// <summary>
+        /// The store read afresh from these candidates and deletion records, in this reading's tree
+        /// and with its recycle bin, into forms of its own: the store as the KPG tab's buffer holds
+        /// it, which outlives the live reading it was planned over.
+        /// </summary>
+        internal StoreReading AsHeld(IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<byte[]> deletions)
+        {
+            var held = AfreshInTree(candidates, deletions, null, _nodes);
+            held.RecycleBin = RecycleBin;
+            return held;
         }
 
         /// <summary>
