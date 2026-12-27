@@ -3373,6 +3373,8 @@ under it, and why it cannot be kept where it cannot; below the list, for the sel
 first 16 characters of the key's name, as the log and the audit name it, the whole fingerprint and
 the clients it admits with when the audit last saw each. A
 store from outside is told from the database's own by those columns (`measured-kept-store` 9).
+**No store is selected as the dialog opens**, and **Keep this store** is off until one is: a store a
+merge brought from outside could stand first in the list, and a single press would keep it.
 **Keep this store** takes a press: Enter reaches nothing and Escape cancels. The answer is written
 through the writer, held to the stores listed still being those that stand, marked and not saved, as
 an authority kept is (§627), and an audit line `kept` names the key kept, every key set aside and

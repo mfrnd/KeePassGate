@@ -313,6 +313,9 @@ none, since it releases both.
   at all.
 - **The window that asks which store to keep** counts the clients of the stores set aside as well,
   and shows each store's authority and its age whole.
+- **The window that asks which store to keep opens with no store selected**, and Keep this store
+  can be pressed once a store is chosen. The first store of the list was selected before, which
+  could be a store brought in by a merge from outside.
 - **The tooltips of the pages and dialogs stay for 32 seconds.**
 - **The lists of the KPG tab are easier to use without a mouse.** The Tab key leaves
   them, they follow the high contrast colors of Windows, and a screen reader is told more.

@@ -24,6 +24,9 @@ namespace KeePassGate.Ui
     ///   an authority or none, no client, no name and a few entries.
     /// - **Keeping takes a press**, as on the authority chooser: Enter reaches nothing, Escape
     ///   cancels, and Keep is an `ApproveButton`.
+    /// - **No store is selected as the dialog opens**, and Keep is off until one is. The order of
+    ///   the list tells nothing about whose a store is, so a store selected for the operator could
+    ///   be one a merge brought from outside, a single press away from being kept.
     /// - **Only a store the plugin may write can be kept.** A store it may not write is listed,
     ///   its row's state column naming the kind of refusal, and its tooltip and the line under the
     ///   list naming why.
@@ -245,15 +248,7 @@ namespace KeePassGate.Ui
             // Escape cancels and Enter reaches nothing: keeping is a press, never a dismissal.
             CancelButton = cancel;
 
-            var first = choice.Options.FirstOrDefault(option => option.CanKeep) ?? (choice.Options.Count > 0 ? choice.Options[0] : null);
-            if (first != null)
-            {
-                Select(first.Name);
-            }
-            else
-            {
-                ShowSelected();
-            }
+            ShowSelected();
         }
 
         /// <summary>The name of the store key the operator kept, or null when they kept none.</summary>

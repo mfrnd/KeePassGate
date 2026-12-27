@@ -664,9 +664,10 @@ made, how many clients it admits, how many profile names and rules it holds, how
 under it and, where it cannot be kept, why; more characters of the selected store's key, as the
 audit writes them, its whole fingerprint and its clients follow below. A file from outside shows no
 authority or an authority nobody here made, no
-client and no name. **Keep this store** keeps the selected store: every other store is set aside,
-its clients stop working and pair again, and its rules, names and revocations count for nothing; its
-entries stay in the database, passed over, its authority's private key among them. The answer is
+client and no name. The dialog opens with no store selected, and **Keep this store** is grayed out
+until a store that can be kept is selected. It keeps the selected store: every other store is set
+aside, its clients stop working and pair again, and its rules, names and revocations count for
+nothing; its entries stay in the database, passed over, its authority's private key among them. The answer is
 written into the open database and marks it, and the next save puts it in the file. A store stopped
 for damage, written by an earlier or a later plugin or with no room is listed and cannot be kept;
 **Start store again** is the way out there.

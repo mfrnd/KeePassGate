@@ -117,6 +117,8 @@ namespace KeePassGate.Tests
 
             dialog.Show();
             OffScreenForm.Pump();
+            Assert.That(dialog.Selected(), Is.Null, "showing the dialog selects no store");
+            dialog.Select(choice.Options.First(option => option.CanKeep).Name);
             Assume.That(dialog.Selected(), Is.Not.Null.And.Property(nameof(StoreOption.CanKeep)).True, "a store that can be kept is selected");
             return dialog;
         }
