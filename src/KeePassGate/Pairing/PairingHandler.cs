@@ -129,8 +129,7 @@ namespace KeePassGate.Pairing
     /// costs a hello rather than the invitation. The challenge is already spent by then, which is
     /// what makes a second try need a fresh hello. The certificate is issued, the invitation is burned, and
     /// the record is written and saved, and only then is anything handed over. A certificate whose
-    /// record never landed is a credential nobody can see and nobody can revoke, so this refuses
-    /// rather than hands one over.
+    /// record never landed opens nothing, so this refuses rather than hands one over.
     ///
     /// **The operator's answer is written to the audit**, by the invitation it arrived on: approved,
     /// with the key the record admits, once that record is in the database, by the write that put
@@ -602,7 +601,8 @@ namespace KeePassGate.Pairing
 
             // Before the operator is disturbed. The challenge is already spent by now, so a
             // client turned away here needs a fresh hello rather than a second try. The TAN wizard
-            // open on this database would add its entries inside the save the record ends in.
+            // or XML Replace open on this database would change entries inside the save the record
+            // ends in.
             var blocked = Blocked(target);
             if (blocked != null)
             {
@@ -706,7 +706,7 @@ namespace KeePassGate.Pairing
                     var ending = decision.Shown ? what + " was taken off the screen" : notPut;
                     if (decision.Word != null)
                     {
-                        _log.Warn(ending + ", since " + Why(decision.Word));
+                        _log.Warn(ending + ", since " + HeldBackTarget.Why(decision.Word));
                         context.Respond(503, HttpResponse.ErrorBody(decision.Word));
                         return null;
                     }
@@ -762,7 +762,9 @@ namespace KeePassGate.Pairing
             // was put to the operator, so that a lock or a close of this database between the
             // question and the answer, or between two dialogs, lets the answer go rather than
             // holding it for a database opened again since.
-            var approved = Once(decision.Profiles);
+            //
+            // Never wider than the request, as a renewal's is never wider than the record.
+            var approved = Once(decision.Profiles).Where(once.Contains).ToList();
             return _held.Hold(
                 key,
                 target.DatabaseId,
@@ -1106,11 +1108,8 @@ namespace KeePassGate.Pairing
                     // **Never 503 here, however transient the reason was.** The invitation was
                     // spent inside the write, so a client told to try again would be turned away
                     // at the name before it reached a route at all, and dropped without a word.
-                    // Whether it was worth retrying is something only the operator can act on, so
-                    // that part goes in the log rather than on the wire.
-                    _log.Warn("pairing abandoned after the record did not land" +
-                              (written.IsBusy ? ", and it might have worked a moment later: " : ": ") +
-                              written.Reason);
+                    // The reason goes in the log rather than on the wire.
+                    _log.Warn("pairing abandoned after the record did not land: " + written.Reason);
                     context.Respond(500, HttpResponse.ErrorBody("not recorded"));
                     return true;
                 }
@@ -1296,7 +1295,7 @@ namespace KeePassGate.Pairing
 
                         json.WritePropertyName("profiles");
                         json.WriteStartArray();
-                        foreach (var profile in profiles)
+                        foreach (var profile in profiles.OrderBy(profile => profile, StringComparer.Ordinal))
                         {
                             json.WriteValue(profile);
                         }
@@ -1315,12 +1314,6 @@ namespace KeePassGate.Pairing
                     }
                 }
             }
-        }
-
-        /// <summary>Why a request answered this word under `503` was not put to the operator.</summary>
-        private static string Why(string word)
-        {
-            return word == LockedTarget.Error ? "the database is locked or closed" : HeldBackTarget.Why(word);
         }
 
         /// <summary>
@@ -1360,6 +1353,9 @@ namespace KeePassGate.Pairing
         /// **An approval let go ends the wait at once.** A lock takes every held approval away, so
         /// one still settling when KeePass locks is answered as the lock rather than written into
         /// the database a quick unlock opens again, after that unlock has closed its connection.
+        ///
+        /// **Asked twice a second and no more**, since an ask that finds KeePass free hashes the
+        /// database's file, which for a database opened from a URL downloads it, `DESIGN.md` §119.
         /// </remarks>
         internal static string Settled(
             IGateTarget target, TimeSpan wait, Func<IGateTarget, string> blocked, Func<bool> holding)
@@ -1368,7 +1364,7 @@ namespace KeePassGate.Pairing
             var waited = System.Diagnostics.Stopwatch.StartNew();
             while (answer != null && waited.Elapsed < wait && holding())
             {
-                System.Threading.Thread.Sleep(100);
+                System.Threading.Thread.Sleep(500);
                 answer = blocked(target);
             }
 

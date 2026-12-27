@@ -520,10 +520,10 @@ ceiling was added for it.
 ## A create can be sent again §413
 
 **The answer to a create can be lost.** A connection that breaks once the request is sent, a client
-that stops waiting, or a `500` other than `not saved`, which alone is taken back out, leaves a
-program not knowing whether its entry was made, and sending the create again made a second entry
-beside the first. A client holding `list` could look. A client holding `create` and nothing else,
-which is what an operator grants an agent that should add and never see, cannot.
+that stops waiting, or a `500` other than `not saved`, which alone is taken back out with the file
+as it was, leaves a program not knowing whether its entry was made, and sending the create again
+made a second entry beside the first. A client holding `list` could look. A client holding `create`
+and nothing else, which is what an operator grants an agent that should add and never see, cannot.
 
 **So `createEntry` takes a `createKey`**, and makes the entry under an identifier derived from it,
 the operator's ruling of 2026-12-18: SHA-256 over the ASCII label `kpg-entry-uuid`, the client key
@@ -561,6 +561,9 @@ either. **An entry the client made itself is still open to the merge**: its own 
 identifier again, and a gate serving a copy that has not met the entry, or its deletion, makes the
 entry anew. The synchronize that joins the copies keeps the later version, so an entry the operator
 moved, changed or deleted for good in the other copy comes back as the client sent it.
+
+**A group takes no create key.** A group's create sent again after a lost answer makes a second
+group of the same name, normally an empty one, which the operator can delete.
 
 **The client key and not the certificate**, because a renewal keeps the client key and issues a
 new certificate, `CA.md` §217, so a try sent after a renewal is still a try of the same create. A
@@ -610,9 +613,9 @@ them finds one identifier and keeps the later entry.
 Every write goes through the plugin's single writer: it takes one lock, marshals to the thread that
 owns the database, makes the change, calls KeePass's own save, and does not answer until KeePass says
 there is nothing unsaved. A `200` that meant "in memory, maybe" would be a lie an agent cannot
-detect. What a client sees of that, a read meeting a change before its save lands and the revision
-a change leaves, is said to the client in the routing document's own description, `openapi.yaml`
-§501.
+detect. An update that asks for nothing new saves nothing, and its `200` is about the database
+KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a client
+meets that: a read that finds a change before its save lands, and the revision a change leaves.
 
 ## The version is the contract's §411
 

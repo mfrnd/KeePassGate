@@ -24,13 +24,17 @@ namespace KeePassGate.Tests
         [Test]
         public void The_document_names_every_word_the_code_sends_and_no_other()
         {
+            Assert.That(HeaderWords(), Is.EquivalentTo(Sent()));
+        }
+
+        /// <summary>Every word the code sends a `503` with.</summary>
+        internal static string[] Sent()
+        {
             var store = typeof(StoreWords)
                 .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string))
                 .Select(field => (string)field.GetRawConstantValue());
-            var sent = new[] { LockedTarget.Error, HeldBackTarget.Undecided, "busy" }.Concat(store);
-
-            Assert.That(HeaderWords(), Is.EquivalentTo(sent));
+            return new[] { LockedTarget.Error, HeldBackTarget.Undecided, "busy" }.Concat(store).ToArray();
         }
 
         private static string[] HeaderWords()

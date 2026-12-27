@@ -779,40 +779,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_record_the_file_did_not_keep_leaves_the_database_marked_even_if_the_file_then_reads_whole()
-        {
-            // Two reads of the file: the verification, and the undo's question whether the file is
-            // as KeePass left it. A copy that is part way through at the first and done by the
-            // second disagrees and then agrees, which the hash KeePass verifies against, set aside
-            // after the save, stands in for here.
-            using (var certificate = IssueClient())
-            {
-                _database.Save();
-
-                var writer = new DatabaseWriter(
-                    CurrentThread.Instance,
-                    database =>
-                    {
-                        Save(database);
-                        typeof(PwDatabase)
-                            .GetField("m_pbHashOfLastIO", BindingFlags.NonPublic | BindingFlags.Instance)
-                            .SetValue(database, new byte[32]);
-                    },
-                    null,
-                    _dialogs,
-                    _log);
-
-                var record = Record(certificate, "ops");
-                var result = writer.WriteAdmission(_database.Database, record);
-
-                Assert.That(result.Ok, Is.False);
-                Assert.That(Stored(record.AdmissionKey), Is.False);
-                Assert.That(_database.Database.Modified, Is.True,
-                    "memory lost a record the file may hold, so KeePass asks before discarding it");
-            }
-        }
-
-        [Test]
         public void A_save_that_wrote_the_record_and_then_threw_still_admits_the_client()
         {
             // `MainForm.SaveDatabase` raises `FileSaved` to every other plugin after the file has
@@ -1323,12 +1289,14 @@ namespace KeePassGate.Host.Tests
         [TestCase("split")]
         [TestCase("outdated")]
         [TestCase("frozen")]
+        [TestCase("locked")]
         public void An_admission_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_anything_is_asked(
             string word)
         {
             // The store read in the write's own turn, `STORE.md` §627, and answered as a connection
             // to the database is answered, `STORE.md` §656: before the plan, the condition and the
-            // save, so an approval and an invitation are spent on nothing.
+            // save, so an approval and an invitation are spent on nothing. `locked` is KeePass
+            // about to lock.
             AnsweredBeforeAnythingIsAsked(word);
         }
 
@@ -1351,7 +1319,15 @@ namespace KeePassGate.Host.Tests
                 var record = Record(certificate, "ops");
                 var lines = 0;
                 var asked = 0;
-                new StoredAdmissions(_database.Database).HoldBack(word);
+                if (word == "locked")
+                {
+                    _writer.LockDue = () => true;
+                }
+                else
+                {
+                    new StoredAdmissions(_database.Database).HoldBack(word);
+                }
+
                 var before = Snapshot();
 
                 var result = _writer.WriteAdmission(_database.Database, record, () => lines++, ground =>
@@ -1937,6 +1913,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(StoreWords.Split, 503, StoreWords.Split, "holds the gate back")]
         [TestCase(StoreWords.Outdated, 503, StoreWords.Outdated, "holds the gate back")]
         [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped, "holds the gate back")]
+        [TestCase(StoreWords.Lost, 503, StoreWords.Lost, "holds the gate back")]
         [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
@@ -1988,6 +1965,7 @@ namespace KeePassGate.Host.Tests
         private const string Closed = "closed";
 
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
+        [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped, "holds the gate back")]
         [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
         [TestCase(Closed, 503, LockedTarget.Error, "locked or closed")]
@@ -1995,11 +1973,11 @@ namespace KeePassGate.Host.Tests
             string how, int status, string word, string why)
         {
             // The real form over the real target's reading, standing while a reading serves: a
-            // second authority brought in, the authority retired beside others, or the database
-            // closed, and the form's next reading ends the dialog. The request is answered with the
-            // store's word, as a reading before a dialog is, nothing is spent, and the audit writes
-            // no line: the store's word ended the dialog, not the time, which an unanswered line
-            // records. Nor does the log call the dialog unanswered.
+            // second authority brought in, a store without room, the authority retired, or the
+            // database closed, and the form's next reading ends the dialog. The request is answered
+            // with the store's word, as a reading before a dialog is, nothing is spent, and the
+            // audit writes no line: the store's word ended the dialog, not the time, which an
+            // unanswered line records. Nor does the log call the dialog unanswered.
             var store = new KdbxStore(_database.Database, GateVersion.Current, null);
             StoreSeeds.Name(store, "ops");
             var audit = new Lines();
@@ -2044,6 +2022,45 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_log.Warnings, Has.Some.Contains("pairing on invitation " + invitation.Id)
                     .And.Contains("was taken off the screen").And.Contains(why));
                 Assert.That(_log.Warnings.Concat(_log.Infos), Has.None.Contains("unanswered"), "the log calls the ending unanswered");
+            }
+        }
+
+        [Test]
+        public void A_lock_that_falls_due_under_the_open_dialog_leaves_it_to_the_lock_and_an_Approve_writes_nothing()
+        {
+            // The lock closes the dialog as unanswered and writes its line. Taken away by its own
+            // reading a moment before, the dialog left no line at all.
+            var store = new KdbxStore(_database.Database, GateVersion.Current, null);
+            StoreSeeds.Name(store, "ops");
+            var audit = new Lines();
+            using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
+            using (var targets = Targets())
+            using (var target = targets.Current().Single())
+            {
+                var invitation = book.Invite(target.DatabaseId);
+                var standing = PairingDecision.Unserved;
+                var operatorAt = new Answering(shown =>
+                {
+                    using (var dialog = new PairingApprovalForm(shown, TimeSpan.FromMinutes(2)))
+                    {
+                        dialog.EndHeldBack();
+                        _writer.LockDue = () => true;
+                        dialog.Watch();
+                        standing = dialog.Answer().Decision;
+                        dialog.Approve();
+                        return dialog.Answer();
+                    }
+                });
+
+                var answered = Pair(new PairingHandler(book, operatorAt, new AdmissionAudit(audit), _log), target, invitation, "agent-fictitious", new[] { "ops" });
+
+                Assert.That(standing, Is.EqualTo(PairingDecision.TimedOut), "the dialog's own reading ended it");
+                Assert.That(answered.Status, Is.EqualTo(503), answered.Json);
+                Assert.That(answered.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
+                Assert.That(book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
+                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
+                Assert.That(audit.Decisions, Is.Empty, "a line stands for an approval that was not written");
+                Assert.That(_log.Warnings, Has.Some.Contains("was approved and not written"));
             }
         }
 

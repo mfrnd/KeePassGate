@@ -20,10 +20,9 @@ namespace KeePassGate.Host.Tests
     /// whatever the clocks say and whether or not the times were dropped by a program that saved
     /// the file without them.
     ///
-    /// `MergeInRealDatabaseTests` measures what that means for admission records; these measure
-    /// the rule itself, on the dictionary directly and cell by cell, which side each method takes
-    /// for each arrangement of times, so a KeePass that changes it fails here before anything built
-    /// on it is believed. The full matrix, and the program that produced it, are on
+    /// Nothing of the plugin's is in custom data, and `CA.md` §204 rests on this rule for why.
+    /// These measure it on the dictionary directly and cell by cell, which side each method takes
+    /// for each arrangement of times. The full matrix, and the program that produced it, are on
     /// `spikes/revocation-merge`.
     /// </remarks>
     [TestFixture]

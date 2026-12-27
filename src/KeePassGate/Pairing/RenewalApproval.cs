@@ -133,7 +133,7 @@ namespace KeePassGate.Pairing
         public TimeSpan Lifetime { get; private set; }
 
         /// <summary>
-        /// The answer to every later renewal of the same certificate, when the operator refused
+        /// The answer to every later renewal by the same client, when the operator refused
         /// it and meant more than once; null otherwise.
         /// </summary>
         public RenewalRefusal Standing { get; private set; }

@@ -20,7 +20,7 @@ namespace KeePassGate.Tests.Fakes
         public ManualResetEventSlim Reporting { get; } = new ManualResetEventSlim(false);
 
         /// <summary>
-        /// Lets the first error's reporter go, which waits for it for half a minute at most.
+        /// Lets the first error's reporter go, which waits for it for two minutes at most.
         /// </summary>
         public ManualResetEventSlim Release { get; } = new ManualResetEventSlim(false);
 

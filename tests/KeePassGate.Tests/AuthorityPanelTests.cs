@@ -610,6 +610,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Over_a_store_full_for_want_of_an_item_a_Delete_is_refused_before_its_question()
+        {
+            StoreRecords.NearlyFullOfItems(_database.Records, 0);
+            var prompt = new FakePrompt(true);
+
+            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), prompt, _log))
+            {
+                panel.DeleteAuthority();
+
+                Assert.That(prompt.Asked, Is.Zero);
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Does.StartWith("The authority could not be deleted: "));
+            }
+        }
+
+        [Test]
         public void After_a_compaction_held_over_a_frozen_store_a_Delete_is_asked_and_held()
         {
             // `STORE.md` §643: the compaction held leaves room for the Delete, so the Delete is

@@ -335,7 +335,8 @@ namespace KeePassGate.Acl
                 {
                     var records = new List<StoreRecord>();
                     var unfit = false;
-                    foreach (var draft in Drafts())
+                    // A draft left once is not made again, which is what ends the loop.
+                    foreach (var draft in Drafts().Where(draft => !IsLeft(draft.Key)))
                     {
                         var record = draft.Compose(_key, _node);
                         if (Fits(record))
@@ -771,13 +772,9 @@ namespace KeePassGate.Acl
                                 var keptText = turned && TakesOff(version)
                                     ? RuleText.TakenOff(BoxArriving(box, profile))
                                     : Text(version);
-                                var keptKey = Draft.VersionKey(version.Id);
-                                if (!IsLeft(keptKey))
-                                {
-                                    drafts.Add(new Draft(
-                                        keptKey, profile, keptText, Names(RowObject(profile), removed.Concat(new[] { version }), lost), true));
-                                    handled.Add(version.Id);
-                                }
+                                drafts.Add(new Draft(
+                                    Draft.VersionKey(version.Id), profile, keptText, Names(RowObject(profile), removed.Concat(new[] { version }), lost), true));
+                                handled.Add(version.Id);
                             }
 
                             break;
@@ -807,10 +804,9 @@ namespace KeePassGate.Acl
                             {
                                 handled.Add(version.Id);
                                 var renewed = RuleText.TakenOff(arriving);
-                                var renewedKey = Draft.VersionKey(version.Id);
-                                if (renewed != Text(version) && !IsLeft(renewedKey))
+                                if (renewed != Text(version))
                                 {
-                                    drafts.Add(new Draft(renewedKey, profile, renewed, Names(RowObject(profile), new[] { version }), true));
+                                    drafts.Add(new Draft(Draft.VersionKey(version.Id), profile, renewed, Names(RowObject(profile), new[] { version }), true));
                                 }
                             }
 
@@ -828,13 +824,10 @@ namespace KeePassGate.Acl
                     foreach (var profile in _stands.Profiles)
                     {
                         var renewed = RuleText.TakenOff(BoxArriving(box, profile));
-                        foreach (var version in Renewable(_stands.Row(profile), box.Shown.Row(profile)).Where(TakesOff).Where(version => !handled.Contains(version.Id)))
+                        foreach (var version in Renewable(_stands.Row(profile), box.Shown.Row(profile))
+                            .Where(version => TakesOff(version) && !handled.Contains(version.Id) && renewed != Text(version)))
                         {
-                            var renewedKey = Draft.VersionKey(version.Id);
-                            if (renewed != Text(version) && !IsLeft(renewedKey))
-                            {
-                                drafts.Add(new Draft(renewedKey, profile, renewed, Names(RowObject(profile), new[] { version }), false));
-                            }
+                            drafts.Add(new Draft(Draft.VersionKey(version.Id), profile, renewed, Names(RowObject(profile), new[] { version }), false));
                         }
                     }
                 }
@@ -874,8 +867,7 @@ namespace KeePassGate.Acl
                         .Select(change => new KeyValuePair<string, AclGrant>(change.Profile, Asked(overrides, version, change.Profile)))
                         .Where(pair => pair.Value != null)
                         .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
-                    var key = Draft.VersionKey(version.Id);
-                    if (asking.Count == 0 || IsLeft(key))
+                    if (asking.Count == 0)
                     {
                         continue;
                     }
@@ -883,7 +875,7 @@ namespace KeePassGate.Acl
                     var letters = version.Profiles.Concat(asking.Keys).Distinct(StringComparer.Ordinal)
                         .Select(profile => new KeyValuePair<string, AclGrant>(profile, Given(asking, profile) ?? version.LettersFor(profile)));
                     yield return new Draft(
-                        key,
+                        Draft.VersionKey(version.Id),
                         null,
                         RuleText.Inheriting(letters),
                         Names(objectText, version.Id, version.After, version.Lost),

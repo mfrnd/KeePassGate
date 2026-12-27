@@ -210,6 +210,16 @@ namespace KeePassGate.Vault
             Guarded = guarded;
         }
 
+        private VaultFound()
+        {
+        }
+
+        /// <summary>No node: what the change names went before its turn came.</summary>
+        public static VaultFound Nothing
+        {
+            get { return new VaultFound(); }
+        }
+
         /// <summary>
         /// The same group, as the group a new entry would be made in.
         /// </summary>
@@ -256,10 +266,10 @@ namespace KeePassGate.Vault
         /// </remarks>
         public bool Absent { get; private set; }
 
-        /// <summary>The node the rules are asked about.</summary>
+        /// <summary>The node the rules are asked about, or null where the change found none.</summary>
         public IAclNode Node
         {
-            get { return Entry != null ? Entry.Node : Group.Node; }
+            get { return Entry != null ? Entry.Node : Group == null ? null : Group.Node; }
         }
     }
 
@@ -497,7 +507,8 @@ namespace KeePassGate.Vault
         public bool IsUnsaved { get; private set; }
 
         /// <summary>
-        /// The change was made and saved, and the file does not hold what KeePass wrote to it.
+        /// The change was made, and after its save the file does not hold what KeePass last read or
+        /// wrote.
         /// </summary>
         /// <remarks>
         /// Its own state rather than <see cref="IsUnsaved"/>, because the two say opposite things
@@ -638,13 +649,13 @@ namespace KeePassGate.Vault
             return new VaultWrite(false, false, true, null, reason) { IsAlreadyCreated = true };
         }
 
-        /// <summary>Nothing was attempted, because this plugin could not attempt it.</summary>
+        /// <summary>Nothing was changed, because this plugin could not change it.</summary>
         public static VaultWrite Failed(string reason)
         {
             return new VaultWrite(false, false, false, null, reason) { IsFailed = true };
         }
 
-        /// <summary>Made, and not on the disk. The database is holding an unsaved change.</summary>
+        /// <summary>Made, not saved, and taken back out: the database is as it was.</summary>
         public static VaultWrite Unsaved(string reason)
         {
             return new VaultWrite(false, false, false, null, reason) { IsUnsaved = true };

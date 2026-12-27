@@ -150,13 +150,13 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>Busy, for the same reason: unlocking is all it takes.</summary>
-        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action audit)
+        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action<bool> audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }
 
         /// <summary>Busy, for the same reason: unlocking is all it takes.</summary>
-        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }
@@ -168,11 +168,6 @@ namespace KeePassGate.Gate
         public Vault.IVault Vault
         {
             get { return null; }
-        }
-
-        public bool IsLocked
-        {
-            get { return true; }
         }
 
         public string Unavailable

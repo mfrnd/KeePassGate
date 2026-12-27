@@ -23,7 +23,7 @@ namespace KeePassGate.Pipeline
     /// **A refused certificate this authority issued is not anonymous**, and is kept apart from
     /// one that proved nothing. It admits nobody, exactly as a stranger does, but it carries its
     /// admission key and why it was refused, so the router can write the refusal down against the
-    /// key the Clients page revoked. A certificate from somewhere else carries neither: it names
+    /// certificate the operator issued. A certificate from somewhere else carries neither: it names
     /// nobody the operator issued, and recording it would let anybody who reaches the port grow the
     /// audit.
     /// </remarks>
@@ -32,7 +32,6 @@ namespace KeePassGate.Pipeline
         private static readonly string[] Nothing = Array.Empty<string>();
 
         private readonly bool _isPaired;
-        private readonly bool _isLocked;
         private readonly string _subject;
         private readonly string _admissionKey;
         private readonly string _databaseId;
@@ -45,7 +44,6 @@ namespace KeePassGate.Pipeline
 
         private ClientIdentity(
             bool isPaired,
-            bool isLocked,
             string subject,
             string admissionKey,
             string databaseId,
@@ -60,8 +58,7 @@ namespace KeePassGate.Pipeline
             _expires = expires;
             _clientKey = clientKey;
             _isPaired = isPaired;
-            _isLocked = isLocked;
-            _unavailable = unavailable ?? (isLocked ? Gate.LockedTarget.Error : null);
+            _unavailable = unavailable;
             _subject = subject;
             _admissionKey = admissionKey;
             _databaseId = databaseId;
@@ -81,7 +78,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public bool IsLocked
         {
-            get { return _isLocked; }
+            get { return _unavailable == Gate.LockedTarget.Error; }
         }
 
         /// <summary>The certificate's subject, answered by `/gate/whoami`. Null for a stranger.</summary>
@@ -101,14 +98,14 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Which client this is: the client key its admission record carries, which a pairing makes
-        /// as a digest of the certificate it issues, under a label of its own, where a record
-        /// written before the label carries its first certificate's admission key, and which a
-        /// renewal keeps. Null for anybody who is not paired.
+        /// as a digest of the certificate it issues, under a label of its own, and which a renewal
+        /// keeps. Null for anybody who is not paired.
         /// </summary>
         /// <remarks>
-        /// The key the operator knows a client by, `CA.md` §223, since every count and naming of
-        /// clients on the KPG tab goes by it. <see cref="AdmissionKey"/> is the certificate on this
-        /// connection, which is the one a revocation takes away. Every audit line about this
+        /// The key the operator knows a client by, `CA.md` §217, since every count and naming of
+        /// clients on the KPG tab goes by it, and which a revocation there names, with every
+        /// certificate under it. <see cref="AdmissionKey"/> is the certificate on this connection,
+        /// which is the one the client can give up. Every audit line about this
         /// client names both, under the names `/gate/whoami` answers them by, and this is where
         /// the rules' lines take the client key from, so naming it costs no read of its own.
         /// </remarks>
@@ -177,7 +174,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public static ClientIdentity Stranger(string databaseId)
         {
-            return new ClientIdentity(false, false, null, null, databaseId, Nothing, null);
+            return new ClientIdentity(false, null, null, databaseId, Nothing, null);
         }
 
         /// <summary>
@@ -192,7 +189,7 @@ namespace KeePassGate.Pipeline
             }
 
             return new ClientIdentity(
-                false, false, null, CertificateDigest.Of(certificate), databaseId, Nothing, reason);
+                false, null, CertificateDigest.Of(certificate), databaseId, Nothing, reason);
         }
 
         /// <summary>
@@ -201,14 +198,13 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public static ClientIdentity Locked(string databaseId)
         {
-            return new ClientIdentity(false, true, null, null, databaseId, Nothing, null);
+            return Unavailable(databaseId, Gate.LockedTarget.Error);
         }
 
         /// <summary>
         /// Somebody who reached a database that is served by nobody for now, for the reason the
-        /// word gives: `locked` for a locked database, `undecided` for a database holding several
-        /// authorities, and `busy` for a database whose admission records could not be listed just
-        /// now, which <see cref="ClientCredentials"/> answers.
+        /// word gives: a word of <see cref="Gate.IGateTarget.Unavailable"/>, or the `busy` of
+        /// <see cref="ClientCredentials"/> where the database could not be read just now.
         /// </summary>
         public static ClientIdentity Unavailable(string databaseId, string error)
         {
@@ -217,9 +213,7 @@ namespace KeePassGate.Pipeline
                 throw new ArgumentException("An unavailable database says why.", nameof(error));
             }
 
-            return error == Gate.LockedTarget.Error
-                ? Locked(databaseId)
-                : new ClientIdentity(false, false, null, null, databaseId, Nothing, null, error);
+            return new ClientIdentity(false, null, null, databaseId, Nothing, null, error);
         }
 
         /// <summary>
@@ -261,7 +255,6 @@ namespace KeePassGate.Pipeline
             var admissionKey = CertificateDigest.Of(certificate);
             return new ClientIdentity(
                 true,
-                false,
                 certificate.Subject,
                 admissionKey,
                 databaseId,
@@ -294,7 +287,6 @@ namespace KeePassGate.Pipeline
 
             return new ClientIdentity(
                 true,
-                false,
                 _subject,
                 _admissionKey,
                 _databaseId,
@@ -313,7 +305,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public ClientIdentity AsRefused(string reason)
         {
-            return new ClientIdentity(false, false, null, _admissionKey, _databaseId, Nothing, reason);
+            return new ClientIdentity(false, null, _admissionKey, _databaseId, Nothing, reason);
         }
     }
 }

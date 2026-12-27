@@ -381,7 +381,7 @@ namespace KeePassGate.Ui
 
         /// <summary>Read only: nothing is written into a store in this session.</summary>
         public const string NotWatched =
-            "The dialogs of KeePass could not be watched in this session, so no rule can be written.";
+            "The dialogs or the lock of KeePass could not be watched in this session, so no rule can be written.";
 
         /// <summary>Read only: a group or an entry of the plugin's store.</summary>
         public const string StoreNode =

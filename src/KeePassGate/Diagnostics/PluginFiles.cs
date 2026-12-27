@@ -89,11 +89,56 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Renames <paramref name="path"/> to the one previous file kept, <c>path.1</c>, in place of
-        /// any file already there, or throws when the files or their directory do not let this
-        /// account.
+        /// Adds bytes to the end of the audit's or the log's file, in a single write, asking for
+        /// the right to append and no other.
         /// </summary>
         /// <remarks>
+        /// **Every KeePass of the account writes the same two files**, so each lets the others
+        /// write, read and set the file aside meanwhile. A handle holding the append right alone
+        /// writes at the end of the file as it is at that moment, whatever the others have added
+        /// since it was opened. A handle with every write right writes at the offset the end had as
+        /// the handle was opened, over lines written since.
+        ///
+        /// **And it works on a file an administrator has made append only.** Such a file gives the
+        /// account KeePass runs as the right to append and nothing else, beside the two rights
+        /// Windows asks for on every open, synchronize and read attributes. Measured on .NET
+        /// Framework 4.8 and pinned by
+        /// `A_file_that_allows_only_appending_refuses_AppendAllText_and_takes_the_append_right_alone`.
+        ///
+        /// **Through no buffer**, so that a write the file refuses leaves nothing behind. Through a
+        /// buffer as large as the default, a text shorter than the buffer stayed in it when the
+        /// flush after the write failed, and the stream wrote it as it was disposed: a text counted
+        /// as missed was in the file.
+        /// </remarks>
+        public static void Append(string path, byte[] bytes)
+        {
+            using (var stream = Appending(path))
+            {
+                stream.Write(bytes, 0, bytes.Length);
+            }
+        }
+
+        /// <summary>The stream <see cref="Append"/> writes through.</summary>
+        internal static FileStream Appending(string path)
+        {
+            return new FileStream(
+                path, FileMode.Append, FileSystemRights.AppendData, FileShare.ReadWrite | FileShare.Delete, 1,
+                FileOptions.None);
+        }
+
+        /// <summary>
+        /// Renames <paramref name="path"/> to the one previous file kept, <c>path.1</c>, in place of
+        /// any file already there, once it has reached <paramref name="bound"/>, or throws when the
+        /// files or their directory do not let this account.
+        /// </summary>
+        /// <remarks>
+        /// **The length is asked of the file that is renamed**, by the handle it is renamed
+        /// through. Asked by the path alone, two KeePass processes could both find the file full:
+        /// the first set it aside and began the next, and the second renamed that next file, a few
+        /// lines long, over the file just set aside. The look at the path before it spares a file
+        /// below its bound the open for the right to delete, which an append-only file refuses. A
+        /// file that is gone by then was set aside by another process.
+        ///
         /// **What the access control lists allow is what happens, whatever privileges the account
         /// holds.** `File.Delete` and `File.Move`, which did this, open what they change for backup,
         /// so in a process with the backup and restore privileges enabled they pass any ACL, and
@@ -111,12 +156,40 @@ namespace KeePassGate.Diagnostics
         /// A reader holding either file holds the rename off, whatever it shares, and each caller
         /// answers that by letting the file grow past its bound until the next attempt.
         /// </remarks>
-        public static void SetAside(string path)
+        public static void SetAside(string path, long bound)
         {
-            using (var file = new FileStream(
-                       path, FileMode.Open, FileSystemRights.Delete, FileShare.ReadWrite | FileShare.Delete, 1,
-                       FileOptions.None))
+            var found = new FileInfo(path);
+            if (found.Exists && found.Length >= bound)
             {
+                Rename(path, bound);
+            }
+        }
+
+        /// <summary>
+        /// The rename of <see cref="SetAside"/>, of the file at <paramref name="path"/> as it is by
+        /// now, which another process may have begun since the look at it.
+        /// </summary>
+        internal static void Rename(string path, long bound)
+        {
+            FileStream file;
+            try
+            {
+                file = new FileStream(
+                    path, FileMode.Open, FileSystemRights.Delete, FileShare.ReadWrite | FileShare.Delete, 1,
+                    FileOptions.None);
+            }
+            catch (FileNotFoundException)
+            {
+                return;
+            }
+
+            using (file)
+            {
+                if (file.Length < bound)
+                {
+                    return;
+                }
+
                 var error = NativeMethods.SetFileInformationByHandle(file.SafeFileHandle, path + ".1");
                 if (error == 0)
                 {
@@ -199,7 +272,8 @@ namespace KeePassGate.Diagnostics
 
         /// <summary>
         /// How long KeePass's exit waits, at most, for what the audit and the log still have
-        /// queued, both together: two seconds.
+        /// queued, both together: two seconds. A load the plugin refused unloads it as well, and
+        /// waits the same.
         /// </summary>
         /// <remarks>
         /// **Long enough for the normal case to lose nothing.** What KeePass records and logs as it

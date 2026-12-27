@@ -239,6 +239,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_group_no_profile_may_list_is_in_no_listing_and_no_count()
+        {
+            _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "L")));
+            var shut = _vault.Add(_group, "An invented group shut away");
+            _vault.Granting(shut, Rules.Granting(("agent", "")));
+            _vault.Add(shut, "An invented group below it");
+
+            foreach (var path in new[] { "/groups", "/groups/" + _group + "/groups" })
+            {
+                var listed = Get(path);
+
+                Assert.That(listed.Status, Is.EqualTo(200), path);
+                Assert.That(listed.Json, Does.Not.Contain("An invented group"), path);
+                Assert.That(listed.Json, Does.Not.Contain(shut), path);
+                Assert.That(listed.Json, Does.Contain("\"count\":" + (path == "/groups" ? 2 : 0)), path);
+            }
+        }
+
+        [Test]
         public void A_sweep_shows_an_item_through_any_profile_once_some_profile_may_list_the_root()
         {
             _profiles = new[] { "lister", "viewer" };
@@ -286,6 +305,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_identifier_is_answered_in_upper_case_and_read_in_either()
+        {
+            var made = _vault.Add(_group, "invented");
+            Assert.That(made, Is.EqualTo(made.ToUpperInvariant()));
+
+            Assert.That(Get("/groups/" + made.ToLowerInvariant()).Json, Is.EqualTo(Get("/groups/" + made).Json));
+        }
+
+        [Test]
         public void The_root_can_be_reached_by_name_rather_than_by_identifier()
         {
             // Which is what lets a client granted `create` and nothing else put an entry somewhere.
@@ -330,8 +358,9 @@ namespace KeePassGate.Tests
         public void Every_route_an_entry_answers_for_carries_the_entry_s_one_tag()
         {
             // A field and an attachment are not nodes of their own, so the rules answer for them
-            // by the entry and so does the tag: one condensation of everything the entry holds,
-            // whichever of its routes was asked, and the same again for the head beside each.
+            // by the entry and so does the tag: one digest of what this caller may read of the
+            // entry, whichever of its routes was asked, and the same again for the head beside
+            // each.
             _vault.Granting(_group, AllButProtected);
             _vault.CreateField(_entry, "Account", "an invented account", false, VaultAskings.Free);
             _vault.CreateAttachment(_entry, "notes.txt", Encoding.UTF8.GetBytes("invented"), VaultAskings.Free);
@@ -1758,8 +1787,8 @@ namespace KeePassGate.Tests
         public void A_listing_and_a_read_show_a_caller_the_same_of_a_protected_title_and_address(
             string listing, string lister, string reader, bool shown, bool reads)
         {
-            // The one rule for both routes: a protected title or URL is shown to a caller that
-            // holds `protected` beside `list` or beside `read` in one rule on the entry, on
+            // The one rule for a listing and a read: a protected title or URL is shown to a caller
+            // that holds `protected` beside `list` or beside `read` in one rule on the entry, on
             // whichever route its rules let it ask. So what a listing shows of the two strings is
             // what a read of the entry serves, whenever the caller may read the entry at all.
             _profiles = new[] { "lister", "reader" };
@@ -1790,7 +1819,7 @@ namespace KeePassGate.Tests
             Assert.That(read.Json.Contains("\"URL\":\"https://invented.example\""), Is.EqualTo(shown), read.Json);
             Assert.That(read.Json.Contains("\"Title\":null"), Is.EqualTo(!shown));
 
-            // The tag covers the title exactly where the two routes show it.
+            // The tag covers the title exactly where a listing and a read show it.
             _vault.Plant(_entry, "Title", "renamed by the operator");
             Assert.That(Get("/entries/" + _entry).Tag != read.Tag, Is.EqualTo(shown));
         }
@@ -2636,6 +2665,17 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_removal_with_a_query_the_document_does_not_declare_removes_nothing()
+        {
+            _vault.Granting(_group, AllButProtected);
+
+            var asked = Request("DELETE", "/entries/" + _entry, null, null, null, "recursive", "true");
+
+            Assert.That(asked.Status, Is.EqualTo(404));
+            Assert.That(Get("/entries/" + _entry).Status, Is.EqualTo(200), "the entry is still there");
+        }
+
         [TestCase("/groups", true)]
         [TestCase("/groups/{group}/groups", true)]
         [TestCase("/groups/{group}/entries", true)]
@@ -2764,20 +2804,23 @@ namespace KeePassGate.Tests
             Assert.That(answer.Status, Is.EqualTo(415));
             Assert.That(answer.Json, Does.Contain("media type"));
 
+            Assert.That(Get("/entries/" + _entry + "/fields/invented").Status, Is.EqualTo(404), "nothing was written");
+
             // RFC 9110 section 15.5.16. A status with no phrase behind it went out as
             // `Status 415`, which names nothing a client or a proxy can look up.
             Assert.That(HttpResponse.ReasonFor(415), Is.EqualTo("Unsupported Media Type"));
         }
 
         [Test]
-        public void A_body_declaring_the_media_type_this_api_speaks_is_read_as_usual()
+        public void A_body_declaring_the_media_type_this_api_speaks_is_read_as_usual(
+            [Values("application/json; charset=utf-8", "Application/JSON ;charset=utf-8")] string mediaType)
         {
             // The other half, because a check that refused everything would pass the first test.
             // A parameter after the type is the media type with a charset on it, not another one.
             _vault.Granting(_group, AllButProtected);
 
             var answer = Typed("POST", "/entries/" + _entry + "/fields",
-                "{\"name\":\"invented\",\"value\":\"x\"}", "application/json; charset=utf-8");
+                "{\"name\":\"invented\",\"value\":\"x\"}", mediaType);
 
             Assert.That(answer.Status, Is.EqualTo(201), answer.Json);
         }
@@ -3018,8 +3061,8 @@ namespace KeePassGate.Tests
             // The test above, for the other writes that ask the switch. Each is refused by the
             // handler after the router wrote that the verb was granted, so each needs the second
             // line or the file shows a write the gate turned away as a write that was allowed.
-            // `stripField` asks `create` of the same rule, since taking a protected field off is
-            // only refused where the caller could put an unprotected value back in its place.
+            // `stripField` is given `create`, since taking a protected field off is only refused
+            // where a rule of the client's could put an unprotected value back in its place.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
             _vault.Granting(_group, Rules.Granting(("agent", "CRUSL")));
@@ -3167,6 +3210,20 @@ namespace KeePassGate.Tests
             Assert.That(audit.Entries[1].Permitted, Is.False);
             Assert.That(audit.Entries[1].Reason, Is.EqualTo(AccessCheck.ProfileRemoved));
             Assert.That(audit.Entries[1].RemovedProfiles, Is.EqualTo(new[] { "lister" }));
+        }
+
+        [Test]
+        public void A_title_two_removed_profiles_would_have_shown_each_on_its_own_reach_names_both()
+        {
+            var audit = new RecordingAudit();
+            var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
+            _removed = new[] { "keeper", "lister" };
+            _vault.Protect(_entry, "Title");
+            _vault.Granting(_group, Rules.Granting(("agent", "R"), ("keeper", "RP"), ("lister", "LP")));
+
+            router.Handle(Context("GET", "/entries/" + _entry, null));
+
+            Assert.That(audit.Entries[1].RemovedProfiles, Is.EquivalentTo(new[] { "keeper", "lister" }));
         }
 
         [Test]
@@ -3497,6 +3554,7 @@ namespace KeePassGate.Tests
         [TestCase("Pass\\uFE0Fword", "Pass\uFE0Fword", TestName = "a variation selector")]
         [TestCase("Pass\\u17B4word", "Pass\u17B4word", TestName = "a Khmer inherent vowel")]
         [TestCase("Pass\\uDB40\\uDD00word", "Pass\uDB40\uDD00word", TestName = "a variation selector beyond the first plane")]
+        [TestCase("Pass\\u08E2word", "Pass\u08E2word", TestName = "a format character the framework does not class as one")]
         public void A_name_holding_a_character_drawn_as_nothing_is_not_made(string spelled, string name)
         {
             // Each of these is drawn as nothing at all, so the name is drawn as `Password`: a

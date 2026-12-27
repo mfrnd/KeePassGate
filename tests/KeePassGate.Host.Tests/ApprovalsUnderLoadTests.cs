@@ -195,7 +195,7 @@ namespace KeePassGate.Host.Tests
                         Thread.Sleep(round * 3);
                         using (var target = _targets.Current().Single())
                         {
-                            target.GiveUp(key, () => _audit.Note("given up " + key));
+                            target.GiveUp(key, _ => _audit.Note("given up " + key));
                         }
                     }) { IsBackground = true };
 

@@ -153,12 +153,14 @@ thousand entries it is about four milliseconds for an entry and forty to list th
 listing are written out once KeePass is free again.
 A read waits for KeePass to have nothing else to do first, so what is typed or clicked in
 the window goes ahead of it, and so do KeePass's own timers, among them the one that locks it after
-a period of inactivity. A read that KeePass cannot make room for within ten seconds, because it is
-busy with something it does not pause in, answers "busy". **And no read starts inside a merge**:
-while KeePass imports, synchronizes or runs XML Replace, what it holds is part of one database and
-part of another, so a read asked for then waits for the merge to end and is answered from what it
-leaves, or "busy" when the merge takes more than ten seconds. A change is asked about the same way
-as it arrives, before it waits for its turn: KeePass is held still while the group or entry it
+a period of inactivity: each waits at most for the read it arrived during. A read that KeePass
+cannot make room for within ten seconds, because it is busy with something it does not pause in,
+answers "busy". **And no read starts inside a merge**: while KeePass imports, synchronizes or runs
+XML Replace, what it holds is part of one database and part of another, so a read asked for then
+waits for the merge to end and is answered from what it leaves, or "busy" when the merge takes more
+than ten seconds. A connection made while KeePass stays that busy is closed before any certificate
+instead, since which database it is for is read from KeePass first. A change is asked about the same
+way as it arrives, before it waits for its turn: KeePass is held still while the group or entry it
 names is found and the rules are asked, and that waits, and answers "busy", as a read does. KeePass
 is free again while the change waits, so the change is asked about once more as it is made, and
 that answer is the answer acted on.
@@ -190,12 +192,20 @@ timeouts, both under **Tools**, **Options**, **Security**. **Lock workspace afte
 inactivity** counts from the last thing KeePass did on its own screen, and a save made for a
 program is one. **Lock workspace after global user inactivity** counts from the last time Windows
 saw the keyboard or the mouse, which KeePass asks Windows for every second, and nothing that comes
-through the gate moves it. A lock that falls due while a change is being saved is applied once the
-save is over, and one that falls due while KeePass has a question of its own on the screen waits for
-the answer, as below. The plugin's pairing and renewal dialogs are not such a question: a lock goes
-through under one and closes it as unanswered, and the program is told the database is locked.
-Reading moves neither timeout.
+through the gate moves it. KeePass compares both with the clock once a second, and not while it
+saves. From the moment either has passed, the gate answers every request that the database is
+locked, so that no further change is saved and KeePass can lock at its next check. A change being
+saved at that moment is finished and answered first. A lock that falls due while KeePass has a
+question of its own on the screen waits for the answer, as below. The plugin's pairing and renewal
+dialogs are not such a question: a lock goes through under one and closes it as unanswered, and the
+program is told the database is locked. Reading moves neither timeout.
 [`getting-started.md`](getting-started.md#locking-while-a-program-writes) states which to set.
+
+**The answer can be wrong for a second, in both directions.** Programs that read without a pause
+can delay KeePass's check, and with it the lock, by a few seconds, during which they are answered
+that the database is locked. And an operator who comes back to the desk in the second between the
+deadline and KeePass's check keeps the database open, while a program asking in that second is told
+it is locked. The next request is served.
 
 ## The states of a database
 
@@ -229,12 +239,14 @@ is that a write arriving over the gate can cause it while nobody is at the desk.
 kept somewhere its saves can fail, that is worth knowing before leaving the machine on a lock
 timeout.
 
-**A Windows lock during a save that a program's write makes is applied once that write has been
-answered.** KeePass itself drops a Windows lock, a user switch, a suspend or a change of remote
+**A Windows lock during a save that a program's write makes is applied a second or two after the
+save.** KeePass itself drops a Windows lock, a user switch, a suspend or a change of remote
 control that arrives while it is saving, so the plugin notes such a lock arriving during its own
-save, where KeePass is set to lock for it, and has KeePass lock once the program that wrote has its
-answer. The screen is locked by then, since Windows locks it whatever KeePass does, so this happens
-behind it. After a failed save that is once the warning is answered.
+save, where KeePass is set to lock for it, and has KeePass lock once the save is over and the
+program that wrote has had a second to receive its answer. The screen is locked by then, since
+Windows locks it whatever KeePass does, so this happens behind it. After a failed save that is once
+the warning is answered. `KeePass.exe --lock-all` and the lock on minimize are lost during a save, a
+program's included.
 
 ## Deliberately not defended against
 

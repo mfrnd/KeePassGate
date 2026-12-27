@@ -285,13 +285,105 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void A_removal_whose_save_does_not_land_is_taken_back_with_the_record_and_the_bin_it_made()
+        {
+            var entry = Unrecorded();
+            var records = Records();
+            var vault = Vault(new DatabaseWriter(CurrentThread.Instance, saved => { }, null, null, null));
+
+            var unsaved = vault.DeleteEntry(entry, VaultAskings.Free);
+
+            Assert.That(unsaved.IsUnsaved, Is.True, unsaved.Reason);
+            Assert.That(vault.Entry(entry), Is.Not.Null, "the removal was taken back");
+            Assert.That(KdbxVault.Bin(_database.Database, _database.RootGroup), Is.Null, "with the bin it made");
+            Assert.That(Records(), Is.EqualTo(records), "and the record of the bin");
+            Assert.That(State(), Is.EqualTo(StoreState.Whole));
+            Assert.That(_database.Database.Modified, Is.False);
+        }
+
+        [Test]
+        [Apartment(System.Threading.ApartmentState.STA)]
+        public void A_removal_whose_record_replaces_an_entry_a_dialog_holds_is_taken_back_and_answered_busy()
+        {
+            var entry = Unrecorded();
+            var summary = _database.RootGroup.GetEntries(true)
+                .Single(record => record.Strings.ReadSafe(StoreFormat.KindField) == StoreKinds.Head);
+
+            using (var windows = new GlobalWindowManagerWindows())
+            using (var dialogs = new GroupDialogs(windows, NullGateLog.Instance))
+            using (var icons = new System.Windows.Forms.ImageList())
+            using (var form = new KeePass.Forms.PwEntryForm())
+            {
+                dialogs.Start();
+                form.InitEx(summary, KeePass.Forms.PwEditMode.EditExistingEntry, _database.Database, icons, false, false);
+                KeePass.UI.GlobalWindowManager.AddWindow(form);
+                try
+                {
+                    var vault = Vault(new DatabaseWriter(CurrentThread.Instance, Save, null, dialogs, null));
+                    _saves = 0;
+
+                    var busy = vault.DeleteEntry(entry, VaultAskings.Free);
+
+                    Assert.That(busy.IsBusy, Is.True, busy.Reason);
+                    Assert.That(vault.Entry(entry), Is.Not.Null, "the removal was taken back");
+                    Assert.That(_saves, Is.Zero);
+                }
+                finally
+                {
+                    KeePass.UI.GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+        }
+
+        [Test]
+        public void A_removal_whose_record_compacts_the_store_first_writes_the_compaction_down()
+        {
+            var entry = Unrecorded();
+            Live.LiveCompactTests.PastHalf(_database.Database, Live.LiveCompactTests.Seeded);
+            var compacted = 0;
+            var writer = new DatabaseWriter(CurrentThread.Instance, Save, null, null, null)
+            {
+                CompactionAudit = (id, made) => compacted++,
+            };
+
+            Assert.That(Vault(writer).DeleteEntry(entry, VaultAskings.Free).Ok, Is.True);
+
+            Assert.That(compacted, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_removal_whose_record_throws_is_taken_back()
+        {
+            var entry = Unrecorded();
+            var vault = Vault(new DatabaseWriter(CurrentThread.Instance, Save, null, null, new ThrowingLog()));
+            new StoredAdmissions(_database.Database).FillTo(StoreFormat.MaxItems);
+            Assume.That(State(), Is.EqualTo(StoreState.Frozen));
+
+            Assert.Throws<System.NullReferenceException>(() => vault.DeleteEntry(entry, VaultAskings.Free));
+
+            Assert.That(vault.Entry(entry), Is.Not.Null);
+            Assert.That(KdbxVault.Bin(_database.Database, _database.RootGroup), Is.Null);
+        }
+
+        /// <summary>An entry in a database whose store was made before the database kept a bin.</summary>
+        private string Unrecorded()
+        {
+            _database.Database.RecycleBinEnabled = false;
+            StoreSeeds.Authority(Store());
+            _database.Database.RecycleBinEnabled = true;
+            var vault = Vault();
+            return Created(vault.CreateEntry(vault.RootAlias, Named("an invented service")));
+        }
+
         private KdbxVault Vault()
         {
-            return new KdbxVault(
-                _database.Database,
-                new DatabaseWriter(CurrentThread.Instance, Save, null, null, null),
-                TestTags.Fixed,
-                null);
+            return Vault(new DatabaseWriter(CurrentThread.Instance, Save, null, null, null));
+        }
+
+        private KdbxVault Vault(DatabaseWriter writer)
+        {
+            return new KdbxVault(_database.Database, writer, TestTags.Fixed, null);
         }
 
         private void Save(PwDatabase database)
@@ -346,6 +438,27 @@ namespace KeePassGate.Host.Tests
         {
             Assert.That(write.Ok, Is.True, write.Reason);
             return write.Uuid;
+        }
+
+        /// <summary>A log whose warning throws what no filter of the plugin's names.</summary>
+        private sealed class ThrowingLog : IGateLog
+        {
+            public void Info(string message)
+            {
+            }
+
+            public void Warn(string message)
+            {
+                throw new System.NullReferenceException("a log's defect");
+            }
+
+            public void Error(string message, System.Exception error)
+            {
+            }
+
+            public void Unexpected(string message, System.Exception error)
+            {
+            }
         }
     }
 }

@@ -195,10 +195,8 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Custom_data_covers_the_race_the_gate_actually_runs()
+        public void Reading_the_database_covers_an_enumeration_whose_list_changed()
         {
-            // The gate reads custom data on a connection thread while the user interface thread can
-            // be writing to the same dictionary, and that is what an invalidated enumeration throws.
             Assert.That(Matches("OfCustomData", new InvalidOperationException()), Is.True);
         }
 
@@ -289,10 +287,10 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Saving_covers_a_file_a_window_and_custom_data_at_once()
+        public void Saving_covers_a_file_a_window_and_the_database_at_once()
         {
             // The handlers of every other plugin run with KeePass's save, so a file's failure, a
-            // window's and custom data's all reach the writer from it.
+            // window's and the database's all reach the writer from it.
             Assert.That(Matches("OfSaving", new IOException()), Is.True);
             Assert.That(Matches("OfSaving", new ObjectDisposedException("window")), Is.True);
             Assert.That(Matches("OfSaving", new InvalidOperationException()), Is.True);

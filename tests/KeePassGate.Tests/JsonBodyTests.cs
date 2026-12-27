@@ -157,10 +157,9 @@ namespace KeePassGate.Tests
             // body arrives as UTF-8 decoded strictly, and UTF-8 cannot carry an unpaired surrogate
             // at all; written as an escape it never reaches this policy either, because Json.NET
             // substitutes U+FFFD for one while it is reading, measured against the version this
-            // builds against. What can carry one is the reader's other caller: an access control
-            // document, a profile list or an authority read back out of a `.kdbx` this plugin did
-            // not write. Refusing there is the fail-closed direction, which is where the check
-            // earns its place.
+            // builds against. The reader's other caller can carry one: an authority read back out
+            // of a `.kdbx` this plugin did not write. Refusing there is the
+            // fail-closed direction, which is where the check earns its place.
             // Both ends of both halves of the surrogate range.
             foreach (var half in new[] { '\uD800', '\uDBFF', '\uDC00', '\uDFFF' })
             {
@@ -394,8 +393,8 @@ namespace KeePassGate.Tests
         [TestCase("{\"fields\":{\"a\":{\"value\":1}}}", TestName = "A number inside a map's member is refused")]
         [TestCase("{\"fields\":{\"a\":{\"value\":true}}}", TestName = "A boolean inside a map's member is refused")]
         [TestCase("{\"fields\":{\"a\":{\"value\":null}}}", TestName = "A null inside a map's member is refused")]
-        [TestCase("{\"fields\":{\"a\":{\"value\":[\"x\"]}}}", TestName = "A list inside a map's member is refused before it is built")]
-        [TestCase("{\"fields\":{\"a\":{\"value\":{\"b\":\"c\"}}}}", TestName = "An object inside a map's member is refused before it is built")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":[\"x\"]}}}", TestName = "A list inside a map's member is refused")]
+        [TestCase("{\"fields\":{\"a\":{\"value\":{\"b\":\"c\"}}}}", TestName = "An object inside a map's member is refused")]
         [TestCase("{\"fields\":{\"a\":{\"value\":\"x\",\"value\":\"y\"}}}", TestName = "A name twice in a map's member is refused")]
         [TestCase("{\"fields\":{\"a\":{\"value\":\"x\"},\"a\":{\"value\":\"y\"}}}", TestName = "A name twice in a map is refused")]
         [TestCase("{\"fields\":{\"a\":{\"value\":\" \"}}}", TestName = "Whitespace alone inside a map's member is refused")]

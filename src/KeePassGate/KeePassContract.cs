@@ -1,36 +1,31 @@
+using System.Reflection;
+using KeePass.DataExchange;
+using KeePassLib.Interfaces;
+using KeePassLib.Serialization;
+
 namespace KeePassGate
 {
     /// <summary>
-    /// The names inside KeePass that this plugin reaches for. They are constants in one place
-    /// because they are the parts most likely to move under a KeePass upgrade, and because the
-    /// host tests assert every one of them against the KeePass build actually installed.
+    /// The names inside KeePass that this plugin reaches for, beside the private fields
+    /// `StoredBinaries` and `StoredStrings` read a value through and name themselves. They are
+    /// constants in one place because they are the parts most likely to move under a KeePass
+    /// upgrade, and because the host tests assert every one of them against the KeePass build
+    /// actually installed.
     /// </summary>
     public static class KeePassContract
     {
         /// <summary>The dialog behind File, Database Settings.</summary>
         /// <remarks>
-        /// It holds no copy of any custom data, which is what makes the KPG tab's own buttons safe
-        /// there, and it does hold the recycle bin choice: the combo below is filled from
-        /// `RecycleBinUuid` when the dialog loads, and its OK writes the choice back, setting
-        /// `RecycleBinUuid` to `PwUuid.Zero` when the combo is on the item that names no group. A
-        /// database with no bin yet opens that dialog with the combo on exactly that item, so a
-        /// removal that makes the first bin underneath one is undone by its OK, leaving what the
-        /// removal moved in an ordinary group under the root. See <see cref="Bridge.GroupDialogs"/>.
+        /// It puts no entry back, which is what makes the KPG tab's own buttons safe there, since
+        /// the plugin's store is entries, `StoreWritesUnderDialogsTests`, and it does hold the
+        /// recycle bin choice: its combo is filled from `RecycleBinUuid` when the dialog
+        /// loads, and its OK writes the choice back, setting `RecycleBinUuid` to `PwUuid.Zero` when
+        /// the combo is on the item that names no group. A database with no bin yet opens that
+        /// dialog with the combo on exactly that item, so a removal that makes the first bin
+        /// underneath one is undone by its OK, leaving what the removal moved in an ordinary group
+        /// under the root. See <see cref="Bridge.GroupDialogs"/>.
         /// </remarks>
         public const string DatabaseSettingsFormTypeName = "KeePass.Forms.DatabaseSettingsForm";
-
-        /// <summary>The combo on that dialog naming the group the recycle bin is.</summary>
-        public const string DatabaseSettingsFormRecycleBinComboField = "m_cmbRecycleBin";
-
-        /// <summary>
-        /// What that combo's selected index means, which is the dialog's own copy of the choice.
-        /// </summary>
-        /// <remarks>
-        /// The item naming no group is the first, which this holds as `PwUuid.Zero`, so OK on that
-        /// item zeroes `RecycleBinUuid`; an index this does not hold, which only a page that never
-        /// loaded is on, zeroes it too.
-        /// </remarks>
-        public const string DatabaseSettingsFormRecycleBinGroupsField = "m_dictRecycleBinGroups";
 
         /// <summary>
         /// The tab strip on that dialog. A name rather than a position, and the injector falls
@@ -64,8 +59,8 @@ namespace KeePassGate
 
         /// <summary>
         /// The dialog behind Edit Group and Add Group. A write to the group one of these is open
-        /// on is refused, because it holds a copy of the group's properties and custom data and
-        /// puts it back on OK.
+        /// on is refused, because it holds a copy of the group's name and notes and puts it back on
+        /// OK.
         /// </summary>
         public const string GroupFormTypeName = "KeePass.Forms.GroupForm";
 
@@ -122,7 +117,7 @@ namespace KeePassGate
         /// <remarks>
         /// Read directly rather than found by name, so the compiler already pins that it exists, and
         /// `nameof` makes this constant the name the read binds to rather than a second copy of it.
-        /// Listed so that this list is the whole of what the plugin reaches for, and so that the
+        /// Listed so that the
         /// host tests pin what it means, which no compiler can: switched off unless somebody switched
         /// it on, and a number of days rather than anything else.
         /// </remarks>
@@ -158,6 +153,25 @@ namespace KeePassGate
         /// </summary>
         public const string DataEditorFormNameField = "m_strDataDesc";
 
+        /// <summary>The dialog behind Tools then Database Tools then XML Replace.</summary>
+        /// <remarks>
+        /// Its OK replaces inside the live tree while the click is handled, by a merge.
+        /// </remarks>
+        public const string XmlReplaceFormTypeName = "KeePass.Forms.XmlReplaceForm";
+
+        /// <summary>The database that dialog replaces in.</summary>
+        public const string XmlReplaceFormDatabaseField = "m_pd";
+
+        /// <summary>KeePass's OTP Generator Settings dialog.</summary>
+        /// <remarks>
+        /// It edits a copy of every string of one entry, and the command that opened it assigns the
+        /// copy to the entry on OK.
+        /// </remarks>
+        public const string OtpGeneratorFormTypeName = "KeePass.Forms.OtpGeneratorForm";
+
+        /// <summary>The database of the entry that dialog's copy came from.</summary>
+        public const string OtpGeneratorFormDatabaseField = "m_pd";
+
         /// <summary>
         /// The tab strip on the group and entry dialogs, which both call it what the database
         /// settings dialog does.
@@ -185,11 +199,16 @@ namespace KeePassGate
         /// <remarks>
         /// Called directly rather than found by name, so the compiler already pins that it exists,
         /// and `nameof` makes this constant the name the call binds to rather than a second copy of
-        /// it. Listed here so that this list is the whole of what the plugin reaches for, and so
-        /// that the host tests pin what it answers, which no compiler can.
+        /// it. Listed here so that the host tests pin what it answers, which no compiler can.
         /// </remarks>
         public const string MainFormInteractionBlockedMethod =
             nameof(KeePass.Forms.MainForm.UIIsInteractionBlocked);
+
+        /// <summary>
+        /// The moments KeePass's main window locks at, in universal time and `DateTime.MaxValue`
+        /// for never: after KeePass inactivity, and after global user inactivity.
+        /// </summary>
+        public static readonly string[] MainFormLockDeadlineFields = { "m_dtLock", "m_dtLockGlobal" };
 
         /// <summary>
         /// How many message boxes KeePass is waiting on, and whether an export is running. The other
@@ -230,6 +249,21 @@ namespace KeePassGate
         /// what the host tests pin.
         /// </remarks>
         public const string DatabaseMergeMethod = nameof(KeePassLib.PwDatabase.MergeIn);
+
+        /// <summary>
+        /// The method that writes an export, the overload in which KeePass puts a copy in the place
+        /// of the database's root group, and not the overload that shows the export dialog. Null
+        /// for a KeePass without it. Never called by the plugin: `MergeWatch` looks for it.
+        /// </summary>
+        public static MethodInfo ExportMethod
+        {
+            get
+            {
+                return typeof(ExportUtil).GetMethod(
+                    nameof(ExportUtil.Export),
+                    new[] { typeof(PwExportInfo), typeof(FileFormatProvider), typeof(IOConnectionInfo), typeof(IStatusLogger) });
+            }
+        }
 
         /// <summary>
         /// KeePass's own resources, a class it keeps to itself, where the pictures of its menus and

@@ -94,8 +94,6 @@ namespace KeePassGate.Host.Tests
         {
             // The film pairs against the written down host and the client verifies it against
             // the written down authority, so either expiring stops the pictures being retaken.
-            // These were written down under an earlier profile, ten years for an authority and
-            // five for a host, and so expire long before a hundred years would.
             var expires = CertificateBlob.Load(blob).Certificate.NotAfter;
 
             Assert.That(

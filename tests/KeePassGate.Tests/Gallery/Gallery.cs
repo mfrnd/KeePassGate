@@ -256,8 +256,8 @@ namespace KeePassGate.Tests.Gallery
         /// **What neither renders is a themed scroll bar.** A list that needs one draws it on its
         /// non-client area through the theme, and a window asked to paint itself does not repeat
         /// that, so the bar arrives as a pale strip with no thumb and no arrows and reads as
-        /// disabled. The control underneath is not: the profile list has a real seventeen pixel
-        /// bar and scrolls, which `ScratchScrollProbe` established by asking it. A picture from
+        /// disabled. The control underneath is not: the profile list, asked, has a real
+        /// seventeen pixel bar and scrolls. A picture from
         /// here is evidence about layout and wording, and is not evidence about a scroll bar.
         /// </remarks>
         private const uint PrintWholeWindow = 0;

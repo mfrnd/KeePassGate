@@ -265,7 +265,7 @@ none, since it releases both.
   where other programs keep the processors busy, and a crash in between loses the line. The writer
   writes every line waiting at once, up to the thousand, and a line being written counts among the
   thousand until it is in the file, so a file set aside at eight megabytes can be larger by the
-  lines of a single write, well under a megabyte. A write that fails part way
+  lines of a single write. A write that fails part way
   can leave some of its lines in the file though they are counted as unrecorded, and the next write
   then begins on a line of its own, as does the first write after KeePass starts where the file ends
   partway through a line. Closing KeePass still waits two seconds at most for the lines handed over,
@@ -302,6 +302,24 @@ none, since it releases both.
 - **The tooltips of the pages and dialogs stay for 32 seconds.**
 - **The lists of the KPG tab are easier to use without a mouse.** The Tab key leaves
   them, they follow the high contrast colors of Windows, and a screen reader is told more.
+- **A database that KeePass is due to lock is answered `503 locked` at once.** Programs that write
+  without a pause no longer hold off the lock after global user inactivity, nor the locks that
+  Windows asks for. Every save still counts as activity for **Lock workspace after KeePass
+  inactivity**.
+- **A change is refused with `503 busy` while the XML Replace dialog of KeePass is open** on the
+  database, and a change of an entry while the OTP Generator Settings dialog is open.
+- **A create is refused where the new entry or group would be beyond the reach of the rule** that
+  allows it.
+- **A name holding an invisible formatting character is refused** also where Windows does not know
+  the character.
+- **The answer to a pairing and to a renewal lists the profiles in the order of
+  `GET /gate/whoami`.**
+- **A request with a length too large for any number is answered `413`**, where it was `400`.
+- **The audit names the group or entry whose rules refuse a request**, also where two copies of the
+  database changed its rules apart, and `removedProfiles` names every removed profile that would
+  have allowed a refused read or listing.
+- **The log gives the reason a request was answered `503 busy`**, and names a database opened from a
+  URL without the query, the fragment and the credentials of the URL.
 
 ### Fixed
 
@@ -548,6 +566,53 @@ none, since it releases both.
 - **Clearing the box over a rule held in several versions marks only the rows it changes.**
 - **The line over the invite button no longer promises a pairing** where no authority is left, and
   the pairing dialog's line on revoking names the client in place of the certificate.
+- **A lock that Windows asks for while the plugin saves is made within two seconds of the save**,
+  however many programs are connected.
+- **A change made in KeePass while a change of a program is being saved is shown as unsaved.** It
+  was in memory only, with nothing marked.
+- **A trigger that synchronizes to a second place, or that changes the database once it is saved, no
+  longer turns a saved change into `500 not saved` or `500 not verified`.**
+- **A save that failed and changed the file all the same is answered `500 not verified`**, and a
+  save that fails before it writes anything no longer leaves the database marked as changed. Where a
+  program giving its certificate up is answered `500 not verified`, its audit line adds to its reason
+  that the file was not verified to hold it.
+- **A change KeePass could not save no longer takes back the version a synchronize brought into the
+  same entry.**
+- **A change that fails part way with `500 internal error` is taken back out.** It stayed in the open
+  database, neither marked as changed nor saved.
+- **A program's read no longer freezes KeePass** where another plugin or an import left an entry with
+  the identifier of a group above it.
+- **The question of which authority or store to keep no longer shows the moment the operator revoked
+  a client as that client's last request.**
+- **Two KeePass processes of one account write the audit and the log without losing lines of each
+  other.**
+- **A program is no longer answered `401 unpaired` while its admission stands**: after a
+  synchronize, or when the store of the plugin stops, splits or falls behind as the request arrives.
+- **A program connected as its database opened no longer loses its first request.**
+- **A listing by a client that holds many profiles, in a deep tree, is no longer answered
+  `503 busy`.**
+- **A database whose store holds the entry of its authority twice is served**, and so is a database
+  whose root group is named as its recycle bin.
+- **The question of which authority or store to keep no longer comes up over an approval dialog or
+  another question**, and is asked again after a lock that left its database open. An answer another
+  copy gave while the question stood is no longer replaced.
+- **A message of the plugin waits until a merge another plugin started is over.**
+- **A lock lets go of held approvals** also when closing a dialog fails.
+- **A renewal overtaken by a lock at its write is answered `503 locked`**, and so is a client that
+  gives up its certificate as its database closes.
+- **A pairing or a renewal refused at once no longer keeps its connection for minutes**, and an
+  approved pairing reads the file of the database less often while it waits for KeePass.
+- **Closing or locking one of two databases opened from the same path leaves the other as it was.**
+- **Protected titles stay protected in the memory of KeePass when the store is sealed.**
+- **A change to an entry or a group removed meanwhile is written to the audit as refused.**
+- **A listing shows an entry without a title or URL as empty** where the database protects these
+  fields.
+- **A read waits for the end of an export that takes the parent groups along**, and no longer
+  reports the store as lost.
+- **A name that no gate uses, `localhost` from a browser among them, is dropped without reading a
+  database.**
+- **A malformed `HEAD` request is refused without content.**
+- **The plugin loads from a directory whose path holds a `#`.**
 - **The documentation names limits it left out**:
   - The gate takes no connection from another machine, but a tunnel on this machine passes such a
     connection on, and a web page open in a browser on this machine can connect as well.

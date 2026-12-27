@@ -82,7 +82,7 @@ namespace KeePassGate.Bridge
             foreach (var entry in root.GetEntries(true).Where(entry => !Left(entry.ParentGroup, bins)
                                                                        && (store == null || !store.Holds(entry))))
             {
-                yield return new Node(entry.Uuid, () => entry.Strings.ReadSafe(PwDefs.TitleField));
+                yield return new Node(entry.Uuid, () => StoredStrings.Read(entry.Strings.Get(PwDefs.TitleField)));
             }
         }
 
@@ -155,6 +155,7 @@ namespace KeePassGate.Bridge
             {
                 Walk();
                 var found = new List<string>();
+                var seen = new HashSet<string>(StringComparer.Ordinal) { node };
                 List<string> children;
                 if (node == null || !_below.TryGetValue(node, out children))
                 {
@@ -164,7 +165,14 @@ namespace KeePassGate.Bridge
                 var next = new Queue<string>(children);
                 while (next.Count > 0)
                 {
+                    // Once, since a plugin or an import can leave an entry with the identifier of
+                    // a group above it until KeePass repairs that at the next save.
                     var below = next.Dequeue();
+                    if (!seen.Add(below))
+                    {
+                        continue;
+                    }
+
                     found.Add(below);
                     if (_below.TryGetValue(below, out children))
                     {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using KeePassLib.Utility;
 
 namespace KeePassGate.Bridge
 {
@@ -51,6 +52,31 @@ namespace KeePassGate.Bridge
         {
             var normal = Normal(obj);
             return normal == null ? 0 : StringComparer.Ordinal.GetHashCode(normal);
+        }
+
+        /// <summary>
+        /// The name of the file alone, for a dialog, a title or the log: a path tells where a
+        /// database is kept.
+        /// </summary>
+        /// <remarks>
+        /// **KeePass's own `UrlUtil.GetFileName` for a path, and the last part of the path for a
+        /// URL.** KeePass takes everything after the last slash, so of a URL it keeps the query and
+        /// the fragment, which can hold an access token, and of a URL without a path the user name
+        /// and the password before the host. Such a URL is named by its host.
+        /// </remarks>
+        public static string FileName(string path)
+        {
+            var scheme = path.IndexOf("://", StringComparison.Ordinal);
+            if (scheme < 0)
+            {
+                return UrlUtil.GetFileName(path);
+            }
+
+            var parts = path.Substring(scheme + 3).Split('?', '#')[0].Split('/');
+            var file = parts[parts.Length - 1];
+            return parts.Length > 1 && file.Length > 0
+                ? file
+                : parts[0].Substring(parts[0].LastIndexOf('@') + 1);
         }
 
         private string Normal(string path)

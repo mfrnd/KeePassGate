@@ -7,7 +7,7 @@ namespace KeePassGate.Bridge
 {
     /// <summary>
     /// Whether the calling thread is inside a merge KeePass is running: a synchronize, an import,
-    /// XML Replace, or one another plugin asked for.
+    /// XML Replace, or one another plugin asked for. An export is looked for the same way.
     /// </summary>
     /// <remarks>
     /// **Every merge runs inside one method**, `PwDatabase.MergeIn`: File then Synchronize, File
@@ -29,6 +29,11 @@ namespace KeePassGate.Bridge
     /// fifty to a hundred and eighty frames, `FINDINGS.md` section 22.
     /// `ReadsDuringAMergeTests` drives KeePass's own method and asks from inside it.
     ///
+    /// **An export of part of a database puts a copy in the place of its root group**, where it
+    /// takes the parent groups along, and the real root back at its end. The copy holds what is
+    /// exported and nothing of the plugin's store, and the exporter pumps, so a read served there
+    /// would find a database without an authority.
+    ///
     /// **What it cannot see.** A merge running on another thread, which none of KeePass's own
     /// does. And a merge that ended early: Cancel on XML Replace's progress window stops the
     /// method part way, and what it leaves, partly merged, is from then on simply the database.
@@ -44,7 +49,8 @@ namespace KeePassGate.Bridge
         /// The method's name, <see cref="KeePassContract.DatabaseMergeMethod"/>. Every overload is
         /// meant: the short one calls the long one.
         /// </param>
-        public static Func<bool> Over(Type database, string method)
+        /// <param name="export">The method an export runs in, or null for a KeePass without it.</param>
+        public static Func<bool> Over(Type database, string method, MethodBase export = null)
         {
             if (database == null)
             {
@@ -63,10 +69,10 @@ namespace KeePassGate.Bridge
                 return null;
             }
 
-            return () => Inside(database, method);
+            return () => Inside(database, method, export);
         }
 
-        private static bool Inside(Type database, string method)
+        private static bool Inside(Type database, string method, MethodBase export)
         {
             // No file information, which is the expensive half of a stack trace and names nothing
             // asked about here.
@@ -79,8 +85,9 @@ namespace KeePassGate.Bridge
             return frames
                 .Select(frame => frame.GetMethod())
                 .Any(running => running != null
-                                && running.DeclaringType == database
-                                && string.Equals(running.Name, method, StringComparison.Ordinal));
+                                && ((running.DeclaringType == database
+                                     && string.Equals(running.Name, method, StringComparison.Ordinal))
+                                    || running == export));
         }
     }
 }

@@ -63,6 +63,15 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_identifier_is_answered_in_upper_case_and_read_in_either()
+        {
+            var answered = _vault.Group("root").Uuid;
+
+            Assert.That(answered, Is.EqualTo(answered.ToUpperInvariant()));
+            Assert.That(_vault.Group(answered.ToLowerInvariant()).Uuid, Is.EqualTo(answered));
+        }
+
+        [Test]
         public void An_identifier_that_is_not_one_finds_nothing_rather_than_failing()
         {
             foreach (var nonsense in new[] { "", "..", "nope", "7b1c", new string('z', 32) })
@@ -70,6 +79,45 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_vault.Group(nonsense), Is.Null, nonsense);
                 Assert.That(_vault.Entry(nonsense), Is.Null, nonsense);
             }
+
+            // KeePass reads a character that is no hexadecimal digit as a 0.
+            var entry = new PwEntry(true, true) { Uuid = new PwUuid(MemUtil.HexStringToByteArray("0123456789abcdef0123456789abcdef")) };
+            _database.RootGroup.AddEntry(entry, true);
+            Assert.That(_vault.Entry("0123456789abcdef0123456789abcdef"), Is.Not.Null);
+            Assert.That(_vault.Entry("z123456789abcdef0123456789abcdef"), Is.Null);
+        }
+
+        [Test]
+        public void A_root_group_named_as_the_recycle_bin_is_no_bin()
+        {
+            // KeePass's settings do not offer the root, and a file made elsewhere can name it.
+            // Everything was out of reach by its identifier, a new entry among it, while the root
+            // alias went on being served.
+            _database.Database.RecycleBinEnabled = true;
+            _database.Database.RecycleBinUuid = _database.RootGroup.Uuid;
+
+            var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+            Assert.That(_vault.Entry(uuid), Is.Not.Null, "an entry made is an entry served");
+
+            Assert.That(_vault.DeleteEntry(uuid, VaultAskings.Free).Ok, Is.True);
+            Assert.That(_vault.Entry(uuid), Is.Null);
+            Assert.That(_database.Database.RecycleBinUuid, Is.Not.EqualTo(_database.RootGroup.Uuid), "the removal made a bin");
+        }
+
+        [Test]
+        public void A_title_or_URL_the_entry_does_not_hold_is_listed_as_one_nobody_withholds()
+        {
+            // The database protects the name and the entry, made by another program, holds no such
+            // string. Listed as withheld, it disagreed with a read, which leaves the field out.
+            _database.Database.MemoryProtection.ProtectTitle = true;
+            _database.Database.MemoryProtection.ProtectUrl = true;
+            var bare = new PwEntry(true, true);
+            _database.RootGroup.AddEntry(bare, true);
+            var titled = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
+
+            Assert.That(_vault.Entry(Hex(bare.Uuid)).TitleProtected, Is.False);
+            Assert.That(_vault.Entry(Hex(bare.Uuid)).UrlProtected, Is.False);
+            Assert.That(_vault.Entry(titled).TitleProtected, Is.True, "a title the entry holds is withheld as before");
         }
 
         [Test]
@@ -80,6 +128,8 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(_vault.Subgroups(outer).Select(g => g.Uuid), Is.EqualTo(new[] { inner }));
             Assert.That(_vault.Subgroups(inner), Is.Empty);
+            Assert.That(_vault.Subgroups(_vault.RootAlias).Select(g => g.Uuid), Has.Member(outer).And.No.Member(inner),
+                "the groups directly inside and no deeper");
 
             var all = _vault.Groups().Select(g => g.Name).ToList();
 
@@ -550,33 +600,18 @@ namespace KeePassGate.Host.Tests
             _vault.UpdateField(uuid, PwDefs.PasswordField, "not-a-real-password", VaultAskings.Free);
             DatabaseRules.Rule(_database.Database, _database.RootGroup, ("agent", "CRUSDLA"));
 
-            var router = Spec.GateOperations.Router("9.9.9", null, new Pipeline.AccessCheck(Audit.NullGateAudit.Instance));
             var names = Entry(uuid).Strings.Select(pair => pair.Key).ToList();
             var was = Thread.CurrentThread.CurrentCulture;
             Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(culture);
 
             try
             {
-                using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
+                foreach (var name in new[] { "Pass\u200Bword", "Pass\u00ADword", "Pass\u200Dword", "Pass\uFEFFword", "Pass\u115Fword", "Pass\u3164word" })
                 {
-                    foreach (var name in new[] { "Pass\u200Bword", "Pass\u00ADword", "Pass\u200Dword", "Pass\uFEFFword", "Pass\u115Fword", "Pass\u3164word" })
-                    {
-                        var body = Bodies.Of(("name", name), ("value", "chosen-by-the-caller"));
-                        var context = new Pipeline.GateContext(
-                            new Transport.HttpRequestHead(
-                                "POST",
-                                "/entries/" + uuid + "/fields",
-                                new Dictionary<string, string>(),
-                                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
-                                Bodies.LengthOf(body)),
-                            body,
-                            Pipeline.ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "agent" }));
-                        new Pipeline.ServedDatabase(_vault).PutOn(context);
+                    var context = Send(
+                        _vault, "POST", "/entries/" + uuid + "/fields", Bodies.Of(("name", name), ("value", "chosen-by-the-caller")));
 
-                        router.Handle(context);
-
-                        Assert.That(context.Status, Is.EqualTo(400), name + ": " + context.Json);
-                    }
+                    Assert.That(context.Status, Is.EqualTo(400), name + ": " + context.Json);
                 }
             }
             finally
@@ -586,6 +621,75 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(Entry(uuid).Strings.Select(pair => pair.Key), Is.EqualTo(names), "no second name was made");
             Assert.That(Entry(uuid).Strings.ReadSafe(PwDefs.PasswordField), Is.EqualTo("not-a-real-password"));
+        }
+
+        [Test]
+        public void A_change_that_did_not_reach_the_file_is_answered_by_what_is_left_of_it()
+        {
+            // `not saved` has been taken back out, so that asking again duplicates nothing. `not
+            // verified` stays in the database, since nothing tells whether the file holds it.
+            DatabaseRules.Rule(_database.Database, _database.RootGroup, ("agent", "CRUSDLA"));
+            _database.Save();
+            var before = System.IO.File.ReadAllBytes(_database.Path);
+
+            var unsaved = Send(
+                new KdbxVault(_database.Database, new DatabaseWriter(CurrentThread.Instance, _ => { }, null, null, null), TestTags.Fixed, null),
+                "POST", "/groups/root/entries", Bodies.Of(("Title", "never saved")));
+
+            Assert.That(unsaved.Status, Is.EqualTo(500));
+            Assert.That(unsaved.Json, Is.EqualTo(Transport.HttpResponse.ErrorBody("not saved")));
+            Assert.That(_database.RootGroup.Entries.Any(e => e.Strings.ReadSafe(PwDefs.TitleField) == "never saved"), Is.False);
+
+            var damaging = new DatabaseWriter(
+                CurrentThread.Instance,
+                database =>
+                {
+                    database.Save(null);
+                    System.IO.File.WriteAllBytes(_database.Path, before);
+                },
+                null, null, null);
+            var unverified = Send(
+                new KdbxVault(_database.Database, damaging, TestTags.Fixed, null),
+                "POST", "/groups/root/entries", Bodies.Of(("Title", "saved and lost")));
+
+            Assert.That(unverified.Status, Is.EqualTo(500));
+            Assert.That(unverified.Json, Is.EqualTo(Transport.HttpResponse.ErrorBody("not verified")));
+            Assert.That(_database.RootGroup.Entries.Any(e => e.Strings.ReadSafe(PwDefs.TitleField) == "saved and lost"), Is.True);
+        }
+
+        [Test]
+        public void Every_change_moves_the_time_that_a_synchronize_compares()
+        {
+            // A synchronize keeps the version changed last, so a change that left the time alone
+            // would go back to the old value there, after the client was told it was made.
+            var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
+            var uuid = Created(_vault.CreateEntry(group, Named("an invented service")));
+            var before = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var changes = new (string What, Func<VaultWrite> Change)[]
+            {
+                ("updateEntry", () => _vault.UpdateEntry(uuid, Named("renamed"), VaultAskings.Free)),
+                ("createField", () => _vault.CreateField(uuid, "Invented", "a value", false, VaultAskings.Free)),
+                ("updateField", () => _vault.UpdateField(uuid, "Invented", "another", VaultAskings.Free)),
+                ("stripField", () => _vault.DeleteField(uuid, "Invented", VaultAskings.Free)),
+                ("createAttachment", () => _vault.CreateAttachment(uuid, "note.txt", new byte[] { 1 }, VaultAskings.Free)),
+                ("updateAttachment", () => _vault.UpdateAttachment(uuid, "note.txt", new byte[] { 2 }, VaultAskings.Free)),
+                ("stripAttachment", () => _vault.DeleteAttachment(uuid, "note.txt", VaultAskings.Free)),
+            };
+
+            foreach (var change in changes)
+            {
+                Entry(uuid).LastModificationTime = before;
+                Assert.That(change.Change().Ok, Is.True, change.What);
+                Assert.That(Entry(uuid).LastModificationTime, Is.GreaterThan(before), change.What);
+            }
+
+            Group(group).LastModificationTime = before;
+            Assert.That(_vault.UpdateGroup(group, "Renamed", "new notes", VaultAskings.Free).Ok, Is.True);
+            Assert.That(Group(group).LastModificationTime, Is.GreaterThan(before), "updateGroup");
+
+            _database.SaveCloseAndReopen();
+            Assert.That(Group(group).Name, Is.EqualTo("Renamed"), "and the group holds what it was given");
+            Assert.That(Group(group).Notes, Is.EqualTo("new notes"));
         }
 
         [Test]
@@ -983,6 +1087,19 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_deleted_group_is_gone_when_the_database_keeps_no_bin()
+        {
+            _database.Database.RecycleBinEnabled = false;
+            var uuid = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
+
+            Assert.That(_vault.DeleteGroup(uuid, VaultAskings.Free).Ok, Is.True);
+
+            Assert.That(Group(uuid), Is.Null, "out of the tree");
+            Assert.That(_database.Database.DeletedObjects.Select(gone => gone.Uuid.ToHexString()), Has.Member(uuid),
+                "and written down as deleted, so a merge does not bring it back");
+        }
+
+        [Test]
         public void An_update_naming_nothing_changes_nothing_and_saves_nothing()
         {
             // It used to be a full write: nothing was set, and `Touch` moved the modification time,
@@ -1253,11 +1370,14 @@ namespace KeePassGate.Host.Tests
         public void A_deleted_group_goes_to_the_recycle_bin_too()
         {
             // The documents promise this without qualifying it to entries. What was being
-            // destroyed outright was the group's name, its notes and the `KPG` rule on it, which
-            // is the part an operator would most want back.
+            // destroyed outright was the group's name, its notes and the identifier its rule is
+            // found by, which is the part an operator would most want back.
             _database.Database.RecycleBinEnabled = true;
-            var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
+            var parent = Created(_vault.CreateGroup(_vault.RootAlias, "Holding", null));
+            var group = Created(_vault.CreateGroup(parent, "Fictitious", null));
             var uuid = new PwUuid(MemUtil.HexStringToByteArray(group));
+            var before = Group(group).LocationChanged;
+            Thread.Sleep(10);
 
             Assert.That(_vault.DeleteGroup(group, VaultAskings.Free).Ok, Is.True);
 
@@ -1266,6 +1386,8 @@ namespace KeePassGate.Host.Tests
             Assert.That(bin, Is.Not.Null);
             Assert.That(bin.FindGroup(uuid, true), Is.Not.Null, "the group is in the bin, not gone");
             Assert.That(_vault.Group(group), Is.Null, "and out of this API's reach, as an entry is");
+            Assert.That(Group(group).LocationChanged, Is.GreaterThan(before), "the move is stamped, as an entry's is");
+            Assert.That(Group(group).PreviousParentGroup.ToHexString(), Is.EqualTo(parent), "and the group it left kept");
         }
 
         [Test]
@@ -1690,7 +1812,7 @@ namespace KeePassGate.Host.Tests
         {
             // KeePass's own delete moves no modification time, of the node or of its parent, and a
             // merge reads that time as the newer edit: a parent stamped by its child's removal won
-            // the next synchronize whole, rules and all. The parent's tag hashes that time, so it
+            // the next synchronize whole. The parent's tag hashes that time, so it
             // changed as well, though the tag covers a group and not what is inside it. Each time
             // is put in the past first, so that a stamp is seen whatever the clock's resolution.
             _database.Database.RecycleBinEnabled = bin;
@@ -1715,15 +1837,17 @@ namespace KeePassGate.Host.Tests
             Assert.That(removed.LastModificationTime, Is.EqualTo(then), "the entry removed");
         }
 
-        [Test]
-        public void A_change_whose_save_never_lands_leaves_the_database_as_it_was()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_change_whose_save_never_lands_leaves_the_database_as_it_was(bool bin)
         {
             // The whole point of taking a change back out. A caller told the write did not land
             // stops there; the operator's next save would otherwise commit it anyway, under a
             // `uuid` nobody was given. Every shape of change is here because each takes itself back
             // a different way, and one that forgot how would leave the tree holding something
-            // nobody meant to put in it.
-            _database.Database.RecycleBinEnabled = true;
+            // nobody meant to put in it. A removal takes itself back in two ways, out of the bin
+            // and out of the record of deleted objects.
+            _database.Database.RecycleBinEnabled = bin;
             var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
             var entry = Created(_vault.CreateEntry(group, Named("an invented service"), VaultExpiry.At(Moment)));
 
@@ -1898,6 +2022,53 @@ namespace KeePassGate.Host.Tests
         {
             return _database.Database.RootGroup.FindGroup(
                 new PwUuid(MemUtil.HexStringToByteArray(uuid)), true);
+        }
+
+        /// <summary>One request of a client holding the profile `agent`, through the router.</summary>
+        private static Pipeline.GateContext Send(IVault vault, string method, string path, string body)
+        {
+            using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
+            {
+                var context = new Pipeline.GateContext(
+                    new Transport.HttpRequestHead(
+                        method,
+                        path,
+                        new Dictionary<string, string>(),
+                        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                        Bodies.LengthOf(body)),
+                    body,
+                    Pipeline.ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { "agent" }));
+                new Pipeline.ServedDatabase(vault).PutOn(context);
+                Spec.GateOperations.Router("9.9.9", null, new Pipeline.AccessCheck(Audit.NullGateAudit.Instance)).Handle(context);
+                return context;
+            }
+        }
+
+        [Test]
+        public void A_change_KeePass_s_thread_did_not_run_in_time_is_logged_once()
+        {
+            var log = new RecordingLog();
+            var vault = new KdbxVault(
+                _database.Database, new DatabaseWriter(new NeverRuns(), Save, null, null, log), TestTags.Fixed, log);
+
+            Assert.That(vault.CreateEntry(vault.RootAlias, Named("an invented service")).IsBusy, Is.True);
+
+            Assert.That(log.Warnings, Has.Count.EqualTo(1));
+            Assert.That(log.Warnings[0], Does.Contain("did not answer in time"));
+        }
+
+        /// <summary>A thread that never takes the turn inside the wait.</summary>
+        private sealed class NeverRuns : IUiThread
+        {
+            public string Stalled
+            {
+                get { return null; }
+            }
+
+            public bool Run(Action work, TimeSpan timeout)
+            {
+                return false;
+            }
         }
 
         private DatabaseWriter Writer()

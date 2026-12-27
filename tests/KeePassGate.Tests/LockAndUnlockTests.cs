@@ -124,7 +124,7 @@ namespace KeePassGate.Tests
         [Test]
         public void It_says_it_is_locked()
         {
-            Assert.That(_locked.IsLocked, Is.True);
+            Assert.That(_locked, Is.InstanceOf<LockedTarget>());
         }
 
         [Test]
@@ -219,6 +219,38 @@ namespace KeePassGate.Tests
             Assert.That(_targets.Locked, Is.EqualTo(new[] { "C:\\invented\\one.kdbx" }));
             Assert.That(_connections.Closed, Is.EqualTo(1));
             Assert.That(_incidents.Recent, Has.Exactly(1).Contains(nameof(NullReferenceException)));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_question_that_could_not_be_taken_away_keeps_no_other_screen_from_being_told(bool locked)
+        {
+            // The screens are the approval dialog, the approvals held for a retry and the chooser.
+            // An approval left held across a lock is written by a retry after the unlock without
+            // its dialog.
+            var others = new[] { new RecordingScreen(_order), new RecordingScreen(_order) };
+            _screen.Refusal = new NullReferenceException("a defect taking the question away");
+            IApprovalScreen screens = new ApprovalScreens(_screen, others[0], others[1]);
+
+            Assert.Throws<NullReferenceException>(
+                () =>
+                {
+                    if (locked)
+                    {
+                        screens.Locked();
+                    }
+                    else
+                    {
+                        screens.Closed(new[] { "an authority" });
+                    }
+                },
+                "what was thrown reaches the lock watch, which counts it");
+
+            foreach (var other in others)
+            {
+                Assert.That(other.Locked, Is.EqualTo(locked ? 1 : 0));
+                Assert.That(other.ClosedFor, Has.Count.EqualTo(locked ? 0 : 1));
+            }
         }
 
         [Test]

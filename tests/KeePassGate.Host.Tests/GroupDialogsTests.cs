@@ -15,14 +15,13 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// The gate that keeps pairing away from a group KeePass is holding a copy of, measured against
+    /// The gate that keeps a write away from a group KeePass is holding a copy of, measured against
     /// the real dialog and the real window notifications.
     /// </summary>
     /// <remarks>
-    /// `SnapshotHazardTests` establishes that the hazard is real. This establishes that the plugin
-    /// notices it. The dialog is created and initialized but never shown, because what is being
-    /// asked is what the watcher can see from the notification, and a window on somebody's desktop
-    /// is not needed to answer it.
+    /// The dialog puts its copy of the group's name and notes back on OK. The dialog is created and
+    /// initialized but never shown, because what is being asked is what the watcher can see from
+    /// the notification, and a window on somebody's desktop is not needed to answer it.
     ///
     /// Note what is deliberately not counted: how many windows are open. The plugin's own approval
     /// dialog is a window, and it is certain to be open at exactly the moment this check runs.
@@ -79,22 +78,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Every_dialog_it_watches_for_is_in_the_KeePass_it_runs_in()
+        public void Everything_a_write_needs_is_in_the_KeePass_it_runs_in()
         {
             // The same names the contract tests pin, asked the way `Start` asks them: of the KeePass
             // that is loaded rather than of the constants.
-            Assert.That(GroupDialogs.Watched, Has.Count.EqualTo(6));
-            Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Watched, null), Is.Empty);
+            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(10));
+            Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Needed, null), Is.Empty);
         }
 
-        [Test]
-        public void A_dialog_this_KeePass_does_not_have_leaves_every_question_refusing()
+        [TestCase("KeePass.Forms.GroupEditForm")]
+        [TestCase("m_dtLockAt")]
+        public void A_dialog_or_a_deadline_this_KeePass_does_not_have_leaves_every_question_refusing(string missing)
         {
             // A KeePass that renamed one of these would open it under a name nothing compares
             // against: never recorded, so every question answered that nothing was open while the
             // watch reported that it was running. That is allowing the very write this class
             // exists to refuse, so a name that is not there is a watch that never starts.
-            var renamed = new[] { KeePassContract.GroupFormTypeName, "KeePass.Forms.GroupEditForm" };
+            var renamed = new[] { KeePassContract.GroupFormTypeName, missing };
 
             using (var windows = new GlobalWindowManagerWindows())
             using (var watch = new GroupDialogs(windows, null, NullGateLog.Instance, renamed))
@@ -533,6 +533,66 @@ namespace KeePassGate.Host.Tests
             Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
 
             Assert.That(_dialogs.BlockingRemoval(group), Is.Null, "and closing it lets the group go again");
+        }
+
+        [Test]
+        public void XML_Replace_keeps_its_database_from_being_saved_while_it_is_open()
+        {
+            // Its OK merges into the live tree while the click is handled, inside whatever save is
+            // pumping messages then. Opened on no database, it could be replacing in any.
+            using (var other = TemporaryDatabase.New())
+            {
+                foreach (var on in new[] { _database.Database, null })
+                {
+                    using (var form = new XmlReplaceForm())
+                    {
+                        form.InitEx(on);
+                        GlobalWindowManager.AddWindow(form);
+
+                        try
+                        {
+                            Assert.That(_dialogs.BlockingSaves(_database.Database), Does.Contain("XML Replace"));
+                            Assert.That(_dialogs.BlockingSaves(other.Database), on == null ? Is.Not.Null : Is.Null);
+                        }
+                        finally
+                        {
+                            GlobalWindowManager.RemoveWindow(form);
+                        }
+                    }
+
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
+                }
+            }
+        }
+
+        [Test]
+        public void OTP_generator_settings_refuse_a_write_to_any_entry_of_their_database()
+        {
+            // KeePass hands the dialog a copy of all of an entry's strings and assigns the copy to
+            // the entry on OK. The dialog holds the database and nothing of which entry.
+            var entry = EntryUnderRoot();
+
+            using (var other = TemporaryDatabase.New())
+            using (var form = new OtpGeneratorForm())
+            {
+                var elsewhere = new PwEntry(true, true);
+                other.RootGroup.AddEntry(elsewhere, true);
+                form.InitEx(entry.Strings.CloneDeep(), _database.Database);
+                GlobalWindowManager.AddWindow(form);
+
+                try
+                {
+                    Assert.That(_dialogs.Blocking(entry), Does.Contain("OTP Generator Settings"));
+                    Assert.That(_dialogs.Blocking(elsewhere), Is.Null, "the entry of another database is free");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and nothing else is refused");
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+
+            Assert.That(_dialogs.Blocking(entry), Is.Null, "and closing it lets the entry be written again");
         }
 
         [Test]

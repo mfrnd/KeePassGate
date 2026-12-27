@@ -93,7 +93,7 @@ namespace KeePassGate.Tests.Fakes
         public ManualResetEventSlim Reporting { get; } = new ManualResetEventSlim(false);
 
         /// <summary>
-        /// Lets the writer of the line held go, which goes by itself after half a minute.
+        /// Lets the writer of the line held go, which goes by itself after two minutes.
         /// </summary>
         public ManualResetEventSlim Release { get; } = new ManualResetEventSlim(false);
 

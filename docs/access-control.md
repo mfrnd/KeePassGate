@@ -253,6 +253,13 @@ writing a rule for it.
 such. So a program holding `D` without `L` can find out whether a group it knows of holds anything,
 though never what.
 
+**A removed group can still be the target of a command in KeePass.** Move to Group lists the groups
+that were there as its menu opened, and Generate Password List and the Duplicate commands take the
+selected group before their dialogs. A program that may delete can remove that group in the seconds
+in between, if it is empty, and the entries then go into the removed group: into the recycle bin
+with it, or, **with the recycle bin off, nowhere, and the next save loses them**. Keeping the
+recycle bin on is the way to get them back.
+
 **A removed entry goes out of the program's reach.** KeePass moves it to the recycle bin
 when the database keeps one, and this API cannot see the bin at all: it is not listed, not
 readable, and not addressable. So a program cannot read something by removing it first, and
@@ -302,6 +309,11 @@ nothing. The group the database names as its bin now is not listed: it stays out
 it is the bin. A group chosen as the recycle bin on the same dialog's **Recycle Bin** tab is not
 released at **OK** either, and the log gives the reason.
 
+**Synchronize every copy of the database before a release.** A release reaches the other copies with
+the next synchronize and serves the group there as well, with everything in it by then. A copy that
+still uses the group as its recycle bin goes on deleting into it until that synchronize, and the
+programs then reach what it deleted.
+
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such
 a field nor change or remove it. A field meant for programs needs another name.
@@ -330,7 +342,8 @@ alone falls short of that where the database protects titles and addresses.
 
 **It governs changing them too.** A rule with `U` and without `P` can correct an address and cannot
 overwrite a password; a rule with `C` and without `P` can add a field and not a protected field, to
-an entry that is there or with an entry it makes. This is worth more than it looks: a program that
+an entry that is there or with an entry it makes, and naming the password there counts whatever
+its value. This is worth more than it looks: a program that
 quietly replaces a password with a password somebody else chose has taken the account, and nothing
 in a log of "an entry was updated" states which happened.
 
@@ -487,10 +500,12 @@ made against a database that is being written, which ends with half of somebody'
 or a change a program was told had been saved not being there. So a change waits for KeePass to
 finish, for up to half a minute, and answers "busy" when KeePass is still at it after that. While
 KeePass is waiting for an answer to a message box, a change answers "busy" at once, since nothing
-happens on that thread until the box is closed. While KeePass's TAN wizard is open on the database,
-every change answers "busy" too, since the wizard adds its entries from inside its own OK, which can
-land part way through the save the change ends in. Every refusal of this kind tells the program to
-come back in two seconds.
+happens on that thread until the box is closed. While KeePass's TAN wizard or its XML Replace dialog
+is open on the database, every change answers "busy" too, since either changes entries from inside
+its own OK, which can land part way through the save the change ends in. While KeePass's OTP
+Generator Settings dialog is open on the database, every change to an entry answers "busy", since
+its OK puts back a copy of an entry and nothing tells which entry that is. Every refusal of this
+kind tells the program to come back in two seconds.
 
 **Neither switch applies to `S` or `D`.** Removing something shows nobody anything, and a rule
 that may remove an entry already takes everything in it. So `...S....` removes an attachment on its
@@ -542,6 +557,8 @@ For any one profile, the nearest rule wins.
 - A rule on the entry beats every group above it.
 - A rule on a group beats the groups above that one.
 - A profile that no rule names is answered by whatever the groups above state.
+- The search ends after 64 levels, the group or entry itself among them. A rule further up is not
+  found, which refuses, and the **KPG** tab there states **Deeper in the tree than the gate reads**.
 
 Different profiles do not interfere: they are worked out separately and combined, so a program
 holding two profiles may reach what either of them reaches. A change has to be allowed by one

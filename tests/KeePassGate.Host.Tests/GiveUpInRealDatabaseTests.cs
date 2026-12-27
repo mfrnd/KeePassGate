@@ -181,10 +181,12 @@ namespace KeePassGate.Host.Tests
         {
             // The writer writes the line on its own landed path, before it tells anything drawn
             // from the store, so a defect in a listener reaches the connection thread with the
-            // record on the disk and written down once.
+            // record on the disk and written down once. The mark of a change made beside the save
+            // comes before both, since either can throw.
             var key = Admitted();
             var lines = 0;
             var linesWhenTold = -1;
+            var markedAtTheLine = false;
             var writer = new DatabaseWriter(
                 CurrentThread.Instance,
                 Save,
@@ -195,12 +197,20 @@ namespace KeePassGate.Host.Tests
                     throw new NullReferenceException("a listener's defect");
                 },
                 _dialogs,
-                null);
+                null)
+            {
+                Own = new SaveOutcome { Landed = true, Changed = true },
+            };
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ =>
+            {
+                lines++;
+                markedAtTheLine = _database.Database.Modified;
+            }));
 
             Assert.That(lines, Is.EqualTo(1));
             Assert.That(linesWhenTold, Is.EqualTo(1), "written before the page was told");
+            Assert.That(markedAtTheLine, Is.True, "and the change made beside the save is marked before either");
 
             _database.SaveCloseAndReopen();
 
@@ -222,7 +232,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.EqualTo(1));
 
@@ -250,7 +260,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.EqualTo(1));
             Assert.That(Admissions().Find(key), Is.Null, "the record the line is about is in force");
@@ -274,7 +284,7 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, () => lines++));
+            Assert.Throws<NullReferenceException>(() => writer.GiveUp(_database.Database, key, _authority, _ => lines++));
 
             Assert.That(lines, Is.Zero, "a certificate given up and taken back out took nothing away");
             Assert.That(Admissions().Find(key), Is.Not.Null, "the certificate is still admitted");
@@ -288,14 +298,22 @@ namespace KeePassGate.Host.Tests
             var lines = 0;
             var failing = new DatabaseWriter(CurrentThread.Instance, database => { }, null, _dialogs, null);
 
-            Assume.That(failing.GiveUp(_database.Database, Admitted(), _authority, () => lines++).IsUnsaved, Is.True);
+            Assume.That(failing.GiveUp(_database.Database, Admitted(), _authority, _ => lines++).IsUnsaved, Is.True);
             Assert.That(lines, Is.Zero, "a certificate given up and taken back out took nothing away");
 
-            Assume.That(_writer.GiveUp(_database.Database, new string('e', 64), _authority, () => lines++).Ok, Is.False);
+            Assume.That(_writer.GiveUp(_database.Database, new string('e', 64), _authority, _ => lines++).Ok, Is.False);
             Assert.That(lines, Is.Zero, "nor did a certificate nothing admits");
 
-            Assert.That(_writer.GiveUp(_database.Database, Admitted(), _authority, () => lines++).Ok, Is.True);
+            bool? told = null;
+            var landed = _writer.GiveUp(_database.Database, Admitted(), _authority, verified =>
+            {
+                lines++;
+                told = verified;
+            });
+
+            Assert.That(landed.Ok, Is.True, landed.Reason);
             Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.True, "the file holds it");
         }
 
         [Test]
@@ -304,7 +322,7 @@ namespace KeePassGate.Host.Tests
             var key = Admitted();
             _database.Save();
             var theCopyAsItWas = System.IO.File.ReadAllBytes(_database.Path);
-            var lines = 0;
+            var told = new List<bool>();
 
             var writer = new DatabaseWriter(
                 CurrentThread.Instance,
@@ -317,10 +335,10 @@ namespace KeePassGate.Host.Tests
                 _dialogs,
                 null);
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, told.Add);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
-            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.EqualTo(new[] { false }), "the line states whether the file was verified to hold it");
         }
 
         [Test]
@@ -362,19 +380,14 @@ namespace KeePassGate.Host.Tests
             // stating it was given up would stand over a certificate the next open admits again.
             var key = Admitted();
             var lines = 0;
-            DatabaseWriter writer = null;
-            writer = new DatabaseWriter(
+            var writer = new DatabaseWriter(
                 CurrentThread.Instance,
-                database =>
-                {
-                    database.Close();
-                    writer.AfterSave(database, false);
-                },
+                database => database.Close(),
                 null,
                 _dialogs,
-                null);
+                null) { Own = new SaveOutcome { Landed = false } };
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, _ => lines++);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
             Assert.That(lines, Is.Zero, "nothing holds the record the line would be about");
@@ -390,58 +403,22 @@ namespace KeePassGate.Host.Tests
             // A trigger on Saved database file, which KeePass runs once it has raised `FileSaved`
             // for a save that landed.
             var key = Admitted();
-            var lines = 0;
-            DatabaseWriter writer = null;
-            writer = new DatabaseWriter(
+            var told = new List<bool>();
+            var writer = new DatabaseWriter(
                 CurrentThread.Instance,
                 database =>
                 {
                     Save(database);
-                    writer.AfterSave(database, true);
                     database.Close();
                 },
                 null,
                 _dialogs,
-                null);
+                null) { Own = new SaveOutcome { Landed = true } };
 
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
-
-            Assert.That(result.IsUnverified, Is.True, result.Reason);
-            Assert.That(lines, Is.EqualTo(1));
-
-            _database.Reopen();
-
-            Assert.That(Admissions().Holds("withdrawn", key), Is.True,
-                "and the record the line is about is in the file");
-        }
-
-        [Test]
-        public void A_certificate_given_up_saved_by_the_close_that_ended_its_save_is_written_down()
-        {
-            // The trigger on Saving database file again, answered by saving the changes: KeePass's
-            // close saves the database itself, which raises `FileSaved` for a save that landed,
-            // and the save the writer began then fails on the closed database and raises it as a
-            // failure. The first is the save that wrote the record.
-            var key = Admitted();
-            var lines = 0;
-            DatabaseWriter writer = null;
-            writer = new DatabaseWriter(
-                CurrentThread.Instance,
-                database =>
-                {
-                    Save(database);
-                    writer.AfterSave(database, true);
-                    database.Close();
-                    writer.AfterSave(database, false);
-                },
-                null,
-                _dialogs,
-                null);
-
-            var result = writer.GiveUp(_database.Database, key, _authority, () => lines++);
+            var result = writer.GiveUp(_database.Database, key, _authority, told.Add);
 
             Assert.That(result.IsUnverified, Is.True, result.Reason);
-            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(told, Is.EqualTo(new[] { false }), "the line states whether the file was verified to hold it");
 
             _database.Reopen();
 
@@ -596,13 +573,15 @@ namespace KeePassGate.Host.Tests
         [TestCase("outdated")]
         [TestCase("lost")]
         [TestCase("frozen")]
+        [TestCase("locked")]
         public void A_certificate_given_up_over_a_store_that_holds_the_gate_back_is_answered_its_word_with_nothing_written(
             string word)
         {
             // The store read in the write's own turn, `STORE.md` §627, and answered as a connection
             // to the database is answered, `STORE.md` §656: `lost` for a file whose key went, the
             // store's own word otherwise, and `frozen` for a store with no room for its next
-            // write, which a client's write into the store is answered.
+            // write, which a client's write into the store is answered. `locked` is KeePass about
+            // to lock.
             AnsweredWithNothingWritten(word);
         }
 
@@ -641,7 +620,15 @@ namespace KeePassGate.Host.Tests
         private void AnsweredWithNothingWritten(string word)
         {
             var key = Admitted();
-            Admissions().HoldBack(word);
+            if (word == "locked")
+            {
+                _writer.LockDue = () => true;
+            }
+            else
+            {
+                Admissions().HoldBack(word);
+            }
+
             var before = Admissions().Snapshot();
 
             var result = _writer.GiveUp(_database.Database, key, _authority);
@@ -750,6 +737,13 @@ namespace KeePassGate.Host.Tests
             var form = new DatabaseOperationsForm();
             form.InitEx(_database.Database);
             return form;
+        }
+
+        private sealed class SaveOutcome : IOwnSave
+        {
+            public bool Landed { get; set; }
+
+            public bool Changed { get; set; }
         }
 
         private void Save(PwDatabase database)

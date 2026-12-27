@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using KeePass.App.Configuration;
 using KeePass.Util;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
-using KeePassGate.Ui;
 using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
     /// A lock KeePass was asked for during this plugin's own save, which KeePass drops, made once
-    /// the request that saved has been answered.
+    /// the save is over.
     /// </summary>
     /// <remarks>
     /// Against a workspace this fixture answers for, because the lock itself is KeePass's and the
@@ -19,108 +19,162 @@ namespace KeePassGate.Host.Tests
     /// are KeePass's own type.
     /// </remarks>
     [TestFixture]
-    public sealed class DroppedLocksTests
+    public sealed class WorkspaceLockTests
     {
         private FakeWorkspace _workspace;
         private bool _saving;
-        private DroppedLocks _dropped;
+        private WorkspaceLock _lock;
 
         [SetUp]
         public void SetUp()
         {
             _workspace = new FakeWorkspace();
             _saving = false;
-            _dropped = new DroppedLocks(() => _saving, _workspace, CurrentThread.Instance, null, NullGateLog.Instance);
+            _lock = new WorkspaceLock(() => _saving, _workspace, null, NullGateLog.Instance);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _lock.Dispose();
         }
 
         [Test]
-        public void A_lock_asked_for_during_the_plugins_save_is_made_once_the_request_is_answered()
+        public void A_lock_asked_for_during_the_plugins_save_is_made_once_the_save_is_over()
         {
             _saving = true;
-            _dropped.Asked(SessionLockReason.Lock);
+            _lock.Asked(SessionLockReason.Lock);
+            _lock.Try();
+            _lock.Try();
 
-            Assert.That(_dropped.Owed, Is.True);
+            Assert.That(_lock.Owed, Is.True);
             Assert.That(_workspace.Locks, Is.Zero, "nothing is locked while the save is still running");
 
             _saving = false;
-            _dropped.Settle();
+            _lock.Try();
+
+            Assert.That(_workspace.Locks, Is.Zero, "the write whose save it was may still be waiting for its answer");
+
+            _lock.Try();
 
             Assert.That(_workspace.Locks, Is.EqualTo(1));
-            Assert.That(_dropped.Owed, Is.False);
+            Assert.That(_lock.Owed, Is.False);
+        }
 
-            _dropped.Settle();
-            Assert.That(_workspace.Locks, Is.EqualTo(1), "and it is made once");
+        [Test]
+        public void A_save_that_begins_between_two_tries_gives_its_answer_a_try_of_its_own()
+        {
+            Owe(SessionLockReason.Lock);
+            _lock.Try();
+
+            _saving = true;
+            _lock.Try();
+            _saving = false;
+            _lock.Try();
+
+            Assert.That(_workspace.Locks, Is.Zero);
+
+            _lock.Try();
+
+            Assert.That(_workspace.Locks, Is.EqualTo(1));
+        }
+
+        [Test, Apartment(System.Threading.ApartmentState.STA)]
+        public void The_tries_come_by_themselves_with_no_request_arriving_or_ending()
+        {
+            Owe(SessionLockReason.Lock);
+
+            var waited = Stopwatch.StartNew();
+            while (_lock.Owed && waited.Elapsed < TimeSpan.FromSeconds(20))
+            {
+                System.Windows.Forms.Application.DoEvents();
+                System.Threading.Thread.Sleep(10);
+            }
+
+            Assert.That(_workspace.Locks, Is.EqualTo(1));
+            Assert.That(waited.Elapsed, Is.GreaterThan(TimeSpan.FromSeconds(1)), "the first try left the write's answer a second");
         }
 
         [Test]
         public void A_lock_asked_for_outside_the_plugins_save_is_left_to_KeePass()
         {
             // KeePass is not blocked by anything of this plugin's then, so it locks by itself.
-            _dropped.Asked(SessionLockReason.Lock);
-            _dropped.Settle();
+            _lock.Asked(SessionLockReason.Lock);
 
-            Assert.That(_dropped.Owed, Is.False);
-            Assert.That(_workspace.Locks, Is.Zero);
+            Assert.That(_lock.Owed, Is.False);
         }
 
         [Test]
         public void A_lock_the_operator_did_not_ask_KeePass_for_is_not_made()
         {
             _workspace.Asked.Remove(SessionLockReason.Suspend);
-            _saving = true;
-            _dropped.Asked(SessionLockReason.Suspend);
-            _saving = false;
-            _dropped.Settle();
+            Owe(SessionLockReason.Suspend);
 
-            Assert.That(_dropped.Owed, Is.False);
-            Assert.That(_workspace.Locks, Is.Zero);
+            Assert.That(_lock.Owed, Is.False);
         }
 
         [Test]
         public void A_lock_owed_waits_while_KeePass_is_busy_again()
         {
-            _saving = true;
-            _dropped.Asked(SessionLockReason.UserSwitch);
-            _saving = false;
+            Owe(SessionLockReason.UserSwitch);
 
             _workspace.Blocked = true;
-            _dropped.Settle();
+            _lock.Try();
+            _lock.Try();
 
             Assert.That(_workspace.Locks, Is.Zero, "made now, KeePass would drop it again");
-            Assert.That(_dropped.Owed, Is.True);
+            Assert.That(_lock.Owed, Is.True);
 
             _workspace.Blocked = false;
-            _dropped.Settle();
+            _lock.Try();
+            _lock.Try();
 
             Assert.That(_workspace.Locks, Is.EqualTo(1));
         }
 
         [Test]
-        public void With_no_database_open_nothing_is_locked_and_nothing_stays_owed()
+        public void A_lock_owed_is_let_go_where_KeePass_locked_in_the_meantime()
         {
-            _saving = true;
-            _dropped.Asked(SessionLockReason.Lock);
-            _saving = false;
+            Owe(SessionLockReason.Lock);
             _workspace.AnyOpen = false;
 
-            _dropped.Settle();
+            _lock.Try();
+            _lock.Try();
 
             Assert.That(_workspace.Locks, Is.Zero);
-            Assert.That(_dropped.Owed, Is.False);
+            Assert.That(_lock.Owed, Is.False, "so an unlock later is not followed by a lock nobody asked for then");
         }
 
         [Test]
-        public void A_turn_that_does_not_come_leaves_the_lock_owed_for_the_next_request()
+        public void A_lock_is_due_from_the_moment_it_is_asked_for_until_it_is_made()
         {
-            var dropped = new DroppedLocks(() => _saving, _workspace, new NeverRuns(), null, NullGateLog.Instance);
-            _saving = true;
-            dropped.Asked(SessionLockReason.Lock);
-            _saving = false;
+            Assert.That(_lock.Due(), Is.False);
 
-            dropped.Settle();
+            _workspace.Blocked = true;
+            Owe(SessionLockReason.Lock);
 
-            Assert.That(_workspace.Locks, Is.Zero);
-            Assert.That(dropped.Owed, Is.True);
+            Assert.That(_lock.Due(), Is.True, "whatever KeePass is blocked by, the lock comes after it");
+
+            _workspace.Blocked = false;
+            _lock.Try();
+            _lock.Try();
+
+            Assert.That(_workspace.Locks, Is.EqualTo(1));
+            Assert.That(_lock.Due(), Is.False, "KeePass decided, and a dialog it left open is served under");
+        }
+
+        [Test]
+        public void A_lock_is_due_while_a_deadline_of_KeePass_has_passed_and_nothing_is_remembered()
+        {
+            _workspace.TimeUp = true;
+            Assert.That(_lock.Due(), Is.True);
+
+            _workspace.Blocked = true;
+            Assert.That(_lock.Due(), Is.False, "KeePass locks at no deadline while it blocks its interaction");
+
+            _workspace.Blocked = false;
+            _workspace.TimeUp = false;
+            Assert.That(_lock.Due(), Is.False, "somebody came back before KeePass compared its deadline");
         }
 
         [TestCase(SessionLockReason.Lock, "session switch")]
@@ -161,6 +215,14 @@ namespace KeePassGate.Host.Tests
             Assert.That(MainWindowLocking.Asks(locking, SessionLockReason.Unknown), Is.False);
         }
 
+        /// <summary>A lock asked for during a save that is over by now.</summary>
+        private void Owe(SessionLockReason reason)
+        {
+            _saving = true;
+            _lock.Asked(reason);
+            _saving = false;
+        }
+
         private sealed class FakeWorkspace : IWorkspaceLocking
         {
             public HashSet<SessionLockReason> Asked { get; } = new HashSet<SessionLockReason>
@@ -170,6 +232,8 @@ namespace KeePassGate.Host.Tests
             };
 
             public bool Blocked { get; set; }
+
+            public bool TimeUp { get; set; }
 
             public bool AnyOpen { get; set; } = true;
 
@@ -183,19 +247,6 @@ namespace KeePassGate.Host.Tests
             public void LockAll()
             {
                 Locks++;
-            }
-        }
-
-        private sealed class NeverRuns : IUiThread
-        {
-            public string Stalled
-            {
-                get { return null; }
-            }
-
-            public bool Run(Action work, TimeSpan timeout)
-            {
-                return false;
             }
         }
     }

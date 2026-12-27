@@ -42,7 +42,7 @@ namespace KeePassGate.Ui
         private readonly Label _countdown;
         private readonly Timer _clock;
 
-        /// <summary>Approve, which a dialog shown again holds back for a moment.</summary>
+        /// <summary>Approve, held back for as long as <see cref="ApprovalDialog.Held"/> is true.</summary>
         private readonly ApproveButton _approve;
 
         /// <summary>

@@ -147,8 +147,9 @@ namespace KeePassGate.Bridge
         /// **Held before the cache lock is taken, and never asked for inside it.** KeePass's thread
         /// takes that lock too, at a lock, an unlock and a close, so a connection holding it while
         /// it waited its turn on that thread would be waiting on a thread that is waiting on it.
-        /// Held this way round, KeePass's thread cannot be inside the lock when the hold begins,
-        /// since it is handed out only when that thread is idle.
+        /// Held this way round, KeePass's thread cannot be inside the lock when the hold begins:
+        /// a hold begins only from that thread's message loop, and nothing it does under the lock
+        /// pumps messages.
         /// </remarks>
         public IReadOnlyList<IGateTarget> Current()
         {
@@ -199,11 +200,12 @@ namespace KeePassGate.Bridge
                 }
                 finally
                 {
-                    // A later database that cannot be read leaves the references already taken held
-                    // by nobody: the count never reaches zero, so the gate key and the host PKCS#12
-                    // of a database that was perfectly readable are never wiped. Given back here
-                    // rather than in a `catch`, so the throw goes on to the resolver untouched and
-                    // this is no kind of catch-all `DESIGN.md` §141 lists.
+                    // A defect while a later database is read, which `TargetOrNone` lets travel,
+                    // leaves the references already taken held by nobody: the count never reaches
+                    // zero, so the gate key and the host PKCS#12 of a database that was perfectly
+                    // readable are never wiped. Given back here rather than in a `catch`, so the
+                    // throw goes on to the resolver untouched and this is no kind of catch-all
+                    // `DESIGN.md` §141 lists.
                     if (!handedOver)
                     {
                         // codeql[cs/missed-using-statement] disposed only when it is not kept, which no `using` can do
@@ -297,29 +299,14 @@ namespace KeePassGate.Bridge
 
             lock (_cacheLock)
             {
-                PwDatabase found = null;
-                CachedTarget cached = null;
-
-                foreach (var pair in _cache)
-                {
-                    // The path the entry last saw, which `TargetFor` keeps level with the file and
-                    // `Refresh` brings level just before every lock, since a Save As moves it with
-                    // no connection to notice. Read live here it would be empty: a lock arrives
-                    // after the database is closed.
-                    if (_paths.Equals(pair.Value.Path, path))
-                    {
-                        found = pair.Key;
-                        cached = pair.Value;
-                        break;
-                    }
-                }
+                var found = ClosedAt(path);
 
                 // What the store's readings keep goes at the lock, whatever was served, and so does
                 // whether its split store was asked about: the unlock asks again.
-                LetGoReadings((database, held) => database == found || _paths.Equals(held.Path, path));
-                ForgetSplits(database => database == found || !database.IsOpen);
+                LetGoReadings((database, held) => !database.IsOpen && _paths.Equals(held.Path, path));
+                ForgetSplits(database => !database.IsOpen);
 
-                if (cached == null)
+                if (found == null)
                 {
                     // A connection may have found the database shut before this event arrived, in
                     // which case what it will answer with was kept then rather than dropped.
@@ -339,10 +326,11 @@ namespace KeePassGate.Bridge
                     // why. By the file name alone, as `DatabaseName` names one: the log is a file
                     // anybody reading a support request may be sent, and a path says where
                     // somebody keeps their passwords.
-                    _log.Info("locked, but nothing was being served for it: " + UrlUtil.GetFileName(path));
+                    _log.Info("locked, but nothing was being served for it: " + KeePassPaths.FileName(path));
                     return false;
                 }
 
+                var cached = _cache[found];
                 var answering = Answering(cached);
                 if (answering != null)
                 {
@@ -367,6 +355,12 @@ namespace KeePassGate.Bridge
             }
         }
 
+        /// <summary>Whether KeePass is about to lock, as the writer asks it.</summary>
+        private bool LockDue
+        {
+            get { return _writer != null && _writer.LockDue(); }
+        }
+
         /// <summary>
         /// What this database answers with once it is locked, built from what is cached for it.
         /// Null when there is no responder to answer with at all. Called with the lock held.
@@ -388,9 +382,10 @@ namespace KeePassGate.Bridge
         {
             if (cached.Target == null)
             {
-                // Several authorities and none chosen, so no responder was minted: minting one
-                // would be choosing. A lock answers nothing, which `CA.md` §208 accepts for a
-                // database with no responder.
+                // Several authorities and none chosen, where minting a responder would be choosing,
+                // or a database answered from what it was last served with, which has no authority
+                // to mint one under. A lock answers nothing, as `CA.md` §208 has it for a database
+                // with no responder.
                 return null;
             }
 
@@ -480,8 +475,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// A database was opened or unlocked. Anything held for it while it was locked goes, and it
-        /// is read in full again straight away.
+        /// A database was opened or unlocked. Anything held for it while it was locked goes, and
+        /// every open database is read straight away, as <see cref="Refresh"/> does.
         /// </summary>
         /// <remarks>
         /// **Straight away rather than on the next connection**, and that is the whole reason this
@@ -500,7 +495,7 @@ namespace KeePassGate.Bridge
         ///
         /// **It answers the lock it lifted, and nothing else.** A database being opened for the
         /// first time can have been read already, by a connection that got there before the event
-        /// did, and dropping that reading lifts no lock: `LockWatch` closes the connections of a
+        /// did, and that reading stays and lifts no lock: `LockWatch` closes the connections of a
         /// lifted lock, and closing them over a first open is what `LockWatch` records the first
         /// end to end run finding.
         /// </remarks>
@@ -553,11 +548,9 @@ namespace KeePassGate.Bridge
         /// changed under the plugin, and never from a connection: a connection noticing the state
         /// answers `503` and raises nothing.
         ///
-        /// **Every database is marked before any is asked about**, so that a round started while
-        /// a chooser is open, which its modal loop allows, finds nothing to ask on top of it. A
-        /// round that ends part way through gives the mark back with <see cref="AskAgain"/>, and
-        /// so does a round that finds a new state under a question still standing about the
-        /// state before it.
+        /// **Every database is marked before any is asked about**, and a round that ends part way
+        /// through, or comes while a question stands, gives the marks of the databases it did not
+        /// reach back with <see cref="AskAgain"/>.
         /// </remarks>
         public IReadOnlyList<PwDatabase> Unasked()
         {
@@ -684,7 +677,9 @@ namespace KeePassGate.Bridge
                 // private key, and the only other reaper is `DropClosed`, which runs inside
                 // `Current` and so never runs again for a database nobody will ask about.
                 held.AddRange(DropCached(path));
-                LetGoReadings((database, readings) => _paths.Equals(readings.Path, path));
+                // A database announced as opened is still open, and a connection that reached it
+                // before the announcement is reading through these.
+                LetGoReadings((database, readings) => !database.IsOpen && _paths.Equals(readings.Path, path));
 
                 // And whatever was kept in case this turned out to be a lock. This is the event
                 // that says it was not. It counts all the same, because it is kept only for a
@@ -733,25 +728,43 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Drops the served material for this path, if any is still held, and answers the
-        /// authorities it answered for, empty when none was.
+        /// Drops the served material of the database closed at this path, if any is still held, and
+        /// answers the authorities it answered for, empty when none was.
         /// </summary>
         private IReadOnlyList<string> DropCached(string path)
         {
-            foreach (var pair in _cache)
+            var closed = ClosedAt(path);
+            if (closed == null)
             {
-                if (!_paths.Equals(pair.Value.Path, path))
-                {
-                    continue;
-                }
-
-                var dropped = pair.Value.DatabaseIds.ToList();
-                pair.Value.Dispose();
-                _cache.Remove(pair.Key);
-                return dropped;
+                return Array.Empty<string>();
             }
 
-            return Array.Empty<string>();
+            var cached = _cache[closed];
+            var dropped = cached.DatabaseIds.ToList();
+            cached.Dispose();
+            _cache.Remove(closed);
+            return dropped;
+        }
+
+        /// <summary>
+        /// The served database a lock or a close of this path is about, or null: the one KeePass
+        /// has closed. Called with the lock held.
+        /// </summary>
+        /// <remarks>
+        /// **Never a database still open.** Two documents hold one path after a Save As onto
+        /// another's file, and the one that stays open keeps what it is served with, also where
+        /// nothing was served for the one that closed.
+        ///
+        /// By the path the entry last saw, which `TargetFor` keeps level with the file and
+        /// `Refresh` brings level just before every lock, since a Save As moves it with no
+        /// connection to notice. The database itself has none any more once it is closed.
+        /// </remarks>
+        private PwDatabase ClosedAt(string path)
+        {
+            return _cache
+                .Where(pair => !pair.Key.IsOpen && _paths.Equals(pair.Value.Path, path))
+                .Select(pair => pair.Key)
+                .FirstOrDefault();
         }
 
         /// <summary>Called with the lock held.</summary>
@@ -838,7 +851,7 @@ namespace KeePassGate.Bridge
         /// being served either, and a throw from here did: it left `Current` for every open
         /// database at once, so the resolver answered nothing to anybody, an unlock never got as
         /// far as closing its connections, and no responder was made for a healthy database. What
-        /// is named is what reading custom data and certificates raises, `Expected.OfCustomData`
+        /// is named is what reading the store and certificates raises, `Expected.OfCustomData`
         /// and `OfCryptography`; anything else is a defect, and travels.
         /// </remarks>
         private CachedTarget TargetOrNone(PwDatabase database)
@@ -890,7 +903,10 @@ namespace KeePassGate.Bridge
             string served = null;
             if (_cache.TryGetValue(database, out cached))
             {
-                if (cached.Matches(signature))
+                // An entry that answers from memory holds an authority that no longer stands, so
+                // its retirement leaves the signature as it was and is asked for by itself.
+                if (cached.Matches(signature)
+                    && !(cached.FromMemory && reading.Retires(cached.Remembered.DatabaseId, cached.Remembered.Entry)))
                 {
                     cached.Follow(PathOf(database));
                     return cached;
@@ -935,7 +951,7 @@ namespace KeePassGate.Bridge
                         {
                             _log.Warn("answering " + word + " for the database with authority " +
                                       CertificateDigest.Shorten(remembered.DatabaseId) + " from what it was served with: " +
-                                      Unserved(reading, problems));
+                                      Unserved(reading, problems, remembered));
                         }
 
                         var held = Remembering(database, signature, remembered, readings);
@@ -950,7 +966,7 @@ namespace KeePassGate.Bridge
                     // and the log is where an operator looks for why.
                     if (served != null)
                     {
-                        _log.Warn("stopped serving " + served + ": " + Unserved(reading, problems));
+                        _log.Warn("stopped serving " + served + ": " + Unserved(reading, problems, remembered));
                     }
 
                     return null;
@@ -1034,7 +1050,7 @@ namespace KeePassGate.Bridge
             var kept = false;
             try
             {
-                target = new MaterialTarget(database, authority, _writer, _hold, _log, readings, standing);
+                target = new MaterialTarget(database, authority, _writer, _hold, _log, readings);
 
                 var path = PathOf(database);
 
@@ -1128,7 +1144,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>Why a database with nothing to serve has nothing, in the words the log gives.</summary>
-        private static string Unserved(StoreReading reading, IReadOnlyList<string> problems)
+        /// <param name="served">What the database was served with, or null where it was not served.</param>
+        private static string Unserved(StoreReading reading, IReadOnlyList<string> problems, Remembered served)
         {
             if (problems.Count > 0)
             {
@@ -1140,8 +1157,8 @@ namespace KeePassGate.Bridge
                 return "it holds no store key now";
             }
 
-            return reading.InForce != null && reading.InForce.HoldsRetirement
-                ? "every authority it held is retired now"
+            return served != null && reading.Retires(served.DatabaseId, served.Entry)
+                ? "its authority is retired now"
                 : "it holds no authority now";
         }
 
@@ -1260,7 +1277,7 @@ namespace KeePassGate.Bridge
             HeldReadings held;
             if (!_readings.TryGetValue(database, out held))
             {
-                held = new HeldReadings(new StoreReadings(database, _hold, _log));
+                held = new HeldReadings(new StoreReadings(database, _hold, _log, () => LockDue));
                 _readings[database] = held;
             }
 
@@ -1430,7 +1447,10 @@ namespace KeePassGate.Bridge
                 _undecided = undecided ?? new List<HeldBackTarget>();
             }
 
-            /// <summary>What is served, or null while the database holds several authorities.</summary>
+            /// <summary>
+            /// The authority served, or null while the database holds several authorities or is
+            /// answered from the authority it was last served with.
+            /// </summary>
             public MaterialTarget Target
             {
                 get { return _target; }
@@ -1632,26 +1652,20 @@ namespace KeePassGate.Bridge
             private readonly KdbxVault _vault;
             private readonly NodeTags _tags;
             private readonly StoreReadings _store;
-            private readonly string _servedEntry;
-            private readonly StoreVersion _servedVersion;
 
             // The cache holds the first of these; `Current` takes one more per caller.
             private int _holders = 1;
 
             /// <summary>A target serving this authority's material for this database.</summary>
             /// <param name="readings">The readings of the database's store, which the cache keeps and lets go.</param>
-            /// <param name="served">The authority's record this serves, by its entry and its version.</param>
             public MaterialTarget(
                 PwDatabase database,
                 AuthorityReading reading,
                 DatabaseWriter writer,
                 IReadHold hold,
                 IGateLog log,
-                StoreReadings readings,
-                FoundRecord served)
+                StoreReadings readings)
             {
-                _servedEntry = served.Hex;
-                _servedVersion = served.Form.Version;
                 _database = database;
                 _reading = reading;
                 _hold = hold;
@@ -1723,7 +1737,7 @@ namespace KeePassGate.Bridge
             /// <summary>
             /// What the store holds now of the profiles a pairing asks for, `STORE.md` §616, read
             /// afresh with the store key, and where the store does not serve this target's
-            /// authority, nothing but the word the write answers the same store with,
+            /// authority nothing but the word the write is answered with then,
             /// `AskedProfiles.Unserved`. Throws `DatabaseShut` where the database has gone, as
             /// `Unavailable` does.
             /// </summary>
@@ -1731,6 +1745,9 @@ namespace KeePassGate.Bridge
             /// **Asked on KeePass's thread**, by the turn that puts the dialog up and by the dialog
             /// itself, where a hold is simply run; a hold asked from any other thread holds
             /// KeePass's thread still for it, so that the tree never moves under the reading.
+            ///
+            /// **A lock KeePass is about to make is not asked for here.** The prompt asks before
+            /// the dialog comes up, and a dialog that stands is closed by the lock itself.
             /// </remarks>
             public AskedProfiles Asked(IReadOnlyCollection<string> profiles)
             {
@@ -1831,7 +1848,7 @@ namespace KeePassGate.Bridge
                     var connection = database.IOConnectionInfo;
                     return connection == null || string.IsNullOrEmpty(connection.Path)
                         ? string.Empty
-                        : UrlUtil.GetFileName(connection.Path);
+                        : KeePassPaths.FileName(connection.Path);
                 }
             }
 
@@ -1864,7 +1881,7 @@ namespace KeePassGate.Bridge
             /// The line names the certificate by the start of its admission key, as the Clients
             /// page and the audit do, and never by the name it chose, which is somebody's own word.
             /// </remarks>
-            public VaultWrite GiveUp(string admissionKey, Action audit)
+            public VaultWrite GiveUp(string admissionKey, Action<bool> audit)
             {
                 if (_writer == null)
                 {
@@ -1894,14 +1911,14 @@ namespace KeePassGate.Bridge
                 return written;
             }
 
-            public VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+            public VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
             {
                 if (_writer == null)
                 {
                     return VaultWrite.Failed("this database is served without a way to write to it");
                 }
 
-                return _writer.AnswerRenewal(_database, clientKey, refusal, shown);
+                return _writer.AnswerRenewal(_database, clientKey, refusal, shown, audit);
             }
 
             public AdmissionWrite Admit(AdmissionRecord record, Func<IWriteGround, string> condition, Action audit)
@@ -1912,12 +1929,6 @@ namespace KeePassGate.Bridge
                 }
 
                 return _writer.WriteAdmission(_database, record, audit, condition);
-            }
-
-            /// <summary>Never: a locked database is served by <see cref="LockedTarget"/> instead.</summary>
-            public bool IsLocked
-            {
-                get { return false; }
             }
 
             /// <summary>
@@ -1996,7 +2007,9 @@ namespace KeePassGate.Bridge
             /// connection holds its target for as long as it lasts, and a renewal's lasts as long
             /// as the operator takes, so the authority can be recreated or deleted underneath it.
             /// Answered as no admission, so a renewal asking again after its dialog issues nothing
-            /// under an authority the database has let go of.
+            /// under an authority the database has let go of. **Asked by the authority's `id`, as every
+            /// write asks it**, and not by the objects its record is held in, which a synchronize
+            /// replaces with others of the same text.
             ///
             /// **One read step, so the authority, its retirement, the admission and the profiles
             /// the database names are read from one tree.** Read with nothing held, a lookup on a
@@ -2023,26 +2036,10 @@ namespace KeePassGate.Bridge
                 }
 
                 var reading = _store.Now(database, database.RootGroup);
-                var record = Served(reading) ? StoreAdmissions.Admitted(reading, admissionKey) : null;
+                var record = StoreReadings.Serves(reading, _databaseId)
+                    ? StoreAdmissions.Admitted(reading, admissionKey)
+                    : null;
                 return record == null ? null : new Admitted(record, ProfileNames.Of(reading).Names, reading.InForce);
-            }
-
-            /// <summary>
-            /// True while the store, as this hold read it, serves this target's authority: whole,
-            /// frozen or not, with this authority standing alone, in the very entry and version it
-            /// was built from.
-            /// </summary>
-            /// <remarks>
-            /// No document is parsed here, at every connection: a record whose version is another
-            /// object, retired, beside a deletion record, or beside another authority answers no,
-            /// and the next `Current` builds what the store holds then.
-            /// </remarks>
-            private bool Served(StoreReading reading)
-            {
-                return reading.IsWhole
-                       && reading.Answering.Count == 1
-                       && string.Equals(reading.Answering[0].Hex, _servedEntry, StringComparison.Ordinal)
-                       && reading.Answering[0].Form.Version.Same(_servedVersion);
             }
         }
     }

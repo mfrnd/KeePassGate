@@ -1,4 +1,10 @@
 using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Text;
 using System.Threading;
 using KeePassGate.Audit;
 using KeePassGate.Authority;
@@ -182,6 +188,49 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_renewal_refused_before_its_write_keeps_its_connection_for_the_ordinary_budget_and_no_more()
+        {
+            // No certificate, so the request is answered at once and waits on nobody. A peer that
+            // goes on sending is read until its deadline, and the deadline is the answer's own.
+            var options = new GateOptions
+            {
+                Port = 0,
+                Budget = TimeSpan.FromSeconds(2),
+                PairingBudget = TimeSpan.FromSeconds(60)
+            };
+
+            using (var listener = Listening(FakeRenewalApproval.Approving(), options))
+            using (var tcp = new TcpClient())
+            {
+                tcp.Connect("127.0.0.1", listener.Port);
+                using (var tls = new SslStream(tcp.GetStream(), false, delegate { return true; }, delegate { return null; }))
+                {
+                    tls.AuthenticateAsClient(_authority.NewName(), null, SslProtocols.Tls13, false);
+                    var request = Encoding.ASCII.GetBytes(
+                        "POST " + RenewalHandler.Path +
+                        " HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}");
+                    tls.Write(request, 0, request.Length);
+
+                    var spent = Stopwatch.StartNew();
+                    try
+                    {
+                        while (spent.Elapsed < TimeSpan.FromSeconds(20))
+                        {
+                            Thread.Sleep(250);
+                            tls.Write(new byte[1], 0, 1);
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        // The gate closed the connection, which is what is timed.
+                    }
+
+                    Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(20)));
+                }
+            }
+        }
+
+        [Test]
         public void A_lock_under_the_dialog_leaves_its_connection_to_say_the_database_is_locked()
         {
             // `PAIRING.md` §308. The lock closes every other connection and takes the question
@@ -190,13 +239,22 @@ namespace KeePassGate.Tests
 
             using (var listener = Listening(operatorAt, new GateOptions { Port = 0 }))
             using (var old = _authority.IssueAdmittedClient("reader"))
+            using (var other = new TcpClient())
             {
-                operatorAt.Meanwhile = () => listener.CloseAllButAwaiting("a database was locked");
+                // Beside it, a connection that has yet to send anything.
+                other.Connect("127.0.0.1", listener.Port);
+                var closed = 0;
+                operatorAt.Meanwhile = () =>
+                {
+                    SpinWait.SpinUntil(() => listener.Conversations == 2, TimeSpan.FromSeconds(10));
+                    closed = listener.CloseAllButAwaiting("a database was locked");
+                };
 
                 var reply = Renew(listener, old);
 
                 Assert.That(reply.Status, Is.EqualTo(503), reply.ToString());
                 Assert.That(reply.Body, Does.Contain("\"" + LockedTarget.Error + "\""));
+                Assert.That(closed, Is.EqualTo(1), "the lock closed the connection beside it");
             }
         }
 

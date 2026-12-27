@@ -46,9 +46,9 @@ namespace KeePassGate.Transport
     /// the tokens and around the object, such as U+00A0, U+2028 and U+3000**, because Json.NET
     /// accepts all of them and none carries a member or changes what the object holds: a line
     /// break written raw is the line break `\n` would have been, and whitespace JSON does not
-    /// count is skipped as JSON's own is. Every other control character inside a string is
-    /// refused, by <see cref="IsUsable"/>, and Json.NET refuses U+FEFF between the tokens rather
-    /// than skipping it.
+    /// count is skipped as JSON's own is. Every other character below U+0020 inside a
+    /// string is refused, by <see cref="IsUsable"/>, and Json.NET refuses U+FEFF between the tokens
+    /// rather than skipping it.
     /// Fighting a parser to reject punctuation that means nothing is how owning a grammar starts,
     /// and each is pinned so that the leniency is a decision rather than something nobody noticed.
     /// A comment **after** the closing brace is refused with everything else that follows one:
@@ -447,7 +447,7 @@ namespace KeePassGate.Transport
         /// **What it may not hold is a character the database would drop**, which is the other
         /// half of the same question and the half this used to get wrong. A `.kdbx` is XML, and
         /// KeePass writes every unprotected string through `StrUtil.SafeXmlString`, which removes
-        /// what XML 1.0 cannot represent: `\b` and `\f` and the rest of the control characters
+        /// what XML 1.0 cannot represent: `\b` and `\f` and the rest of the characters below U+0020
         /// other than tab, carriage return and line feed, `U+FFFE` and `U+FFFF`, and any surrogate
         /// without its pair. So a body carrying one of those was accepted, answered `200` or `201`
         /// with the value reported as stored, and came back short from the file: the client

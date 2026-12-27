@@ -278,9 +278,9 @@ designing around them.
   for a writer of the audit's own**, as every line the audit is given is, a connection's decisions
   as well as the operator's revocation at the settings dialog's OK, the operator's ruling of
   2026-12-19, so that neither KeePass's thread nor an answer waits on the file. A thread holding
-  KeePass's thread still for a read may wait for a file no more than that thread may, so what the
-  audit is given inside a hold is queued the same way, `ControlUiThread.MayNotWait`; every line
-  keeps its place, an answer can reach its client a few milliseconds, or a few tens on a busy
+  KeePass's thread still for a read may wait for a file no more than that thread may, so the router
+  keeps the lines of a request decided inside a hold and hands them over once it has ended; every
+  line keeps its place, an answer can reach its client a few milliseconds, or a few tens on a busy
   computer, before its line is in the
   file, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`, and
   a line still queued when the process ends is lost. **The audit's queue is bounded at a thousand
@@ -1334,10 +1334,10 @@ A value written to the live group therefore **survives Cancel and is destroyed b
 completely.
 
 Two consequences here. The admission record is checked on every connection precisely so that losing
-one to a stale snapshot makes the certificate inert rather than invisible and irrevocable. And
-**testing any `CustomData` work means pressing OK, not just looking**: make the change, press OK,
-reopen the dialog, and only then believe it. Do the same after saving and reloading the file, because
-those are two different failures.
+one to an entry deleted by hand makes the certificate inert rather than invisible and irrevocable.
+And **testing any `CustomData` work means pressing OK, not just looking**: make the change, press
+OK, reopen the dialog, and only then believe it. Do the same after saving and reloading the file,
+because those are two different failures.
 
 **Nothing of the plugin's is on a group or an entry any more**, so the group and entry dialogs'
 copies hold nothing of it: a rule is a record of the store, STORE.md §617, and the grant editor
@@ -1382,12 +1382,12 @@ from the one queue on that thread, with a bounded wait, never `Invoke`, which ha
 **`Modified` alone turned out to be too generous, and a write is now believed on two things.**
 KeePass clears the flag from what it did in memory, so a save that wrote the file and then failed
 its own verification, or never reached the disk at all, still reads as done. So the file is hashed
-back against `PwDatabase.HashOfLastIO` after a landed write, and a disagreement answers
+back against `PwDatabase.HashOfFileOnDisk` after every save, and a disagreement answers
 `500 not verified`, which is deliberately not `500 not saved`: the second has been taken back out,
 so a retry duplicates nothing, while the first has not, because nothing knows whether the file holds
 the change. The same asymmetry decides the null case: `Asking` lets an unreadable file through
-because the next save is about to put it back, and both of these refuse it, since a commit that got
-as far as deleting the old file is exactly the unreadable case.
+because the next save is about to put it back, and the check after the save refuses it, since a
+commit that got as far as deleting the old file is exactly the unreadable case.
 
 ## Build and toolchain
 

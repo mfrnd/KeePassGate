@@ -47,13 +47,7 @@ namespace KeePassGate.Tests
                     write.OperationId + " accepts a length other than the base64 of the largest a write takes");
             }
 
-            Microsoft.OpenApi.Models.OpenApiDocument document;
-            using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream(
-                "KeePassGate.Spec.openapi.yaml"))
-            {
-                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
-                document = new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
-            }
+            var document = Written();
 
             var operations = document.Paths.Values
                 .SelectMany(path => path.Operations.Values)
@@ -138,7 +132,7 @@ namespace KeePassGate.Tests
             // number the writer no longer waits for is a client giving up on a write that may
             // still land. Read off the text, with its line breaks taken out.
             string text;
-            using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
+            using (var stream = Stream())
             using (var reader = new System.IO.StreamReader(stream))
             {
                 text = System.Text.RegularExpressions.Regex.Replace(reader.ReadToEnd(), @"\s+", " ");
@@ -156,17 +150,61 @@ namespace KeePassGate.Tests
             // A client generated from the document reads a response without content as one with
             // no body. Every answer given under these carries one, and `Internal` was the one that
             // declared none, so the words telling `not saved` from `internal error` were nowhere.
-            Microsoft.OpenApi.Models.OpenApiDocument document;
-            using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
-            {
-                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
-                document = new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
-            }
+            var document = Written();
 
             Assert.That(document.Components.Responses, Is.Not.Empty);
             foreach (var response in document.Components.Responses)
             {
                 Assert.That(response.Value.Content, Is.Not.Empty, response.Key + " declares no body");
+            }
+        }
+
+        private static System.IO.Stream Stream()
+        {
+            return typeof(SpecDocument).Assembly.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml");
+        }
+
+        /// <summary>The embedded document as the OpenAPI reader hands it back.</summary>
+        private static Microsoft.OpenApi.Models.OpenApiDocument Written()
+        {
+            using (var stream = Stream())
+            {
+                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
+                return new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
+            }
+        }
+
+        [TestCase(@"(?m)^( +)\$ref:.*\n\1[^\s-]", TestName = "a key after a reference")]
+        [TestCase(@"(?m)^( +)- \$ref:.*\n\1  \S", TestName = "a key after a reference in a list")]
+        [TestCase(@"(?m)^( +)[^\s#-].*\n\1\$ref:", TestName = "a key ahead of a reference")]
+        [TestCase(@"(?m)^ *(enum|anyOf|oneOf|allOf): *\[ *\]", TestName = "an empty list of values or schemas")]
+        public void The_document_writes_nothing_its_reader_drops(string pattern)
+        {
+            // Dropped before the check of what the plugin enforces, which would refuse to load the
+            // same key written where the reader keeps it.
+            using (var reader = new System.IO.StreamReader(Stream()))
+            {
+                Assert.That(reader.ReadToEnd(), Does.Not.Match(pattern));
+            }
+        }
+
+        [Test]
+        public void Every_path_parameter_is_declared_once_and_captured_by_its_path()
+        {
+            foreach (var path in Written().Paths)
+            {
+                var captured = System.Text.RegularExpressions.Regex.Matches(path.Key, @"\{(\w+)\}")
+                    .Cast<System.Text.RegularExpressions.Match>()
+                    .Select(match => match.Groups[1].Value)
+                    .ToList();
+
+                foreach (var operation in path.Value.Operations.Values)
+                {
+                    var declared = path.Value.Parameters.Concat(operation.Parameters)
+                        .Where(parameter => parameter.In == Microsoft.OpenApi.Models.ParameterLocation.Path)
+                        .Select(parameter => parameter.Name);
+                    Assert.That(declared, Is.EquivalentTo(captured), operation.OperationId);
+                }
             }
         }
 
@@ -187,14 +225,17 @@ namespace KeePassGate.Tests
             // and the build writes the version in as it embeds it, beside the version it stamps on
             // the plugin: this holds the two to each other, so a document embedded without its
             // version, or with another, fails before anything ships.
-            Microsoft.OpenApi.Models.OpenApiDocument document;
-            using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
-            {
-                Microsoft.OpenApi.Readers.OpenApiDiagnostic diagnostic;
-                document = new Microsoft.OpenApi.Readers.OpenApiStreamReader().Read(stream, out diagnostic);
-            }
+            var document = Written();
 
             Assert.That(document.Info.Version, Is.EqualTo(GateVersion.Current));
+        }
+
+        [Test]
+        public void The_document_names_the_port_the_gate_listens_on_by_default()
+        {
+            Assert.That(
+                Written().Servers.Single().Variables["port"].Default,
+                Is.EqualTo(GateOptions.DefaultPort.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         [Test]
@@ -550,6 +591,19 @@ namespace KeePassGate.Tests
             var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(text));
 
             Assert.That(raised.Message, Does.Contain("does not parse"));
+        }
+
+        [Test]
+        public void A_keyword_the_reader_does_not_know_stops_the_document_being_read()
+        {
+            // Handed back whole, with the keyword left out of the schema and named as an error.
+            var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
+                "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
+                "\"parameters\":[{\"name\":\"limit\",\"in\":\"query\"," +
+                "\"schema\":{\"type\":\"string\",\"maxLenght\":5}}]," + // cspell:ignore Lenght
+                "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
+
+            Assert.That(raised.Message, Does.Contain("does not parse").And.Contain("maxLenght")); // cspell:ignore Lenght
         }
 
         [Test]
@@ -1083,6 +1137,13 @@ namespace KeePassGate.Tests
                 "A_method_that_carries_a_body_and_declares_none_is_refused",
                 Document(
                     "\"/a\":{\"post\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"create\"," +
+                    "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
+                "declares no requestBody");
+
+            yield return Refusal(
+                "A_PUT_that_declares_no_body_is_refused",
+                Document(
+                    "\"/a\":{\"put\":{\"operationId\":\"writeA\",\"x-kpg-verb\":\"update\"," +
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "declares no requestBody");
 

@@ -64,15 +64,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_key_is_the_one_the_operator_revokes_it_by()
+        public void The_admission_key_is_the_one_its_admission_is_stored_under()
         {
             using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var key = (string)Answered("GET", Identified(certificate))["admissionKey"];
 
-                Assert.That(_authority.Admission(key), Is.Not.Null, "the record is stored under it");
+                Assert.That(_authority.Admission(key), Is.Not.Null);
                 Assert.That(_authority.Revoke(certificate), Is.True);
-                Assert.That(_authority.Admission(key), Is.Null, "and revoking it is revoking that key");
+                Assert.That(_authority.Admission(key), Is.Null, "and a revocation ends that admission");
             }
         }
 
@@ -178,7 +178,7 @@ namespace KeePassGate.Tests
         public void A_revoked_certificate_is_refused_and_written_down_as_on_every_route()
         {
             // It needs an admitted certificate, so one the operator revoked is a stranger here as
-            // anywhere, and the refusal is recorded against the key the Clients page revoked.
+            // anywhere, and the refusal is recorded against its certificate.
             using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 _authority.Revoke(certificate);

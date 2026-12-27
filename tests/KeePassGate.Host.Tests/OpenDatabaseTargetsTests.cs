@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
@@ -216,7 +217,7 @@ namespace KeePassGate.Host.Tests
             // store split with no authority standing at all is asked about too.
             var store = new KdbxStore(_first.Database, GateVersion.Current, NullGateLog.Instance);
             StoreSeeds.Authority(store);
-            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_first.Database, StoreComposer.Key("from outside"));
             using (var reading = store.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
@@ -232,7 +233,7 @@ namespace KeePassGate.Host.Tests
             var service = new AuthorityService(none, NullGateLog.Instance);
             Assume.That(service.Create().Succeeded, Is.True);
             Assume.That(service.Delete().Succeeded, Is.True);
-            Foreign(_second.Database, StoreComposer.Key("from elsewhere"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_second.Database, StoreComposer.Key("from elsewhere"));
             using (var reading = none.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
@@ -240,38 +241,6 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _second.Database }), "a split store with no authority answering");
-        }
-
-        /// <summary>
-        /// A file from outside merged in: a retirement holding a key of its own and naming no
-        /// authority of the database, a rule version and a summary entry restating both.
-        /// </summary>
-        private static void Foreign(PwDatabase database, byte[] key)
-        {
-            var retired = new string('9', 64);
-            var node = new string('b', 32);
-            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
-            var records = new[]
-            {
-                StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))),
-                version,
-                StoreComposer.Record(
-                    key,
-                    "head",
-                    "store",
-                    StoreComposer.Content(("after", string.Empty), ("height", "1")),
-                    1,
-                    new[]
-                    {
-                        StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")),
-                        StoreComposer.Item(("authority", retired), ("kind", "retired")),
-                        StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf"))),
-                    }),
-            };
-            foreach (var record in records)
-            {
-                database.RootGroup.AddEntry(StoreEntries.Of(record), true);
-            }
         }
 
         [Test]
@@ -546,14 +515,18 @@ namespace KeePassGate.Host.Tests
             Assert.That(_targets.Current().Select(target => target.DatabaseId), Is.EqualTo(new[] { DigestOf(_first) }));
         }
 
-        [TestCase("whole")]
-        [TestCase("damaged")]
-        public void An_authority_is_read_again_after_a_lock_an_unlock_a_close_and_a_database_no_longer_open(string document)
+        [TestCase("whole", 1, 2, 2, 3, 4)]
+        [TestCase("damaged", 1, 2, 2, 3, 4)]
+        public void An_authority_is_read_again_after_a_lock_a_close_and_a_database_no_longer_open(
+            string document, params int[] expected)
         {
-            // The database is left open and listed throughout, so that the very objects still stand
-            // after each and only what was remembered could spare a read. KeePass closes a database
-            // before it announces a lock or a close, and opens it from the file again, which makes
-            // new objects whatever is remembered.
+            // The outcome of a reading, a damaged authority among them, goes with a database that
+            // is closed. An unlock lets go of nothing a connection read before it was announced.
+            //
+            // The database is shown as closed and keeps its objects, so that only what was
+            // remembered could spare a read. KeePass opens it from the file again, which makes new
+            // objects whatever is remembered.
+            var opened = typeof(PwDatabase).GetField("m_bDatabaseOpened", BindingFlags.Instance | BindingFlags.NonPublic);
             if (document == "whole")
             {
                 CreateAuthorityIn(_first);
@@ -569,17 +542,20 @@ namespace KeePassGate.Host.Tests
             _targets.Refresh();
             reads.Add(_reads);
 
+            opened.SetValue(_first.Database, false);
             _targets.Lock(_first.Path);
+            opened.SetValue(_first.Database, true);
             _targets.Refresh();
             _targets.Refresh();
             reads.Add(_reads);
 
-            // An unlock reads every open database at once.
             _targets.Unlock(_first.Path);
             _targets.Refresh();
             reads.Add(_reads);
 
+            opened.SetValue(_first.Database, false);
             _targets.Forget(_first.Path);
+            opened.SetValue(_first.Database, true);
             _targets.Refresh();
             _targets.Refresh();
             reads.Add(_reads);
@@ -591,7 +567,7 @@ namespace KeePassGate.Host.Tests
             _targets.Refresh();
             reads.Add(_reads);
 
-            Assert.That(reads, Is.EqualTo(new[] { 1, 2, 3, 4, 5 }), "read once more after each, and only once");
+            Assert.That(reads, Is.EqualTo(expected), "read at most once more after each");
         }
 
         [Test]
@@ -615,7 +591,7 @@ namespace KeePassGate.Host.Tests
             _targets.Refresh();
             reads.Add(_reads);
 
-            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            AuthorityChooserInRealDatabaseTests.Foreign(_first.Database, StoreComposer.Key("from outside"));
             using (var reading = store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
@@ -672,7 +648,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>A server name no open database answers to, as any peer may send.</summary>
-        private const string Stranger = "stranger.kpg";
+        private static readonly string Stranger = SniName.For(new byte[32]);
 
         /// <summary>The server name a client of this target sends.</summary>
         private static string NameOf(IGateTarget target)
@@ -838,7 +814,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(_log.Warnings, Has.Count.EqualTo(2), string.Join("\n", _log.Warnings));
             Assert.That(_log.Warnings, Has.Some.Contains(first).And.Contains("cannot be read"));
-            Assert.That(_log.Warnings, Has.Some.Contains(second).And.Contains("every authority it held is retired"),
+            Assert.That(_log.Warnings, Has.Some.Contains(second).And.Contains("its authority is retired now"),
                 "a delete retires the authority, and the log names that rather than an authority never made");
         }
 

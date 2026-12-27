@@ -670,12 +670,13 @@ namespace KeePassGate.Spec
                     Served(context, operation);
                 }
             }
-            catch (VaultUnsettled)
+            catch (VaultUnsettled error)
             {
                 // KeePass's thread could not be held still for a read, or not for long enough.
                 // That is KeePass busy, not a fault here, and letting it travel makes it one: the
                 // catch-all around this counts anything escaping the router as a defect in this
                 // plugin, answers 500, and puts an incident on the plugin's own window for it.
+                ServedDatabase.LogOf(context).Warn(operation.OperationId + " was answered busy: " + error.Message);
                 context.Respond(503, HttpResponse.ErrorBody("busy"));
             }
             finally
@@ -945,7 +946,7 @@ namespace KeePassGate.Spec
         /// queue for KeePass's thread, and the change asks again from inside its turn, through
         /// the <see cref="DecidedInside"/> left for it here, which is the answer acted on. Asked
         /// here all the same, so that a request the rules refuse is turned away before its body
-        /// is read and before it costs KeePass's thread a turn.
+        /// is checked and before it costs KeePass's thread a turn.
         ///
         /// **A single hold, as a read is decided in.** The node's lookup and each walk up the
         /// rules take a hold of their own wherever nothing holds KeePass's thread already, and a
@@ -1111,7 +1112,8 @@ namespace KeePassGate.Spec
             }
 
             var decision = _access.Decide(
-                client, operation.OperationId, operation.Verb, operation.Reach, node, null, lines);
+                client, operation.OperationId, operation.Verb, operation.Reach, node,
+                node == null ? Captured(context, "uuid") : null, lines);
 
             if (!decision.Permitted)
             {

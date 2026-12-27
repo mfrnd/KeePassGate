@@ -26,15 +26,15 @@ namespace KeePassGate.Transport
         public const string LockedError = Gate.LockedTarget.Error;
 
         /// <summary>
-        /// Answers a connection to a locked database, having decided before it asked.
+        /// Answers a connection to a database that is served by nobody for now, with the one word
+        /// that gives the reason, having decided before it asked.
         /// </summary>
         /// <remarks>
-        /// Here rather than behind the router, and that is the whole point of it. A locked database
-        /// has the same answer for every path, every method and every body, so letting the request
-        /// be judged can only produce a second answer: a head this reader will not take is a 400,
+        /// Here rather than behind the router, and that is the whole point of it. Such a
+        /// database has the same answer for every path, every method and every body, so letting the
+        /// request be judged can only produce a second answer: a head this reader will not take is a 400,
         /// an expectation it does not meet is a 417, a missing length is a 411, an announced body
         /// over the cap is a 413, and one that stops early is a 400 again. None of those is true.
-        /// The database is locked, and that is all there is to say.
         ///
         /// **No body is ever invited.** `Expect: 100-continue` is not answered, because answering
         /// it means telling a client to spend on something already refused.
@@ -50,25 +50,10 @@ namespace KeePassGate.Transport
         /// first has sent nothing, so there is nothing to take and waiting for it would leave both
         /// sides waiting for the other.
         ///
-        /// What it names is the lock and nothing else: not which database, not whether anything is
+        /// It names the word and nothing else: not which database, not whether anything is
         /// stored, not whether the caller would have been admitted. `PAIRING.md` §308 refuses
-        /// pairing here the same way, because issuing needs the authority key and the admission
-        /// write and neither exists in this state.
-        /// </remarks>
-        public static void Locked(Stream stream, GateOptions options, IGateLog log)
-        {
-            Unavailable(stream, LockedError, options, log);
-        }
-
-        /// <summary>
-        /// Answers a connection to a database that is served by nobody for now, with the one word
-        /// that says why, having decided before it asked.
-        /// </summary>
-        /// <remarks>
-        /// What the remarks on <see cref="Locked"/> state holds for every such word. There are two
-        /// others: `undecided`, a database holding more than one authority while the operator has
-        /// not chosen, and `busy`, a database whose admission records could not be listed just
-        /// now. Each is the same answer for every path, method and body, to a client that can wait.
+        /// pairing at a locked database the same way, because issuing needs the authority key and
+        /// the admission write and neither exists in that state.
         /// </remarks>
         public static void Unavailable(Stream stream, string error, GateOptions options, IGateLog log)
         {
@@ -257,6 +242,10 @@ namespace KeePassGate.Transport
             try
             {
                 handler.Handle(context);
+                if (!context.Answered)
+                {
+                    throw new InvalidOperationException("the request was left without an answer");
+                }
             }
             // codeql[cs/catch-of-all-exceptions] the connection thread's, kept here so the client is answered
             catch (Exception error)

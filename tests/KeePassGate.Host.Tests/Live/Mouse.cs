@@ -92,6 +92,16 @@ namespace KeePassGate.Host.Tests.Live
             Thread.Sleep(500);
         }
 
+        /// <summary>
+        /// The left button pressed and released where the pointer already rests, with no wait, for
+        /// a press that has to reach a window at a moment.
+        /// </summary>
+        public static void Press()
+        {
+            TestNativeMethods.mouse_event(LeftDown, 0, 0, 0, UIntPtr.Zero);
+            TestNativeMethods.mouse_event(LeftUp, 0, 0, 0, UIntPtr.Zero);
+        }
+
         /// <summary>A press at a point in physical pixels, as the accessibility tree gives them.</summary>
         public static void Click(int x, int y)
         {

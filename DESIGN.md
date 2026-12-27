@@ -571,6 +571,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 | --- | --- |
 | An unresolvable SNI | the gate, before any TLS work |
 | Any HTTP version but 1.1, HTTP/1.0 included | the request line, 505 |
+| An empty line ahead of the request line, which RFC 9112 section 2.2 asks a server to pass over: a connection carries one request, so none is left over from an earlier one | the request line, 400 |
 | Any request with `Transfer-Encoding` | header parse, before the body is read |
 | Bodies over 1 MiB | by `Content-Length`, before reading |
 | An `Expect` that is not `100-continue` | before the body, 417 |
@@ -622,8 +623,10 @@ per-source cap would mean nothing here, since the gate binds loopback and every 
 `127.0.0.1`, whatever arrives through a tunnel included. Closing it
 would mean reserving slots for connections whose name has resolved, or evicting the oldest that
 has not, and that is a decision this design has not taken. What it costs is availability and
-nothing else: no secret and no write is reachable from a slot. `GateListener.Take` carries the same
-concession beside the code.
+nothing else: no secret and no write is reachable from a slot. A name of the gate's shape costs
+KeePass's thread a hold as well, for the read of the open stores the name is compared with, whoever
+sent it; a name of any other shape, `localhost` from a browser among them, is dropped before that
+read. `GateListener.Take` carries the same concession beside the code.
 
 ## 5. Identity, and what a certificate means §111
 
@@ -1126,6 +1129,8 @@ view of an entry, what a client may do at a node, and what the editor shows as a
 **This reverses a walk that read a document at each node and stopped at the first that named
 the profile**, with nothing recorded and nothing cut: under it a rule taken off in a copy and
 a rule widened above it in another gave, once the copies met, what neither copy had given.
+The walk reads 64 nodes at most, and a create is asked a level short of that, so that the client
+reaches what it made.
 
 **Each profile is resolved on its own, and then they are combined with or.** A client holding two
 profiles is permitted when either of them is. Resolving them together would let the nearest rule
@@ -1463,17 +1468,17 @@ So the rules here:
   million characters. What a read takes of an entry inside the hold is the caller's view of it,
   `VaultEntryView`, which keeps the objects the strings and attachments were held in at that
   moment and reads none of them. KeePass replaces a `ProtectedString` and a `ProtectedBinary` and
-  changes neither in place, and both are built to be read from a second thread, which
-  `KeePassContractTests` pins. So the values, the attachments' bytes and digests, the tag, the
-  condition asked of it and the answer are made on the connection's own thread once the hold is
-  over, of the entry as it stood inside, whatever the operator has done to it since: the same
-  request then held KeePass's thread for under a tenth of a millisecond. A read measured an
-  entry's strings there as well while it was held to a ceiling, §142. No length of a string is
-  taken now, and the values of an answer written as it is sent are read later still, where the
-  transport writes them, §143. Everything that reads the database stays inside the hold, the
-  audit line for a withheld value with it, which is composed there and written where the answer
-  is served. A change still takes its tags inside its own turn, where the comparison and the
-  change are one step.
+  changes neither in place, and both are built to be read from a second thread;
+  `KeePassContractTests` pins the public surface of both and that reading. So the values, the
+  attachments' bytes and digests, the tag, the condition asked of it and the answer are made on the
+  connection's own thread once the hold is over, of the entry as it stood inside, whatever the
+  operator has done to it since: the same request then held KeePass's thread for under a tenth of a
+  millisecond. A read measured an entry's strings there as well while it was held to a ceiling,
+  §142. No length of a string is taken now, and the values of an answer written as it is sent are
+  read later still, where the transport writes them, §143. Everything that reads the database stays
+  inside the hold, the audit line for a withheld value with it, which is composed there and written
+  where the answer is served. A change still takes its tags inside its own turn, where the
+  comparison and the change are one step.
 
   **The strings of a view are made after the hold as well, and a listing is written after it.**
   Whether each of an entry's strings is protected and whether a listing shows it are several
@@ -1543,8 +1548,12 @@ So the rules here:
   seconds, which every hold would have outlasted. So the walk is what
   grows with the database, as `STORE.md` §620 estimated, and a database in which every entry
   carries a full history is where it shows: under a tenth of a second of KeePass's thread for that
-  listing, against the five seconds a hold is let run. A listing's hold grows with the depth of the
-  tree and with the profiles the client holds as well. `FINDINGS.md` has the figures beside the
+  listing, against the five seconds a hold is let run. **A listing also grows with the depth of the
+  tree and with the profiles a client holds**, since the rules are asked of each entry: ten thousand
+  entries under twenty levels of groups, for a client of thirty-two profiles whose last alone is
+  granted anything, took 291 milliseconds, and 905 under sixty levels with protected titles. Each
+  question reads every node on its way once for all the profiles, and asks a profile only of the
+  nodes that hold a rule. `FINDINGS.md` has the figures beside the
   table above.
 
   **A write of the operator's into the store is made on KeePass's thread, in memory**, `STORE.md`
@@ -1602,9 +1611,12 @@ So the rules here:
   **Liveness now depends on KeePass's thread, which is the cost the earlier rule existed to
   avoid**, and it is bounded rather than denied: a hold whose turn has not come in ten seconds,
   and a hold that outlasts five, is answered `503 busy` rather than trusted, a read's and a
-  change's asking before its turn alike. A turn is normally under a millisecond away. With every
-  connection the gate allows reading at once it is as many holds away, of the lengths measured
-  above.
+  change's asking before its turn alike. **The name of a connection is resolved in such a hold too,
+  before TLS**, so where that hold fails the connection is closed with no answer: no certificate can
+  be chosen for a name that was compared with nothing. A turn is normally under a millisecond away.
+  With every connection the gate allows reading at once it is as far away as the holds in front of
+  it are long together: under a second for reads of an entry in the largest database measured, and
+  one to three seconds for listings.
 
   **An in-memory mutation travels with its save**, which is a correction to an earlier draft of
   this list rather than a refinement of it: the objects belong to no thread, as the reads show,
@@ -1658,8 +1670,9 @@ So the rules here:
   rather than one per subject: it was pairing's alone while pairing was the only thing writing,
   and the database API took the same writer and the same rule rather than a second one.
 
-  **Every turn on KeePass's thread comes from one queue, and starts only when KeePass is idle.**
-  `ControlUiThread` is the queue, served in the order it was joined, one turn at a time, and a turn
+  **Every turn on KeePass's thread comes from one queue, and starts when KeePass is idle.**
+  `ControlUiThread` is the queue, served one turn at a time in the order it was joined, except that
+  inside a pump a read goes ahead of a write queued before it, below. A turn
   starts on `Application.Idle`, which WinForms raises once everything in the thread's queue has been
   handled: posted work, input, repaints and timers. **Posted with `BeginInvoke`, as every write once
   was, a turn goes ahead of all of them**, because Windows hands out a posted message before input
@@ -1706,6 +1719,10 @@ So the rules here:
   other than KeePass's, which KeePass has none of. And a merge stopped part way: Cancel on XML
   Replace's progress window ends the method early, and the partly merged tree it leaves is from
   then on the database, for the operator's own eyes as for a client's.
+  **An export that takes the parent groups along is looked for the same way**, in the overload of
+  `ExportUtil.Export` that writes. For as long as that runs, KeePass has a copy of what is
+  exported in the place of the database's root group, without the plugin's store, and a read
+  served there would be answered `503 lost` for a database that has lost nothing.
   `ReadsDuringAMergeTests` drives KeePass's own merge under every merge method, and
   `KeePassContractTests` reads who calls it off the IL.
 
@@ -1730,7 +1747,7 @@ So the rules here:
   each read of it, and nothing for the whole. For a server that has stopped answering that is
   minutes, for every write and for every other write waiting behind it. A pairing and a renewal read
   the file on their connection thread as well, before the operator is asked and again after the
-  dialog.
+  dialog, at most five times in the two seconds a busy KeePass is given to settle.
 - **A plugin-wide write lock.** It closes the one race this design can close cheaply: two requests
   mutating the same entry at once. It does nothing about a user editing in the UI at the same
   moment, which stays exactly as unprotected as it is today.
@@ -1761,6 +1778,13 @@ So the rules here:
   stated rather than denied: the request that provoked one waits on a person, and the earlier
   claim that no request ever raises a dialog was false for exactly these two.
 
+  **A manual proxy KeePass cannot build is a warning before the save.** With an address or a port
+  in KeePass's proxy settings that makes no proxy, every read and write of a database opened from a
+  URL shows a warning and goes on without the proxy. The operator meets it at every open and save
+  of their own, and a client's write or pairing raises it again. It is not foreseen here: the save
+  itself raises it, so leaving out the writer's own reads would not take it away, and correcting
+  the setting does.
+
   **And the second cost is that KeePass does not lock while one of them is up**, which is worth
   writing down because it is the one that runs against the operator's own settings rather than
   against a request. `MainForm.SaveDatabase` brackets everything from `PreSaveValidate` to those two
@@ -1782,16 +1806,38 @@ So the rules here:
   since every save blocks interaction for as long as it runs, and this plugin saves whenever a
   client writes. Measured on a running KeePass set to lock when Windows does: the message Windows
   sends when the session locks, arriving during a write's save, left KeePass unlocked and the
-  gate answering, and the same message with KeePass idle locked it at once. So `DroppedLocks`
+  gate answering, and the same message with KeePass idle locked it at once. So `WorkspaceLock`
   hears the same events through a `SessionLockNotifier` of its own, notes a lock asked for while
   the writer's own save is running and whose trigger the operator turned on, and makes it with
-  KeePass's own `LockAllDocuments` once the request that saved has been answered, so that
-  KeePass's rules still decide. **Not at once**: a lock closes every connection the gate holds,
-  and the write whose save delayed it is still building its answer then, so a client would lose
-  the answer to a write that landed and might make it twice. Windows has locked the screen by
-  then, since it waits for no program, so the lock is made behind it. A lock KeePass drops during
-  an operation of its own, which the operator started, stays KeePass's behavior. KeePassXC defers a
-  lock asked for during a save the same way, retrying until the save is over.
+  KeePass's own `LockAllDocuments` once the save is over, so that
+  KeePass's rules still decide. It is tried once a second on KeePass's thread, as KeePass tries its
+  own timed locks, so it depends on no request arriving or ending and no connection waits for it.
+  **Not at once**: a lock closes every connection the gate holds,
+  and the write whose save delayed it is still building its answer as the save ends, so a client
+  would lose the answer to a write that landed and might make it twice. The lock is made at the
+  second try that finds no save running, which leaves that answer a second. Windows has locked the
+  screen by then, since it waits for no program, so the lock is made behind it. A lock KeePass drops
+  during an operation of its own, which the operator started, stays KeePass's behavior, and so do
+  `KeePass.exe --lock-all` and the lock on minimize during any save, since neither reaches the
+  notifier. KeePassXC defers a lock asked for during a save the same way, retrying until the save is
+  over.
+
+  **From the moment a lock is due, every request is answered `locked`**, the operator's ruling of
+  2026-12-26. A lock is due while a dropped lock is still to be made, above, and once a deadline of
+  KeePass's own has passed: after KeePass inactivity or after global user inactivity.
+  `MainForm.OnTimerMainTick` compares both with the clock once a second and does nothing inside a
+  save, so two clients whose saves follow each other kept a database open for as long as they went
+  on, measured at 45 seconds with a deadline of ten. Nothing waits for the lock and nothing counts
+  inactivity here. `WorkspaceLock.Due` reads the two moments out of KeePass's own fields and asks
+  what KeePass asks beside them, whether its interaction is blocked and whether every window can be
+  closed. It is asked where a request reads whether the database is served, as it arrives and again
+  at its turn, at the write of an admission and of a certificate given up, and before an approval
+  dialog comes up. It is never asked about anything the operator does at KeePass. Reads without a
+  pause can still delay KeePass's check by a few seconds, during which they are answered `locked`,
+  and somebody who comes back between the deadline and the check has a request answered `locked`
+  over a database that stays open. The next request is served, since the answer is worked out afresh
+  for each. In a KeePass without either field every write and every pairing is refused, as in one
+  without a dialog the plugin watches, §124.
 
   **And the operator's own triggers run inside the save**, which makes them the one dialog a
   request can raise that somebody asked for. `SaveDatabase` raises KeePass's Saving database file
@@ -1809,6 +1855,13 @@ So the rules here:
   save leaves the database saying it has changes to save, which is what a write is believed on, so
   the change is taken back out and answered `500 not saved`.
 
+  **A save that failed is `not saved` only where it left the file as it was.** KeePass writes some
+  files directly, truncating them first, and a save that stops part way there leaves a file that
+  opens and may hold the change or half of it. The file is hashed back after every save, and one
+  that is not as KeePass last read or wrote it is answered `500 not verified`: the change stays in
+  memory, the database stays marked as unsaved, and the window shows both. An admission is taken
+  back out all the same and answered `500 not recorded`, with the mark left up.
+
   **Either can close the database inside the save**, a trigger with Close active database on
   either event or a handler that closes it, and nothing in KeePass refuses that while a save is
   running. A lock of KeePass's own never does: the save pumps only while its block is up, and a
@@ -1817,9 +1870,11 @@ So the rules here:
   whether the file holds it. It is written down as in force only when KeePass raised `FileSaved`
   for a save of that database that landed, which a close after the file was written follows and a
   close that discarded the changes before it does not. **And the client is answered nothing**,
-  since the close closes every connection to the database, the write's own among them, before the
+  since the close closes the connections to the database, the write's own among them, before the
   write has an answer to give. Sparing that connection would leave a socket thread serving a
-  database KeePass has closed, which is what closing them is for.
+  database KeePass has closed, which is what closing them is for. A pairing's and a renewal's
+  connections are spared, `PAIRING.md` §308, and answered `500 not recorded`, with nothing known
+  about the file here either.
 - **No write lands inside an operation KeePass is already running.** Being on the UI thread is not
   being alone on it, which the writer's own remarks claimed for a while and which is the one
   assumption in this section that cost data. Everything KeePass takes a noticeable time over pumps
@@ -1861,11 +1916,11 @@ So the rules here:
   pumps as it starts logging, and blocks interaction only after, so for those pumps the window is
   the only sign of them as well. The question of which authority to keep, which is posted rather
   than queued, was delivered there, and waits on the writer's whole answer for that reason,
-  `CA.md` §204. **Reads are not refused by it**, since
-  every one of these hazards is a write: what keeps a read out of a merge is the queue's own
-  look at the thread, above. **And a database with unsaved changes is not refused
-  either**: an API write still saves what is in memory, the operator's own edits included, which is
-  a documented consequence rather than something to guard against.
+  `CA.md` §204. **Reads are not refused by it**: what keeps a read out of a merge, and out of an
+  export that swaps the root group, is the queue's own look at the thread, above. **And a database
+  with unsaved changes is not refused either**: an API write still saves what is in memory, the
+  operator's own edits included, which is a documented consequence rather than something to guard
+  against.
 
   **One write takes no turn, and that question is all that keeps it out.** The operator's answer
   to which authority to keep is written on KeePass's own thread already, from a post or a timer's
@@ -1889,8 +1944,29 @@ So the rules here:
   pressed through UI automation: the save threw, KeePass showed its save warning, and the write
   was answered `500 not saved`. An OK waiting while the key was derived is handled before the
   walk and goes into the save harmlessly, which was measured too, so the window is as long as the
-  group takes to write. So nothing is saved to a database the wizard is open on, which §124 lists
-  with the other windows watched.
+  group takes to write. So nothing is saved to a database the wizard is open on. XML Replace merges
+  into the tree from inside its OK too, and its database is refused the same way. §124 lists the
+  windows watched.
+
+  **KeePass's custom icon picker does the same and is not watched.** Its buttons delete and rename
+  icons in the open database at once. A press handled after the save has written the icons is in
+  memory alone, and the end of the save clears the mark, so closing the database before another save
+  loses that press. An icon or its name is all that can be lost, and any later save writes it.
+
+  **A command of KeePass's own can run inside that save as well.** A menu that is open as a write
+  begins to save stays open, and the command chosen from it runs in the pump, though the window
+  behind it is disabled. Measured with 40,000 entries: an entry deleted that way was gone from
+  memory and still in the file, with the client answered `200` and nothing in the title bar to tell
+  the operator. No command is refused and no menu is looked for. `OwnSave` lowers the modified flag
+  as KeePass opens the file to write it, so the flag up again before the save has ended means that
+  something else changed the database. `UIStateUpdated`, which KeePass raises after its commands, is
+  where it is read, and the end of the save once more, for a trigger or another plugin that changes
+  the database after the file is written. Until the file is opened the flag stays up, since a
+  trigger on Saving database file can ask whether the database has unsaved changes, and a change
+  made that early is in the file. The write is answered by what its own save did, and the database
+  stays marked as unsaved for the other change. A write that has to be taken back out leaves the
+  mark up for it too. The flag is raised again as KeePass begins to close the database before the
+  file is written, so that its question about unsaved changes is asked there as always.
 
   **An approval dialog is a turn too**, and while it was posted it was delivered inside a save the
   same way: the dialog then held the save, the writer's lock and KeePass's interaction block for as
@@ -1995,36 +2071,36 @@ So the rules here:
   by design because it is waiting on a person rather than on the wire. Closing the socket there does
   not cancel anything: the invitation is still spent and the record still saved, and only the answer
   is lost. `GateOptions.PairingBudget` covers what a pairing waits for ahead of its write: the
-  screen, because one pairing is put to the operator at a time and a second waits as long again
-  just to get in front of them, then its turn on KeePass's thread, the dialog, the grace on it and
-  a busy KeePass settling. The write is not among them, for the reason given below.
+  screen and its turn on KeePass's thread, because one pairing is put to the operator at a time and
+  a second waits as long again just to get in front of them, then the dialog, the grace on it and a
+  busy KeePass settling. The write is not among them, for the reason given below.
 
   **A dialog that comes up late is given only what is left of that budget**, which reverses a
   decision rather than refining it. The sum used to count the dialog as two minutes and the grace,
-  while the dialog's own countdown starts when the dialog is built, and a request that waited its
-  two minutes for the screen and then for its turn, which the prompt allows two minutes and the
-  grace as well, still gave the operator the whole of their two minutes, on purpose. The worst case
-  came to 427 seconds against the 360 the connection is given, and the deadline then closed the
-  socket under the write: the invitation spent and the record saved, with no certificate handed
-  back. The operator's ruling of 2026-11-16 keeps the budget and shortens the dialog instead. Each
-  dialog is given the operator's two minutes or what is left of the budget, counted from when the
-  request arrived, less what follows the dialog as the budget adds it up, whichever is less: the
-  grace of fifteen seconds, the two a busy KeePass is given to settle, and the twenty and thirty of
-  the writer's lock and turn, sixty-seven seconds in all. The countdown on the dialog starts from
-  the shorter time, so the operator is shown how long they have. The deadline is dropped before
-  the writer's two waits, where the record is handed to the writer, so the connection outlives
-  them whatever they take; they are set aside all the same because the client counts them, and a
-  client waiting as long as the budget, as the reference client does, is then still waiting when
-  the save begins. Everything ahead of the save ends inside the six minutes, and only the save is
-  left to a longer connection timeout.
+  while the dialog's own countdown starts when the dialog is built. A request could wait two minutes
+  for the screen and then, counted afresh, two minutes and the grace for its turn, and the operator
+  was still given the whole of their two minutes after that, on purpose. The worst case came to 427
+  seconds against the 360 the connection is given, and the deadline then closed the socket under the
+  write: the invitation spent and the record saved, with no certificate handed back. The operator's
+  ruling of 2026-11-16 keeps the budget and shortens the dialog instead. Each dialog is given the
+  operator's two minutes or what is left of the budget, counted from when the request arrived, less
+  what follows the dialog as the budget adds it up, whichever is less: the grace of fifteen seconds,
+  the two a busy KeePass is given to settle, and the twenty and thirty of the writer's lock and
+  turn, sixty-seven seconds in all. The countdown on the dialog starts from the shorter time, so the
+  operator is shown how long they have. The deadline is dropped before the writer's two waits, where
+  the record is handed to the writer, so the connection outlives them whatever they take; they are
+  set aside all the same because the client counts them, and a client waiting as long as the budget,
+  as the reference client does, is then still waiting when the save begins. Everything ahead of the
+  save ends inside the six minutes, and only the save is left to a longer connection timeout.
 
   **And a dialog left less than thirty seconds is not shown**: the request is answered `503 busy`
   with nothing spent, as a request that never got the screen is. Thirty seconds is enough to read
-  the request once and press a button, which a dialog that flashed up and closed again is not. It is
-  also under the thirty-eight seconds a dialog has left when it comes up as late as the waits above
-  allow, two minutes for the screen and two minutes and the grace for the turn, so the floor never
-  turns away a request those waits alone delayed; what it turns away is a request that lost time
-  before it reached the screen as well. `GateOptionsTests` pins that relation.
+  the request once and press a button, which a dialog that flashed up and closed again is not. **The
+  waits for the screen and for the turn are a single wait**, two minutes, with the grace beyond it
+  for KeePass's thread to take the turn, so a dialog delayed by nothing else comes up within two and
+  a quarter minutes, with 158 seconds of the budget left for it, and is given the whole of its two
+  minutes. Only a request that lost time before it reached the screen as well, or whose write found
+  its approval stale, gets a shorter dialog or none. `GateOptionsTests` pins that relation.
 
   **A pairing whose write finds its approval stale puts the dialog up again inside the same
   budget**, `PAIRING.md` §311. The deadline was dropped before that write, and is taken up again
@@ -2172,7 +2248,8 @@ next pumps, inside its save or lock, and on the connection thread a client choos
 The kinds:
 
 - **The handlers of KeePass's own events**, the close of the settings dialog and of every dialog
-  the plugin puts a tab on among them. KeePass raises its events with nothing around them, so an
+  the plugin puts a tab on among them, and the timer `WorkspaceLock` makes a lock from, whose tick
+  arrives the same way. KeePass raises its events with nothing around them, so an
   escape stops KeePass's own work where it was: a lock of every database stops at the database being
   closed and leaves the databases after it unlocked, and a lock the inactivity timer began leaves
   that timer's critical section held, since KeePass releases it outside a `finally`, so the timer
@@ -2200,7 +2277,9 @@ accept loop has to do if it cannot. The audit's own writer, which writes every l
 handed, is a root of the same kind: shaping a line catches everything, as a reporter, and every
 file call it makes is filtered, as `LineWriter.WriteInTurn` and `JsonLinesAudit.Write` explain. So
 is the plugin log's own writer, which writes every line the log is handed, as the `TraceGateLog`
-constructor explains.
+constructor explains. The handlers that only hand KeePass's events on, `MainWindowDatabases`' and
+`GlobalWindowManagerWindows`', read properties and forward to a handler of a kind above, and the
+two `WindowEnabling.ShowDialog` subscribes ask and set whether one window is enabled.
 
 **Places that catch everything without being a kind**, since each throws what it caught again where
 a place of a kind sees it, must add no exception of its own, or records what it caught as a kind
@@ -2249,9 +2328,9 @@ dialog by `NodeDialogOkBesideSaveTests`.
 either.** The renewal handler asks for it on the connection thread, a kind already listed, once
 the answer's write has returned, and `FreeMessage` posts it through `Unattended.Post` and shows
 it from a handler of `Application.Idle` run through `WindowHandlers` where KeePass is busy, as
-the message of rules an OK did not keep. **Of KeePass's save events, `FileSaved` alone is
-listened to**, for whether a save of the writer's own landed, `SaveReports`, a handler of
-KeePass's own events; nothing of the plugin's writes into a save it did not start.
+the message of rules an OK did not keep. **The events KeePass raises around a save of the plugin's
+own are listened to for that save alone**, `OwnSave`, whose handlers only read and set flags and
+have nothing in them that throws; nothing of the plugin's writes into a save it did not start.
 
 CodeQL reports each of these places but the places that throw again from inside the catch and
 `WindowHandlers`, which catches through a filter: its query accepts both. Each place it reports
@@ -2302,29 +2381,29 @@ the admission key it issued under `issued`; its asker holds no certificate yet, 
 issued in its place when approved, which of the operator's four answers it got when refused, and
 its own reason when an answer given before refused it without asking anybody. A revocation is
 written as `revoked`. A client's own is of the certificate it gave up, and names that key once
-the record is in the database, answered `200` or `500 not verified`. The operator's is of a
-client, and its record names no certificate, `STORE.md` §615, so when the settings dialog's OK
-puts it into the database, which is when it takes effect, it is written as a line for each
-certificate of that client the OK ended in this copy, and as a single line with the client key
-and no `admissionKey` where the copy admitted none, or where the store could not be read as OK
-was applied. A certificate the OK ended is a certificate this copy admitted before it, so an
-admission under an authority that is not served, a certificate several admissions name and a
-record that does not read get no line. The lines are written once the store's write is taken,
-after the log's own line of what that write came to, and what the tab does after them runs in a
-`finally` around them, the lines of the lifts that landed, the answers lifted for this session
-and the invitations kept, with the tab's buffer let go last, so a defect in writing the lines
-loses nothing else of the OK and reaches the catch-all of the dialog's close afterwards, §141.
-A defect inside the write itself, as out of the writer's redraw of KeePass's window, comes
-before any of that order and leaves no line, `STORE.md` §648. This reverses a
-single line for the certificate of the row pressed, which a revocation used to name. **A single
-certificate that the operator took away on the page** is written at the same place and reads
-as a revocation's line does, decision `revoked`: a single line with its `admissionKey`, and
-with the `clientKey` of the admission that admitted the certificate before the OK, or with no
-`clientKey` where the certificate admitted nobody then, so that the operator's act is on
-record and no client is named as having held what admitted nobody. A certificate whose client
-the same OK revokes has the revocation's line and no second line, and a certificate given up
-or taken away before the OK, for which the OK wrote nothing, has none.
-Held by
+the record is in the database, answered `200`, `500 not verified`, or `500 internal error` where a
+defect followed the save; its `reason` adds that the file was not verified to hold it wherever that
+is so, since the next open may admit the certificate again. The operator's is of a client, and its
+record names no certificate, `STORE.md` §615, so when the settings dialog's OK puts it into the
+database, which is when it takes effect, it is written as a line for each certificate of that
+client the OK ended in this copy, and as a single line with the client key and no `admissionKey`
+where the copy admitted none, or where the store could not be read as OK was applied. A certificate
+the OK ended is a certificate this copy admitted before it, so an admission under an authority that
+is not served, a certificate several admissions name and a record that does not read get no line.
+The lines are written once the store's write is taken, after the log's own line of what that write
+came to, and what the tab does after them runs in a `finally` around them, the lines of the lifts
+that landed, the answers lifted for this session and the invitations kept, with the tab's buffer
+let go last, so a defect in writing the lines loses nothing else of the OK and reaches the
+catch-all of the dialog's close afterwards, §141. A defect inside the write itself, as out of the
+writer's redraw of KeePass's window, comes before any of that order and leaves no line, `STORE.md`
+§648. This reverses a single line for the certificate of the row pressed, which a revocation used
+to name. **A single certificate that the operator took away on the page** is written at the same
+place and reads as a revocation's line does, decision `revoked`: a single line with its
+`admissionKey`, and with the `clientKey` of the admission that admitted the certificate before the
+OK, or with no `clientKey` where the certificate admitted nobody then, so that the operator's act
+is on record and no client is named as having held what admitted nobody. A certificate whose client
+the same OK revokes has the revocation's line and no second line, and a certificate given up or
+taken away before the OK, for which the OK wrote nothing, has none. Held by
 `GateWiringTests.A_revocation_writes_a_line_for_each_certificate_of_the_client_and_the_client_key_alone_where_the_copy_holds_none`,
 `GateWiringTests.A_revocation_writes_lines_only_for_the_certificates_this_copy_admitted`,
 `GateWiringTests.A_defect_writing_a_revocation_s_lines_loses_nothing_else_of_the_OK`,
@@ -2332,20 +2411,19 @@ Held by
 `GateWiringTests.A_certificate_taken_away_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel`,
 `GateWiringTests.A_certificate_taken_away_and_its_client_revoked_on_one_OK_is_written_down_once`,
 `GateWiringTests.A_certificate_that_admitted_nobody_before_OK_is_written_down_once_with_no_client`
-and
-`GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
-The operator's word, or the act's, is the decision, so `permitted` keeps
-meaning only that the rules allowed something; `node` and `decidedAt` are null, and so is
-`operation` on the operator's revocation, which no route asked for. **`approved` always names a key
-that was admitted.** An approval whose record never landed, whose invitation was spent elsewhere or
-whose certificate could not be issued admitted nobody, was answered as a failure and said so in the
-plugin's log, and gets no line; nor does a request nobody could be asked about. A dialog a lock, a
-close of its database or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's
-thread, since at an exit nothing waits for the connection that would otherwise write it,
-`PAIRING.md` §308. Recreating or deleting the authority, which takes every record away, the
-operator's changes to rules and profiles, **Allow renewal** and the release of a former recycle bin
-are not recorded: they wait for a design of audit levels. Never a profile: the one place the file
-names profiles is a refusal that a removed profile would have permitted, below.
+and `GateWiringTests.A_certificate_its_client_gave_up_before_OK_writes_nothing_at_OK_and_no_line`.
+The operator's word, or the act's, is the decision, so `permitted` keeps meaning only that the
+rules allowed something; `node` and `decidedAt` are null, and so is `operation` on the operator's
+revocation, which no route asked for. **`approved` always names a key that was admitted.** An
+approval whose record never landed, whose invitation was spent elsewhere or whose certificate could
+not be issued admitted nobody, was answered as a failure and said so in the plugin's log, and gets
+no line; nor does a request nobody could be asked about. A dialog a lock, a close of its database
+or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's thread, since at an
+exit nothing waits for the connection that would otherwise write it, `PAIRING.md` §308. Recreating
+or deleting the authority, which takes every record away, the operator's changes to rules and
+profiles, **Allow renewal** and the release of a former recycle bin are not recorded: they wait for
+a design of audit levels. Never a profile: the one place the file names profiles is a refusal that
+a removed profile would have permitted, below.
 
 **Every line names the client as well as the certificate**, under the two names `/gate/whoami`
 answers with, so one word means one thing wherever it is read. `admissionKey` is the certificate on
@@ -2364,12 +2442,14 @@ read per request for a certificate that reaches nothing, and the revocation's li
 both keys.
 
 **A line about a change that landed is written by the write that landed it.** An approved
-pairing's, an approved renewal's and a client's own revocation's are written by `DatabaseWriter`,
-on its own path for a change left in force and before anything drawn from the records is told, and
-the operation that asked writes none of its own. Written by the operation once the write returned,
-a defect in the Clients page's listener went past every filter to the connection thread's
-catch-all, and the line about a change already on the disk was never written. Catching that defect
-instead would have made a place that catches everything of no kind §141 lists.
+pairing's, an approved renewal's, a standing answer's and a client's own revocation's are written by
+`DatabaseWriter`, on its own path for a change left in force and before anything drawn from the
+records is told, and so are the lines of an authority or a store kept over KeePass's main window.
+The operation that asked writes none of its own, except for a standing answer that did not land.
+Written by the operation once the write returned, a defect in the Clients page's listener went past
+every filter to the connection thread's catch-all, and the line about a change already on the disk
+was never written. Catching that defect instead would have made a place that catches everything of
+no kind §141 lists.
 
 **And nothing that records a line waits on the file**, the operator's ruling of 2026-12-19, which
 reverses writing a connection's lines in place. Every line is handed to the audit's own writer,
@@ -2392,24 +2472,23 @@ first, and so does the turn charged with nothing written, so a full queue holds 
 **The writer is started with the audit and waits for work between passes**, rather than started
 whenever a line found it idle, as it was while KeePass's thread alone handed lines over. Started on
 demand with every line handed over, a thread would start on nearly every request, and a thread
-started for a refused value's line against nothing for an absent name would be a smaller copy of
-the very difference being taken away. One queue and one writer keep the lines in the order they
-were handed over: a pairing's line is handed over inside the write that admits the client, before
-the client holds its certificate, so it is never written after that client's first request. The
-writer is a background thread, so storage that does not answer never keeps KeePass's process alive
-or holds up a logoff. The plugin's unload tells it to end once it has written what it was handed,
-and KeePass's exit waits for it, and for the plugin log's, two seconds at most,
-`PluginFiles.ExitWait`, so that what is recorded as KeePass closes is not lost. The unload also
-comes at a load the plugin refused, after which KeePass carries on with no writer of the plugin's
-left waiting. A line still queued when the process ends is lost. **So is every line recorded once
-the writer has ended, always**, which it does once the unload has closed the audit and it has
-written every line handed over before: such a line, from a connection the stopping gate did not
-wait for, is counted with the lines that could not be written and stated once in the log, where a
-line recorded that late used to be appended if the process lived long enough. **And so is a line
-still waiting for room in a full queue as the unload closes the audit**: the close lets every
-connection waiting for room go, so that the unload waits for no connection and no connection
-waits on a writer that is ending, and its line is counted and stated in the log the same way, in
-the same single statement.
+started for a refused value's line against nothing for an absent name would be a smaller copy of the
+very difference being taken away. One queue and one writer keep the lines in the order they were
+handed over: a pairing's line is handed over inside the write that admits the client, before the
+client holds its certificate, so it is never written after that client's first request. The writer
+is a background thread, so storage that does not answer never keeps KeePass's process alive or holds
+up a logoff. The plugin's unload tells it to end once it has written what it was handed, and
+KeePass's exit waits for it, and for the plugin log's, two seconds at most, `PluginFiles.ExitWait`,
+so that what is recorded as KeePass closes is not lost. The unload also comes at a load the plugin
+refused, which waits as long, and after which KeePass carries on with no writer of the plugin's left
+waiting. A line still queued when the process ends is lost. **So is every line recorded once the
+writer has ended, always**, which it does once the unload has closed the audit and it has written
+every line handed over before: such a line, from a connection the stopping gate did not wait for, is
+counted with the lines that could not be written and stated once in the log, where a line recorded
+that late used to be appended if the process lived long enough. **And so is a line still waiting for
+room in a full queue as the unload closes the audit**: the close lets every connection waiting for
+room go, so that the unload waits for no connection and no connection waits on a writer that is
+ending, and its line is counted and stated in the log the same way, in the same single statement.
 
 **The writer runs at normal priority throughout, and Windows never raises it above that**, the
 operator's ruling of 2026-12-22: as it starts, it turns off for its own thread the raise Windows
@@ -2556,20 +2635,19 @@ answers, the writer keeps the queue near empty, so the bound is met once the sto
 answering, or for as long as a burst outruns the writer. Every line held to it is a line already
 answered that a crash would lose: the bound is what that cost is counted in. A thousand is the burst
 a single client is allowed at once, so a client spending its whole burst against a writer that has
-stopped meets the bound and goes no further, and a thousand lines are well under a megabyte.
-**KeePass's own thread waits for nothing**, and nor does a thread holding it still for a read: what
-either records is queued past the bound at once, since a window waiting on the file is what handing
-lines over took away. That covers a pairing's, a renewal's and a client's own revocation's line as
-each lands, the operator's revocation at OK, a dialog taken away unanswered and every line about the
-store or an authority kept, and the audit asks `ControlUiThread.MayNotWait`, below. A pairing's line
-is queued that way before its client holds its certificate, so it still comes before that client's
-first request.
+stopped meets the bound and goes no further. **KeePass's own thread waits for nothing**: what it
+records is queued past the bound at once, since a window waiting on the file is what handing lines
+over took away. That covers a pairing's, a renewal's and a client's own revocation's line as each
+lands, the operator's revocation at OK, a dialog taken away unanswered, and every line about the
+store or an authority kept. A pairing's line is queued that way before its client holds its
+certificate, so it still comes before that client's first request.
 
 **What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
 `GateOptions.MaxConnections`, with nothing to cut the wait short: a connection's ordinary deadline
 ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
-behind it. Storage that stays stalled long enough therefore ends with every place held until the
+behind it. The key material of a database locked meanwhile stays in memory with it.
+Storage that stays stalled long enough therefore ends with every place held until the
 storage answers and the writer makes room. Each connection after that is refused as it is accepted,
 whatever the log's own storage does, since the plugin's log waits for nothing, below; such refusals
 are logged once a minute at most, the first at once and the rest as a count, and those lines reach
@@ -2582,13 +2660,9 @@ the loss the ruling refuses: the oldest takes a line already answered out of the
 newest leaves a request answered with no line at all. **A queue with no bound** answers every client
 while it grows, and loses every line in it to a crash, however many that has become.
 
-**A thread holding KeePass's thread still for a read may not wait on a file either**, since the
-window waits for the reader as it waits for its own thread. So the router keeps the lines of a
-request decided inside a hold, §119, and hands them over once the hold has ended, and they wait for
-room there. `ControlUiThread.MayNotWait` is the question the audit asks of every line it is given:
-KeePass's thread, or a thread inside a hold, queues its line past the bound rather than waiting for
-room, above. The plugin's log asked it as well, for the lines it then handed to a writer of its
-own, until it handed every line over, below.
+**No line is handed to the audit while a thread holds KeePass's thread still**, since the window
+waits for the reader as it waits for its own thread. The router keeps the lines of a request decided
+inside a hold, §119, and hands them over once the hold has ended, and they wait for room there.
 
 **The plugin's log waits for nothing, and past a bound of its own it drops lines and counts them**,
 the operator's ruling of 2026-12-21, which reverses a concession made with the audit's bound. Each
@@ -2599,59 +2673,62 @@ as on the audit's queue, and the accept thread waited on it as it logged the fir
 refused at the ceiling: every connection after that waited unaccepted, with nothing logged, where
 the lockout above rests on those connections being refused. That was conceded, with the log left as
 it was, and the concession is withdrawn because it took away the very refusal the audit's bound
-relies on. Now every line goes to the trace at once, on the thread that logs it, and is handed to
-the log's own writer, the audit's `LineWriter` with a different answer at the bound: past 4096
-queued lines, `TraceGateLog.QueueBound`, a line is dropped, whichever thread logs it, rather than
-waited for. **The two answers differ because the lines do.** An audit line is evidence, and holding
-a request for room is the price of keeping it; a log line is a diagnostic the trace has already had,
-and a thread held for a log line was the fault. The bound counts the lines the writer is writing,
-as the audit's does, and the count is kept on the line queued last and not yet taken by a pass,
-which the dropped lines would have followed. Where every line queued is in the pass being written,
-the next line is queued past the bound to carry the count, so a full queue holds a line more than
-its bound at most. Once the file takes the line keeping the count it is followed by a single line
-naming how many were dropped and when the first of them was logged, stamped as the last was, in the
-same append, so the file reads in the order its lines were handed over and setting the file aside
-never parts the two. Where the file refuses that line, the count is carried to the next pass it
-takes and written ahead of that pass's lines, since every line it counts was handed over before
-them; a count still carried when the writer can no longer write is lost, which is only as the
-process ends with the file still refusing. Each append gives the file its whole text in a single
-write, through a stream that keeps none of it back to write again as it closes, so a count reaches
-the file once, unless Windows keeps part of a write that then fails, which a share can, and the
-count is then written again with the next pass the file takes, which begins on a line of its own
-as the audit's pass does after a failed append. 4096 is more than the requests the audit holds make
-by themselves while the same storage stalls, since each of the audit's thousand lines comes from a
-request whose connection logged a line or two as it was served, the connections held past that are
-capped by the ceiling, and the refusals beyond it are logged once a minute at most. **It bounds
-nothing else**: every connection naming a database logs a line as it is served or turned away, a
-handshake that fails and a database that is locked or cannot be served among them, and no such line
-is paced, so a program that can name the database, as every paired client can, fills the queue
-within seconds by making such connections as fast as it can. A connection past the ceiling is still
-refused then, and the line refusing it is dropped and counted like any other. A typical line is a
-few hundred bytes, so a full queue holds about a megabyte. **Two such lines are the resolver's**,
-each for a connection it turns away before TLS: an invitation whose database is not open, and a name
-two open copies of a database answer to. Each needs a name only a secret makes, an invitation's
-token or a database's gate key, and each writes a single line for the connection, no more than the
-handshake that fails writes for the same name where its database is open and served alone, so
-neither adds to what the holder of that secret can already write. **The line for a name nothing
-answers to is paced instead**, since such a connection costs a peer one packet and proves nothing:
-the first of a run is written at once and the rest are counted into the next, once a minute at most
-for each reason. Any name still reaches the resolver's line for open databases it could not read,
-because KeePass's thread could not be held still for the read, and that line is not paced. It comes
-once the connection has waited `ControlUiThread.HoldWait` in its place among the thirty-two the gate
-serves at once, so at most thirty-two every ten seconds from all peers together, or once a read that
-was let in has outlasted `HoldLimit`, one read at a time. Two more lines are not paced and wait for
-nothing: a listing of the open databases that throws, and a reading of a database's authorities that
-throws. No content of a database is known to make either throw. **A drop is no incident** and the
-window under Tools counts none, since storage that does not answer is no defect of the plugin's, and
-the trace is told once as a run of drops begins, decided under the writer's own lock, and again once
-the writer has caught up and drops begin anew. **The log's writer is never ended.** The exit waits
-for it once the audit's has been waited for, since the audit's writer reports to the log as it ends,
-within what is left of the same two seconds, and then leaves it running. So a line logged after
-that, such as the audit's statement that a decision went unrecorded, is still written while the
-process lives, and after a refused load for as long as KeePass carries on, at the cost of a thread
-waiting for lines. **A line still queued when the process ends is lost**, however it ends: an exit
-waits for it, as above, and a crash, another plugin's among them, does not, where each line was in
-the file before the thread that logged it went on. The trace had it.
+relies on. Now every line goes to the trace at once, on the thread that logs it, which .NET holds
+every other thread writing to the trace behind, so a trace listener that does not answer holds
+KeePass and the gate; KeePass and this plugin attach none, and another plugin or a configuration
+file can. And every line is handed to the log's own writer, the audit's `LineWriter` with a
+different answer at the bound: past 4096 queued lines, `TraceGateLog.QueueBound`, a line is dropped,
+whichever thread logs it, rather than waited for. **The two answers differ because the lines do.**
+An audit line is evidence, and holding a request for room is the price of keeping it; a log line is
+a diagnostic the trace has already had, and a thread held for a log line was the fault. The bound
+counts the lines the writer is writing, as the audit's does, and the count is kept on the line
+queued last and not yet taken by a pass, which the dropped lines would have followed. When every
+line queued is in the pass being written, the next line is queued past the bound to carry the count,
+so a full queue holds a line more than its bound at most. Once the file takes the line keeping the
+count it is followed by a single line naming how many were dropped and when the first of them was
+logged, stamped as the last was, in the same append, so the file reads in the order its lines were
+handed over and setting the file aside never parts the two. If the file refuses that line, the
+count is carried to the next pass it takes and written ahead of that pass's lines, since every line
+it counts was handed over before them; a count still carried when the writer can no longer write is
+lost, which is only as the process ends with the file still refusing. Each append gives the file its
+whole text in a single write, through a stream that keeps none of it back to write again as it
+closes, so a count reaches the file once, unless Windows keeps part of a write that then fails,
+which a share can, and the count is then written again with the next pass the file takes, which
+begins on a line of its own as the audit's pass does after a failed append. 4096 is more than the
+requests the audit holds make by themselves while the same storage stalls, since each of the audit's
+thousand lines comes from a request whose connection logged a line or two as it was served, the
+connections held past that are capped by the ceiling, and the refusals beyond it are logged once a
+minute at most. **It bounds nothing else**: every connection naming a database logs a line as it is
+served or turned away, a handshake that fails and a database that is locked or cannot be served
+among them, and no such line is paced, so a program that can name the database, as every paired
+client can, fills the queue within seconds by making such connections as fast as it can. A
+connection past the ceiling is still refused then, and the line refusing it is dropped and counted
+like any other. A typical line is a few hundred bytes, so a full queue holds about a megabyte. **Two
+such lines are the resolver's**, each for a connection it turns away before TLS: an invitation whose
+database is not open, and a name two open copies of a database answer to. Each needs a name only a
+secret makes, an invitation's token or a database's gate key, and each writes a single line for the
+connection, no more than the handshake that fails writes for the same name where its database is
+open and served alone, so neither adds to what the holder of that secret can already write. **The
+line for a name nothing answers to is paced instead**, since such a connection costs a peer one
+packet and proves nothing: the first of a run is written at once and the rest are counted into the
+next, once a minute at most for each reason. Any name still reaches the resolver's line for open
+databases it could not read, because KeePass's thread could not be held still for the read, and that
+line is not paced. It comes once the connection has waited `ControlUiThread.HoldWait` in its place
+among the thirty-two the gate serves at once, so at most thirty-two every ten seconds from all peers
+together, or once a read that was let in has outlasted `HoldLimit`, one read at a time. Two more
+lines are not paced and wait for nothing: a listing of the open databases that throws, and a reading
+of a database's authorities that throws. No content of a database is known to make either throw. **A
+drop is no incident** and the window under Tools counts none, since storage that does not answer is
+no defect of the plugin's, and the trace is told once as a run of drops begins, decided under the
+writer's own lock, and again once the writer has caught up and drops begin anew. **The log's writer
+is never ended.** The exit waits for it once the audit's has been waited for, since the audit's
+writer reports to the log as it ends, within what is left of the same two seconds, and then leaves
+it running. So a line logged after that, such as the audit's statement that a decision went
+unrecorded, is still written while the process lives, and after a refused load for as long as
+KeePass carries on, at the cost of a thread waiting for lines. **A line still queued when the
+process ends is lost**, however it ends: an exit waits for it, as above, and a crash, another
+plugin's among them, does not, where each line was in the file before the thread that logged it went
+on. The trace had it.
 
 **The log's writer runs at normal priority throughout**, waiting for work and touching the file
 alike, as the audit's does, above, and it never lowered itself, where the audit's did until that was
@@ -2685,28 +2762,31 @@ which agent read which entry belongs in neither; `KEEPASSGATE_AUDIT_FILE` names 
 eight megabytes keeping one previous file, which is the smallest thing that stops an unbounded file
 while leaving the recent past readable. The size is checked before each pass of the writer rather
 than before each line, so a file set aside has passed eight megabytes by at most the lines of a
-pass, which is well under a megabyte. And **every value it carries is a string**, the decision
-included, so a line says `"decision":"refused"` rather than `false` and a person skimming the file
-reads a word rather than a flag whose sense they have to remember; `removedProfiles`, the one list,
-is an array of strings. A member with nothing to say is written as an explicit `null` rather than
+pass. And **the decision is a word**, so a line has
+`"decision":"refused"` rather than `false` and a person skimming the file
+reads a word rather than a flag whose sense they have to remember. A member every line has is
+written as an explicit `null` where it does not apply rather than
 left out, because a reader that has to tell "absent" from "not applicable" is a reader that will
-guess, and a missing member reads as a log written by a different version.
+guess, and a missing member reads as a log written by a different version; `docs/audit.md` lists
+the members, and those that a single kind of line has.
 
 **That null is why `JsonBody` cannot read a line back**, and this corrects a claim made here
 earlier. The all-strings shape was argued for partly on the plugin being able to read its own audit
 with the reader it already has, and it cannot: that reader takes strings and arrays of strings, so
 the lines it refuses are precisely the interesting ones, a question that never reached a node, which
-every refused certificate is. A line with no admission key is a pairing, whose asker holds no
-certificate yet and which names its invitation instead; any other is written only by a defect,
-since a caller that proved nothing to this authority is not written down at all. The shape is kept
-on its first reason alone. The plugin reads the audit back for one thing only, when each client
-last made a request, which the window asking which authority to keep shows, and it finds `at` and
-`admissionKey`, the two members that needs, by position rather than with `JsonBody`, in the last
-eight megabytes of each file and no more, since a file that could not be set aside has no bound of
-its own and that window waits on the read. A file set aside can have passed eight megabytes by the
-lines of its last pass, so the first of its lines can go unread, and a client seen only there is
-answered as not seen, as it is once a roll has taken its lines away; the reader the file is written
-for is whatever the operator already greps with.
+every refused certificate is. A decision of the rules always names an admission key, since a caller
+that proved nothing to this authority is not written down at all. The shape is kept on its first
+reason alone. The plugin reads the audit back for one thing only, when each client last made a
+request, which the window asking which authority to keep shows, and it finds the members that needs,
+`at`, `admissionKey` and `operation`, by position rather than with `JsonBody`, in the last eight
+megabytes of each file and no more, since a file that could not be set aside has no bound of its own
+and that window waits on the read. **The read waits on the storage as well**: where the audit is on
+a share or a disk that has stopped answering, KeePass's window stands still from the moment that
+question is composed until the storage answers, which a file in the account's own profile, the
+default, does not meet. A file set aside can have passed eight megabytes by the lines of its last
+pass, so the first of its lines can go unread, and a client seen only there is answered as not seen,
+as it is once a roll has taken its lines away; the reader the file is written for is whatever the
+operator already greps with.
 
 **The file is opened with the right to append and no other**, so that an administrator can make it
 append only and every decision is still written. That was measured rather than assumed: on .NET
@@ -2717,6 +2797,15 @@ attributes rights Windows asks for on every open. Setting the file aside then fa
 administrator meant it to, which is the failure the next paragraph already survives. The ACL is
 something the plugin works under and not a control it provides: code running as the user is
 conceded, and what keeps the file append only is an owner that is not the account.
+
+**Every KeePass of the account writes the same audit and the same log**, so each opens either file
+letting the others write it, read it and set it aside. A handle holding the append right alone
+writes at the end as the end is at that moment, and each pass is one write, so lines of two
+processes land whole and beside each other. Opened for the audit without sharing the write, each
+pass that met the other's was lost, and opened for the log with every write right, a later write
+landed on an earlier one. **The file is measured through the handle it is renamed by**, since two
+processes that measured it by its path could both find it full, and the second then renamed the file
+just begun over the file just set aside. `FINDINGS.md` has the measurement of two processes writing.
 
 **And it is set aside by what the ACLs allow, whatever privileges the account holds.** `File.Delete`
 and `File.Move` open what they change for backup, so in a process with the backup and restore
@@ -2740,13 +2829,15 @@ there included, and with nothing holding it back one client rolled the file twic
 minutes and took every earlier line out of both files, its own earlier reads among them. The threat
 model includes the caller, and a caller covering its tracks is the one the audit exists for. So
 `DecisionPace` lets a client be recorded a thousand times at once and ten times a second after that,
-per client key, and a decision past that **waits** on the caller's own connection rather than
-being dropped or refused: a line left out is the loss being prevented, and a refusal would be a
-status the API does not have. That is a floor rather than a guarantee, since one flooding client now
-needs about half an hour to push a decision out of both files, a file holding about twenty thousand
-lines, and an hour only for a decision written at the start of a file; shipping the lines elsewhere
-is still what makes the record durable. The wait keeps the connection's slot, so a paced client
-with many connections open holds them while it waits, which is conceded, the operator's ruling R6.
+per client key, and a decision past that **waits** on the caller's own connection rather than being
+dropped or refused: a line left out is the loss being prevented, and a refusal would be a status the
+API does not have. That is a floor rather than a guarantee, since one flooding client now needs
+about half an hour to push a decision out of both files, a file holding about twenty thousand lines,
+and an hour only for a decision written at the start of a file. A refusal naming removed profiles is
+longer, by the names, so a client holding many of them gets there sooner; shipping the lines
+elsewhere is still what makes the record durable. The wait keeps the connection's slot, so a paced
+client with many connections open holds them while it waits, which is conceded, the operator's
+ruling R6.
 
 **Per client key, and not per admission key as it first was.** A renewal gives a client a new
 certificate and so a new admission key, and an allowance kept by admission key started again at a
@@ -2790,13 +2881,13 @@ named fewer than it held. The names are records of the plugin's store now, and a
 name that will not read stops the store, §139, so no request is decided over a list that lost
 names to damage.
 
-**A certificate this authority issued is written down when an operation refuses it**, by its admission key,
-with the reason the credential check gave and no node. It has no admission record, or is outside
-its dates, or is not a client certificate, so no rule is asked; but a revoked client still trying is
-exactly what the operator who revoked it opens this file to see, and until this it was answered
-`401` and left a line nowhere. A caller with no certificate, or with one from another authority,
-names nobody the operator issued and is not written down, because a line for it would let anybody
-who reaches the port grow the file.
+**A certificate this authority issued is written down when an operation refuses it**, by its
+admission key, with the reason the credential check gave and no node. No admission of it is in
+force, or it is outside its dates, or is not a client certificate, so no rule is asked; but a
+revoked client still trying is exactly what the operator who revoked it opens this file to see, and
+until this it was answered `401` and left a line nowhere. A caller with no certificate, or with one
+from another authority, names nobody the operator issued and is not written down, because a line for
+it would let anybody who reaches the port grow the file.
 
 **And an admitted certificate turned away on an invitation's connection is written down too**, by
 both its keys, with the reason `this connection arrived on an invitation` and no node. That
@@ -2935,9 +3026,10 @@ writer, and a read on the connection thread met it as a missed node, an empty sl
 in KeePassLib, without any sign it could check for. And the alternative weighed against it,
 marshaling everything, was not the only one. **So the race is closed now, by holding rather than
 marshaling**, §119: a read still runs on the connection's thread, and KeePass's thread waits in a
-turn of its own until the read is over. What that costs is a turn a read, started only when
-KeePass is idle so that the operator's input and KeePass's timers go first, and a read whose turn
-does not come is answered `503 busy`.
+turn of its own until the read is over. The cost is a turn a read, started when
+KeePass is idle, or on a timer of the queue's where KeePass runs a loop that never tells it is idle.
+So the operator's input and KeePass's timers wait at most for the read they arrived during, and a
+read whose turn does not come is answered `503 busy`.
 
 **What is added** is the one race that can be closed cheaply: a plugin-wide write lock, so two
 requests cannot interleave mutations of the same entry.
@@ -2972,8 +3064,15 @@ Entry or the TAN wizard will fill on OK is not removed while either is open, and
 in a group whose Add Group dialog is still open, since its Cancel takes the group back out with
 whatever was put in it.
 
+**A generated password with collected entropy is left open.** Generate Password under Tools puts its
+new entry into the group, then shows the entropy window where the profile collects any, and sets the
+password as that window closes, with no revision kept. A client's write to that entry's password in
+those seconds is replaced. The window is not watched, since the entry is new and only a client
+listing the group at that moment knows of it.
+
 These are the windows of KeePass's that the plugin watches, and what each refuses. A KeePass that
-lacks any of them starts no watch, and every write and every pairing is refused.
+lacks any of them, or a deadline of its lock, §119, starts no watch, and every write and every
+pairing is refused.
 
 - **The group dialog**, Edit Group and Add Group, puts its copy of the group's name, notes and
   custom data back on OK, so a write to that group is refused. Add Group has put its group into the
@@ -2996,6 +3095,12 @@ lacks any of them starts no watch, and every write and every pairing is refused.
 - **The TAN wizard** fills its group on OK, so that group is not removed, and adds those entries
   from inside its OK, which can be handled part way through a save of the plugin's own (§119), so
   nothing is saved to its database while it is open.
+- **XML Replace** merges into the live tree from inside its OK as well, so nothing is saved to its
+  database while it is open. An OK handled inside a save left part of the replacement out of the
+  file with the database marked as saved, measured in a real KeePass.
+- **OTP Generator Settings** is handed a copy of every string of an entry, and the command that
+  opened it assigns the copy to the entry on OK. The dialog holds nothing that tells which entry
+  that is, so a write to any entry of that database is refused.
 - **Database Settings** puts its recycle bin choice back on OK, so a removal that would make the
   database's first bin is refused.
 - **KeePass's attachment editor** holds an attachment's name and bytes and nothing of the entry,
@@ -3004,6 +3109,16 @@ lacks any of them starts no watch, and every write and every pairing is refused.
 - **KeePass's progress window** holds nothing, and shows that KeePass is part way through an
   operation of its own that pumps messages inside the tree, XML Replace among them, so every
   write is refused while it is open (§119).
+
+**A few commands of KeePass's take a group before they ask anything, and no removal is refused for
+them.** Move to Group offers the groups that were there as its menu opened; Generate Password List
+and the two Duplicate commands take the selected group and then show dialogs of their own. A client
+allowed to delete can remove that group, once it is empty, while the menu or the dialog is open, and
+the command then puts its entries into the removed group. With the recycle bin on they are in that
+group inside the bin. With the recycle bin off the group is in no tree, and the entries are lost
+with the next save, seen in a real KeePass for Move to Group. Both need the same empty group within
+the seconds the menu or the dialog is open, which is why the operator's page names the case and the
+gate guards nothing.
 
 **Database Maintenance is not watched, and no write is refused while it is open** (measured,
 `STORE.md` §626). It puts its copy of the database's own custom data back as it closes, and
@@ -3021,12 +3136,13 @@ the watch of the window that refused them.
 `STORE.md` §626, measured by `StoreWritesUnderDialogsTests` over each window's own code and every
 type nested in it. Of the windows above only the entry dialog's code puts an entry's strings,
 history or attachments back, so once a write's plan exists it is refused while an entry dialog holds
-any entry the plan deletes, sets back or protects again. Database Maintenance removes history items
+any entry the plan deletes, sets back or protects again, and while OTP Generator Settings is open on
+the database, which may hold any of them. Database Maintenance removes history items
 from entries at the press of a button and puts no copy of an entry back over a write, so no write is
 refused for it: pressed where a record counts by its history, the removal is the loss `STORE.md`
-§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard, while
-the store write of the settings dialog's OK is refused under the TAN wizard as a whole; the
-wizard cannot stand beside that dialog, each being modal. A pairing's and
+§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard and XML
+Replace, while the store write of the settings dialog's OK is refused under either as a whole;
+neither can stand beside that dialog, each being modal. A pairing's and
 a renewal's admission, a certificate given up and a standing answer to a renewal are writes into
 the store as well: each is answered `503 busy` while an entry dialog holds an entry its plan
 deletes or sets back, the summary entry among them, with a pairing's or a renewal's approval
@@ -3192,7 +3308,7 @@ agent's view.
 **A removal stamps what KeePass's own delete stamps, and no more**: the access time and the use of
 the node removed, and no modification time, the node's or its parent's. A merge reads a modification
 time as the newer edit and takes a group whole by it, so a parent stamped by its child's removal won
-the next synchronize over a rule the operator had narrowed on it in another copy, and an entry
+the next synchronize over a name or notes the operator had given it in another copy, and an entry
 stamped on its way to the bin filed another copy's edit to it in its history. Nor does the first bin
 a removal makes stamp when the bin was last decided about, which a merge reads the same way: an
 agent's first removal outranked the operator turning the bin off on another copy, which is how an
@@ -3245,10 +3361,11 @@ Written down so that it is possible to be wrong about this on purpose rather tha
   node did not survive two copies changing rules apart.
 - **If the synchronous marshal on the pairing path proves unusable**, the issuance ordering needs
   replacing rather than adjusting. The wait is there because handing over a certificate before its
-  record is saved would create a credential nobody can revoke. It is not the only place a request
-  thread waits on the UI thread, which this bullet once said: every write waits there the same way,
-  for a turn and with a bounded wait (§119), and so does every read now. If that wait cannot be made
-  reliable, the alternative is to issue only from the UI thread outright and let the request poll.
+  record is saved would tell a client it is paired that can be refused from then on. It is not the
+  only place a request thread waits on the UI thread, which this bullet once said: every write waits
+  there the same way, for a turn and with a bounded wait (§119), and so does every read now. If that
+  wait cannot be made reliable, the alternative is to issue only from the UI thread outright and let
+  the request poll.
 - **If our own request parser accumulates cases.** It is justified only while the HTTP subset stays
   trivial. If chunked request bodies, keep-alive or upgrade become necessary, writing it here
   stops being the cheaper trade, and uHttpSharp is the candidate to reopen, with its license the

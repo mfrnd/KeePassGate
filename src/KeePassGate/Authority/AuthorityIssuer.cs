@@ -34,12 +34,9 @@ namespace KeePassGate.Authority
     /// CNG, and Mono can do none of it, `spikes/mono-compatibility`.
     ///
     /// **Names are written as UTF8String**, which holds an underscore where PrintableString
-    /// cannot: Windows wrote PrintableString, and fell back to BMPString for a name holding one.
-    /// RFC 5280 section 4.1.2.4 allows either of the two, where RFC 3280 required UTF8String of
-    /// every certificate issued after 2003. A leaf's issuer is its authority's
+    /// cannot, and which RFC 5280 section 4.1.2.4 allows. A leaf's issuer is its authority's
     /// subject copied as it is stored, never written again, because RFC 5280 section 7.1 compares
-    /// names after normalizing them and `AnchorPin` compares bytes, so an authority written before
-    /// keeps every certificate it issues afterwards in its chain.
+    /// names after normalizing them and `AnchorPin` compares bytes.
     ///
     /// Everything below is RFC 5280: basic constraints in section 4.2.1.9, key usage in 4.2.1.3,
     /// extended key usage in 4.2.1.12, and the two key identifiers in 4.2.1.1 and 4.2.1.2.
@@ -373,7 +370,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// A profile name that can travel as a claim. No empty names, nothing that would need
-        /// escaping, and never the ACL's own `default`, which is a rule rather than a grant.
+        /// escaping, and never `default`, which the plugin keeps reserved.
         /// </summary>
         public static bool IsUsableProfileName(string profile)
         {
@@ -460,8 +457,7 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// A key pair on P-256, named by its curve, so that a certificate carries the curve's
-        /// identifier rather than its parameters spelled out, which is how Windows wrote it and what
-        /// RFC 5480 section 2.1.1 requires.
+        /// identifier rather than its parameters spelled out, as RFC 5480 section 2.1.1 requires.
         /// </summary>
         private static AsymmetricCipherKeyPair NewKeyPair(SecureRandom random)
         {
@@ -536,7 +532,7 @@ namespace KeePassGate.Authority
         /// <remarks>
         /// RFC 5280 section 4.2.1.1, where `keyIdentifier` is context tag 0 and the issuer's name
         /// and serial, which are optional, are left out. Both identifiers are the SHA-1 of the
-        /// public key, the first method of section 4.2.1.2, as Windows computed them.
+        /// public key, the first method of section 4.2.1.2.
         /// </remarks>
         private static void Identify(
             X509V3CertificateGenerator generator, CertifiedKey authority, AsymmetricKeyParameter publicKey)
@@ -564,8 +560,7 @@ namespace KeePassGate.Authority
         /// site that issues names: the resolver then answered nothing for every open database,
         /// the healthy ones included. An identifier that is absent, empty or anything but one DER
         /// octet string is the same answer, the type `Expected.OfIssuance` names, so a pairing is
-        /// answered `500` and a database is served without a responder, which is what Windows's
-        /// reading of the same extension made of it before Bouncy Castle read it.
+        /// answered `500` and a database is served without a responder.
         /// </remarks>
         private static byte[] KeyIdentifierOf(CertifiedKey authority)
         {
@@ -608,14 +603,12 @@ namespace KeePassGate.Authority
         /// when the clock is before even that.
         /// </summary>
         /// <remarks>
-        /// **A leaf never starts before what vouches for it.** `CertificateRequest.Create` refused
-        /// one that would while it made these, and Bouncy Castle checks nothing of the kind, so on
-        /// a replica whose clock is behind the one that created the authority every leaf began
-        /// before its authority. Every reader measured accepted that; a reader that holds a chain's
-        /// dates to nest would not. So the backdate stops at the authority's start, which keeps a
-        /// replica a few minutes behind issuing where `CertificateRequest.Create` refused it, and a
-        /// clock before even that is refused, with the `InvalidOperationException` an expired
-        /// authority is refused with, because nothing issued then would be valid yet either.
+        /// **A leaf never starts before what vouches for it.** Bouncy Castle checks nothing of the
+        /// kind, and a reader that holds a chain's dates to nest would refuse such a leaf. So the
+        /// backdate stops at the authority's start, which keeps a replica whose clock is a few
+        /// minutes behind issuing, and a clock before even that is refused, with the
+        /// `InvalidOperationException` an expired authority is refused with, because nothing issued
+        /// then would be valid yet either.
         /// </remarks>
         private static DateTimeOffset StartOf(CertifiedKey authority, DateTimeOffset now)
         {

@@ -507,9 +507,9 @@ def test_a_kept_identity_that_has_expired_is_forgotten_once_this_client_is_admit
     renewing: Gate,
     beside: str,
 ) -> None:
-    # Nothing could revoke it, and the gate prunes its record on its next write anyway. Judged by
-    # the certificate, which is what the gate judges by, rather than by the expiry stored with it,
-    # and only once the gate admits this client, which the test below holds.
+    # Nothing could revoke it, and the gate refuses it anyway. Judged by the certificate, which is
+    # what the gate judges by, rather than by the expiry stored with it, and only once the gate
+    # admits this client, which the test below holds.
     where = tmp_path / "kept"
     stored = credentials_module.save(where, gate.port, bundle)
     kept = tmp_path / beside

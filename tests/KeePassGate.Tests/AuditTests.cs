@@ -347,7 +347,7 @@ namespace KeePassGate.Tests
 
             Assert.Throws<UnauthorizedAccessException>(() => File.AppendAllText(path, "refused\n"));
 
-            Append(path, "appended\n");
+            PluginFiles.Append(path, Encoding.UTF8.GetBytes("appended\n"));
 
             Assert.Throws<UnauthorizedAccessException>(() => File.ReadAllText(path),
                 "and the account cannot read back what it wrote, which is what such a file is for");
@@ -355,7 +355,7 @@ namespace KeePassGate.Tests
             // The synchronize right is not optional. Without it even the append right alone is
             // refused, which is what an administrator writing the ACL by hand has to know.
             FileAcls.Allow(path, FileSystemRights.AppendData);
-            Assert.Throws<UnauthorizedAccessException>(() => Append(path, "refused too\n"));
+            Assert.Throws<UnauthorizedAccessException>(() => PluginFiles.Append(path, Encoding.UTF8.GetBytes("refused too\n")));
 
             FileAcls.Allow(path, FileSystemRights.FullControl);
             Assert.That(File.ReadAllText(path), Is.EqualTo("first\nappended\n"));
@@ -522,17 +522,6 @@ namespace KeePassGate.Tests
             return answer;
         }
 
-        /// <summary>Appends the way the audit does, asking for the right to append and no other.</summary>
-        private static void Append(string path, string text)
-        {
-            using (var stream = new FileStream(
-                       path, FileMode.Append, FileSystemRights.AppendData, FileShare.Read, 4096, FileOptions.None))
-            {
-                var bytes = Encoding.UTF8.GetBytes(text);
-                stream.Write(bytes, 0, bytes.Length);
-            }
-        }
-
         [Test]
         public void Decisions_are_appended_one_to_a_line()
         {
@@ -575,7 +564,9 @@ namespace KeePassGate.Tests
             var log = new Fakes.RecordingGateLog();
             var audit = Opened(path, log);
 
+            // Each in a pass of its own, so that the file refuses the writer twice.
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", true)));
+            Written(audit);
             Assert.DoesNotThrow(() => audit.Record(Entry("readEntry", false)));
             Written(audit);
 
@@ -624,7 +615,21 @@ namespace KeePassGate.Tests
 
             Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(2),
                 "the next failure is reported in its own turn");
-            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(2), "and the lines around them were written");
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+
+            Assert.That(System.Linq.Enumerable.Last(log.Warnings).Message, Does.Contain("1 decision made"),
+                "with its own cost and nothing of the earlier outage's");
+
+            // A reader that lets others write costs nothing.
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                audit.Record(Entry("readEntry", true));
+                Written(audit);
+            }
+
+            Assert.That(File.ReadAllLines(path).Length, Is.EqualTo(4), "and the lines around them were written");
         }
 
         [Test]
@@ -793,11 +798,10 @@ namespace KeePassGate.Tests
 
             // Held the way anything reading a log holds it, which is how this plugin's own log
             // opens its file. That is enough to stop the previous copy being deleted.
+            var log = new Fakes.RecordingGateLog();
+            var audit = Opened(path, log);
             using (new FileStream(path + ".1", FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
             {
-                var log = new Fakes.RecordingGateLog();
-                var audit = Opened(path, log);
-
                 audit.Record(Entry("readEntry", true));
                 Written(audit);
 
@@ -806,6 +810,10 @@ namespace KeePassGate.Tests
                 Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(1),
                     "and the operator is told once that the file is now growing past its bound");
             }
+
+            audit.Record(Entry("readEntry", true));
+            Written(audit);
+            Assert.That(System.Linq.Enumerable.Select(log.Entries, entry => entry.Message), Has.Some.Contains("within its bound again"));
         }
 
         [Test]
@@ -847,14 +855,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_pairing_line_does_not_stand_for_a_request_and_a_renewal_or_a_revocation_line_does()
+        public void A_renewal_line_stands_for_a_request_and_a_pairing_or_an_operator_s_revocation_line_does_not()
         {
             // The admission lines: a pairing names the certificate it issued under `issued` and the
             // client key its record carries under `clientKey`, with `admissionKey` null, so a
-            // certificate is last seen by its first request; a renewal is a request; the
-            // operator's revocation names its certificate under `admissionKey`, which nothing asks
-            // about afterwards. Here `aaaa` is paired as the client `eeee` and `bbbb` renews under
-            // that client key, which names no certificate, so no line is a request by `eeee`.
+            // certificate is last seen by its first request; a renewal is a request; the operator's
+            // revocation names a certificate under `admissionKey` that made no request, and that
+            // another copy can still admit. Here `aaaa` is paired as the client `eeee` and `bbbb`
+            // renews under that client key, which names no certificate, so no line is a request by
+            // `eeee`.
             var path = Paths.Join(_directory, "audit.jsonl");
             Directory.CreateDirectory(_directory);
             var older = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);
@@ -875,7 +884,7 @@ namespace KeePassGate.Tests
             Assert.That(seen.ContainsKey("aaaa"), Is.False, "issued on a pairing is not a request");
             Assert.That(seen["bbbb"], Is.EqualTo(newer), "the certificate that asked to renew");
             Assert.That(seen.ContainsKey("cccc"), Is.False, "and not the one issued in its place");
-            Assert.That(seen["dddd"], Is.EqualTo(newer), "the revocation names the certificate it took away");
+            Assert.That(seen["dddd"], Is.EqualTo(older), "its request, and not the revocation that names it");
             Assert.That(seen.ContainsKey("eeee"), Is.False, "and a client key is read as no certificate, on any line");
         }
 
@@ -891,7 +900,9 @@ namespace KeePassGate.Tests
 
             using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
             {
-                Write(file, Line(older, "aaaa", "eeee") + "\n");
+                // The first line is passed over wherever the reading begins, so the line asked about
+                // is the second.
+                Write(file, "an earlier line\n" + Line(older, "aaaa", "eeee") + "\n");
                 file.SetLength(JsonLinesAudit.RollAt + 4096);
                 file.Seek(0, SeekOrigin.End);
                 Write(file, "\n" + Line(newer, "bbbb", "ffff") + "\n");

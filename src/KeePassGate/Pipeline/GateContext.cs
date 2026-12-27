@@ -72,10 +72,10 @@ namespace KeePassGate.Pipeline
             get { return _answered; }
         }
 
-        /// <summary>What to write. 500 when a handler answered nothing at all.</summary>
+        /// <summary>What to write.</summary>
         public int Status
         {
-            get { return _answered ? _status : 500; }
+            get { return _status; }
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace KeePassGate.Pipeline
         /// </summary>
         public string Json
         {
-            get { return _answered ? _json : HttpResponse.ErrorBody("no answer"); }
+            get { return _json; }
         }
 
         /// <summary>

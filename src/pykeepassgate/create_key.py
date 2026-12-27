@@ -65,7 +65,7 @@ def entry_uuid(client_key: str, create_key: str) -> str:
     hashed: a client key that is not 64 characters of lower case hex, an empty key, a key longer
     than the gate takes, a key the gate's reader refuses in any string, and a key holding a lone
     surrogate, which UTF-8 cannot encode and the gate would never be sent. The reader,
-    `JsonBody.IsUsable` in the plugin, refuses a control character other than a tab and the two
+    `JsonBody.IsUsable` in the plugin, refuses a character below U+0020 other than a tab and the two
     line breaks, `U+FFFE` and `U+FFFF`, and whitespace alone, since a `.kdbx` would not give
     any of them back; `tests/Shared/CreateKeyVectors.json` holds both halves to the same keys.
     """
@@ -80,8 +80,8 @@ def entry_uuid(client_key: str, create_key: str) -> str:
 
     if not _usable(create_key):
         raise ValueError(
-            "a create key holds what the gate refuses in any string: a control character other "
-            "than a tab or a line break, U+FFFE or U+FFFF, or whitespace and nothing else"
+            "a create key holds what the gate refuses in any string: a character below U+0020 "
+            "other than a tab or a line break, U+FFFE or U+FFFF, or whitespace and nothing else"
         )
 
     try:

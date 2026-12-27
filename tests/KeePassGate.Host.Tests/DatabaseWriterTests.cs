@@ -167,7 +167,7 @@ namespace KeePassGate.Host.Tests
                 "and not that one, which says the change was taken back out");
             Assert.That(undone, Is.Zero,
                 "nothing knows which of the two the file holds, so undoing is as likely to be wrong");
-            Assert.That(redraws, Is.Zero, "and the window is not told about a change that may not be stored");
+            Assert.That(redraws, Is.EqualTo(1), "the window shows the change and the mark that it is unsaved");
             Assert.That(_database.Database.Modified, Is.True,
                 "so KeePass asks before a lock, a close or an exit discards the copy that does hold it");
         }
@@ -224,15 +224,14 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_failed_save_that_damaged_the_file_leaves_the_database_saying_it_has_unsaved_changes()
+        public void A_failed_save_that_damaged_the_file_leaves_the_change_in_memory_marked_as_unsaved()
         {
-            // The put-back makes the database in memory what it was. It does not make the file on
-            // disk what it was, and KeePass only promises that for a transacted write committed by
-            // an atomic move: through a symbolic link, with file transactions off, on a share that
-            // has gone or over ftp it writes the file directly, truncating it first. A save that
-            // stops part way there leaves a shorter file that still opens, and `Modified` is the
-            // one flag that makes KeePass's lock, close and exit ask before they throw away the
-            // copy in memory, which is now the only undamaged one.
+            // KeePass promises an untouched file only for a transacted write committed by an atomic
+            // move: through a symbolic link, with file transactions off, on a share that has gone
+            // or over ftp it writes the file directly, truncating it first. A save that stops part
+            // way there leaves a shorter file that still opens, and may hold the change. Memory
+            // holds the only undamaged copy, and `Modified` is the flag that makes KeePass's lock,
+            // close and exit ask before they discard it.
             FillWithEntriesAndSave();
             _database.Database.UseFileTransactions = false;
 
@@ -243,11 +242,13 @@ namespace KeePassGate.Host.Tests
                 _ = Thrown.By(() => db.Save(new CancelsPartWay()));
             });
 
+            var undone = 0;
             var outcome = writer.Change(
                 _database.Database,
-                () => new VaultChange(VaultWrite.Created("abcd"), () => { }));
+                () => new VaultChange(VaultWrite.Created("abcd"), () => undone++));
 
-            Assert.That(outcome.IsUnsaved, Is.True, outcome.Reason);
+            Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
+            Assert.That(undone, Is.Zero, "the file may hold part of it");
             Assert.That(System.IO.File.Exists(_database.Path), Is.True);
             Assume.That(
                 KeePass.Util.WinUtil.HashFile(_database.Database.IOConnectionInfo),
@@ -256,6 +257,90 @@ namespace KeePassGate.Host.Tests
             Assert.That(_database.Database.Modified, Is.True,
                 "so KeePass asks before its next lock, close or exit discards the only copy that " +
                 "still holds everything");
+        }
+
+        [Test]
+        public void An_admission_whose_failed_save_damaged_the_file_is_taken_back_out_and_the_mark_stays()
+        {
+            FillWithEntriesAndSave();
+            _database.Database.UseFileTransactions = false;
+            var writer = Writer(new RunsUiThread(), db => { _ = Thrown.By(() => db.Save(new CancelsPartWay())); });
+
+            var undone = 0;
+            var outcome = writer.Change(
+                _database.Database,
+                () => new VaultChange(VaultWrite.Created("abcd"), () => undone++).Proven(() => true));
+
+            Assert.That(outcome.IsUnsaved, Is.True, outcome.Reason);
+            Assert.That(undone, Is.EqualTo(1));
+            Assert.That(_database.Database.Modified, Is.True);
+        }
+
+        [Test]
+        public void A_file_that_cannot_be_read_back_after_its_save_is_not_verified()
+        {
+            _database.Save();
+            var writer = Writer(new RunsUiThread(), db =>
+            {
+                db.Save(null);
+                System.IO.File.Delete(_database.Path);
+            });
+
+            var outcome = writer.Change(_database.Database, () => new VaultChange(VaultWrite.Created("abcd"), () => { }));
+
+            Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
+            Assert.That(_database.Database.Modified, Is.True);
+        }
+
+        [Test]
+        public void A_file_that_cannot_be_read_before_its_save_is_put_back_by_it()
+        {
+            _database.Save();
+            System.IO.File.Delete(_database.Path);
+            var writer = Writer(new RunsUiThread(), db => db.Save(null));
+
+            var outcome = writer.Change(_database.Database, () => new VaultChange(VaultWrite.Created("abcd"), () => { }));
+
+            Assert.That(outcome.Ok, Is.True, outcome.Reason);
+            Assert.That(System.IO.File.Exists(_database.Path), Is.True);
+        }
+
+        [Test]
+        public void A_copy_written_elsewhere_inside_the_save_leaves_the_file_verified()
+        {
+            // As KeePass's own synchronize writes its target from a trigger on Saved database file.
+            _database.Save();
+            var elsewhere = KeePassLib.Serialization.IOConnectionInfo.FromPath(_database.Path + ".copy");
+            var writer = Writer(new RunsUiThread(), db =>
+            {
+                db.Save(null);
+                db.SaveAs(elsewhere, false, null);
+            });
+
+            try
+            {
+                var outcome = writer.Change(_database.Database, () => new VaultChange(VaultWrite.Created("abcd"), () => { }));
+
+                Assert.That(outcome.Ok, Is.True, outcome.Reason);
+            }
+            finally
+            {
+                System.IO.File.Delete(elsewhere.Path);
+            }
+        }
+
+        [Test]
+        public void An_admission_whose_database_closes_inside_its_save_is_not_verified()
+        {
+            _database.Save();
+            var writer = Writer(new RunsUiThread(), db => db.Close());
+
+            var outcome = writer.Change(
+                _database.Database,
+                () => new VaultChange(VaultWrite.Created("abcd"), () => { }).Proven(() => false));
+
+            Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
+            Assert.That(outcome.Reason, Does.Contain("closed"));
         }
 
         [Test]
@@ -433,19 +518,18 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_change_taken_back_out_over_a_file_another_program_rewrote_redraws_the_mark_left_up()
+        public void A_change_left_in_memory_over_a_file_another_program_rewrote_is_drawn_with_its_mark()
         {
             // `MainForm.SaveDatabase` abandons a save before writing when its own look at the file
-            // finds that another program rewrote it and the operator cancels, and when a
-            // `FileSavingPre` or `FileSaving` handler cancels it: either way it returns without
-            // `UpdateUIState`. The change raised the flag without drawing it, the put back leaves
-            // it up over a file that is not what KeePass read, and a window left as it was shows
-            // nothing to save until something else redraws it.
+            // finds that another program rewrote it and the operator cancels, and returns without
+            // `UpdateUIState`. The change stays, since the file is not what KeePass read, and a
+            // window left as it was shows neither the change nor that there is something to save.
             _database.Save();
             _database.Database.Modified = false;
 
             var redraws = 0;
-            var rebuilt = true;
+            var rebuilt = false;
+            var undone = 0;
             var writer = Writer(
                 new RunsUiThread(),
                 db => System.IO.File.AppendAllText(_database.Path, "rewritten by another program"),
@@ -456,12 +540,13 @@ namespace KeePassGate.Host.Tests
                 });
 
             var outcome = writer.Change(
-                _database.Database, () => new VaultChange(VaultWrite.Created("abcd"), () => { }));
+                _database.Database, () => new VaultChange(VaultWrite.Created("abcd"), () => undone++));
 
-            Assume.That(outcome.IsUnsaved, Is.True, outcome.Reason);
-            Assume.That(_database.Database.Modified, Is.True, "the file is not what KeePass read");
-            Assert.That(redraws, Is.EqualTo(1), "the flag stayed up, so the window is told");
-            Assert.That(rebuilt, Is.False, "and only that: the tree and the list never showed the change");
+            Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
+            Assert.That(undone, Is.Zero);
+            Assert.That(_database.Database.Modified, Is.True, "the file is not what KeePass read");
+            Assert.That(redraws, Is.EqualTo(1), "the window is told");
+            Assert.That(rebuilt, Is.True, "and shows the change in the tree and the list");
         }
 
         [Test]
@@ -892,10 +977,12 @@ namespace KeePassGate.Host.Tests
         public void A_standing_answer_is_saved_by_its_own_write_and_believed_on_the_flag_and_the_file()
         {
             // Saved as an approval's record is, before the client is answered, so that nothing is
-            // left for a later save to keep.
+            // left for a later save to keep. A lock about to come refuses nothing the operator
+            // does.
             Keyed();
             var saves = 0;
             var writer = Writer(new RunsUiThread(), db => { saves++; db.Save(null); });
+            writer.LockDue = () => true;
 
             var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
 

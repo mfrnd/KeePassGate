@@ -273,8 +273,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_presenting_a_host_certificate_is_told_it_is_unpaired()
         {
-            var reply = GateClient.Get(
-                _listener.Port, _first.NewName(), _first.HostCertificateAsClient(), GateOperations.StatusPath);
+            var host = _first.HostCertificateAsClient();
+            _first.Admit(host, "ops");
+
+            var reply = GateClient.Get(_listener.Port, _first.NewName(), host, GateOperations.StatusPath);
 
             Assert.That(reply.Status, Is.EqualTo(401), reply.Failure);
         }
@@ -470,7 +472,8 @@ namespace KeePassGate.Tests
                 var reply = GateClient.Get(_listener.Port, _first.NewName(), certificate, GateOperations.StatusPath);
 
                 Assert.That(reply.Answered, Is.False);
-                Assert.That(_log.Warnings.Any(w => w.Message.Contains("cannot be told apart")), Is.True);
+                Assert.That(_log.Warnings.Count(w => w.Message.Contains("cannot be told apart")), Is.EqualTo(1));
+                Assert.That(Drops(GateOutcome.Ambiguous), Is.Zero, "and no second line for the same connection");
             }
         }
 
@@ -1079,6 +1082,15 @@ namespace KeePassGate.Tests
                     Assert.That(
                         _log.Warnings.Count(w => w.Message.Contains("already being served")), Is.EqualTo(1),
                         "three refusals wrote three lines, so a peer that is refused can write the log");
+
+                    // None of the refused keeps a place: once the connection served has ended, the
+                    // next is served.
+                    foreach (var client in held)
+                    {
+                        client.Close();
+                    }
+
+                    Assert.That(Waited(() => listener.Conversations == 0), Is.True, "a place was kept by a connection that ended");
                 }
                 finally
                 {
@@ -1337,11 +1349,9 @@ namespace KeePassGate.Tests
             // fails it.
             var options = new GateOptions { Port = 0, Linger = TimeSpan.FromSeconds(60) };
             var handler = new ThreadHandler();
-            using (var conversed = new ManualResetEventSlim())
             using (var listener = new GateListener(
                 options, new GateResolver(_targets, _log), handler, _log))
             {
-                listener.Answered = conversed.Set;
                 Assert.That(listener.Start(), Is.True);
 
                 string answer;
@@ -1366,7 +1376,7 @@ namespace KeePassGate.Tests
                         Thread.Sleep(TimeSpan.FromSeconds(1));
                         answer = ReadAll(tls);
 
-                        Assert.That(conversed.Wait(TimeSpan.FromSeconds(10)), Is.True,
+                        Assert.That(SpinWait.SpinUntil(() => listener.Conversations == 0, TimeSpan.FromSeconds(10)), Is.True,
                             "the slot was held after the client had closed its half");
                     }
                 }
@@ -1386,11 +1396,9 @@ namespace KeePassGate.Tests
             // slot comes back a little inside the linger and never long after it.
             var options = new GateOptions { Port = 0 };
             var handler = new ThreadHandler();
-            using (var conversed = new ManualResetEventSlim())
             using (var listener = new GateListener(
                 options, new GateResolver(_targets, _log), handler, _log))
             {
-                listener.Answered = conversed.Set;
                 Assert.That(listener.Start(), Is.True);
 
                 using (var tcp = new TcpClient())
@@ -1413,7 +1421,7 @@ namespace KeePassGate.Tests
                         var held = Stopwatch.StartNew();
                         Assert.That(answer, Does.EndWith("{}"), "the answer was not read whole");
 
-                        Assert.That(conversed.Wait(options.Linger + TimeSpan.FromSeconds(3)), Is.True,
+                        Assert.That(SpinWait.SpinUntil(() => listener.Conversations == 0, options.Linger + TimeSpan.FromSeconds(3)), Is.True,
                             "the slot was still held well after the linger");
                         held.Stop();
                         Assert.That(held.Elapsed, Is.GreaterThan(TimeSpan.FromTicks(options.Linger.Ticks / 2)),
@@ -1649,8 +1657,8 @@ namespace KeePassGate.Tests
             // plugin makes the listener on KeePass's thread, which runs in its translation's
             // culture. A new thread starts in the regional format's, and a tree sorted in either
             // culture and searched in the other misses keys that are there: a Danish KeePass on an
-            // English format refused an admitted client whose record's key began `aa`. So a
-            // connection has to be served in the culture the listener was made in.
+            // English format served an empty value for a field it listed. So a connection has to be
+            // served in the culture the listener was made in.
             var made = CultureInfo.GetCultureInfo("da-DK");
             if (CultureInfo.CurrentCulture.Name == made.Name)
             {

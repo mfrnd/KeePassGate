@@ -466,12 +466,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_walk_held_still_finds_a_seal_while_KeePass_moves_the_tree_around_it()
         {
-            // A walk reads each level's parent out of KeePass's lists, and a lookup racing a
-            // rebalance on KeePass's thread misses rather than throwing: a seal missed that way
-            // sends the walk on to the grant above it, which the seal exists to stop. Held, the
-            // move waits for the walk. Moved on a real message loop, as KeePass moves a node, in
-            // bursts on a timer: keys either side of a node's custom data put in and taken out,
-            // and the entry moved between two groups that both grant what the seal refuses.
+            // A walk climbs from node to parent over a tree KeePass's thread changes. Held, the
+            // move waits for the walk. Moved on a real message loop, as KeePass moves a node, on a
+            // timer: the entry between two groups that both grant what its seal refuses.
             var granting = GroupUnderRoot("Fictitious");
             var alsoGranting = GroupUnderRoot("Also Fictitious");
             StoreSeeds.Rule(_store, Id(granting), ("reader", "R"));
@@ -500,16 +497,6 @@ namespace KeePassGate.Host.Tests
                     churn.Value.Tick += delegate
                     {
                         Volatile.Write(ref changing, 1);
-                        for (var i = 0; i < 64; i++)
-                        {
-                            sealedEntry.CustomData.Set("KPG.Fictitious." + i, "x");
-                        }
-
-                        for (var i = 0; i < 64; i++)
-                        {
-                            sealedEntry.CustomData.Remove("KPG.Fictitious." + i);
-                        }
-
                         sealedEntry.ParentGroup.Entries.Remove(sealedEntry);
                         ((round % 2) == 0 ? alsoGranting : granting).AddEntry(sealedEntry, true);
                         round++;

@@ -526,7 +526,7 @@ namespace KeePassGate.Tests
             {
                 var lifetime = Lifetime(dialog);
 
-                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "in its place by length, among the presets");
+                Assert.That(lifetime.Items.Cast<string>(), Is.EqualTo(offered), "each in its place by length");
                 Assert.That(lifetime.SelectedItem, Is.EqualTo(chosen));
                 if (days == null)
                 {
@@ -5081,6 +5081,7 @@ namespace KeePassGate.Tests
         {
             // `PAIRING.md` §308. The dialog holds no lock off, so a lock can fall under it, and
             // it used to stay up offering an Approve over a locked database.
+            string standing = null;
             var prompt = new PairingApprovalPrompt(CurrentThread.Instance, _log);
             prompt.RenewalDialog = (request, timeout) =>
             {
@@ -5095,6 +5096,7 @@ namespace KeePassGate.Tests
                         timer.Tick += delegate
                         {
                             timer.Stop();
+                            standing = prompt.Standing();
                             prompt.Locked();
                         };
 
@@ -5108,6 +5110,8 @@ namespace KeePassGate.Tests
 
             var answer = prompt.Ask(Renewal(), Timeout, Ample);
 
+            Assert.That(standing, Is.Not.Null, "a message or a question of the plugin's waits for the dialog");
+            Assert.That(prompt.Standing(), Is.Null, "and no longer once it has gone");
             Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Locked));
             Assert.That(answer.Shown, Is.True, "a dialog the lock closed was put to the operator");
             Assert.That(_log.Warnings.Select(entry => entry.Message), Has.Some.Contains("closed unanswered"));
@@ -5393,6 +5397,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_pairing_dialog_comes_up_once_KeePass_is_about_to_lock()
+        {
+            var shown = 0;
+            var prompt = new PairingApprovalPrompt(new FakeUiThread(), new ScriptedWrites { LockDue = true }, _log)
+            {
+                Dialog = (request, timeout) =>
+                {
+                    shown++;
+                    return PairingApproval.Approved(new[] { "ops" });
+                }
+            };
+
+            var answer = prompt.Ask(Request(), Timeout, Ample);
+
+            Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Unserved));
+            Assert.That(answer.Word, Is.EqualTo("locked"));
+            Assert.That(shown, Is.Zero);
+        }
+
+        [Test]
         public void KeePass_part_way_through_its_own_work_is_answered_busy_at_once_and_shows_nothing()
         {
             // Its own save, an import, a message box: not this plugin's to wait for, and answered
@@ -5534,6 +5558,8 @@ namespace KeePassGate.Tests
 
             /// <summary>What KeePass is part way through, or null for nothing.</summary>
             public string Busy { get; set; }
+
+            public bool LockDue { get; set; }
 
             /// <summary>Whether the write in flight ends within the wait.</summary>
             public bool Quiets { get; set; }
@@ -5759,6 +5785,8 @@ namespace KeePassGate.Tests
             {
                 return Interrupting;
             }
+
+            public bool LockDue { get; set; }
 
             public bool Quiet(TimeSpan wait)
             {

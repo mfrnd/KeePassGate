@@ -70,13 +70,14 @@ namespace KeePassGate.Transport
             StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// The field every `503` names its refusal in, as its body does: `busy`, `locked` or
-        /// `undecided`.
+        /// The field every `503` names its refusal in, as its body does, with one of the words the
+        /// routing document lists for its header.
         /// </summary>
         /// <remarks>
         /// **For the answer to a HEAD**, which carries no body, so a client asking whether
-        /// something is there could not tell `busy` from `locked`, and waited out neither. RFC 9110 section 9.3.2 asks a HEAD to carry the fields a GET would,
-        /// so a GET carries it too, and a client reads it wherever the body names nothing.
+        /// something is there could not tell `busy` from `locked`, and waited out neither. RFC 9110
+        /// section 9.3.2 asks a HEAD to carry the fields a GET would, so a GET carries it too, and
+        /// a client reads it wherever the body names nothing.
         ///
         /// **Read back out of the body rather than handed in beside it**, so the two cannot name
         /// different refusals, and written here rather than at every place that answers `503`, as
@@ -203,11 +204,11 @@ namespace KeePassGate.Transport
         /// </summary>
         /// <remarks>
         /// **For an answer that grows with what a database holds and is made of values.** Handed
-        /// over whole, an answer is alive several times over while it is written: its values,
-        /// the document they were written into, the text taken of that document and the bytes
-        /// the text encodes to. Written as it is sent, what is alive is the piece of a value
-        /// being written and what <see cref="ChunkedContent"/> gathers of it. `FINDINGS.md` has
-        /// both measured.
+        /// over whole, an answer is alive several times over while it is written: its values, the
+        /// document they were written into, the text taken of that document and the bytes the text
+        /// encodes to. Written as it is sent, what is alive is the piece of a value being written,
+        /// wherever the value can be read in place, and what <see cref="ChunkedContent"/> gathers
+        /// of it. `FINDINGS.md` has both measured.
         ///
         /// **Its length is not known when its head goes out**, so it carries none and goes out
         /// in chunks, which is how RFC 9112 section 7.1 frames such content.

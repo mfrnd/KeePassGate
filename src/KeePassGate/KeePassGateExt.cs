@@ -40,9 +40,8 @@ namespace KeePassGate
         private MainWindowDatabases _databases;
         private LockWatch _locks;
         private AuthorityChooser _chooser;
-        private SaveReports _saveReports;
         private SessionAnswerNotice _sessionAnswers;
-        private DroppedLocks _droppedLocks;
+        private WorkspaceLock _workspaceLock;
         private InvitationBook _invitations;
 
         /// <summary>
@@ -139,10 +138,6 @@ namespace KeePassGate
 
             _listener = new GateListener(
                 new GateOptions { Port = port }, resolver, router, _incidents, _log);
-            if (_droppedLocks != null)
-            {
-                _listener.Answered = _droppedLocks.Settle;
-            }
 
             // **A variable naming something that is not a port stops the gate** rather than the
             // default being bound in its place. The listener keeps the reason and is never
@@ -322,7 +317,7 @@ namespace KeePassGate
             // codeql[cs/catch-of-all-exceptions] the Tools menu item, a kind of catch-all DESIGN.md §141 lists
             catch (Exception error)
             {
-                _incidents.Record("the status window could not be shown", error);
+                Report("the status window could not be shown", error);
             }
         }
 
@@ -476,11 +471,12 @@ namespace KeePassGate
                 // and nothing of the plugin's.
                 //
                 // The log hands every line to a writer of its own and waits for nothing. KeePass
-                // calls this on its own thread, which may not wait for a file, and neither may a
-                // thread holding it still for a read: a line the audit is given on either is queued
-                // for the audit's writer past the bound a connection's line waits at.
+                // calls this on its own thread, which may not wait for a file: a line the audit is
+                // given on it is queued for the audit's writer past the bound a connection's line
+                // waits at.
                 _log = new TraceGateLog();
-                var mayNotWait = ControlUiThread.MayNotWait(System.Threading.Thread.CurrentThread);
+                var keePass = System.Threading.Thread.CurrentThread;
+                Func<bool> mayNotWait = () => System.Threading.Thread.CurrentThread == keePass;
                 _incidents = new GateIncidents(_log);
 
                 // KeePass's own icons, lent to the tabs for as long as this plugin is loaded. The
@@ -575,7 +571,7 @@ namespace KeePassGate
                 // closes, and a change not kept is told over the main window once the dialog has
                 // gone and KeePass is not part way through work of its own, asked as the writer
                 // asks it before a write.
-                var dialogs = _groupDialogs;
+                IWriterState writing = _writer;
                 _grants = new GateHost(
                     _windows,
                     new AnyFormMatcher(
@@ -590,7 +586,7 @@ namespace KeePassGate
                             main,
                             _incidents)
                         {
-                            Busy = main == null ? (Func<string>)null : () => Interrupting(main) ?? dialogs.Working(),
+                            Busy = writing == null ? (Func<string>)null : writing.Interrupting,
                         },
                         _log,
                         KeePassContract.NodeFormTabControlName,
@@ -641,8 +637,9 @@ namespace KeePassGate
 
             Attempt("failed to stop", () =>
             {
+                // The place window handlers record a defect at stays: a dialog of the plugin's can
+                // outlive this call.
                 CaptureGuard.Wanted = () => false;
-                WindowHandlers.Incidents = null;
             });
 
             Attempt("failed to take the grant editor off the group and entry dialogs", () =>
@@ -674,10 +671,10 @@ namespace KeePassGate
 
             Attempt("failed to stop watching for the locks KeePass drops", () =>
             {
-                if (_droppedLocks != null)
+                if (_workspaceLock != null)
                 {
-                    _droppedLocks.Dispose();
-                    _droppedLocks = null;
+                    _workspaceLock.Dispose();
+                    _workspaceLock = null;
                 }
             });
 
@@ -692,15 +689,6 @@ namespace KeePassGate
 
             // An exit takes every held approval with it, as a lock does.
             Attempt("failed to let go of the held approvals", _approvals.Clear);
-
-            Attempt("failed to release the save event", () =>
-            {
-                if (_saveReports != null)
-                {
-                    _saveReports.Dispose();
-                    _saveReports = null;
-                }
-            });
 
             Attempt("failed to stop telling the KPG tab of answers held in memory", () =>
             {
@@ -811,9 +799,11 @@ namespace KeePassGate
             _incidents = null;
             _log = null;
 
-            // KeePass's own object, and holding it after an unload keeps this plugin's graph
-            // reachable from it for as long as the process lives.
+            // KeePass's own object, and the writer that reaches its window: holding either after an
+            // unload keeps this plugin's graph reachable for as long as the process lives. The
+            // settings stay for a window of the plugin's that outlives this call.
             _pluginHost = null;
+            _writer = null;
         }
 
         /// <summary>
@@ -879,9 +869,10 @@ namespace KeePassGate
             // their turns on KeePass's thread from it, in order and behind whatever KeePass is
             // doing, `DESIGN.md` §119. Made here, on that thread, which is where it listens.
             //
-            // A read is kept out of a merge by looking for the merge on that thread's own stack,
-            // and a KeePass with no method of that name leaves nothing to look for.
-            var merging = MergeWatch.Over(typeof(KeePassLib.PwDatabase), KeePassContract.DatabaseMergeMethod);
+            // A read is kept out of a merge and of an export by looking for either on that thread's
+            // own stack, and a KeePass with no method of that name leaves nothing to look for.
+            var merging = MergeWatch.Over(
+                typeof(KeePassLib.PwDatabase), KeePassContract.DatabaseMergeMethod, KeePassContract.ExportMethod);
             if (merging == null)
             {
                 _log.Error(
@@ -902,12 +893,12 @@ namespace KeePassGate
             {
                 _log.Warn(
                     "nothing is read in place: " + nothing + ", so every read and every digest of an " +
-                    "attachment or of a protected value copies the whole of it for as long as it runs");
+                    "attachment or of a value KeePass keeps encrypted copies the whole of it for as long as it runs");
             }
             else if (guarded != null)
             {
                 _log.Warn(
-                    "no protected attachment and no protected value is read in place: " + guarded + ", so " +
+                    "no protected attachment and no value KeePass keeps encrypted is read in place: " + guarded + ", so " +
                     "every read and every digest of either copies the whole of it for as long as it runs");
             }
 
@@ -932,16 +923,18 @@ namespace KeePassGate
             // that keeps a write out of the middle of whatever KeePass is already doing, and it
             // is wired here because it is the one part of the writer that has to reach into
             // KeePass's own window.
-            //
-            // `WindowEnabling` is around the save rather than inside it because the save is
-            // KeePass's: `SaveDatabase` ends by assigning `Enabled = true` to the main window,
-            // which is harmless for KeePass, whose own saves never run inside a dialog it has
-            // registered, and is this plugin re-enabling the window behind an operator's open
-            // dialog.
+            var own = new OwnSave(
+                mainWindow,
+                // Around the save, since `SaveDatabase` ends by assigning `Enabled = true` to the
+                // main window. That is harmless for KeePass, whose own saves never run inside a
+                // dialog it has registered, and here it would re-enable the window behind an
+                // operator's open dialog.
+                database => WindowEnabling.Preserve(
+                    mainWindow, () => mainWindow.SaveDatabase(database, null)));
+
             var writer = new DatabaseWriter(
                 ui,
-                database => WindowEnabling.Preserve(
-                    mainWindow, () => mainWindow.SaveDatabase(database, null)),
+                own.Save,
                 () => Interrupting(mainWindow),
                 (database, lists) => Redrawn(mainWindow, database, lists),
                 _admissions.Raise,
@@ -949,6 +942,7 @@ namespace KeePassGate
                 _log);
 
             _writer = writer;
+            writer.Own = own;
 
             // The look for a merge that the queue takes before a turn, for the write that takes
             // no turn: the answer to which authority to keep, and the question that waits on it.
@@ -963,21 +957,17 @@ namespace KeePassGate
             writer.KeptAudit = (databaseId, kept) => access.Admissions.StoreKept(databaseId, kept.Key, kept.SetAside, kept.Clients);
             writer.AuthorityKeptAudit = access.Admissions.AuthorityKept;
 
-            // KeePass's word about each save, which the writer keeps for its own save alone, for a
-            // database closed inside it.
-            _saveReports = new SaveReports(mainWindow, writer, _incidents);
-            _saveReports.Start();
-
-            // And every answer held in memory told to the KPG tab, as the writer tells it of a
+            // Every answer held in memory told to the KPG tab, as the writer tells it of a
             // standing answer that lands: the clients page draws both, and nothing writes these.
             _sessionAnswers = new SessionAnswerNotice(
                 _sessionRefusals, mainWindow, _admissions.Raise, _incidents, _log);
 
-            // A lock KeePass was asked for while the writer's own save was running, which KeePass
-            // drops, made once the request that saved has been answered: `DroppedLocks` gives the reason.
-            _droppedLocks = new DroppedLocks(
-                () => writer.Saving, new MainWindowLocking(mainWindow), ui, _incidents, _log);
-            _droppedLocks.Start();
+            // Whether KeePass is about to lock, asked for every request, and the lock KeePass
+            // drops during the writer's own save, made once the save is over.
+            _workspaceLock = new WorkspaceLock(
+                () => writer.Saving, new MainWindowLocking(mainWindow), _incidents, _log);
+            _workspaceLock.Start();
+            writer.LockDue = _workspaceLock.Due;
 
             _targets = new OpenDatabaseTargets(
                 delegate { return mainWindow.DocumentManager.GetOpenDatabases(); },
@@ -999,19 +989,16 @@ namespace KeePassGate
             // dialog a lock or a close takes away is written down by the prompt as it goes. And
             // KeePass's own picture for Synchronize, which Refresh on the pairing dialog shows.
             // And the message of a standing answer to a renewal that was not kept as given, shown
-            // over the main window once the dialog has closed and KeePass is not part way through
-            // work of its own, asked as the writer asks it before a write.
-            var watch = _groupDialogs;
+            // over the main window once no dialog of the prompt stands and KeePass is not part way
+            // through work of its own, asked as the writer asks it before a write.
             var prompt = new PairingApprovalPrompt(
-                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log)
-            {
-                Messages = new FreeMessage(
-                    mainWindow,
-                    new MessageBoxPrompt(),
-                    () => Interrupting(mainWindow) ?? (watch == null ? null : watch.Working()),
-                    _incidents,
-                    _log),
-            };
+                ui, writer, access.Admissions, mainWindow, KeePassPictures.Refresh, _log);
+            prompt.Messages = new FreeMessage(
+                mainWindow,
+                new MessageBoxPrompt(),
+                () => prompt.Standing() ?? ((IWriterState)writer).Interrupting(),
+                _incidents,
+                _log);
             var router = GateOperations.Router(
                 GateVersion.Current,
                 GateVersion.Revision,
@@ -1058,7 +1045,10 @@ namespace KeePassGate
                 () => _audit == null ? null : _audit.Path,
                 new MessageBoxPrompt(),
                 _incidents,
-                _log);
+                _log)
+            {
+                Approving = prompt.Standing,
+            };
 
             // The listener is asked for each time rather than handed over once. That is about
             // construction order rather than about rebinding, which never happens: the port is
@@ -1095,8 +1085,8 @@ namespace KeePassGate
         /// and a modal loop pumps whatever was posted: a box posted from here arrived over that
         /// prompt, before the main window existed, and took the keyboard, so an Enter meant for
         /// the prompt dismissed it unread. The window's `Shown` comes after all of that, so the box
-        /// is posted from there, once. A KeePass that starts in the tray shows it when the window
-        /// is first brought up, which is when the operator is there to read it.
+        /// is posted from there, once. A KeePass that starts in the tray raises `Shown` as it
+        /// starts as well, and the box is then a window of its own.
         ///
         /// **The box is raised on the other side of a post, which is where the guard has to be.**
         /// A `try` around `BeginInvoke` covers the posting and nothing else: the work runs later,

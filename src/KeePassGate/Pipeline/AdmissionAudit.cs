@@ -8,7 +8,8 @@ namespace KeePassGate.Pipeline
 {
     /// <summary>
     /// Writes down what happens to a database's admissions: every pairing and renewal the operator
-    /// answers, and every revocation, the operator's and a client's own.
+    /// answers, every revocation, the operator's and a client's own, and every authority kept and
+    /// store started, kept, sealed or compacted, which decide which admissions count.
     /// </summary>
     /// <remarks>
     /// **No rule decides any of these, and the audit is still where they belong.** It is the one
@@ -21,15 +22,16 @@ namespace KeePassGate.Pipeline
     /// names the admission key of the certificate it issued and the client key made from that
     /// certificate; its asker holds no certificate yet, so it names no certificate that asked, and
     /// a pairing nobody approved names no client either. A renewal names the certificate that asked
-    /// and, approved, the certificate issued in its place. A revocation names the certificate it
-    /// takes away. A line naming a client names it by the client key its record carries, which a
-    /// renewal copies, so it is the same before and after, and which a pairing makes under a label
-    /// as no certificate's admission key, where a record written before the label carries its first
-    /// certificate's admission key. **Never a profile**: none of these lines names what a client
-    /// asked for, was approved for or kept, because which profiles a client holds is in its record,
-    /// and a second copy of that is the thing worth stealing. The one place the file names profiles
-    /// is a refusal of the rules that a removed profile would have permitted, `AccessCheck.Decide`,
-    /// and a removed name grants nothing.
+    /// and, approved, the certificate issued in its place. A certificate taken away, by its client
+    /// or by the operator, is named by its line. The operator's revocation names the client, on a
+    /// line for each certificate it ended, or on a single line naming no certificate. A line naming
+    /// a client names it by the client key its record carries, which a renewal copies, so it is the
+    /// same before and after, and which a pairing makes under a label as no certificate's admission
+    /// key. **Never a profile**: none of these lines names what a client asked for, was approved
+    /// for or kept, because which profiles a client holds is in its record, and a second copy of
+    /// that is the thing worth stealing. The one place the file names profiles is a refusal of the
+    /// rules that a removed profile would have permitted, `AccessCheck.Decide`, and a removed name
+    /// grants nothing.
     ///
     /// **An approval is written once its record is in the database**, so `approved` always names
     /// a key that was admitted. One that admitted nobody, because the record did not land, the
@@ -40,16 +42,16 @@ namespace KeePassGate.Pipeline
     /// that runs after the write can lose the line about a change that is on the disk.
     ///
     /// **Paced where a client could set the pace.** A renewal's and a self-revocation's lines are
-    /// counted against the same allowance as the client's decisions, kept by client key, because
-    /// a renewal refused by a standing answer is answered at once and could otherwise roll the
-    /// file, and an approved one must not hand the client a fresh allowance. A refused one is
-    /// written on the client's own connection and waits there. An approved renewal and a
-    /// self-revocation are recorded by the writer, from KeePass's own thread, which must not
-    /// wait for anything, a client's turn included. So those two are recorded without waiting,
-    /// and the client's turn for each is taken by <see cref="TakeTurn"/> once the write returns,
-    /// on its own connection. A pairing's line is not counted, approved or not, because it waits
-    /// on a person, who is its pace. The operator's revocation is recorded from KeePass's own
-    /// thread too.
+    /// counted against the same allowance as the client's decisions, kept by client key, because a
+    /// renewal refused by a standing answer is answered at once and could otherwise roll the file,
+    /// and an approved one must not hand the client a fresh allowance. A renewal refused by a
+    /// standing answer is written on the client's own connection and waits there. An approved
+    /// renewal, a renewal the operator refuses and a self-revocation can be recorded by the writer,
+    /// from KeePass's own thread, which must not wait for anything, a client's turn included. So
+    /// these are recorded without waiting, and the client's turn for each is taken by
+    /// <see cref="TakeTurn"/> once the write returns, on its own connection. A pairing's line is
+    /// not counted, approved or not, because it waits on a person, who is its pace. The operator's
+    /// revocation is recorded from KeePass's own thread too.
     ///
     /// **So is the line of a dialog a lock or a close takes away**, by the screen as it takes the
     /// dialog away, and not by the handler once the answer reaches its connection. KeePass's exit
@@ -92,6 +94,13 @@ namespace KeePassGate.Pipeline
 
         /// <summary>A client giving up its own admission.</summary>
         public const string RevokedItselfReason = "the client revoked its own certificate";
+
+        /// <summary>
+        /// The same where nothing confirms that the file holds it. The next open may admit the
+        /// certificate again.
+        /// </summary>
+        public const string RevokedItselfUnverifiedReason =
+            "the client revoked its own certificate, and the file was not verified to hold it";
 
         /// <summary>The operator taking a client's admission away on the Clients page.</summary>
         public const string RevokedByOperatorReason = "the operator revoked it";
@@ -179,6 +188,11 @@ namespace KeePassGate.Pipeline
         /// <summary>
         /// A renewal the operator refused in the dialog, with which of the four answers they gave.
         /// </summary>
+        /// <remarks>
+        /// Recorded without waiting, since the writer records an answer it saved from KeePass's own
+        /// thread. The renewal takes the client's turn for it with <see cref="TakeTurn"/> once the
+        /// refusal is done.
+        /// </remarks>
         /// <param name="standing">What they said about later renewals too, or null for once only.</param>
         public void RenewalRefused(string databaseId, string client, string clientKey, RenewalRefusal standing)
         {
@@ -187,7 +201,7 @@ namespace KeePassGate.Pipeline
                 : standing.IsForever ? RefusedForeverReason
                 : RefusedUntilReason;
 
-            Renewal(databaseId, client, clientKey, AuditEntry.Refused, reason);
+            Write(databaseId, client, clientKey, GateOperations.RenewCertificate, AuditEntry.Refused, reason, null);
         }
 
         /// <summary>A renewal refused without the dialog, by an answer the operator gave before.</summary>
@@ -243,7 +257,8 @@ namespace KeePassGate.Pipeline
         /// Recorded by the writer from KeePass's own thread, so it does not wait: the revocation
         /// takes the client's turn for it with <see cref="TakeTurn"/> once the write returns.
         /// </remarks>
-        public void RevokedItself(string databaseId, string client, string clientKey)
+        /// <param name="verified">Whether the file was verified to hold the revocation.</param>
+        public void RevokedItself(string databaseId, string client, string clientKey, bool verified)
         {
             Write(
                 databaseId,
@@ -251,14 +266,14 @@ namespace KeePassGate.Pipeline
                 clientKey,
                 GateOperations.RevokeCertificate,
                 AuditEntry.Revoked,
-                RevokedItselfReason,
+                verified ? RevokedItselfReason : RevokedItselfUnverifiedReason,
                 null);
         }
 
         /// <summary>
         /// Returns when a client's turn has come for a line written about it without waiting,
-        /// which is <see cref="Renewed"/>, <see cref="RevokedItself"/> and
-        /// <see cref="RenewalWithdrawn"/>.
+        /// which is <see cref="Renewed"/>, <see cref="RenewalRefused"/>,
+        /// <see cref="RevokedItself"/> and <see cref="RenewalWithdrawn"/>.
         /// </summary>
         /// <remarks>
         /// Called on the client's own connection once the write or the dialog has returned, where

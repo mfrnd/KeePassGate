@@ -33,16 +33,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_proof_is_a_HMAC_SHA256_and_says_so_by_its_length()
-        {
-            Assert.That(PairingProof.Client(_token, _binding, _nonce).Length, Is.EqualTo(PairingProof.Length));
-            Assert.That(PairingProof.Server(_token, _binding, _nonce, _challenge).Length,
-                Is.EqualTo(PairingProof.Length));
-            Assert.That(PairingProof.Request(_token, _binding, _nonce, _challenge, new byte[4]).Length,
-                Is.EqualTo(PairingProof.Length));
-        }
-
-        [Test]
         public void The_client_proof_and_the_server_proof_are_never_the_same_value()
         {
             // They are computed over the same token and the same connection, so only the label

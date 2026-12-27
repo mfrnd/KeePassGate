@@ -35,6 +35,12 @@ namespace KeePassGate.Ui
         string Interrupting();
 
         /// <summary>
+        /// Whether KeePass is about to lock, asked on its thread before a dialog comes up. A dialog
+        /// that stands is closed by the lock itself.
+        /// </summary>
+        bool LockDue { get; }
+
+        /// <summary>
         /// Waits for the write in flight, if there is one, to end, and says whether it did within
         /// the wait. Asked on a connection thread.
         /// </summary>

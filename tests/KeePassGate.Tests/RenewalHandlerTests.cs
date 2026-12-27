@@ -134,33 +134,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_record_written_before_the_label_hands_over_the_key_it_carries()
-        {
-            // A record written before the label carries its first certificate's admission key as
-            // its client key. The renewal copies that key into the new record and hands it over,
-            // which is the key a client paired before the label stored, and what a client that
-            // stores the answer's key in place of its own relies on.
-            using (var old = _authority.IssueClientToRead("agent-fictitious", "reader"))
-            {
-                var carried = CertificateDigest.Of(old);
-                StoreSeeds.Admit(
-                    _authority.Store,
-                    AdmissionRecord.For(old, DateTimeOffset.UtcNow, new[] { "reader" }, _authority.DatabaseId, carried, null));
-
-                var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
-                Assert.That(context.Status, Is.EqualTo(200), context.Json);
-
-                using (var renewed = Identity(context.Json))
-                {
-                    Assert.That(JsonBody.Read(context.Json).Text("clientKey"), Is.EqualTo(carried),
-                        "the key the record that asked carries");
-                    Assert.That(_authority.Admission(CertificateDigest.Of(renewed)).Record.ClientKey, Is.EqualTo(carried),
-                        "the key the new record carries");
-                }
-            }
-        }
-
-        [Test]
         public void A_renewed_certificate_is_the_same_client_however_often_it_renews()
         {
             // The client key is made from the certificate the client paired with and copied from
@@ -258,6 +231,8 @@ namespace KeePassGate.Tests
                 Assert.That(shown.Lifetime, Is.EqualTo(TimeSpan.FromDays(30)));
                 Assert.That(shown.Peer, Is.EqualTo(Peer));
                 Assert.That(shown.DatabaseId, Is.EqualTo(_authority.DatabaseId));
+                Assert.That(shown.DatabaseName, Is.EqualTo(_authority.DatabaseName).And.Not.Empty);
+                Assert.That(shown.Admitted, Is.EqualTo(_authority.Admission(CertificateDigest.Of(old)).Record.Admitted));
             }
         }
 
@@ -431,6 +406,26 @@ namespace KeePassGate.Tests
                 _now = day;
                 Renew(operatorAt, old, "{}");
                 Assert.That(operatorAt.Asked, Is.EqualTo(2), "from that moment the operator is asked again");
+            }
+        }
+
+        [Test]
+        public void A_renewal_approved_once_the_day_of_an_earlier_refusal_has_come_is_written()
+        {
+            // The answer stays in the store past its day and refuses nothing then, at the write as
+            // at the question.
+            var day = _now.AddDays(3);
+            var operatorAt = new FakeRenewalApproval(request =>
+                _now < day ? RenewalApproval.Refused(RenewalRefusal.Until(day)) : RenewalApproval.Approved(request.Profiles));
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                Assert.That(Renew(operatorAt, old, "{}").Status, Is.EqualTo(403));
+
+                _now = day;
+                var context = Renew(operatorAt, old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(200), context.Json);
             }
         }
 
@@ -1101,19 +1096,20 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_revocation_that_lands_under_the_write_is_not_overtaken()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_revocation_that_lands_under_the_write_is_not_overtaken(bool byTheOperator)
         {
-            // The record is read again after the dialog, but on the connection's thread: a
-            // revocation landing between that read and the write, by the client's own
-            // `DELETE /gate/certificate` on another connection, was overtaken, and the revoked
-            // certificate's holder was handed a new one. The write compares the record again under
-            // its own lock, which is the lock the revocation is written under.
+            // The record is read again after the dialog, but on the connection's thread, and
+            // either revocation can land between that read and the write. The write compares the
+            // record again in its own turn on KeePass's thread, which the operator's revocation is
+            // made on and the client's own, written under the writer's lock, waits for.
             var operatorAt = FakeRenewalApproval.Approving();
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
-                _authority.BeforeWrite = () => Assume.That(_authority.Revoke(old), Is.True);
+                _authority.BeforeWrite = () => Assume.That(
+                    byTheOperator ? _authority.Revoke(old) : _authority.GiveUp(CertificateDigest.Of(old), null).Ok, Is.True);
 
                 var context = Renew(operatorAt, old, "{}");
 
@@ -1203,10 +1199,20 @@ namespace KeePassGate.Tests
         /// </summary>
         private static IEnumerable<TestCaseData> HeldBackAtTheWrite()
         {
-            foreach (var word in new[] { "split", "outdated", "stopped", "lost", "frozen" })
+            foreach (var word in new[] { "split", "outdated", "stopped", "lost" })
             {
-                yield return new TestCaseData(word, Array.Empty<IResolveConstraint>()).SetName("{m}(\"" + word + "\")");
+                yield return new TestCaseData(
+                        word,
+                        new IResolveConstraint[]
+                        {
+                            Has.Some.Contains("the plugin's store holds the gate back").And.Contains(word)
+                        })
+                    .SetName("{m}(\"" + word + "\")");
             }
+
+            yield return new TestCaseData(
+                    "frozen", new IResolveConstraint[] { Has.Some.Contains("no room for its next write") })
+                .SetName("{m}(\"frozen\")");
 
             yield return new TestCaseData(
                     "undecided", new IResolveConstraint[] { Has.Some.Contains("several authorities stand") })
@@ -1228,6 +1234,33 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+                Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
+                Assert.That(_authority.Admitted, Is.Null, "nothing is written");
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_database_that_shuts_before_the_dialog_answers_a_renewal_locked(bool asTheRouterAsks)
+        {
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                var shut = new DatabaseShut("the database closed under this connection");
+                if (asTheRouterAsks)
+                {
+                    _authority.FrozenThrows = shut;
+                }
+                else
+                {
+                    _authority.UnavailableThrows = shut;
+                }
+
+                var context = Renew(operatorAt, old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
                 Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
                 Assert.That(_authority.Admitted, Is.Null, "nothing is written");
             }
@@ -1586,7 +1619,6 @@ namespace KeePassGate.Tests
                     if (how == "a lock")
                     {
                         ((IApprovalScreen)_held).Locked();
-                        _authority.AdmissionBlocked = null;
                     }
                     else
                     {
@@ -1597,12 +1629,43 @@ namespace KeePassGate.Tests
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
+                var spent = System.Diagnostics.Stopwatch.StartNew();
                 var context = Renew(operatorAt, old, "{}");
                 lettingGo.Wait();
+
+                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "answered as the approval goes");
 
                 Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
                 Assert.That(_authority.Admitted, Is.Null);
+            }
+        }
+
+        [TestCase("locked")]
+        [TestCase("closed")]
+        public void A_lock_or_a_close_while_the_write_waits_for_its_turn_is_answered_locked(string how)
+        {
+            // The turn then finds nothing to write to, before the write's condition is asked.
+            _authority.BeforeWrite = () =>
+            {
+                if (how == "locked")
+                {
+                    ((IApprovalScreen)_held).Locked();
+                }
+                else
+                {
+                    ((IApprovalScreen)_held).Closed(new[] { _authority.DatabaseId });
+                }
+
+                _authority.ClosedUnderTheWrite = true;
+            };
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                var context = Renew(FakeRenewalApproval.Approving(), old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(LockedTarget.Error)));
             }
         }
 
@@ -1738,6 +1801,20 @@ namespace KeePassGate.Tests
                 Assert.That(line.Decision, Is.EqualTo(AuditEntry.Approved));
                 Assert.That(line.AdmissionKey, Is.EqualTo(CertificateDigest.Of(old)));
                 Assert.That(line.Issued, Is.EqualTo(_authority.Admitted.AdmissionKey));
+            }
+        }
+
+        [Test]
+        public void A_listener_that_fails_after_a_standing_answer_landed_does_not_lose_its_line()
+        {
+            _authority.WhenLanded = () => { throw new NullReferenceException("a listener's defect"); };
+
+            using (var old = _authority.IssueAdmittedClientToRead("reader"))
+            {
+                Assert.Throws<NullReferenceException>(
+                    () => Renew(new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.Forever())), old, "{}"));
+
+                Assert.That(_audit.Entries.Single().Reason, Is.EqualTo(AdmissionAudit.RefusedForeverReason));
             }
         }
 

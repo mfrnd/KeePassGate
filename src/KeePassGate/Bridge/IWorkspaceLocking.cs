@@ -3,7 +3,7 @@ using KeePass.Util;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// What <see cref="DroppedLocks"/> asks of KeePass about locking its workspace.
+    /// The questions <see cref="WorkspaceLock"/> asks of KeePass about locking its workspace.
     /// </summary>
     public interface IWorkspaceLocking
     {
@@ -14,6 +14,12 @@ namespace KeePassGate.Bridge
         /// Whether KeePass is blocking its own interaction, which is when it drops a lock.
         /// </summary>
         bool Blocked { get; }
+
+        /// <summary>
+        /// Whether a deadline of KeePass's own for locking has passed with no window open that
+        /// would keep it from locking.
+        /// </summary>
+        bool TimeUp { get; }
 
         /// <summary>Whether any database is open, which is when KeePass locks.</summary>
         bool AnyOpen { get; }

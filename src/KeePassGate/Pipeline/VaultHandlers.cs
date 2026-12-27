@@ -1325,8 +1325,8 @@ namespace KeePassGate.Pipeline
         /// **And a name holding a format character**, for the reasons <see cref="Formats"/> gives.
         ///
         /// **And a name too long to travel in a path.** A name goes into the routes naming it
-        /// percent-encoded, three characters for each byte of its UTF-8 beyond ASCII, so nine for
-        /// a Chinese character and twelve for a character beyond the first plane, and the
+        /// percent-encoded, three characters for each byte of its UTF-8 but an unreserved one, so
+        /// nine for a Chinese character and twelve for a character beyond the first plane, and the
         /// transport refuses a target over
         /// <see cref="HttpRequestReader.MaxTargetCharacters"/> before a route is chosen. So a name
         /// of a few hundred such characters, inside the 512 the body allows, was made with `201`
@@ -1424,7 +1424,8 @@ namespace KeePassGate.Pipeline
                 var paired = char.IsSurrogatePair(name, at);
                 var code = paired ? char.ConvertToUtf32(name, at) : name[at];
 
-                if (CharUnicodeInfo.GetUnicodeCategory(name, at) == UnicodeCategory.Format || Ignored(code))
+                if (CharUnicodeInfo.GetUnicodeCategory(name, at) == UnicodeCategory.Format
+                    || Within(Ignorable, code) || Within(MissedFormats, code))
                 {
                     return true;
                 }
@@ -1467,11 +1468,22 @@ namespace KeePassGate.Pipeline
             0xE0000, 0xE0FFF,
         };
 
-        private static bool Ignored(int code)
+        /// <summary>
+        /// The format characters of Unicode 16.0 that .NET Framework's tables do not class as such.
+        /// </summary>
+        private static readonly int[] MissedFormats =
         {
-            for (var at = 0; at < Ignorable.Length; at += 2)
+            0x0890, 0x0891,
+            0x08E2, 0x08E2,
+            0x110CD, 0x110CD,
+            0x13430, 0x1343F,
+        };
+
+        private static bool Within(int[] ranges, int code)
+        {
+            for (var at = 0; at < ranges.Length; at += 2)
             {
-                if (code >= Ignorable[at] && code <= Ignorable[at + 1])
+                if (code >= ranges[at] && code <= ranges[at + 1])
                 {
                     return true;
                 }
@@ -2396,7 +2408,7 @@ namespace KeePassGate.Pipeline
 
             if (write.IsFailed)
             {
-                // Nothing was attempted: the database closed under the request, KeePass answered
+                // Nothing was changed: the database closed under the request, KeePass answered
                 // the attempt with an error, or the vault was handed a name the routing table
                 // never lets through. Answered as this plugin's own failure for the reason the one
                 // above is, and it was the same defect: a caller was told its request had nowhere

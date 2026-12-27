@@ -15,9 +15,9 @@ namespace KeePassGate.Tests
     /// the answer is a document or what writes it.
     /// </summary>
     /// <remarks>
-    /// An answer written as it is sent is an entry's values, read as they are written. What
-    /// is pinned here is that keeping such an answer keeps what writes it and runs none of
-    /// it, so an answer dropped with its context has read nothing. Everything is invented.
+    /// An answer written as it is sent is read as it is written. This pins that keeping such an
+    /// answer keeps what writes it and runs none of it, so an answer dropped with its context has
+    /// read nothing. Everything is invented.
     /// </remarks>
     [TestFixture]
     public sealed class DecidedContextTests

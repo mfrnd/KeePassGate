@@ -75,10 +75,8 @@ namespace KeePassGate.Transport
         /// format: KeePass.exe declares no target framework, and .NET Framework then lets no
         /// culture flow to a new thread or a pool item. Where the two collate differently, a tree
         /// KeePass's thread built is searched in the other's order, and a key that is there is not
-        /// found. A KeePass translated to Danish on an English format answered an admitted client
-        /// `401` because its record's key began `aa`, and served an empty value for a field it
-        /// listed; a KeePass translated to Lithuanian walked past a node's own seal to the grant
-        /// above it.
+        /// found. A KeePass translated to Danish on an English format served an empty value for a
+        /// field it listed, and answered `404` for an attachment it listed.
         ///
         /// **Taken once, when this is made, as `KeePassPaths` takes it**, because the plugin makes
         /// the listener on KeePass's thread and KeePass takes a new language only at a restart.
@@ -98,15 +96,14 @@ namespace KeePassGate.Transport
         private readonly PacedLine _refusals = new PacedLine(PaceInterval);
 
         /// <summary>
-        /// The line for each reason a connection is dropped before TLS, a pace of its own for each
-        /// so that a run of one reason hides none of the others: see `Dropped`.
+        /// The line for each reason a connection is dropped before TLS that anybody can cause, a
+        /// pace of its own for each so that a run of one hides none of the other: see `Dropped`.
         /// </summary>
         private readonly Dictionary<GateOutcome, PacedLine> _drops =
             new Dictionary<GateOutcome, PacedLine>
             {
                 { GateOutcome.NoName, new PacedLine(PaceInterval) },
                 { GateOutcome.NoMatch, new PacedLine(PaceInterval) },
-                { GateOutcome.Ambiguous, new PacedLine(PaceInterval) },
             };
 
         /// <summary>
@@ -115,7 +112,7 @@ namespace KeePassGate.Transport
         /// <remarks>
         /// `PAIRING.md` §308: a lock closes all of them but those waiting on the operator, since a
         /// socket thread must not be reading a database the user interface thread is closing and
-        /// KeePass locks every database at once. A close and an unlock close only their own
+        /// KeePass goes on to close every other database. A close and an unlock close only their own
         /// database's, by <see cref="_servedFor"/>, and a close spares those waiting on the
         /// operator as a lock does.
         /// </remarks>
@@ -203,18 +200,6 @@ namespace KeePassGate.Transport
 
         /// <summary>Why the port was not taken, or null while it was.</summary>
         public string Refusal { get; private set; }
-
-        /// <summary>
-        /// What runs on a connection's own thread once its conversation is over, or null for
-        /// nothing.
-        /// </summary>
-        /// <remarks>
-        /// `DroppedLocks.Settle`, the lock KeePass was asked for while this plugin's save was
-        /// running, which waits for the answer to the request that saved. Under the connection
-        /// thread's catch-all, and not run after a conversation that ended in a failure, whose lock
-        /// the next conversation makes.
-        /// </remarks>
-        public Action Answered { get; set; }
 
         /// <summary>
         /// Records why this listener is never started, for a port refused before the socket was
@@ -649,12 +634,14 @@ namespace KeePassGate.Transport
         /// the oldest that has not, and that is a design decision rather than a fix.
         ///
         /// What it costs is the gate's availability and nothing else: no secret is reachable from a
-        /// slot and no write, and since each slot holds a thread of the gate's own, see `Started`,
-        /// none of them holds anything KeePass is waiting on. The ceiling goes on doing what it is
-        /// for, which is bounding how many of those threads a stranger can make. The peer it leaves
-        /// is somebody under another Windows account, or a user on the far end of the tunnel the
-        /// documentation recommends, since local code running as the operator is conceded
-        /// throughout anyway.
+        /// slot and no write, and each slot holds a thread of the gate's own, see `Started`. A
+        /// connection whose name has the gate's shape also holds KeePass's thread still, once and
+        /// for a read of the open databases' stores, before the name is compared, `GateResolver`.
+        /// The ceiling bounds how many of either a stranger can have waiting at once. The peer it
+        /// leaves is somebody under another Windows account, or a user on the far end of the tunnel
+        /// the documentation recommends, since local code running as the operator is conceded
+        /// throughout anyway. A page in the operator's browser can take a slot as well, and holds
+        /// nothing of KeePass's.
         /// </remarks>
         private bool Take(TcpClient client)
         {
@@ -693,7 +680,7 @@ namespace KeePassGate.Transport
             }
 
             _log.Warn(
-                "refused a connection: " + _options.MaxConnections + " are already being served" +
+                "refused a connection: " + _options.MaxConnections + " already being served" +
                 Since(since));
         }
 
@@ -709,15 +696,14 @@ namespace KeePassGate.Transport
         /// errors and incidents with it. A connection that is not TLS at all writes nothing, as it
         /// always did.
         ///
-        /// A pace for each reason rather than a single pace for all of them, so that a run of
-        /// names nobody answers to does not hide the first name that two open databases answer
-        /// to, which is the operator's to act on.
+        /// A name two open databases answer to writes nothing here, since `GateResolver` has
+        /// written a warning of it already, `DESIGN.md` §120.
         /// </remarks>
         private void Dropped(GateOutcome outcome)
         {
-            var since = 0;
+            int since;
             PacedLine line;
-            if (_drops.TryGetValue(outcome, out line) && !line.Due(_clock.Elapsed, out since))
+            if (!_drops.TryGetValue(outcome, out line) || !line.Due(_clock.Elapsed, out since))
             {
                 return;
             }
@@ -1001,7 +987,7 @@ namespace KeePassGate.Transport
                                 // and six minutes more. That is the harm the locked case was
                                 // guarded against, and it was reachable against an unlocked
                                 // database all along. The locked case cannot reach this at all
-                                // now, because `GateConversation.Locked` answers `503` without
+                                // now, because `GateConversation.Unavailable` answers `503` without
                                 // reading a request, so the guard is the shape of the code rather
                                 // than a condition beside it.
                                 //
@@ -1012,10 +998,9 @@ namespace KeePassGate.Transport
                                 // for, which is only known here, once the request is read.
                                 //
                                 // **And the last stage is the answer's write**, which a connection
-                                // whose deadline was disarmed is given the ordinary budget for once
+                                // whose request was read is given the ordinary budget for once
                                 // more, because how fast an answer is read is the peer's doing: see
-                                // `Deadline.Writing`. A pairing or a renewal that is answered
-                                // before its write, a refusal or a `503`, keeps its own.
+                                // `Deadline.Writing`.
                                 Serve(
                                     raw, peek, resolution, Peer(socket),
                                     head =>
@@ -1051,14 +1036,6 @@ namespace KeePassGate.Transport
                             _servedFor.Remove(client);
                         }
                     }
-                }
-
-                // Once the conversation is over and its answer has gone, which is when a lock
-                // KeePass was asked for during this plugin's own save is made.
-                var answered = Answered;
-                if (answered != null)
-                {
-                    answered();
                 }
             }
             catch (Exception error) when (Expected.OfConnection(error) || error is CryptographicException)
@@ -1129,10 +1106,10 @@ namespace KeePassGate.Transport
             private readonly System.Diagnostics.Stopwatch _running = System.Diagnostics.Stopwatch.StartNew();
 
             /// <summary>
-            /// Whether <see cref="Disarm"/> has run, which only the connection's own thread asks or
+            /// Whether the whole request was read, which only the connection's own thread asks or
             /// sets.
             /// </summary>
-            private bool _disarmed;
+            private bool _delivered;
 
             /// <summary>
             /// Where the budget <see cref="Await"/> gave ends, on <see cref="_running"/>; touched
@@ -1191,6 +1168,7 @@ namespace KeePassGate.Transport
             /// </summary>
             public void Await(TimeSpan budget)
             {
+                _delivered = true;
                 _awaitEnds = _running.Elapsed + budget;
                 Extend(budget);
             }
@@ -1247,13 +1225,13 @@ namespace KeePassGate.Transport
             /// </remarks>
             public void Disarm()
             {
-                _disarmed = true;
+                _delivered = true;
                 _timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             }
 
             /// <summary>
             /// Gives writing the answer a budget of its own, counted from now, on a connection
-            /// whose deadline was disarmed with its request or at its write.
+            /// whose whole request was read.
             /// </summary>
             /// <remarks>
             /// **How fast the answer is read is the peer's doing**, as the pace of its request was,
@@ -1263,19 +1241,19 @@ namespace KeePassGate.Transport
             /// an attachment of half a megabyte, two thirds of a megabyte as base64, read at under
             /// two kilobytes a second, is about seven minutes.
             ///
-            /// For an answer handed over whole the plugin's own work is over by now, so closing
-            /// the socket here costs only an answer the peer was not reading. For an answer
-            /// written as it is sent, the window also holds the plugin's reading of the values,
-            /// which reads no database and holds no lock, so the deadline can cut short an
-            /// answer the peer was reading: the answer to a read and never a change,
-            /// `DESIGN.md` §143. A pairing or a renewal answered after a write is armed here as every
-            /// other connection is, a pairing answered on or before a dialog it put up again after a
-            /// write among them, and a pairing or a renewal answered before any write, a refusal or a
-            /// `503`, keeps the deadline it was given with its request.
+            /// For an answer handed over whole the plugin's own work is over by now, so closing the
+            /// socket here costs only an answer the peer was not reading. For an answer written as
+            /// it is sent, the window also holds the plugin's reading of the values, which reads no
+            /// database and takes no lock but KeePass's own on a protected value, for the copy of a
+            /// piece, §144, so the deadline can cut short an answer the peer was reading: the
+            /// answer to a read and never a change, `DESIGN.md` §143. A pairing or a renewal is
+            /// armed here as every other connection is: once it is answered it waits on nobody, and
+            /// with the deadline it was given for the operator a peer that goes on sending would
+            /// keep the connection open that long.
             /// </remarks>
             public void Writing(TimeSpan budget)
             {
-                if (_disarmed)
+                if (_delivered)
                 {
                     _timer.Change(budget, Timeout.InfiniteTimeSpan);
                 }
@@ -1546,21 +1524,12 @@ namespace KeePassGate.Transport
                 }
 
                 var client = ClientCredentials.For(server.PresentedCertificate, target, _log);
-                if (client.IsLocked)
-                {
-                    // Here rather than in the router, so that nothing of what the client asked is
-                    // read: see `GateConversation.Locked`. The identity is still built first,
-                    // because building one is what refuses to look at the certificate at all.
-                    _log.Info("connection to " + CertificateDigest.Shorten(target.DatabaseId) +
-                              " while it is locked");
-                    GateConversation.Locked(protocol.Stream, _options, _log);
-                    return;
-                }
-
                 if (client.UnavailableError != null)
                 {
-                    // Served by nobody for now, for the reason the word gives, and answered the
-                    // same way as a lock and for the same reason.
+                    // Locked, or served by nobody for now for another reason the word gives.
+                    // Answered here rather than in the router, so that nothing of the client's
+                    // request is judged: see `GateConversation.Unavailable`. The identity is built
+                    // first, because building it is what refuses to look at the certificate at all.
                     _log.Info("connection to " + CertificateDigest.Shorten(target.DatabaseId) +
                               " while it is " + client.UnavailableError);
                     GateConversation.Unavailable(protocol.Stream, client.UnavailableError, _options, _log);

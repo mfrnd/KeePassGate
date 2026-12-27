@@ -258,12 +258,11 @@ namespace KeePassGate.Tests
         [Test]
         public void A_refused_certificate_is_written_down_by_its_own_key_and_no_client()
         {
-            // No record stands behind it, so there is no client key to name; the admission key is
-            // the one the Clients page revoked.
+            // No record stands behind it, so there is no client key to name.
             ClientIdentity refused;
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
-                refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
+                refused = ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force");
             }
 
             _check.Refuse(refused, "readEntry");
@@ -321,6 +320,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_removal_two_profiles_are_refused_for_reports_the_first_refusal()
+        {
+            var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
+
+            var refused = new[]
+            {
+                new[] { "reader", "nobody" }, new[] { "nobody", "reader" },
+            }.Select(held => _check.Decide(Client(held), "deleteEntry", AclVerb.Delete, AclReach.Fields, entry).Reason);
+
+            Assert.That(refused, Is.EqualTo(new[] { "a rule here does not grant it", "no rule anywhere grants it" }));
+        }
+
+        [Test]
         public void A_question_of_the_protected_values_is_written_down_only_when_it_refuses()
         {
             // A value handed over is covered by the line the router wrote before dispatch, and the
@@ -328,12 +340,12 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Granting(("keeper", "RP"), ("reader", "R"))).Child("an entry");
 
             Assert.That(
-                _check.Reaches(Client("keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null),
+                _check.Reaches(Client("keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, null, true),
                 Is.True);
             Assert.That(_audit.Entries, Is.Empty);
 
             Assert.That(
-                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null),
+                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, null, null, true),
                 Is.False);
             Assert.That(_audit.Entries.Single().Permitted, Is.False);
             Assert.That(_audit.Entries.Single().OperationId, Is.EqualTo("readEntry"));
@@ -392,7 +404,7 @@ namespace KeePassGate.Tests
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 _check.Refuse(
-                    ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record"),
+                    ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force"),
                     "updateEntry",
                     lines);
             }
@@ -400,7 +412,7 @@ namespace KeePassGate.Tests
             _check.Write(lines);
 
             Assert.That(_audit.Entries.Single().Permitted, Is.False);
-            Assert.That(_audit.Entries.Single().Reason, Is.EqualTo("this certificate has no admission record"));
+            Assert.That(_audit.Entries.Single().Reason, Is.EqualTo("no admission of this certificate is in force"));
         }
 
         [Test]
@@ -453,11 +465,11 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Granting(("keeper", "RP"), ("reader", "R"))).Child("an entry");
 
             Assert.That(
-                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "keeper" }),
+                _check.Reaches(Client("reader"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "keeper" }, null, true),
                 Is.False, "a name the client does not hold is left out of the question");
             Assert.That(
                 _check.Reaches(
-                    Client("reader", "keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "reader" }),
+                    Client("reader", "keeper"), "readEntry", AclVerb.Read, AclReach.Protected, entry, new[] { "reader" }, null, true),
                 Is.False, "and a profile left out of the question does not answer it");
             Assert.That(_audit.Entries.Count, Is.EqualTo(2));
         }

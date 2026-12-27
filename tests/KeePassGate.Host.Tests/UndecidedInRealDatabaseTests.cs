@@ -56,7 +56,7 @@ namespace KeePassGate.Host.Tests
             foreach (var target in targets)
             {
                 Assert.That(target.Unavailable, Is.EqualTo(HeldBackTarget.Undecided));
-                Assert.That(target.IsLocked, Is.False);
+                Assert.That(target, Is.Not.InstanceOf<LockedTarget>());
                 Assert.That(target.Authority, Is.Null, "no authority is loaded to judge a certificate with");
                 Assert.That(target.AuthorityKey, Is.Null, "nothing is issued from a candidate");
                 Assert.That(target.Vault, Is.Null);
@@ -69,6 +69,7 @@ namespace KeePassGate.Host.Tests
         {
             // So that a close ends the connections of either candidate, which is how they resolved,
             // and no other database's.
+            _database.Database.Close();
             _open.Clear();
 
             Assert.That(_targets.Forget(_database.Path), Is.EquivalentTo(_candidates));

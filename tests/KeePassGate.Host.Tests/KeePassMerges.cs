@@ -12,7 +12,7 @@ namespace KeePassGate.Host.Tests
     {
         public static Func<bool> Watch()
         {
-            return MergeWatch.Over(typeof(PwDatabase), KeePassContract.DatabaseMergeMethod);
+            return MergeWatch.Over(typeof(PwDatabase), KeePassContract.DatabaseMergeMethod, KeePassContract.ExportMethod);
         }
     }
 }

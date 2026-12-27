@@ -376,7 +376,7 @@ def _usable(name: str, profiles: Iterable[str]) -> None:
             raise PairingError(f"that is not a profile name: {profile!r}")
 
         if profile.lower() == "default":
-            raise PairingError("`default` is the rule that applies when none is named")
+            raise PairingError("`default` is reserved and cannot be a profile's name")
 
 
 def _refuse(reply: transport.Response) -> None:
@@ -398,7 +398,7 @@ def _refuse(reply: transport.Response) -> None:
         # which it does under the writer's lock. After the burn it answers `500` instead, in as
         # many words, because a client told to come back would be turned away at the name. So a
         # `503` from this route means no certificate was issued and no record was written, and
-        # `locked` and `undecided` are answered before the request is read as well. A `busy`
+        # every word but `frozen` can be answered before the request is read as well. A `busy`
         # after the operator approved carries `heldUntil`: the approval is held until then for
         # exactly this request, which `api.pair` asks for again by itself.
         #
@@ -458,7 +458,10 @@ def _refuse(reply: transport.Response) -> None:
         )
 
     if reply.status == 409 and error == "no invitation":
-        raise PairingError("the invitation is gone: it expired, or it was spent")
+        raise PairingError(
+            "the invitation is gone: it expired, it was spent, or the database no longer serves "
+            "the authority it was made under"
+        )
 
     raise RouteRefused(reply.status, error)
 

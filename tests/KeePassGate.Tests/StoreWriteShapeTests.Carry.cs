@@ -68,7 +68,12 @@ namespace KeePassGate.Tests
 
             Assert.That(played, Is.Unique);
             Assert.That(played, Is.EquivalentTo(((JObject)CarryVectors.Value["sequences"]).Properties().Select(sequence => sequence.Name)));
-            Assert.That(played, Is.Not.Empty);
+            Assert.That(
+                played.Select(name => name.Substring(0, name.IndexOf(':'))),
+                Is.SupersetOf(new[]
+                {
+                    "D1", "D2", "D3", "D3g", "D3n", "D3ng", "D3t", "D4", "D5", "D6", "D8", "D9", "D10", "D11", "D12", "D13", "D14",
+                }));
         }
 
         [TestCaseSource(nameof(CarrySequences))]

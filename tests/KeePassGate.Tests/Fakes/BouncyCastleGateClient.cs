@@ -51,10 +51,8 @@ namespace KeePassGate.Tests.Fakes
         /// after that.
         /// </summary>
         /// <remarks>
-        /// RFC 8446 section 6.1 lets either side close its writing half and go on reading. `SslStream`
-        /// cannot be made to send a `close_notify` and keep reading, so this is the client that
-        /// can: what it sent last arrives behind the request, where nothing that serves a request
-        /// reads it.
+        /// RFC 8446 section 6.1 lets either side close its writing half and go on reading. The
+        /// `close_notify` arrives behind the request, where nothing that serves a request reads it.
         /// </remarks>
         public static GateReply GetClosingItsSendingHalf(
             int port, string serverName, string path, TimeSpan closeAfter, TimeSpan readAfter)

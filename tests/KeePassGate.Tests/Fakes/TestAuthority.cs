@@ -243,7 +243,7 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Set to refuse the write, which is how a test stands in for a group dialog being open.
+        /// Set to refuse the write, which is how a test stands in for a dialog that blocks it.
         /// </summary>
         public string AdmissionBlocked { get; set; }
 
@@ -256,13 +256,8 @@ namespace KeePassGate.Tests.Fakes
             get { return null; }
         }
 
-        /// <summary>Never: a locked database is a `LockedTarget`, which this is not.</summary>
-        public bool IsLocked
-        {
-            get { return false; }
-        }
-
         private string _unavailable;
+        private bool _isFrozen;
 
         /// <summary>
         /// Set to the word a database nobody is served from for now answers with, and null while
@@ -296,7 +291,26 @@ namespace KeePassGate.Tests.Fakes
         /// Set to answer that the store is frozen, `STORE.md` §656, which a request through which
         /// a client writes into the store is answered; false by default.
         /// </summary>
-        public bool IsFrozen { get; set; }
+        public bool IsFrozen
+        {
+            get
+            {
+                if (FrozenThrows != null)
+                {
+                    throw FrozenThrows;
+                }
+
+                return _isFrozen;
+            }
+
+            set
+            {
+                _isFrozen = value;
+            }
+        }
+
+        /// <summary>Set to make asking whether the store is frozen fail, as a database that shut does.</summary>
+        public Exception FrozenThrows { get; set; }
 
         /// <summary>Set to fail the write after it was allowed to start.</summary>
         public AdmissionWrite AdmitAnswers { get; set; }
@@ -314,8 +328,8 @@ namespace KeePassGate.Tests.Fakes
         public Action WhenLanded { get; set; }
 
         /// <summary>
-        /// Run inside the write, where the writer holds its lock, before its plan is made and its
-        /// condition asked: a test stands a revocation or a change to the list there that landed
+        /// Run inside the write, before it is answered as busy, its plan is made or its condition
+        /// is asked: a test stands a revocation or a change to the list there that landed
         /// just before.
         /// </summary>
         public Action BeforeWrite { get; set; }
@@ -404,6 +418,11 @@ namespace KeePassGate.Tests.Fakes
                 throw AdmitThrows;
             }
 
+            if (BeforeWrite != null)
+            {
+                BeforeWrite();
+            }
+
             // Busy and the store's word are what the writer answers before its condition is
             // asked, so a canned answer of either is given without asking it, and so is an issuer
             // the store does not serve, below; every other answer comes after it, as the
@@ -411,11 +430,6 @@ namespace KeePassGate.Tests.Fakes
             if (AdmitAnswers != null && (AdmitAnswers.IsBusy || AdmitAnswers.Word != null))
             {
                 return AdmitAnswers;
-            }
-
-            if (BeforeWrite != null)
-            {
-                BeforeWrite();
             }
 
             if (ClosedUnderTheWrite)
@@ -530,7 +544,7 @@ namespace KeePassGate.Tests.Fakes
         /// A standing answer, written into this fake's store by the product's own act, naming the
         /// versions the handler gives as what the dialog was shown.
         /// </summary>
-        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
         {
             RefusedShown = shown;
             if (WhileRefusing != null)
@@ -553,6 +567,7 @@ namespace KeePassGate.Tests.Fakes
                 }
             }
 
+            Landed(audit);
             return RefuseRenewalLeaves ?? KeePassGate.Vault.VaultWrite.Done();
         }
 
@@ -561,13 +576,13 @@ namespace KeePassGate.Tests.Fakes
         /// product's own act, with its audit line written as the writer writes it: whenever the
         /// record is left in force, saved and verified or not verified, and never otherwise.
         /// </summary>
-        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action audit)
+        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action<bool> audit)
         {
             if (GiveUpAnswers != null)
             {
                 if (GiveUpAnswers.Ok || GiveUpAnswers.IsUnverified)
                 {
-                    Landed(audit);
+                    Landed(() => audit?.Invoke(GiveUpAnswers.Ok));
                 }
 
                 return GiveUpAnswers;
@@ -593,7 +608,7 @@ namespace KeePassGate.Tests.Fakes
                 }
             }
 
-            Landed(audit);
+            Landed(() => audit?.Invoke(true));
             return KeePassGate.Vault.VaultWrite.Done();
         }
 

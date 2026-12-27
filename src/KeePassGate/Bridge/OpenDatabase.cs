@@ -90,10 +90,11 @@ namespace KeePassGate.Bridge
         /// operator to recognize sixteen hexadecimal characters.
         /// </summary>
         /// <remarks>
-        /// The file's name as KeePass takes it, through `UrlUtil`, as every other place naming a
-        /// database does. `System.IO.Path` refuses a character Windows forbids in a path, and a URL
-        /// KeePass opens over WebDAV or FTP may hold one: the name threw, and the authority chooser
-        /// asking about that database failed as an incident without asking anybody.
+        /// The file's name as every other place naming a database takes it,
+        /// <see cref="KeePassPaths.FileName"/>. `System.IO.Path` refuses a character Windows
+        /// forbids in a path, and a URL KeePass opens over WebDAV or FTP may hold one: the name
+        /// threw, and the authority chooser asking about that database failed as an incident
+        /// without asking anybody.
         /// </remarks>
         public string Name
         {
@@ -105,7 +106,7 @@ namespace KeePassGate.Bridge
                 }
 
                 var path = _database.IOConnectionInfo == null ? null : _database.IOConnectionInfo.Path;
-                return string.IsNullOrEmpty(path) ? string.Empty : KeePassLib.Utility.UrlUtil.GetFileName(path);
+                return string.IsNullOrEmpty(path) ? string.Empty : KeePassPaths.FileName(path);
             }
         }
 
@@ -151,7 +152,8 @@ namespace KeePassGate.Bridge
         /// current culture held to its minimum and maximum, and cut to a whole number as the
         /// dialog's OK casts it; a text that does not read leaves that limit on the database's own
         /// setting, since what OK would make of it is the box's last value, which only `Value`
-        /// answers. The size limit is in whole MB of 1,048,576 bytes, as OK writes it.
+        /// answers. A limit typed, left and then cleared is therefore missed: OK writes the value
+        /// typed. The size limit is in whole MB of 1,048,576 bytes, as OK writes it.
         /// </remarks>
         public HistoryLimits ShownHistory
         {

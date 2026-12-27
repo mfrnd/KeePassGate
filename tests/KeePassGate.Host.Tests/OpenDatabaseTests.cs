@@ -62,6 +62,18 @@ namespace KeePassGate.Host.Tests
             Assert.That(new OpenDatabase(_database.Database).Name, Is.EqualTo("invented|copy.kdbx"));
         }
 
+        [TestCase("https://dav.invalid/folder/invented.kdbx?token=not/a-real-token#part/two", "invented.kdbx")]
+        [TestCase("https://name:not-a-real-password@dav.invalid?token=x", "dav.invalid")]
+        [TestCase("https://name:not-a-real-password@dav.invalid/", "dav.invalid")]
+        [TestCase("https://dav.invalid/me@home.kdbx", "me@home.kdbx")]
+        [TestCase(@"C:\invented\a #1?.kdbx", "a #1?.kdbx")]
+        public void A_database_is_named_by_no_part_of_a_URL_that_can_hold_a_secret(string path, string name)
+        {
+            _database.Database.Name = string.Empty;
+            _database.Database.IOConnectionInfo.Path = path;
+            Assert.That(new OpenDatabase(_database.Database).Name, Is.EqualTo(name));
+        }
+
         [TestCase(10, 10, 10)]
         [TestCase(3, 3, 3)]
         [TestCase(1, 1, 1)]

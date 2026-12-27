@@ -25,8 +25,25 @@ namespace KeePassGate.Tests.Fakes
             _walked = walked;
         }
 
+        private NodeRule _rule = NodeRule.None;
+
         /// <summary>The rules put here: `NodeRule.None` until some are.</summary>
-        public NodeRule Rule { get; private set; } = NodeRule.None;
+        public NodeRule Rule
+        {
+            get
+            {
+                Reads++;
+                return _rule;
+            }
+
+            private set
+            {
+                _rule = value;
+            }
+        }
+
+        /// <summary>How many times the rules here have been read.</summary>
+        public int Reads { get; private set; }
 
         public IAclNode Parent { get; private set; }
 

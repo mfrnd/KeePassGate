@@ -153,6 +153,55 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        /// <summary>
+        /// A listing of every entry for a client whose last profile alone is granted anything, with
+        /// this many groups between the root, which holds the rule, and the groups of the entries.
+        /// </summary>
+        [TestCase(1, 1, false)]
+        [TestCase(8, 10, false)]
+        [TestCase(32, 20, false)]
+        [TestCase(32, 20, true)]
+        [TestCase(32, 60, true)]
+        public void What_a_listing_costs_a_client_of_many_profiles_in_a_deep_tree(int profiles, int depth, bool protectedTitles)
+        {
+            using (var database = TemporaryDatabase.New())
+            {
+                var above = database.RootGroup;
+                for (var level = 1; level < depth; level++)
+                {
+                    var below = new PwGroup(true, true, "Invented level " + level, PwIcon.Folder);
+                    above.AddGroup(below, true);
+                    above = below;
+                }
+
+                Fill(database.Database, 0, above);
+                Store(database.Database);
+                database.Database.MemoryProtection.ProtectTitle = protectedTitles;
+
+                var hold = new Timed();
+                var vault = new KdbxVault(
+                    database.Database,
+                    new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, null),
+                    TestTags.Fixed,
+                    hold,
+                    null,
+                    new StoreReadings(database.Database, hold, null));
+                var held = Enumerable.Range(1, profiles - 1).Select(index => "invented-" + index).Concat(new[] { Profile }).ToList();
+                var router = GateOperations.Router("9.9.9", null, new AccessCheck(NullGateAudit.Instance));
+
+                Report(
+                    string.Format(
+                        CultureInfo.InvariantCulture,
+                        "a listing for {0} profiles, {1} levels deep{2}",
+                        profiles,
+                        depth,
+                        protectedTitles ? ", titles protected" : string.Empty),
+                    hold,
+                    () => Send(router, vault, "/entries", held),
+                    false);
+            }
+        }
+
         [Test]
         public void What_a_hold_costs_at_the_plugin_s_ceilings()
         {
@@ -1308,14 +1357,14 @@ namespace KeePassGate.Host.Tests
                 hold.Count));
         }
 
-        private static void Send(SpecRouter router, KdbxVault vault, string path)
+        private static void Send(SpecRouter router, KdbxVault vault, string path, IReadOnlyList<string> profiles = null)
         {
             using (var certificate = Minted.Named("CN=agent-fictitious").SelfSigned().Read())
             {
                 var context = new GateContext(
                     new HttpRequestHead("GET", path, new Dictionary<string, string>(), new Dictionary<string, string>(), 0),
                     null,
-                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), new[] { Profile }));
+                    ClientIdentity.Paired("d1e2f3", certificate, CertificateDigest.ClientKeyOf(certificate), profiles ?? new[] { Profile }));
                 new ServedDatabase(vault).PutOn(context);
                 router.Handle(context);
                 Assert.That(context.Status, Is.EqualTo(200), context.Document());

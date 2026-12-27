@@ -139,13 +139,16 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_names_the_certificate_it_took_away_and_the_client_it_belonged_to()
         {
-            _check.Admissions.RevokedItself(Database, Key, ClientKey);
+            _check.Admissions.RevokedItself(Database, Key, ClientKey, true);
+            _check.Admissions.RevokedItself(Database, Key, ClientKey, false);
             _check.Admissions.RevokedByOperator(Database, Key, ClientKey);
             _check.Admissions.RevokedByOperator(Database, Issued, null);
 
             Assert.That(Described(), Is.EqualTo(new[]
             {
                 "revokeCertificate | " + Key + " | " + ClientKey + " | revoked | the client revoked its own certificate | - | -",
+                "revokeCertificate | " + Key + " | " + ClientKey +
+                " | revoked | the client revoked its own certificate, and the file was not verified to hold it | - | -",
                 "- | " + Key + " | " + ClientKey + " | revoked | the operator revoked it | - | -",
                 "- | " + Issued + " | - | revoked | the operator revoked it | - | -",
             }));
@@ -185,7 +188,7 @@ namespace KeePassGate.Tests
 
             _check.Admissions.RenewalRefusedWithoutAsking(
                 Database, renewed.AdmissionKey, renewed.ClientKey, RenewalRefusal.Forever());
-            _check.Admissions.RevokedItself(Database, renewed.AdmissionKey, renewed.ClientKey);
+            _check.Admissions.RevokedItself(Database, renewed.AdmissionKey, renewed.ClientKey, true);
             _check.Admissions.TakeTurn(renewed.ClientKey);
 
             Assert.That(_waits, Has.Count.EqualTo(2), "the revocation's turn is taken, as the refusal's is");
@@ -339,7 +342,7 @@ namespace KeePassGate.Tests
             _waits.Clear();
 
             _check.Admissions.Renewed(Database, client.AdmissionKey, client.ClientKey, Issued);
-            _check.Admissions.RevokedItself(Database, client.AdmissionKey, client.ClientKey);
+            _check.Admissions.RevokedItself(Database, client.AdmissionKey, client.ClientKey, true);
 
             Assert.That(_waits, Is.Empty, "neither line waits where it is written");
             Assert.That(_audit.Entries.Count(line => line.AdmissionKey == client.AdmissionKey && line.Node == null),
@@ -442,7 +445,7 @@ namespace KeePassGate.Tests
             using (var authority = TestAuthority.New())
             using (var certificate = authority.IssueClient("agent-fictitious"))
             {
-                return ClientIdentity.Refused(Database, certificate, "this certificate has no admission record");
+                return ClientIdentity.Refused(Database, certificate, "no admission of this certificate is in force");
             }
         }
 

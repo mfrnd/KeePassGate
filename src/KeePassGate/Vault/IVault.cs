@@ -122,9 +122,9 @@ namespace KeePassGate.Vault
         /// of everything the group holds, so a lookup that only wants to know which node a request
         /// is about, which is what the router asks for every request, never takes one.
         ///
-        /// **Of the moment its content is of**, on every route that serves both. A request that
-        /// changes nothing holds KeePass's thread from its decision to its answer, so no change
-        /// lands between a tag and what it is served with, whichever is taken first. Each used to
+        /// **Of the moment its content is of**, on every route that serves both. A group's
+        /// tag and the answer it goes with are both made inside the one hold the request is decided
+        /// in, so no change lands between them, whichever is taken first. Each used to
         /// be read under a hold of its own, with room for a change between them, and a newer tag
         /// beside older content is what a write would have carried straight over the change the
         /// client never saw.

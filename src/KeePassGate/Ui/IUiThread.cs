@@ -112,7 +112,8 @@ namespace KeePassGate.Ui
     /// not yet moved to where the merge puts them, deletions not yet applied. So each round asks
     /// first whether the thread is inside a merge, <see cref="Bridge.MergeWatch"/>, and serves
     /// nothing while it is. The read keeps its place and is served from the merged tree on the
-    /// tick after, or answered as busy when its wait runs out. **With nobody to ask, the timer
+    /// tick after, or answered as busy when its wait runs out. An export that puts a copy in the
+    /// place of the root group is looked for with the merge. **With nobody to ask, the timer
     /// serves no read at all**, since a read it started could be inside a merge unseen: reads
     /// then wait for Idle like work, and a read under a long save or a message box is answered as
     /// busy.
@@ -136,17 +137,19 @@ namespace KeePassGate.Ui
     {
         /// <summary>How long a read waits for its turn before it is answered as busy.</summary>
         /// <remarks>
-        /// A turn normally comes round in under a millisecond, and in about half a second with
-        /// every connection the gate allows reading at once. What holds one off longer is KeePass
-        /// working without pumping, such as deriving a key, and a read that has waited this long
-        /// is better told to come back.
+        /// A turn normally comes round in under a millisecond, and with every connection the gate
+        /// allows reading at once after the holds in front of it: a second for reads of an entry in
+        /// a large database, up to three for listings. KeePass working without pumping, such as
+        /// deriving a key, can hold it off longer, and a read that has waited this long is better
+        /// told to come back.
         /// </remarks>
         public static readonly TimeSpan HoldWait = TimeSpan.FromSeconds(10);
 
         /// <summary>How long KeePass's thread is held for one read before it is let go.</summary>
         /// <remarks>
-        /// A bound on a defect rather than on a read: a sweep of ten thousand entries holds the
-        /// thread for about seventeen milliseconds. A read that is still going when this passes is
+        /// A bound on a defect rather than on a read: a listing of ten thousand entries holds the
+        /// thread for some forty milliseconds, and for under a second at every ceiling the plugin
+        /// allows, `DESIGN.md` §119. A read that is still going when this passes is
         /// answered as busy rather than trusted, because the tree was free to move under the end of
         /// it, and the operator's window was frozen for exactly this long.
         /// </remarks>
@@ -233,24 +236,6 @@ namespace KeePassGate.Ui
         internal static bool Holding
         {
             get { return t_holds > 0; }
-        }
-
-        /// <summary>
-        /// Answers whether the calling thread may not wait for a file: it is KeePass's own, or it
-        /// is holding KeePass's thread still.
-        /// </summary>
-        /// <remarks>
-        /// What the audit asks of every line, to tell whether it may wait for room in the queue.
-        /// KeePass's window waits for its own thread, and for as long as a read holds that thread
-        /// it waits for the reader as well, so a line that waited on slow or unreachable storage
-        /// inside a hold held the window for that file, up to the hold's limit, and then cost the
-        /// request its answer. A request that changes nothing is decided inside one hold, and a
-        /// caller can make that record a decision as often as it asks.
-        /// </remarks>
-        /// <param name="keePass">The thread KeePass's windows belong to.</param>
-        internal static Func<bool> MayNotWait(Thread keePass)
-        {
-            return () => Thread.CurrentThread == keePass || Holding;
         }
 
         public string Stalled

@@ -142,7 +142,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Ends a process and every process under it, and answers whether `taskkill` could be run.
+        /// Ends a process and every process under it, and answers whether `taskkill` ended
+        /// them: a restricted token is refused, and the caller then ends the process alone.
         /// </summary>
         private static bool EndTree(int processId)
         {
@@ -162,7 +163,7 @@ namespace KeePassGate.Host.Tests.Live
                 {
                     killing.StandardOutput.ReadToEnd();
                     killing.StandardError.ReadToEnd();
-                    return killing.WaitForExit(10000);
+                    return killing.WaitForExit(10000) && killing.ExitCode == 0;
                 }
             }
             catch (System.ComponentModel.Win32Exception)

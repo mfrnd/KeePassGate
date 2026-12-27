@@ -29,10 +29,10 @@ namespace KeePassGate.Bridge
     /// key, which leaves the database for nobody: the certificate alone is handed to every client
     /// in every handshake, and the private key beside it is what no client holds. So nothing
     /// outside the gate can compute a tag for a guess, and one content gives one tag for as long as
-    /// the authority stands: across a lock, a restart and a reload alike. Recreating the authority
-    /// changes every tag, which costs a `412` and never an overwrite, and so can a version of
-    /// the plugin that makes a tag of other bytes: what a tag is made of is no part of the
-    /// contract, `API.md` §410.
+    /// the authority stands: across a lock, a restart and a reload alike. Any change of the
+    /// authority served changes every tag, which costs a `412` and never an overwrite, and so can a
+    /// version of the plugin that makes a tag of other bytes: what a tag is made of is no part of
+    /// the contract, `API.md` §410.
     ///
     /// **The key is overwritten when the database stops being served**, by <see cref="Clear"/>, as
     /// every other array the plugin keeps of the host's material is, `CA.md` §208. A tag asked for
@@ -96,8 +96,8 @@ namespace KeePassGate.Bridge
     /// itself, keeping the object's own hash code in it once asked.
     /// <see cref="ConditionalWeakTable{TKey,TValue}"/> keys by the object itself and holds it
     /// weakly, so a digest goes when KeePass lets the attachment go and nothing here keeps one
-    /// alive. `KeePassContractTests` pins the immutability, because a KeePass that changed bytes in
-    /// place would leave a tag standing over content it no longer describes.
+    /// alive. `KeePassContractTests` pins that no public member changes them, because a KeePass
+    /// that changed bytes in place would leave a tag standing over content it no longer describes.
     ///
     /// **A digest is kept and a failure is not.** The digest is a <see cref="Lazy{T}"/> that
     /// publishes the first value made and caches no exception, so a decryption that fails once,
@@ -116,10 +116,10 @@ namespace KeePassGate.Bridge
     /// KeePass keeps the string.** The SHA-256 of the value as a read serves it, kept against
     /// the `ProtectedString` as an attachment's is kept against its `ProtectedBinary`, and on
     /// the same strength: KeePass replaces the object when a value changes and never changes
-    /// it in place, which `KeePassContractTests` pins. No write is refused for an entry's
-    /// size, so a value can be megabytes, and digested afresh for every tag, fifty protected
-    /// strings of a million characters cost every tagged answer about sixty milliseconds and a
-    /// copy of each. So a tag costs by how many strings an entry holds and not by how long
+    /// it in place, the public surface pinned by `KeePassContractTests`. No write is refused for an
+    /// entry's size, so a value can be megabytes, and digested afresh for every tag, fifty
+    /// protected strings of a million characters cost every tagged answer about sixty milliseconds
+    /// and a copy of each. So a tag costs by how many strings an entry holds and not by how long
     /// they are, once somebody has been handed a tag over them. This changed what an entry's
     /// tag is made of, so every entry's tag changed once with it, which costs a client a `412`
     /// and a read. A group's tag is made as it was.
@@ -132,16 +132,16 @@ namespace KeePassGate.Bridge
     /// `StoredStrings`; a long value KeePass holds in the open is encoded a piece at a time,
     /// <see cref="Pieces"/>, with no second copy of it made.
     ///
-    /// **Whether a digest was already kept shows in how long a tag takes**, for a long value:
-    /// the first tag after KeePass puts a value in another object digests it, and the tags
-    /// after it do not. KeePass does that when the value changes, and also with the value
-    /// unchanged: when the database is locked and unlocked or closed and opened again, and
-    /// when a synchronize takes the entry. So a client that sees the value can tell from the
-    /// timing whether anybody was handed a tag over it since its object was last replaced,
-    /// which is about what other clients, the operator or KeePass did, and never about a
-    /// value. The operator's ruling of 2026-11-14 accepts that over a digest kept for each
-    /// client: the attachments' digests and KeePass's own count of a value's characters show
-    /// the same, and a value out of a caller's sight is never digested for that caller.
+    /// **Whether a digest was already kept shows in how long a tag takes**, for a long value: the
+    /// first tag after KeePass puts a value in another object digests it, and the tags after it do
+    /// not. KeePass does that when the value changes, and also with the value unchanged: when the
+    /// database is locked and unlocked or closed and opened again, when the operator accepts the
+    /// entry's dialog, and when a synchronize takes the entry. So a client that sees the value can
+    /// tell from the timing whether anybody was handed a tag over it since its object was last
+    /// replaced, which is about what other clients, the operator or KeePass did, and never about a
+    /// value. The operator's ruling of 2026-11-14 accepts that over a digest kept for each client:
+    /// the attachments' digests and KeePass's own count of a value's characters show the same, and
+    /// a value out of a caller's sight is never digested for that caller.
     /// </remarks>
     public sealed class NodeTags
     {

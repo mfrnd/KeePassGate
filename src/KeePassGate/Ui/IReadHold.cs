@@ -20,10 +20,9 @@ namespace KeePassGate.Ui
     /// the whole of a request that changes nothing, or a change's asking before its turn, each of
     /// which the router holds once so that all of those are read from one database. Nothing that
     /// waits belongs inside a hold, because KeePass's window waits with it: not the writer, not the
-    /// audit's pacing or its file, not a dialog, and not the network. **What the audit is given
-    /// inside a hold is queued**, as a line given on KeePass's own thread is, past the bound at
-    /// which a connection's line waits for room: `ControlUiThread.MayNotWait`. What is logged
-    /// anywhere is handed to the log's own writer, which nothing waits for.
+    /// audit's pacing or its file, not a dialog, and not the network. The router keeps the audit's
+    /// lines of a request decided inside a hold and hands them over after it. A line for the
+    /// plugin's log is handed to the log's own writer, which nothing waits for.
     /// </remarks>
     public interface IReadHold
     {
@@ -64,7 +63,7 @@ namespace KeePassGate.Ui
     /// A defect here rather than anything a caller or the operator did, so it is thrown as one, to
     /// be counted where the catch-alls count everything: waited out instead, it would hold
     /// KeePass's window for the length of the hold's limit and then fail anyway. Deliberately not
-    /// a `GateFailure`, which several filters take as an ordinary failure to read custom data.
+    /// a `GateFailure`, which several filters take as an ordinary failure to read the database.
     /// </remarks>
     [Serializable]
     public sealed class HoldMisused : Exception

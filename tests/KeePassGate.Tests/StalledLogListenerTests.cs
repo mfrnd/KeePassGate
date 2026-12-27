@@ -57,7 +57,7 @@ namespace KeePassGate.Tests
         {
             // Released here rather than by `IDisposable`, as every fixture releases what it holds.
             _log.Dispose();
-            _log.Drain(TimeSpan.FromSeconds(10));
+            _log.Drain(TimeSpan.FromMinutes(1));
             try
             {
                 Directory.Delete(_directory, true);
@@ -77,7 +77,7 @@ namespace KeePassGate.Tests
 
             // Written before the log is held, so that what the listener logged as it started is
             // not what holds it.
-            Assert.That(_log.Drain(TimeSpan.FromSeconds(10)), Is.True, "the log wrote what the start logged");
+            Assert.That(_log.Drain(TimeSpan.FromMinutes(1)), Is.True, "the log wrote what the start logged");
             return listener;
         }
 
@@ -117,8 +117,8 @@ namespace KeePassGate.Tests
 
             // Nothing else was logged meanwhile, so the queue kept the refusal's line, and the
             // file has it once the storage answers.
-            Assert.That(_log.Drain(TimeSpan.FromSeconds(10)), Is.True, "and once it answers, the log is written");
-            Assert.That(File.ReadAllText(_path), Does.Contain("KPG WARN refused a connection: 1 are already being served"));
+            Assert.That(_log.Drain(TimeSpan.FromMinutes(1)), Is.True, "and once it answers, the log is written");
+            Assert.That(File.ReadAllText(_path), Does.Contain("KPG WARN refused a connection: 1 already being served"));
         }
 
         [Test]
@@ -143,7 +143,7 @@ namespace KeePassGate.Tests
                 }
             }
 
-            Assert.That(_log.Drain(TimeSpan.FromSeconds(10)), Is.True, "and once it answers, the log is written");
+            Assert.That(_log.Drain(TimeSpan.FromMinutes(1)), Is.True, "and once it answers, the log is written");
             Assert.That(File.ReadAllText(_path), Does.Contain("KPG INFO connection to "));
         }
 

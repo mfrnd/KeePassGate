@@ -181,20 +181,12 @@ namespace KeePassGate.Host.Tests
             // nothing, which is worth being told about rather than carrying.
             var type = KeePassAssembly.GetType(KeePassContract.DatabaseSettingsFormTypeName, false);
 
-            var combo = type.GetField(
-                KeePassContract.DatabaseSettingsFormRecycleBinComboField,
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            var groups = type.GetField(
-                KeePassContract.DatabaseSettingsFormRecycleBinGroupsField,
-                BindingFlags.NonPublic | BindingFlags.Instance);
+            var combo = type.GetField("m_cmbRecycleBin", BindingFlags.NonPublic | BindingFlags.Instance);
+            var groups = type.GetField("m_dictRecycleBinGroups", BindingFlags.NonPublic | BindingFlags.Instance);
 
-            Assert.That(combo, Is.Not.Null,
-                KeePassContract.DatabaseSettingsFormRecycleBinComboField + " is gone, so that dialog no "
-                + "longer offers the choice the refusal exists for.");
+            Assert.That(combo, Is.Not.Null, "that dialog no longer offers the choice the refusal exists for");
             Assert.That(combo.FieldType, Is.EqualTo(typeof(ComboBox)));
-            Assert.That(groups, Is.Not.Null,
-                KeePassContract.DatabaseSettingsFormRecycleBinGroupsField + " is gone, so which item "
-                + "means which group is decided somewhere else now.");
+            Assert.That(groups, Is.Not.Null, "which item means which group is decided somewhere else now");
         }
 
         [Test]
@@ -275,6 +267,45 @@ namespace KeePassGate.Host.Tests
                 form.InitEx("note.txt", new byte[] { 1 });
                 Assert.That(field.GetValue(form), Is.EqualTo("note.txt"));
             }
+        }
+
+        [Test]
+        public void XML_Replace_still_names_its_database_and_replaces_from_inside_its_OK()
+        {
+            var form = typeof(KeePass.Forms.XmlReplaceForm);
+            var field = form.GetField(
+                KeePassContract.XmlReplaceFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(form.FullName, Is.EqualTo(KeePassContract.XmlReplaceFormTypeName));
+            Assert.That(field, Is.Not.Null, "Without this, no database is saved while the dialog is open.");
+            Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwDatabase)));
+
+            var pressed = form.GetMethod("OnBtnOK", BindingFlags.NonPublic | BindingFlags.Instance);
+            var replace = KeePassAssembly.GetType("KeePass.Util.XmlUtil", true).GetMethod(
+                "Replace", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(Calls(pressed, replace), Is.True,
+                "The replace no longer runs while the click is handled, so the refusal may have no reason left.");
+        }
+
+        [Test]
+        public void OTP_generator_settings_still_hold_a_copy_that_the_command_puts_back()
+        {
+            var form = typeof(KeePass.Forms.OtpGeneratorForm);
+            var field = form.GetField(
+                KeePassContract.OtpGeneratorFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(form.FullName, Is.EqualTo(KeePassContract.OtpGeneratorFormTypeName));
+            Assert.That(field, Is.Not.Null, "Without this, no entry is written while the dialog is open.");
+            Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwDatabase)));
+
+            var command = typeof(KeePass.Forms.MainForm).GetMethod(
+                "OnEntryOtpGenSettings", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.That(
+                Calls(command, typeof(KeePassLib.Collections.ProtectedStringDictionary).GetMethod("CloneDeep")),
+                Is.True, "The dialog is no longer handed a copy of the entry's strings.");
+            Assert.That(
+                Calls(command, typeof(KeePassLib.PwEntry).GetProperty("Strings").GetSetMethod()),
+                Is.True, "The copy is no longer put back.");
         }
 
         [Test]
@@ -1023,7 +1054,7 @@ namespace KeePassGate.Host.Tests
         /// Where a method's body holds this opcode with the other method as its operand.
         /// </summary>
         /// <remarks>
-        /// Scanned as <see cref="Calls"/> scans, and wrong only the way it can be.
+        /// Scanned as <see cref="Calls"/> scans, and wrong the way it can be.
         /// </remarks>
         private static System.Collections.Generic.List<int> Sites(MethodBase caller, MethodBase callee, byte opcode)
         {
@@ -1217,10 +1248,10 @@ namespace KeePassGate.Host.Tests
         public void The_main_window_still_says_when_it_has_blocked_itself()
         {
             // The window a write refuses behind. Answered from the count `UIBlockInteraction`
-            // keeps, which is what a save, an import and a synchronize raise: the save is held to
-            // it here, off the IL, and the other two in the next test. Asked of the shape rather
-            // than driven: blocking the window reaches `Enabled` on a main window that a test
-            // cannot build, and the count is only ever written by that one method.
+            // keeps, which both read, and which is what a save, an import and a synchronize raise:
+            // the save is held to it here, off the IL, and the other two in the next test. Asked of
+            // the shape rather than driven: blocking the window reaches `Enabled` on a main window
+            // that a test cannot build, and the count is only ever written by that one method.
             var method = typeof(MainForm).GetMethod(
                 KeePassContract.MainFormInteractionBlockedMethod, Type.EmptyTypes);
             var block = typeof(MainForm).GetMethod("UIBlockInteraction", new[] { typeof(bool) });
@@ -1232,6 +1263,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(method.ReturnType, Is.EqualTo(typeof(bool)));
             Assert.That(block, Is.Not.Null,
                 "what raises the answer is gone, so a save may no longer be what makes it true");
+            var count = typeof(MainForm).GetField("m_uUIBlocked", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(count, Is.Not.Null, "the count of what blocks the window is gone");
+            Assert.That(Reads(method, count) && Reads(block, count), Is.True, "the answer is no longer that count");
             Assert.That(save, Is.Not.Null, "the save the plugin names a database to is gone");
             Assert.That(saveAs, Is.Not.Null, "the save under another name is gone");
             Assert.That(Calls(save, block), Is.True,
@@ -1362,13 +1396,42 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_still_drops_a_lock_asked_for_while_its_interaction_is_blocked()
         {
-            // What `DroppedLocks` exists for: every save blocks it, the plugin's among them.
+            // The reason `WorkspaceLock` exists: every save blocks it, the plugin's among them.
             var locking = typeof(MainForm).GetMethod(nameof(MainForm.LockAllDocuments), Type.EmptyTypes);
 
             Assert.That(locking, Is.Not.Null);
-            Assert.That(Calls(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked))), Is.True,
+            var asked = Sites(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked)), 0x28);
+            Assert.That(asked, Has.Count.EqualTo(1),
                 "KeePass's lock no longer asks whether its interaction is blocked, so a lock during a save may "
-                + "no longer be dropped, and DroppedLocks may be locking twice");
+                + "no longer be dropped, and WorkspaceLock may be locking twice");
+
+            // The token's four bytes, a branch past the next instruction where the answer is no,
+            // 0x2C and 1, and the return, 0x2A.
+            Assert.That(
+                locking.GetMethodBody().GetILAsByteArray().Skip(asked[0] + 5).Take(3),
+                Is.EqualTo(new byte[] { 0x2C, 1, 0x2A }),
+                "KeePass's lock no longer returns where its interaction is blocked");
+        }
+
+        [Test]
+        public void KeePass_still_locks_at_the_deadlines_the_plugin_reads()
+        {
+            // `MainWindowLocking.TimeUp` compares what this tick compares, so a field renamed or
+            // filled another way leaves requests served until the database closes.
+            var tick = typeof(MainForm).GetMethod("OnTimerMainTick", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            Assert.That(tick, Is.Not.Null, "KeePass no longer has the tick it locks from");
+            foreach (var name in KeePassContract.MainFormLockDeadlineFields)
+            {
+                var field = typeof(MainForm).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+
+                Assert.That(field, Is.Not.Null, name + " is gone");
+                Assert.That(field.FieldType, Is.EqualTo(typeof(DateTime)), name);
+                Assert.That(Reads(tick, field), Is.True, "the tick no longer compares " + name);
+            }
+
+            Assert.That(Calls(tick, typeof(GlobalWindowManager).GetProperty("CanCloseAllWindows").GetGetMethod()), Is.True,
+                "the tick no longer asks whether every window can be closed");
         }
 
         [Test]
@@ -1405,9 +1468,9 @@ namespace KeePassGate.Host.Tests
         /// <remarks>
         /// The token after every call, virtual call and constructor call opcode in the body is
         /// resolved against its module.
-        /// The scan is byte by byte rather than instruction by instruction, so an operand that
-        /// happens to hold one of those opcodes resolves to something else or to nothing, and can
-        /// only ever fail to match rather than match wrongly.
+        /// The scan is byte by byte rather than instruction by instruction, so an operand can
+        /// be read as one of those opcodes: a match is a call but for the rare operand that also
+        /// spells the token, and no call is ever missed.
         /// </remarks>
         internal static bool Calls(MethodBase caller, MethodBase callee)
         {
@@ -1559,6 +1622,17 @@ namespace KeePassGate.Host.Tests
                     method => method.Name == KeePassContract.DatabaseMergeMethod),
                 Has.Length.EqualTo(2),
                 "a third way into a merge, which may not end in the one a read looks for");
+        }
+
+        [Test]
+        public void An_export_still_puts_a_copy_in_the_place_of_the_root_group_in_the_method_watched()
+        {
+            var export = KeePassContract.ExportMethod;
+
+            Assert.That(export, Is.Not.Null, "the export every other one ends in is gone");
+            Assert.That(
+                Calls(export, typeof(KeePassLib.PwDatabase).GetProperty("RootGroup").GetSetMethod()), Is.True,
+                "an export no longer replaces the root group in the method a read looks for");
         }
 
         [Test]

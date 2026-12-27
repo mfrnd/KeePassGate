@@ -93,6 +93,50 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_protected_title_is_read_and_left_protected_in_KeePass_s_memory()
+        {
+            // KeePass's own read of a protected string keeps the text and lets the protected bytes
+            // go, and the seal's dialog asks for every title of the tree.
+            var database = Tree();
+            var held = new ProtectedString(true, System.Text.Encoding.UTF8.GetBytes("a protected title"));
+            database.RootGroup.Entries.Single().Strings.Set(PwDefs.TitleField, held);
+
+            Assert.That(new DatabaseNodes(database).Held(null).Select(node => node.Title), Has.Member("a protected title"));
+
+            string text;
+            ProtectedBinary bytes;
+            Assert.That(StoredStrings.Found(held, out text, out bytes), Is.True);
+            Assert.That(bytes, Is.Not.Null, "KeePass still holds it as protected bytes");
+        }
+
+        [Test]
+        public void A_tree_in_which_an_identifier_recurs_below_itself_is_walked_to_its_end()
+        {
+            // KeePass repairs an identifier held twice at its next save, and until then a plugin or
+            // an import can leave an entry with the identifier of its own group.
+            using (var temporary = TemporaryDatabase.New())
+            {
+                var database = temporary.Database;
+                var store = new KdbxStore(database, GateVersion.Current, null);
+                StoreSeeds.Authority(store);
+                var group = new PwGroup(true, true, "a group", PwIcon.Folder);
+                database.RootGroup.AddGroup(group, true);
+                var same = Entry("its double");
+                same.Uuid = group.Uuid;
+                group.AddEntry(same, true);
+                StoreSeeds.TakeOff(store, IdOf(group.Uuid), "pf", "R");
+
+                using (var reading = store.Read())
+                {
+                    var tree = new DatabaseNodes(database).Tree(reading, StoredRules.Of(reading), database.RootGroup);
+
+                    Assert.That(tree.Below(IdOf(database.RootGroup.Uuid)), Is.EqualTo(new[] { IdOf(group.Uuid) }), "once");
+                    Assert.That(tree.Below(IdOf(group.Uuid)), Is.Empty, "and not below itself");
+                }
+            }
+        }
+
+        [Test]
         public void Nothing_of_the_plugin_s_store_is_walked_wherever_its_entries_sit()
         {
             // The vault hides the store as it hides the bin, `STORE.md` §633: its group and the

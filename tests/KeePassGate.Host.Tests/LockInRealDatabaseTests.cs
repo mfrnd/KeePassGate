@@ -66,7 +66,7 @@ namespace KeePassGate.Host.Tests
         {
             var target = _targets.Current().Single();
 
-            Assert.That(target.IsLocked, Is.False);
+            Assert.That(target, Is.Not.InstanceOf<LockedTarget>());
             Assert.That(target.Authority, Is.Not.Null);
         }
 
@@ -105,6 +105,83 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_database_whose_authority_is_gone_is_not_logged_as_one_whose_authority_was_retired()
+        {
+            // An earlier authority's retirement holds the store key, so the store stays whole
+            // without the authority that was served, which nobody retired.
+            var authorities = DatabaseAuthority.Of(_database.Database, _log);
+            Assert.That(authorities.Delete().Succeeded, Is.True);
+            Assert.That(authorities.Create().Succeeded, Is.True);
+            Assert.That(_targets.Current().Single().Authority, Is.Not.Null);
+
+            DeleteForGood(Entry(StoreKinds.Authority));
+
+            Assert.That(_targets.Current(), Is.Empty);
+            Assert.That(_log.Warnings, Has.Some.Contains("stopped serving").And.Contains("it holds no authority now"));
+        }
+
+        [Test]
+        public void A_lock_or_a_close_of_one_of_two_databases_at_one_path_is_about_the_one_that_closed(
+            [Values] bool locks, [Values] bool served)
+        {
+            // A Save As onto another open database's file leaves both documents at its path.
+            using (var other = TemporaryDatabase.New())
+            {
+                if (served)
+                {
+                    Assert.That(DatabaseAuthority.Of(other.Database, _log).Create().Succeeded, Is.True);
+                }
+
+                other.Database.SaveAs(IOConnectionInfo.FromPath(_database.Path), true, null);
+                _open.Add(other.Database);
+                var targets = _targets.Current();
+                Assert.That(targets, Has.Count.EqualTo(served ? 2 : 1));
+
+                other.Database.Close();
+                _open.Remove(other.Database);
+
+                var closed = targets.Skip(1).Select(target => target.DatabaseId).ToList();
+                if (locks)
+                {
+                    Assert.That(_targets.Lock(_database.Path), Is.EqualTo(served));
+                    Assert.That(_log.Infos.Last(), Does.StartWith(served
+                        ? "locked, answering with the responder: " + CertificateDigest.Shorten(closed[0])
+                        : "locked, but nothing was being served for it"));
+                }
+                else
+                {
+                    Assert.That(_targets.Forget(_database.Path), Is.EqualTo(closed));
+                }
+
+                Assert.That(targets[0].Unavailable, Is.Null, "a request under way on the open one is answered");
+                Assert.That(_targets.Current().Single().DatabaseId, Is.EqualTo(targets[0].DatabaseId),
+                    "the path answers for the document that is open while one is");
+            }
+        }
+
+        [Test]
+        public void A_connection_that_came_before_KeePass_announced_the_open_is_served_on()
+        {
+            // KeePass puts a database into its document and asks questions of its own before it
+            // announces the open, and reads are served meanwhile. The announcement let go of what
+            // such a connection reads through, and it was answered `503 locked`.
+            var before = _targets.Current().Single();
+            Assume.That(before.Unavailable, Is.Null);
+
+            Assert.That(_targets.Unlock(_database.Path), Is.Empty);
+
+            Assert.That(before.Unavailable, Is.Null);
+        }
+
+        [Test]
+        public void A_lock_of_a_database_nothing_was_served_for_is_logged_without_the_secrets_of_its_URL()
+        {
+            _targets.Lock("https://name:not-a-real-password@dav.invalid/folder/other.kdbx?token=not/a-real-token");
+
+            Assert.That(_log.Infos.Last(), Does.EndWith("nothing was being served for it: other.kdbx"));
+        }
+
+        [Test]
         public void A_served_database_whose_key_carrier_goes_answers_nothing_once_closed_and_opened_again()
         {
             Assume.That(_targets.Current(), Has.Count.EqualTo(1));
@@ -134,6 +211,39 @@ namespace KeePassGate.Host.Tests
             var store = Store();
             StoreSeeds.Retire(store, served);
             DeleteForGood(Entry(StoreKinds.Head));
+            Assume.That(State(store), Is.EqualTo(StoreState.Stopped));
+
+            Assert.That(_targets.Current(), Is.Empty);
+        }
+
+        [Test]
+        public void A_retirement_that_arrives_once_the_store_s_word_is_answered_ends_the_answer()
+        {
+            // The other order: the store stops first, a connection is answered its word, and the
+            // retirement comes after, with the store in the same state and nothing else changed.
+            var served = _targets.Current().Single().DatabaseId;
+            var store = Store();
+            byte[] key;
+            using (var reading = store.Read())
+            {
+                key = (byte[])reading.InForce.Key.Bytes.Clone();
+            }
+
+            // A second authority carries the store key on once the authority served is gone.
+            var original = Entry(StoreKinds.Authority);
+            StoreSeeds.Damaged(store);
+            DeleteForGood(original);
+            DeleteForGood(Entry(StoreKinds.Head));
+            Assume.That(State(store), Is.EqualTo(StoreState.Stopped));
+            Assume.That(_targets.Current().Single().Unavailable, Is.EqualTo("stopped"));
+
+            _database.RootGroup.AddEntry(
+                StoreEntries.Of(StoreComposer.Record(
+                    key,
+                    StoreKinds.Retired,
+                    "authority:" + served,
+                    StoreComposer.Content(("authority", served), ("storeKey", StoreComposer.HexOf(key))))),
+                true);
             Assume.That(State(store), Is.EqualTo(StoreState.Stopped));
 
             Assert.That(_targets.Current(), Is.Empty);
@@ -222,7 +332,7 @@ namespace KeePassGate.Host.Tests
 
             var after = _targets.Current().Single();
 
-            Assert.That(after.IsLocked, Is.True);
+            Assert.That(after, Is.InstanceOf<LockedTarget>());
             Assert.That(after.DatabaseId, Is.EqualTo(databaseId), "it is the same database, just locked");
             Assert.That(SniName.Matches(SniName.For(after.GateKey), gateKey), Is.True,
                 "the gate resolves names before any TLS work, so the gate key has to survive a lock");
@@ -429,6 +539,42 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_store_that_stops_between_reading_the_word_and_the_admission_is_answered_its_word()
+        {
+            using (var certificate = IssueAndAdmit())
+            {
+                var hold = new LockAfterFirstRead(() => DeleteForGood(Entry(StoreKinds.Head)));
+                using (var targets = new OpenDatabaseTargets(delegate { return _open; }, null, hold, _log))
+                using (var target = targets.Current().Single())
+                {
+                    var paired = ClientCredentials.For(certificate, target, _log);
+                    Assume.That(paired.IsPaired, Is.True);
+                    hold.Armed = true;
+
+                    Assert.That(ClientCredentials.For(certificate, target, _log).UnavailableError, Is.EqualTo("stopped"));
+                }
+            }
+        }
+
+        [Test]
+        public void A_client_judged_again_as_its_store_stops_is_answered_the_store_s_word()
+        {
+            using (var certificate = IssueAndAdmit())
+            {
+                var hold = new LockAfterFirstRead(() => DeleteForGood(Entry(StoreKinds.Head)));
+                using (var targets = new OpenDatabaseTargets(delegate { return _open; }, null, hold, _log))
+                using (var target = targets.Current().Single())
+                {
+                    var paired = ClientCredentials.For(certificate, target, _log);
+                    Assume.That(paired.IsPaired, Is.True);
+                    hold.Armed = true;
+
+                    Assert.That(ClientCredentials.Again(paired, target, _log).UnavailableError, Is.EqualTo("stopped"));
+                }
+            }
+        }
+
+        [Test]
         public void A_database_opened_again_is_served_as_itself_before_the_unlock_is_announced()
         {
             // KeePass opens the file into its document and asks its own questions before it raises
@@ -446,7 +592,7 @@ namespace KeePassGate.Host.Tests
 
             using (var target = targets[0])
             {
-                Assert.That(target.IsLocked, Is.False, "the database it is, rather than the responder it was");
+                Assert.That(target, Is.Not.InstanceOf<LockedTarget>(), "the database it is, rather than the responder it was");
             }
 
             Assert.That(_targets.Unlock(_database.Path), Is.Not.Empty, "and the unlock still lifts the lock");
@@ -458,13 +604,13 @@ namespace KeePassGate.Host.Tests
             using (var certificate = IssueAndAdmit())
             {
                 Lock();
-                Assume.That(_targets.Current().Single().IsLocked, Is.True);
+                Assume.That(_targets.Current().Single(), Is.InstanceOf<LockedTarget>());
 
                 Unlock();
 
                 var after = _targets.Current().Single();
 
-                Assert.That(after.IsLocked, Is.False);
+                Assert.That(after, Is.Not.InstanceOf<LockedTarget>());
                 Assert.That(after.Authority, Is.Not.Null);
                 Assert.That(ClientCredentials.For(certificate, after, _log).IsPaired, Is.True,
                     "the client that was admitted before the lock is admitted again after it");
@@ -518,7 +664,7 @@ namespace KeePassGate.Host.Tests
             Lock();
 
             var locked = _targets.Current().Single();
-            Assert.That(locked.IsLocked, Is.True);
+            Assert.That(locked, Is.InstanceOf<LockedTarget>());
             Assert.That(locked.Host, Is.Not.Null, "the lock answered with no responder at all");
             Assert.That(locked.Host.CertificateDer, Is.EqualTo(held), "the lock answered with a responder other than the one held");
         }
@@ -571,6 +717,7 @@ namespace KeePassGate.Host.Tests
         {
             var served = _targets.Current().Single().DatabaseId;
 
+            _database.Database.Close();
             _open.Clear();
 
             // Its authority, so that the connections still reading it are closed, as they are at a
@@ -598,6 +745,41 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_database_KeePass_is_about_to_lock_answers_locked_and_is_served_again_once_no_lock_is_due(bool undecided)
+        {
+            // Asked in every reading, so a request that arrived before the deadline is answered so
+            // at its turn, and nothing is left behind once somebody is back at the desk.
+            var due = false;
+            var writer = new DatabaseWriter(CurrentThread.Instance, database => { }, null, null, null) { LockDue = () => due };
+            using (var targets = new OpenDatabaseTargets(delegate { return _open; }, writer, _log))
+            {
+                if (undecided)
+                {
+                    new StoredAdmissions(_database.Database).HoldBack(HeldBackTarget.Undecided);
+                }
+
+                var target = targets.Current()[0];
+                var otherwise = undecided ? HeldBackTarget.Undecided : null;
+                Assert.That(target.Unavailable, Is.EqualTo(otherwise));
+
+                due = true;
+
+                Assert.That(target.Unavailable, Is.EqualTo("locked"), "at the turn of a request that arrived before");
+                Assert.That(targets.Current()[0].Unavailable, Is.EqualTo("locked"), "and as a request arrives");
+                if (!undecided)
+                {
+                    Assert.That(target.Asked(new[] { "ops" }).Served, Is.True, "a dialog that stands is left to the lock itself");
+                }
+
+                due = false;
+
+                Assert.That(target.Unavailable, Is.EqualTo(otherwise));
+                Assert.That(target.Asked(new[] { "ops" }).Word, Is.EqualTo(otherwise));
+            }
+        }
+
         [Test]
         public void A_connection_that_lands_between_the_close_and_the_lock_leaves_it_answering()
         {
@@ -619,7 +801,7 @@ namespace KeePassGate.Host.Tests
 
             var after = _targets.Current().Single();
 
-            Assert.That(after.IsLocked, Is.True);
+            Assert.That(after, Is.InstanceOf<LockedTarget>());
             Assert.That(after.DatabaseId, Is.EqualTo(databaseId), "it is the same database, just locked");
             Assert.That(after.Host, Is.Not.Null,
                 "without the responder a locked database cannot complete a handshake at all");
@@ -688,11 +870,16 @@ namespace KeePassGate.Host.Tests
                         _database.Database.Close();
                         open.Remove(_database.Database);
                         Assert.That(targets.Lock("C:\\invented\\Ideas.kdbx"), Is.True);
-                        Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
 
-                        var answering = targets.Current().Where(target => target.IsLocked).ToList();
-                        Assert.That(answering, Has.Count.EqualTo(1), "and the lock of the first still answers");
-                        Assert.That(answering[0].DatabaseId, Is.EqualTo(locked));
+                        other.Database.Close();
+                        open.Remove(other.Database);
+                        Assert.That(targets.Lock("C:\\invented\\ideas.kdbx"), Is.True);
+                        Assert.That(
+                            targets.Current().Count(target => target is LockedTarget), Is.EqualTo(2), "each lock answers for its own database");
+
+                        Assert.That(targets.Forget("C:\\invented\\ideas.kdbx"), Is.Not.Empty, "the other database closes");
+                        Assert.That(
+                            targets.Current().Single().DatabaseId, Is.EqualTo(locked), "and the lock of the first still answers");
                     }
                 }
             }
@@ -754,7 +941,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(_targets.Lock(moved), Is.True, "the lock is announced under the path it has now");
 
             var locked = _targets.Current().Single();
-            Assert.That(locked.IsLocked, Is.True);
+            Assert.That(locked, Is.InstanceOf<LockedTarget>());
             Assert.That(locked.DatabaseId, Is.EqualTo(databaseId));
         }
 
@@ -796,7 +983,7 @@ namespace KeePassGate.Host.Tests
                 _open.Remove(later.Database);
 
                 Assert.That(_targets.Lock(later.Path), Is.True);
-                Assert.That(_targets.Current().Count(target => target.IsLocked), Is.EqualTo(1),
+                Assert.That(_targets.Current().Count(target => target is LockedTarget), Is.EqualTo(1),
                     "a database locked before anybody connected answers 503 like any other");
             }
         }
@@ -947,13 +1134,18 @@ namespace KeePassGate.Host.Tests
 
         private sealed class RecordingLog : IGateLog
         {
+            public List<string> Infos { get; } = new List<string>();
+            public List<string> Warnings { get; } = new List<string>();
+
             public void Info(string message)
             {
+                Infos.Add(message);
                 TestContext.Out.WriteLine("INFO  " + message);
             }
 
             public void Warn(string message)
             {
+                Warnings.Add(message);
                 TestContext.Out.WriteLine("WARN  " + message);
             }
 

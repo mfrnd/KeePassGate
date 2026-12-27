@@ -558,10 +558,20 @@ client sees its connection end with no answer, `PAIRING.md` §308. The menu is o
 notification icon where the taskbar or its overflow shows it, and otherwise by posting the shell's
 message for a right press to the icon's window.
 
+**The lock under writes that never pause**, in `LiveLockUnderLoadTests`: KeePass set to lock after
+ten seconds without keyboard or mouse input to Windows, and two clients creating entries whose saves
+follow each other. KeePass compares its deadline once a second and not inside a save, so the title
+bar shows the lock only where the gate stopped answering at the deadline.
+
+**A menu command inside a save**, in `LiveMenuInsideASaveTests`: an entry deleted from a KeePass
+menu that was open as a client's write began to save a database of 40,000 entries. The write is
+answered as written, the title bar shows the deletion as unsaved, and the operator's save brings it
+into the file.
+
 **A Windows lock during a save**, in `LiveSessionLockTests`: KeePass set to lock when Windows does,
 and the message Windows sends when the session locks posted to KeePass the moment a write's save is
 seen to begin. KeePass drops a lock asked for while its interaction is blocked, and every save
-blocks it, so the write is answered, the plugin then makes the lock KeePass dropped, and the next
+blocks it, so the write is answered, the plugin makes the lock KeePass dropped, and the next
 client is told `503 locked`. Posted rather than locked, because locking the desktop would end the
 session the tests run in, and timed by the file the save writes first rather than by a wait,
 because how long a save takes is the machine's.

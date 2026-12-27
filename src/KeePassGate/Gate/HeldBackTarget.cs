@@ -63,7 +63,8 @@ namespace KeePassGate.Gate
         /// </summary>
         public static string Why(string word)
         {
-            return word == Undecided ? "several authorities stand and the operator has kept none"
+            return word == LockedTarget.Error ? "the database is locked or closed, or KeePass is about to lock"
+                : word == Undecided ? "several authorities stand and the operator has kept none"
                 : word == StoreWords.Frozen ? "the plugin's store has no room for its next write, and a compaction gives it none: " + word
                 : "the plugin's store holds the gate back: " + word;
         }
@@ -183,13 +184,13 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>Busy, for the same reason: what is held back is read anew.</summary>
-        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action audit)
+        public KeePassGate.Vault.VaultWrite GiveUp(string admissionKey, Action<bool> audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }
 
         /// <summary>Busy, for the same reason: what is held back is read anew.</summary>
-        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+        public KeePassGate.Vault.VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit)
         {
             return KeePassGate.Vault.VaultWrite.Busy(Reason);
         }
@@ -197,11 +198,6 @@ namespace KeePassGate.Gate
         public Vault.IVault Vault
         {
             get { return null; }
-        }
-
-        public bool IsLocked
-        {
-            get { return false; }
         }
 
         /// <summary>Never: every connection to a target held back is answered its word first.</summary>

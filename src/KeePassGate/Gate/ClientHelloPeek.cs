@@ -26,11 +26,6 @@ namespace KeePassGate.Gate
         {
             get { return _serverName; }
         }
-
-        public bool HasName
-        {
-            get { return !string.IsNullOrEmpty(_serverName); }
-        }
     }
 
     /// <summary>

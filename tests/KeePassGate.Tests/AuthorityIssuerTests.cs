@@ -57,9 +57,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Every_name_is_written_as_UTF8String()
         {
-            // UTF8String holds an underscore, which is the case that mattered: Windows wrote
-            // PrintableString, which cannot hold one, and switched to BMPString for it. RFC 5280
-            // section 4.1.2.4 allows either encoding.
+            // UTF8String holds an underscore, which PrintableString cannot. RFC 5280 section
+            // 4.1.2.4 allows either encoding.
             var host = _issuer.IssueHost(_authorityKey);
             var responder = _issuer.IssueResponder(_authorityKey);
             var client = _issuer.IssueClient(_authorityKey, "agent_fictitious", null);
@@ -111,7 +110,7 @@ namespace KeePassGate.Tests
         {
             // `CA.md` §207: every certificate carries a subject key identifier, the first method
             // of RFC 5280 section 4.2.1.2, the SHA-1 of the key's bits as the certificate holds
-            // them, which is how Windows computed them.
+            // them.
             foreach (var certificate in EveryCertificate())
             {
                 var written = X509ExtensionUtilities.GetSubjectKeyIdentifier(certificate);
@@ -151,12 +150,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_authority_named_in_PrintableString_still_issues_certificates_that_chain_to_it()
+        public void An_issuer_s_name_is_copied_rather_than_written_again()
         {
-            // How Windows wrote this plugin's authority before Bouncy Castle issued anything. A
-            // leaf whose issuer was written again as UTF8String would name a different sequence of
-            // bytes, which the pin, comparing bytes, does not match. Minted here, so that this
-            // outlives the seeded authority below.
+            // A leaf whose issuer was written again as UTF8String would name a different sequence
+            // of bytes from this authority's PrintableString, which the pin, comparing bytes, does
+            // not match.
             var printable = new Org.BouncyCastle.Asn1.X509.X509Name(
                 new[] { Org.BouncyCastle.Asn1.X509.X509Name.CN }, new[] { "KeePassGate authority" }, new PrintableNames());
             var written = Minted.Named(printable).Lasting(Now - TimeSpan.FromDays(1), Now + TimeSpan.FromDays(400))
@@ -173,32 +171,15 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void An_authority_Windows_wrote_still_issues_certificates_that_chain_to_it()
-        {
-            // The same, over the bytes Windows really wrote, for as long as they last: issued at a
-            // moment inside the seeded authority's life rather than at the real one, so that this
-            // tests what was written rather than the calendar.
-            var written = CertificateBlob.Load(SeededAuthority.Authority);
-            Assert.That(CommonNameType(written.Certificate.SubjectDN), Is.EqualTo(typeof(DerPrintableString)));
-
-            var client = new AuthorityIssuer(() => SeededAuthority.During).IssueClient(written, "agent-fictitious", null);
-            using (var leaf = client.Read())
-            using (var authority = written.Read())
-            {
-                Assert.That(client.Certificate.IssuerDN.GetEncoded(), Is.EqualTo(written.Certificate.SubjectDN.GetEncoded()));
-                Assert.That(AnchorPin.Chains(leaf, authority), Is.True);
-            }
-        }
-
-        [Test]
-        public void A_leaf_issued_by_a_clock_just_behind_its_authority_starts_when_the_authority_does()
+        [TestCase(false, TestName = "A_leaf_issued_by_a_clock_just_behind_its_authority_starts_when_the_authority_does")]
+        [TestCase(true, TestName = "A_leaf_issued_at_the_moment_its_authority_starts_is_issued_and_starts_then")]
+        public void A_leaf_starts_no_earlier_than_its_authority(bool atTheStart)
         {
             // A replica whose clock is behind the one that made the authority, by less than the
             // backdate. The backdated start would fall before the authority's own, which a reader
             // holding a chain's dates to nest would refuse, so it stops there.
-            var behind = new AuthorityIssuer(() => Now - TimeSpan.FromMinutes(1));
             var start = _authorityKey.Certificate.NotBefore;
+            var behind = new AuthorityIssuer(() => atTheStart ? start : Now - TimeSpan.FromMinutes(1));
 
             Assert.That(behind.IssueHost(_authorityKey).Certificate.NotBefore, Is.EqualTo(start));
             Assert.That(behind.IssueResponder(_authorityKey).Certificate.NotBefore, Is.EqualTo(start));
@@ -461,6 +442,8 @@ namespace KeePassGate.Tests
         public void A_space_inside_a_client_name_is_still_allowed()
         {
             Assert.That(AuthorityIssuer.IsUsableSubjectName("agent fictitious"), Is.True);
+            Assert.That(AuthorityIssuer.IsUsableSubjectName(new string('a', 64)), Is.True);
+            Assert.That(AuthorityIssuer.IsUsableSubjectName(new string('a', 65)), Is.False);
         }
 
         [Test]
@@ -575,8 +558,7 @@ namespace KeePassGate.Tests
         [TestCase("DEFAULT")]
         public void A_profile_name_that_could_not_travel_as_a_claim_is_refused(string profile)
         {
-            // `default` is the ACL's own word for a rule rather than a grant, so it is never a
-            // claim, whatever case it is written in.
+            // `default` is reserved, whatever case it is written in.
             Assert.Throws<ArgumentException>(() => _issuer.IssueClient(_authorityKey, "agent-fictitious", new[] { profile }));
         }
 
@@ -610,7 +592,7 @@ namespace KeePassGate.Tests
                 .ToArray();
         }
 
-        /// <summary>Every value in a name as a PrintableString, which is how Windows wrote this plugin's authority name.</summary>
+        /// <summary>Every value in a name as a PrintableString.</summary>
         private sealed class PrintableNames : Org.BouncyCastle.Asn1.X509.X509NameEntryConverter
         {
             public override Asn1Object GetConvertedValue(DerObjectIdentifier oid, string value)

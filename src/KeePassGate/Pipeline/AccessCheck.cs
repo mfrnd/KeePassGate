@@ -156,8 +156,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Whether this client may have what this scope covers at this node, written down only
-        /// when it may not.
+        /// Whether this client may have what this scope covers at this node, a refusal's line kept
+        /// after the request's decision, or only the turn that line would take.
         /// </summary>
         /// <remarks>
         /// **The question the handler of a change asks of the protected values inside a body the
@@ -180,28 +180,13 @@ namespace KeePassGate.Pipeline
         /// hold is left out of the question. A refusal asked of some profiles is written as the
         /// rules made it, without asking the removed ones, since restoring a removed profile
         /// changes nothing about what the profiles asked may do.
+        ///
+        /// **Not written for a case answered as the refusal is with nothing in it to refuse**, a
+        /// custom string the entry does not hold, so that the two are paced alike, `DESIGN.md`
+        /// §120: a line recording a refusal of a protected value where there was none would be
+        /// untrue.
         /// </remarks>
         /// <param name="profiles">The client's profiles to ask with, or null for all of them.</param>
-        public bool Reaches(
-            ClientIdentity client,
-            string operationId,
-            AclVerb verb,
-            AclReach reach,
-            IAclNode node,
-            IReadOnlyList<string> profiles)
-        {
-            return Reaches(client, operationId, verb, reach, node, profiles, null, true);
-        }
-
-        /// <summary>
-        /// The same, with a refusal's line kept after the request's decision rather than written,
-        /// or with only the turn that line would take kept.
-        /// </summary>
-        /// <remarks>
-        /// **Not written for a case answered as the refusal is with nothing in it to refuse**, a
-        /// string the entry does not hold, so that the two are paced alike, `DESIGN.md` §120: a
-        /// line recording a refusal of a protected value where there was none would be untrue.
-        /// </remarks>
         /// <param name="lines">
         /// Where a refusal's line is kept, or null to write it now. Never null where nothing is
         /// written, since a turn kept with no line is paid only where kept lines are written.
@@ -295,9 +280,12 @@ namespace KeePassGate.Pipeline
 
             AclDecision restored;
             var removed = Restoring(client, verb, reach, node, out restored);
-            if (removed == null && listed)
+            if (listed)
             {
-                removed = Restoring(client, AclVerb.List, reach, node, out restored);
+                AclDecision shown;
+                var also = Restoring(client, AclVerb.List, reach, node, out shown);
+                removed = removed == null || also == null ? removed ?? also : removed.Union(also).ToList();
+                restored = restored ?? shown;
             }
 
             Written(client, operationId, node, decision, removed, restored, null, lines, false);
@@ -418,7 +406,7 @@ namespace KeePassGate.Pipeline
         /// asked, because a certificate with no admission record has no profiles to ask with. But
         /// the operator who revokes a client opens this file to see whether it keeps trying, and a
         /// revoked client hammering the gate otherwise looked exactly like a client that stopped.
-        /// What is written is the key the Clients page revoked and the reason the credential check
+        /// The line names the certificate by its admission key and the reason the credential check
         /// gave, and no client key, since no record stands behind the certificate to carry it:
         /// `docs/audit.md` gives the reason it is not looked for. A caller that proved nothing, or
         /// proved it to another authority, names nobody the operator issued and is not written
@@ -461,7 +449,7 @@ namespace KeePassGate.Pipeline
         /// keeps up, and past the queue's bound the line waits for room first. A turn charged with
         /// nothing written waits for room the same way and queues nothing,
         /// <see cref="IGateAudit.WaitForRoom"/>, so a full queue holds the two alike. What this
-        /// thread runs for the two differs by the hand-off alone; what the hand-off costs, and
+        /// method runs for the two differs by the hand-off alone; what the hand-off costs, and
         /// what the scheduler does around it, `DESIGN.md` §120 states.
         /// </remarks>
         public void Write(DecisionLines lines)

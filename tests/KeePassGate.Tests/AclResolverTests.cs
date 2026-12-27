@@ -117,6 +117,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_question_reads_each_node_once_however_many_profiles_it_is_asked_for()
+        {
+            // Asked of every entry a listing walks, inside a single hold of KeePass's thread.
+            var root = TestNode.Root("root").Granting("reader", AclVerb.Read);
+            var node = root.Child("a group").Child("an entry");
+            var profiles = Enumerable.Range(1, 31).Select(index => "invented-" + index).Concat(Reader).ToList();
+
+            Assert.That(AclResolver.Permits(node, profiles, AclVerb.Read), Is.True);
+            Assert.That(root.Reads, Is.EqualTo(1));
+
+            Assert.That(AclResolver.DecideAny(node, profiles).Permitted, Is.True);
+            Assert.That(root.Reads, Is.EqualTo(3), "once for what may be made here, and once for the rest");
+        }
+
+        [Test]
         public void One_profile_being_stopped_does_not_stop_another()
         {
             // Each profile is walked on its own. Resolving them together would let the nearest rule
@@ -339,6 +354,7 @@ namespace KeePassGate.Tests
             var entry = TestNode.Root("root").Holding(Rules.Node(false, ("reader", "R"))).Child("an entry");
 
             Assert.That(AclResolver.Permits(entry, Reader, AclVerb.None), Is.False);
+            Assert.That(AclVerbs.IsGrantable((AclVerb)999), Is.False, "nor is a value that is no verb");
         }
 
         [Test]
@@ -353,6 +369,25 @@ namespace KeePassGate.Tests
             Assert.That(decision.Permitted, Is.False);
             Assert.That(decision.Reason, Does.Contain("deeper"));
             Assert.That(AclResolver.Arrives(looping, "reader").Count, Is.Zero);
+        }
+
+        [Test]
+        public void Nothing_is_created_beyond_the_reach_of_the_rule_that_allows_it()
+        {
+            var last = TestNode.Root("root").Granting("reader", AclVerb.Create, AclVerb.List);
+            for (var level = 2; level < AclResolver.MaxDepth; level++)
+            {
+                last = last.Child("a group");
+            }
+
+            Assert.That(AclResolver.Permits(last, Reader, AclVerb.Create), Is.True);
+
+            var made = last.Child("made in it");
+            Assert.That(AclResolver.Permits(made, Reader, AclVerb.List), Is.True);
+            Assert.That(AclResolver.Decide(made, Reader, AclVerb.Create).Reason, Does.Contain("deeper"));
+            Assert.That(
+                AclResolver.DecideAny(made, Reader).Grants.Single().Value, Is.EqualTo(new[] { AclVerb.List }),
+                "and a client asking what it may do there is told the same");
         }
 
         [Test]
@@ -431,6 +466,46 @@ namespace KeePassGate.Tests
             Assert.That(apart.Permitted, Is.False);
             Assert.That(apart.Reason, Is.EqualTo("rules here made apart do not all grant it"));
             Assert.That(apart.DecidedAt, Is.EqualTo("node"));
+
+            var scope = AclResolver.Decide(
+                root.Child("scope").Holding(Rules.Stored(("reader", "row:RA"), ("reader", "row:R"))),
+                Reader, AclVerb.Read, AclReach.Attachments);
+            Assert.That(scope.Reason, Is.EqualTo("rules here made apart do not all grant it"), "a switch alone differs");
+        }
+
+        [Test]
+        public void A_rule_a_copy_holds_and_another_took_off_is_named_where_a_refusal_comes_of_it()
+        {
+            // The walk goes past the row, and ends above the root or at a group that grants less
+            // or that grants it: the refusal is of the versions made apart each time, at the node
+            // whose tab shows them.
+            var root = TestNode.Root("root");
+            foreach (var above in new[] { root, root.Child("less").Granting("reader", AclVerb.List), root.Child("more").Granting("reader", AclVerb.Read) })
+            {
+                var node = above.Child("node").Holding(Rules.Stored(("reader", "row:R"), ("reader", "off:L")));
+
+                var decision = AclResolver.Decide(node.Child("an entry"), Reader, AclVerb.Read);
+
+                Assert.That(decision.Permitted, Is.False, above.Name);
+                Assert.That(decision.Reason, Is.EqualTo("rules here made apart do not all grant it"), above.Name);
+                Assert.That(decision.DecidedAt, Is.EqualTo("node"), above.Name);
+            }
+
+            var never = AclResolver.Decide(
+                root.Child("node").Holding(Rules.Stored(("reader", "row:R"), ("reader", "off:L"))), Reader, AclVerb.Delete);
+            Assert.That(never.Reason, Is.EqualTo("no rule anywhere grants it"), "a letter no copy's rule grants");
+        }
+
+        [Test]
+        public void A_profile_is_matched_exactly_as_it_is_written()
+        {
+            var node = TestNode.Root("root").Granting("reader", AclVerb.Read, AclVerb.List).Child("node").Holding(Rules.Stored(
+                ("Reader", "row:U"), (null, "sw:inherit READER=R reader=L")));
+
+            Assert.That(Letters(AclResolver.Arrives(node, "Reader")), Is.EqualTo("U"));
+            Assert.That(Letters(AclResolver.Arrives(node, "reader")), Is.EqualTo("L"), "cut to its own letters and no other's");
+            Assert.That(Letters(AclResolver.Arrives(node, "READER")), Is.Empty);
+            Assert.That(AclResolver.Above(node).Profiles, Is.EquivalentTo(new[] { "Reader", "reader" }));
         }
 
         [Test]

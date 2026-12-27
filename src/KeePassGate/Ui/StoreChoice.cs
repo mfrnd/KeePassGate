@@ -32,10 +32,10 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class StoreChoice
     {
-        private StoreChoice(IReadOnlyList<StoreOption> options, IReadOnlyList<string> listed, bool split, bool lastSeenKnown)
+        private StoreChoice(IReadOnlyList<StoreOption> options, bool split, bool lastSeenKnown)
         {
             Options = options;
-            Listed = listed;
+            Listed = options.Select(option => option.Name).ToList();
             Split = split;
             LastSeenKnown = lastSeenKnown;
         }
@@ -44,8 +44,8 @@ namespace KeePassGate.Ui
         public IReadOnlyList<StoreOption> Options { get; private set; }
 
         /// <summary>
-        /// The name of every key found, which is what an answer to this choice is about and what
-        /// the write of that answer is held to.
+        /// The name of the key of every store listed, which is what an answer to this choice is about
+        /// and what the write of that answer is held to.
         /// </summary>
         public IReadOnlyList<string> Listed { get; private set; }
 
@@ -101,7 +101,7 @@ namespace KeePassGate.Ui
             }
 
             var options = read.Select(option => option.With(seen)).ToList();
-            return new StoreChoice(options, reading.Found.Select(found => found.Name).ToList(), split, seen != null);
+            return new StoreChoice(options, split, seen != null);
         }
 
         /// <summary>The store under a key, as the keep of that key would leave it to be read.</summary>

@@ -83,8 +83,9 @@ namespace KeePassGate.Gate
 
         /// <summary>
         /// Why a record cannot be written right now, or null when one can. Checked before an
-        /// invitation is spent and before the operator is asked, so that the TAN wizard left open
-        /// on this database costs a pairing attempt rather than the invitation behind it.
+        /// invitation is spent and before the operator is asked, so that a TAN wizard or an XML
+        /// Replace dialog left open on this database costs a pairing attempt rather than the
+        /// invitation behind it.
         /// </summary>
         string AdmissionBlocked { get; }
 
@@ -129,7 +130,7 @@ namespace KeePassGate.Gate
         /// whether the admission is on disk. It is checked again inside the write, because the
         /// answer to <see cref="AdmissionBlocked"/> can change between asking and writing, and a
         /// pairing that cannot land its admission has to fail rather than hand over a certificate
-        /// nobody can see.
+        /// that opens nothing.
         /// </remarks>
         /// <param name="condition">
         /// Why the admission may not be written, or null when it may, asked of the store as
@@ -161,9 +162,10 @@ namespace KeePassGate.Gate
         /// <param name="audit">
         /// The audit line, written as <see cref="Admit"/> writes an admission's: once, by the write
         /// itself, whenever the record is left in force, saved and verified or saved and not
-        /// verified, and never otherwise. Null for no line.
+        /// verified, and never otherwise. Told whether the file was verified to hold the record.
+        /// Null for no line.
         /// </param>
-        VaultWrite GiveUp(string admissionKey, Action audit);
+        VaultWrite GiveUp(string admissionKey, Action<bool> audit);
 
         /// <summary>
         /// Writes the operator's standing answer to a client's renewals into the plugin's store,
@@ -179,7 +181,12 @@ namespace KeePassGate.Gate
         /// The identifiers of the standing versions of the client's answer that the reading before
         /// the dialog held, which the version written names and nothing else.
         /// </param>
-        VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown);
+        /// <param name="audit">
+        /// The audit line, written as <see cref="GiveUp"/> writes a certificate's: once, by the
+        /// write itself, whenever the answer is left in force, and never otherwise. Null for no
+        /// line.
+        /// </param>
+        VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit);
 
         /// <summary>
         /// What the API reads and changes, or null when there is nothing to reach.
@@ -190,17 +197,6 @@ namespace KeePassGate.Gate
         /// lock and nothing else.
         /// </remarks>
         IVault Vault { get; }
-
-        /// <summary>
-        /// Whether this database is locked, in which case it can answer a connection and do
-        /// nothing else.
-        /// </summary>
-        /// <remarks>
-        /// Asked rather than inferred. A locked database has no authority, so every caller is a
-        /// stranger anyway, but a stranger and a locked database deserve different answers: one is
-        /// told to pair and the other is told to wait. `PAIRING.md` §308.
-        /// </remarks>
-        bool IsLocked { get; }
 
         /// <summary>
         /// The word a connection to this database under this target's authority is answered

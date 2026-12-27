@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using KeePassGate.Gate;
 using KeePassGate.Pairing;
 using KeePassGate.Pipeline;
 using KeePassGate.Spec;
@@ -57,8 +56,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Every_refusal_that_is_worth_retrying_says_when_to_try_again()
         {
-            // RFC 9110 section 10.2.3. Decided here rather than at each of the four places that
-            // answer `503`, so that a client sees one behavior and a refusal added later cannot
+            // RFC 9110 section 10.2.3. Decided here rather than at each place that
+            // answers `503`, so that a client sees one behavior and a refusal added later cannot
             // be the one that forgets it.
             Assert.That(Write(503, HttpResponse.ErrorBody("busy"), false), Does.Contain("Retry-After: 2\r\n"));
             Assert.That(Write(503, HttpResponse.ErrorBody("locked"), false), Does.Contain("Retry-After: 2\r\n"));
@@ -80,7 +79,8 @@ namespace KeePassGate.Tests
         public void Every_refusal_that_is_worth_retrying_names_its_word_in_a_field_as_well()
         {
             // For the answer to a HEAD, which has no body to name it in: a client asking whether
-            // something was there told `busy` from `locked` by nothing, and waited out neither. A GET carries it too, since a HEAD carries the fields a GET would.
+            // something was there told `busy` from `locked` by nothing, and waited out neither. A
+            // GET carries it too, since a HEAD carries the fields a GET would.
             foreach (var word in new[] { "busy", "locked", "undecided" })
             {
                 foreach (var head in new[] { false, true })
@@ -161,9 +161,10 @@ namespace KeePassGate.Tests
             // `busy` that holds an approval, which is the longest of them.
             var held = Moments.Wire(new DateTimeOffset(2026, 11, 7, 10, 0, 0, TimeSpan.Zero));
             Fits("503 busy with heldUntil", 503, PairingHandler.HeldBody(held), null);
-            Fits("503 busy", 503, HttpResponse.ErrorBody("busy"), null);
-            Fits("503 locked", 503, HttpResponse.ErrorBody(LockedTarget.Error), null);
-            Fits("503 undecided", 503, HttpResponse.ErrorBody(HeldBackTarget.Undecided), null);
+            foreach (var word in UnavailableWordsTests.Sent())
+            {
+                Fits("503 " + word, 503, HttpResponse.ErrorBody(word), null);
+            }
 
             // What a read of a node is refused with. A `412` carries no tag: the node's tag goes
             // out on a read that is answered, and in the body of a write that landed.

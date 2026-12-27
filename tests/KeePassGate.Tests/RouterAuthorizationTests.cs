@@ -178,7 +178,7 @@ namespace KeePassGate.Tests
             ClientIdentity refused;
             using (var certificate = _minted.IssueClientToRead("agent-fictitious"))
             {
-                refused = ClientIdentity.Refused("d1e2f3", certificate, "this certificate has no admission record");
+                refused = ClientIdentity.Refused("d1e2f3", certificate, "no admission of this certificate is in force");
             }
 
             var context = Ask(refused);
@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             Assert.That(recorded.AdmissionKey, Is.EqualTo(refused.AdmissionKey));
             Assert.That(recorded.OperationId, Is.EqualTo("readEntry"));
             Assert.That(recorded.Node, Is.Null);
-            Assert.That(recorded.Reason, Is.EqualTo("this certificate has no admission record"));
+            Assert.That(recorded.Reason, Is.EqualTo("no admission of this certificate is in force"));
         }
 
         [Test]
@@ -453,6 +453,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_handler_that_fails_leaves_the_line_of_its_decision_behind()
+        {
+            // The rules permitted it and the operator is owed the line, whatever became of the
+            // answer.
+            var context = Context("GET", "/entries/7b1c", Paired("reader"), null);
+
+            Assert.Throws<InvalidOperationException>(
+                () => Moving(false, true, new InvalidOperationException("handler exploded")).Handle(context));
+
+            Assert.That(_audit.Entries.Single().Permitted, Is.True);
+        }
+
+        [Test]
         public void Neither_of_them_is_counted_against_the_plugin_as_a_defect()
         {
             // Through a whole conversation, because the incident is recorded above the router:
@@ -490,13 +503,13 @@ namespace KeePassGate.Tests
         /// A router over `readEntry` whose two reads of the tree can each be made to give up, so
         /// that a test can say which hop met a database that would not hold still.
         /// </summary>
-        private SpecRouter Moving(bool whileChoosing, bool whileHandling)
+        private SpecRouter Moving(bool whileChoosing, bool whileHandling, Exception handling = null)
         {
             OperationHandler handler = context =>
             {
                 if (whileHandling)
                 {
-                    throw Unsettled();
+                    throw handling ?? Unsettled();
                 }
 
                 _reached.Add("readEntry");
@@ -604,6 +617,7 @@ namespace KeePassGate.Tests
             var line = _audit.Entries.Single();
             Assert.That(line.OperationId, Is.EqualTo("updateEntry"));
             Assert.That(line.Permitted, Is.EqualTo(profile == "editor"));
+            Assert.That(_log.Warnings.Single().Message, Does.StartWith("updateEntry was answered busy: "));
         }
 
         [Test]
@@ -620,6 +634,7 @@ namespace KeePassGate.Tests
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("busy")));
             Assert.That(_reached, Is.Empty);
             Assert.That(_audit.Entries, Is.Empty);
+            Assert.That(_log.Warnings.Single().Message, Does.StartWith("updateEntry was answered busy: "));
         }
 
         /// <summary>A root granting `editor` the change and the removal both.</summary>
@@ -655,7 +670,7 @@ namespace KeePassGate.Tests
 
             var body = method == "PUT" ? "{\"title\":\"an invented title\"}" : null;
             var context = Context(method, "/entries/7b1c", client, body);
-            new ServedDatabase(vault).PutOn(context);
+            new ServedDatabase(vault, null, _log).PutOn(context);
 
             router.Handle(context);
             return context;

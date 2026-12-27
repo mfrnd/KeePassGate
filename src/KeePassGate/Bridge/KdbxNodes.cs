@@ -28,9 +28,8 @@ namespace KeePassGate.Bridge
     ///
     /// **Read on the connection's own thread, with KeePass's thread held still for the whole
     /// walk.** A walk is one read step however many levels it climbs. It raises nothing a retry
-    /// could take again, and it is held all the same: a lookup racing a rebalance misses a key
-    /// rather than throwing, so a walk over a tree in motion would get a wrong answer that nothing
-    /// sees.
+    /// could take again, and it is held all the same: a node KeePass moves between two levels of a
+    /// walk would be judged by a mix of two places, and nothing would see it.
     ///
     /// **The editor's nodes read the rules they are given**, those of the reading the tab read as
     /// it opened, and walk where they are asked, on KeePass's own thread.

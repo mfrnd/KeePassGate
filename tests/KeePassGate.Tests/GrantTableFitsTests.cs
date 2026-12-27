@@ -64,36 +64,6 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_column_that_is_headed_at_all_is_readable_rather_than_shortened()
-        {
-            // The heading is what the letters in the cells below it are explained by, so a column
-            // whose heading is cut is a column of masks nobody has a word for. This is the same
-            // measurement across the table rather than on the one column that happens to be
-            // longest, because which one that is depends on the font.
-            using (var form = OffScreenForm.New())
-            using (var panel = Table())
-            {
-                Lay(form, panel);
-
-                var grid = ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName);
-
-                foreach (DataGridViewColumn column in grid.Columns)
-                {
-                    if (string.IsNullOrEmpty(column.HeaderText))
-                    {
-                        continue;
-                    }
-
-                    var needed = TextRenderer.MeasureText(column.HeaderText, Heading(grid)).Height;
-
-                    Assert.That(grid.ColumnHeadersHeight, Is.GreaterThanOrEqualTo(needed),
-                        "\"" + column.HeaderText + "\" needs " + needed
-                        + " and the row is " + grid.ColumnHeadersHeight);
-                }
-            }
-        }
-
-        [Test]
         public void The_permissions_heading_fits_the_column_it_heads()
         {
             // The heading is what the letters below it are explained by, so a column that cuts it

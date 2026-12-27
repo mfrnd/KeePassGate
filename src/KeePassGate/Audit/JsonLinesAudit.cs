@@ -20,10 +20,11 @@ namespace KeePassGate.Audit
     /// read it.
     ///
     /// **A failed write is reported, never fatal.** A full disk, a file somebody opened
-    /// exclusively, a directory that has gone away: none of those may stop the gate answering,
-    /// because a plugin that refused every request when it could not write a log would be a denial
-    /// of service anybody could arrange. A failure is logged when it begins and the decisions it
-    /// costs are counted, so one broken path does not turn into a line of noise per request.
+    /// exclusively, a drive that has gone away: none of those may stop the gate answering, because
+    /// a plugin that refused every request when it could not write a log would be a denial of
+    /// service anybody could arrange. A failure is logged when it begins and the decisions it costs
+    /// are counted, so one broken path does not turn into a line of noise per request. A directory
+    /// somebody deleted is made again, and the file begins anew with nothing reported.
     ///
     /// **And the end of a failure is logged too, because not every failure lasts.** A program
     /// reading the file without letting anybody write to it stops every append for exactly as long
@@ -31,7 +32,7 @@ namespace KeePassGate.Audit
     /// failure states how many decisions went unrecorded in between, and the next failure is
     /// reported in its turn rather than lost behind the first: reporting only ever once claimed
     /// that nothing would be recorded from then on, which was false as soon as the reader let go,
-    /// and it left a later failure that did last, a full disk or a directory taken away, with
+    /// and it left a later failure that did last, a full disk or a drive taken away, with
     /// nothing reported at all. The same holds for setting the file aside.
     ///
     /// **It rolls at a size rather than growing without end.** One previous file is kept, which is
@@ -54,7 +55,7 @@ namespace KeePassGate.Audit
     ///
     /// **It asks for the right to append and no other**, so it goes on working on a file an
     /// administrator has made append only, where it can no longer set the file aside. See
-    /// <see cref="Append"/>. That is an arrangement it works under rather than a protection it
+    /// `PluginFiles.Append`. That is an arrangement it works under rather than a protection it
     /// gives, since code running as the user is conceded throughout. **And it sets the file aside
     /// only where the ACLs let it, whatever privileges the account holds**, which
     /// `PluginFiles.SetAside` is about.
@@ -77,7 +78,7 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// Checked before each pass of the writer, which appends every line waiting at once, so a
         /// file set aside has passed this by at most the lines of a pass, <see cref="QueueBound"/>
-        /// at most, which are well under a megabyte.
+        /// at most.
         /// </remarks>
         public const long RollAt = 8 * 1024 * 1024;
 
@@ -93,11 +94,12 @@ namespace KeePassGate.Audit
         /// held to it is a line already answered that a crash would lose: the bound is what that
         /// cost is counted in. A thousand is the burst a single client is allowed at once,
         /// `DecisionPace.Burst`, so a client spending its whole burst against a writer that has
-        /// stopped meets the bound and goes no further, and a thousand lines are well under a
-        /// megabyte. The queue is made with room for that many, so that a line added below the
-        /// bound never grows it.
+        /// stopped meets the bound and goes no further. The queue is made with room for that many,
+        /// so that a line added below the bound never grows it.
         /// </remarks>
         public const int QueueBound = 1000;
+
+        private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
         private readonly string _path;
         private readonly IGateLog _log;
@@ -156,7 +158,7 @@ namespace KeePassGate.Audit
         /// </param>
         /// <param name="mayNotWait">
         /// Whether the thread recording a line may not wait for room, which is true of KeePass's
-        /// own thread and of a thread holding it still, or null when every thread may.
+        /// own thread, or null when every thread may.
         /// </param>
         public JsonLinesAudit(string path, IGateLog log, GateIncidents incidents, Func<bool> mayNotWait)
         {
@@ -350,9 +352,9 @@ namespace KeePassGate.Audit
         /// whether that came.
         /// </summary>
         /// <remarks>
-        /// For KeePass exiting, the one moment its thread waits for this file, and only briefly:
-        /// `PluginFiles.ExitWait` states for how long and why. An audit that keeps nothing has no
-        /// writer, and nothing to wait for.
+        /// For the plugin's unload, the one moment KeePass's thread waits for this file, and only
+        /// briefly: `PluginFiles.ExitWait` states for how long and why. An audit that keeps nothing
+        /// has no writer, and nothing to wait for.
         /// </remarks>
         internal bool Drain(TimeSpan within)
         {
@@ -434,7 +436,7 @@ namespace KeePassGate.Audit
 
             try
             {
-                Roll();
+                PluginFiles.SetAside(_path, RollAt);
 
                 if (_rollReported)
                 {
@@ -471,7 +473,7 @@ namespace KeePassGate.Audit
                 var torn = _reported
                     ? PluginFiles.EndsInsideLine(_path, true)
                     : !_appended && PluginFiles.EndsInsideLine(_path, false);
-                Append(torn ? Environment.NewLine + whole : whole);
+                PluginFiles.Append(_path, Utf8.GetBytes(torn ? Environment.NewLine + whole : whole));
             }
             catch (Exception error) when (Expected.OfStorage(error))
             {
@@ -495,8 +497,8 @@ namespace KeePassGate.Audit
                 // lets go of it. Stated with what it cost, and the next failure is reported in
                 // its own turn rather than swallowed by this failure.
                 _reported = false;
-                _log.Warn("the audit at " + _path + " is being written again, and " +
-                          Decisions(_unrecorded) + " made while it could not be are not in it");
+                _log.Warn("the audit at " + _path + " is being written again, and lacks " +
+                          Decisions(_unrecorded) + " made while it could not be");
                 _unrecorded = 0;
             }
         }
@@ -511,15 +513,15 @@ namespace KeePassGate.Audit
         /// and the audit is the only place that records it. A client absent from the answer made no
         /// request the two files still hold, which is not the same as never having connected, and
         /// whatever shows this states as much. Asked by admission key, the certificate a record
-        /// admits, so every line naming a certificate under `admissionKey` is a request that
-        /// certificate made, but the operator's revocation, which names the certificate it took
-        /// away; nothing asks this about a certificate no longer admitted, so that line never
-        /// stands in for a request. A pairing names its certificate under `issued`, so a
-        /// certificate is last seen by its first request.
+        /// admits, so a line naming a certificate under `admissionKey` is a request that
+        /// certificate made, unless its `operation` is null: the operator's revocation is no
+        /// request, and another copy of the database can still admit the certificate it names. A
+        /// pairing names its certificate under `issued`, so a certificate is last seen by its first
+        /// request.
         ///
         /// **Cheap because what it reads is bounded**, which is what makes reading on the user
         /// interface thread acceptable: the last <see cref="RollAt"/> of each file at most, whole
-        /// lines only, read once, line by line, with the two members this needs found by position
+        /// lines only, read once, line by line, with the members this needs found by position
         /// rather than by parsing the line. `at` is always the first member and `admissionKey` is
         /// always written, so neither search can be fooled by anything a node or a reason could
         /// hold: both are this plugin's own text. A line whose `admissionKey` is null, a pairing's,
@@ -607,6 +609,7 @@ namespace KeePassGate.Audit
 
         private const string AtMember = "{\"at\":\"";
         private const string AdmissionKeyMember = "\"admissionKey\":\"";
+        private const string NoOperation = "\"operation\":null";
 
         private static void Seen(string line, HashSet<string> wanted, IDictionary<string, DateTimeOffset> seen)
         {
@@ -616,7 +619,7 @@ namespace KeePassGate.Audit
             }
 
             var member = line.IndexOf(AdmissionKeyMember, StringComparison.Ordinal);
-            if (member < 0)
+            if (member < 0 || line.IndexOf(NoOperation, member, StringComparison.Ordinal) >= 0)
             {
                 return;
             }
@@ -651,43 +654,6 @@ namespace KeePassGate.Audit
             {
                 seen[key] = at;
             }
-        }
-
-        /// <summary>Adds text to the end of the file, asking for the right to append and no other.</summary>
-        /// <remarks>
-        /// **So that it works on a file an administrator has made append only.** Such a file gives
-        /// the account KeePass runs as the right to append and nothing else, beside the two rights
-        /// Windows asks for on every open, synchronize and read attributes. `File.AppendAllText`,
-        /// which this used, opens with `FileAccess.Write`, every write right at once: on that file
-        /// it was refused, and every decision went unrecorded for as long as the plugin ran. A
-        /// stream asking for `FileSystemRights.AppendData` alone is let in, and writes at the end.
-        /// Measured on .NET Framework 4.8 and pinned by
-        /// `A_file_that_allows_only_appending_refuses_AppendAllText_and_takes_the_append_right_alone`.
-        ///
-        /// It asks for no more on an ordinary file either, since appending is all this does. The
-        /// file is shared for reading, as `File.AppendAllText` shared it, so that whatever follows
-        /// the log can go on reading it.
-        /// </remarks>
-        private void Append(string text)
-        {
-            var bytes = new UTF8Encoding(false).GetBytes(text);
-
-            using (var stream = new FileStream(
-                       _path, FileMode.Append, FileSystemRights.AppendData, FileShare.Read, 4096, FileOptions.None))
-            {
-                stream.Write(bytes, 0, bytes.Length);
-            }
-        }
-
-        private void Roll()
-        {
-            var file = new FileInfo(_path);
-            if (!file.Exists || file.Length < RollAt)
-            {
-                return;
-            }
-
-            PluginFiles.SetAside(_path);
         }
 
         private static string Decisions(int count)

@@ -58,10 +58,11 @@ namespace KeePassGate.Host.Tests
         public void An_entry_made_under_a_create_key_carries_the_identifier_into_the_file()
         {
             var uuid = CreateKey.Uuid(Client, Fresh);
+            _database.Database.DeletedObjects.Add(new PwDeletedObject(new PwUuid(true), DateTime.UtcNow));
 
             var write = Create(_vault.RootAlias, uuid);
 
-            Assert.That(write.Ok, Is.True, write.Reason);
+            Assert.That(write.Ok, Is.True, write.Reason + ", with the deletion of another node recorded");
             Assert.That(write.Uuid, Is.EqualTo(uuid), "answered as KeePass writes an identifier");
             Assert.That(write.Uuid, Is.EqualTo("A9C669ABDFBABA859215C4416AB40CAA"), "the value the client is held to");
 

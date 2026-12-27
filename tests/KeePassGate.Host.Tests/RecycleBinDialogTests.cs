@@ -18,9 +18,7 @@ namespace KeePassGate.Host.Tests
     /// The recycle bin against the one dialog that holds a copy of which group it is.
     /// </summary>
     /// <remarks>
-    /// `SnapshotHazardTests` establishes that KeePass's database settings dialog copies no custom
-    /// data, which is what makes the KPG tab's own buttons safe on it. That is true and it is not
-    /// the whole of what that dialog writes back: it also fills its recycle bin combo from
+    /// KeePass's database settings dialog fills its recycle bin combo from
     /// `RecycleBinUuid` when it loads and writes the choice back on OK. A database with no bin
     /// therefore has that dialog holding "none", and a removal that makes the first bin underneath
     /// one is undone by its OK, leaving what the removal moved in an ordinary group under the root
@@ -268,8 +266,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_settings_dialog_holds_no_node()
         {
-            // It carries no node's custom data, so it is not one of the dialogs whose OK puts a
-            // node back; what it does copy, the recycle bin choice, is asked about separately.
+            // It is not one of the dialogs whose OK puts a node back; what it does copy, the
+            // recycle bin choice, is asked about separately.
             var entry = new PwEntry(true, true);
             _database.RootGroup.AddEntry(entry, true);
 
@@ -277,7 +275,7 @@ namespace KeePassGate.Host.Tests
             {
                 Assert.That(_dialogs.Blocking(entry), Is.Null, "it copies no entry, so it blocks no write to an entry");
                 Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null,
-                    "and it copies no node's custom data, so it blocks no write to a node either");
+                    "nor any group, so it blocks no write to a group either");
             }
         }
 

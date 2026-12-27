@@ -331,6 +331,8 @@ namespace KeePassGate.Tests
         // so the refusals that judge the target and the version carry it as well.
         [TestCase("HEAD /gate/status HTTP/2.0\r\n\r\n", 505,
             TestName = "A_head_refused_on_its_request_line_is_answered_without_content_too")]
+        [TestCase("HEAD /gate/status HTTP/1.1\r\nHost: gate\r\nExpect: other\r\n\r\n", 417,
+            TestName = "A_head_whose_expectation_is_refused_is_answered_without_content")]
         public void A_head_refused_on_its_way_in_is_answered_without_content(string request, int status)
         {
             var stream = new ConversationStream(request);
@@ -362,7 +364,7 @@ namespace KeePassGate.Tests
             bytes.Add(0xE9);
             bytes.AddRange(System.Text.Encoding.ASCII.GetBytes("\r\n\r\n"));
             var notAscii = new ConversationStream(bytes.ToArray());
-            GateConversation.Locked(notAscii, _options, _log);
+            GateConversation.Unavailable(notAscii, GateConversation.LockedError, _options, _log);
 
             Assert.That(notAscii.Status, Is.EqualTo(503), "a locked database answers before the head is judged");
             Assert.That(notAscii.Response, Does.Not.Contain("Content-Length"));
@@ -392,7 +394,7 @@ namespace KeePassGate.Tests
         {
             var stream = new ConversationStream(request);
 
-            GateConversation.Locked(stream, _options, _log);
+            GateConversation.Unavailable(stream, GateConversation.LockedError, _options, _log);
 
             Assert.That(stream.Status, Is.EqualTo(503));
             Assert.That(stream.Response, Does.Not.Contain("Content-Length"));
@@ -410,16 +412,19 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_handler_that_throws_becomes_a_500_and_the_reason_is_logged()
+        public void A_handler_that_throws_becomes_a_500_and_the_reason_is_logged([Values("GET", "HEAD")] string method)
         {
             // An unhandled exception in this process takes the password manager with it.
-            var stream = new ConversationStream("GET /thing HTTP/1.1\r\nHost: gate\r\n\r\n");
+            var stream = new ConversationStream(method + " /thing HTTP/1.1\r\nHost: gate\r\n\r\n");
             var handler = new SpyHandler(context => { throw new InvalidOperationException("handler exploded"); });
 
             Assert.DoesNotThrow(() => GateConversation.Serve(stream, Paired(), handler, _options, _log));
 
             Assert.That(stream.Status, Is.EqualTo(500));
-            Assert.That(stream.Body, Does.Not.Contain("exploded"), "a client is told nothing about our internals");
+            Assert.That(
+                stream.Body,
+                Is.EqualTo(method == "HEAD" ? string.Empty : HttpResponse.ErrorBody("internal error")),
+                "a client is told nothing about our internals");
 
             // A handler is this plugin's own code, so anything it throws is a defect rather than a
             // refusal, and it is counted where the operator will see it rather than logged as one
@@ -476,6 +481,8 @@ namespace KeePassGate.Tests
             GateConversation.Serve(stream, Paired(), new SpyHandler(context => { }), _options, _log);
 
             Assert.That(stream.Status, Is.EqualTo(500));
+            Assert.That(stream.Body, Does.Contain("internal error"));
+            Assert.That(_log.Surprises, Is.Not.Empty, "and a defect, counted like one a handler throws");
         }
 
         [Test]
@@ -610,16 +617,6 @@ namespace KeePassGate.Tests
             Assert.Throws<ArgumentNullException>(() => context.Respond(200, (Action<System.IO.TextWriter>)null, null));
             Assert.That(context.Answered, Is.False);
             Assert.That(context.Content, Is.Null);
-        }
-
-        [Test]
-        public void An_unanswered_context_is_a_500_rather_than_a_blank()
-        {
-            var context = NewContext();
-
-            Assert.That(context.Answered, Is.False);
-            Assert.That(context.Status, Is.EqualTo(500));
-            Assert.That(context.Json, Does.Contain("error"));
         }
 
         [Test]

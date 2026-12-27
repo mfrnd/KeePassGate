@@ -162,6 +162,10 @@ namespace KeePassGate.Host.Tests
                 var written = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, null)
                     .WriteAdmission(database.Database, admission);
                 Assert.That(written.Ok, Is.True, "the pairing was written: " + written.Reason);
+                using (var reading = new KdbxStore(database.Database, GateVersion.Current, null).Read())
+                {
+                    Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EquivalentTo(profiles), "and its profiles with it");
+                }
 
                 if (withAnswer)
                 {
@@ -315,6 +319,31 @@ namespace KeePassGate.Host.Tests
 
                     Assert.That(held.Admission(CertificateDigest.Of(_client)), Is.Null);
                 }
+            }
+        }
+
+        [Test]
+        public void A_connection_held_across_a_synchronize_with_nothing_new_keeps_its_admission()
+        {
+            // KeePass's merge takes the other copy of an entry whose time is the same, and with it
+            // other objects holding the same text. The database is opened from its file first,
+            // whose times are whole seconds.
+            _admissions.Write(AdmissionRecord.For(_client, DateTimeOffset.UtcNow, new[] { "ops" }, StoredAdmissions.AnyIssuer));
+            _database.SaveCloseAndReopen();
+
+            var databases = new[] { _database.Database }.ToList();
+            using (var targets = new OpenDatabaseTargets(delegate { return databases; }, NullGateLog.Instance))
+            using (var held = targets.Current().Single())
+            {
+                Assume.That(held.Admission(CertificateDigest.Of(_client)), Is.Not.Null);
+
+                _database.ReadTheFile(file =>
+                {
+                    _database.Database.MergeIn(file, KeePassLib.PwMergeMethod.Synchronize, null);
+                    return true;
+                });
+
+                Assert.That(held.Admission(CertificateDigest.Of(_client)), Is.Not.Null);
             }
         }
 

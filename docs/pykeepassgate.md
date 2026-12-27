@@ -256,10 +256,11 @@ private key kept for a certificate nobody accepts protects nothing. Pairing agai
 back, into the same place. Revoking a client on the Clients page is another act, the operator's:
 it refuses every certificate the client holds.
 
-When the gate does not confirm it, nothing is removed. `not saved` means the change was taken
-back out and this client is still admitted, so running `revoke` again is safe. `not verified` means
-KeePass holds the change in memory and may not have it in the file, so the certificate is
-already refused, `status` states so, and what the file keeps is the operator's to settle.
+When the gate does not confirm it, nothing is removed. `not saved` means the file is as it was, the
+change was taken back out and this client is still admitted, so running `revoke` again is safe.
+`not verified` means KeePass holds the change in memory and may not have it in the file, so the
+certificate is already refused, `status` states so, and what the file keeps is the operator's to
+settle.
 
 A certificate the gate already refuses counts as given up, since that is what `revoke` asks for:
 a certificate of a client the operator revoked on the Clients page, a certificate an earlier
@@ -782,8 +783,8 @@ a later try leaves the create uncertain, a dial that fails included: a `503` and
 failed are tried again, and a handshake TLS refuses or any other answer of the gate's ends the
 call at once. **An answer that will not read, a `201`'s among them, and a `500` other than
 `not saved` leave the create uncertain on any try**, the first included, since the write may have
-landed, and end the call at once. `500 not saved` is a write the gate took back out, and is
-`RouteRefused` as from any write.
+landed, and end the call at once. `500 not saved` is a write whose save failed and left the file as
+it was, which the gate took back out, and is `RouteRefused` as from any write.
 
 **When the repeats run out, the call raises `CreateUncertain`**, a `TransportError`, carrying
 `create_key` and `uuid` and never a value of the entry. Whether the entry was made is not known, and
@@ -861,7 +862,8 @@ Each of these needs the matching verb on the node it touches: `C` to create, `U`
 delete. See [`access-control.md`](access-control.md).
 
 **Each of these saves the whole database before it answers**, as KeePass's own Save does, so an
-answer is a change on the disk rather than one in memory. On a large database that save takes
+answer is a change on the disk rather than one in memory. An update naming only what the database
+holds already saves nothing. On a large database that save takes
 seconds, during which KeePass does not respond, and writes take their turn: one kept waiting more
 than 20 seconds behind others is `GateBusy`.
 [`architecture.md`](architecture.md#how-one-request-is-decided) states what else a save carries with
@@ -969,7 +971,8 @@ were. Stripping a field is how an entry is made smaller.
 password, notes, a group's notes and the value of a field of the entry's own, 8192 for a URL, and
 512 for a title, a user name, a group's name and the name of a field or an attachment. A value over
 its ceiling is refused as `400 malformed`, like any body the routing table does not allow, well
-before a body comes near the 1 MiB that is answered `413`.
+before a body comes near the 1 MiB that is answered `413`. A name whose route would run past 2048
+characters once percent-encoded is refused the same way.
 
 Attachments need the `A` switch on the rule as well as the verb, which is what makes "read this
 entry" and "read the files inside it" two separate decisions.
@@ -1283,7 +1286,7 @@ except api.RouteRefused:
 
 | Exception | What it means, and what to do |
 | --- | --- |
-| `DatabaseLocked` | The database is locked. Wait, and try again. Raised two ways. Before the request is sent, when the certificate the handshake was answered with is the one only a locked database has, so nothing is handed over first. And as the gate's `503 locked`, which it answers to every request while the database is locked, and to one whose database locked while the request was on its way, at whichever step the request met the lock, a read or a write alike: the nodes are still there, and nothing was done. |
+| `DatabaseLocked` | The database is locked. Wait, and try again. Raised two ways. Before the request is sent, when the certificate the handshake was answered with is the one only a locked database has, so nothing is handed over first. And as the gate's `503 locked`, which it answers to every request while the database is locked: the nodes are still there, and nothing was done. A request under way as the database locks usually meets `TransportError` instead, because the gate closes its connection. |
 | `GateBusy` | The gate cannot serve this right now. A write meets it while a dialog is open on what the write would change, while KeePass waits for an answer to a message box or another window of Windows' own, when KeePass is still part way through something of its own, such as saving, importing, exporting or running XML Replace, after the 30 seconds a write waits for it, when its save would stop to ask the operator something, such as a database file changed on disk, or when other writes kept it waiting more than 20 seconds. A read meets it, and so does a write as it is first asked about, when KeePass's own thread could not be held still for it within ten seconds, which is KeePass busy with something it does not pause in, such as deriving a key. Retry. From `pair` or `renew`, `held_until` set means the operator approved and the gate held the approval until that moment, which has passed: asking again shows the dialog again. |
 | `AuthorityUndecided` | The database holds more than one certificate authority, because copies of it that each made an authority of their own met in a synchronize, and the operator has not yet kept any of them. The gate answers this to every request until somebody chooses at KeePass, which asks on its own screen, so it waits on a person rather than ending on its own. It is answered to a client whose own authority is among them. A client whose authority is gone cannot connect to the database any more, and a request of its own that was already under way meets `NotAdmitted`, or `PairingError` on an invitation made under that authority; it pairs again on a new invitation. A client of an authority that is not kept stops reaching the database once another authority is kept, and pairs again. |
 | `StoreLost` | The database's file holds no store key any more, as the entry that carried it, deleted for good in KeePass or by a synchronize, leaves it. Only a gate that was serving the database when the key went answers this, with the host certificate it served with, and only until the database is locked or closed; after that nothing answers. It ends when the operator creates an authority again at KeePass, after which this client pairs again, so nothing here waits it out. |
@@ -1366,7 +1369,10 @@ because nothing it serves answers to the name this client sent. That covers ever
 database is not open in KeePass, or has not been unlocked since KeePass started; two copies of it
 are open and the gate cannot tell them apart; or **the authority this client paired with has been
 recreated or deleted since**, which takes away the key every name this client sends is built from.
-Open or unlock the database, or close the copy; after a recreate or a delete, pair again.
+Open or unlock the database, or close the copy; after a recreate or a delete, pair again. It can
+also be KeePass staying busy for more than ten seconds with something it does not pause in, such as
+deriving a key or merging: the gate then cannot read which databases are open. Asking again once
+KeePass is free mends that.
 
 **A connection reset before any certificate**, `[WinError 10054]` or `[WinError 10053]` on Windows
 and `ECONNRESET` elsewhere, can be the gate already serving the 32 connections it takes at once: it

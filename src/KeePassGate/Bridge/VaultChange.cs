@@ -15,7 +15,7 @@ namespace KeePassGate.Bridge
     /// stays the single line it was rather than restating that there is nothing to take back.
     ///
     /// **And an update that found the node already holding what it asked for carries none either**,
-    /// because it touched nothing as well, and says so with <see cref="Unchanged"/>: unlike a
+    /// where its caller may read that, <see cref="Unchanged"/>: unlike a
     /// refusal it is answered as having worked, so the writer has to be told that there is nothing
     /// to save rather than work it out.
     /// </remarks>
@@ -44,42 +44,77 @@ namespace KeePassGate.Bridge
         public bool Changed { get; private set; }
 
         /// <summary>
-        /// A change already made, whose outcome is asked only once its undo is in hand.
+        /// Whether what was written is still in the database, asked once its save has ended, or
+        /// null for a change that is not asked, <see cref="Proven"/>.
+        /// </summary>
+        public Func<bool> Holds { get; private set; }
+
+        /// <summary>
+        /// The same change, believed only where it is shown to be in the database and in the file
+        /// once its save has ended, and taken back out otherwise.
         /// </summary>
         /// <remarks>
-        /// **For an outcome that can throw**, which is one carrying the tag the change left: taking
-        /// it decrypts the kept digest of every protected value in its caller's sight, and
-        /// digests every value and attachment there that has not been digested before, and a
-        /// decryption can fail, through memory protection,
-        /// another plugin's
-        /// `ProtectedBinary.ExtCrypt` or an allocation. Asked as an argument of the constructor, the
-        /// outcome ran before the undo existed, so a tag that threw left the change in memory with
-        /// its history revision, unflagged and unsaved, for the next save to write although its
-        /// client had been told `500`. So an outcome that throws puts the change back first, and the
-        /// exception goes on to whatever was going to see it.
+        /// **For an admission**, whose certificate is handed over on the answer: every other change
+        /// over a file that does not read back stays where it is, since nothing knows which of the
+        /// two the file holds.
         /// </remarks>
-        public static VaultChange Made(Func<VaultWrite> outcome, Action undo)
+        public VaultChange Proven(Func<bool> holds)
         {
+            Holds = holds;
+            return this;
+        }
+
+        /// <summary>
+        /// A change made here, with its undo in hand before anything is touched.
+        /// </summary>
+        /// <remarks>
+        /// **Any part can throw.** Keeping an entry's revision measures its history, which decrypts
+        /// every protected value of it, a new protected value is encrypted, a touched node raises
+        /// an event to every other plugin, and an outcome carrying a tag decrypts and digests the
+        /// values its caller sees. A change left half made stood in memory, unmarked, for the next
+        /// save to write although its client was told `500`. So whatever throws puts the change
+        /// back first, and the exception goes on.
+        /// </remarks>
+        /// <param name="undo">Puts the node back as it was, however far the change came.</param>
+        public static VaultChange Made(Action change, Func<VaultWrite> outcome, Action undo)
+        {
+            if (change == null)
+            {
+                throw new ArgumentNullException(nameof(change));
+            }
+
             if (outcome == null)
             {
                 throw new ArgumentNullException(nameof(outcome));
             }
 
+            return Guarded(
+                () =>
+                {
+                    change();
+                    return new VaultChange(outcome(), undo);
+                },
+                undo);
+        }
+
+        /// <summary>The next step after a change, which is taken back where the step throws.</summary>
+        internal static T Guarded<T>(Func<T> step, Action undo)
+        {
             if (undo == null)
             {
                 throw new ArgumentNullException(nameof(undo));
             }
 
-            var made = false;
+            var done = false;
             try
             {
-                var change = new VaultChange(outcome(), undo);
-                made = true;
-                return change;
+                var answer = step();
+                done = true;
+                return answer;
             }
             finally
             {
-                if (!made)
+                if (!done)
                 {
                     undo();
                 }
@@ -99,10 +134,9 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// `openapi.yaml` §504 argues it: writing anyway took a history revision, moved the node's
         /// modification time and usage count, and saved the whole database, for a request whose
-        /// answer would have been the same without any of it. So a client with `update` and no
-        /// other verb could move an entry's timestamps at will and, in `HistoryMaxItems` calls,
-        /// push every real revision out of the history KeePass keeps so that an overwritten
-        /// password can be recovered.
+        /// answer would have been the same without any of it. **Only for a caller that may read
+        /// what it names**, `VaultEntryView.Reads`: skipped for any other, the missing revision
+        /// would tell it what the node holds.
         ///
         /// **A body naming nothing is one of these**, since every value it names is already held,
         /// and it goes through the writer like any other update rather than being answered on the

@@ -189,8 +189,9 @@ namespace KeePassGate.Acl
         /// How far up the tree to walk before giving up.
         /// </summary>
         /// <remarks>
-        /// A bound rather than a target. KeePass's own tree is nowhere near this deep, and a node
-        /// whose parent chain is a cycle would otherwise be an unbounded walk on a request thread.
+        /// A node whose parent chain is a cycle would otherwise be an unbounded walk on a request
+        /// thread. KeePass lets groups nest 126 deep, `PwGroup.MaxDepth`, and a rule further above
+        /// a node than this is not reached, which refuses.
         /// </remarks>
         public const int MaxDepth = 64;
 
@@ -202,8 +203,11 @@ namespace KeePassGate.Acl
         private const string NoRule = "no rule anywhere grants it";
         private const string TooDeep = "the tree is deeper than this walks";
 
-        /// <summary>How many levels a walk from a node's parent has already walked: the node itself.</summary>
-        private const int Edited = 1;
+        /// <summary>
+        /// The levels a walk has already walked when it starts at the parent of the node the
+        /// question is about: a node being edited, or a node about to be made.
+        /// </summary>
+        private const int FromTheParent = 1;
 
         /// <summary>
         /// What a node under this one inherits: for every profile whose walk from the node given
@@ -237,33 +241,26 @@ namespace KeePassGate.Acl
             // One level already walked: the node being edited, whose own rules the editor holds.
             // Counted from there, `MaxDepth` gives up at the same group `Decide` does rather than
             // one further up, where a grant it would show is one the resolver never reaches.
-            var walked = Edited;
-            var tooDeep = false;
+            var climb = new Climb(node, FromTheParent);
 
-            for (var current = node; current != null; current = current.Parent)
+            for (var index = 0; climb.Reaches(index); index++)
             {
-                if (++walked > MaxDepth)
+                if (climb.Rule(index) != null)
                 {
-                    tooDeep = true;
-                    break;
-                }
-
-                if (current.Rule != null)
-                {
-                    named.UnionWith(current.Rule.Profiles);
+                    named.UnionWith(climb.Rule(index).Profiles);
                 }
             }
 
             foreach (var profile in named)
             {
-                var walk = Walked(node, profile, Edited);
+                var walk = Walked(climb, profile);
                 if (walk.Row != null)
                 {
                     grants[profile] = walk.Letters;
                 }
             }
 
-            return new AclInheritance(grants, tooDeep);
+            return new AclInheritance(grants, climb.GaveUpAt != null);
         }
 
         /// <summary>
@@ -274,7 +271,7 @@ namespace KeePassGate.Acl
         /// </summary>
         public static AclGrant Arrives(IAclNode above, string profile)
         {
-            return above == null ? AclGrant.Nothing : above.Held(() => Walked(above, profile, Edited).Letters);
+            return above == null ? AclGrant.Nothing : above.Held(() => Walked(new Climb(above, FromTheParent), profile).Letters);
         }
 
         /// <summary>Whether these profiles may do this to this entry's fields.</summary>
@@ -308,11 +305,12 @@ namespace KeePassGate.Acl
         /// can use at this node. That is what the KPG tab shows for the node's rule, and the answer
         /// is what the rules grant here rather than what would succeed.
         ///
-        /// **Per profile, because a switch belongs to its rule.** A switch sets how far the verbs of
-        /// the same rule reach, so one profile's `read` and another's `protected` do not add up to
-        /// reading a protected value, and one grant made of both would claim exactly that. Each
-        /// profile is answered on its own, as the router combines them: one is enough by itself,
-        /// and none is ever completed by another.
+        /// **Per profile, because a switch belongs to its rule.** A switch sets how far the verbs
+        /// of the same rule reach, so one profile's `read` and another's `protected` do not add up
+        /// to reading a protected value, and one grant made of both would claim exactly that. A
+        /// title and a URL are the exception, `DESIGN.md` §137. Each profile is answered on its
+        /// own, as the router combines them: one is enough by itself, and none is ever completed by
+        /// another.
         ///
         /// A switch is reported where it reaches a verb the same profile is granted there and a
         /// switch can qualify, which is every verb but the two removals. Those take an entry's
@@ -356,6 +354,8 @@ namespace KeePassGate.Acl
                 return new AclDecision(false, "the client holds no profiles", null);
             }
 
+            var climb = new Climb(node, 0);
+            var making = new Climb(node, FromTheParent);
             var grants = new List<KeyValuePair<string, AclGrant>>();
             AclDecision granted = null;
             AclDecision refusal = null;
@@ -371,7 +371,7 @@ namespace KeePassGate.Acl
                         continue;
                     }
 
-                    var decision = Decide(node, profile, verb, AclReach.Fields);
+                    var decision = Decide(verb == AclVerb.Create ? making : climb, profile, verb, AclReach.Fields);
                     if (decision.Permitted)
                     {
                         verbs.Add(verb);
@@ -385,12 +385,12 @@ namespace KeePassGate.Acl
 
                 var holds = new HashSet<AclVerb>(verbs);
 
-                if (Reaches(node, profile, verbs, AclReach.Attachments))
+                if (Reaches(climb, profile, verbs, AclReach.Attachments))
                 {
                     holds.Add(AclVerb.Attachments);
                 }
 
-                if (Reaches(node, profile, verbs, AclReach.Protected))
+                if (Reaches(climb, profile, verbs, AclReach.Protected))
                 {
                     holds.Add(AclVerb.Protected);
                 }
@@ -414,12 +414,12 @@ namespace KeePassGate.Acl
         /// Whether a switch reaches one of these verbs, all granted to this profile here, that a
         /// switch can qualify.
         /// </summary>
-        private static bool Reaches(IAclNode node, string profile, IEnumerable<AclVerb> verbs, AclReach reach)
+        private static bool Reaches(Climb climb, string profile, IEnumerable<AclVerb> verbs, AclReach reach)
         {
             foreach (var verb in verbs)
             {
                 if (verb != AclVerb.Strip && verb != AclVerb.Delete
-                    && Decide(node, profile, verb, reach).Permitted)
+                    && Decide(climb, profile, verb, reach).Permitted)
                 {
                     return true;
                 }
@@ -467,9 +467,12 @@ namespace KeePassGate.Acl
 
         private static AclDecision First(IAclNode node, IEnumerable<string> held, AclVerb verb, AclReach reach)
         {
+            // The node a client makes stands a level further from the rule, and has to be within reach
+            // of it as well, or its maker could neither list it nor remove it.
+            var climb = new Climb(node, verb == AclVerb.Create ? FromTheParent : 0);
             AclDecision refusal = null;
 
-            foreach (var decision in held.Select(profile => Decide(node, profile, verb, reach)))
+            foreach (var decision in held.Select(profile => Decide(climb, profile, verb, reach)))
             {
                 if (decision.Permitted)
                 {
@@ -485,23 +488,10 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>A single profile's question, answered from its walk.</summary>
-        private static AclDecision Decide(IAclNode node, string profile, AclVerb verb, AclReach reach)
+        private static AclDecision Decide(Climb climb, string profile, AclVerb verb, AclReach reach)
         {
-            var walk = Walked(node, profile, 0);
+            var walk = Walked(climb, profile);
             var at = walk.At == null ? null : walk.At.Name;
-            if (walk.Row == null || walk.Row.Refuses)
-            {
-                return new AclDecision(false, walk.Reason, at);
-            }
-
-            // The nearest row about this profile is the answer, so a row that grants the verb but
-            // not the switch refuses here rather than sending the walk on to find a rule further
-            // up that would.
-            var row = walk.Row;
-            if (!row.Grants.Holds(verb))
-            {
-                return new AclDecision(false, Apart(row, "a rule here does not grant it", verb, null), at);
-            }
 
             // Neither switch is asked about for a removal. A switch sets how far the verbs a rule
             // grants see or change inside an entry, and removing something shows nobody anything.
@@ -521,54 +511,75 @@ namespace KeePassGate.Acl
                 }
             }
 
-            if (scope != null && !row.Grants.Holds(scope.Value))
+            Func<AclGrant, bool> held = letters => letters.Holds(verb) && (scope == null || letters.Holds(scope.Value));
+
+            // No letter is held where the walk was refused or met no rule.
+            if (held(walk.Letters))
             {
-                var unreached = scope == AclVerb.Attachments
-                    ? "a rule here does not reach attachments"
-                    : "a rule here does not reach protected values";
-                return new AclDecision(false, Apart(row, unreached, verb, scope), at);
+                return new AclDecision(true, "a rule here grants it", at);
+            }
+
+            if (walk.Row != null && walk.Row.Refuses)
+            {
+                return new AclDecision(false, walk.Reason, at);
+            }
+
+            // The rule of a copy grants it here and the rule of another copy does not, or was
+            // taken off, whether the row answered or the walk went on past it.
+            var apart = walk.Apart.FirstOrDefault(met => met.Value.Versions.Any(version => Gives(version, held))
+                                                         && !met.Value.Versions.All(version => Gives(version, held)));
+            if (apart.Key != null)
+            {
+                return new AclDecision(false, MadeApart, apart.Key.Name);
+            }
+
+            if (walk.Row == null)
+            {
+                return new AclDecision(false, walk.Reason, at);
+            }
+
+            // The nearest row about this profile is the answer, so a row that grants the verb but
+            // not the switch refuses here rather than sending the walk on to find a rule further
+            // up that would.
+            if (!walk.Row.Grants.Holds(verb))
+            {
+                return new AclDecision(false, "a rule here does not grant it", at);
+            }
+
+            if (!held(walk.Row.Grants))
+            {
+                return new AclDecision(
+                    false,
+                    scope == AclVerb.Attachments ? "a rule here does not reach attachments" : "a rule here does not reach protected values",
+                    at);
             }
 
             // Granted where the row stands, and cut on the way to it: the node that took the
             // letters away is what decided, a node whose version recorded what arrived among them.
-            if (!walk.Letters.Holds(verb) || (scope != null && !walk.Letters.Holds(scope.Value)))
-            {
-                return new AclDecision(false, Limited, walk.CutAt(verb, scope) ?? at);
-            }
-
-            return new AclDecision(true, "a rule here grants it", at);
+            return new AclDecision(false, Limited, walk.Cuts.First(cut => !held(cut.Value)).Key.Name);
         }
 
-        /// <summary>
-        /// Why a row that answered does not grant this: a reason of its own where versions made
-        /// apart stand and a single one of them would have granted it.
-        /// </summary>
-        private static string Apart(RowRule row, string reason, AclVerb verb, AclVerb? scope)
+        private static bool Gives(RowVersion version, Func<AclGrant, bool> held)
         {
-            var some = row.Versions.Any(version =>
-                version.Letters.Holds(verb) && (scope == null || version.Letters.Holds(scope.Value)));
-            return row.Versions.Count > 1 && some ? MadeApart : reason;
+            return version.Kind == RowVersionKind.Grants && held(version.Letters);
         }
 
         /// <summary>
-        /// The walk of `STORE.md` §617 for a single profile, from <paramref name="node"/> upward,
-        /// with <paramref name="walked"/> levels already counted against <see cref="MaxDepth"/>.
+        /// The walk of `STORE.md` §617 for a single profile, from the node of <paramref name="climb"/>
+        /// upward.
         /// </summary>
-        private static Walk Walked(IAclNode node, string profile, int walked)
+        private static Walk Walked(Climb climb, string profile)
         {
             var walk = new Walk();
             var limit = AclGrant.Every;
 
-            for (var current = node; current != null; current = current.Parent)
+            for (var index = 0; climb.Reaches(index); index++)
             {
-                if (++walked > MaxDepth)
-                {
-                    return walk.Ended(AclGrant.Nothing, current, TooDeep, null);
-                }
+                var current = climb.Node(index);
 
                 // Never null; one that is would be a node whose rules nobody could read, and that
                 // refuses where it is found rather than being walked past.
-                var rule = current.Rule;
+                var rule = climb.Rule(index);
                 if (rule == null)
                 {
                     return walk.Ended(AclGrant.Nothing, current, OutOfForm, null);
@@ -578,6 +589,11 @@ namespace KeePassGate.Acl
                 if (row.Refuses)
                 {
                     return walk.Ended(AclGrant.Nothing, current, row.Lost.Count > 0 ? Lost : OutOfForm, row);
+                }
+
+                if (row.Versions.Count > 1)
+                {
+                    walk.Apart.Add(new KeyValuePair<IAclNode, RowRule>(current, row));
                 }
 
                 if (row.Answers)
@@ -605,7 +621,73 @@ namespace KeePassGate.Acl
                 limit = cut;
             }
 
-            return walk.Ended(AclGrant.Nothing, null, NoRule, null);
+            return climb.GaveUpAt != null
+                ? walk.Ended(AclGrant.Nothing, climb.GaveUpAt, TooDeep, null)
+                : walk.Ended(AclGrant.Nothing, null, NoRule, null);
+        }
+
+        /// <summary>
+        /// A node and the groups above it that hold anything, with the rules of each: read once for
+        /// every profile and every verb asked about in a hold, and no further up than a question
+        /// goes.
+        /// </summary>
+        /// <remarks>
+        /// A node with no rules lets through what arrives, so a walk has nothing to ask it. Left out
+        /// here, it costs a listing for a client of many profiles once an entry and not once for
+        /// each profile.
+        /// </remarks>
+        private sealed class Climb
+        {
+            private readonly List<KeyValuePair<IAclNode, NodeRule>> _ruled = new List<KeyValuePair<IAclNode, NodeRule>>();
+            private IAclNode _next;
+            private int _walked;
+
+            /// <summary>A climb that has read nothing yet.</summary>
+            /// <param name="node">The node the walks start at.</param>
+            /// <param name="walked">How many levels count against <see cref="MaxDepth"/> already.</param>
+            public Climb(IAclNode node, int walked)
+            {
+                _next = node;
+                _walked = walked;
+            }
+
+            /// <summary>The node <see cref="MaxDepth"/> stopped the climb at, once it has.</summary>
+            public IAclNode GaveUpAt { get; private set; }
+
+            /// <summary>Whether more nodes than this hold anything, on the way to the root or the bound.</summary>
+            public bool Reaches(int index)
+            {
+                while (_ruled.Count <= index && _next != null)
+                {
+                    if (++_walked > MaxDepth)
+                    {
+                        GaveUpAt = _next;
+                        _next = null;
+                        break;
+                    }
+
+                    var rule = _next.Rule;
+                    if (rule != NodeRule.None)
+                    {
+                        _ruled.Add(new KeyValuePair<IAclNode, NodeRule>(_next, rule));
+                    }
+
+                    _next = _next.Parent;
+                }
+
+                return index < _ruled.Count;
+            }
+
+            public IAclNode Node(int index)
+            {
+                return _ruled[index].Key;
+            }
+
+            /// <summary>The rules of that node; null where nobody could read them.</summary>
+            public NodeRule Rule(int index)
+            {
+                return _ruled[index].Value;
+            }
         }
 
         /// <summary>Where a walk ended, what it gives there, and each node on the way that cut it.</summary>
@@ -626,6 +708,9 @@ namespace KeePassGate.Acl
             /// <summary>Each node that cut what arrives, nearest first, with the limit left after it.</summary>
             public List<KeyValuePair<IAclNode, AclGrant>> Cuts { get; } = new List<KeyValuePair<IAclNode, AclGrant>>();
 
+            /// <summary>Each row on the way that holds versions made apart, nearest first.</summary>
+            public List<KeyValuePair<IAclNode, RowRule>> Apart { get; } = new List<KeyValuePair<IAclNode, RowRule>>();
+
             public Walk Ended(AclGrant letters, IAclNode at, string reason, RowRule row)
             {
                 Letters = letters;
@@ -633,20 +718,6 @@ namespace KeePassGate.Acl
                 Reason = reason;
                 Row = row;
                 return this;
-            }
-
-            /// <summary>The nearest node whose cut took this verb, or this verb with this switch, away.</summary>
-            public string CutAt(AclVerb verb, AclVerb? scope)
-            {
-                foreach (var cut in Cuts)
-                {
-                    if (!cut.Value.Holds(verb) || (scope != null && !cut.Value.Holds(scope.Value)))
-                    {
-                        return cut.Key.Name;
-                    }
-                }
-
-                return null;
             }
         }
     }

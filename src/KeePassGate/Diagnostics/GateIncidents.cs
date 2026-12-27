@@ -22,8 +22,8 @@ namespace KeePassGate.Diagnostics
     /// KeePass, never a client behaving badly: clients are refused by name, and a refusal is an
     /// ordinary warning.
     ///
-    /// Bounded, because it holds exceptions from a socket thread and an attacker chooses when
-    /// those happen.
+    /// Bounded, because it keeps a line for each exception from a socket thread and an attacker
+    /// chooses when those happen.
     /// </remarks>
     public sealed class GateIncidents
     {

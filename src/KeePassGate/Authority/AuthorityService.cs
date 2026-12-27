@@ -89,9 +89,10 @@ namespace KeePassGate.Authority
         public const string StartThereMakesRoom = "Start store again, on the Certificate Authority page, is the way out.";
 
         /// <summary>
-        /// What the Certificate Authority page states where the page offers no start: nothing the page offers there makes room. The tab as a whole is
-        /// not answered for beyond that, since a write that takes the last of the room leaves a
-        /// frozen store, and the page names what gives it room over that.
+        /// The Certificate Authority page's sentence where it offers no start: nothing the page
+        /// offers there makes room. The tab as a whole is not answered for beyond that, since a
+        /// write that takes the last of the room leaves a frozen store, and the page names what
+        /// gives it room over that.
         /// </summary>
         public const string NothingMakesRoom = "Nothing on this page makes room.";
 
@@ -229,7 +230,6 @@ namespace KeePassGate.Authority
         /// </summary>
         public AuthorityChange Delete()
         {
-            var waits = false;
             using (var reading = _store.Read())
             {
                 var held = HeldBack(reading);
@@ -241,20 +241,13 @@ namespace KeePassGate.Authority
                 var standing = Standing(reading);
                 if (standing.Count > 0)
                 {
-                    var written = Write(Retirements(reading, DeleteName, standing, null), out waits);
+                    var written = Write(Retirements(reading, DeleteName, standing, null), out _);
                     if (written != null)
                     {
                         _log.Warn("the authority could not be deleted: " + written);
                         return AuthorityChange.Refused("The authority could not be deleted: " + written);
                     }
                 }
-            }
-
-            // A press on the tab only waits for the dialog's OK, which a Cancel drops, so nothing
-            // is logged as done there.
-            if (!waits)
-            {
-                _log.Info("authority deleted");
             }
 
             return AuthorityChange.Done();
@@ -345,12 +338,11 @@ namespace KeePassGate.Authority
         /// stores, and to a store set aside that is wanted back.
         /// </summary>
         /// <remarks>
-        /// **An answer is about the keys it was given among**, and the write is refused once any
-        /// other set is found, as <see cref="AuthorityChange.IsOvertaken"/>, for a caller that puts
-        /// the question again: a synchronize under the question brought a key, or a start made a key.
-        /// **Asked over a split store, it is refused as overtaken where the store is whole by the
-        /// time it is written**, another copy's answer having arrived meanwhile, which the caller
-        /// tells.
+        /// **An answer is about the stores it was given among**, and the write is refused once the
+        /// question would list others, as <see cref="AuthorityChange.IsOvertaken"/>, for a caller
+        /// that puts the question again: a synchronize under the question brought a store or another
+        /// copy's answer, or a start made a store. Written over it, the answer would replace that
+        /// other answer in every copy, and the operator was never shown it.
         ///
         /// **Refused before anything is held or written** where the store under the key cannot be
         /// kept, `KeepActs.Unkept`: stopped for anything but a stop, outdated, or full with no room
@@ -358,7 +350,7 @@ namespace KeePassGate.Authority
         /// caller shows as it is, with nothing put in front of it.
         /// </remarks>
         /// <param name="keyName">The name of the store key to keep, `StoreFormat.KeyName`.</param>
-        /// <param name="listed">The name of every store key the question listed as found.</param>
+        /// <param name="listed">The name of the key of every store the question listed.</param>
         /// <param name="split">Whether the question was asked over a split store.</param>
         public AuthorityChange KeepStore(string keyName, IEnumerable<string> listed, bool split)
         {
@@ -371,10 +363,14 @@ namespace KeePassGate.Authority
             int setAside;
             using (var reading = _store.Read())
             {
-                var found = new HashSet<string>(reading.Judged ? reading.Found.Select(key => key.Name) : Enumerable.Empty<string>(), StringComparer.Ordinal);
-                if (!found.SetEquals(listed) || (split && reading.State != StoreState.Split))
+                // The stores the question listed: over a split store those that stand, and otherwise
+                // every store found. A store decided meanwhile has a single store standing.
+                var offers = !reading.Judged
+                    ? Enumerable.Empty<string>()
+                    : split ? reading.Standing : reading.Found.Select(key => key.Name);
+                if (!new HashSet<string>(offers, StringComparer.Ordinal).SetEquals(listed))
                 {
-                    _log.Info("a store was not kept, because the database no longer holds the store keys the question listed as it did");
+                    _log.Info("a store was not kept, because the database no longer offers the stores the question listed");
                     return AuthorityChange.Overtaken(
                         "The stores this database holds differ from the stores listed, so no store was kept.");
                 }
@@ -579,9 +575,9 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// How many clients a reading of the store admits, as the clients page counts them and
-        /// the question Start store again asks counts them, `ClientReaches.Admitted`, so that the
-        /// audit of a store started again counts what the operator was told the start costs; none
-        /// where nothing is in force.
+        /// the question Start store again asks counts them, `ClientReaches.Admitted`, over the
+        /// store the write is planned over: a revocation held for the same OK is not taken off it.
+        /// None where nothing is in force.
         /// </summary>
         private static int ClientsAdmitted(StoreReading reading)
         {
@@ -720,8 +716,6 @@ namespace KeePassGate.Authority
         {
             byte[] sniKey = null;
             byte[] key = null;
-            string minted;
-            var waits = false;
 
             try
             {
@@ -750,7 +744,6 @@ namespace KeePassGate.Authority
 
                 using (var material = new AuthorityMaterial(authority, host, sniKey))
                 {
-                    minted = material.AuthorityDigest;
                     var issued = StoreRecord.Compose(key, StoreKinds.Authority, AuthorityRecord.Members(material, key));
                     StoreAct act;
                     if (again)
@@ -770,7 +763,7 @@ namespace KeePassGate.Authority
                             ground => ground.Standing.SetEquals(stood) ? null : Overtaken);
                     }
 
-                    var written = Write(act, out waits);
+                    var written = Write(act, out _);
                     if (written != null)
                     {
                         _log.Warn(Subject(verb) + " could not be " + verb + ": " + written);
@@ -794,12 +787,6 @@ namespace KeePassGate.Authority
                 {
                     Array.Clear(key, 0, key.Length);
                 }
-            }
-
-            // Logged as done only where it is done, as a Delete is.
-            if (!waits)
-            {
-                _log.Info((verb == StartedAgain ? "store started again, authority" : "authority " + verb) + ", digest " + minted);
             }
 
             return AuthorityChange.Done();

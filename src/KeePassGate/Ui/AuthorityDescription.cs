@@ -944,7 +944,7 @@ namespace KeePassGate.Ui
             if (!clients.Complete)
             {
                 // **The difference is not damage when the listing could not be made.** The count
-                // and the records are two reads of the same dictionary; if the one that produced
+                // and the records are two reads of the same store; if the one that produced
                 // the records failed, every stored record looks unreadable, and the tab would tell
                 // the operator that intact records admit nobody. That points at Recreate, which
                 // destroys the authority and every record with it.

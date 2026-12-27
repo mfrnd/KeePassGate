@@ -220,7 +220,7 @@ namespace KeePassGate.Tests
             Assert.That(held.Turns, Is.EqualTo(2), "the decision's turn and the charge's");
             Assert.That(missing.Turns, Is.EqualTo(held.Turns), "and the name of the store's pays as many");
             Assert.That(missing.Waited, Is.EqualTo(held.Waited));
-            Assert.That(_vault.Field(_entry, StoreHeld), Is.EqualTo("not-a-real-secret"));
+            Assert.That(_vault.Planted(_entry, StoreHeld), Is.EqualTo("not-a-real-secret"));
         }
 
         [TestCase("PUT", "CRUL", TestName = "An update of an open string of the store's is paced as a name the entry lacks")]
@@ -239,7 +239,7 @@ namespace KeePassGate.Tests
             Assert.That(open.Status, Is.EqualTo(404), open.Document);
             Assert.That(open.Turns, Is.EqualTo(2), "the decision's turn and the charge's");
             Assert.That(open.Lines, Has.Count.EqualTo(1), "nothing was refused, so nothing more is written");
-            Assert.That(_vault.Field(_entry, StoreOpen), Is.EqualTo("an invented value"));
+            Assert.That(_vault.Planted(_entry, StoreOpen), Is.EqualTo("an invented value"));
         }
 
         [TestCase("PUT", "CRUL", TestName = "An update of a password the entry lacks where the database protects it is paced as one refusal")]

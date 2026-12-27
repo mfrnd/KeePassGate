@@ -20,15 +20,18 @@ namespace KeePassGate.Pairing
     /// `PAIRING.md` §312. **Pairing's request, with the client already known.** No invitation and
     /// no proofs, because the certificate on the connection is the proof: the router has checked it
     /// chains, is current and has a record. What is left is the order that makes pairing safe, kept
-    /// exactly: refused before the operator is disturbed while a dialog would take the record back,
-    /// asked again once they have answered, then issued, written and saved, and only then handed
-    /// over. A certificate whose record never landed is handed to nobody.
+    /// exactly: refused before the operator is disturbed while KeePass is part way through work of
+    /// its own, the TAN wizard or XML Replace is open on the database or the save would stop to ask
+    /// something, asked again once the operator has answered, then issued, written and saved, and
+    /// only then handed over. A dialog holding an entry the write touches is met at the write, with the
+    /// approval held. A certificate whose record never landed is handed to nobody.
     ///
     /// **The old record is left as it is.** The client revokes it itself, with the old certificate,
     /// once the new one is stored, so an answer lost on the way costs nothing: the old certificate
-    /// still works and the client asks again. A record orphaned by a lost answer expires and is
-    /// pruned, or the operator revokes it. **The new record is the same client**: it carries the
-    /// client key of the record that asked, so the two count as one client while both stand.
+    /// still works and the client asks again. A record orphaned by a lost answer stays
+    /// listed, as expired in the end, until the operator takes the certificate away. **The new
+    /// record is the same client**: it carries the client key of the record that asked, so the two
+    /// count as one client while both stand.
     ///
     /// **Never wider than the record.** The new certificate carries what the operator left checked
     /// of the profiles the old record holds and the database still names, and nothing else, whatever
@@ -435,11 +438,7 @@ namespace KeePassGate.Pairing
                     // operator again, or answered with the answer that stands.
                     _held.Refused(target.DatabaseId, record.ClientKey);
                     Refused(context, target, key, record.ClientKey, decision.Standing, Shown(admitted));
-
-                    // Which of the four answers the operator gave, whether or not the standing
-                    // half of it was written: what is written down is what they decided, and the
-                    // client is answered the same refusal either way.
-                    _audit.RenewalRefused(target.DatabaseId, key, record.ClientKey, decision.Standing);
+                    _audit.TakeTurn(record.ClientKey);
                     context.Respond(403, HttpResponse.ErrorBody("refused"));
                     return null;
 
@@ -483,13 +482,13 @@ namespace KeePassGate.Pairing
         /// </summary>
         /// <remarks>
         /// **The database's answer is asked first, and the session's after it.** The dialog is
-        /// raised only while neither refuses, so the two stand together only when a merge has
-        /// brought in an answer from another copy of the file, and then the stored one is the
-        /// better thing to tell the client: forever tells it that nothing short of the operator
-        /// allowing renewal again, or pairing again, helps, which an answer about this session
-        /// would leave it to find out after KeePass next starts. A stored until-date is told there
-        /// too, and once its day begins the session's answer takes over, so its `notBefore` is not
-        /// then a moment the operator is asked again.
+        /// raised only while neither refuses, so the two stand together only where a merge, or a
+        /// file opened again or in another copy, brought in a stored answer under the session's,
+        /// and then the stored answer is the better thing to tell the client: forever tells it that
+        /// nothing short of the operator allowing renewal again, or pairing again, helps, which an
+        /// answer about this session would leave it to find out after KeePass next starts. A stored
+        /// until-date is told there too, and once its day begins the session's answer takes over,
+        /// so its `notBefore` is not then a moment the operator is asked again.
         ///
         /// **The database's answer is the reading's that found the record**, `Admitted.Renewal`,
         /// so the record renewed and the answer refusing it are of a single store, and a reading
@@ -593,6 +592,10 @@ namespace KeePassGate.Pairing
         /// KeePass wrote**, the answer stays in the open database, in force and marked, as a
         /// change of the API's stays, and the operator is told that the save was not confirmed.
         /// `PAIRING.md` §312.
+        ///
+        /// **The audit line names the answer the operator gave**, whether or not it was written, and
+        /// the client is refused either way. The writer writes the line with an answer that lands,
+        /// and it is written here for every other.
         /// </remarks>
         private void Refused(
             IGateContext context,
@@ -603,8 +606,17 @@ namespace KeePassGate.Pairing
             IReadOnlyCollection<string> shown)
         {
             var what = "a renewal by " + CertificateDigest.Shorten(key);
+            var databaseId = target.DatabaseId;
+            var audited = false;
+            Action audit = () =>
+            {
+                audited = true;
+                _audit.RenewalRefused(databaseId, key, clientKey, standing);
+            };
+
             if (standing == null)
             {
+                audit();
                 _log.Warn(what + " was refused once");
                 return;
             }
@@ -612,6 +624,7 @@ namespace KeePassGate.Pairing
             if (standing.IsThisSession)
             {
                 _session.Refuse(clientKey);
+                audit();
                 _log.Warn(what + " was refused in this session, which holds until KeePass exits");
                 return;
             }
@@ -626,13 +639,18 @@ namespace KeePassGate.Pairing
             Vault.VaultWrite written;
             try
             {
-                written = target.AnswerRenewal(clientKey, standing, shown)
+                written = target.AnswerRenewal(clientKey, standing, shown, audit)
                           ?? Vault.VaultWrite.Failed("nothing was reported");
             }
             catch (Exception error) when (Expected.OfCustomData(error) || Expected.OfUserInterface(error))
             {
                 _log.Error("a standing answer to a renewal could not be written", error);
                 written = Vault.VaultWrite.Failed(error.Message);
+            }
+
+            if (!audited)
+            {
+                audit();
             }
 
             if (written.Ok)
@@ -758,7 +776,7 @@ namespace KeePassGate.Pairing
                 // holds what it was given against. **The record renewed is part of that**, so a
                 // revocation that lands after the handler last read it, by the client's own
                 // `DELETE /gate/certificate` on another connection or by the operator, is found
-                // here, under the lock it was written under, rather than overtaken. **So is a
+                // here rather than overtaken: each is made on KeePass's thread. **So is a
                 // standing answer about the client** that arrived since the handler last read the
                 // store, by a merge: the approval is let go, nothing is issued, and the renewal is
                 // answered with that answer at once, as before any dialog, `STORE.md` §618.
@@ -933,6 +951,14 @@ namespace KeePassGate.Pairing
                     return;
             }
 
+            // As for a pairing: a lock or a close let the approval go while the write waited for its
+            // turn, which then found nothing to write to.
+            if (held.Cleared)
+            {
+                Gone(context, held, what);
+                return;
+            }
+
             if (!taken)
             {
                 // Nothing was touched and the approval was not used: the database closed under
@@ -944,9 +970,7 @@ namespace KeePassGate.Pairing
                 return;
             }
 
-            _log.Warn("a renewal was abandoned after the record did not land" +
-                      (written.IsBusy ? ", and it might have worked a moment later: " : ": ") +
-                      written.Reason);
+            _log.Warn("a renewal was abandoned after the record did not land: " + written.Reason);
             context.Respond(500, HttpResponse.ErrorBody("not recorded"));
         }
 

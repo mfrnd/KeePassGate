@@ -77,7 +77,10 @@ namespace KeePassGate.Gate
         void Closed(IReadOnlyCollection<string> databaseIds);
     }
 
-    /// <summary>Several of them, told in the order they were given.</summary>
+    /// <summary>
+    /// Several of them, told in the order they were given, each whatever an earlier one threw: an
+    /// approval held for a retry goes with the lock although closing the dialog failed.
+    /// </summary>
     public sealed class ApprovalScreens : IApprovalScreen
     {
         private readonly IApprovalScreen[] _screens;
@@ -89,17 +92,28 @@ namespace KeePassGate.Gate
 
         public void Locked()
         {
-            foreach (var screen in _screens.Where(screen => screen != null))
-            {
-                screen.Locked();
-            }
+            Tell(screen => screen.Locked(), 0);
         }
 
         public void Closed(IReadOnlyCollection<string> databaseIds)
         {
-            foreach (var screen in _screens.Where(screen => screen != null))
+            Tell(screen => screen.Closed(databaseIds), 0);
+        }
+
+        private void Tell(Action<IApprovalScreen> told, int from)
+        {
+            if (from == _screens.Length)
             {
-                screen.Closed(databaseIds);
+                return;
+            }
+
+            try
+            {
+                told(_screens[from]);
+            }
+            finally
+            {
+                Tell(told, from + 1);
             }
         }
     }
@@ -116,7 +130,9 @@ namespace KeePassGate.Gate
     /// **A lock closes every connection, and a close or an unlock only that database's**, the
     /// operator's ruling R1. Closing at lock is obvious: a socket thread must not be reading a
     /// database the user interface thread is closing, that race needs a real gate because the lock
-    /// fires on the user interface thread, and KeePass locks every database at once. A close is
+    /// fires on the user interface thread, and KeePass goes on to close every other database. A
+    /// database whose save question is canceled or whose save fails stays open and is served, and
+    /// its connections are closed all the same, which costs those a retry. A close is
     /// the same race for the one database it empties. An unlock lifts the lock on one database, and
     /// closes the connections its responder was answering, so that a client part way through a
     /// handshake with the responder connects again rather than being told `503 locked` by a
@@ -142,7 +158,8 @@ namespace KeePassGate.Gate
     /// it ends. A pairing's or a renewal's deadline bounds that. Nothing of this plugin's bounds an
     /// ordinary write in flight, whose deadline was disarmed with its request: closing its socket
     /// frees no thread, so the material is held until its write and save end, and then for as long
-    /// as its answer's write is allowed. Nor is the order what keeps a later connection away from
+    /// as its answer's write is allowed. A connection waiting for room in the audit holds it until
+    /// the audit's storage answers. Nor is the order what keeps a later connection away from
     /// it: KeePass shuts the database before it raises the close, so a connection arriving in
     /// between finds it shut whichever runs first. What the order is for is the guard on the
     /// close: connections are closed only when the lock took something away, and only letting go
@@ -321,9 +338,7 @@ namespace KeePassGate.Gate
         /// had no entry and the lock answered nothing, and one deleted there still had one and the
         /// lock answered `503 locked` for it. Reading here closes all three. It costs a walk of each
         /// open database's store and a comparison of what stands there, and a key pair only where
-        /// an authority is new. **A database whose authority does not read is parsed in full every
-        /// time**, both PKCS#12 blobs again at every lock, unlock, close, open and save, because
-        /// nothing remembers a target that served nothing.
+        /// an authority is new.
         /// </remarks>
         private void OnClosing(object sender, EventArgs e)
         {

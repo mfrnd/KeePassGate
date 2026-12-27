@@ -77,12 +77,12 @@ info:
     holding a control character, a request with no `Host`, a body that ended early or is not
     UTF-8, and a path segment that decodes to `.` or `..`, to a control character, or to bytes
     that are not UTF-8; `411` for a `POST`, `PUT` or `PATCH` with no `Content-Length`; `413` for
-    a body over the ceiling; `414` for a target too long; `417` for an expectation other than
+    a body over 1 MiB; `414` for a target too long; `417` for an expectation other than
     `100-continue`; `431` for a head over its ceiling; `501` for any `Transfer-Encoding`, which
     it does not decode; and `505` for an HTTP version other than 1.1. It refuses no method: any
     method that is a token reaches the router, which answers it as the paragraph above describes.
-    Nor is the `500 internal error` declared that a read would give if the vault behind it broke
-    its own contract, which nothing here does: it shares a status with `500 not saved` and not its
+    Nor is the `500 internal error` declared that any operation answers where the plugin itself
+    fails, which it counts as a defect: it shares a status with `500 not saved` and not its
     meaning, which is why the body names which.
 
     **A field or an attachment is named within its entry, percent encoded, separator included**:
@@ -157,8 +157,8 @@ info:
     takes a protected field off without it.
 
     **These three are the only `x-kpg-` extensions, and each is read on an operation alone.** Any
-    other key beginning `x-kpg-`, or any of the three on a path, stops the plugin loading, because
-    a key nothing reads is read as absent, and absent is the permissive answer for
+    other key beginning `x-kpg-` on an operation, and any on a path, stops the plugin loading,
+    because a key nothing reads is read as absent, and absent is the permissive answer for
     `x-kpg-attachments`.
 
     **Protected values are a scope too, and no operation declares it.** A password does not have a
@@ -172,8 +172,9 @@ info:
     field are the same act and are refused alike, as a `404` reading as what each route answers
     for something not there: the `no such route` of `Unreachable` from `updateEntry`, and the
     `no field` of `NoField` from `updateField`, which a name the entry does not hold gets there.
-    So are `createEntry` making a protected value, its password or a field under `fields` marked
-    protected, and `createField` making a protected field, as the `404` of `Unreachable`.
+    So are `createField` making a protected field and `createEntry` naming a standard field the
+    database protects, whatever the value, or a field under `fields` marked protected, as the
+    `404` of `Unreachable`.
 
     **A write is answered once KeePass has saved it**, and two things follow from that a client
     can see. A read sees a change before its save lands: reads take no lock against the writer, so
@@ -190,8 +191,8 @@ info:
     and the gate's alike. No operation reads history, writes it, or clears it.
 
     **An update that asks for nothing writes nothing**, on all four update operations: an
-    entry's, a field's, an attachment's and a group's. Every member of an update body is
-    optional, so `{}` is a body this document allows, and it asks for nothing; so does a body
+    entry's, a field's, an attachment's and a group's. Every member of a group's and an entry's
+    update body is optional, so `{}` asks for nothing there; so does, on all four, a body
     naming only what the node already holds, and the expiry when it names one. The values are
     compared as KeePass compares its own, a string by its text and an attachment by its bytes, and
     not by whether either is protected, which is not something a request names, and a name the
@@ -202,7 +203,9 @@ info:
     expiry once more, to the second, the first time. Such a request is checked
     as any update is, so a dialog open on the node still makes it `503 busy`, and then it writes
     nothing: no modification time, no usage count, no history revision, no save, and the same
-    `200`, because the node holds what the request asked it to hold. The comparison is made on
+    `200`, because the node holds what the request asked it to hold. That `200` is about the
+    database KeePass holds, which may hold an unsaved change of the operator's, and tells nothing
+    of the file. The comparison is made on
     KeePass's thread under the writer's lock, where the change itself would be made, so a write
     landing in between cannot make the answer wrong.
 
@@ -371,25 +374,24 @@ paths:
         needs. It takes no body, because the certificate on the connection is what is given up and
         there is no way to name another.
 
-        It takes that single certificate away by a record of the plugin's store, written through
-        the single writer every change goes through, and answers once the database is saved and
-        the file read back. From the next connection on the certificate is refused with
-        `401 unpaired`. A certificate renewed from it stays admitted, which is why a client calls
-        this with its old certificate once a renewal's new identity is stored. Revoking the
-        client, which the Clients page's X does, is another act: it refuses every certificate the
-        client holds. A write that does not land is taken back out. It is answered in the words
-        every write is: `503 busy` covers an entry dialog open on an entry the write changes, and
-        the TAN wizard open on the database, and nothing was written, so asking again is safe. A
-        plugin's store that came to hold the gate back by the time of the write is answered its word
-        under `503`, as a connection is, and nothing was written; so is a second authority standing
-        by then, as `undecided`. A store with no room for its next write that a compaction would
-        give it, or with none left to record the certificate given up, is answered `503 frozen`
-        before anything is written, and the certificate stays admitted until the operator gives the
-        store room. `401 unpaired` is also the answer when the certificate stopped being admitted in
-        the instant between this connection and its write.
-        `x-kpg-verb: none`, because a rule says what a profile may do to groups and entries and
-        this is neither: a client the rules let reach nothing may still give up the admission it
-        holds.
+        It takes that single certificate away by a record of the plugin's store, written through the
+        single writer every change goes through, and answers once the database is saved and the file
+        read back. From the next connection on the certificate is refused with `401 unpaired`. A
+        certificate renewed from it stays admitted, which is why a client calls this with its old
+        certificate once a renewal's new identity is stored. Revoking the client, which the Clients
+        page's X does, is another act: it refuses every certificate the client holds. A write that
+        does not land is taken back out. It is answered in the words every write is: `503 busy`
+        covers an entry dialog open on an entry the write changes, and the TAN wizard, XML Replace
+        or OTP Generator Settings open on the database, and nothing was written, so asking again is
+        safe. A plugin's store that came to hold the gate back by the time of the write is answered
+        its word under `503`, as a connection is, and nothing was written; so is a second authority
+        standing by then, as `undecided`. A store with no room for its next write that a compaction
+        would give it, or with none left to record the certificate given up, is answered
+        `503 frozen` before anything is written, and the certificate stays admitted until the
+        operator gives the store room. `401 unpaired` is also the answer when the certificate
+        stopped being admitted in the instant between this connection and its write.
+        `x-kpg-verb: none`, because a rule sets what a profile may do to groups and entries and this
+        is neither: a client the rules let reach nothing may still give up the admission it holds.
       x-kpg-verb: none
       responses:
         "200":
@@ -398,16 +400,16 @@ paths:
           $ref: "#/components/responses/Unpaired"
         "500":
           description: |
-            The gate failed, and the body names how. `not saved` is a write that was made and never
-            reached the disk, and has been taken back out: the certificate is still admitted, and
-            asking again is safe. `not verified` is a write saved to a file KeePass then read back
-            as something else: it is kept in the database in memory, which stays marked as
-            changed, so the certificate is already refused and asking again is answered `401`, and
-            whether the file keeps it is the operator's to settle. `internal error` is usually a
-            write that could not be attempted at all, the database having closed under the request,
-            or that went wrong before anything was saved: KeePass answered the attempt with an
-            error. A defect once the write is saved is answered `internal error` too, with the
-            certificate refused already, and asking again is then answered `401`.
+            The gate failed, and the body names how. `not saved` is a write whose save failed and
+            left the file as it was, and it has been taken back out: the certificate is still
+            admitted, and asking again is safe. `not verified` is a write after which the file is
+            not as KeePass last read or wrote it, a save that failed part way among the causes: it
+            is kept in the database in memory, which stays marked as changed, so the certificate is
+            already refused and asking again is answered `401`, and whether the file keeps it is the
+            operator's to settle. `internal error` is usually a write that went wrong
+            before anything was saved: KeePass answered the attempt with an error. A defect once the
+            write is saved is answered `internal error` too, with the certificate refused already,
+            and asking again is then answered `401`.
           content:
             application/json:
               schema:
@@ -441,9 +443,9 @@ paths:
         also the answer when the record went between the connection and the request, or while
         the operator was deciding, in which case nothing was issued. `503 busy` covers, beside
         what `Unavailable` names, another pairing or renewal in front of the operator, a wait for
-        the screen that left the dialog under thirty seconds of the pairing budget, a renewal of
-        this same certificate still being answered, which is told so at once, and no screen to
-        ask on. A plugin's store that came
+        the screen that left the dialog under thirty seconds of the pairing budget, a renewal by
+        this same client still being answered, by this certificate or another, which is told so
+        at once, and no screen to ask on. A plugin's store that came
         to hold the gate back since the connection arrived is answered its word under `503`, as
         a connection is, before the dialog, once the operator has answered, or when the write
         comes to it, and a second authority that arrived meanwhile is answered `503 undecided`
@@ -501,10 +503,12 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the certificate ends, RFC 3339 in UTC to the second.
                   profiles:
                     type: array
                     items:
                       type: string
+                    description: The profiles of the admission record, in its order.
         "400":
           $ref: "#/components/responses/Malformed"
         "401":
@@ -524,14 +528,15 @@ paths:
             certificates, so this renewal was refused without asking anybody, or an answer that
             arrived while the operator decided stopped an approval before anything was issued.
             `this session` holds until KeePass exits: the answer is kept in the plugin's memory
-            rather than in the database, so a renewal asked for after KeePass next starts raises
-            the dialog. `too early` is until `notBefore`, a moment in UTC to the second, from which
-            the dialog is raised again. `forever` has no end of its own: pairing again is the way
-            to a new certificate; an answer the database lost or holds in a form the plugin does
-            not read is answered `forever` too. Each of the three also ends when the operator lifts
-            it with **Allow renewal** on the clients page and accepts the settings dialog, and the
-            next renewal then raises the dialog again. Nothing tells the client that it has: it
-            learns by asking.
+            rather than in the database, so a renewal asked for after KeePass next starts raises the
+            dialog. `too early` is until `notBefore`, a moment in UTC to the second, from which the
+            dialog is raised again, unless a refusal for this session stands as well, which is then
+            the answer. `forever` has no end of its own: pairing again is the way to a new
+            certificate; an answer the database lost or holds in a form the plugin does not read is
+            answered `forever` too. Each of the three also ends when the operator lifts it with
+            **Allow renewal** on the clients page and accepts the settings dialog, and the next
+            renewal then raises the dialog again. Nothing tells the client that it has: it learns by
+            asking.
           content:
             application/json:
               schema:
@@ -548,10 +553,13 @@ paths:
         "500":
           description: |
             One of two, and the body names which. `not recorded`: the operator approved and the new
-            record did not land, or was saved to a file KeePass then read back as something else,
-            and it has been taken back out; nothing was handed over, and the old certificate still
-            works. `internal error`: no certificate could be issued, or the record it renews would
-            not say what it holds.
+            record did not land, or the file is not as KeePass last read or wrote it, and the record
+            has been taken back out; nothing was handed over, and the old certificate still works.
+            The answer is the same when a trigger or another plugin closed the database inside the
+            save, and the file may then hold the record, for a certificate nobody was given.
+            `internal error`: no certificate could be issued, or what the record it renews holds
+            could not be read. A defect once the record is saved is answered `internal error` too:
+            the database then holds the record, for a certificate nobody was given.
           content:
             application/json:
               schema:
@@ -609,6 +617,7 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the challenge runs out, RFC 3339 in UTC to the second.
                   version:
                     type: string
                     description: |
@@ -727,10 +736,12 @@ paths:
                     type: string
                   expires:
                     type: string
+                    description: When the certificate ends, RFC 3339 in UTC to the second.
                   profiles:
                     type: array
                     items:
                       type: string
+                    description: The profiles of the admission record, in its order.
         "400":
           description: |
             A request that could never have been issued as asked, answered before anything is
@@ -758,11 +769,16 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "500":
           description: |
-            One of two, and the body names which. `not recorded`: the record did not land, so
-            nothing was handed over and the invitation is spent. `internal error`: the operator
-            approved and no certificate could be issued, because the authority's key would not
-            sign or the authority has outlived its hundred years; the invitation is not spent, and
-            the client starts again from a hello.
+            One of two, and the body names which. `not recorded`: the record did not land, or the
+            file is not as KeePass last read or wrote it, and it has been taken back out, so nothing
+            was handed over and the invitation is spent. The answer is the same when a trigger or
+            another plugin closed the database inside the save, and the file may then hold the
+            record, for a certificate nobody was given. `internal error`: the operator approved and
+            no certificate could be issued, because the authority's key would not sign or the
+            authority has outlived its hundred years; the invitation is not spent, and the client
+            starts again from a hello. A defect once the record is saved is answered `internal
+            error` too: the database then holds the record, for a certificate nobody was given,
+            and the invitation is spent.
           content:
             application/json:
               schema:
@@ -955,7 +971,9 @@ paths:
   /groups/{uuid}/groups:
     get:
       operationId: listSubgroups
-      summary: The groups directly inside this group, the recycle bin aside.
+      summary: The groups directly inside this group.
+      description: |
+        The groups `listGroups` leaves out are left out here.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -994,6 +1012,9 @@ paths:
     post:
       operationId: createGroup
       summary: Put a new group inside this one.
+      description: |
+        A group takes no `createKey`, which an entry does: a create sent again after its answer was
+        lost makes a second group of the same name.
       x-kpg-verb: create
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1200,9 +1221,9 @@ paths:
       description: |
         Anchored at the root and recursive, for a flat sweep. The entries route on a group is the
         other question: one group, one level. An entry in the recycle bin is left out, as it is out
-        of reach on every route, and so is every entry of the plugin's own store, wherever it sits,
-        as `Unreachable` describes. The entries come group by group in the order `listGroups`
-        answers, each group's own in KeePass's order.
+        of reach on every route, and so are every entry in a group that was the bin and every entry
+        of the plugin's own store, wherever it sits, as `Unreachable` describes. The entries come
+        group by group in the order `listGroups` answers, each group's own in KeePass's order.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/IncludeExpired"
@@ -1473,18 +1494,18 @@ paths:
                     controls and every character drawn as nothing at all, such as the zero-width
                     spaces and joiners, the soft hyphen, the byte order mark, the variation
                     selectors and the Hangul fillers. A name its routes could not carry is
-                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 beyond
-                    ASCII takes three characters of the path, and a route naming it may
-                    not run past the 2048 characters of a target the transport reads. A name the
-                    entry carries, or a name the database cannot tell from a name it carries, is
-                    `409`. Looking like another name in any other way, by a letter of another
-                    script or a space at its end, is not refused. A name beginning `KPG.` is
+                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 but an ASCII
+                    letter, a digit, `-`, `.`, `_` or `~` takes three characters of the path, and a
+                    route naming it may not run past the 2048 characters of a target the transport
+                    reads. A name the entry carries, or a name the database cannot tell from a name
+                    it carries, is `409`. Looking like another name in any other way, by a letter of
+                    another script or a space at its end, is not refused. A name beginning `KPG.` is
                     `400 malformed` too, whether or not the entry carries it, because every route
                     answers such a string as a string the entry does not hold, as `Unreachable`
-                    describes, so no route could name it again. A client the rules do not let
-                    reach the entry is answered `404`, whatever the body names, since the rules
-                    are asked before the body. Each field `createEntry` makes under `fields` is
-                    held to all of this, as `NewEntry` describes, with the same answers.
+                    describes, so no route could name it again. A client the rules do not let reach
+                    the entry is answered `404`, whatever the body names, since the rules are asked
+                    before the body. Each field `createEntry` makes under `fields` is held to all of
+                    this, as `NewEntry` describes, with the same answers.
 
                     A name holding a brace is `400 malformed` too: KeePass reaches a field by its
                     name between two braces, and its own dialog refuses a brace there. The name is a
@@ -1656,10 +1677,11 @@ paths:
         The five standard fields every entry has are emptied with `updateField` rather than taken
         off, and a strip of one is a conflict.
 
-        A removal asks no switch, and a protected field is refused only when the same rule could
-        create in its place and could not have created a protected value there, which is the
-        `404 no field` a name the entry does not hold gets, as `NoField` describes. A rule that may
-        strip and may not create takes a protected field off.
+        A removal asks no switch, and a protected field is refused only while a rule of the client's
+        could create in its place and could not have created a protected value there, whichever rule
+        allows the strip. That is the `404 no field` a name the entry does not hold gets, as
+        `NoField` describes. A client none of whose rules may create there takes a protected field
+        off.
       # The five are emptied because KeePass makes all five on every entry and its editor writes
       # all five back on OK, and an entry left without its title read as an empty title in a
       # listing and as no title at all in a read, which a client cannot tell from a value it was
@@ -1775,13 +1797,13 @@ paths:
                     controls and every character drawn as nothing at all, such as the zero-width
                     spaces and joiners, the soft hyphen, the byte order mark, the variation
                     selectors and the Hangul fillers. A name its routes could not carry is
-                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 beyond
-                    ASCII takes three characters of the path, and a route naming it may
-                    not run past the 2048 characters of a target the transport reads. A name the
-                    entry carries, or a name the database cannot tell from a name it carries, is
-                    `409`. Looking like another name in any other way, by a letter of another
-                    script or a space at its end, is not refused. The name is a text of one line
-                    as well, held to what `UnfitText` describes.
+                    `400 malformed` as well: percent-encoded, each byte of its UTF-8 but an ASCII
+                    letter, a digit, `-`, `.`, `_` or `~` takes three characters of the path, and a
+                    route naming it may not run past the 2048 characters of a target the transport
+                    reads. A name the entry carries, or a name the database cannot tell from a name
+                    it carries, is `409`. Looking like another name in any other way, by a letter of
+                    another script or a space at its end, is not refused. The name is a text of one
+                    line as well, held to what `UnfitText` describes.
                 content:
                   type: string
                   maxLength: 699052
@@ -2011,9 +2033,9 @@ components:
             renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`;
             `no such route` beside `no field` or `no attachment` on a `404` from the routes naming
             a field or an attachment; and `not saved`, `not verified`, `not recorded` and
-            `internal error` on a `500`. The rest
-            are told apart by the status and read by a person. None of them carries anything the
-            caller sent back to it.
+            `internal error` on a `500`; and `conflict` and `already created` on a `409` from
+            `createEntry`. The rest are told apart by the status and read by a person. None of them
+            carries anything the caller sent back to it.
 
     Identity:
       type: object
@@ -2021,14 +2043,10 @@ components:
       additionalProperties: false
       description: |
         The audit names a client under these same two names, so a program can find its own lines
-        there, though not every line carries both. A line about a request this certificate made
-        while admitted names both, and so does a renewal's line and a revocation's. A line about a
-        certificate this database issued and the gate refused, because it was revoked, has expired
-        or is not a client certificate, names its `admissionKey` alone, since no record stands
-        behind it to carry a `clientKey`. A pairing's line names the client it admitted, as its
-        `clientKey`, and the certificate it issued by its admission key, under `issued` rather than
-        `admissionKey`, since no certificate asked; neither key when it issued none. The operator's
-        revocation leaves the `clientKey` out when the record was already gone.
+        there. A line about a request this certificate made while admitted names both, and so does a
+        renewal's line. A line of another kind can lack one of them: a certificate the gate refused
+        is named by its `admissionKey` alone, since no record stands behind it to carry a
+        `clientKey`, and a pairing's line names the certificate it issued under `issued`.
       properties:
         subject:
           type: string
@@ -2046,9 +2064,8 @@ components:
           type: string
           description: |
             SHA-256 over the certificate on this connection, in lower case hex, which a renewal
-            changes. Giving a certificate up takes that certificate away by it, and every line of
-            the audit but a pairing's, whose program holds no certificate yet, names by it the
-            certificate the line is about.
+            changes. Giving a certificate up takes that certificate away by it, and a line of the
+            audit about one certificate names the certificate by it.
         expires:
           type: string
           description: When the certificate stops being admitted, RFC 3339 in UTC to the second.
@@ -2257,11 +2274,11 @@ components:
           description: |
             The custom fields the entry is made with, keyed by name, at most 32. Each is made as
             `createField` makes a field, in the same write as the entry, so the entry is made with
-            every field or with none. A name is held to what `createField` holds its `name` to,
-            with the same answers. A name that is one of the five, or that the database cannot tell
-            from one of the five or from another name here, is `409`. A protected value, marked or a
-            name the database protects, needs `protected` beside `create` in one rule, asked of this
-            group.
+            every field or with none, and all of them share the 1 MiB of the request. A name is held
+            to what `createField` holds its `name` to, with the same answers. A name that is one of
+            the five, or that the database cannot tell from one of the five or from another name
+            here, is `409`. A protected value, marked or a name the database protects, needs
+            `protected` beside `create` in one rule, asked of this group.
 
     # What `createField` takes beside the name, member for member, which `EmbeddedDocumentTests`
     # holds to agreeing with that operation's own body.
@@ -2585,14 +2602,18 @@ components:
 
         `locked` is the database being locked, answered before a route is chosen at all, by a
         second host certificate held only in memory so that a locked KeePass answers rather than
-        failing at the transport. A database that locks or closes while a request is being read,
-        or while a request that changes nothing waits for KeePass's thread to be held still for
-        it, is `locked` as well, because its nodes have not gone and a client told they had would
-        stop looking for something that is still there. A node that has gone while the database
-        stays open is the `404` any absent node gets. A write meets a lock the same way: its
-        change is handed to the writer with the questions the rules are asked about it, the
-        writer finds nothing open to change, and the answer is `locked`, because nothing was
-        attempted and the same request is worth sending again once the database is open.
+        failing at the transport. As KeePass locks or closes a database, the gate closes the
+        connections to it, except those of a pairing and of a renewal that wait for the operator.
+        So a client whose request was under way usually reads a connection that ended, and the
+        same request sent again is answered `locked`. In the moment before its connection closes
+        the request can be answered `locked` itself, a read and a write alike: nothing was
+        attempted, and the nodes have not gone, so they are not answered as absent. A node that
+        has gone while the database stays open is the `404` any absent node gets.
+
+        A database KeePass is about to lock is `locked` as well, as a request arrives and again at
+        its turn: KeePass compares its lock deadlines with the clock once a second and not while it
+        saves, so requests served past a deadline could keep it open. Somebody back at the keyboard
+        within that second keeps the database open after all, and the next request is served.
 
         `undecided` is a database holding more than one certificate authority that nobody has
         chosen between, which is copies that each made an authority of their own meeting in a
@@ -2628,76 +2649,81 @@ components:
         It lasts until the operator creates an authority again at KeePass, after which every
         client pairs again.
 
-        `split` is records of the store under more than one store key, as a synchronize with a
-        copy that made a store of its own leaves them, and it lasts until the operator keeps
-        one store at KeePass. `outdated` is a store that a later release of the plugin raised
-        above the release this gate runs, a store written before this release's format, or a
+        `split` is records of the store under more than one store key, as a synchronize with a copy
+        that made a store of its own leaves them, and it lasts until the operator keeps one store at
+        KeePass or starts the store again. `outdated` is a store that a later release of the plugin
+        raised above the release this gate runs, a store written before this release's format, or a
         store that holds a record of a kind this release does not know, and it lasts until the
         plugin on this machine is updated or the operator starts the store again. `stopped` is a
-        store that is not whole, as a record edited or deleted
-        by hand leaves it, and it lasts until the operator seals the store again at KeePass.
+        store that is not whole, as a record edited or deleted by hand leaves it, and it lasts until
+        the operator seals the store again at KeePass or starts it again. After a store started
+        again every client pairs again.
 
         `frozen` is a store with no room for its next write that a compaction would give it, as a
         store with no item left for a further record, which is answered to `pairHello`,
-        `pairRequest`, `renewCertificate` and `revokeCertificate` and to nothing else: a store
-        full for want of the names of its summary entry is compacted first by the write of such a
-        request, which is written, and every
-        other request is served from it, a read and a change to the operator's own entries among
-        them. It is answered once the route is reached, before a body is checked and before the
-        client's admission is read again, so a pairing meets it at its hello and at its request
-        alike, before the operator is asked and before the invitation is spent, a renewal before
-        its dialog, and a renewal or a certificate given up whose admission went since the
-        connection was made meets it rather than `401 unpaired`; a pairing, a renewal and a
-        certificate given up whose write finds the store frozen, or that the store has no room
-        left to record, are answered it as well, with nothing issued or written. A certificate
-        given up meeting it stays admitted. A change to the operator's own entries meets it in a
-        single case, from its own write, with the change taken back: where the change leaves the
+        `pairRequest`, `renewCertificate` and `revokeCertificate`, and to one change to the
+        operator's own entries, named below: a store full for want of the names of its summary entry
+        is compacted first by the write of such a request, which is written, and every other request
+        is served from it, a read among them. It is answered once the route is reached, before a
+        body is checked and before the client's admission is read again, so a pairing meets it at
+        its hello and at its request alike, before the operator is asked and before the invitation
+        is spent, a renewal before its dialog, and a renewal or a certificate given up whose
+        admission went since the connection was made meets it rather than `401 unpaired`; a pairing,
+        a renewal and a certificate given up whose write finds the store frozen, or that the store
+        has no room left to record, are answered it as well, with nothing issued or written. A
+        certificate given up meeting it stays admitted. The change to the operator's own entries
+        that meets it does so from its own write, and is taken back: a change that leaves the
         database's recycle bin with no record in the store and the store has no room for that
         record, as a removal that makes the first bin can. It lasts until the operator gives the
         store room at KeePass, by starting it again, and a client waits for the operator as for
         `split`, `outdated` and `stopped`.
 
-        `busy` is five things: a read meets the first, and a write meets the first as readily as
-        the others. KeePass's own thread could not be held still for a read, or for the asking a
-        change makes before it waits for its turn: every read waits its turn on that thread and
-        holds it from the rules being asked until what it is answered with has been taken, so
-        neither the tree nor the rules can move under it. A change holds it while its group or
-        entry is found and the rules are asked, and both can move once that hold is let go, so the
-        change is asked about again inside its own turn, and that answer is the answer acted on. A
-        turn that does not come round within ten seconds, or a hold that outlasts five, is answered
-        `busy` rather than trusted. That is
-        KeePass busy with something it does not pause in, such as deriving a key, rather than a
-        fault here, or KeePass part way through a merge, which no read is started inside: a
-        synchronize, an import and XML Replace leave the tree between two databases until they
-        end. A dialog is open on what a write would change,
-        and a change made underneath it is a change the operator's OK destroys. KeePass's
-        attachment editor destroys it as it closes, writing the attachment back onto the entry it
-        came from, and since nothing tells which entry that is, every entry holding an attachment
-        of that name is answered `busy` while it is open; a dialog that is
-        adding something is answered for where it adds, so a group that Add Entry or the TAN wizard
-        will fill on OK is not removed while either is open, and nothing is created in a group whose
-        Add Group dialog is still open, since its Cancel takes the group back out with whatever was
-        put in it. And nothing at all is written to a database the TAN wizard is open on, since its
-        OK adds its entries from inside whatever save is running when it is pressed, and every
-        write ends in a save. Another change is already being written, or the user interface did not
-        answer in time: a write waits up to 20 seconds for the one ahead of it and up to 30 more for
-        KeePass's own thread to take it, which it does once that thread is idle, so `busy` for
-        either can take close to a minute to arrive, and a client waiting less gives up on a write
-        that may still land. A message box, or any other dialog of Windows' own open in KeePass, is
-        answered at once instead, since KeePass's thread takes nothing while one is open. One
-        KeePass has started is bounded by its save rather than by these waits, and is answered when
-        the save is over, which takes as long as the database's size and its storage make it; for a
-        database KeePass opened from a URL the storage is a server, and a save waits on it for as
-        long as KeePass's network timeouts allow. And a save that would stop and ask: KeePass
-        answers three conditions with a question on the operator's screen rather than by writing,
-        which are saving disallowed by policy, a database with no file yet, and a file on disk that
-        is not the one KeePass read, and a request from an unattended client must not raise a modal
-        box that would hold the connection until somebody answered it. The third is the one a client
-        meets in the ordinary course of things, on a database kept on a share or in a synced folder,
-        and it clears when the operator lets KeePass reconcile the file, which is why it is a retry
-        rather than an error. It is refused as well where KeePass is set to synchronize without
-        asking, because that merge would run inside the request and underneath the write, and can
-        still stop to ask for the other file's key.
+        `busy` is five things: a read meets the first, and a write meets the first as readily as the
+        others. KeePass's own thread could not be held still for a read, or for the asking a change
+        makes before it waits for its turn: every read waits its turn on that thread and holds it
+        from the rules being asked until what it is answered with has been taken, so neither the
+        tree nor the rules can move under it. A change holds it while its group or entry is found
+        and the rules are asked, and both can move once that hold is let go, so the change is asked
+        about again inside its own turn, and that answer is the answer acted on. A turn that does
+        not come round within ten seconds, or a hold that outlasts five, is answered `busy` rather
+        than trusted. That is KeePass busy with something it does not pause in, such as deriving a
+        key, rather than a fault here, or KeePass part way through a merge, which no read is started
+        inside: a synchronize, an import and XML Replace leave the tree between two databases until
+        they end. The gate reads which databases are open the same way, before the handshake, so a
+        connection made more than about ten seconds before KeePass is free again is closed with no
+        certificate and no answer instead, and asking again on a new connection is what to do. A
+        dialog is open on what a write would change, and a change made underneath it is a change the
+        operator's OK destroys. KeePass's attachment editor destroys it as it closes, writing the
+        attachment back onto the entry it came from, and since nothing tells which entry that is,
+        every entry holding an attachment of that name is answered `busy` while it is open, and so
+        is every entry of a database whose OTP Generator Settings dialog is open, for the same
+        reason; a dialog that is adding something is answered for where it adds, so a group that Add
+        Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is
+        created in a group whose Add Group dialog is still open, since its Cancel takes the group
+        back out with whatever was put in it, and a removal that would make the database's first
+        recycle bin waits while the database settings dialog is open, since its OK puts back the
+        choice of a bin. And nothing at all is written to a database the TAN
+        wizard or XML Replace is open on, since the OK of either changes entries from inside
+        whatever save is running when it is pressed, and every write ends in a save. Another change
+        is already being written, or the user interface did not answer in time: a write waits up to
+        20 seconds for the one ahead of it and up to 30 more for KeePass's own thread to take it,
+        which it does once that thread is idle, so `busy` for either can take close to a minute to
+        arrive, and a client waiting less gives up on a write that may still land. A message box, or
+        any other dialog of Windows' own open in KeePass, is answered at once instead, since
+        KeePass's thread takes nothing while one is open. One KeePass has started is bounded by its
+        save rather than by these waits, and is answered when the save is over, which takes as long
+        as the database's size and its storage make it; for a database KeePass opened from a URL the
+        storage is a server, and a save waits for each of its requests to be answered or to time
+        out, with nothing that bounds the whole.
+        And a save that would stop and ask: KeePass answers three conditions with a question on the
+        operator's screen rather than by writing, which are saving disallowed by policy, a database
+        with no file yet, and a file on disk that is not the one KeePass read, and a request from an
+        unattended client must not raise a modal box that would hold the connection until somebody
+        answered it. The third is the one a client meets in the ordinary course of things, on a
+        database kept on a share or in a synced folder, and it clears when the operator lets KeePass
+        reconcile the file, which is why it is a retry rather than an error. It is refused as well
+        where KeePass is set to synchronize without asking, because that merge would run inside the
+        request and underneath the write, and can still stop to ask for the other file's key.
 
         The fifth is KeePass being part way through something of its own. A write is made and
         saved on KeePass's own thread, and the operations that take it for a while, saving,
@@ -2760,6 +2786,10 @@ components:
         client in that database: the next request is answered by the refusal that stands, or
         raises the dialog again where nothing stands. `heldUntil` is there only while an approval
         is held; every other `503` here is `Unavailable`'s.
+
+        `busy` also covers another pairing or renewal in front of the operator, under thirty seconds
+        of the pairing budget left for the dialog, a dialog that did not come up or could not read
+        the store, and no screen to ask on.
       headers:
         Retry-After:
           $ref: "#/components/headers/RetryAfter"
@@ -2849,29 +2879,30 @@ components:
     Internal:
       description: |
         The gate failed, rather than the request being wrong or the node being out of reach. Three
-        things reach this. `not saved` means the change was made and the save never got to the
-        disk, and it has been taken back out again, so it leaves nothing behind that a retry would
-        duplicate. `internal error` is usually a change that could not be attempted at all, in a
-        database that is still open: KeePass answered the attempt with an error. A database that
-        locked or closed under the request is `503 locked` instead. **But a defect once the change
-        is saved is answered `internal error` too**, in this plugin or in what KeePass runs after
-        its save, another plugin's handler of the save, and the change is left in place, so a
-        client reads what it changed before sending a change again. This is not the `404` a
-        refusal gives: that answer means the request had nowhere to go, and an absent node and a
-        forbidden node share it. `not verified` is the third and always leaves something
-        behind: the change was made and saved, and the file KeePass hashed back afterwards is not
-        the one it wrote, so nothing knows whether the file holds the change and it is not taken
-        back out. A retry may make a second copy, and what to do about it is the operator's, whom
-        KeePass has warned when writing failed. A pairing in the same situation is refused instead,
-        because a record that may not be on the disk is a certificate nobody can see and nobody can
-        revoke.
+        things reach this. `not saved` means the change was made, its save failed and the file is as
+        it was, and the change has been taken back out again, so it leaves nothing behind that a
+        retry would duplicate. `internal error` is usually a change that could not be attempted at
+        all, in a database that is still open: KeePass answered the attempt with an error. A
+        database that locks or closes under the request is no failure, §502. **But a defect once the
+        change is saved is answered `internal error` too**, in this plugin or in what KeePass runs
+        after its save, another plugin's handler of the save, and the change is left in place, so a
+        client reads what it changed before sending a change again. This is not the `404` a refusal
+        gives: that answer means the request had nowhere to go, and an absent node and a forbidden
+        node share it. `not verified` is the third and always leaves something behind: the change
+        was made, and the file read back after the save is not as KeePass last read or wrote it,
+        since another program wrote over it or the save failed part way. Nothing knows whether the
+        file holds the change, and it is not taken back out. A retry may make a second copy, and
+        what to do about it is the operator's, for whom the plugin's log records it. A pairing in
+        the same situation is taken back out and answered `not recorded` instead, because a
+        certificate whose record may not be on the disk may open nothing once KeePass restarts.
 
         A change whose database KeePass closed inside its save, which an operator's trigger on
         saving or another plugin's handler can do, gets no answer at all: the gate closes the
-        connection with its database, as it closes every request to a database that closes, and
-        the client reads a connection that ended. The change may be in the file and is not taken
-        back out, so a retry may make a second copy here too. The plugin's log records that the
-        database closed as its save ended, and the file is where the outcome is read.
+        connection with its database, and the client reads a connection that ended. Only a pairing
+        and a renewal keep theirs, and are answered `not recorded`. The change may be in the file
+        and is not taken back out, so a retry may make a second copy here too. The plugin's log
+        records that the database closed as its save ended, and the file is where the outcome is
+        read.
 
         Every operation whose verb changes the database declares this, and one that does not stops
         the plugin loading.
@@ -2900,9 +2931,9 @@ components:
       description: |
         Either the proof did not verify, in which case the invitation is not spent, or this
         connection may not pair at all and is being told what every caller without a certificate is
-        told on every path there is. `proof` is the first and `unpaired` the second, and they are
-        not told apart on purpose: a caller the database does not admit cannot tell a pairing route
-        from a path nobody declared.
+        told on every path there is. `proof` is the first and `unpaired` the second. A caller the
+        database does not admit cannot tell a pairing route from a path nobody declared, on
+        purpose.
       content:
         application/json:
           schema:
@@ -2910,11 +2941,12 @@ components:
 
     NoInvitation:
       description: |
-        One of two, and the body names which. `no invitation` is the invitation gone, expired or
-        spent, and pairing again needs a new invitation from the operator. `no exchange`, which
-        only `pairRequest` answers, is a request that did not follow its own hello: there was no
-        hello, or a different certificate answered it. That spends the hello's challenge and
-        nothing else, so the same invitation starts again from a hello.
+        One of two, and the body names which. `no invitation` is the invitation expired or spent, or
+        made under an authority the database no longer serves, and pairing again needs a new
+        invitation from the operator. `no exchange`, which only `pairRequest` answers, is a request
+        that did not follow its own hello: there was no hello, its challenge ran out or an earlier
+        request took it, or a different certificate answered it. That spends the hello's challenge
+        and nothing else, so the same invitation starts again from a hello.
       content:
         application/json:
           schema:
@@ -3063,21 +3095,22 @@ components:
     # §413 sets out.
     AlreadyCreated:
       description: |
-        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a
-        name in the body that is taken, or that the database cannot tell from a name the entry
-        would already hold. `already created` is a `createKey` whose identifier a group or an
-        entry of this database carries, or a node deleted for good carried, and nothing is made.
-        Sent again after a try whose answer never arrived, it means an earlier try landed, and
-        the entry is under the identifier the key gives. Answered to the first try of a create,
-        it means the identifier the key gives is already taken, which is all the gate knows:
-        make a new random key and create again. It is answered wherever that node is, the
-        recycle bin and nodes this client cannot reach included, since the identifier is
-        derived from this client's own key, and it tells nothing of where the node is or whether
-        it is still there. Decided after every refusal about the body, so a body that can never
-        be made is still `400` or `conflict`, and before whether an Add Group dialog that may take
-        the group back out is open, so that dialog turns it into no `503`. A `503 busy` the
-        writer answers before the write begins, KeePass busy with something of its own or a
-        dialog that would put a copy back, still comes first.
+        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a name
+        in the body that is taken, or that the database cannot tell from a name the entry would
+        already hold. `already created` is a `createKey` whose identifier a group or an entry of
+        this database carries, or a node deleted for good carried, and nothing is made. Sent again
+        after a try whose answer never arrived, it means an earlier try landed, and the entry is
+        under the identifier the key gives. Answered to the first try of a create, it means the
+        identifier the key gives is already taken, which is all the gate knows: make a new random
+        key and create again. The answer is about the database KeePass holds: after a
+        `500 not verified`, it does not mean the file holds the entry. It is answered wherever that
+        node is, the recycle bin and nodes this client cannot reach included, since the identifier
+        is derived from this client's own key, and it tells nothing of where the node is or whether
+        it is still there. Decided after every refusal about the body, so a body that can never be
+        made is still `400` or `conflict`, and before whether an Add Group dialog that may take the
+        group back out is open, so that dialog turns it into no `503`. A `503 busy` the writer
+        answers before the write begins, KeePass busy with something of its own or a dialog that
+        would put a copy back, still comes first.
       content:
         application/json:
           schema:
@@ -3179,11 +3212,11 @@ components:
         **And it says nothing about what it was made from.** It is keyed with a secret derived from
         the database's own host key, which no client holds, so nothing outside the gate can compute
         a tag for a guess. One content gives one tag for as long as the database's authority stands,
-        across a lock, a restart and a reload, and recreating the authority changes every tag. So
-        can a new version of the plugin, once: what a tag is made of is no part of this contract,
-        and a tag kept across an upgrade may be refused `412` with nothing changed, which a read
-        mends. A listing of groups or entries carries none, since it answers about a collection,
-        while a listing of an entry's fields or attachments carries the entry's.
+        across a lock, a restart and a reload, and any change of the authority served changes every
+        tag. So can a new version of the plugin, once: what a tag is made of is no part of this
+        contract, and a tag kept across an upgrade may be refused `412` with nothing changed, which
+        a read mends. A listing of groups or entries carries none, since it answers about a
+        collection, while a listing of an entry's fields or attachments carries the entry's.
       required: false
       schema:
         type: string

@@ -90,9 +90,9 @@ namespace KeePassGate.Acl
         /// in order, eight of them, and a letter in the wrong column is refused rather than being
         /// taken to mean the verb it names.
         ///
-        /// Case is not enforced. Nothing it reads was spelled by a person, and there is only one
-        /// rule a mask can mean, so a lower case letter in its own column names the verb it
-        /// would name in capitals.
+        /// Case is not enforced, and space around the mask is no part of it. Nothing it reads was
+        /// spelled by a person, and there is only one rule a mask can mean, so a lower case letter
+        /// in its own column names the verb it would name in capitals.
         /// </remarks>
         public static IList<AclVerb> Read(string mask)
         {

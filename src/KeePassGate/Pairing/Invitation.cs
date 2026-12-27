@@ -10,9 +10,8 @@ namespace KeePassGate.Pairing
     /// </summary>
     /// <remarks>
     /// **This is never written to the database, and that is the whole design.** `PAIRING.md`
-    /// §307: a token stored in custom data can be brought back to life by a dialog writing a
-    /// stale snapshot over the group, which resurrects a single-use credential after it has been
-    /// spent. A token that was never in custom data cannot be restored by one.
+    /// §307: a token stored in the database could be brought back after it was spent, by an older
+    /// copy of the file or by a window putting back what it copied.
     ///
     /// It carries at most one outstanding challenge, because the proof exchange is two requests and
     /// the transport serves one request per connection. A second hello replaces the first, and a

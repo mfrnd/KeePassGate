@@ -121,7 +121,7 @@ namespace KeePassGate.Pairing
                 throw new ArgumentException("An invitation is for one database.", nameof(databaseId));
             }
 
-            var invitation = new Invitation(NewId(), databaseId, PairingToken.New(), _clock, _lifetime);
+            var invitation = New(databaseId);
 
             // Written after the lock is given up, along with whatever the sweep found. The log can
             // reach a file, and holding a lock the connection threads need across somebody else's
@@ -159,6 +159,20 @@ namespace KeePassGate.Pairing
             Say(said);
             _log.Info("invitation " + invitation.Id + " outstanding until " + Moments.Wire(invitation.Expires));
             return invitation;
+        }
+
+        /// <summary>A new invitation, which keeps a copy of its token, the one made here overwritten.</summary>
+        private Invitation New(string databaseId)
+        {
+            var token = PairingToken.New();
+            try
+            {
+                return new Invitation(NewId(), databaseId, token, _clock, _lifetime);
+            }
+            finally
+            {
+                Array.Clear(token, 0, token.Length);
+            }
         }
 
         public IReadOnlyList<Invitation> Outstanding()

@@ -73,9 +73,9 @@ the file already holds every secret the authority protects.
 | --- | --- |
 | Key | ECDSA P-256 |
 | Signature | SHA-256 with ECDSA |
-| Authority certificate | about 393 bytes, and about 384 for one written while Windows issued these |
+| Authority certificate | about 393 bytes |
 | Leaf certificate | about 436 bytes for the host, and a few dozen more for the responder's marker; a client's is 450 to 500 bytes with one or two profiles, and its name and each profile it names add to that |
-| Serial | 16 random bytes, high bit cleared so the INTEGER encodes positive; an authority written while Windows issued these carries the 8 that `CertificateRequest.CreateSelfSigned` chose |
+| Serial | 16 random bytes, high bit cleared so the INTEGER encodes positive |
 
 Each size moves by a few bytes from one certificate to the next, because an ECDSA signature is two
 integers and each is a byte longer when its top bit is set: over three hundred authorities the
@@ -89,13 +89,10 @@ and those it is handed under `EphemeralKeySet`, §222. The rest of the cryptogra
 Castle's too: it terminates the TLS, `DESIGN.md` §133, and it is the fixed-time comparison every
 certificate's bytes go through, §214, which .NET Framework does not have.
 
-**Names are written as UTF8String**, which holds an underscore where PrintableString cannot:
-Windows wrote PrintableString, and fell back to BMPString for a name holding one. RFC 5280 section
-4.1.2.4 allows either of the two, where RFC 3280 required UTF8String of every certificate issued
-after 2003. A leaf's issuer is its authority's subject copied as it is stored, never written again,
-so an authority written while Windows issued these, whose names are PrintableString, goes on
-chaining everything it issues: section 7.1 compares names after normalizing them, and the anchor
-pin compares bytes, §214.
+**Names are written as UTF8String**, which holds an underscore where PrintableString cannot, and
+which RFC 5280 section 4.1.2.4 allows. A leaf's issuer is its authority's subject copied as it is
+stored, never written again: section 7.1 compares names after normalizing them, and the anchor pin
+compares bytes, §214.
 
 ---
 
@@ -350,6 +347,10 @@ KeePass's own thread, as the queue of turns does, `DESIGN.md` §119. A merge ano
 raises none of KeePass's signals and pumps as any merge does, and the answer to this question is
 the one write that takes no turn, so nothing else kept it, or the question, out of such a merge.
 
+**The dialog waits for the plugin's own windows as well**: for an approval dialog, which a question
+over it would disable while its countdown runs, for a question about another database, and for the
+message that an answer was not kept. A lock therefore has a single question to close.
+
 **An answer retires nothing the dialog did not list.** KeePass raises a periodic trigger under a
 dialog the plugin does not register, so a synchronize can run while the dialog stands and bring an
 authority it does not list, or a retirement, which is another copy's answer. Keeping wrote to
@@ -518,8 +519,8 @@ the certificate beside it, because a PKCS#12 pairs the two by a local identifier
 **A crafted value costs what refusing it costs, not what it asks for.** A PKCS#12 names its own
 work: how many times its MAC and each bag's key are derived, and how many bags there are. So before
 Bouncy Castle's PKCS#12 store is handed anything, a value over 64 KiB is refused, and so is one
-asking for more than 10,000 iterations of the MAC or of any bag, where this plugin writes 1024 and
-Windows wrote 2000, and one holding more than four parts, four bags or one key bag. The bags inside
+asking for more than 10,000 iterations of the MAC or of any bag, where this plugin writes 1024,
+and one holding more than four parts, four bags or one key bag. The bags inside
 an encrypted part are counted by opening it, once its own count has passed, since a key bag sealed
 in one is otherwise unseen until Bouncy Castle has done its work; and a key derivation whose count
 cannot be read without running it, PBES2, is refused. The MAC is checked first, both ways Bouncy
@@ -549,10 +550,10 @@ carries no such copy.
 Here the consequence is worse than a lost setting, so the design does not merely try to prevent it:
 
 **An admission record is required on every connection, and is where the authorized profiles are read
-from.** A record lost to a failed save, or to the operator answering "Discard
-changes" makes that certificate **inert**, and the client must pair again. Without the rule, a lost
-record leaves a fully working certificate that nobody can see and nobody can revoke, which is
-fail-open in a design that fails closed everywhere else.
+from.** A record lost to an entry deleted by hand, to a failed save, or to the operator answering
+"Discard changes" makes that certificate **inert**, and the client must pair again. Without the
+rule, a lost record leaves a fully working certificate that nobody can see and nobody can revoke,
+which is fail-open in a design that fails closed everywhere else.
 
 ---
 
@@ -728,7 +729,7 @@ to the two places that write.
   because §212 leaves nothing to parse one for.
 - **Reject rather than repair, at the two places that write.** Issuance refuses a profile name that
   is not one to sixty-four characters of ASCII letters, digits, hyphens and underscores, and
-  refuses the ACL's own `default` whatever case it is written in, so a claim carrying a percent
+  refuses the reserved `default` whatever case it is written in, so a claim carrying a percent
   escape, an empty name or a smuggled newline is one this authority will not mint. Reading an
   admission record drops a profile that could not have been issued as a claim, §223, so a record
   edited by hand grants nothing strange either.
@@ -1042,8 +1043,7 @@ twice. Under the label no client key a pairing makes is any certificate's admiss
 fails at the first pairing. It is derived from the certificate rather than drawn at random so that a
 pairing's client key can be worked out again from the certificate it issued, which the record holds
 until that record goes, and which after that only the pairing's audit line names, by its admission
-key, under `issued`. A record written before the label keeps the key it was written with: nothing
-reads a client key against a certificate, so it goes on naming its client.
+key, under `issued`.
 
 **The gate hands the key over, and that reverses a client that made it**, the operator's ruling of
 2026-12-19. The client worked its key out as the admission key of the certificate the pairing

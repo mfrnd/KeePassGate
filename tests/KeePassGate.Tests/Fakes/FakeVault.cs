@@ -25,8 +25,8 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>The five strings every entry KeePass makes holds.</summary>
         private static readonly string[] Standard = { "Title", "UserName", "Password", "URL", "Notes" };
 
-        private readonly Dictionary<string, Node> _groups = new Dictionary<string, Node>(StringComparer.Ordinal);
-        private readonly Dictionary<string, Kept> _entries = new Dictionary<string, Kept>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Node> _groups = new Dictionary<string, Node>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, Kept> _entries = new Dictionary<string, Kept>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// The identifiers of the nodes removed, which the real vault finds among the database's
@@ -363,7 +363,8 @@ namespace KeePassGate.Tests.Fakes
             var parent = Find(parentUuid)
                 ?? throw new InvalidOperationException("there is no group called " + parentUuid);
 
-            var group = new Node(Identifier(), name, string.Empty, parent.Uuid, parent.Rules.Child(name));
+            var uuid = Identifier();
+            var group = new Node(uuid, name, string.Empty, parent.Uuid, parent.Rules.Child(uuid));
             _groups[group.Uuid] = group;
             return group.Uuid;
         }
@@ -389,7 +390,8 @@ namespace KeePassGate.Tests.Fakes
             var group = Find(groupUuid)
                 ?? throw new InvalidOperationException("there is no group called " + groupUuid);
 
-            var entry = new Kept(uuid ?? Identifier(), group.Uuid, group.Rules.Child(title));
+            uuid = uuid ?? Identifier();
+            var entry = new Kept(uuid, group.Uuid, group.Rules.Child(uuid));
             entry.Fields["Title"] = title;
             _entries[entry.Uuid] = entry;
             return entry.Uuid;
@@ -404,6 +406,15 @@ namespace KeePassGate.Tests.Fakes
             var entry = FindEntry(entryUuid)
                 ?? throw new InvalidOperationException("there is no entry called " + entryUuid);
             entry.Fields[field] = value;
+        }
+
+        /// <summary>
+        /// A string the entry holds, a string of the plugin's store included, or null.
+        /// </summary>
+        public string Planted(string entryUuid, string field)
+        {
+            string value;
+            return FindEntry(entryUuid).Fields.TryGetValue(field, out value) ? value : null;
         }
 
         /// <summary>Marks a field this entry already has as protected.</summary>
@@ -561,7 +572,7 @@ namespace KeePassGate.Tests.Fakes
             // Copies of what the entry holds, taken as the view is, and made into the view's
             // strings and attachments when the view is first asked for them, as the real vault
             // does: making them is work that grows with the entry.
-            var strings = entry.Fields.ToList();
+            var strings = entry.Fields.Where(pair => !Reserves(pair.Key)).ToList();
             var guarded = strings.Select(pair => Guards(entry, pair.Key)).ToList();
 
             Func<IReadOnlyList<VaultViewField>> fields = () =>
@@ -1136,11 +1147,6 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
-                }
-
                 var refused = Refused(tagging, () => Found(entry, tagging));
                 if (refused != null)
                 {
@@ -1151,6 +1157,11 @@ namespace KeePassGate.Tests.Fakes
                 {
                     foreach (var field in fields)
                     {
+                        if (!entry.Fields.ContainsKey(field.Key) && Protecting(field.Key))
+                        {
+                            entry.Protected.Add(field.Key);
+                        }
+
                         entry.Fields[field.Key] = field.Value;
                     }
                 }
@@ -1224,11 +1235,6 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
-                }
-
                 var refused = Refused(tagging, () => Found(entry, tagging));
                 if (refused != null)
                 {
@@ -1272,11 +1278,6 @@ namespace KeePassGate.Tests.Fakes
                 if (!HoldsField(entry, name))
                 {
                     return VaultWrite.Lacks(VaultPart.Field);
-                }
-
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
                 }
 
                 var refused = Refused(tagging, () => Found(entry, tagging));
@@ -1499,8 +1500,6 @@ namespace KeePassGate.Tests.Fakes
         /// answering `503` where the vault answers `412`, or the other way round, would let a
         /// handler test pass on an order nothing has. A change that turns out to change nothing is
         /// asked the condition as well, since the real vault asks it before it compares anything.
-        /// A change that measures the entry asks for the dialog itself before it measures, since
-        /// the real vault answers `503` before `413`, so the question here is its second asking.
         /// </remarks>
         private VaultWrite Refused(VaultTagging tagging, Func<string> tag)
         {
@@ -1663,7 +1662,7 @@ namespace KeePassGate.Tests.Fakes
         private string Identifier()
         {
             _next++;
-            return _next.ToString("x32", System.Globalization.CultureInfo.InvariantCulture);
+            return _next.ToString("X32", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private sealed class Node

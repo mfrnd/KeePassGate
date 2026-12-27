@@ -127,7 +127,7 @@ namespace KeePassGate.Host.Tests.Live
             // refused.
             var failures = LiveSession.FailuresIn(_pluginLog);
             var refusals = failures
-                .Where(line => line.Contains("refused a certificate with no admission record: " + revoked))
+                .Where(line => line.Contains("refused a certificate with no admission in force: " + revoked))
                 .ToArray();
             var unexpected = failures.Except(refusals).ToArray();
 

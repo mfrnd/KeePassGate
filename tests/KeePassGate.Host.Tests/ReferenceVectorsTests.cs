@@ -35,8 +35,10 @@ namespace KeePassGate.Host.Tests
     /// **Compiled as a copy to the clipboard compiles, less what acts.** That is
     /// `SprCompileFlags.NonActive`: everything KeePass replaces when a field is copied, without
     /// running a command, generating a password, showing a dialog or touching the clipboard,
-    /// none of which a test should do and all of which the resolver refuses by name anyway. On a
-    /// value holding none of those, which is every value here, it is exactly what a copy makes.
+    /// none of which a test should do. The resolver refuses all of those by name, but for a
+    /// reference to a password: a copy asks before it follows that reference, and the vectors
+    /// hold what it gives once the answer is Yes. On every other value here it is exactly what a
+    /// copy makes.
     ///
     /// **Nothing here may depend on the machine.** The database is in memory under a relative
     /// name, so the placeholders about its file give the same answer everywhere; the one

@@ -222,13 +222,10 @@ namespace KeePassGate.Pairing
                 var narrowed = next.Narrows(this, profile);
                 if (widened || narrowed)
                 {
-                    // What the Refresh changed, beside what the Refreshes before it changed; a row
-                    // the Refresh changed is never noted as unchanged, and is told as a change of
-                    // its state where nothing else tells what changed.
+                    // The changes of the Refresh beside those of the Refreshes before it.
                     RowChange before;
                     next._refreshed.TryGetValue(profile, out before);
-                    var change = next.Against(_shown, profile);
-                    next._refreshed[profile] = before | (change == RowChange.None ? RowChange.State : change);
+                    next._refreshed[profile] = before | next.Against(_shown, profile);
                     next._altered.Add(profile);
                 }
 
@@ -372,8 +369,7 @@ namespace KeePassGate.Pairing
         {
             return _earlier == null
                    || (_earlier.Profiles.Contains(profile, StringComparer.Ordinal)
-                       && !Widened(_before, profile)
-                       && !(profile != null && _refreshed.ContainsKey(profile)));
+                       && !Widened(_before, profile));
         }
 
         /// <summary>

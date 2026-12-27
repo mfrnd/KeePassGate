@@ -903,6 +903,16 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Two_groups_holding_the_same_never_share_a_tag()
+        {
+            var twin = _group.CloneDeep();
+            twin.Uuid = new PwUuid(true);
+            _group.ParentGroup.AddGroup(twin, true);
+
+            Assert.That(_vault.GroupTag(Uuid(twin)), Is.Not.EqualTo(GroupTag()));
+        }
+
+        [Test]
         public void A_database_saved_and_opened_again_keeps_every_tag()
         {
             // The case a tag holding the time to a fraction cannot survive: the file keeps whole
@@ -1183,7 +1193,8 @@ namespace KeePassGate.Host.Tests
                     Volatile.Read(ref decrypted),
                     Is.GreaterThan(once),
                     "a view keeps no value it read, so the asking after reads it again");
-            }            finally
+            }
+            finally
             {
                 ProtectedBinary.ExtCrypt = was;
             }
@@ -1253,6 +1264,19 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(unchanged.Ok, Is.True, unchanged.Reason);
             Assert.That(unchanged.Tag, Is.EqualTo(EntryTag()), "and one that holds answers the tag the entry still has");
+            foreach (var same in new[]
+            {
+                _vault.UpdateField(Uuid(_entry), PwDefs.TitleField, "an invented service", held),
+                _vault.UpdateAttachment(Uuid(_entry), "notes.txt", Encoding.UTF8.GetBytes("invented"), held),
+            })
+            {
+                Assert.That(same.Ok, Is.True, same.Reason);
+                Assert.That(same.Tag, Is.EqualTo(EntryTag()));
+            }
+
+            var group = _vault.UpdateGroup(Uuid(_group), "Fictitious", null, Asking(GroupTag()));
+            Assert.That(group.Ok, Is.True, group.Reason);
+            Assert.That(group.Tag, Is.EqualTo(GroupTag()), "and a group's its own");
             Assert.That(_database.Database.HashOfLastIO, Is.EqualTo(before), "having saved nothing");
         }
 

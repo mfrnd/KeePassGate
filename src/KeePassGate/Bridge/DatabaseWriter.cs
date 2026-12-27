@@ -21,7 +21,7 @@ namespace KeePassGate.Bridge
     /// there is one of these rather than two contending for the same database. `PAIRING.md` §303,
     /// phase 5, is where they came from. Everything about it is a consequence of one requirement: a
     /// certificate must not be handed over until the record admitting it is on disk, because a
-    /// certificate with no record is a credential nobody can see and nobody can revoke. An entry
+    /// certificate with no record opens nothing, and its client was told it is paired. An entry
     /// written through the API is the same requirement with a different subject: a client told that
     /// something was saved has to be able to believe it.
     ///
@@ -62,7 +62,7 @@ namespace KeePassGate.Bridge
     ///   either**, because KeePass clears it as soon as it has committed the bytes and only then
     ///   hashes the file back: when that disagrees it warns the operator and changes nothing, so
     ///   the file is asked about as well. Pairing asks for more again, and reads its record back,
-    ///   because a lost admission record is a certificate that works and cannot be revoked.
+    ///   because a lost admission record is a client told it is paired and refused from then on.
     /// - **A change that landed says so to the window as well as to the client.** KeePass's save
     ///   ends in `UpdateUIState`, which redraws the title bar and the menus and rebuilds neither
     ///   the group tree nor the entry list, so without this an operator watching the window sees
@@ -100,21 +100,6 @@ namespace KeePassGate.Bridge
         /// as false cannot: <see cref="Blocked"/> says why that matters.
         /// </remarks>
         private int _saves;
-
-        /// <summary>The database this writer's own save is saving, on KeePass's thread, or null.</summary>
-        private PwDatabase _ownSave;
-
-        /// <summary>
-        /// Whether KeePass reported, through `FileSaved`, that a save of <see cref="_ownSave"/>
-        /// landed while this writer's last save ran.
-        /// </summary>
-        /// <remarks>
-        /// Asked only of a database that closed inside that save, where nothing else is left to
-        /// ask: <see cref="Concluded"/> explains why. Any save of the database counts, the save the
-        /// writer began and a save KeePass's close made of it on the operator's answer alike,
-        /// since either wrote what memory held.
-        /// </remarks>
-        private bool _ownSaveLanded;
 
         /// <summary>
         /// A writer that makes each change and its save in one call marshaled to the user
@@ -252,9 +237,10 @@ namespace KeePassGate.Bridge
                 // group, asked about once the write's plan exists, `STORE.md` §626. No group dialog
                 // is asked: a group dialog's OK puts back no entry. Nor is Database Maintenance,
                 // which puts no entry back either, and a press of whose buttons inside this
-                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard is asked
-                // about the save rather than the write, since its OK adds entries inside a save of
-                // its database, and this write ends in a save.
+                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard and
+                // XML Replace are asked about the save rather than the write, since the OK of
+                // either changes entries inside a save of its database, and this write ends in a
+                // save.
                 var open = _dialogs.BlockingSaves(database);
                 if (open != null)
                 {
@@ -309,41 +295,29 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>Saves through KeePass, counted so that its block is known for this writer's.</summary>
-        /// <remarks>
-        /// **And noted as this writer's**, so that KeePass's word about a save of that database,
-        /// <see cref="AfterSave"/>, is kept for the single ending the file cannot be asked about.
-        /// </remarks>
         private void Save(PwDatabase database)
         {
             Interlocked.Increment(ref _saves);
-            _ownSave = database;
-            _ownSaveLanded = false;
             try
             {
                 _save(database);
             }
             finally
             {
-                _ownSave = null;
                 Interlocked.Increment(ref _saves);
             }
         }
 
         /// <summary>
-        /// Keeps KeePass's word about a save of the database this writer's own save is saving.
-        /// KeePass's `FileSaved`, on its thread.
+        /// The account of this writer's last save, or null where a save is no more than the
+        /// modified flag tells, which is a test.
         /// </summary>
-        /// <remarks>
-        /// **What this writer keeps of KeePass's word** is whether a save of that database landed,
-        /// for the single ending the file cannot be asked about: <see cref="_ownSaveLanded"/>. A
-        /// save KeePass makes for anybody else is nothing of this writer's.
-        /// </remarks>
-        public void AfterSave(PwDatabase database, bool success)
+        public IOwnSave Own { get; set; }
+
+        /// <summary>Whether anything else changed the database while this writer's last save ran.</summary>
+        private bool ChangedInside
         {
-            if (success && database != null && ReferenceEquals(database, _ownSave))
-            {
-                _ownSaveLanded = true;
-            }
+            get { return Own != null && Own.Changed; }
         }
 
         /// <summary>Why this group cannot be changed right now, or null when it can.</summary>
@@ -511,17 +485,21 @@ namespace KeePassGate.Bridge
         /// `SaveForceSync`, inside the request, holding the writer's lock until it is answered.
         /// `DESIGN.md` §119 names the gap beside the two warnings that remain.
         ///
-        /// **For a database opened from a URL that read is a download**, on this thread and under
-        /// the writer's lock, bounded only by the network timeouts KeePass gives it, which for a
-        /// server that has stopped answering is minutes. The save's own read, its upload and the
-        /// read after it are the same, so a write to such a database holds KeePass and every other
-        /// write for as long as the network does. A download that fails answers null, which is
-        /// what `PreSaveValidate` makes of it as well, as below.
+        /// **For a database opened from a URL that read is a download**, on KeePass's thread and
+        /// under the writer's lock where a write asks, and on the connection's own thread where
+        /// `Blocked` does. Each request ends at the timeout the operator set on the connection or
+        /// else at the framework's, 100 seconds for an answer and 300 for a read, and nothing
+        /// bounds the whole. The save's own requests and the read after it are the same, so a write
+        /// to such a database holds KeePass and every other write for as long as the network does.
+        /// A download that fails answers null, which is what `PreSaveValidate` makes of it as well,
+        /// as below.
         ///
         /// **Two of its questions stay, and both are a save that has already gone wrong**:
         /// `MessageService.ShowSaveWarning` when `PwDatabase.Save` throws, and the verification
         /// warning `PostSavingEx` raises when the bytes on disk are not the bytes written. Neither
         /// can be known before the save, and both report damage an operator has to be told about.
+        /// For a database opened from a URL, a manual proxy KeePass cannot build adds a warning at
+        /// every read and write of the file, `DESIGN.md` §119.
         /// </remarks>
         private static string Asking(PwDatabase database)
         {
@@ -565,131 +543,50 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the file on disk holds what the save just wrote.
+        /// The fault of the file on disk after a save, or null where it is the file KeePass
+        /// last wrote, or last read where the save failed.
         /// </summary>
         /// <remarks>
-        /// `PostSavingEx`'s own question, asked through the same two values, because a client told
-        /// that something was saved has to be able to believe it and `Modified` going false is not
-        /// enough to make that true. `PwDatabase.Save` clears that flag as soon as it has committed
-        /// the bytes, and KeePass then hashes the file again and compares it with what it wrote.
-        /// When they differ it shows "the new file's content does not match the data that KeePass
-        /// has written, i.e. writing to the file has failed and it might be corrupted now", and
-        /// that is the whole of what it does: it throws nothing, and it leaves `Modified` false.
-        /// So without this the request is answered `201` with an identifier for something the file
-        /// may not hold, and the next lock, close or exit throws the copy that does hold it away
-        /// without asking.
+        /// **After a save that landed**, this is `PostSavingEx`'s own question. `PwDatabase.Save`
+        /// clears `Modified` as soon as it has committed the bytes, and KeePass then hashes the
+        /// file again. If the two differ, it warns that the file might be corrupted, throws
+        /// nothing and leaves `Modified` false, so a client would be answered `201` for something
+        /// the file may not hold. Asked whether or not `VerifyWrittenFileAfterSaving` is on, since
+        /// that setting is about warning the operator of their own save.
         ///
-        /// **Asked whatever the operator has set**, rather than only when
-        /// `VerifyWrittenFileAfterSaving` is on. That setting decides whether KeePass warns
-        /// somebody about their own save; it is not a decision about what this gate promises a
-        /// program that cannot see the screen. It costs one read of the file per write that landed,
-        /// which is what having an answer rather than an assumption costs; for a database opened
-        /// from a URL that read is a download, which `Asking` says more about.
-        ///
-        /// **A file that cannot be read is not a file that holds anything**, so unreadable answers
-        /// false here, as it does in <see cref="TheFileIsAsKeePassLeftIt"/> and for the same
-        /// reason. A save that recorded no hash at all is a different case and answers true: the
-        /// value is written by `PwDatabase.Save` itself, one statement before it clears the flag
-        /// this is reached through, so inside KeePass there is no save that cleared one and not the
-        /// other. Outside it there is no save either. A database closed after its save has no hash
-        /// either, since `PwDatabase.Close` clears it, and that case is asked before this is.
-        /// </remarks>
-        private static bool TheFileHoldsWhatWasWritten(PwDatabase database)
-        {
-            var written = database.HashOfLastIO;
-            if (written == null)
-            {
-                return true;
-            }
-
-            var connection = database.IOConnectionInfo;
-            if (connection == null || string.IsNullOrEmpty(connection.Path))
-            {
-                return true;
-            }
-
-            var current = KeePass.Util.WinUtil.HashFile(connection);
-            return current != null && KeePassLib.Utility.MemUtil.ArraysEqual(current, written);
-        }
-
-        /// <summary>
-        /// Whether the file on disk is still the one KeePass last read or wrote.
-        /// </summary>
-        /// <remarks>
-        /// Asked on the way out of a save that did not land, and the only thing that makes it safe
-        /// to tell KeePass the database has nothing unsaved. `PwDatabase.Save` leaves `Modified`
-        /// set when it throws, and that flag is the whole of what makes `MainForm.CloseDocument`
-        /// ask before a lock, a close or an exit discards the copy in memory. Clearing it over a
-        /// damaged file takes the question away: the intact copy goes without anybody being asked,
-        /// and what opens next time is the damage.
-        ///
-        /// **A failed save does not always leave the file alone.** KeePass promises that only for
-        /// a transacted write committed by an atomic move. It writes the file directly, truncating
-        /// it first, when the path is a reparse point such as a symbolic link, when `File.Exists`
-        /// cannot see it, as on a share that has just gone, for ftp, and when the operator has
-        /// turned file transactions off; and a transacted commit without TxF, which is every UNC
-        /// path and every mapped or FAT drive, deletes the old file before it renames the new one.
-        /// A save that stops part way there leaves a file that is shorter than it was or is not
-        /// there at all, and a truncated kdbx opens again without an error, holding whatever
+        /// **After a save that failed**, it is whether the failure left the file alone. KeePass
+        /// promises that only for a transacted write committed by an atomic move. It writes the
+        /// file directly, truncating it first, when the path is a reparse point such as a symbolic
+        /// link, when `File.Exists` cannot see it, as on a share that has just gone, for ftp, and
+        /// when the operator has turned file transactions off; and a transacted commit without
+        /// TxF, which is every UNC path and every mapped or FAT drive, deletes the old file before
+        /// it renames the new one. A truncated kdbx opens again without an error, holding whatever
         /// reached the disk. Stopping part way is a full disk, a share that drops, or the tray
         /// menu's Cancel, which KeePass offers during every save.
         ///
-        /// **The same comparison `Asking` makes, and the opposite answer to its nulls.** A file
-        /// that cannot be read cannot be shown to be intact, and a commit that got as far as
-        /// deleting the old file is exactly that case, so unreadable refuses here where it allows
-        /// there. The two are not the same question: that one asks whether KeePass would stop to
-        /// ask somebody, and this one asks whether the only undamaged copy may be thrown away.
-        /// A database that has never been read from or written to its path has no earlier state
-        /// for the file to disagree with, and there is nothing there to protect.
+        /// **Compared with `HashOfFileOnDisk`**, which KeePass sets as it reads and as it saves,
+        /// and restores after a copy it writes elsewhere. `HashOfLastIO` keeps the hash of such a
+        /// copy, which a trigger that synchronizes to a second place makes inside this very save.
+        ///
+        /// **A file that cannot be read cannot be shown to hold anything**, and a commit that got
+        /// as far as deleting the old file is exactly that case. That is the opposite of the
+        /// answer <see cref="Asking"/> gives before a save, which is about to put the file back.
+        /// It costs one read of the file per write, a download for a database opened from a URL. A
+        /// database with no hash has no earlier state for the file to disagree with.
         /// </remarks>
-        /// <param name="database">The database whose file is read back.</param>
-        /// <param name="what">
-        /// When it is not, what was measured: that the file could not be read, or that it was read
-        /// and is something else. Said apart, because a file another program is holding is intact
-        /// and only unreadable, and calling it damaged sends the operator after damage that is not
-        /// there.
-        /// </param>
-        private static bool TheFileIsAsKeePassLeftIt(PwDatabase database, out string what)
+        private static string FileAmiss(PwDatabase database)
         {
-            what = null;
-
             var known = database.HashOfFileOnDisk;
-            if (known == null)
-            {
-                return true;
-            }
-
             var connection = database.IOConnectionInfo;
-            if (connection == null || string.IsNullOrEmpty(connection.Path))
+            if (known == null || connection == null || string.IsNullOrEmpty(connection.Path))
             {
-                return true;
+                return null;
             }
 
             var current = KeePass.Util.WinUtil.HashFile(connection);
-            if (current == null)
-            {
-                what = "could not be read back, so it cannot be shown to be intact";
-                return false;
-            }
-
-            if (!KeePassLib.Utility.MemUtil.ArraysEqual(current, known))
-            {
-                what = "is neither what it was nor what was written";
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// Says in the log that a save which failed is being left marked as unsaved, and what was
-        /// measured of the file that makes it so.
-        /// </summary>
-        private void LeftUnsaved(string what, Exception cause)
-        {
-            _log.Error("after the save failed the file on disk " + what + ", so the database is being left " +
-                       "saying it has unsaved changes: KeePass has to ask before its next lock, close or " +
-                       "exit throws away what may be the only undamaged copy", cause);
+            return current == null ? "could not be read back, so it cannot be shown to be intact"
+                : KeePassLib.Utility.MemUtil.ArraysEqual(current, known) ? null
+                : "does not hold what KeePass last read or wrote";
         }
 
         /// <summary>
@@ -719,62 +616,20 @@ namespace KeePassGate.Bridge
                 throw new ArgumentNullException(nameof(record));
             }
 
-            if (database == null)
-            {
-                return AdmissionWrite.Failed("there is no database to write to");
-            }
+            // A plan that leaves the admission out because its issuer is no longer the authority
+            // the store serves, which no other change can meet.
+            var unserved = false;
+            StoreCompacted compacted = null;
+            var written = Change(
+                database,
+                () => AdmissionOnTheUiThread(database, record, condition, made => compacted = made, () => unserved = true),
+                _ => Landed(database, compacted, audit));
 
-            // Before the lock, so that the answer is immediate: a write cannot start under a dialog
-            // of Windows' own, and queued it would wait the whole of `WriteTimeout` to be told so.
-            var stalled = _ui.Stalled;
-            if (stalled != null)
-            {
-                return AdmissionWrite.Busy(stalled);
-            }
-
-            if (!Monitor.TryEnter(_writing, LockTimeout))
-            {
-                return AdmissionWrite.Busy("another admission record is already being written");
-            }
-
-            try
-            {
-                AdmissionWrite outcome = null;
-
-                bool ran;
-                try
-                {
-                    ran = _ui.Run(() => outcome = OnTheUiThread(database, record, audit, condition), WriteTimeout);
-                }
-                catch (Exception error) when (Expected.OfUserInterface(error) || Expected.OfCustomData(error))
-                {
-                    _log.Error("the admission record could not be written", error);
-                    return AdmissionWrite.Failed(error.Message);
-                }
-
-                if (!ran)
-                {
-                    // `IUiThread.Run` withdraws work it never started and waits for work it did,
-                    // so by this line the write has either not happened at all or has finished.
-                    // That is what makes releasing the lock below safe, and it is what stops an
-                    // abandoned write saving a record after the client was already turned away.
-                    if (outcome != null)
-                    {
-                        // It ran, just not in time to be waited for. A late answer is still the
-                        // truth about the database and is worth more than a guess.
-                        return outcome;
-                    }
-
-                    _log.Warn("the user interface did not run the admission record's write in time");
-                    return AdmissionWrite.Busy("the user interface did not answer in time");
-                }
-
-                return outcome ?? AdmissionWrite.Failed("nothing was written");
-            }
-            finally
-            {
-                Monitor.Exit(_writing);
-            }
+            return written.Ok ? AdmissionWrite.Done()
+                : unserved ? AdmissionWrite.Unserved(written.Reason)
+                : written.Word != null ? AdmissionWrite.Unavailable(written.Word)
+                : written.IsBusy ? AdmissionWrite.Busy(written.Reason)
+                : AdmissionWrite.Failed(written.Reason);
         }
 
         /// <summary>
@@ -826,7 +681,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => Binned(database, change(), unrecorded, made => compacted = made),
-                () => Compacted(database, compacted, true));
+                _ => Compacted(database, compacted, true));
         }
 
         /// <summary>
@@ -836,18 +691,29 @@ namespace KeePassGate.Bridge
         /// </summary>
         private VaultChange Binned(PwDatabase database, VaultChange made, Func<bool> unrecorded, Action<StoreCompacted> compacted)
         {
-            if (made == null || !made.Changed || made.Undo == null || made.Outcome == null || !made.Outcome.Ok || !unrecorded())
+            if (made?.Undo == null || !unrecorded())
             {
                 return made;
             }
 
+            var recorded = VaultChange.Guarded(() => WithItsBin(database, made, compacted), made.Undo);
+            if (recorded.Undo == null)
+            {
+                made.Undo();
+            }
+
+            return recorded;
+        }
+
+        /// <summary>The change with its bin recorded, or a refusal of the store's.</summary>
+        private VaultChange WithItsBin(PwDatabase database, VaultChange made, Action<StoreCompacted> compacted)
+        {
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
             using (var reading = kdbx.ForWrite())
             {
                 var word = StoreWords.Of(reading.State);
                 if (word != null)
                 {
-                    made.Undo();
                     _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded: "
                               + HeldBack(word, reading));
                     return VaultWrite.Unavailable(word);
@@ -862,14 +728,21 @@ namespace KeePassGate.Bridge
                 try
                 {
                     var staged = kdbx.Stage(reading, new[] { act });
-                    if (staged.Refused != null || staged.Held != null)
+                    if (staged.Held != null)
                     {
-                        made.Undo();
-                        _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded in the plugin's store: "
-                                  + (staged.Refused ?? staged.Held));
-                        return staged.Held != null ? VaultWrite.Busy(staged.Held)
-                            : staged.Write.NoRoom ? VaultWrite.Unavailable(StoreWords.Frozen)
-                            : VaultWrite.Failed(staged.Refused);
+                        return VaultWrite.Busy(staged.Held);
+                    }
+
+                    if (staged.Refused != null)
+                    {
+                        const string Unrecorded = "the recycle bin the change leaves could not be recorded in the plugin's store: ";
+                        if (!staged.Write.NoRoom)
+                        {
+                            return VaultWrite.Failed(Unrecorded + staged.Refused);
+                        }
+
+                        _log.Warn("a change was not made, since " + Unrecorded + staged.Refused);
+                        return VaultWrite.Unavailable(StoreWords.Frozen);
                     }
 
                     compacted(staged.Write.Compacted);
@@ -920,10 +793,11 @@ namespace KeePassGate.Bridge
         /// is the issuer of the admission that admitted it.
         /// </param>
         /// <param name="audit">
-        /// The audit line for the certificate given up, written here once it stands.
-        /// <see cref="Landed"/> gives when and why here. Null for no line.
+        /// The audit line for the certificate given up, written here once it stands, and told
+        /// whether the file was verified to hold it. <see cref="Landed"/> gives when and why here.
+        /// Null for no line.
         /// </param>
-        public VaultWrite GiveUp(PwDatabase database, string admissionKey, string authority, Action audit = null)
+        public VaultWrite GiveUp(PwDatabase database, string admissionKey, string authority, Action<bool> audit = null)
         {
             if (string.IsNullOrEmpty(admissionKey))
             {
@@ -934,11 +808,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => GiveUpOnTheUiThread(database, admissionKey, authority, made => compacted = made),
-                () =>
-                {
-                    Landed(audit);
-                    Compacted(database, compacted, true);
-                });
+                verified => Landed(database, compacted, audit == null ? (Action)null : () => audit(verified)));
         }
 
         private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority, Action<StoreCompacted> compacted)
@@ -950,7 +820,7 @@ namespace KeePassGate.Bridge
                 // authorities stand, the connection's own among them, and `frozen` where the store
                 // has no room for its next write that a compaction gives it, `STORE.md` §656, as
                 // for a pairing.
-                var word = StoreReadings.WriteWordOf(reading, authority);
+                var word = WordNow(reading, authority);
                 if (word != null)
                 {
                     _log.Warn("a certificate given up was not written, since " + HeldBack(word, reading));
@@ -1020,8 +890,8 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// **Saved at once, and never left for a later save.** Through
         /// <see cref="Change(PwDatabase, Func{VaultChange})"/>, so it waits its turn, is refused
-        /// inside an operation KeePass is running, under the TAN wizard and before a save that
-        /// would ask, and is believed on the flag and the file. Taken back out when the save does
+        /// inside an operation KeePass is running, under the TAN wizard or XML Replace and before a
+        /// save that would ask, and is believed on the flag and the file. Taken back out when the save does
         /// not land; left where it is, with the database marked, when the file does not hold what
         /// KeePass wrote. The caller tells the operator of either, and holds an answer that was
         /// not written for this session.
@@ -1042,8 +912,16 @@ namespace KeePassGate.Bridge
         /// The identifiers of the standing versions of the client's answer the reading before the
         /// dialog held: a version that arrived while the dialog stood is named by nothing.
         /// </param>
+        /// <param name="audit">
+        /// The audit line for the answer, written here once it stands, as <see cref="GiveUp"/>
+        /// writes a certificate's. Null for no line.
+        /// </param>
         public VaultWrite AnswerRenewal(
-            PwDatabase database, string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+            PwDatabase database,
+            string clientKey,
+            RenewalRefusal refusal,
+            IReadOnlyCollection<string> shown,
+            Action audit = null)
         {
             if (!CertificateDigest.IsDigest(clientKey) || refusal == null)
             {
@@ -1062,11 +940,7 @@ namespace KeePassGate.Bridge
             return Change(
                 database,
                 () => AnswerRenewalOnTheUiThread(database, clientKey, refusal, shown ?? Array.Empty<string>(), made => compacted = made),
-                () =>
-                {
-                    Admitted();
-                    Compacted(database, compacted, true);
-                });
+                _ => Landed(database, compacted, audit));
         }
 
         private VaultChange AnswerRenewalOnTheUiThread(
@@ -1122,10 +996,10 @@ namespace KeePassGate.Bridge
         /// and left in place because the file could not be verified, which undoes nothing, and so
         /// too when the save ended in an exception nothing expects, before that exception goes on.
         /// Not on any path that took the change back out, nor for a database that closed inside
-        /// its save before KeePass reported a save of it that landed. Null when nothing is drawn
-        /// from what the change wrote.
+        /// its save before KeePass reported a save of it that landed. Told whether the file was
+        /// verified to hold the change. Null when nothing is drawn from what the change wrote.
         /// </param>
-        private VaultWrite Change(PwDatabase database, Func<VaultChange> change, Action landed)
+        private VaultWrite Change(PwDatabase database, Func<VaultChange> change, Action<bool> landed)
         {
             if (change == null)
             {
@@ -1137,7 +1011,8 @@ namespace KeePassGate.Bridge
                 return VaultWrite.Failed("there is no database to write to");
             }
 
-            // Before the lock, as `WriteAdmission` asks it and for its reason.
+            // Before the lock, so that the answer is immediate: a write cannot start under a dialog
+            // of Windows' own, and queued it would wait the whole of `WriteTimeout` to be told so.
             var stalled = _ui.Stalled;
             if (stalled != null)
             {
@@ -1171,12 +1046,11 @@ namespace KeePassGate.Bridge
                         // It ran, just not in time to be waited for, which `Run` reports the same
                         // way as never having started. A late answer is still the truth about the
                         // database, and the alternative is telling a client to retry a create that
-                        // already landed. That retry duplicates the entry and loses the identifier
-                        // it was never given. `WriteAdmission` above says the same thing.
+                        // already landed. Without a create key that retry makes a second entry, and
+                        // the client never learns the identifier of the first.
                         return outcome;
                     }
 
-                    _log.Warn("the user interface did not run the change in time");
                     return VaultWrite.Busy("the user interface did not answer in time");
                 }
 
@@ -1197,8 +1071,8 @@ namespace KeePassGate.Bridge
         /// from a connection.** It still goes through the same lock as every other write, and is
         /// refused while an entry dialog holds an entry the write deletes, sets back or protects,
         /// the summary entry among them, and while KeePass is part way through something of its
-        /// own, and the operator is told why. It saves nothing, so the TAN wizard refuses it
-        /// nothing, `STORE.md` §626.
+        /// own, and the operator is told why. It saves nothing, so neither the TAN wizard
+        /// nor XML Replace refuses it, `STORE.md` §626.
         ///
         /// **Not saved, which is operator answer 5**: the database is marked, the window says so,
         /// and the operator saves as they would any other change. Serving starts at once all the
@@ -1262,23 +1136,25 @@ namespace KeePassGate.Bridge
             }
 
             // No window is asked about the database as a whole: a keep saves nothing, so no save
-            // the TAN wizard is inside is met. What a window can take back is an entry the keep
-            // deletes, sets back or protects, asked of each once the plan exists, `STORE.md` §626.
+            // the TAN wizard or XML Replace is inside is met. What a window can take back is an
+            // entry the keep deletes, sets back or protects, asked of each once the plan exists,
+            // `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
             var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);
             if (kept.Succeeded)
             {
                 // The tree and the list too: a choice writes entries into the plugin's group.
                 database.Modified = true;
-                Redraw(database, true);
-                Compacted(database, store.Automatic, false);
 
-                // Written once the write stands, as the lines of the tab's OK are, `STORE.md` §614.
+                // Written before the window is redrawn, for the reason `Landed` gives.
                 var audit = AuthorityKeptAudit;
                 if (audit != null)
                 {
                     audit(fingerprint);
                 }
+
+                Compacted(database, store.Automatic, false);
+                Redraw(database, true);
             }
 
             return kept;
@@ -1365,9 +1241,9 @@ namespace KeePassGate.Bridge
             if (kept.Succeeded)
             {
                 database.Modified = true;
-                Redraw(database, true);
-                Compacted(database, store.Automatic, false);
                 Audited(database, store.Kept);
+                Compacted(database, store.Automatic, false);
+                Redraw(database, true);
             }
 
             return kept;
@@ -1461,8 +1337,8 @@ namespace KeePassGate.Bridge
             var written = write();
             if (written.Wrote)
             {
-                Redraw(database, true);
                 Compacted(database, written.Compacted, false);
+                Redraw(database, true);
             }
 
             return written;
@@ -1543,7 +1419,7 @@ namespace KeePassGate.Bridge
         }
 
         private VaultWrite ChangeOnTheUiThread(
-            PwDatabase database, Func<VaultChange> change, Action landed)
+            PwDatabase database, Func<VaultChange> change, Action<bool> landed)
         {
             if (!database.IsOpen)
             {
@@ -1601,7 +1477,8 @@ namespace KeePassGate.Bridge
 
             if (decided == null || decided.Outcome == null || !decided.Outcome.Ok)
             {
-                // Refused before anything was touched, so there is nothing to save and nothing to
+                // Refused with nothing touched, or with the change taken back already where its bin
+                // could not be recorded, so there is nothing to save and nothing to
                 // put back.
                 return decided == null || decided.Outcome == null
                     ? VaultWrite.Failed("nothing was written")
@@ -1685,25 +1562,9 @@ namespace KeePassGate.Bridge
             PwDatabase database,
             VaultChange decided,
             bool wasModified,
-            Action landed,
+            Action<bool> landed,
             Exception failed)
         {
-            if (database.Modified)
-            {
-                // KeePass tells a caller nothing about whether a save worked. This is what it does
-                // say: a database it has saved has no unsaved changes left. When `_save` returned
-                // rather than threw, this is the live path, because `SaveDatabase` shows its own
-                // warning and returns.
-                return PutBack(
-                    database,
-                    decided,
-                    wasModified,
-                    VaultWrite.Unsaved(failed == null
-                        ? "the database still has unsaved changes, so nothing is on disk"
-                        : failed.Message),
-                    failed);
-            }
-
             if (!database.IsOpen)
             {
                 // **Closed inside its save**, which an operator's trigger on Saving database file
@@ -1711,10 +1572,9 @@ namespace KeePassGate.Bridge
                 // `FileSavingPre`, `FileSaving` or `FileSaved` handler can do. Never a lock KeePass
                 // handles of its own accord: `MainForm.SaveDatabase` pumps only while its block is
                 // up, and refuses a lock arriving then. `PwDatabase.Close` clears the flag, the
-                // file's hashes and the connection, so the flag above read as a save that worked,
-                // whether it had or not, and the hash below would read as verified on its null.
-                // Nothing knows whether the file holds the change, which is what this answer is:
-                // not taken back out, there being no database left in memory to take it out of.
+                // file's hashes and the connection, so nothing below can be asked, and nothing
+                // knows whether the file holds the change. It is not taken back out, there being
+                // no database left in memory to take it out of.
                 //
                 // **Written down as a change left in place only when KeePass reported a save of it
                 // that landed**, which a close after the file was written follows and a close
@@ -1725,82 +1585,103 @@ namespace KeePassGate.Bridge
                 _log.Error("the database closed as its save ended, so whether the file holds the " +
                            "change is not known", failed);
 
-                if (landed != null && _ownSaveLanded)
+                // **Never for a change that has to be proven**, whose certificate is not handed over.
+                if (landed != null && Own != null && Own.Landed && decided.Holds == null)
                 {
-                    landed();
+                    landed(false);
                 }
 
                 return VaultWrite.Unverified("the database closed as its save ended");
             }
 
-            if (failed != null)
+            // KeePass tells a caller nothing about whether a save worked. This is the sign it does
+            // give: a database it has saved has no unsaved changes left. `SaveDatabase` shows its
+            // own warning and returns, so a save that returned is asked as well.
+            var unsaved = database.Modified;
+            var amiss = FileAmiss(database);
+            if (amiss != null)
+            {
+                // KeePass then asks before a lock, a close or an exit discards the copy in memory.
+                database.Modified = true;
+                _log.Error("the file on disk " + amiss + ", so the database is marked as having unsaved " +
+                           "changes: the copy in memory may be the only undamaged copy", failed);
+            }
+            else if (failed != null && !unsaved)
             {
                 // **An exception out of `_save` with nothing unsaved left is not a save that
                 // failed.** `PwDatabase.Save` clears that flag as the last thing it does, and
                 // `MainForm.SaveDatabase` catches everything the save itself throws; what is left
                 // to throw is what runs after it, outside that try, with the file already written:
                 // its window redrawn, which raises `UIStateUpdated` to every other plugin loaded,
-                // its `FileSaved` event and the triggers. So an exception here means one of those
-                // failed after this change reached the disk, and taking the change back out over
-                // it would leave the database in
-                // memory disagreeing with the file KeePass just wrote: the client is told `500 not
-                // saved` and retries, the next unlock reads the file and brings the first copy
-                // back beside the second, and the operator's next save writes the undone state
-                // over the top instead. Decided by the flag rather than by the exception's type
-                // for the same reason every other question here is asked of the database: the type
-                // says which code threw, and the flag says what happened to the file.
+                // its `FileSaved` event and the triggers. Taking the change back out then would
+                // leave memory disagreeing with the file, and the client's retry would make a
+                // second copy beside the first.
                 _log.Error("the change was saved and something KeePass runs after its save " +
                            "failed, another plugin's handler, a trigger or KeePass's own window: " +
                            "the change is on the disk and is being left there", failed);
             }
 
-            if (!TheFileHoldsWhatWasWritten(database))
+            var proven = decided.Holds != null;
+            if (proven && !decided.Holds())
             {
-                // Not put back, and this is the one failure here that leaves the change where it
-                // is. The file disagrees with what KeePass wrote, which says nothing about which
-                // of the two it holds, so undoing would be as likely to make memory wrong as to
-                // make it right. What can be done is to stop claiming it landed and to put the
-                // flag back up, so that KeePass asks before a lock, a close or an exit discards
-                // the copy that certainly does hold the change.
-                database.Modified = true;
-
-                _log.Error("the file on disk is not what KeePass wrote to it, so a change that " +
-                           "may not be stored is not being reported as stored", null);
-
-                // Left in place, so it is in force, and it is written down and what is drawn from
-                // the records is told as a change that landed is: a revocation kept here refuses
-                // the client from its next request, and a page still listing that client would be
-                // listing one every request refuses. The window is not redrawn, as it is not for a
-                // change that may not be stored; the clients page is about who is refused, which
-                // this decides.
-                if (landed != null)
-                {
-                    landed();
-                }
-
-                return VaultWrite.Unverified(
-                    "the file on disk does not hold what KeePass wrote to it");
+                return PutBack(database, decided, wasModified, amiss, VaultWrite.Failed("the change did not survive being written"), failed);
             }
 
+            // Taken back out where the file is as it was, so memory and file agree again. An
+            // admission is taken back out whatever became of the file: a certificate whose record
+            // may not be on the disk may open nothing once KeePass restarts, and refusing a pairing
+            // costs an invitation.
+            if (unsaved && (amiss == null || proven))
+            {
+                return PutBack(
+                    database,
+                    decided,
+                    wasModified,
+                    amiss,
+                    VaultWrite.Unsaved(failed == null
+                        ? "the database still has unsaved changes, so nothing is on disk"
+                        : failed.Message),
+                    failed);
+            }
+
+            if (amiss != null && proven)
+            {
+                return PutBack(database, decided, wasModified, amiss, VaultWrite.Failed("the file on disk " + amiss), null);
+            }
+
+            // In force from here on, also where the file is amiss. Nothing knows then whether the
+            // file holds the change, and undoing it would be as likely to make memory wrong as to
+            // make it right.
+            //
             // The line before the window. `Redraw` is KeePass's `UpdateUI`, which raises
             // `UIStateUpdated` to every other plugin loaded, and while the window was redrawn
             // first, a defect there reached the connection thread with a client's revocation of
             // itself saved, verified and never written down. A listener's defect here leaves the
             // window as it was, which is a repaint an operator can ask for again.
+            //
+            // The mark before both, for the same reason.
+            if (ChangedInside && amiss == null)
+            {
+                // The file holds this change and may not hold the other, which the save had
+                // perhaps walked past. The client's answer is about its own change.
+                database.Modified = true;
+                _log.Warn("the database was changed in KeePass while the plugin saved it, so it is " +
+                          "marked as having unsaved changes");
+            }
+
             if (landed != null)
             {
-                landed();
+                landed(amiss == null);
             }
 
             // Last, and the only place the tree and the list are asked for, when the change is one
-            // they show. Every path above either changed nothing or has just put its change back,
-            // and in both cases they already show the database as it now is: neither is rebuilt
-            // between the change and the undo, since nothing on this thread reads a `PwGroup` again
-            // until something asks it to. What a put back does leave wrong is the mark that there
-            // is something to save, which `PutBack` redraws on its own, from the flag it leaves.
+            // they show. Every path above has put its change back, and they show the database as
+            // it now is: neither is rebuilt between the change and the undo, since nothing on this
+            // thread reads a `PwGroup` again until something asks it to. A put back leaves only the
+            // mark that there is something to save wrong, which `PutBack` redraws.
             Redraw(database, true);
 
-            return decided.Outcome;
+            return amiss == null ? decided.Outcome : VaultWrite.Unverified("the file on disk " + amiss);
         }
 
         /// <summary>
@@ -1816,8 +1697,8 @@ namespace KeePassGate.Bridge
         ///
         /// **A window that will not redraw never fails the request.** By the time this runs the
         /// change is made and the file is written, and a client told its write failed writes again:
-        /// that is a second entry under an identifier it was never given. A repaint that did not
-        /// happen is a log line and an operator pressing something.
+        /// without a create key that is a second entry. A repaint that did not happen is a log line
+        /// and an operator pressing something.
         /// </remarks>
         private void Redraw(PwDatabase database, bool lists)
         {
@@ -1841,10 +1722,9 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// The caller has been told the write did not land, and a change left in the database
         /// KeePass is holding makes that untrue on the operator's next save: it commits something
-        /// its author was told had not happened, under a `uuid` the client was never given, and a
-        /// retry that already made a second copy. `WriteAdmission` has put its record back since it
-        /// was written, for the same reason and in the same words; this is the rest of the writes
-        /// catching up with it.
+        /// its author was told had not happened, under a `uuid` the client was not told, and beside
+        /// the entry a retry made meanwhile. An admission left there would be a client on the
+        /// clients page that never existed, admitted by a certificate nobody holds.
         ///
         /// **A failed undo is reported and not thrown.** By this point the request is already being
         /// answered as unsaved, and the honest thing left to say is that the database is holding a
@@ -1852,14 +1732,14 @@ namespace KeePassGate.Bridge
         /// failure on top of the first.
         ///
         /// **And the modified flag goes back only over a file the save left alone**, which
-        /// <see cref="TheFileIsAsKeePassLeftIt"/> is. Putting the change back makes the database in
+        /// <paramref name="amiss"/> is null for. Putting the change back makes the database in
         /// memory what it was; it does not make the file on disk what it was, and a save that
         /// failed part way through writing it directly leaves it truncated. Telling KeePass there
         /// is nothing unsaved over a file like that is what lets its next lock, close or exit throw
         /// the undamaged copy away without asking anybody.
         /// </remarks>
         private VaultWrite PutBack(
-            PwDatabase database, VaultChange change, bool wasModified, VaultWrite answer, Exception cause)
+            PwDatabase database, VaultChange change, bool wasModified, string amiss, VaultWrite answer, Exception cause)
         {
             if (change.Undo == null)
             {
@@ -1876,28 +1756,17 @@ namespace KeePassGate.Bridge
             {
                 change.Undo();
 
-                if (!wasModified)
+                // Another party's unsaved change keeps the flag up, whether it was there before
+                // this write or came in while its save ran.
+                if (!wasModified && !ChangedInside && amiss == null)
                 {
-                    string what;
-                    if (TheFileIsAsKeePassLeftIt(database, out what))
-                    {
-                        database.Modified = false;
-                    }
-                    else
-                    {
-                        LeftUnsaved(what, cause);
-                    }
-
-                    // Drawn from the flag as it now stands, whichever branch set it. A save that
-                    // got as far as writing ended in `UpdateUIState` with the change still in,
-                    // and a window left showing that sends the operator looking for a change the
-                    // client was told did not happen, or saving to keep it. A save KeePass
-                    // abandoned before writing, at its own look at the file or at a cancel from a
-                    // `FileSavingPre` or `FileSaving` handler, returned without drawing at all,
-                    // and a flag left up then shows nothing to save over what may be the only
-                    // undamaged copy.
-                    Redraw(database, false);
+                    database.Modified = false;
                 }
+
+                // Drawn from the flag as it now stands, whichever branch set it: the window last
+                // drew itself inside the save, or not at all where KeePass abandoned the save
+                // before writing, and shows whichever state the database was in then.
+                Redraw(database, false);
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
@@ -1918,6 +1787,27 @@ namespace KeePassGate.Bridge
         /// before it serves a turn, asked here for the write that takes none.
         /// </remarks>
         public Func<bool> Merging { get; set; }
+
+        /// <summary>
+        /// Whether KeePass is about to lock, `WorkspaceLock.Due`: asked by the writes a client
+        /// causes, by the targets for a request's arrival and turn, and before a pairing's dialog
+        /// comes up. Never of what the operator does at KeePass. False unless set, which is a test.
+        /// </summary>
+        public Func<bool> LockDue { get; set; } = () => false;
+
+        bool IWriterState.LockDue
+        {
+            get { return LockDue(); }
+        }
+
+        /// <summary>
+        /// The word a client's write is answered with in its own turn, or null: `locked` where
+        /// KeePass is about to lock, and otherwise `StoreReadings.WriteWordOf`.
+        /// </summary>
+        private string WordNow(StoreReading reading, string authority)
+        {
+            return LockDue() ? LockedTarget.Error : StoreReadings.WriteWordOf(reading, authority);
+        }
 
         /// <summary>What an admission's write is held to, read in its own turn.</summary>
         private sealed class Ground : IWriteGround
@@ -1984,26 +1874,14 @@ namespace KeePassGate.Bridge
             return HeldBackTarget.Why(word) + (reading.Reason == null ? string.Empty : " (" + reading.Reason + ")");
         }
 
-        private AdmissionWrite OnTheUiThread(
-            PwDatabase database, AdmissionRecord record, Action audit, Func<IWriteGround, string> condition)
+        /// <summary>The admission as a change of the writer's: planned, asked about and applied.</summary>
+        private VaultChange AdmissionOnTheUiThread(
+            PwDatabase database,
+            AdmissionRecord record,
+            Func<IWriteGround, string> condition,
+            Action<StoreCompacted> compacted,
+            Action unserved)
         {
-            if (!database.IsOpen)
-            {
-                // Before `Blocked`, which would say the same thing as a reason to try again. A
-                // database that closed while this waited for its turn has gone rather than being
-                // busy, and the pairing is abandoned either way: the log is where the difference
-                // is read.
-                return AdmissionWrite.Failed("the database closed before the record could be written");
-            }
-
-            var blocked = Blocked(database);
-            if (blocked != null)
-            {
-                // Asked again here, because between the first check and this moment a dialog can
-                // have opened, and this is the last instant at which that can still be true.
-                return AdmissionWrite.Busy(blocked);
-            }
-
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
 
             // The store read afresh with every entry, held for the whole turn and let go at its
@@ -2015,17 +1893,17 @@ namespace KeePassGate.Bridge
                 // served, `undecided` where several authorities stand, the record's issuer among
                 // them, and `frozen` where the store has no room for its next write that a
                 // compaction gives it: before anything is planned, asked or spent.
-                var word = StoreReadings.WriteWordOf(reading, record.Issuer);
+                var word = WordNow(reading, record.Issuer);
                 if (word != null)
                 {
                     _log.Warn("an admission was not written, since " + HeldBack(word, reading));
-                    return AdmissionWrite.Unavailable(word);
+                    return VaultWrite.Unavailable(word);
                 }
 
                 var act = AdmissionActs.Admit(reading, record);
                 if (act == null)
                 {
-                    return AdmissionWrite.Failed("the database holds no store to write the admission into");
+                    return VaultWrite.Failed("the database holds no store to write the admission into");
                 }
 
                 StagedWrite staged;
@@ -2043,16 +1921,16 @@ namespace KeePassGate.Bridge
                     // A window holds an entry this write deletes, sets back or protects again,
                     // `STORE.md` §626, so this is the window's for as long as it stands, and worth
                     // asking again. A plan that is refused asks no window.
-                    return AdmissionWrite.Busy(staged.Held);
+                    return VaultWrite.Busy(staged.Held);
                 }
 
                 if (staged.Write.NoRoom)
                 {
-                    // A store with room for a further item and none for this write, as a renewal
-                    // whose record names an origin more: the word of a store with no room,
-                    // `STORE.md` §656, with nothing planned spent.
+                    // A store with room for a further item and none for this write, as a profile
+                    // whose list of removals outgrew the longest string written: the word of a
+                    // store with no room, `STORE.md` §656, with nothing planned spent.
                     _log.Warn("an admission was not written into the plugin's store: " + staged.Refused);
-                    return AdmissionWrite.Unavailable(StoreWords.Frozen);
+                    return VaultWrite.Unavailable(StoreWords.Frozen);
                 }
 
                 if (!AdmissionActs.AddsAdmission(staged.Write))
@@ -2066,9 +1944,12 @@ namespace KeePassGate.Bridge
                     // retry under it can be written, whatever stands beside it.
                     var why = staged.Refused ?? "the write adds no admission";
                     _log.Warn("an admission was not written into the plugin's store: " + why);
-                    return StoreReadings.Serves(reading, record.Issuer)
-                        ? AdmissionWrite.Failed(why)
-                        : AdmissionWrite.Unserved(why);
+                    if (!StoreReadings.Serves(reading, record.Issuer))
+                    {
+                        unserved();
+                    }
+
+                    return VaultWrite.Failed(why);
                 }
 
                 if (condition != null)
@@ -2082,174 +1963,34 @@ namespace KeePassGate.Bridge
                     var withdrawn = condition(new Ground(reading));
                     if (withdrawn != null)
                     {
-                        return AdmissionWrite.Failed(withdrawn);
+                        return VaultWrite.Failed(withdrawn);
                     }
                 }
 
-                var wasModified = database.Modified;
+                compacted(staged.Write.Compacted);
 
-                // What the application took, so a write that does not land puts it back and the
-                // database in memory goes on agreeing with the file: the admission and the profile
-                // names it adds are entries of the plan, and its undo takes them back out. An
-                // application that throws has taken itself back.
-                var undone = staged.Apply();
-                database.Modified = true;
-
-                // Everything this write touched, put back as it was, for every ending below that
-                // leaves the admission out of the database. `raised` keeps the flag up whatever the
-                // file then reads as, for the one path that raises it on purpose.
-                Func<string, bool, AdmissionWrite> undo = (reason, raised) => Undo(
-                    database, undone, wasModified || raised, reason);
+                // **Read back by its own entries**, `STORE.md` §627: each entry the write added is
+                // in the tree under its identifier with the strings it was composed with. A whole
+                // reading would add a decision that arrived inside the save, which the client's
+                // next request is answered by, and would walk every entry on KeePass's thread a
+                // second time.
                 var added = staged.Write.Add;
-
-                // A compaction the write made first is written down after the admission's own
-                // line, once both stand, `STORE.md` §643.
-                var compacted = staged.Write.Compacted;
-                var admitted = audit;
-                audit = () =>
-                {
-                    if (admitted != null)
-                    {
-                        admitted();
-                    }
-
-                    Compacted(database, compacted, true);
-                };
-
-                // True until the save ends in a way this method expects, as in
-                // `ChangeOnTheUiThread`.
-                var escaped = true;
-
-                try
-                {
-                    Save(database);
-                    escaped = false;
-                }
-                catch (Exception error) when (Expected.OfSaving(error))
-                {
-                    escaped = false;
-
-                    // KeePass's own save and every other plugin's handlers around it, which can
-                    // fail for every reason a file can and every reason a window can:
-                    // `Expected.OfSaving` is that list. What it must not do is take the connection
-                    // thread with it.
-                    //
-                    // **Which of those it was is the database's answer rather than the
-                    // exception's**, for the reason `ChangeOnTheUiThread` gives: the save clears
-                    // the modified flag as the last thing it does, and `MainForm.SaveDatabase`
-                    // catches everything the save itself throws, so an exception arriving with
-                    // nothing unsaved left is something KeePass runs after its save failing after
-                    // the admission reached the disk. Undoing there would refuse the client its
-                    // certificate while the admission stays in the file, which is the client on the
-                    // clients page that never existed that `Undo` exists to prevent, arriving by
-                    // the other road.
-                    if (database.IsOpen && database.Modified)
-                    {
-                        _log.Error("the database could not be saved after an admission was written", error);
-                        return undo(error.Message, false);
-                    }
-
-                    _log.Error("the admission was saved and something KeePass runs after its save " +
-                               "failed, another plugin's handler, a trigger or KeePass's own window: " +
-                               "the admission is on the disk and is being left there", error);
-                }
-                finally
-                {
-                    if (escaped)
-                    {
-                        // A defect in the save, settled as `ChangeOnTheUiThread` settles a defect
-                        // in its own save and for its reason: an admission the file never received
-                        // is taken back out, and an admission the file did receive is written down
-                        // before the exception goes on, to end the pairing or the renewal with no
-                        // certificate handed over.
-                        _log.Error("the save ended in an exception nothing here expects, so the admission " +
-                                   "is settled as the database leaves it, and the exception goes on", null);
-                        RecordConcluded(database, added, audit, undo);
-                    }
-                }
-
-                return RecordConcluded(database, added, audit, undo);
+                return Applied(database, staged).Proven(() => StoreEntries.Holds(database, added));
             }
         }
 
         /// <summary>
-        /// What an admission comes to once its save has ended: taken back out unless it is in the
-        /// database and in the file, and written down when it is.
+        /// Writes the audit line of a change to an admission that landed, then the line of a
+        /// compaction its write made first, `STORE.md` §643, and then tells whatever is drawn from
+        /// the store.
         /// </summary>
         /// <remarks>
-        /// Asked of the database rather than of how the save ended, for the reason `Concluded`
-        /// gives. **Read back by its own entries**, `STORE.md` §627: each entry the write added is
-        /// in the tree under its identifier with the strings it was composed with. A whole reading
-        /// would add a decision that arrived inside the save, which the client's next request is
-        /// answered by, and would walk every entry on KeePass's thread a second time.
-        /// </remarks>
-        private AdmissionWrite RecordConcluded(
-            PwDatabase database,
-            IReadOnlyList<StoreRecord> added,
-            Action audit,
-            Func<string, bool, AdmissionWrite> undo)
-        {
-            if (!database.IsOpen)
-            {
-                // Closed inside its save: nothing is left in memory to take the admission back out
-                // of, and nothing knows whether the file holds it, so no certificate is handed
-                // over.
-                _log.Error("the database closed as its save ended, so whether the file holds the " +
-                           "admission is not known, and no certificate is handed over", null);
-                return AdmissionWrite.Failed("the database closed as its save ended");
-            }
-
-            if (!StoreEntries.Holds(database, added))
-            {
-                return undo("the admission did not survive being written", false);
-            }
-
-            if (database.Modified)
-            {
-                // KeePass tells a caller nothing about whether a save worked. This is what it does
-                // say: a database it has saved has no unsaved changes left.
-                return undo("the database still has unsaved changes, so nothing is on disk", false);
-            }
-
-            if (!TheFileHoldsWhatWasWritten(database))
-            {
-                // The read back above is of memory. This is the file, and it is the last thing
-                // between the admission and a certificate: an admission that may not be on the disk
-                // is a credential nobody can see and nobody can revoke, which is the one thing this
-                // whole class exists to prevent. Undone rather than left where the API's write
-                // leaves it, because refusing a pairing costs an invitation and admitting one that
-                // was never stored costs a client nobody can take away.
-                //
-                // The flag goes up whatever it was before, and stays up, which is more than `Undo`
-                // does on its own: a database that arrived with unsaved edits has just had them
-                // written to a file that did not keep them either, so this is the one path where
-                // leaving it clear would be wrong about somebody else's work as well as about this
-                // admission.
-                database.Modified = true;
-
-                return undo("the file on disk does not hold what KeePass wrote to it", true);
-            }
-
-            Landed(audit);
-
-            // Last, as for every change that lands: the admission and its summary entry are
-            // entries of the plugin's group, so the tree and the list are out of date, `DESIGN.md`
-            // §119.
-            Redraw(database, true);
-            return AdmissionWrite.Done();
-        }
-
-        /// <summary>
-        /// Writes the audit line for an admission or a certificate given up that landed, and then
-        /// tells whatever is drawn from the store that it landed.
-        /// </summary>
-        /// <remarks>
-        /// **The line first, and here, so that nothing after it can lose it.** An approved
-        /// pairing, an approved renewal and a certificate its own client gives up are each written
-        /// to the audit once their change is in force. The operation used to write its line once
-        /// this write had returned, and a defect in a listener below went past every filter on the
-        /// way to the connection thread's catch-all, so a change that was on the disk was never
-        /// written down. Written here, on the path that leaves the change in force and before any
+        /// **The lines first, and here, so that nothing after them can lose them.** An approved
+        /// pairing, an approved renewal, a standing answer to a renewal and a certificate its own
+        /// client gives up are each written to the audit once their change is in force. A defect
+        /// in a listener below goes past every filter on the way to the connection thread's
+        /// catch-all, and a line the operation wrote after that would be lost with it.
+        /// Written here, on the path that leaves the change in force and before any
         /// listener runs, the line is in the audit however the listener ends, and nothing new
         /// catches everything to keep it there. Before KeePass's window is redrawn too, which
         /// raises an event to every other plugin, and on the path a defect in the save itself
@@ -2270,13 +2011,14 @@ namespace KeePassGate.Bridge
         /// `JsonLinesAudit.Record`. An audit swallows what it cannot write, so a full disk fails
         /// nothing here either.
         /// </remarks>
-        private void Landed(Action audit)
+        private void Landed(PwDatabase database, StoreCompacted compacted, Action audit)
         {
             if (audit != null)
             {
                 audit();
             }
 
+            Compacted(database, compacted, true);
             Admitted();
         }
 
@@ -2292,16 +2034,16 @@ namespace KeePassGate.Bridge
         /// without the file being verified, which takes nothing back out.
         ///
         /// **A page that fails to redraw never fails the write.** By the time this runs the
-        /// admission is on the disk and the client is about to be handed its certificate, so a
-        /// page that failed to redraw is a page an operator can bring forward again; failing the
-        /// pairing over it would spend the invitation and give nothing back. What is caught is what
-        /// drawing can throw, the list `Expected.OfUserInterface` keeps. Anything else is a defect
-        /// in the listener and is not caught here, because this is no kind of catch-all
-        /// `DESIGN.md` §141 lists: it reaches the connection thread's, which counts it, and the
-        /// pairing ends with its admission saved and no certificate handed over. A renewal ends the
-        /// same way, and a certificate given up ends in force and answered `500`. In all three the
-        /// audit line is already written, by <see cref="Landed"/> before this ran, so the change on
-        /// the disk is in the audit as well, and the incident the catch-all counts records why its
+        /// admission is on the disk and the client is about to be handed its certificate, so a page
+        /// that failed to redraw is a page an operator can bring forward again; failing the pairing
+        /// over it would spend the invitation and give nothing back. What is caught is what drawing
+        /// can throw, the list `Expected.OfUserInterface` keeps. Anything else is a defect in the
+        /// listener and is not caught here, because this is no kind of catch-all `DESIGN.md` §141
+        /// lists: it reaches the connection thread's, which counts it, and the pairing ends with
+        /// its admission saved and no certificate handed over. A renewal ends the same way, and a
+        /// certificate given up or a standing answer ends in force and answered `500`. The audit
+        /// line is already written, by <see cref="Landed"/> before this ran, so the change on the
+        /// disk is in the audit as well, and the incident the catch-all counts records why its
         /// answer was a failure. The tab listens only once it is whole, so its listener cannot be
         /// told about a page half built.
         /// </remarks>
@@ -2321,68 +2063,6 @@ namespace KeePassGate.Bridge
                 _log.Warn("a record landed and the tab showing the clients was not told, so it " +
                           "is listing them as they were: " + error.Message);
             }
-        }
-
-        /// <summary>
-        /// Takes an admission's write back out of the database, and answers with why the write is
-        /// being refused.
-        /// </summary>
-        /// <remarks>
-        /// The caller is about to be told the admission did not land, and the certificate it was
-        /// for is about to be destroyed unsent. Leaving the admission in the database anyway would
-        /// make that a lie the operator finds later: a client on the clients page that never
-        /// existed, admitted by a certificate nobody holds, written to disk by whatever they save
-        /// next.
-        ///
-        /// **Everything the write applied goes**, by the undo the application handed back, which
-        /// removes what it added with no deletion record, the admission and the profile names it
-        /// adds among them, puts back what it deleted and removes those deletion records, and
-        /// removes the deletion records it added and a group it made.
-        ///
-        /// The modified flag goes back only if this write is what set it. Clearing one that was
-        /// already there would tell KeePass it has nothing to save while somebody else's change is
-        /// still waiting, and clearing one over a file the failed save damaged would tell it there
-        /// is nothing to save while the only undamaged copy is the one in memory.
-        /// <see cref="TheFileIsAsKeePassLeftIt"/> is that second question, in the same words as
-        /// `PutBack` asks it. A file that does not hold what was written is undone with the flag
-        /// kept up whatever it was, for the reason `RecordConcluded` gives there.
-        /// </remarks>
-        private AdmissionWrite Undo(PwDatabase database, Action undone, bool wasModified, string reason)
-        {
-            try
-            {
-                if (undone != null)
-                {
-                    undone();
-                }
-
-                if (!wasModified)
-                {
-                    string what;
-                    if (TheFileIsAsKeePassLeftIt(database, out what))
-                    {
-                        database.Modified = false;
-                    }
-                    else
-                    {
-                        // Logged, as `PutBack` logs it: the database is left marked unsaved with
-                        // no change in it, and the operator is otherwise told only that the write
-                        // failed.
-                        LeftUnsaved(what, null);
-                    }
-
-                    // The title bar and the save button only, from the flag as it now stands, for
-                    // the reason `PutBack` gives: a save that failed may have drawn the database
-                    // with the admission still in, or not drawn it at all.
-                    Redraw(database, false);
-                }
-            }
-            catch (Exception error) when (Expected.OfCustomData(error))
-            {
-                _log.Error("an admission that did not land could not be taken back out again", error);
-            }
-
-            return AdmissionWrite.Failed(reason);
         }
     }
 }

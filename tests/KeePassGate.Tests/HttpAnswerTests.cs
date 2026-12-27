@@ -57,7 +57,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_answer_that_arrived_in_chunks_reads_as_its_head_and_its_content_put_together()
         {
-            // The gate writes the answer to a read of an entry or of a field in chunks. A test
+            // The gate writes an answer that grows with what the database holds in chunks. A test
             // comparing a body with what it stored has to be handed the body, and none of the
             // lines the chunks were framed with.
             var raw = Chunked("7\r\n{\"a\":\"b\r\n3\r\n\"}\n\r\n0\r\n\r\n");

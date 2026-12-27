@@ -185,7 +185,9 @@ the programs it serves, and the lines still reach the file in the order they wer
 is written again, a line in it states how many lines are missing and from when. Closing KeePass
 waits two seconds at most for the lines still waiting. A line still waiting when KeePass ends is
 lost however it ends, closed or crashed, by another plugin's fault as much as by this plugin's, so
-the last lines before a crash can be missing from the file while the debug output had them.
+the last lines before a crash can be missing from the file while the debug output had them. The
+debug output is written at once, so a trace listener that another plugin or a configuration file
+adds to KeePass can hold it up; KeePass itself adds none.
 
 ## Find the tab
 
@@ -324,8 +326,10 @@ authority** and then OK.
 
 **Keep this authority** is refused while an entry's dialog is open on an entry of that group that
 the choice would delete or put back, the entry keeping the group's account among them, since every
-choice replaces that entry, and the dialog's OK would write its own copy back over the choice. The
-operator is told the choice was not kept: close the entry's dialog, and choose again.
+choice replaces that entry, and the dialog's OK would write its own copy back over the choice. It is
+refused as well while KeePass's OTP Generator Settings dialog is open on the database, which writes
+back a copy of an entry too. The operator is told the choice was not kept: close the dialog, and
+choose again.
 
 ## When a database holds more than one authority
 
@@ -437,21 +441,22 @@ has no row, and the rules it answered for are listed each as a rule of its own a
 ## When the store is full
 
 **A store with no room left for its next write is full.** It is whole, so every program is served as
-before, reads and changes to the database's entries alike. **When it lacks room for the names of the
-summary entries it replaced**, which is how a store fills, every change of the plugin's
-own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
-certificate given up among them, and so does a store whose items are the statements of certificates
-taken away, which a compaction moves out of the summary entry. **When it lacks room for an item**
-that a compaction keeps, a revocation's or a rule's, it takes no change that adds an item: a
-pairing, a renewal and a certificate given up, each of which adds an item, are answered
-`503 frozen`. So there a program that gives a certificate up keeps it admitted, and a program whose
-certificate expires is not renewed, until the store has room again. There the Certificate Authority
-page reads, under the authority, **The store is full, and takes no write that needs room. Start
-store again is the way out.**, where it offers the start, and the Store page is headed **The store
-is full, and takes no write that needs room.** A store full for want of names is headed by how full
-it is and what its next change does, as **The store is 100% full; its next write compacts it
-first.**, until that change compacts it. The plugin's log states it once, from the first request
-that finds the store full, and once when the store has room again.
+before, reads and changes to the database's entries alike, except a removal that would make the
+recycle bin, which the store has to record. **When it lacks room for the names of the summary
+entries it replaced**, which is how a store fills, every change of the plugin's own [compacts it
+first](#compacting-the-store) and is written, a pairing, a renewal and a certificate given up among
+them, and so does a store whose items are the statements of certificates taken away, which a
+compaction moves out of the summary entry. **When it lacks room for an item** that a compaction
+keeps, a revocation's or a rule's, it takes no change that adds an item: a pairing, a renewal and a
+certificate given up, each of which adds an item, are answered `503 frozen`. So there a program that
+gives a certificate up keeps it admitted, and a program whose certificate expires is not renewed,
+until the store has room again. There the Certificate Authority page reads, under the authority,
+**The store is full, and takes no write that needs room. Start store again is the way out.**, where
+it offers the start, and the Store page is headed **The store is full, and takes no write that needs
+room.** A store full for want of names is headed by how full it is and what its next change does, as
+**The store is 100% full; its next write compacts it first.**, until that change compacts it. The
+plugin's log states it once, from the first request that finds the store full, and once when the
+store has room again.
 
 **A store full for want of names takes every press on the tab**, since its change at **OK**
 [compacts the store first](#compacting-the-store), and so does every other change of the plugin's
@@ -695,7 +700,10 @@ Reading does not count.
 **Lock workspace after global user inactivity** counts from the last time Windows saw the keyboard
 or the mouse, and nothing a program does through the gate moves that. It is the one lock writes
 cannot postpone, so it is the one to set when the database has to lock once nobody is at the desk,
-whatever the programs reaching it are doing. A lock that falls due during a save is applied when the
+whatever the programs reaching it are doing. From the moment it falls due, every program is answered
+that the database is locked, and KeePass locks within a second or so, or within a few seconds under
+heavy reading. An operator who touches the keyboard or the mouse in that moment keeps the database
+open, and the next request is served again. A lock that falls due during a save is applied when the
 save is over, and one that falls due while KeePass is waiting for an answer to a question of its own
 waits for the answer: [`architecture.md`](architecture.md) states when that happens. A program's
 question is not one of those: a lock that falls due while a pairing or renewal dialog is up closes
@@ -705,8 +713,8 @@ answers every request that it is locked, until somebody unlocks it.
 **Locking when Windows locks, when the user switches or when the computer is suspended** are under
 the same tab, and all three are off until they are turned on. KeePass ignores such a lock while it
 is saving, and a program's write is a save, so the plugin catches a lock that arrives during its
-own save and has KeePass lock as soon as the program that wrote has been answered, a few seconds
-later at most. Windows has locked the screen by then, so this happens behind it.
+own save and has KeePass lock a second or two after that save, and programs are answered that the
+database is locked from then on. Windows has locked the screen by then, so this happens behind it.
 
 ## Removing the plugin
 

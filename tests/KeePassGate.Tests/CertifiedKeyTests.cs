@@ -195,6 +195,21 @@ namespace KeePassGate.Tests
             store.SetKeyEntry("two", new AsymmetricKeyEntry(authority.PrivateKey), new[] { new X509CertificateEntry(authority.Certificate) });
 
             Assert.That(CertifiedKey.From(Saved(store, Array.Empty<char>())), Is.Null);
+
+            // A key in the open counts as well.
+            var open = new SafeBag(PkcsObjectIdentifiers.KeyBag, PrivateKeyInfoFactory.CreatePrivateKeyInfo(authority.PrivateKey));
+            var crafted = Pkcs12(Written, Plain(KeyBag(_host.PrivateKey), open), Sealed(Written, CertificateBag(_host.Certificate)));
+            Assert.That(CertifiedKey.From(crafted), Is.Null);
+        }
+
+        [Test]
+        public void The_certificate_is_handed_out_as_a_copy()
+        {
+            var taken = _host.CertificateDer;
+            var before = (byte[])taken.Clone();
+            Array.Clear(taken, 0, taken.Length);
+
+            Assert.That(_host.CertificateDer, Is.EqualTo(before));
         }
 
         [Test]
@@ -283,8 +298,8 @@ namespace KeePassGate.Tests
         [TestCase("brainpoolP256r1")]
         public void An_authority_on_any_curve_but_P256_is_nothing_this_plugin_wrote(string curve)
         {
-            // Bouncy Castle reads every curve it knows, a curve of 112 bits among them, and Windows
-            // refused most of them while it read these. P-256 is the only curve keys are made on.
+            // Bouncy Castle reads every curve it knows, a curve of 112 bits among them. P-256 is
+            // the only curve keys are made on.
             var keys = KeysOn(ECNamedCurveTable.GetOid(curve));
             var certificate = SelfSigned(keys, Signature);
             var crafted = Pkcs12(Written, Plain(KeyBag(keys.Private)), Sealed(Written, CertificateBag(certificate)));
@@ -509,8 +524,8 @@ namespace KeePassGate.Tests
         [Test]
         public void An_attribute_this_plugin_never_writes_is_left_for_Bouncy_Castle_to_read()
         {
-            // Windows named its key storage provider in an attribute of its own, so a stored blob
-            // may carry one, and holding attributes to their shape refuses none of those.
+            // Holding attributes to their shape refuses none that has it, such as the one Windows
+            // names a key's storage provider in.
             var provider = new DerSet(new DerSequence(
                 new DerObjectIdentifier("1.3.6.1.4.1.311.17.1"),
                 new DerSet(new DerBmpString("Microsoft Software Key Storage Provider"))));

@@ -15,9 +15,9 @@ namespace KeePassGate.Testing
     /// with content that is written as it is sent, which `GateContext.Content` holds and nothing
     /// has run yet. A test that drives the router has no transport to run that content, so this
     /// does what the transport does with it: runs it, once, and takes what it wrote as the
-    /// answer. A read of an entry or of a field reads its values there and nowhere else, so a
-    /// test helper asks this of every context it hands back, whether or not the test goes on to
-    /// read the document.
+    /// answer. An answer that grows with what the database holds is read there, so a test
+    /// helper asks this of every read it hands back, unless its test is about when the content is
+    /// read, as `TagFailureTests` is.
     ///
     /// **A HEAD is answered without its content**, as `HttpResponse.Write` answers a HEAD, so
     /// content handed over for a HEAD is never run here either and the document is empty.

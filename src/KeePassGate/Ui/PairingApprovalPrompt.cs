@@ -54,10 +54,8 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// Enough to read the request once and press a button, which a dialog that flashed up and
-        /// closed again is not. And under what a dialog has left when it comes up as late as the
-        /// waits written down here allow, two minutes for the screen and the dialog's own time and
-        /// the grace for its turn, so that this never turns away a request those waits alone
-        /// delayed: `GateOptionsTests` pins that relation, and `DESIGN.md` §119 has the
+        /// closed again is not. A request delayed by the wait for the screen and its turn alone is
+        /// never left this little: `GateOptionsTests` pins that, and `DESIGN.md` §119 has the
         /// arithmetic.
         /// </remarks>
         public static readonly TimeSpan Shortest = TimeSpan.FromSeconds(30);
@@ -228,6 +226,10 @@ namespace KeePassGate.Ui
         /// of KeePass's own: a request waits for the screen as long as another request stands in
         /// front of the operator, and a reading taken before that wait could be minutes old.
         ///
+        /// **No dialog where KeePass is about to lock**, as a renewal's `Stands` has it, and never
+        /// asked of a dialog that stands: the lock closes that dialog as unanswered,
+        /// <see cref="Locked"/>, which writes its line.
+        ///
         /// **A dialog shown again comes up only where a row differs from the dialog before**,
         /// `PairingRequest.Differs`, so that its notice is true wherever it stands. Where every row
         /// reads as before, a change that went back between the write and this reading, or a
@@ -237,6 +239,11 @@ namespace KeePassGate.Ui
         /// </remarks>
         private PairingApproval Shown(PairingRequest request, TimeSpan allowed, Action up)
         {
+            if (_writes != null && _writes.LockDue)
+            {
+                return PairingApproval.Unserved(LockedTarget.Error);
+            }
+
             var content = request.Read();
             if (content.Failed)
             {
@@ -334,6 +341,19 @@ namespace KeePassGate.Ui
 
         /// <summary>What the log and the incident state of an answer that could not be told.</summary>
         internal const string Untold = "the operator could not be told of an answer to a renewal that was not kept as given";
+
+        /// <summary>
+        /// The reason another window of the plugin's own waits, or null: a dialog here is in front
+        /// of the operator. Asked on KeePass's thread, where every dialog is shown.
+        /// </summary>
+        /// <remarks>
+        /// A message or a question raised over the dialog would disable it, so that it could be
+        /// neither answered nor leave at the end of its countdown.
+        /// </remarks>
+        internal string Standing()
+        {
+            return _showing == null ? null : "a request is in front of the operator";
+        }
 
         /// <summary>
         /// KeePass is locking: the dialog on the screen, if any, closes as unanswered.
