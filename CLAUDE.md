@@ -1602,8 +1602,8 @@ the tools this branch carries.
   comment, all of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
   codes, which suppress more than they look like. `tools/suppressions.py` decides that as CodeQL
   does: it finds the comments with tree-sitter's grammar of each language and applies CodeQL's own
-  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the pinned CodeQL
-  made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
+  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the CodeQL
+  version it names made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
   `tokenize`, once both had been built: they found the same comments in every file of the
   repository and agreed with CodeQL on every vector, and this one is a third of the size, needs no
   build, and reads every branch of an `#if`, which covers whatever CodeQL reads across the two

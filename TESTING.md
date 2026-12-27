@@ -1021,12 +1021,13 @@ answers for none of the three.
 
 **Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
 decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
-comments over findings, each analyzed by the CodeQL the workflow pins, with every finding written
-down as suppressed or not. The tool has to reach the same answer for every finding, from the same
+comments over findings, each analyzed by the CodeQL version the file names, with every finding
+written down as suppressed or not. The tool has to reach the same answer for every finding, from the same
 source, and the cases in the file have to be the ones the generator writes, so a case edited
 without being analyzed again fails too. The file is regenerated from CodeQL and never from the
-tool, whenever the pinned version moves, with the bundle of that version, which
-`github/codeql-action` releases as `codeql-bundle-v<version>`:
+tool, with the bundle of the pinned version, which `github/codeql-action` releases as
+`codeql-bundle-v<version>`. An update of the action merges itself and regenerates nothing, so the
+file can be of an earlier version, which it names, until the next release (`RELEASING.md`):
 
 ```powershell
 uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
