@@ -24,6 +24,7 @@ from pykeepassgate import __version__, api, create_key
 from pykeepassgate import client as client_module
 from pykeepassgate import model as model_module
 from pykeepassgate import pairing as pairing_module
+from pykeepassgate import testing as testing_module
 from pykeepassgate.client import GateClient
 from pykeepassgate.pairing import Pairing
 
@@ -225,6 +226,28 @@ def test_every_get_declares_the_head_that_answers_for_it(document: dict[str, Any
     for path, methods in document["paths"].items():
         if "get" in methods:
             assert "head" in methods, f"{path} declares a get and no head"
+
+
+def test_the_stand_in_gate_answers_in_chunks_where_the_document_declares_it(
+    document: dict[str, Any],
+) -> None:
+    """The stand-in's own list of paths, held to the `Transfer-Encoding` the document declares.
+
+    The plugin's tests hold its answers to the same declarations, so the two cannot come to frame
+    one route differently.
+    """
+    declared, listed = set(), set()
+    for path, methods in document["paths"].items():
+        if "get" in methods:
+            if "Transfer-Encoding" in methods["get"]["responses"]["200"].get("headers", {}):
+                declared.add(path)
+            if testing_module._SENT_IN_CHUNKS.fullmatch(path):
+                listed.add(path)
+            head = methods["head"]["responses"]["200"].get("headers", {})
+            assert "Transfer-Encoding" not in head, f"a head names no framing: {path}"
+
+    assert declared, "the document declares no answer in chunks"
+    assert listed == declared
 
 
 def test_a_head_is_governed_exactly_as_its_own_get_is(document: dict[str, Any]) -> None:

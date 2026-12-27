@@ -331,6 +331,8 @@ none, since it releases both.
   the character.
 - **The answer to a pairing and to a renewal lists the profiles in the order of
   `GET /gate/whoami`.**
+- **The routing document declares `Transfer-Encoding` on every read answered in chunks.** The
+  answers themselves are framed as before.
 - **A request with a length too large for any number is answered `413`**, where it was `400`.
 - **The audit names the group or entry whose rules refuse a request**, also where two copies of the
   database changed its rules apart, and `removedProfiles` names every removed profile that would
