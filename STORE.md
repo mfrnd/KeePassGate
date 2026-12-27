@@ -1036,28 +1036,26 @@ compaction gives no room the line of a full store takes the place of the line na
 where the page offers it, else that nothing on the page makes room. A store frozen for want of the
 names of its summary entry is drawn by how full it is, since every write over it compacts it
 first. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
-which every refusal naming the start asks as well. **Every press of the tab whose write needs room
-the store lacks is refused at the press** (this document's own): a write needs room where it adds
-an item or names a summary entry more in `after`, which over a store with no room for names is
-every write but a compaction. It is planned with the acts held as OK plans them, with nothing
-held: `the store is full.` and what makes room, each press named with its page: Compact store, on
-the Store page, where a compaction pressed before the acts would be written with every act held,
-which a compaction held already has done where it leaves room; otherwise Start store again, on the
-Certificate Authority page, where that page offers it; and otherwise that nothing on the
-Certificate Authority page makes room. A press whose write fits, as a version replacing a
-version, is held over a frozen store as over a store with room. Delete stays on, so that it is
-pressed once a compaction is held, and a Delete the store has no room for is refused before its
-question is asked, as a Create and a Recreate are. An OK on a node's dialog and a standing answer
-given on the renewal dialog that the store refuses for its room are told in the same words.
-*Held by* `PendingRecordsTests`: a Recreate whose own write would leave the store full is refused
-with nothing held, naming the compaction, and taken once a compaction is held before it; a
-Recreate that would leave no item is refused naming the start, and naming none beside several
-authorities; a Create after a Delete, whose write would leave the store full, is refused with the
-Delete left held, naming the compaction; a start over a store a Recreate would leave full, and
-over a store with no room left, leaves the store whole with room; a revocation over a frozen store
-is refused at the press naming the compaction and taken once a compaction is held before it, and
-naming the start over a store with no item left; and over that store Allow renewal, which adds no
-item, is held and written at OK; by `AuthorityPanelTests`, which withholds each button with its
+which every refusal naming the start asks as well. **A press whose write needs room that a
+compaction cannot give is refused at the press** (this document's own), as over a store with no item
+left and nothing to move. A write needs room where it adds an item, or names a summary entry more in
+`after`; where a compaction gives it that room, the press is held, and the write at OK compacts
+first (§643). It is planned with the acts held as OK plans them, with nothing held where it is
+refused: `the store is full.` and what makes room, with its page: Start store again, on the
+Certificate Authority page, where that page offers it, and otherwise that nothing on the Certificate
+Authority page makes room. A press whose write fits, as a version replacing a version, is held over
+a frozen store as over a store with room. Delete stays on, and a Delete the store has no room for is
+refused before its question is asked, as a Create and a Recreate are. An OK on a node's dialog and a
+standing answer given on the renewal dialog that the store refuses for its room are told in the same
+words.
+*Held by* `PendingRecordsTests`: a Recreate, a Create after a Delete and a revocation, each over a
+store it would leave full or finds full for want of names, are held and written after the compaction
+their write makes first; a Recreate that would leave no item is refused naming the start, and naming
+none beside several authorities; a start over a store a Recreate would leave full, and over a store
+with no room left, leaves the store whole with room; a revocation over a store with no item left is
+refused naming the start; and over that store Allow renewal, which adds no item, is held and written
+at OK;
+by `AuthorityPanelTests`, which withholds each button with its
 line, states the line of a full store over a store with no item left, and refuses a Delete there
 before its question; by `DatabaseProfilesTests`, which refuses a
 name added there; by `StoreWriteTests`, where a store with no item left takes a write that adds
@@ -6048,7 +6046,8 @@ edit does, and in KeePass 2.62, as measured:
   there shows before OK. The four controls are read and never changed, and nothing is subscribed
   to them: a check box by `Checked`, and a number box by its `Text`, read as the box reads it,
   held to its bounds and cut to a whole number, never by `Value`, which commits an edit left half
-  typed (measured). A text that does not read leaves that limit on the database's own setting. The
+  typed (measured). A text that does not read leaves that limit on the database's own setting, so
+  a lower limit typed, left and then cleared shows no warning, while OK writes the limit typed. The
   one handler the tab puts on the dialog is a listen-only handler on its tab strip, which draws
   the page again when the KPG tab comes forward. Until that strip has been switched once the page
   reads the database's own limits: KeePass puts the tab on the dialog while the dialog loads and
