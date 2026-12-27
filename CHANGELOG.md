@@ -18,10 +18,9 @@ none, since it releases both.
 
 1. **Install the 0.5 plugin first**, on every machine that serves the database. A client paired
    before goes on working with it, and a 0.5 PyKeePassGate refuses a 0.4 gate, `API.md` §411.
-2. **Then move each program to PyKeePassGate 0.5.** Nothing stored needs changing by hand. An
-   identity a 0.4 PyKeePassGate paired at a 0.5 gate stores a client key its record does not
-   carry, and `identity` prints that wrong key until the identity's first renewal under 0.5, which
-   stores the key the gate's answer names in its place.
+2. **Then move each program to PyKeePassGate 0.5.** Nothing stored needs changing by hand. A client
+   that a 0.4 PyKeePassGate paired at a 0.5 gate stores a client key its record does not carry, and
+   has to pair again under 0.5.
 
 ### Breaking for programs and client authors
 
@@ -57,19 +56,13 @@ none, since it releases both.
   well formed key with `ProtocolError`, as it refuses an answer missing its identity. `save` and
   `Prepared.save` no longer take `client_key`, since the bundle carries it. A program's own
   `FakeGate` script that answers `/pair/request` or `/gate/renew` now carries `clientKey` as well,
-  64 lowercase hex characters. A renewal stores the answer's key in every identity it keeps, the
-  copy of the identity it renewed from included, so a key stored wrong is corrected by the next
-  renewal.
+  64 lowercase hex characters.
 - **A renewal refuses an identity beside the identity in place under another authority**: an
   identity in `<dir>.renewing` or `<dir>.retired` trusting an authority other than the authority
   the identity in place trusts, compared as the certificates each `authority.pem` holds, stops the
   renewal with `StorageError`, with nothing asked and nothing there touched, whatever key it
   carries, while an `authority.pem` gone or holding no certificate that reads tells nothing either
-  way. And where the gate's answer corrects the client key, the copy of the old identity is
-  written into `<dir>.retired` before the new identity into `<dir>.renewing`, so that a renewal
-  stopped once the new identity is stored, before it is in place, leaves a copy beside it that marks
-  it as this client's. Under a corrected key the new identity is held in memory alone for one write
-  longer.
+  way.
 - **`Credentials.expired`, `Credentials.expired_by` and `Credentials.expiry` are gone.** They judged
   the certificate's expiry by the `expires` that `client.json` stores, which a crash or a power loss
   while a renewal writes the four files over can leave beside the new certificate, so that they
@@ -80,16 +73,15 @@ none, since it releases both.
   certificate and leaves the key after it alone, so an encrypted key needs no password.
   `GateClient.identity()` asks the gate instead, and its `expires` is when the gate stops admitting
   the certificate. `Credentials.expires`, the moment `client.json` stores, as text, stays.
-- **A 0.4 client stores a key its record does not carry when it pairs with this gate.** It takes
-  this gate for a gate it works with, by the comparison `API.md` §411 sets out, ignores `clientKey`
-  and makes its own key, the admission key of the certificate it pairs with. Its `identity` then
-  prints a key that `whoami`, the Clients page and the audit file do not, until a renewal under 0.5
-  stores the key the record carries. PyKeePassGate 0.5 refuses a 0.4 gate, at the pairing's hello
-  and before a paired client's first request, so it never stores a key a 0.4 gate made.
+- **A 0.4 client stores a key its record does not carry when it pairs with this gate**, and has to
+  pair again under 0.5. It takes this gate for a gate it works with, by the comparison `API.md` §411
+  sets out, ignores `clientKey` and makes its own key, the admission key of the certificate it pairs
+  with. Its `identity` then prints a key that `whoami`, the Clients page and the audit file do not.
+  PyKeePassGate 0.5 refuses a 0.4 gate, at the pairing's hello and before a paired client's first
+  request, so it never stores a key a 0.4 gate made.
 - **`pykeepassgate pair` prints the client key**, as `client key` on the line above
   `admission key`, the two values lined up, so the person running the client can read out the key
-  the audit file names the client by. `renew` prints it there too when the gate's answer named a
-  key other than the key stored.
+  the audit file names the client by.
 - **A field or an attachment the entry does not carry is `404 no field` or `404 no attachment`**
   on the routes naming the part, where it was `404 no such route`, the answer an entry that is not
   there gets. The new word is answered once the rules let the caller reach the entry for the
@@ -133,6 +125,14 @@ none, since it releases both.
   `U+007F` to `U+009F` or a character of Windows' symbol fonts, `U+F020` to `U+F0FF`, such as a
   bullet copied out of Word.
 - **The name of a custom field holds no brace**, as in KeePass's own dialog: `400 malformed`.
+- **`refs.SECONDS`, five seconds of processor time, replaces `refs.COMPILES`.** It and
+  `refs.CHARACTERS` hold for all strings of an entry together.
+- **A reference whose identifier came out of another replacement is refused by the resolver**, and
+  so is `{S:KPG.name}`.
+- **A `404` to a pairing is `RouteRefused`**, where it was `PairingError`.
+- **An option of the command line is given by its whole name**, and no longer by the start of it.
+- **`alreadyRefused` in `revoke -o json` is `false` for a certificate that has expired.** The gate
+  is not asked about it, and the new member `expired` is `true`.
 
 ### Breaking for operators
 
@@ -248,6 +248,17 @@ none, since it releases both.
   a program catching that still catches them, and the command line names the class and exits as it
   does for any refusal. `pykeepassgate.testing` has `no_field()` and `no_attachment()`, the
   plugin's answers, for a handler to return.
+- **An identity directory is used by one pairing, renewal, revocation or removal at a time.** A
+  second one fails at once with `IdentityInUse`, a `StorageError`, before the gate is asked
+  anything. `api.exclusive` holds the directory for a program that does several of them in a row,
+  and `forget` inside it takes `held=True`. The lock is a file beside the directory, `<dir>.lock`.
+  Pairing and renewing need a parent directory that can be written, and revoking and removing work
+  without one.
+- **`pair` names the certificate of an identity it replaced**, by its admission key, and as
+  `replaced` with `-o json`.
+- **`revoke` names an identity a renewal kept**, with the command that gives it up, and tells an
+  expired certificate from a refused one. `-o json` answers `kept` and `expired`.
+- **`api.KEEP`, `api.Keep` and `api.Given`** are the default of a per-call setting and its types.
 - **A private way to report a vulnerability**: [`SECURITY.md`](SECURITY.md) points to GitHub's own
   form for it.
 
@@ -320,6 +331,16 @@ none, since it releases both.
   have allowed a refused read or listing.
 - **The log gives the reason a request was answered `503 busy`**, and names a database opened from a
   URL without the query, the fragment and the credentials of the URL.
+- **An answer is read more strictly by PyKeePassGate.** An answer that states neither a
+  length nor chunks is refused, but for the answer to a `HEAD`, and so is an answer longer than its
+  `Content-Length`, with two of them, or with white space before the colon of a header, and an
+  answer without a member the routing document requires.
+- **The resolver names the string and the placeholder it refused**, as the value has them.
+- **A prompt reports the length of the value it read.** A paste of several lines and an editing key
+  are refused at a prompt on Windows.
+- **`--help` and `--version` exit with 1 when their output is lost.**
+- **The stand-in gate refuses a malformed request with the bytes the plugin answers**, and no longer
+  models `Expect`.
 
 ### Fixed
 
@@ -393,11 +414,13 @@ none, since it releases both.
   renewed identity given up since, by `revoke --directory`, by the operator or by a renewal
   elsewhere, or a renewed identity whose certificate had expired, stopped them for good. A renewal
   now presents it at `GET /gate/whoami` first: where the gate admits it, the renewal still refuses
-  to start, stating how to finish, and where the gate refuses it, the renewal forgets it and goes
-  on. So it does where its certificate has expired by this machine's clock, but only once the gate
-  admits the certificate this client presents, since a clock running ahead of the gate's makes a
-  certificate the gate admits look expired, and where the gate does not, `NotAdmitted` names the
-  renewed identity, with nothing touched. Every earlier release has the fault.
+  to start, stating how to finish, and where the gate refuses it, the renewal keeps it and refuses
+  to start until `pykeepassgate revoke --directory` removes it, since an older copy of the database
+  refuses the only identity the right copy admits. The renewal forgets it and goes on where its
+  certificate has expired by this machine's clock, but only once the gate admits the certificate
+  this client presents, since a clock running ahead of the gate's makes a certificate the gate
+  admits look expired, and where the gate does not, `NotAdmitted` names the renewed identity, with
+  nothing touched. Every earlier release has the fault.
 - **A renewal gives up the certificate it kept only once the gate admits this client.** A later
   renewal gave up the certificate kept in `<dir>.retired` before it asked anything about the
   certificate this client presents, so where the gate refused that certificate, the kept identity,
@@ -613,6 +636,32 @@ none, since it releases both.
   database.**
 - **A malformed `HEAD` request is refused without content.**
 - **The plugin loads from a directory whose path holds a `#`.**
+- **A pairing whose identity cannot be stored names the certificate the gate admits**, and writes
+  back the identity that was there before.
+- **`renew`, `revoke` and a pairing no longer remove or write over an identity another program
+  stored meanwhile**, and no request reads an identity half written.
+- **A client left open past a renewal by another program is told to open the identity again**, where
+  it was told to pair again.
+- **A renewal that has landed is reported as done** where a file will not read back afterwards or
+  the program's own `dial` raises.
+- **The old certificate is called admitted only where the gate's answer proves it.**
+- **An identity directory that holds only the empty files of a killed pairing is `NotPaired`**, and
+  a directory the account may not look into is a `StorageError`.
+- **A key that `openssl ec` encrypted is recognized.**
+- **The command line reports output that cannot be written**, and `add` and `add-group` name what
+  they made on standard error then.
+- **The command line runs without a standard output or a standard error**, and keeps the encoding of
+  a terminal and an encoding that `PYTHONIOENCODING` names.
+- **A usage error no longer repeats text it could not place**, a password or an invitation among it,
+  and a failure's sentence escapes control characters.
+- **An empty `--directory` is refused**, and so is a connection timeout too long for a socket. It
+  ended in a traceback.
+- **A command that names `--directory` works in an account without a home directory.**
+- **`fetch` removes a file it could not write whole.**
+- **Ctrl+C ends the wait for a handshake on Windows.**
+- **`refs.Resolved` prints without its value.**
+- **A resolution no longer runs for minutes** over an entry with thousands of names.
+- **A handler of the stand-in gate that returns no text is recorded in `failures`.**
 - **The documentation names limits it left out**:
   - The gate takes no connection from another machine, but a tunnel on this machine passes such a
     connection on, and a web page open in a browser on this machine can connect as well.

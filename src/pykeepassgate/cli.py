@@ -32,8 +32,8 @@ failure is a sentence on standard error and an exit code either way, and is prin
 was found only where something was: `renew` that kept the certificate before, `revoke` whose
 files would not all go, and `status` answered that the gate is not serving.
 
-**Every standard stream is UTF-8**, whatever the code page, as Python 3.15 makes them by default:
-a listing written to a file or a pipe on Windows was encoded as cp1252 and died part way through
+**A file or a pipe is UTF-8**, whatever the code page, as Python 3.15 makes them by default: a
+listing written to a file or a pipe on Windows was encoded as cp1252 and died part way through
 at the first name beyond it, and a value piped in was decoded as cp1252 and stored as other text.
 **Or what `PYTHONIOENCODING` names**, as Python reads that variable, which is how output is matched
 to a reader that decodes it with another code page. Plain output on its way to such a reader, as
@@ -44,25 +44,48 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import contextlib
 import ctypes
 import errno
 import getpass
 import importlib
 import io
 import json
-import math
 import os
+import re
 import sys
 import unicodedata
 import warnings
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal, TextIO, TypedDict
+from typing import Any, Literal, NoReturn, TextIO, TypedDict
 
 from . import api, compatibility, pairing, refs, transport
-from .client import IDENTITY_PATH, STATUS_PATH, _naming_renewal, _segment
-from .credentials import IDENTITY_FILE, admission_key_of, certificate_in, write_owner_only
+from .client import (
+    CLOCK_LEEWAY,
+    IDENTITY_PATH,
+    STATUS_PATH,
+    _Encrypted,
+    _naming_renewal,
+    _segment,
+    _unasked,
+    advised,
+    quoted,
+)
+from .credentials import (
+    IDENTITY_FILE,
+    RENEWING,
+    RETIRED,
+    admission_key_of,
+    beside,
+    certificate_in,
+    profile_name,
+    resolved,
+    stored_key,
+    unwritten,
+    write_owner_only,
+)
 from .errors import CreateUncertain, GateError, ProtocolError, StorageError, UuidTaken
 from .model import TITLE, URL
 
@@ -104,82 +127,95 @@ class OutputEncodingWarning(UserWarning):
 
 def main(argv: list[str] | None = None) -> int:
     """Run one command and return what the shell should see."""
-    _encoded_streams()
-    # A warning is shown as a failure is, its class and its sentence on standard error, rather
-    # than with the file and line Python names by default, which are about this program and not
-    # about anything the person running it can change. Python's own display is back afterwards.
-    with warnings.catch_warnings():
+    # A process may have no standard output or error, as under `pythonw`, and Python then holds
+    # `None` for it. The null device stands in: `print` given `None` writes to standard output,
+    # so a failure's sentence would reach a script as the value it asked for.
+    with (
+        Path(os.devnull).open("w", encoding="utf-8") as null,
+        contextlib.redirect_stdout(sys.stdout or null),
+        contextlib.redirect_stderr(sys.stderr or null),
+        warnings.catch_warnings(),
+    ):
+        _encoded_streams()
+        # A warning is shown as a failure is, its class and its sentence on standard error, rather
+        # than with the file and line Python names by default, which are about this program and not
+        # about anything the person running it can change. Python's own display is back afterwards.
         warnings.showwarning = _warned
         return _command(argv)
 
 
 def _command(argv: list[str] | None) -> int:
     """Parse and run one command, answering every failure it knows with its exit code."""
-    parser = _parser()
-    arguments = parser.parse_args(argv)
-
     try:
-        code = int(arguments.run(arguments))
-        # Flushed inside the `try`, so that a reader that has gone is met where it is answered,
-        # rather than at exit, where the interpreter's own flush reports an exception it ignored.
-        sys.stdout.flush()
-        return code
+        arguments = _parser().parse_args(argv)
+        return int(arguments.run(arguments))
     except KeyboardInterrupt as interrupt:
         # Ctrl+C, which is the way out of the minutes a pairing or a renewal waits on the operator,
         # and of a prompt: a line and the shell's number for an interrupt, 128 and SIGINT's 2,
         # rather than a traceback. Whatever the library was doing has run its own cleanup by now.
-        print("interrupted", file=sys.stderr)
+        _report("interrupted")
         if isinstance(interrupt, _Unsettled):
             # An `add` stopped while it sent its create, which may have landed: what settling it
             # takes, as a create left uncertain prints it.
-            print(f"create key: {interrupt.create_key}", file=sys.stderr)
-            print(f"uuid: {interrupt.uuid}", file=sys.stderr)
+            _report(f"create key: {interrupt.create_key}")
+            _report(f"uuid: {interrupt.uuid}")
 
         return INTERRUPTED
     except _Refused as refusal:
         # Found inside a reader a command calls, where returning 2 is not possible, and the same
         # answer a command gives an argument it cannot use: nothing has been sent.
-        print(str(refusal), file=sys.stderr)
+        _report(refusal)
         return 2
     except CreateUncertain as uncertain:
         # A code of its own, because a script has a create to settle rather than a failure to
         # report, and a line each for what settling it takes, so that it reads them by name.
         # The sentence is the command line's, since the library's names its own arguments.
-        print(f"{type(uncertain).__name__}: {_uncertain(uncertain)}", file=sys.stderr)
-        print(f"create key: {uncertain.create_key}", file=sys.stderr)
-        print(f"uuid: {uncertain.uuid}", file=sys.stderr)
+        _report(f"{type(uncertain).__name__}: {_uncertain(uncertain)}")
+        _report(f"create key: {uncertain.create_key}")
+        _report(f"uuid: {uncertain.uuid}")
         return UNCERTAIN
     except UuidTaken as taken:
         # A code of its own as well, so that a script settling a create tells its earlier try
         # having landed from a refusal, and the identifier on a line of its own to read.
-        print(f"{type(taken).__name__}: {_taken(taken)}", file=sys.stderr)
-        print(f"uuid: {taken.uuid}", file=sys.stderr)
+        _report(f"{type(taken).__name__}: {_taken(taken)}")
+        _report(f"uuid: {taken.uuid}")
         return TAKEN
     except GateError as error:
         # The exception hierarchy already says what happened in a sentence a person can act on, so
         # the command line adds nothing to it beyond the class name for anybody grepping. That
         # covers a profile nothing has paired under, which is `NotPaired`.
-        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        _report(f"{type(error).__name__}: {error}")
         return FAILED
-    except OSError as error:
-        if not _reader_gone(error):
-            raise
-
-        # A reader that stopped reading, `entries | head -1`. What is left goes to the null device,
-        # as Python's documentation on SIGPIPE has it, because the interpreter flushes standard
-        # output again at exit and would meet the same closed pipe.
+    except _Unwritten as lost:
+        # The rest goes to the null device, as Python's documentation on SIGPIPE has it, because
+        # the interpreter flushes standard output again at exit and would meet the same error.
+        # A reader that stopped reading, `entries | head -1`, is no failure to report: a broken
+        # pipe, or on Windows an invalid argument, measured on Python 3.14.
         # The platform's names for signals and errors: cspell:ignore SIGPIPE EINVAL
         _silenced()
+        cause = lost.error
+        if not isinstance(cause, BrokenPipeError) and cause.errno != errno.EINVAL:
+            _report(f"{type(cause).__name__}: standard output was not written: {cause}")
+
         return FAILED
+
+
+def _report(failure: object) -> None:
+    """A line on standard error about what did not work.
+
+    Through `_printable`, since a failure can repeat text the gate sent, and while pairing nothing
+    has been proved yet about the peer that sent it.
+    """
+    print(_printable(str(failure)), file=sys.stderr)
 
 
 def _uncertain(uncertain: CreateUncertain) -> str:
     """A create left uncertain, in the words of this command line rather than the library's."""
     return (
-        "the answer to the create was lost, and whether it made the entry is not known. If it "
-        f"did, the entry is {uncertain.uuid}: read it with show, or run the same add again with "
-        f"--create-key {uncertain.create_key}, which makes the entry if nothing did and exits "
-        f"with {TAKEN} if a try did"
+        f"the create was not confirmed: {uncertain.__cause__}. Whether it made the entry is not "
+        f"known. If it did, the entry is {uncertain.uuid}: read it with show, or run the same add "
+        f"again with --create-key {quoted(uncertain.create_key)}, which makes the entry if nothing "
+        f"did and exits with {TAKEN} if a try did"
     )
 
 
@@ -187,7 +223,7 @@ def _taken(taken: UuidTaken) -> str:
     """An identifier taken, in the words of this command line rather than the library's."""
     return (
         f"the identifier {taken.uuid} that the create key gives is taken already, so nothing "
-        "was made. Where the key settles a create left uncertain, that create made the entry; "
+        "was made. If the key settles a create left uncertain, that create made the entry; "
         "otherwise run add again without --create-key, which makes a new key"
     )
 
@@ -205,27 +241,30 @@ class _Unsettled(KeyboardInterrupt):
         self.uuid = uuid
 
 
-def _reader_gone(error: OSError) -> bool:
-    """Whether an error is standard output's reader having gone, as `head` goes once it has read.
+class _Unwritten(Exception):
+    """Output that standard output refused, with the error it refused it with."""
 
-    A broken pipe, or on Windows an invalid argument, which is what a write to a pipe whose reader
-    has closed raises there, measured on Python 3.14. Asked again of standard output itself, which
-    still holds what it could not write, so that the same error raised by anything else is not
-    taken for it: a flush that works is a reader still there.
+    def __init__(self, error: OSError) -> None:
+        """Keep the error, which tells a reader that has gone from a disk that is full."""
+        super().__init__(str(error))
+        self.error = error
+
+
+def _write(text: str = "") -> None:
+    """Write to standard output, the one place that does, and flush it.
+
+    Flushed at once, so that a refusal is met here whatever the length of the text, rather than at
+    exit, where the interpreter reports it. An error raised by anything else is not taken for it.
     """
-    if not isinstance(error, BrokenPipeError) and error.errno != errno.EINVAL:
-        return False
-
     try:
+        sys.stdout.write(text)
         sys.stdout.flush()
-    except OSError as again:
-        return isinstance(again, BrokenPipeError) or again.errno == errno.EINVAL
-
-    return False
+    except OSError as error:
+        raise _Unwritten(error) from error
 
 
 def _silenced() -> None:
-    """Point standard output at the null device, for a reader that has closed its end."""
+    """Point standard output at the null device, for output that can no longer be written."""
     try:
         descriptor = sys.stdout.fileno()
     except (OSError, ValueError):
@@ -258,39 +297,46 @@ _NO_LINE = (
     "empty line"
 )
 
+#: The refusal of a value of several lines, piped or pasted.
+_MORE_LINES = (
+    "the input holds more than a line, and a value read from it is a line: only the first would "
+    "be sent, so nothing was"
+)
+
 
 def _encoded_streams() -> None:
-    """Read and write UTF-8 on every standard stream, or what `PYTHONIOENCODING` names.
+    """Read and write UTF-8 on the standard streams that would otherwise take the code page.
 
-    On Windows a stream that is not a console takes the code page, cp1252 here, so plain output
-    written to a file or a pipe raised `UnicodeEncodeError` part way through a listing at the
-    first name it cannot encode, after the rows before it were written, and a value piped in was
-    decoded as cp1252: `ä` sent as UTF-8 arrived as two other letters, and was stored so. A
-    console was never the problem, since Python reads and writes a console in UTF-16. Python
-    3.15 makes UTF-8 the default for all three, PEP 686, and this makes the same choice now.
+    On Windows a file or a pipe takes the code page, cp1252 here, so plain output raised
+    `UnicodeEncodeError` part way through a listing at the first name it cannot encode, after the
+    rows before it were written, and a value piped in was decoded as cp1252: `ä` sent as UTF-8
+    arrived as two other letters, and was stored so. Python 3.15 makes UTF-8 the default, PEP 686,
+    and this makes the same choice now.
+
+    **Everything else keeps the encoding Python gave it**: a terminal, and every stream where
+    `PYTHONIOENCODING` names an encoding, which Python applied as it started, to a file and a pipe
+    and not to a Windows console. That is the way to write for a reader that decodes with another
+    code page, which `OutputEncodingWarning` names. A stream that is not a text wrapper over a
+    file, as a test's capture may be, is left as it is, and so is input a program calling `main`
+    has read from already, whose encoding can no longer change.
 
     **Input is strict**, so a value piped in that is not UTF-8 is refused by `_secret` rather than
-    stored as something else, and a byte order mark at its start is dropped, which is what
-    Windows PowerShell puts there when told to send UTF-8. **Output never fails**: a character
-    UTF-8 cannot encode, which only a lone surrogate is, is written as its escape. A stream that
-    is not a text wrapper over a file, as a test's capture may be, is left as it is.
-
-    **`PYTHONIOENCODING` decides where it is set**, as Python's documentation has it: its encoding
-    for all three streams, and its error handler for input and output, standard error keeping its
-    escapes as Python's own does. That is the way to write for a reader that decodes with another
-    code page, which `OutputEncodingWarning` names. What it leaves out is this client's default,
-    and UTF-8 named there is read as UTF-8 is read without it, a byte order mark dropped.
+    stored as something else. **Output never fails**: a character the encoding lacks, which for
+    UTF-8 only a lone surrogate is, is written as its escape. An error handler `PYTHONIOENCODING`
+    names is kept for both, standard error keeping its escapes as Python's own does.
     """
-    encoding, errors = _io_encoding()
+    named, errors = _io_encoding()
     # Python's own name for the handler: cspell:ignore backslashreplace
-    for stream, default, handler in (
-        (sys.stdin, "utf-8-sig", errors or "strict"),
-        (sys.stdout, "utf-8", errors or "backslashreplace"),
-        (sys.stderr, "utf-8", "backslashreplace"),
+    for stream, handler in (
+        (sys.stdin, errors or "strict"),
+        (sys.stdout, errors or "backslashreplace"),
+        (sys.stderr, "backslashreplace"),
     ):
         if isinstance(stream, io.TextIOWrapper):
-            named = default if encoding is None or _utf8(encoding) else encoding
-            stream.reconfigure(encoding=named, errors=handler)
+            # `None` keeps the encoding the stream has.
+            encoding = None if named or stream.isatty() else "utf-8"
+            with contextlib.suppress(io.UnsupportedOperation):
+                stream.reconfigure(encoding=encoding, errors=handler)
 
 
 def _io_encoding() -> tuple[str | None, str | None]:
@@ -306,15 +352,6 @@ def _io_encoding() -> tuple[str | None, str | None]:
     return encoding or None, errors or None
 
 
-def _utf8(encoding: str) -> bool:
-    """Whether an encoding's name names UTF-8, with the byte order mark or without it.
-
-    Python has already found a codec for every name asked about: the variable's as it started, and
-    a stream's own.
-    """
-    return codecs.lookup(encoding).name in {"utf-8", "utf-8-sig"}
-
-
 def _warned(
     message: Warning | str,
     category: type[Warning],
@@ -325,23 +362,49 @@ def _warned(
 ) -> None:
     """Show a warning as the command line shows a failure: its class and its sentence.
 
-    Written where Python's own display writes, and failing as quietly: with no standard error, as
-    under `pythonw`, or a standard error that cannot be written, nothing is shown.
+    Written where Python's own display writes, and failing as quietly: with a standard error that
+    cannot be written, nothing is shown.
     """
     # Python's display is handed where the warning was raised, which is this program's business.
     del filename, lineno, line
-    stream = sys.stderr if file is None else file
-    if stream is None:
-        return
-
     try:
-        stream.write(f"{category.__name__}: {message}\n")
+        (file or sys.stderr).write(f"{category.__name__}: {message}\n")
     except OSError:
         return
 
 
+class _Parser(argparse.ArgumentParser):
+    """A parser that repeats no text it was given, but the names of options.
+
+    `--password hunter2` is a secret given to a switch, and `argparse` quotes the text it could
+    not place on standard error, where a log keeps it. The converters of the options below refuse
+    a text in the same way, by the form it lacks. An option is named in full, since a shortened
+    name `argparse` cannot tell from another is quoted with its value.
+    """
+
+    def __init__(self, **options: Any) -> None:
+        """Take what `argparse` takes, for the parser of each command as well."""
+        super().__init__(**options, allow_abbrev=False)
+
+    def error(self, message: str) -> NoReturn:
+        """Refuse the command line, exit 2, with `...` for each word that names no option."""
+        message = re.sub(r"(?s)invalid choice: .*\(choose", "invalid choice (choose", message)
+        kind = re.match(r".*?(unrecognized arguments:|ignored explicit argument)", message)
+        if kind is not None:
+            words = message[kind.end() :].split()
+            shown = [word if re.fullmatch(r"--[a-z-]+", word) else "..." for word in words]
+            message = " ".join([kind[0], *shown])
+
+        super().error(message)
+
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        """Leave as `argparse` does, once the text it printed is written, `_write`."""
+        _write()
+        super().exit(status, message)
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="pykeepassgate",
         description="The reference client for KeePassGate.",
     )
@@ -368,7 +431,7 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_PORT,
         help=f"the port the gate is listening on, {DEFAULT_PORT} unless its operator chose another",
     )
-    pairing.add_argument("--name", required=True, help="what this client should be called")
+    pairing.add_argument("--name", required=True, help="the name of this client")
     pairing.add_argument(
         "--profile-name",
         action="append",
@@ -382,7 +445,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_days,
         metavar="DAYS",
         help=(
-            "how long the certificate should last, in whole days from "
+            "the lifetime of the certificate, in whole days from "
             f"{api.SHORTEST_LIFETIME.days} to {api.LONGEST_LIFETIME.days}. The operator picks, "
             "and is offered a year when this is left out."
         ),
@@ -440,7 +503,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_days,
         metavar="DAYS",
         help=(
-            "how long the new certificate should last, in whole days from "
+            "the lifetime of the new certificate, in whole days from "
             f"{api.SHORTEST_LIFETIME.days} to {api.LONGEST_LIFETIME.days}. The operator picks, "
             "and is offered a year when this is left out."
         ),
@@ -546,9 +609,12 @@ def _parser() -> argparse.ArgumentParser:
     group.set_defaults(run=_group_read)
 
     add_group = commands.add_parser("add-group", help="create a group inside another")
-    add_group.add_argument("--name", required=True, help="what to call it")
+    add_group.add_argument("--name", required=True, help="the name of the new group")
     add_group.add_argument(
-        "--parent", type=_addressed, default=api.ROOT, help="where to put it, by identifier or root"
+        "--parent",
+        type=_addressed,
+        default=api.ROOT,
+        help="the group it goes into, by identifier or root",
     )
     add_group.add_argument("--notes", help="the notes")
     _shared(add_group)
@@ -559,7 +625,7 @@ def _parser() -> argparse.ArgumentParser:
         "update-group", help="rename a group, or change its notes"
     )
     update_group.add_argument("uuid", type=_addressed, help="the group's identifier, or root")
-    update_group.add_argument("--name", help="what to call it from now on")
+    update_group.add_argument("--name", help="the new name")
     update_group.add_argument("--notes", help="the notes")
     _conditioned(update_group)
     _shared(update_group)
@@ -633,9 +699,9 @@ def _parser() -> argparse.ArgumentParser:
         "--group",
         type=_addressed,
         default=api.ROOT,
-        help="where to put it, by identifier or root",
+        help="the group it goes into, by identifier or root",
     )
-    add.add_argument("--title", help="what to call it")
+    add.add_argument("--title", help="the title")
     add.add_argument("--username", help="the user name")
     add.add_argument("--url", help="the address")
     add.add_argument("--notes", help="the notes")
@@ -708,7 +774,7 @@ def _parser() -> argparse.ArgumentParser:
 
     update = commands.add_parser("update", help="change an entry's standard fields")
     update.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    update.add_argument("--title", help="what to call it")
+    update.add_argument("--title", help="the new title")
     update.add_argument("--username", help="the user name")
     update.add_argument("--url", help="the address")
     update.add_argument("--notes", help="the notes")
@@ -769,7 +835,7 @@ def _parser() -> argparse.ArgumentParser:
 
     add_field = commands.add_parser("add-field", help="add a string the entry does not have")
     add_field.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    add_field.add_argument("name", type=_addressed, help="what to call it")
+    add_field.add_argument("name", type=_addressed, help="the name of the new field")
     _valued(add_field)
     add_field.add_argument(
         "--protected",
@@ -817,7 +883,7 @@ def _parser() -> argparse.ArgumentParser:
     fetch = commands.add_parser("fetch", help="write one attachment to a file")
     fetch.add_argument("uuid", type=_addressed, help="the entry's identifier")
     fetch.add_argument("name", type=_addressed, help="the attachment's name")
-    fetch.add_argument("--to", type=Path, required=True, help="where to write it")
+    fetch.add_argument("--to", type=Path, required=True, help="the file to write")
     _read_conditioned(fetch)
     _shared(fetch)
     _dialed(fetch)
@@ -829,7 +895,7 @@ def _parser() -> argparse.ArgumentParser:
         "add-attachment", help="add an attachment the entry does not have, from a file"
     )
     add_attachment.add_argument("uuid", type=_addressed, help="the entry's identifier")
-    add_attachment.add_argument("name", type=_addressed, help="what to call it")
+    add_attachment.add_argument("name", type=_addressed, help="the name of the new attachment")
     add_attachment.add_argument(
         "--from", dest="source", type=Path, required=True, help="the file to read it from"
     )
@@ -862,7 +928,7 @@ def _parser() -> argparse.ArgumentParser:
     strip_attachment.set_defaults(run=_strip_attachment)
 
     # One command for every `head` the document declares, as one library method covers them: a
-    # kind of node to ask about, named as the read command of it is, and the same arguments.
+    # kind of node to ask about, with the read command's arguments but those about a body alone.
     head = commands.add_parser(
         "head",
         help="ask whether a route answers, and print the tag it answers with, reading nothing",
@@ -908,7 +974,7 @@ def _parser() -> argparse.ArgumentParser:
 #: What `head` asks about, by the read command each kind is named after.
 HEADS = {
     "status": "the status route",
-    "whoami": "who the gate admits this client as",
+    "whoami": "the identity the gate admits this client under",
     "groups": "the groups listing, or one level under a group",
     "group": "one group",
     "entries": "the entries listing, or a group's own entries",
@@ -917,7 +983,7 @@ HEADS = {
     "field": "one of an entry's strings",
     "attachments": "the names of an entry's attachments",
     "attachment": "one of an entry's attachments",
-    "access": "what this client may do at a group or an entry",
+    "access": "the rights of this client at a group or an entry",
 }
 
 
@@ -929,7 +995,7 @@ def _formatted(parser: argparse.ArgumentParser) -> None:
         choices=OUTPUTS,
         default=OUTPUTS[0],
         help=(
-            "what to print: plain, lines for a person, which is the default, or json, one "
+            "the format to print: plain, lines for a person, which is the default, or json, one "
             "document for a program such as jq"
         ),
     )
@@ -947,13 +1013,12 @@ def _emit(arguments: argparse.Namespace, document: object, lines: Iterable[str])
     code page holds less than the database does.
     """
     if arguments.output == "json":
-        print(json.dumps(document, indent=2))
+        _write(json.dumps(document, indent=2) + "\n")
         return
 
     printable = [_printable(line) for line in lines]
     _misread(printable)
-    for line in printable:
-        print(line)
+    _write("".join(f"{line}\n" for line in printable))
 
 
 def _misread(lines: Iterable[str]) -> None:
@@ -1090,8 +1155,11 @@ def _condition(text: str) -> str:
     """A tag a write can be made under, refused here as an argument rather than after dialing."""
     try:
         transport.check_condition(text)
-    except ProtocolError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+    except ProtocolError:
+        raise argparse.ArgumentTypeError(
+            "a tag is given as -o json printed it, quotes and all, several with commas between, "
+            "or as *, and a weak tag never matches"
+        ) from None
 
     return text
 
@@ -1116,7 +1184,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
         type=_profile,
         default="default",
         help=(
-            "which stored identity to use, by a name of ASCII letters, digits, hyphens and "
+            "the stored identity to use, by a name of ASCII letters, digits, hyphens and "
             "underscores, since a client can pair with more than one database; a path is "
             "--directory"
         ),
@@ -1124,8 +1192,8 @@ def _shared(parser: argparse.ArgumentParser) -> None:
 
     where.add_argument(
         "--directory",
-        type=Path,
-        help="where the identity is stored, if not the usual place for this platform",
+        type=_directory,
+        help="the directory of the identity, if not the usual place for this platform",
     )
 
 
@@ -1140,7 +1208,7 @@ def _dialed(parser: argparse.ArgumentParser) -> None:
         type=_host,
         default=api.LOOPBACK,
         help=(
-            "where to dial, if the gate is not reachable on loopback. It binds to loopback, so "
+            "the host to dial, if the gate is not reachable on loopback. It binds to loopback, so "
             "anything else is the local end of a tunnel somebody put in front of it."
         ),
     )
@@ -1203,7 +1271,7 @@ def _limited(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--max-response-kilobytes",
         type=_kilobytes,
-        default=None,
+        default=api.MAX_RESPONSE_KILOBYTES,
         metavar="KILOBYTES",
         help=(
             "the most of the answer to take, in kilobytes of 1024 bytes, "
@@ -1231,7 +1299,7 @@ def _addressed(text: str) -> str:
         text.encode("utf-8")
     except UnicodeEncodeError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is text UTF-8 cannot encode, so it names nothing the gate holds"
+            "text UTF-8 cannot encode names nothing the gate holds"
         ) from None
 
     return text
@@ -1275,25 +1343,20 @@ def _host(text: str) -> str:
     """
     try:
         return transport.host_limit(text)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "a host is a name or an address that can be dialed"
+        ) from None
 
 
 def _kilobytes(text: str) -> int:
     """A limit on an answer, refused here as an argument rather than later as a failed call."""
     try:
-        value = int(text)
+        return transport.response_limit(int(text))
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is not a whole number of kilobytes"
+            "a limit is a whole number of kilobytes, 1 or more"
         ) from None
-
-    if value < 1:
-        raise argparse.ArgumentTypeError(
-            f"an answer is read under a limit of 1 kilobyte or more, not {value}"
-        )
-
-    return value
 
 
 def _port(text: str) -> int:
@@ -1303,55 +1366,32 @@ def _port(text: str) -> int:
     connection that failed, exit code 1, which a script cannot tell from a gate that is not there.
     """
     try:
-        value = int(text)
+        return transport.port_number(int(text))
     except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a port number") from None
-
-    if not 0 < value <= 65535:
-        raise argparse.ArgumentTypeError(f"a port is from 1 to 65535, not {value}")
-
-    return value
+        raise argparse.ArgumentTypeError(
+            "a port is a whole number from 1 to 65535"
+        ) from None
 
 
 def _seconds(text: str) -> float:
-    """How long the socket waits, which has to be a finite number of seconds above zero.
-
-    Zero would make the socket non-blocking, so the dial would fail at once and read as nothing
-    listening. A negative number, NaN or infinity is refused by `socket` itself with a
-    `ValueError` or an `OverflowError`, neither of which is a `GateError`, so it would leave
-    `main` as a traceback rather than as an exit code.
-    """
-    value = _finite(text)
-    if value <= 0:
-        raise argparse.ArgumentTypeError(f"a timeout is more than zero seconds, not {text}")
-
-    return value
+    """The socket's own timeout, refused here as an argument where the library refuses it."""
+    try:
+        return transport.connection_limit(float(text))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "a timeout is a number of seconds above zero and at most "
+            f"{transport.LONGEST_CONNECTION_TIMEOUT}"
+        ) from None
 
 
 def _budget(text: str) -> float:
-    """How long a refusal may be waited out: a finite number of seconds, where zero waits none.
-
-    NaN compares false with every delay, so a budget of NaN would never be spent and a refusal
-    would be asked again forever; a negative one would read as a decision it is not.
-    """
-    value = _finite(text)
-    if value < 0:
-        raise argparse.ArgumentTypeError(f"a budget is zero or more seconds, not {text}")
-
-    return value
-
-
-def _finite(text: str) -> float:
-    """A number of seconds that is a number, before either kind of timeout asks anything more."""
+    """The seconds a refusal may be waited out, a finite number of them, where zero waits none."""
     try:
-        value = float(text)
+        return transport.retry_limit("a budget", float(text)) or 0.0
     except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a number of seconds") from None
-
-    if not math.isfinite(value):
-        raise argparse.ArgumentTypeError(f"{text!r} is not a finite number of seconds")
-
-    return value
+        raise argparse.ArgumentTypeError(
+            "a budget is a finite number of seconds, zero or more"
+        ) from None
 
 
 def _days(text: str) -> timedelta:
@@ -1360,33 +1400,42 @@ def _days(text: str) -> timedelta:
     The library refuses one it will not ask for with a `ValueError`, which is not a `GateError`
     and would leave `main` as a traceback. The bounds are the library's, read rather than copied.
     """
-    try:
-        days = int(text)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number of days") from None
+    shortest, longest = api.SHORTEST_LIFETIME, api.LONGEST_LIFETIME
+    with contextlib.suppress(ValueError, OverflowError):
+        lifetime = timedelta(days=int(text))
+        if shortest <= lifetime <= longest:
+            return lifetime
 
-    shortest, longest = api.SHORTEST_LIFETIME.days, api.LONGEST_LIFETIME.days
-    if not shortest <= days <= longest:
-        raise argparse.ArgumentTypeError(
-            f"a certificate lasts from {shortest} to {longest} days, not {days}"
-        )
-
-    return timedelta(days=days)
+    raise argparse.ArgumentTypeError(
+        f"a certificate lasts a whole number of days from {shortest.days} to {longest.days}"
+    )
 
 
 def _profile(text: str) -> str:
     """A stored identity's name, refused here as an argument rather than joined as a path.
 
-    The library says what a profile's name is, and this asks it rather than keeping a copy of the
-    rule: a separator or `..` stored the identity beside the others, and an absolute path
+    The library decides what a profile's name is, and this asks it rather than keeping a copy of
+    the rule: a separator or `..` stored the identity beside the others, and an absolute path
     somewhere else altogether, where `identity` read it back as though it were a profile.
     """
     try:
-        api.default_directory(text)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
+        return profile_name(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "not a profile's name, which is ASCII letters, digits, hyphens and underscores alone, "
+            "and no name Windows keeps for a device: a path goes to --directory"
+        ) from None
 
-    return text
+
+def _directory(text: str) -> Path:
+    """A directory for an identity, refused when empty, as a variable that was not set leaves it.
+
+    Python reads an empty path as the working directory, so a pairing stored its key there.
+    """
+    if not text:
+        raise argparse.ArgumentTypeError("a directory is never empty, and . is the working one")
+
+    return Path(text)
 
 
 def _expiry(text: str) -> datetime | Literal["auto"]:
@@ -1402,11 +1451,11 @@ def _expiry(text: str) -> datetime | Literal["auto"]:
         when = datetime.fromisoformat(text)
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} is neither auto nor a moment such as 2031-02-03T04:05:06Z"
+            "an expiry is a moment such as 2031-02-03T04:05:06Z, or a word --help names"
         ) from None
 
     if when.utcoffset() is None:
-        raise argparse.ArgumentTypeError(f"{text!r} names no time zone; end it with Z for UTC")
+        raise argparse.ArgumentTypeError("the moment names no time zone; end it with Z for UTC")
 
     # Moved to UTC here as well as in the library, whose `ValueError` would otherwise leave `main`
     # as a traceback: `9999-12-31T23:00:00-05:00` is a moment in the year 10000 there.
@@ -1414,7 +1463,7 @@ def _expiry(text: str) -> datetime | Literal["auto"]:
         when.astimezone(UTC)
     except OverflowError:
         raise argparse.ArgumentTypeError(
-            f"{text!r} falls outside the years 1 to 9999 in UTC, which is where it is sent"
+            "the moment falls outside the years 1 to 9999 in UTC, which is where it is sent"
         ) from None
 
     return when
@@ -1477,12 +1526,6 @@ class _Dialing(TypedDict, total=False):
     retry_undecided_timeout: float
 
 
-class _Reading(_Dialing, total=False):
-    """What a command that reads may pass on besides: how much of its answer to take."""
-
-    max_response_kilobytes: int
-
-
 def _dialing(arguments: argparse.Namespace) -> _Dialing:
     """What the command line asked of a connection, and nothing at all for what it did not.
 
@@ -1494,15 +1537,6 @@ def _dialing(arguments: argparse.Namespace) -> _Dialing:
     Only the commands that connect are asked, which is every command `_dialed` reaches.
     """
     given = _Dialing()
-    _waits(arguments, given)
-    return given
-
-
-def _waits(arguments: argparse.Namespace, given: _Dialing) -> None:
-    """Fill in the socket's timeout and the three budgets, each only when the command line gave it.
-
-    In place, so that `_reading` fills the same settings into what it passes on beside the limit.
-    """
     if arguments.connection_timeout is not None:
         given["connection_timeout"] = arguments.connection_timeout
     if arguments.retry_busy_timeout is not None:
@@ -1512,21 +1546,30 @@ def _waits(arguments: argparse.Namespace, given: _Dialing) -> None:
     if arguments.retry_undecided_timeout is not None:
         given["retry_undecided_timeout"] = arguments.retry_undecided_timeout
 
-
-def _reading(arguments: argparse.Namespace) -> _Reading:
-    """What `_dialing` passes on, and the limit on an answer when the command line gave it.
-
-    The client's own setting for this invocation, which every read the command makes is then
-    under, the entries `show --resolve` follows among them. Only the commands `_limited` reaches
-    are asked, since no other command carries the option.
-    """
-    given = _Reading()
-    _waits(arguments, given)
-
-    if arguments.max_response_kilobytes is not None:
-        given["max_response_kilobytes"] = arguments.max_response_kilobytes
-
     return given
+
+
+def _where(arguments: argparse.Namespace) -> Path:
+    """The directory of the identity a command is about: `--directory`, or the profile's own."""
+    directory: Path | None = arguments.directory
+    return directory or api.default_directory(arguments.profile)
+
+
+def _open(arguments: argparse.Namespace) -> api.GateClient:
+    """The client a command asks through, under every option `_dialed` and `_limited` give it.
+
+    The limit on an answer is the client's own setting for this invocation, so every read the
+    command makes is under it, the entries `show --resolve` follows among them.
+    """
+    return api.GateClient.open(
+        _where(arguments),
+        host=arguments.host,
+        key_password=_key_password(arguments),
+        max_response_kilobytes=getattr(
+            arguments, "max_response_kilobytes", api.MAX_RESPONSE_KILOBYTES
+        ),
+        **_dialing(arguments),
+    )
 
 
 def _secret(prompt: str) -> str:
@@ -1554,13 +1597,21 @@ def _secret(prompt: str) -> str:
     in PEM piped in was stored as its `BEGIN` line, reported done, and found useless only when
     something tried it. A value over several lines is a program's to send. Asked by reading a
     character past the line, so a producer that never stops is refused at once rather than read
-    for good.
+    for good. At a prompt only Windows can tell: elsewhere `getpass` discards the input past the
+    line as it hands the terminal back. So the length of the line is reported before anything is
+    sent, on every platform.
     """
     if _console():
         try:
-            return getpass.getpass(prompt, echo_char="*")
+            line = _prompted(prompt, "*")
         except EOFError:
             raise _Refused(_NO_LINE) from None
+
+        if os.name == "nt":
+            _held_to_a_line(line)
+
+        _report(f"read a line of {len(line)} characters")
+        return line
 
     if sys.stdin is None:
         # A process started with no standard input at all, as `pythonw` and a detached process
@@ -1568,11 +1619,11 @@ def _secret(prompt: str) -> str:
         raise _Refused(_NO_LINE)
 
     try:
-        line = sys.stdin.readline()
+        # Less the byte order mark Windows PowerShell puts before what it sends as UTF-8.
+        line = sys.stdin.readline().removeprefix("\N{BYTE ORDER MARK}")
         more = sys.stdin.read(1) if line.endswith("\n") else ""
     except UnicodeDecodeError:
-        # Named as it was chosen, which is UTF-8 unless `PYTHONIOENCODING` chose another.
-        encoding = "UTF-8" if _utf8(sys.stdin.encoding) else sys.stdin.encoding
+        encoding = sys.stdin.encoding.upper()
         raise _Refused(
             f"standard input is not {encoding}, so what it holds would be stored as other text; "
             f"send it as {encoding}"
@@ -1582,12 +1633,57 @@ def _secret(prompt: str) -> str:
         raise _Refused(_NO_LINE)
 
     if more:
-        raise _Refused(
-            "standard input holds more than a line, and a value read from it is a line: only the "
-            "first would be sent, so nothing was"
-        )
+        raise _Refused(_MORE_LINES)
 
     return line.removesuffix("\n").removesuffix("\r")
+
+
+def _held_to_a_line(line: str) -> None:
+    """Refuse a value typed at a Windows console that is not what the person meant to give.
+
+    The rest of a paste of several lines waits in the console for its next reader. It is read off,
+    since that reader is the shell, which would run each line. A line break alone is no more input.
+
+    An arrow or an editing key reaches `getpass` as two characters, `à` and a capital letter, and
+    both land in the value. A paste brings the same two for the letters themselves, so the pair is
+    refused and a value that does hold it is piped in.
+    """
+    # Looked up for the reason `_windows_console` looks its names up: cspell:ignore kbhit getwch
+    msvcrt = importlib.import_module("msvcrt")
+    rest = ""
+    while msvcrt.kbhit():
+        rest += msvcrt.getwch()
+
+    if rest.strip("\r\n"):
+        raise _Refused(_MORE_LINES)
+
+    # The second character of each: Home, up, page up, left, right, end, down, page down, insert
+    # and delete, as the C runtime numbers them: cspell:ignore GHIKMOPQRS
+    if re.search("à[GHIKMOPQRS]", line):
+        raise _Refused(
+            "the value holds two characters that an arrow or an editing key leaves at this "
+            "prompt, so nothing was sent: type it again, or pipe in a value that does hold "
+            "à before a capital letter"
+        )
+
+
+def _prompted(prompt: str, echo_char: str | None = None) -> str:
+    """`getpass`, with each character it reads in halves on Windows made whole.
+
+    A character beyond the first 65536, an emoji for one, arrives there as two surrogates, which
+    UTF-8 cannot encode, so a key password holding one opened nothing.
+    """
+    # Python's own name for the handler: cspell:ignore surrogatepass
+    try:
+        typed = getpass.getpass(prompt, echo_char=echo_char)
+    except KeyboardInterrupt:
+        # The cursor still stands behind the prompt, and `interrupted` is a line of its own.
+        if sys.stderr.isatty():
+            print(file=sys.stderr)
+
+        raise
+
+    return typed.encode("utf-16", "surrogatepass").decode("utf-16", "surrogatepass")
 
 
 def _console() -> bool:
@@ -1695,14 +1791,10 @@ def _windows_console(descriptor: int) -> bool:
     return bool(kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
 
 
-def _typed(prompt: str, echo_char: str | None = None) -> str:
-    """One line typed at the terminal, or nothing if input ended at the prompt.
-
-    Nothing is echoed, or `echo_char` for each character when one is given, which `_secret`
-    says when it is.
-    """
+def _typed(prompt: str) -> str:
+    """A key password typed at the terminal, with nothing echoed, or nothing if input ended."""
     try:
-        return getpass.getpass(prompt, echo_char=echo_char)
+        return _prompted(prompt)
     except EOFError:
         # Input ended at the prompt with nothing typed: an empty key password, which opens no
         # key and protects none, and every prompt asking through this refuses an empty key
@@ -1718,17 +1810,17 @@ def _new_key_password() -> str | None:
     """
     first = _typed("Key password: ")
     if not first:
-        print("an empty key password protects nothing, so none was taken", file=sys.stderr)
+        _report("an empty key password protects nothing, so none was taken")
         return None
 
     if _typed("The same again: ") != first:
-        print("the two key passwords differ, so neither was taken", file=sys.stderr)
+        _report("the two key passwords differ, so neither was taken")
         return None
 
     try:
         transport.key_password_limit(first)
     except ValueError as refused:
-        print(f"{refused}, so it was not taken", file=sys.stderr)
+        _report(f"{refused}, so it was not taken")
         return None
 
     return first
@@ -1744,7 +1836,7 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
     in for the command among them, since `getpass` asks the terminal and not standard input. A
     program passes `key_password=` instead.
     """
-    where = arguments.directory or api.default_directory(arguments.profile)
+    where = _where(arguments)
     identity = where / IDENTITY_FILE
 
     def ask() -> str:
@@ -1758,6 +1850,11 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
         if not typed:
             raise StorageError(f"{identity} holds an encrypted key, and no password was typed")
 
+        try:
+            transport.key_password_limit(typed)
+        except ValueError as refused:
+            raise StorageError(f"{identity} holds an encrypted key: {refused}") from None
+
         return typed
 
     return ask
@@ -1769,10 +1866,9 @@ def _pair(arguments: argparse.Namespace) -> int:
     # that cannot be done as given, with nothing spent. The terminal, not standard input, which
     # may be bringing the invitation.
     if arguments.key_password and not _terminal():
-        print(
+        _report(
             "--key-password asks for the password at a terminal, and there is none here: a "
             "program passes key_password= to api.pair instead",
-            file=sys.stderr,
         )
         return 2
 
@@ -1795,6 +1891,10 @@ def _pair(arguments: argparse.Namespace) -> int:
         if key_password is None:
             return 2
 
+    # Read before the identity there is written over, since only its key names the row of the
+    # clients page afterwards.
+    replaced = stored_key(_where(arguments))
+
     credentials = api.pair(
         port=arguments.port,
         invitation=invitation,
@@ -1811,7 +1911,7 @@ def _pair(arguments: argparse.Namespace) -> int:
 
     _emit(
         arguments,
-        _stored(credentials),
+        _stored(credentials) | {"replaced": replaced},
         [
             f"paired as {credentials.subject} with database {credentials.database}",
             # The key the record names this client by, as the gate handed it over and as it is
@@ -1827,19 +1927,21 @@ def _pair(arguments: argparse.Namespace) -> int:
             # What the operator picked, which is not always the lifetime that was asked for.
             f"expires: {credentials.expires}",
             f"stored in {credentials.directory}",
+            *(
+                []
+                if replaced is None
+                else [
+                    f"replaced the identity there, admission key {replaced}, which the gate may "
+                    "still admit: the operator takes its certificate away on the clients page"
+                ]
+            ),
         ],
     )
     return 0
 
 
 def _status(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     status = client.status()
     serving = "serving" if status.ok else "not serving"
     _emit(
@@ -1857,20 +1959,12 @@ def _status(arguments: argparse.Namespace) -> int:
 
     # What the gate answered is printed, since it is what was found, and the failure is the
     # sentence and the exit code beside it, as with every other failure.
-    print("the gate answered that it is not serving this database: ok is false", file=sys.stderr)
+    _report("the gate answered that it is not serving this database: ok is false")
     return FAILED
 
 
 def _renew(arguments: argparse.Namespace) -> int:
-    where = arguments.directory or api.default_directory(arguments.profile)
-    client = api.GateClient.open(
-        where,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
-    held = client.credentials.client_key
+    client = _open(arguments)
     renewal = client.renew(
         lifetime=arguments.lifetime, allow_shared_directory=arguments.allow_shared_directory
     )
@@ -1881,17 +1975,11 @@ def _renew(arguments: argparse.Namespace) -> int:
     document = _stored(renewed) | {
         "retired": None if renewal.retired is None else str(renewal.retired)
     }
-    lines = [f"renewed {renewed.subject} with database {renewed.database}"]
-    if renewed.client_key != held:
-        # The answer named a key other than the key stored for this client, and the renewal
-        # stored the answer's, which is the key the record carries: printed, since it is no
-        # longer the key `pair` or an earlier renewal printed. A key that stayed is not.
-        lines.append(f"client key:    {renewed.client_key}")
     _emit(
         arguments,
         document,
         [
-            *lines,
+            f"renewed {renewed.subject} with database {renewed.database}",
             # A new certificate is a new key, which the audit's line for this renewal names as
             # issued.
             f"admission key: {renewed.admission_key}",
@@ -1906,41 +1994,43 @@ def _renew(arguments: argparse.Namespace) -> int:
 
     # The renewal itself worked, and this client is already the new identity, so this is said
     # after what was stored rather than instead of it. The exit code is the failure's, because
-    # what is left behind wants doing something about: a later renewal will not start until it
-    # is gone.
+    # what is left behind wants doing something about: a later renewal starts only
+    # once it has given that certificate up, or somebody has.
     unrevoked = renewal.unrevoked
+    giving_up = advised("revoke", renewal.retired)
     if isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not verified":
         # The gate already refuses it: KeePass holds the revocation in memory, and whether the file
         # keeps it is the operator's to settle. Not "still admitted", which it is not.
-        print(
+        _report(
             f"the certificate this renewed from is refused, and KeePass may not have that in its "
-            f"file: {unrevoked}. Whether the file keeps it is the operator's to settle. What was "
-            f"stored for it is kept in {renewal.retired}, and `pykeepassgate revoke --directory "
-            f"{renewal.retired}` removes it, as the next renewal does by itself",
-            file=sys.stderr,
+            f"file: {unrevoked}. The operator settles whether the file keeps it. The identity "
+            f"stored for it is kept in {renewal.retired}, and {giving_up} removes it, as the next "
+            "renewal does by itself",
         )
     elif isinstance(unrevoked, StorageError):
         # Refused while the client that would present it was built, so the gate was asked
         # nothing and whether it still admits the certificate is not known here.
-        print(
+        _report(
             f"the certificate this renewed from could not be presented to give it up: "
-            f"{unrevoked}. It is kept in {renewal.retired}, and `pykeepassgate revoke "
-            f"--directory {renewal.retired}` gives it up and removes it, as the next renewal "
-            "tries to by itself",
-            file=sys.stderr,
+            f"{unrevoked}. It is kept in {renewal.retired}, and {giving_up} gives it up and "
+            "removes it, as the next renewal tries to by itself",
         )
     elif unrevoked is not None:
-        print(
-            f"the certificate this renewed from is still admitted: {unrevoked}. It is kept in "
-            f"{renewal.retired}, and `pykeepassgate revoke --directory {renewal.retired}` gives "
-            "it up and removes it, as the next renewal tries to by itself",
-            file=sys.stderr,
+        # A `503` and `not saved` did nothing. After any other answer, and after none, the gate may
+        # have taken the certificate away before it failed.
+        nothing_done = isinstance(unrevoked, api.GateUnavailable) or (
+            isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not saved"
+        )
+        admitted = "is" if nothing_done else "may be"
+        _report(
+            f"the certificate this renewed from {admitted} still admitted: {unrevoked}. It is kept "
+            f"in {renewal.retired}, and {giving_up} gives it up and removes it, as the next "
+            "renewal tries to by itself",
         )
     else:
-        print(
+        _report(
             f"the certificate this renewed from is revoked, and what was stored for it could not "
             f"be removed from {renewal.retired}: remove that directory",
-            file=sys.stderr,
         )
 
     return FAILED
@@ -1954,62 +2044,80 @@ def _revoke(arguments: argparse.Namespace) -> int:
     # its `401 unpaired` here what was asked for having happened either way. Any other refusal
     # leaves the files where they are: `not saved` leaves the client admitted, so they are still
     # its identity.
-    where = arguments.directory or api.default_directory(arguments.profile)
-    client = api.GateClient.open(
-        where,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
-    # Read before anything is removed, since it is read off the certificate stored there. It is
-    # the key the audit's line for this revocation names.
-    key = client.credentials.admission_key
-    named = f"{client.credentials.subject} with database {client.credentials.database}"
-    try:
-        client.revoke_certificate()
-    except api.NotAdmitted:
-        already = True
-        said = f"the gate already refuses {named}, so there was nothing left to revoke"
-    else:
+    where = _where(arguments)
+    # A renewal keeps its two directories beside the directory a link leads to. Read while there is
+    # something for the link to lead to.
+    real = resolved(where)
+    # Held from before the identity is read until its files are gone, so that the certificate given
+    # up is the certificate whose files are removed.
+    with api.exclusive(where, "the revocation"):
+        client = _open(arguments)
+        # Read before anything is removed, since it is read off the certificate stored there. It is
+        # the key the audit's line for this revocation names.
+        key = client.credentials.admission_key
+        named = f"{client.credentials.subject} with database {client.credentials.database}"
+        expires = certificate_in(client.credentials.identity).not_valid_after_utc
+        expired = expires + CLOCK_LEEWAY < transport.now()
         already = False
-        said = f"revoked {named}"
+        try:
+            client.revoke_certificate()
+        except api.NotAdmitted:
+            if expired:
+                # Refused by this client, which asks the gate nothing with such a certificate.
+                outcome = (
+                    f"the certificate of {named} expired at {_moment(expires)} by this machine's "
+                    "clock, so the gate was not asked to take it away"
+                )
+            else:
+                already = True
+                outcome = f"the gate already refuses {named}, so there was nothing left to revoke"
+        else:
+            outcome = f"revoked {named}"
 
-    # The certificate is given up whatever happens to the files, so a file that will not go is
-    # reported after the revocation rather than instead of it, as `renew` reports what it kept. A
-    # person or a script would otherwise read a revocation that landed as refused.
-    left: StorageError | None = None
-    try:
-        api.forget(where)
-    except StorageError as refused:
-        left = refused
+        # The certificate is given up whatever happens to the files, so a file that will not go is
+        # reported after the revocation rather than instead of it, as `renew` reports what it kept.
+        # A person or a script would otherwise read a revocation that landed as refused.
+        left: str | None = None
+        try:
+            api.forget(where, held=True)
+        except StorageError as refused:
+            left = str(refused)
+
+        # An identity of its own each, which the next renewal would have given up or named, and
+        # there is no next renewal now.
+        kept = [
+            path
+            for path in (beside(real, RENEWING), beside(real, RETIRED))
+            if stored_key(path) is not None
+        ]
 
     document: dict[str, object] = {
         "subject": client.credentials.subject,
         "database": client.credentials.database,
         "admissionKey": key,
         "alreadyRefused": already,
+        "expired": expired,
+        "kept": [str(path) for path in kept],
     }
-    lines = [said, f"admission key: {key}"]
+    lines = [outcome, f"admission key: {key}"]
     if left is None:
         document["removed"] = str(where)
         lines.append(f"removed what was stored in {where}")
+    lines.extend(
+        f"a renewal kept another identity in {path}, which the gate may still admit: "
+        f"{advised('revoke', path)} gives it up"
+        for path in kept
+    )
 
     _emit(arguments, document, lines)
     if left is None:
         return 0
 
-    print(
+    _report(
         f"the certificate is given up, and what was stored for it could not all be removed from "
-        f"{where}: {left}. Nothing can use it now, since the gate refuses the certificate: remove "
-        "that directory",
-        file=sys.stderr,
+        f"{where}: {left}. Nothing uses it any more: remove that directory",
     )
     return FAILED
-
-
-class _Unopened(Exception):
-    """An encrypted key reached, which `identity` does not open, since that takes its password."""
 
 
 def _openable(credentials: api.Credentials) -> None:
@@ -2022,24 +2130,18 @@ def _openable(credentials: api.Credentials) -> None:
     is found only by the password.
     """
     _ = credentials.gate_key
-
-    def unasked() -> bytes:
-        raise _Unopened
-
-    try:
-        transport.paired_context(credentials.authority, credentials.identity, unasked)
-    except _Unopened:
-        return
+    with contextlib.suppress(_Encrypted):
+        transport.paired_context(credentials.authority, credentials.identity, _unasked)
 
 
 def _identity(arguments: argparse.Namespace) -> int:
-    where = arguments.directory or api.default_directory(arguments.profile)
+    where = _where(arguments)
     # Everything read off the stored files is read here, so that a file a renewal stopped while
     # writing it over is named with that renewal, as opening a client names it, and all four are
     # read as opening a client reads them, since this is what is run to find out which side a
     # problem is on: an identity printed as sound beside a file that stops every other command
     # sends the search to the gate.
-    with _naming_renewal(where):
+    with _naming_renewal(where), unwritten(where):
         credentials = api.load(where)
         encrypted = credentials.key_encrypted
         certificate = certificate_in(credentials.identity)
@@ -2080,13 +2182,7 @@ def _identity(arguments: argparse.Namespace) -> int:
 
 
 def _whoami(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     found = client.identity()
 
     # Under the names the gate answers with, so a program reading this reads what the route
@@ -2118,13 +2214,7 @@ def _listed(names: tuple[str, ...]) -> str:
 
 
 def _access(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     found = (
         client.entry_access(arguments.entry)
         if arguments.entry is not None
@@ -2146,13 +2236,7 @@ def _access(arguments: argparse.Namespace) -> int:
 
 
 def _groups(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.subgroups(arguments.under) if arguments.under is not None else client.groups()
 
     _emit(
@@ -2164,13 +2248,7 @@ def _groups(arguments: argparse.Namespace) -> int:
 
 
 def _group_read(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.group(arguments.uuid, if_match=arguments.if_match)
 
     # The root has nothing above it, which is said rather than printed as a blank. The notes are
@@ -2187,17 +2265,17 @@ def _group_read(arguments: argparse.Namespace) -> int:
 
 
 def _add_group(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     uuid = client.create_group(arguments.name, parent=arguments.parent, notes=arguments.notes)
 
     # The identifier alone, as `add` prints it, so `$(...)` is what addresses the new group.
-    _emit(arguments, {"uuid": uuid}, [uuid])
+    try:
+        _emit(arguments, {"uuid": uuid}, [uuid])
+    except _Unwritten:
+        # The group is made, as `add` has it, and has no create key to settle it with.
+        _report(f"uuid: {uuid}")
+        raise
+
     return 0
 
 
@@ -2205,16 +2283,10 @@ def _update_group(arguments: argparse.Namespace) -> int:
     # Refused before anything is dialed, as `update` refuses it: success for a body naming
     # nothing is one a script cannot tell from a change.
     if arguments.name is None and arguments.notes is None:
-        print("update-group needs something to change: --name or --notes", file=sys.stderr)
+        _report("update-group needs something to change: --name or --notes")
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.update_group(
         arguments.uuid, name=arguments.name, notes=arguments.notes, if_match=arguments.if_match
     )
@@ -2224,13 +2296,7 @@ def _update_group(arguments: argparse.Namespace) -> int:
 
 
 def _remove_group(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     client.delete_group(arguments.uuid, if_match=arguments.if_match)
 
     _emit(arguments, {"uuid": arguments.uuid}, [f"removed {arguments.uuid}"])
@@ -2250,13 +2316,7 @@ def _group(group: api.Group) -> dict[str, object]:
 
 
 def _entries(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
 
     found = client.entries(arguments.group, include_expired=arguments.include_expired)
 
@@ -2286,13 +2346,7 @@ def _listed_entry(entry: api.Entry) -> dict[str, object]:
 
 
 def _show(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     entry = client.entry(arguments.uuid, if_match=arguments.if_match)
     # `GateClient.entry` never answers without the strings: `Entry.read` refuses such an answer.
     # Narrowed here the same way, as `fetch` narrows an attachment's bytes, because a fallback to
@@ -2356,28 +2410,21 @@ def _add(arguments: argparse.Namespace) -> int:
     if not _console() and int(arguments.password) + len(read) > 1:
         # Standard input holds one value, as `_secret` reads it, so a second would be refused only
         # once the first had been read. Named by option, since what was given is the problem.
-        print(
+        _report(
             "without a terminal, standard input holds one value, so only one of --password and a "
             "--protected-field given as a name alone may read it",
-            file=sys.stderr,
         )
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     # Made here rather than by the library, so that whatever stops the create, Ctrl+C among it,
     # leaves the key and the identifier to name. Asked before a secret is read, so a key that
-    # cannot be sent is exit 2 with nothing typed.
+    # cannot be sent is exit 2 with no value of the entry typed.
     key = api.new_create_key() if arguments.create_key is None else arguments.create_key
     try:
         uuid = client.entry_uuid(key)
     except ValueError as unusable:
-        print(f"--create-key: {unusable}", file=sys.stderr)
+        _report(f"--create-key: {unusable}")
         return 2
 
     password = None
@@ -2417,7 +2464,14 @@ def _add(arguments: argparse.Namespace) -> int:
         raise _Unsettled(key, uuid) from interrupt
 
     # The identifier alone, so `$(pykeepassgate add ...)` is what addresses the new entry.
-    _emit(arguments, {"uuid": made}, [made])
+    try:
+        _emit(arguments, {"uuid": made}, [made])
+    except _Unwritten:
+        # The entry is made, so a script that cannot read its identifier would make it again.
+        _report(f"create key: {key}")
+        _report(f"uuid: {made}")
+        raise
+
     return 0
 
 
@@ -2436,10 +2490,7 @@ def _custom(arguments: argparse.Namespace) -> list[tuple[str, str | None, bool]]
     names: set[str] = set()
     for name, _, _ in given:
         if name in names:
-            print(
-                f"add names the field {name!r} twice, and an entry holds a name once",
-                file=sys.stderr,
-            )
+            _report("add names one field twice, and an entry holds a name once")
             return None
 
         names.add(name)
@@ -2452,21 +2503,14 @@ def _update(arguments: argparse.Namespace) -> int:
     # and a command that reports success for that is one a script cannot tell from a change.
     named = (arguments.title, arguments.username, arguments.url, arguments.notes, arguments.expires)
     if all(value is None for value in named) and not arguments.password:
-        print(
+        _report(
             "update needs something to change: --title, --username, --url, --notes, --expires "
             "or --password",
-            file=sys.stderr,
         )
         # Exit 2, which a shell reads as the arguments having been wrong.
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
 
     password = None
     if arguments.password:
@@ -2489,26 +2533,14 @@ def _update(arguments: argparse.Namespace) -> int:
 
 
 def _remove(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     client.delete_entry(arguments.uuid, if_match=arguments.if_match)
     _emit(arguments, {"uuid": arguments.uuid}, [f"removed {arguments.uuid}"])
     return 0
 
 
 def _fields(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.fields(arguments.uuid, if_match=arguments.if_match)
 
     # Each with the entry's tag when the gate gave one, since a field the listing named is taken
@@ -2528,13 +2560,7 @@ def _fields(arguments: argparse.Namespace) -> int:
 
 
 def _field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     found = client.field(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     # Read before anything is printed: a value the rule withholds raises `Withheld`, which leaves
@@ -2557,13 +2583,7 @@ def _value(arguments: argparse.Namespace, prompt: str) -> str:
 
 
 def _add_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     value = _value(arguments, f"Value of {arguments.name}: ")
     etag = client.create_field(
         arguments.uuid,
@@ -2582,13 +2602,7 @@ def _add_field(arguments: argparse.Namespace) -> int:
 
 
 def _update_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     value = _value(arguments, f"New value of {arguments.name}: ")
     etag = client.update_field(arguments.uuid, arguments.name, value, if_match=arguments.if_match)
 
@@ -2601,13 +2615,7 @@ def _update_field(arguments: argparse.Namespace) -> int:
 
 
 def _strip_field(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.strip_field(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     _emit(
@@ -2619,13 +2627,7 @@ def _strip_field(arguments: argparse.Namespace) -> int:
 
 
 def _attachments(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
 
     found = client.attachments(arguments.uuid, if_match=arguments.if_match)
 
@@ -2641,13 +2643,7 @@ def _attachments(arguments: argparse.Namespace) -> int:
 
 
 def _fetch(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_reading(arguments),
-    )
+    client = _open(arguments)
     attachment = client.attachment(
         arguments.uuid, arguments.name, if_match=arguments.if_match
     )
@@ -2673,7 +2669,7 @@ def _fetch(arguments: argparse.Namespace) -> int:
         # an argument that cannot be done as given, which is what exit code 2 means, where the
         # exception reaching `main` would read as a failure of the gate's. The sentence names the
         # path.
-        print(str(error), file=sys.stderr)
+        _report(error)
         return 2
 
     document: dict[str, object] = {
@@ -2689,13 +2685,7 @@ def _fetch(arguments: argparse.Namespace) -> int:
 
 def _head(arguments: argparse.Namespace) -> int:
     """Ask a route with HEAD, which reads nothing, and print the tag it answered with."""
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     tag = client.head(_headed(arguments), if_match=getattr(arguments, "if_match", None))
 
     # The tag alone, as `field` prints a value alone, for a script to read, and nothing where
@@ -2748,16 +2738,10 @@ def _attaching(
     try:
         content = arguments.source.read_bytes()
     except OSError as error:
-        print(str(error), file=sys.stderr)
+        _report(error)
         return 2
 
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = write(client, content)
 
     _emit(
@@ -2789,13 +2773,7 @@ def _update_attachment(arguments: argparse.Namespace) -> int:
 
 
 def _strip_attachment(arguments: argparse.Namespace) -> int:
-    client = api.GateClient.open(
-        arguments.directory,
-        arguments.profile,
-        host=arguments.host,
-        key_password=_key_password(arguments),
-        **_dialing(arguments),
-    )
+    client = _open(arguments)
     etag = client.strip_attachment(arguments.uuid, arguments.name, if_match=arguments.if_match)
 
     _emit(

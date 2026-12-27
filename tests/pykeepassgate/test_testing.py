@@ -15,11 +15,12 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
-from pykeepassgate import api
+from pykeepassgate import api, testing
 from pykeepassgate.errors import (
     CreateUncertain,
     GateBusy,
@@ -71,14 +72,19 @@ def test_what_the_documentation_shows_is_enough_to_point_a_client_at_it(tmp_path
 
     with FakeGate(host, authority.pem) as gate:
         gate.handler = lambda path, body, client: (503, '{"error":"busy"}')
-        credentials = api.Credentials(tmp_path, gate.port, "CN=agent-invented", "", (), "", "")
+        client_key = "3a" * 32
+        credentials = api.Credentials(
+            tmp_path, gate.port, "CN=agent-invented", "", (), "", client_key
+        )
         client = api.GateClient(credentials, connection_timeout=PEER_TIMEOUT)
 
         with pytest.raises(GateBusy):
             client.groups()
+        with pytest.raises(GateBusy):
+            client.create_entry(title="x")
 
     # Not the status route, which the client asks first and the stand-in answers itself.
-    assert gate.requests == [("GET", "/groups")]
+    assert gate.requests == [("GET", "/groups"), ("POST", "/groups/root/entries")]
 
 
 def test_a_held_approval_is_answered_as_the_plugin_answers_it() -> None:
@@ -89,9 +95,10 @@ def test_a_held_approval_is_answered_as_the_plugin_answers_it() -> None:
     assert json.loads(body) == {"error": "busy", "heldUntil": "2026-10-14T09:06:00Z"}
 
 
-#: What no entity tag is: beyond ASCII, without its quotes, a header break, past its last quote,
-#: and a quote inside, which RFC 9110 section 8.8.3 leaves out of a tag's characters.
-NO_TAGS = ['"é"', "0a1b", '"a\r\nX-Invented: 1"', '""x', '"a"b"']
+#: Texts that are no entity tag: beyond ASCII, without quotes or without one of them, a header
+#: break, past its last quote, and a quote inside, which RFC 9110 section 8.8.3 leaves out of a
+#: tag's characters.
+NO_TAGS = ['"é"', "0a1b", '"0a1b', '0a1b"', '"', '"a\r\nX-Invented: 1"', '""x', '"a"b"']
 
 
 def test_a_write_is_answered_with_its_tag_in_the_body_as_the_plugin_answers_it() -> None:
@@ -556,6 +563,12 @@ REFUSED = {
         400,
         NO_PATH,
     ),
+    "escape with a letter that is no digit": (
+        request(b"GET /entries/a%2G HTTP/1.1", HOST),
+        400,
+        NO_PATH,
+    ),
+    "query value not utf-8": (request(b"GET /entries?group=%FF HTTP/1.1", HOST), 400, NO_PATH),
     "short escape": (request(b"GET /entries/a%0 HTTP/1.1", HOST), 400, NO_PATH),
     "not utf-8": (request(b"GET /entries/%FF HTTP/1.1", HOST), 400, NO_PATH),
     "escaped C1": (request(b"GET /entries/%C2%85 HTTP/1.1", HOST), 400, NO_PATH),
@@ -582,6 +595,17 @@ REFUSED = {
         request(POSTED, HOST, b"Content-Length: 1e3\r\n"),
         400,
         "the content length is not a number",
+    ),
+    "HTTP/1.0 with an expectation": (
+        request(
+            b"POST /groups HTTP/1.0",
+            HOST,
+            b"Expect: 100-continue\r\n",
+            b"Content-Length: 100000\r\n",
+            body=b"a" * 100000,
+        ),
+        505,
+        "only HTTP/1.1 is accepted",
     ),
     "no length": (request(POSTED, HOST), 411, "a body needs a content length"),
     "long body": (
@@ -619,14 +643,65 @@ def test_a_request_the_plugin_refuses_is_refused_here_too(
     assert asked == [], "and the handler was never asked"
 
 
+@pytest.mark.parametrize("digits", ["9223372036854775808", "9" * 5000, "0" * 5000 + "1048577"])
+def test_a_length_of_however_many_digits_is_over_the_ceiling(digits: str) -> None:
+    # More than 64 bits hold, and more digits than Python turns into a number. Read from a plain
+    # socket: the body announced never comes, and the stand-in waits for it as the plugin does.
+    peer, served = socket.socketpair()  # cspell:ignore socketpair
+    with peer, served:
+        peer.sendall(request(POSTED, HOST, b"Content-Length: " + digits.encode() + b"\r\n"))
+
+        read = testing._read_request(cast("ssl.SSLSocket", served))
+
+    assert read is not None
+    assert read.refused == (413, "the body is over 1048576 bytes")
+    assert read.unread > 1048576
+
+
+def test_a_refusal_is_the_plugin_s_byte_for_byte(gate: FakeGate, authority: Authority) -> None:
+    assert answered(gate, authority, request(WHOAMI)) == (
+        b"HTTP/1.1 400 Bad Request\r\n"
+        b"Content-Type: application/json; charset=utf-8\r\n"
+        b"Content-Length: 41\r\n"
+        b"Cache-Control: no-store\r\n"
+        b"X-Content-Type-Options: nosniff\r\n"
+        b"Connection: close\r\n"
+        b"\r\n"
+        b'{"error":"a request needs a host header"}'
+    )
+
+
+def test_a_503_carries_its_fields_where_the_plugin_puts_them(
+    gate: FakeGate, authority: Authority
+) -> None:
+    gate.handler = lambda path, body, client: (503, '{"error":"busy"}')
+
+    head = answered(gate, authority).split(b"\r\n\r\n")[0]
+
+    assert head.endswith(b"\r\nConnection: close\r\nRetry-After: 2\r\nKPG-Unavailable: busy")
+
+
+def test_a_503_too_deep_to_read_is_answered_without_its_word(
+    gate: FakeGate, authority: Authority
+) -> None:
+    deep = "[" * 200_000
+    gate.handler = lambda path, body, client: (503, deep)
+
+    head, _, body = answered(gate, authority).partition(b"\r\n\r\n")
+
+    assert b"KPG-Unavailable" not in head
+    assert body == deep.encode()
+
+
 @pytest.mark.parametrize(
     "sent",
     [
         request(b"HEAD /gate/whoami HTTP/1.1", HOST, b"X-Invented: 1\r\n", b"X-Invented: 2\r\n"),
         request(b"HEAD /gate/whoami HTTP/1.1", HOST, b"X-Invented: " + b"a" * 8192 + b"\r\n"),
         request(b"HEAD /gate/whoami HTTP/1.0", HOST),
+        request(b"HEAD /gate/whoami HTTP/1.1 more", HOST),
     ],
-    ids=["repeated", "long head", "HTTP/1.0"],
+    ids=["repeated", "long head", "HTTP/1.0", "four parts"],
 )
 def test_a_head_request_the_plugin_refuses_is_answered_without_content(
     gate: FakeGate, authority: Authority, sent: bytes
@@ -735,3 +810,20 @@ def test_a_client_offering_only_tls_12_is_refused(gate: FakeGate, authority: Aut
         ("127.0.0.1", gate.port), timeout=PEER_TIMEOUT
     ) as raw, pytest.raises(ssl.SSLError):
         context.wrap_socket(raw, server_hostname="abc.def.kpg")
+
+
+@pytest.mark.parametrize("status", [200, 503])
+def test_a_handler_that_returns_no_text_is_recorded_and_answered(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, status: int
+) -> None:
+    # Returning the document instead of its text is an easy mistake, and it closed the connection
+    # with nothing in `failures`, which is where a test looks for a script's defect.
+    document: Any = {"groups": []}
+    gate.handler = lambda path, body, client: (status, document)
+    stored = api.save(tmp_path / "kept", gate.port, bundle)
+
+    with pytest.raises(RouteRefused, match="internal error"):
+        api.GateClient(stored, connection_timeout=PEER_TIMEOUT).groups()
+
+    assert [type(failure) for failure in gate.failures] == [TypeError]
+    assert "returned int and dict" in str(gate.failures[0])

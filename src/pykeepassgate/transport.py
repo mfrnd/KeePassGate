@@ -121,17 +121,17 @@ DEFAULT_CONNECTION_TIMEOUT = 120.0
 #: record for a certificate nobody holds.
 PAIRING_CONNECTION_TIMEOUT = 360.0
 
-#: The longest a read waits on the socket at a stretch, in seconds, so that a Ctrl+C is acted on
-#: within that long. Windows wakes no wait on a socket for a console's Ctrl+C: Python notes the
-#: interrupt and acts on it once the wait returns, and the wait `pair` and `renew` spend on the
-#: operator returned only with the operator's answer, which the interrupt then threw away along
-#: with the identity the gate had just admitted. So a read waits out its timeout in stretches of
-#: this length, and anything arriving ends the stretch it arrives in.
+#: The longest a read or a handshake waits on the socket at a stretch, in seconds, so that a Ctrl+C
+#: is acted on within that long. Windows wakes no wait on a socket for a console's Ctrl+C: Python
+#: notes the interrupt and acts on it once the wait returns, and the wait `pair` and `renew` spend
+#: on the operator returned only with the operator's answer, which the interrupt then threw away
+#: along with the identity the gate had just admitted. So each waits out its timeout in stretches
+#: of this length, and anything arriving ends the stretch it arrives in.
 _LONGEST_UNINTERRUPTED = 0.5
 
 #: How long to go on waiting out a `503 busy`, in seconds, and `None` for not waiting at all, which
 #: is what a client does unless it is told otherwise: the refusal is raised, and what to do about it
-#: is the caller's. There is one budget for each word a `503` is known to carry, because the three
+#: is the caller's. There is one budget for each refusal this client waits out, because the three
 #: end differently and an agent willing to wait out one is not necessarily willing to wait out
 #: another, which one number could not say. Busy is KeePass in the middle of something of its own:
 #: an operation ends by itself, while a dialog holding what the write touches ends when the operator
@@ -145,8 +145,8 @@ DEFAULT_RETRY_LOCKED_TIMEOUT: float | None = None
 
 #: The same for a `503 undecided`: a database holding two authorities that nobody has chosen
 #: between yet. It is rare, it lasts until somebody chooses at KeePass, and it can end with the
-#: authority this client belongs to not kept, which no amount of waiting mends. A `503` whose word
-#: this client does not know is waited out by none of the three.
+#: authority this client belongs to not kept, which no amount of waiting mends. Any other `503` is
+#: waited out by none of the three.
 DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 
 #: How long `create_entry` goes on sending a create again whose answer was lost, in seconds from the
@@ -170,12 +170,11 @@ DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 DEFAULT_RETRY_CREATE_TIMEOUT: float | None = 30.0
 
 #: What to wait when the gate refused without saying when to come back. The gate sends
-#: `Retry-After: 2` on every `503`, so what is left is an older gate, a refusal that reached no
-#: response at all (a responder certificate is refused before a request is sent), or a header in
-#: the date form, which this does not read because a date carries a clock the two sides have to
-#: agree about. Not retrying in those cases would make a budget silently do nothing, which is the
-#: failure a caller cannot see; waiting the two seconds the gate asks for everywhere else does
-#: what they asked for.
+#: `Retry-After: 2` on every `503`, so what is left is a refusal that reached no response at all (a
+#: responder certificate is refused before a request is sent), or a header in the date form, which
+#: this does not read because a date carries a clock the two sides have to agree about. Not retrying
+#: in those cases would make a budget silently do nothing, which is the failure a caller cannot see;
+#: waiting the two seconds the gate asks for everywhere else does what they asked for.
 FALLBACK_RETRY_AFTER = 2.0
 
 
@@ -217,17 +216,22 @@ def port_number(port: int) -> int:
     return port
 
 
+#: The longest socket timeout every platform takes, in whole seconds, close to 25 days: a socket
+#: holds it as a 32 bit count of milliseconds.
+LONGEST_CONNECTION_TIMEOUT = 2147483
+
+
 def connection_limit(connection_timeout: float) -> float:
     """Refuse a socket timeout that cannot bound a wait, and hand back one that can.
 
     Zero makes the socket non-blocking, so the dial fails at once and reads as nothing listening,
-    and a negative number, NaN or infinity leaves `socket` as `ValueError` or `OverflowError`,
-    from deep inside a call rather than where it was given.
+    and a negative number, NaN, infinity or a number over the longest leaves `socket` as
+    `ValueError` or `OverflowError`, from deep inside a call rather than where it was given.
     """
-    if not _finite(connection_timeout) or connection_timeout <= 0:
+    if not _finite(connection_timeout) or not 0 < connection_timeout <= LONGEST_CONNECTION_TIMEOUT:
         raise ValueError(
-            "connection_timeout is a finite number of seconds above zero, "
-            f"not {connection_timeout!r}"
+            "connection_timeout is a number of seconds above zero and at most "
+            f"{LONGEST_CONNECTION_TIMEOUT}, not {connection_timeout!r}"
         )
 
     return connection_timeout
@@ -410,21 +414,22 @@ def dial_limit(dial: Dial) -> Dial:
 #: returns is not used, so a callable returning something else is taken as well, **unless it hands
 #: back a coroutine, a generator, an async generator or another awaitable**: that is a `TypeError`
 #: in place of the wait, with the refusal as its `__context__`, since the client neither awaits nor
-#: iterates it. **What it raises ends the waiting**: the exception reaches the caller in place of
-#: the wait, nothing is slept and nothing more is asked, which is how a program turns "about to
-#: wait" into a timeout or an exit code of its own. An exception it raises directly has the refusal
-#: as its `__context__`, unless it is the refusal itself; an exception raised inside an `except` of
-#: the callback's own has the exception that `except` caught instead, with the refusal further down
-#: the chain. The refusal raised again keeps the traceback it came with, without the callback's
-#: frame or the frames between the callback and the wait, which each hold it and would otherwise
-#: stay alive with it until the cyclic collector ran, and a traceback the callback gives it, as
-#: `error.with_traceback(tb)` does, is not kept either. **Inside a create that may have reached the
-#: gate**, what it raises ends the call too, and is never taken for a failure of the gate's and sent
-#: again, and a `CreateUncertain` carrying the create key and the identifier is in its chain all the
-#: same: the refusal it was handed, where that is the `CreateUncertain`, and otherwise in the
-#: refusal's place, with the refusal as its `__cause__`. A callback that raises the refusal it was
-#: handed ends such a call with that `CreateUncertain`. Only an `Exception` is treated so: Ctrl+C
-#: and `sys.exit` go through as they are.
+#: iterates it. **It may make no request on the client it was given to**, which would call it again
+#: before anything is charged or slept. **An exception it raises ends the waiting**: the exception
+#: reaches the caller in place of the wait, nothing is slept and nothing more is asked, which is how
+#: a program turns "about to wait" into a timeout or an exit code of its own. An exception it raises
+#: directly has the refusal as its `__context__`, unless it is the refusal itself; an exception
+#: raised inside an `except` of the callback's own has the exception that `except` caught instead,
+#: with the refusal further down the chain. The refusal raised again keeps the traceback it came
+#: with, without the callback's frame or the frames between the callback and the wait, which each
+#: hold it and would otherwise stay alive with it until the cyclic collector ran, and a traceback
+#: the callback gives it, as `error.with_traceback(tb)` does, is not kept either. **Inside a create
+#: that may have reached the gate**, what it raises ends the call too, and is never taken for a
+#: failure of the gate's and sent again, and a `CreateUncertain` carrying the create key and the
+#: identifier is in its chain all the same: the refusal it was handed, where that is the
+#: `CreateUncertain`, and otherwise in the refusal's place, with the refusal as its `__cause__`. A
+#: callback that raises the refusal it was handed ends such a call with that `CreateUncertain`. Only
+#: an `Exception` is treated so: Ctrl+C and `sys.exit` go through as they are.
 OnWait = Callable[[GateUnavailable | CreateUncertain, float], object]
 
 
@@ -580,11 +585,12 @@ class Budget:
     what the caller was asked about; what the attempts themselves take is bounded separately, one
     wait on the socket at a time, by `connection_timeout`. Measuring elapsed time instead would
     mix the two into one number that answers for neither. **A refusal is not always quick**: a
-    pairing's or a renewal's `503 busy` comes after the gate waited up to two minutes for the
-    screen, and a write's after up to twenty seconds for its turn at the database, so a busy
-    budget of ten seconds can hold a pairing for six attempts of up to two minutes each, the first
-    and five more, with the gate's two seconds between each. The budget bounds the pauses between
-    attempts, and the call is the caller's to bound.
+    pairing's or a renewal's `503 busy` comes after the gate waited up to two and a quarter minutes
+    for the screen and for KeePass to put the dialog up, both together, and a write's after up to
+    fifty seconds for its turn at the database, so a busy budget of ten seconds can hold a pairing
+    for six attempts of up to two and a quarter minutes each, the first and five more, with the
+    gate's two seconds between each. The budget bounds the pauses between attempts, and the call is
+    the caller's to bound.
 
     A budget of `None` is no retry at all, which is the default for every `503`: the refusal is
     raised exactly as it was before any of this existed. **A create's deadline is the one bound
@@ -636,7 +642,9 @@ class Budget:
 
 
 class Retry:
-    """The three budgets, one per word a `503` is known to carry, spent by one call only.
+    """The three budgets, one for each refusal waited out, spent by one exchange only.
+
+    A renewal makes several exchanges, and each has the whole of every budget.
 
     **And a fourth, for an approval the gate is holding**, which only `pair` and `renew` give.
     A `503 busy` carrying `heldUntil` is an operator's approval KeePass was too busy to write,
@@ -1059,7 +1067,7 @@ class Connection:
         except (OSError, ssl.SSLError) as error:
             raise TransportError(f"the connection failed: {error}") from error
 
-        return _parse(raw)
+        return _parse(raw, bodiless=method == "HEAD")
 
     def close(self) -> None:
         """Close the socket, whatever state it is in."""
@@ -1112,7 +1120,7 @@ class Connection:
                     # setting here would send a caller to an option a pairing does not take.
                     raise ProtocolError(
                         f"the answer is over {limit} {unit}, the limit an answer of its shape "
-                        "is held to. No setting raises that limit: what was asked has an answer "
+                        "is held to. No setting raises that limit: this request has an answer "
                         "that does not grow with what the database holds"
                     )
 
@@ -1141,27 +1149,32 @@ class Connection:
                 return bytes(buffer)
 
     def _receive(self) -> bytes:
-        """One read of the socket, waited for in stretches that a Ctrl+C can end between.
+        """One read of the socket, waited for as `_in_stretches` waits."""
+        return _in_stretches(self._socket, lambda: self._socket.recv(65536))
 
-        The timeout is still the read's own, the whole of what the socket was given, so a
-        stretch running out is not the read running out. A read of TLS that ran out of time is
-        taken up where it stopped: OpenSSL leaves it wanting more bytes, and a read wanting more
-        is repeated rather than abandoned. The socket is left with the timeout it was given.
-        """
-        whole = self._socket.gettimeout()
-        left = math.inf if whole is None else whole
-        deadline = time.monotonic() + left
-        try:
-            while True:
-                self._socket.settimeout(min(left, _LONGEST_UNINTERRUPTED))
-                try:
-                    return self._socket.recv(65536)
-                except TimeoutError:
-                    left = deadline - time.monotonic()
-                    if left <= 0:
-                        raise
-        finally:
-            self._socket.settimeout(whole)
+
+def _in_stretches[T](wrapped: ssl.SSLSocket, step: Callable[[], T]) -> T:
+    """One step on the socket, waited for in stretches that a Ctrl+C can end between.
+
+    The timeout is still the step's own, the whole of what the socket was given, so a stretch
+    running out is not the step running out. A read or a handshake that ran out of time is taken
+    up where it stopped: OpenSSL leaves it wanting more bytes, and a step wanting more is repeated
+    rather than abandoned. The socket is left with the timeout it was given.
+    """
+    whole = wrapped.gettimeout()
+    left = math.inf if whole is None else whole
+    deadline = time.monotonic() + left
+    try:
+        while True:
+            wrapped.settimeout(min(left, _LONGEST_UNINTERRUPTED))
+            try:
+                return step()
+            except TimeoutError:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise
+    finally:
+        wrapped.settimeout(whole)
 
 
 @contextmanager
@@ -1235,10 +1248,18 @@ def connect(
         raw.close()
         raise TransportError(f"the socket dial handed back could not be used: {error}") from error
 
+    held = raw
     try:
-        wrapped = context.wrap_socket(raw, server_hostname=server_name)
-    except (OSError, ssl.SSLError) as error:
-        raw.close()
+        # The handshake is a step of its own, so that a Ctrl+C can end the wait for it as well.
+        held = wrapped = context.wrap_socket(
+            raw, server_hostname=server_name, do_handshake_on_connect=False
+        )
+        _in_stretches(wrapped, wrapped.do_handshake)
+    except BaseException as error:
+        held.close()
+        if not isinstance(error, OSError):
+            raise
+
         # The reason is the TLS library's, and it stays in the message because the causes want
         # different things done. Against a paired context: a certificate that does not chain to
         # the authority pinned at pairing, which is something other than the gate on the port,
@@ -1247,10 +1268,8 @@ def connect(
         # outlasted its ninety days, and unlocking mends; or a peer that will not speak TLS 1.3.
         #
         # The gate also drops a connection before any TLS when nothing it serves answers to the
-        # name it carries, and that ends the handshake here as an EOF. That is every such state:
-        # a database not open, or not unlocked since KeePass started; two copies of one open at
-        # once; and an authority recreated or deleted since this client paired, which takes away
-        # the key every name this client sends is built from, so pairing again is what mends it.
+        # name it carries, and that ends the handshake here as an EOF. The client's page
+        # lists the causes beside `TransportError`, and what mends each.
         #
         # And it closes a connection it has no room for, while it already serves the 32 it takes
         # at once, `GateOptions.MaxConnections`, which ends the handshake here as a reset:
@@ -1283,8 +1302,9 @@ def _responder(der: bytes) -> bool:
     client accepts nothing the authority did not sign.
 
     An encoding this cannot read is not a responder, which is the direction that keeps an honest
-    connection working: a certificate the authority issued is one this reads, and one it did not
-    issue never gets past the pin.
+    connection working: a certificate the authority issued is one this reads, and on a paired
+    connection one it did not issue never gets past the pin. While pairing nothing is pinned, and
+    the proofs over the certificate in use decide.
     """
     try:
         certificate = x509.load_der_x509_certificate(der)
@@ -1466,12 +1486,19 @@ def _values(head: str, wanted: str) -> list[str]:
     """Every value of one header in an answer's head, in order, without the spaces around each.
 
     One reader for every header this client reads, so that what counts as present, and which of
-    several values is taken, cannot come to differ between them.
+    several values is taken, cannot come to differ between them. A line that begins with white
+    space, or has it before the colon, is refused, as RFC 9112 section 5.1 asks: one reader takes
+    such a line for a header and another does not.
     """
     values = []
     for line in head.split("\r\n")[1:]:
         name, colon, value = line.partition(":")
-        if colon and name.strip().lower() == wanted:
+        if line[:1].isspace() or name != name.rstrip():
+            raise ProtocolError(
+                "a header line of the answer begins with white space or has it before the colon"
+            )
+
+        if colon and name.lower() == wanted:
             values.append(value.strip(" \t"))
 
     return values
@@ -1504,14 +1531,17 @@ def _digits(value: str) -> int | None:
 
 
 def _declared_length(head: str) -> int | None:
-    """What the answer said its body would be, if it said."""
-    value = _header(head, "content-length")
-    if value is None:
+    """The length the answer gives its body, or `None`, refused where it is named twice."""
+    values = _values(head, "content-length")
+    if not values:
         return None
 
-    length = _digits(value)
+    if len(values) > 1:
+        raise ProtocolError("the answer names a Content-Length more than once")
+
+    length = _digits(values[0])
     if length is None:
-        raise ProtocolError(f"that is not a content length: {value!r}")
+        raise ProtocolError(f"that is not a content length: {values[0]!r}")
 
     return length
 
@@ -1723,7 +1753,7 @@ class _ChunkedBody:
         return "before its last chunk"
 
 
-def _parse(raw: bytes) -> Response:
+def _parse(raw: bytes, bodiless: bool = False) -> Response:
     """Read the status line and the body, and nothing else.
 
     An answer is framed by a `Content-Length` or in chunks, and the body is what follows the
@@ -1737,10 +1767,9 @@ def _parse(raw: bytes) -> Response:
     answer indistinguishable from a complete answer, and an answer whose body never arrived
     would become an empty object. A caller cannot tell that from a gate that answered so.
 
-    **Except on an answer framed by neither**, which is what the answer to a `HEAD` is: it
-    carries no `Content-Length` at all, as RFC 9110 section 9.3.2 permits, and is read to the
-    close. It has no body, so there is nothing a close could cut short, and a length that is
-    missing is not the peer's defect there.
+    **An answer framed by neither is taken for a `HEAD` alone**, `bodiless`: it carries no
+    `Content-Length` at all, as RFC 9110 section 9.3.2 permits, and has no body a close could cut
+    short. Any other answer states nowhere that it is whole, so it is refused.
     """
     if not raw:
         raise TransportError("the connection was closed without an answer")
@@ -1774,6 +1803,12 @@ def _parse(raw: bytes) -> Response:
             raise TransportError(
                 f"the answer stopped {declared - len(body)} bytes short of its own content length"
             )
+
+        if declared is None and not bodiless:
+            raise ProtocolError("the answer does not state how long it is")
+
+        if declared is not None and len(body) > declared:
+            raise ProtocolError("the answer goes on past its own content length")
 
     # Strictly, because a body decoded leniently hands a value over with U+FFFD where its bytes
     # were, a password among them, as though it were the value stored: wrong data is worse than an

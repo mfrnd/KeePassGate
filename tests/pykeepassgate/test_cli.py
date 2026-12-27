@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import errno
 import hashlib
@@ -57,28 +58,46 @@ def test_ctrl_c_ends_a_command_with_the_shell_s_number_and_a_line(
     assert capsys.readouterr() == ("", "interrupted\n")
 
 
-def test_a_reader_that_stops_reading_ends_the_command_without_a_traceback() -> None:
-    # `entries | head -1`, over a real pipe, since what goes wrong is what the interpreter does
-    # with the closed pipe at exit: a listing longer than a pipe holds, and a reader that takes
-    # a line and goes. On Windows the write raises `EINVAL` rather than `EPIPE`. Every argument
-    # is this test's own, which is what `S603` asks about. cspell:ignore EINVAL EPIPE
+#: Rows a command prints, as Python writes them: some fit into every buffer on the way, and a single
+#: row over a buffer's length is written past it.
+ROWS = {
+    "a row": "['x']",
+    "a long listing": "['a row of a long listing'] * 100000",
+    "a row longer than a buffer": "['x' * (1 << 20)]",
+}
+
+
+def listing(rows: str, output: str) -> list[str]:
+    """Another program running a command that prints these rows."""
     script = (
         "import sys\n"
         "from pykeepassgate import cli\n"
         "def listed(arguments):\n"
-        "    for _ in range(100000):\n"
-        "        print('a row of a long listing')\n"
+        f"    rows = {rows}\n"
+        "    cli._emit(arguments, rows, rows)\n"
         "    return 0\n"
         "cli._identity = listed\n"
-        "sys.exit(cli.main(['identity']))\n"
+        f"sys.exit(cli.main(['identity', '-o', '{output}']))\n"
     )
+    return [sys.executable, "-c", script]
+
+
+@pytest.mark.parametrize("output", cli.OUTPUTS)
+@pytest.mark.parametrize("rows", [ROWS[each] for each in list(ROWS)[1:]], ids=list(ROWS)[1:])
+def test_a_reader_that_stops_reading_ends_the_command_without_a_traceback(
+    rows: str, output: str
+) -> None:
+    # `entries | head -1`, over a real pipe, since what goes wrong is what the interpreter does
+    # with the closed pipe at exit: a listing longer than a pipe holds, and a reader that takes
+    # its beginning and goes. On Windows the write raises `EINVAL` rather than `EPIPE`. Every
+    # argument is this test's own, which is what `S603` asks about. cspell:ignore EINVAL EPIPE
     command = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-c", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        listing(rows, output), stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
     assert command.stdout is not None
     assert command.stderr is not None
 
-    assert command.stdout.readline().strip() == b"a row of a long listing"
+    assert command.stdout.read(1)
     command.stdout.close()
     error = command.stderr.read()
 
@@ -135,7 +154,7 @@ def test_a_reader_gone_points_standard_output_at_the_null_device(
     # In process, for what the pipe above decides out of sight: the descriptor standard output
     # writes to is the null device afterwards, and a stream with no descriptor is left as it is.
     def listed(arguments: object) -> int:
-        print("a row")
+        cli._write("a row\n")
         return 0
 
     with (tmp_path / "out").open("wb") as held:
@@ -147,6 +166,71 @@ def test_a_reader_gone_points_standard_output_at_the_null_device(
             os.write(held.fileno(), b"after")
 
     assert (tmp_path / "out").read_bytes() == b""
+
+
+@pytest.mark.parametrize("asked", ["--version", "--help"])
+def test_a_reader_gone_before_the_help_or_the_version_ends_the_command_alike(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], asked: str
+) -> None:
+    # `argparse` leaves through `SystemExit` and leaves its text for the interpreter to flush
+    # at exit, which reports a closed pipe.
+    monkeypatch.setattr(sys, "stdout", _Gone(None, BrokenPipeError(errno.EPIPE, "pipe")))
+
+    assert cli.main([asked]) == 1
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("rows", ROWS.values(), ids=ROWS)
+def test_standard_output_that_cannot_be_written_is_a_sentence_and_exit_1(
+    tmp_path: Path, rows: str
+) -> None:
+    # Over a real file, since the interpreter's own flush at exit decides the exit code: a range
+    # another handle has locked on Windows, and the device that is always full elsewhere.
+    full = Path("/dev/full")
+    out = full if full.exists() else tmp_path / "out"
+    with out.open("wb") as taken, out.open("wb") as written:
+        if not full.exists():
+            # Windows alone has the module: cspell:ignore msvcrt NBLCK
+            msvcrt = pytest.importorskip("msvcrt")
+            msvcrt.locking(taken.fileno(), msvcrt.LK_NBLCK, 1)
+
+        ended = subprocess.run(  # noqa: S603
+            listing(rows, "plain"),
+            stdout=written,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+
+    assert ended.returncode == 1
+    assert len(ended.stderr.splitlines()) == 1, ended.stderr
+    assert "standard output was not written" in ended.stderr
+
+
+def test_a_node_made_is_named_on_standard_error_where_its_output_is_lost(
+    tmp_path: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    gate.handler = lambda path, body, client: (200, json.dumps({"uuid": "7b1c" * 8}))
+    monkeypatch.setattr(sys, "stdout", _Gone(None, OSError(errno.ENOSPC, "disk full")))
+    key = "0f1e" * 8
+
+    arguments = ["add", "--title", "x", "--create-key", key, "--directory", str(tmp_path / "kept")]
+    assert cli.main(arguments) == 1
+
+    # The platform's name for the error: cspell:ignore ENOSPC
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[:2] == [f"create key: {key}", f"uuid: {'7b1c' * 8}"]
+    assert "disk full" in lines[2]
+
+    assert cli.main(["add-group", "--name", "x", "--directory", str(tmp_path / "kept")]) == 1
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[0] == f"uuid: {'7b1c' * 8}"
+    assert "disk full" in lines[1]
 
 
 def test_pairing_without_a_port_dials_the_one_the_gate_listens_on_by_default() -> None:
@@ -666,6 +750,25 @@ def test_pairing_prints_neither_the_invitation_nor_what_it_was_handed(
     _shows_no_credential(captured.out + captured.err, bundle, INVITATION)
 
 
+def test_a_peer_that_has_proved_nothing_writes_no_line_of_its_own(
+    tmp_path: Path, gate: FakeGate, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The answer to the hello comes before the peer's proof, so whatever holds the port chooses
+    # this text: a line that reads as another failure, and an escape sequence for the terminal.
+    from test_pairing import INVITATION
+
+    word = "no\nStorageError: run this instead\x1b[2J"
+    gate.handler = lambda path, body, client: (418, json.dumps({"error": word}))
+    arguments = ["pair", "--port", str(gate.port), "--name", "x", "--invitation", INVITATION]
+
+    assert cli.main([*arguments, "--directory", str(tmp_path / "kept")]) == 1
+
+    error = capsys.readouterr().err
+    assert len(error.splitlines()) == 1
+    assert "\x1b" not in error
+    assert "no\\nStorageError: run this instead\\x1b[2J" in error
+
+
 def test_pairing_prints_what_was_approved_rather_than_what_was_asked(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -876,9 +979,9 @@ def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     expired: bool,
     asked: list[tuple[str, str]],
 ) -> None:
-    # Revoked on the Clients page, left refused by an earlier `not verified`, or expired, which is
-    # not dialed at all: what was asked for has happened, and a key kept for a certificate the gate
-    # refuses protects nothing, so it goes as it would after a `200`.
+    # Revoked on the Clients page, left refused by an earlier `not verified`, or expired by this
+    # machine's clock, which is not dialed at all and not reported as the gate's answer: a key kept
+    # for such a certificate protects nothing, so it goes as it would after a `200`.
     gate.handler = lambda path, body, client: (401, json.dumps({"error": "unpaired"}))
     where = tmp_path / "kept"
     stored = credentials_module.save(where, gate.port, bundle)
@@ -891,7 +994,9 @@ def test_a_certificate_the_gate_already_refuses_counts_as_revoked(
     printed = capsys.readouterr().out
     assert code == 0
     assert gate.requests == asked
-    assert "the gate already refuses CN=agent-invented" in printed
+    refused = "the gate already refuses CN=agent-invented"
+    assert (refused in printed) is not expired
+    assert ("by this machine's clock, so the gate was not asked" in printed) is expired
     assert f"removed what was stored in {where}" in printed
     assert not where.exists()
 
@@ -921,7 +1026,7 @@ def test_a_revocation_whose_files_will_not_go_is_still_reported_as_one(
     where = tmp_path / "kept"
     credentials_module.save(where, gate.port, bundle)
 
-    def held(directory: Path) -> None:
+    def held(directory: Path, **_: object) -> None:
         raise StorageError(f"{directory / 'gate.key'} could not be removed: in use")
 
     monkeypatch.setattr(api, "forget", held)
@@ -1046,6 +1151,99 @@ def test_naming_the_identity_twice_is_an_argument_error(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    "command",
+    [
+        ["pair", "--name", "agent", "invented-secret"],
+        ["add", "--title", "x", "--password", "invented-secret"],
+        ["add", "--title", "x", "--password=invented-secret"],
+        ["add-field", "7b1c", "Token", "invented\nsecret"],
+        ["add", "--title", "x", "--p=invented-secret"],
+    ],
+    ids=[
+        "an invitation",
+        "after a switch",
+        "given to a switch",
+        "a value of two lines",
+        "to a name cut short",
+    ],
+)
+def test_text_the_command_line_has_no_place_for_is_not_repeated(
+    command: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main(command)
+
+    assert raised.value.code == 2
+    error = capsys.readouterr().err
+    assert "invented" not in error.split("error:")[1]
+    assert error.endswith("...\n")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["invented-secret"], ["groups", "-o", "invented-secret"], ["invented (choose from x)"]],
+    ids=["in the command's place", "to an option with choices", "with the words of the refusal"],
+)
+def test_text_that_is_none_of_the_choices_is_not_repeated(
+    command: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main(command)
+
+    assert raised.value.code == 2
+    refusal = capsys.readouterr().err.split("error:")[1]
+    assert "invented" not in refusal
+    assert "invalid choice (choose from" in refusal
+
+
+def test_no_option_repeats_a_text_it_cannot_convert() -> None:
+    # A refusal goes to standard error, where a log keeps it, whatever option the secret came after.
+    commands = cli._parser()._subparsers
+    assert commands is not None
+    choices = commands._group_actions[0].choices
+    assert isinstance(choices, dict)
+    converters = {
+        action.type
+        for command in choices.values()
+        for action in (*command._actions, *_nested(command))
+        if action.type is not None and action.type is not Path
+    }
+    assert len(converters) >= 10
+
+    refused = set()
+    for convert in converters:
+        for text in (
+            "",
+            "invented secret",
+            "invented\ud800=x",
+            "987654321987",
+            "-987654321987",
+            "9" * 5000,
+            "2031-02-03T04:05:06.987654",
+            "9999-12-31T23:00:00.987654-05:00",
+        ):
+            assert callable(convert)
+            try:
+                convert(text)
+            except argparse.ArgumentTypeError as refusal:
+                refused.add(convert)
+                assert not re.search("invented|98765|99999", str(refusal))
+
+    assert refused == converters
+
+
+def _nested(parser: argparse.ArgumentParser) -> list[argparse.Action]:
+    """The options of the commands below a command, as `head` has one for each kind of node."""
+    return [
+        action
+        for each in parser._actions
+        if isinstance(each.choices, dict)
+        for command in each.choices.values()
+        for action in command._actions
+    ]
+
+
+@pytest.mark.parametrize(
     "option",
     [
         "--connection-timeout",
@@ -1095,6 +1293,36 @@ def test_a_profile_that_is_no_name_is_an_argument_error(
 
     assert raised.value.code == 2
     assert "not a profile's name" in capsys.readouterr().err
+
+
+def test_without_a_home_directory_only_the_usual_place_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def homeless() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    # Each names the usual place where it is set: cspell:ignore delenv LOCALAPPDATA
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", homeless)
+
+    assert cli.main(["identity", "--directory", str(tmp_path / "none")]) == 1
+    assert capsys.readouterr().err.startswith("NotPaired: ")
+
+    assert cli.main(["identity"]) == 1
+    assert "--directory" in capsys.readouterr().err
+
+
+def test_an_empty_directory_is_an_argument_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `pair --directory "$UNSET"` stored the key in whatever directory the command ran in.
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as raised:
+        cli.main(["identity", "--directory", ""])
+
+    assert raised.value.code == 2
+    assert "never empty" in capsys.readouterr().err
 
 
 def test_a_pairing_under_a_profile_that_is_a_path_touches_nothing(

@@ -110,6 +110,16 @@ def routing_table() -> dict[str, Any]:
     return parsed
 
 
+def listing_of(kind: str, *listed: dict[str, Any]) -> dict[str, Any]:
+    """The answer to a listing of `groups` or `entries`, with every member the document requires.
+
+    Each group and entry is given as the test needs it, and gets the moments the gate answers it
+    with beside that.
+    """
+    moments = {"created": "2026-01-02T03:04:05Z", "modified": "2026-02-03T04:05:06Z"}
+    return {kind: [{**moments, **each} for each in listed], "count": len(listed)}
+
+
 @pytest.fixture(scope="module")
 def document() -> dict[str, Any]:
     """The routing table the plugin embeds, read from the same file it embeds."""
@@ -178,7 +188,8 @@ def test_each_call_exists_and_is_callable(document: dict[str, Any]) -> None:
 def test_the_paths_this_client_sends_are_the_paths_the_document_declares(
     document: dict[str, Any],
 ) -> None:
-    # The one place the client writes a path down, held to the document rather than to itself.
+    # The paths the client keeps as constants. Every other path is held to the document by the
+    # request it is sent in, in `test_api_routes`.
     declared = operations(document)
 
     assert declared["getStatus"]["path"] == client_module.STATUS_PATH
@@ -189,15 +200,19 @@ def test_the_paths_this_client_sends_are_the_paths_the_document_declares(
     assert declared["pairRequest"]["path"] == pairing_module.REQUEST_PATH
 
 
-def test_the_methods_this_client_uses_are_the_ones_declared(document: dict[str, Any]) -> None:
-    declared = operations(document)
-
-    assert declared["getStatus"]["method"] == "get"
-    assert declared["getIdentity"]["method"] == "get"
-    assert declared["revokeCertificate"]["method"] == "delete"
-    assert declared["renewCertificate"]["method"] == "post"
-    assert declared["pairHello"]["method"] == "post"
-    assert declared["pairRequest"]["method"] == "post"
+def test_a_listing_the_tests_script_holds_what_the_document_requires(
+    document: dict[str, Any],
+) -> None:
+    group = {"uuid": "", "name": "", "parent": None}
+    entry = {"uuid": "", "group": "", "title": "", "url": ""}
+    for kind, each, summary, whole in (
+        ("groups", group, "GroupSummary", "GroupList"),
+        ("entries", entry, "EntrySummary", "EntryList"),
+    ):
+        schemas = document["components"]["schemas"]
+        answer = listing_of(kind, each)
+        assert set(answer) == set(schemas[whole]["required"])
+        assert set(answer[kind][0]) == set(schemas[summary]["required"])
 
 
 def test_every_get_declares_the_head_that_answers_for_it(document: dict[str, Any]) -> None:

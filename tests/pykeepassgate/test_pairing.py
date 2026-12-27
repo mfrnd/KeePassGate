@@ -32,6 +32,7 @@ import pytest
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from pykeepassgate import __version__, api, proofs, sni, transport
+from pykeepassgate import credentials as credentials_module
 from pykeepassgate import pairing as pairing_module
 from pykeepassgate import token as token_module
 from pykeepassgate.errors import (
@@ -49,11 +50,17 @@ from pykeepassgate.errors import (
     ProtocolError,
     RouteRefused,
     StorageError,
+    StoreFrozen,
+    StoreLost,
+    StoreOutdated,
+    StoreSplit,
+    StoreStopped,
 )
 from pykeepassgate.pairing import Pairing, lifetime_text
 from pykeepassgate.testing import Authority, FakeGate, Issued
-from test_api_routes import resolved
+from test_api_routes import disagreements, resolved
 from test_reference import operations, routing_table
+from test_renewal import bundle_for
 from timeouts import PEER_TIMEOUT
 
 TOKEN = bytes(range(32))
@@ -93,7 +100,7 @@ class Gate:
 
         #: The version the hello answers with beside its proof, this client's own unless a test
         #: plays a gate it does not work with, or a gate answering what is not text. `None` leaves
-        #: the member out, as a gate older than it does.
+        #: the member out.
         self.version: object = __version__
 
     def __call__(self, path: str, body: str, client: bytes | None) -> tuple[int, str]:
@@ -328,6 +335,31 @@ def test_every_lifetime_the_gate_allows_is_written_as_it_reads_one(days: int, wr
     assert lifetime_text(timedelta(days=days)) == written
 
 
+def test_what_a_pairing_sends_is_what_the_document_declares(
+    gate: FakeGate, pairing_gate: Gate
+) -> None:
+    document = routing_table()
+    declared = [operations(document)[name] for name in ("pairHello", "pairRequest")]
+    sent: list[dict[str, Any]] = []
+
+    def recording(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return pairing_gate(path, body, client)
+
+    gate.handler = recording
+    pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
+
+    pairing.request(pairing.hello(), "agent-invented", ["reader"], timedelta(days=30))
+
+    assert gate.requests == [(each["method"].upper(), each["path"]) for each in declared]
+    for each, body in zip(declared, sent, strict=True):
+        schema = each["requestBody"]["content"]["application/json"]["schema"]
+        assert disagreements(body, schema, document, each["path"]) == []
+        assert set(body) == set(resolved(schema, document)["properties"]), (
+            "every member the gate accepts is one the client sends, given every argument"
+        )
+
+
 def test_the_request_goes_out_on_a_new_connection_with_a_new_name(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
@@ -387,12 +419,22 @@ def test_a_request_with_no_hello_behind_it_cannot_be_built(gate: FakeGate) -> No
         (503, "locked", DatabaseLocked, "wait for the operator to unlock it"),
         (503, "busy", GateBusy, "a group dialog is open, so retry"),
         (503, "undecided", AuthorityUndecided, "wait for the operator to keep an authority"),
+        (503, "lost", StoreLost, "the operator looks at the store"),
+        (503, "split", StoreSplit, "the operator chooses which copy to keep"),
+        (503, "outdated", StoreOutdated, "the operator updates the plugin"),
+        (503, "stopped", StoreStopped, "the operator starts the store again"),
+        (503, "frozen", StoreFrozen, "the operator starts the store again"),
         (503, "teapot", GateUnavailable, "a word nobody knows, which nothing waits out"),
         (504, "unanswered", PairingUnanswered, "nobody answered, and nothing is spent"),
         (403, "refused", PairingRefused, "the operator said no, and it is spent"),
         (409, "no invitation", PairingError, "it expired or somebody else spent it"),
         (409, "no exchange", PairingError, "a fresh hello, and the invitation is still good"),
         (409, "unheard of", RouteRefused, "a word this does not know is passed on as it came"),
+        (404, "no such route", RouteRefused, "no pairing route of a gate answers it"),
+        (401, "unpaired", RouteRefused, "a 401 about something other than the proof"),
+        (400, "proof", RouteRefused, "each word belongs to its status"),
+        (400, "no exchange", RouteRefused, "each word belongs to its status"),
+        (400, "no invitation", RouteRefused, "each word belongs to its status"),
         (500, "not recorded", RouteRefused, "the record did not land, so nothing was handed over"),
     ],
 )
@@ -418,11 +460,12 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
     # What the gate answers `busy` for on this route, before the dialog and at the write: work
-    # of KeePass's own, a save that would ask, the TAN wizard, an entry dialog holding an entry
-    # the write touches, another request in front of the operator, and no screen. No group
-    # dialog and not Database Maintenance, so a message guessing at either sends whoever reads
-    # it looking for a window that cannot be the cause; and only the causes that end by
-    # themselves are told so, since a dialog the operator keeps open does not.
+    # of KeePass's own, a save that would ask, the TAN wizard, the XML Replace and the OTP Generator
+    # Settings dialog, an entry dialog holding an entry the write touches, another request in front
+    # of the operator, and no screen. No group dialog and not Database Maintenance, so a message
+    # guessing at either sends whoever reads it looking for a window that cannot be the cause; and
+    # only the causes that end by themselves are told so, since a dialog the operator keeps open
+    # does not.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
     exchange = pairing.hello()
     pairing_gate.refuse_with = (503, "busy")
@@ -434,10 +477,11 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     assert said == (
         "the gate cannot put this pairing to the operator or write it right now: KeePass is in "
         "the middle of something of its own (an operation, a save that would stop to ask the "
-        "operator something, its TAN wizard, or an entry dialog holding an entry the write "
-        "touches), another pairing or renewal is in front of the operator, or there is no screen "
-        "to ask on. An operation and another request end by themselves. The invitation is still "
-        "good, but this exchange is not: start again from a hello"
+        "operator something, its TAN wizard, XML Replace or OTP Generator Settings dialog, or an "
+        "entry dialog holding an entry the write touches), another pairing or renewal is in front "
+        "of the operator, or there is no screen to ask on. An operation and another request end by "
+        "themselves. The invitation is still good, but this exchange is not: start again from a "
+        "hello"
     )
     assert "Database Maintenance" not in said
     assert "group dialog" not in said
@@ -896,6 +940,122 @@ def test_a_refused_pairing_leaves_no_empty_identity_behind(
         api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
 
     assert list(where.iterdir()) == [], "the files opening created are taken away again"
+
+
+@pytest.mark.parametrize("whole", [False, True], ids=["a file", "the flush after them"])
+def test_an_approved_identity_that_will_not_store_names_what_the_gate_admits(
+    gate: FakeGate,
+    host: Issued,
+    client_certificate: Issued,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    whole: bool,
+) -> None:
+    # The refusal of the file alone told nobody that the invitation is spent and that the gate
+    # admits a certificate nobody holds.
+    gate.handler = Gate(gate, host, bundle=bundle)
+    where = tmp_path / "kept"
+    name = "_flush" if whole else "_write"
+    real = getattr(credentials_module, name)
+
+    def full(path: Path, *rest: Any) -> None:
+        if gate.requests:
+            raise StorageError(f"{path} could not be written: no space")
+        real(path, *rest)
+
+    monkeypatch.setattr(credentials_module, name, full)
+
+    with pytest.raises(StorageError, match="no space") as refused:
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    key = credentials_module.admission_key_of(client_certificate.certificate)
+    if whole:
+        assert str(refused.value).startswith("the pairing is done")
+        assert api.load(where).admission_key == key
+    else:
+        assert key in str(refused.value)
+        assert "the invitation is spent" in str(refused.value)
+        assert list(where.iterdir()) == []
+
+
+@pytest.mark.parametrize("back", [True, False], ids=["written back", "not written back"])
+@pytest.mark.parametrize("failing", credentials_module.FILES)
+def test_a_pairing_that_will_not_store_keeps_the_identity_there_or_names_it(
+    gate: FakeGate,
+    host: Issued,
+    authority: Authority,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    failing: str,
+    back: bool,
+) -> None:
+    # Its only key went with any file written over, though the pairing gave nothing in its place.
+    where = tmp_path / "kept"
+    before = credentials_module.save(where, gate.port, bundle).admission_key
+    again = authority.issue("agent-again", ExtendedKeyUsageOID.CLIENT_AUTH, "again.pem")
+    approved = bundle_for(authority, again, "2127-01-02T03:04:05Z", client_key="0" * 64)
+    gate.handler = Gate(gate, host, bundle=approved)
+    write = credentials_module._write
+    files = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    failures: list[Path] = []
+
+    def full(path: Path, descriptor: int, content: bytes) -> None:
+        if path == where / failing and not (back and failures):
+            failures.append(path)
+            os.ftruncate(descriptor, 0)
+            raise StorageError(f"{path} could not be written: no space")
+        write(path, descriptor, content)
+
+    monkeypatch.setattr(credentials_module, "_write", full)
+
+    with pytest.raises(StorageError, match="no space") as refused:
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    assert credentials_module.admission_key_of(again.certificate) in str(refused.value)
+    assert f"admission key {before}, {'is in place again' if back else 'was written over'}" in str(
+        refused.value
+    )
+    if back:
+        assert {name: (where / name).read_bytes() for name in files} == files
+
+
+@pytest.mark.parametrize("last", credentials_module.FILES[:3])
+def test_an_interrupt_between_the_files_of_a_pairing_keeps_the_identity_there(
+    gate: FakeGate,
+    host: Issued,
+    authority: Authority,
+    tmp_path: Path,
+    bundle: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    last: str,
+) -> None:
+    # Part of each identity stayed, with neither key named.
+    where = tmp_path / "kept"
+    credentials_module.save(where, gate.port, bundle)
+    again = authority.issue("agent-again", ExtendedKeyUsageOID.CLIENT_AUTH, "again.pem")
+    approved = bundle_for(authority, again, "2127-01-02T03:04:05Z", client_key="0" * 64)
+    approved["gateKey"] = base64.b64encode(b"another gate key".ljust(32)).decode()
+    gate.handler = Gate(gate, host, bundle=approved)
+    write = credentials_module._write
+    files = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    interrupted: list[Path] = []
+
+    def pressed(path: Path, descriptor: int, content: bytes) -> None:
+        write(path, descriptor, content)
+        if path == where / last and not interrupted:
+            interrupted.append(path)
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(credentials_module, "_write", pressed)
+
+    with pytest.raises(KeyboardInterrupt):
+        api.pair(port=gate.port, invitation=INVITATION, name="agent", directory=where)
+
+    assert interrupted
+    assert {name: (where / name).read_bytes() for name in files} == files
+    assert api.load(where)
 
 
 def test_an_interrupt_while_the_operator_reads_ends_the_pairing_with_nothing_kept(

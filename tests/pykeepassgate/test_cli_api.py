@@ -5,10 +5,12 @@ from __future__ import annotations
 import base64
 import codecs
 import io
+import itertools
 import json
 import os
 import re
 import stat
+import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,7 +32,6 @@ from pykeepassgate.testing import (
 )
 from test_cli_output import commands
 from test_credentials import linked
-from timeouts import PEER_TIMEOUT
 
 UUID = "7b1c" * 8
 
@@ -48,13 +49,18 @@ def answering(gate: FakeGate, body: dict[str, Any]) -> None:
 
 
 def given(rest: dict[str, Any]) -> dict[str, Any]:
-    """The settings a command passed on, less the key password every command offers.
+    """The settings a command passed on that are not the library's own defaults.
 
-    That one is always a callable, which asks at a terminal only if the key is encrypted, so it
-    is not one of the options whose silence leaves the library's default.
+    Less the key password every command offers: always a callable, which asks at a terminal only
+    if the key is encrypted.
     """
-    assert callable(rest.get("key_password")), "the key password is offered by every command"
-    return {name: value for name, value in rest.items() if name != "key_password"}
+    rest = dict(rest)
+    password = rest.pop("key_password")
+    assert callable(password), "the key password is offered by every command"
+    if rest["max_response_kilobytes"] == api.MAX_RESPONSE_KILOBYTES:
+        del rest["max_response_kilobytes"]
+
+    return rest
 
 
 def test_whoami_says_who_the_gate_admits_this_client_as(
@@ -167,33 +173,140 @@ def test_groups_are_printed_one_to_a_line(
     assert "Fictitious" in printed
 
 
-def test_connection_timeout_reaches_the_client_rather_than_being_parsed_and_dropped(
-    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+#: Every command that opens a client, each with the least command line it takes. `FILE` stands for
+#: a file that is there.
+CONNECTING = {
+    "renew": [],
+    "revoke": [],
+    "status": [],
+    "whoami": [],
+    "access": ["--group", UUID],
+    "groups": [],
+    "group": [UUID],
+    "add-group": ["--name", "x"],
+    "update-group": [UUID, "--name", "x"],
+    "remove-group": [UUID],
+    "entries": [],
+    "show": [UUID],
+    "add": [],
+    "update": [UUID, "--title", "x"],
+    "remove": [UUID],
+    "fields": [UUID],
+    "field": [UUID, "Title"],
+    "add-field": [UUID, "x", "--value", "x"],
+    "update-field": [UUID, "x", "--value", "x"],
+    "strip-field": [UUID, "x"],
+    "attachments": [UUID],
+    "fetch": [UUID, "x", "--to", "x"],
+    "add-attachment": [UUID, "x", "--from", "FILE"],
+    "update-attachment": [UUID, "x", "--from", "FILE"],
+    "strip-attachment": [UUID, "x"],
+    "head status": [],
+    "head whoami": [],
+    "head groups": [],
+    "head group": [UUID],
+    "head entries": [],
+    "head entry": [UUID],
+    "head fields": [UUID],
+    "head field": [UUID, "x"],
+    "head attachments": [UUID],
+    "head attachment": [UUID, "x"],
+    "head access": ["--group", UUID],
+}
+
+
+def test_every_command_that_connects_is_among_them() -> None:
+    dialing = {
+        name
+        for name, command in commands().items()
+        if any("--host" in action.option_strings for action in command._actions)
+    }
+
+    assert set(CONNECTING) == dialing - {"pair"}
+
+
+@pytest.mark.parametrize("command", CONNECTING)
+def test_what_a_connection_is_made_with_reaches_the_client(
+    kept: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
 ) -> None:
-    """Every command offers `--connection-timeout` and seven of them used to ignore it.
+    # An option a command takes and does not hand on parses, and changes nothing without a word.
+    # The stand-in ends the command where its client is opened, as a refusal.
+    asked: dict[str, Any] = {}
 
-    Accepted, parsed and thrown away is worse than not offered: a caller who asked for longer got
-    the default and nothing said so, which on a slow database looks like the gate being broken.
-    """
-    answering(gate, {"groups": []})
-    asked: list[float | None] = []
-
-    opened = api.GateClient.open
-
-    def watching(
-        directory: Path | None = None,
-        profile: str = "default",
-        host: str = transport.LOOPBACK,
-        **rest: Any,
-    ) -> Any:
-        asked.append(rest.get("connection_timeout"))
-        return opened(directory, profile, host=host, **rest)
+    def watching(directory: Path, **rest: Any) -> Any:
+        asked.update(rest, directory=directory)
+        raise api.TransportError("nothing is asked of a gate here")
 
     monkeypatch.setattr(api.GateClient, "open", watching)
+    monkeypatch.setattr("sys.stdin", _Line(""))
+    (tmp_path / "file").write_bytes(b"x")
+    arguments = [str(tmp_path / "file") if one == "FILE" else one for one in CONNECTING[command]]
+    options = {
+        "--directory": str(kept),
+        "--host": "127.0.0.2",
+        "--connection-timeout": "7",
+        "--retry-busy-timeout": "8",
+        "--retry-locked-timeout": "9",
+        "--retry-undecided-timeout": "10",
+    }
 
-    given = str(PEER_TIMEOUT)
-    assert cli.main(["groups", "--directory", str(kept), "--connection-timeout", given]) == 0
-    assert asked == [PEER_TIMEOUT]
+    assert cli.main([*command.split(), *arguments, *itertools.chain(*options.items())]) == 1
+
+    with pytest.raises(api.StorageError, match="only at a terminal"):
+        asked.pop("key_password")()
+    asked.pop("max_response_kilobytes")
+    assert asked == {
+        "directory": kept,
+        "host": "127.0.0.2",
+        "connection_timeout": 7.0,
+        "retry_busy_timeout": 8.0,
+        "retry_locked_timeout": 9.0,
+        "retry_undecided_timeout": 10.0,
+    }
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["pair"],
+        ["access"],
+        ["add-group"],
+        ["fetch", UUID, "x"],
+        ["add-attachment", UUID, "x"],
+        ["update-attachment", UUID, "x"],
+    ],
+    ids=lambda command: str(command[0]),
+)
+def test_a_command_missing_what_it_needs_is_an_argument_error(
+    command: list[str], gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main([*command, "--directory", str(kept)])
+
+    assert raised.value.code == 2
+    assert "required" in capsys.readouterr().err
+    assert gate.names == []
+
+
+@pytest.mark.parametrize("profile", ["default", "work"])
+def test_an_identity_is_opened_by_its_profile(
+    gate: FakeGate, bundle: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    profile: str,
+) -> None:
+    # The usual place on each platform: cspell:ignore LOCALAPPDATA
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    where = api.default_directory(profile)
+    credentials_module.save(where, gate.port, bundle)
+    answering(gate, {"ok": True})
+    named = [] if profile == "default" else ["--profile", profile]
+
+    opened = api.GateClient.open() if profile == "default" else api.GateClient.open(profile=profile)
+    assert opened.credentials.directory == where
+    assert cli.main(["identity", *named]) == 0
+    assert cli.main(["remove", UUID, *named]) == 0
+    assert cli.main(["revoke", *named]) == 0
+    assert not (where / credentials_module.IDENTITY_FILE).exists()
 
 
 def test_groups_under_one_group_walks_a_level(gate: FakeGate, kept: Path) -> None:
@@ -672,7 +785,7 @@ def test_add_refuses_a_custom_field_named_twice_before_anything_is_sent(
     assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
 
     assert gate.requests == []
-    assert "'region' twice" in capsys.readouterr().err
+    assert "names one field twice" in capsys.readouterr().err
 
 
 def test_a_protected_field_given_as_its_name_alone_is_read_rather_than_argued(
@@ -781,7 +894,7 @@ def test_a_name_given_twice_across_the_two_forms_is_refused_before_anything_is_r
     assert cli.main(["add", "--title", "x", *given, "--directory", str(kept)]) == 2
 
     assert gate.requests == []
-    assert "'a' twice" in capsys.readouterr().err
+    assert "names one field twice" in capsys.readouterr().err
 
 
 def test_a_password_keeps_the_spaces_around_it(
@@ -842,11 +955,11 @@ def test_a_value_piped_in_that_the_named_encoding_cannot_read_is_refused_by_that
     # `PYTHONIOENCODING` chose the encoding, so the refusal names that encoding rather than UTF-8.
     monkeypatch.setenv("PYTHONIOENCODING", "ascii")
     sent = _created(gate)
-    stdin = io.TextIOWrapper(io.BytesIO("ä\n".encode()), encoding="cp1252")
+    stdin = io.TextIOWrapper(io.BytesIO("ä\n".encode()), encoding="ascii")
     monkeypatch.setattr("sys.stdin", stdin)
 
     assert cli.main(["add", "--title", "x", "--password", "--directory", str(kept)]) == 2
-    assert "standard input is not ascii" in capsys.readouterr().err
+    assert "standard input is not ASCII" in capsys.readouterr().err
     assert sent == []
 
 
@@ -972,6 +1085,91 @@ def test_input_that_ended_at_the_prompt_is_refused_rather_than_sent_empty(
     assert sent == []
 
 
+def test_an_interrupt_at_a_prompt_is_reported_on_a_line_of_its_own(
+    kept: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def interrupted(prompt: str = "", *, echo_char: str | None = None) -> str:
+        print(prompt, end="", file=sys.stderr)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sys.stdin", _Terminal())
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+    monkeypatch.setattr("getpass.getpass", interrupted)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 130
+    assert capsys.readouterr().err.splitlines()[1:] == ["interrupted"]
+
+
+def _keys(monkeypatch: pytest.MonkeyPatch, line: str, waiting: str = "") -> list[str]:
+    """A Windows console at which `line` was typed, with more input waiting behind it.
+
+    Answers with the input still waiting, for a test to look at afterwards.
+    """
+    # The C runtime's own names: cspell:ignore kbhit getwch
+    left = list(waiting)
+    monkeypatch.setattr("msvcrt.kbhit", lambda: bool(left))
+    monkeypatch.setattr("msvcrt.getwch", lambda: left.pop(0))
+    monkeypatch.setattr("sys.stdin", _Terminal())
+    monkeypatch.setattr("getpass.getpass", lambda prompt, echo_char: line)
+    return left
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only a Windows console holds the rest of a paste")
+@pytest.mark.parametrize(
+    ("line", "waiting", "refusal"),
+    [
+        ("-----BEGIN PRIVATE KEY-----", "MC4CAQ\r-----END\r", "more than a line"),
+        ("secret\u00e0K", "", "an arrow or an editing key"),
+    ],
+    ids=["a paste of several lines", "an arrow key"],
+)
+def test_a_value_the_person_did_not_mean_is_refused_at_a_windows_prompt(
+    gate: FakeGate,
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    line: str,
+    waiting: str,
+    refusal: str,
+) -> None:
+    # Stored, each would read as done. The rest of the paste is taken off the console as well,
+    # since the shell reads it next and would run it.
+    sent = _created(gate)
+    left = _keys(monkeypatch, line, waiting)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 2
+
+    error = capsys.readouterr().err
+    assert refusal in error
+    assert line not in error
+    assert left == []
+    assert sent == []
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only a Windows console hands over halves")
+@pytest.mark.parametrize(
+    ("line", "waiting", "stored"),
+    [("d\u00e0 l\u00e0", "\n", "d\u00e0 l\u00e0"), ("\ud83d\udd11", "", "\U0001f511")],
+    ids=["a letter an arrow key begins with", "an emoji in halves"],
+)
+def test_a_value_typed_at_a_windows_prompt_is_stored_as_meant_and_its_length_reported(
+    gate: FakeGate,
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    line: str,
+    waiting: str,
+    stored: str,
+) -> None:
+    sent = _created(gate)
+    _keys(monkeypatch, line, waiting)
+
+    assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 0
+
+    assert sent[-1]["Password"] == stored
+    assert f"read a line of {len(stored)} characters" in capsys.readouterr().err
+
+
 def test_remove_says_what_it_removed(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1036,6 +1234,38 @@ def test_update_reads_a_new_password_rather_than_arguing_it(
     assert cli.main(["update", UUID, "--password", "--directory", str(kept)]) == 0
 
     assert sent[-1] == {"Password": "  not a real password, rotated"}
+
+
+@pytest.mark.parametrize(
+    ("command", "path", "sent"),
+    [
+        (
+            [
+                "add", "--group", UUID, "--title", "a", "--username", "b", "--url", "c",
+                "--notes", "d",
+            ],
+            f"/groups/{UUID}/entries",
+            {"Title": "a", "UserName": "b", "URL": "c", "Notes": "d"},
+        ),
+        (
+            ["update", UUID, "--username", "b", "--url", "c", "--notes", "d"],
+            f"/entries/{UUID}",
+            {"UserName": "b", "URL": "c", "Notes": "d"},
+        ),
+        (["update-group", UUID, "--notes", "d"], f"/groups/{UUID}", {"Notes": "d"}),
+    ],
+    ids=["add", "update", "update-group"],
+)
+def test_every_value_a_write_is_given_is_sent(
+    gate: FakeGate, kept: Path, command: list[str], path: str, sent: dict[str, str]
+) -> None:
+    # `add --group` above all: dropped, the entry would be made in the root and reported made.
+    bodies = _created(gate)
+
+    assert cli.main([*command, "--directory", str(kept)]) == 0
+
+    body = {name: value for name, value in bodies[-1].items() if name != "createKey"}
+    assert (gate.requests[-1][1], body) == (path, sent)
 
 
 def test_update_takes_an_expiry_off_with_never(gate: FakeGate, kept: Path) -> None:
@@ -1589,10 +1819,8 @@ READING = {
 def test_the_response_limit_reaches_the_client_and_nothing_is_passed_when_it_was_not_given(
     kept: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
 ) -> None:
-    # Giving none leaves the library's default, which is the one place that number lives. Each
-    # command opens its client itself, so each is asked: an option a command takes and does
-    # not hand on parses, and reads under the default without a word. What is asserted is
-    # what the client was opened with, so the stand-in ends the command there, as a refusal.
+    # Giving none leaves the library's default, which is the one place that number lives. The
+    # stand-in ends the command where its client is opened, as a refusal.
     asked: list[dict[str, Any]] = []
 
     class Opened(api.GateError):
@@ -1778,6 +2006,7 @@ REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--connection-timeout", "-1"),
     ("--connection-timeout", "nan"),
     ("--connection-timeout", "inf"),
+    ("--connection-timeout", "1e10"),
     ("--retry-busy-timeout", "-1"),
     ("--retry-busy-timeout", "nan"),
     ("--retry-locked-timeout", "inf"),
@@ -1954,4 +2183,19 @@ def test_an_answer_the_client_cannot_read_is_an_exit_code_rather_than_a_stack_tr
     gate.handler = lambda path, body, client: (201, "{}")
 
     assert cli.main(["add", "--title", "x", "--directory", str(kept)]) == cli.UNCERTAIN
-    assert capsys.readouterr().err.startswith("CreateUncertain: ")
+    assert capsys.readouterr().err.startswith("CreateUncertain: the create was not confirmed: ")
+
+
+def test_a_create_the_gate_answered_names_what_it_answered(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `not verified` asks for the operator to save the database, and was reported as an answer
+    # that was lost.
+    gate.handler = lambda path, body, client: (500, json.dumps({"error": "not verified"}))
+    given = ["--retry-create-timeout", "0", "--directory", str(kept)]
+
+    assert cli.main(["add", "--title", "x", *given]) == cli.UNCERTAIN
+
+    told = capsys.readouterr().err
+    assert "not verified" in told
+    assert "lost" not in told

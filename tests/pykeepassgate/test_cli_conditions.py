@@ -118,25 +118,16 @@ def test_a_read_prints_its_tag_in_a_document_and_nowhere_else(
     assert TAG not in capsys.readouterr().out
 
 
-def test_a_read_the_gate_gave_no_tag_for_prints_none(
-    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    tagging(gate, {"uuid": UUID, "name": "x", "parent": None, "notes": ""}, None)
-
-    assert cli.main(["group", UUID, "--directory", str(kept), "-o", "json"]) == 0
-
-    assert "etag" not in json.loads(capsys.readouterr().out)
-
-
 def test_fetch_prints_the_tag_of_the_entry_it_read_from(
     gate: FakeGate, kept: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    tagging(gate, {"name": "a.txt", "size": 1, "content": "eA=="}, TAG)
+    conditions = tagging(gate, {"name": "a.txt", "size": 1, "content": "eA=="}, TAG)
 
     target = tmp_path / "out.bin"
     command = ["fetch", UUID, "a.txt", "--to", str(target), "--directory", str(kept), "-o", "json"]
-    assert cli.main(command) == 0
+    assert cli.main([*command, "--if-match", TAG]) == 0
 
+    assert conditions == [TAG]
     assert json.loads(capsys.readouterr().out)["etag"] == TAG
 
 
@@ -179,7 +170,7 @@ def test_a_tag_that_could_not_be_sent_is_refused_as_an_argument_before_anything_
         cli.main(["update", UUID, "--title", "x", "--if-match", tag, "--directory", str(kept)])
 
     assert exited.value.code == 2
-    assert "not a tag" in capsys.readouterr().err
+    assert "a tag is given as" in capsys.readouterr().err
     assert gate.names == [], "nothing was dialed"
 
 

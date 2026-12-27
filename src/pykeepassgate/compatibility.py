@@ -29,16 +29,13 @@ def refuse_incompatible(gate: str) -> None:
 
     A version that is not three whole numbers is refused as well, since nothing about it can be
     compared: the plugin reports `unknown` when its assembly gives none, and a gate that cannot
-    name the contract it serves is not a gate this client can know it works with. The empty string
-    is a gate that reported none.
+    name the contract it serves is not a gate this client can know it works with.
     """
     ours = _release(CLIENT_VERSION)
     theirs = _release(gate)
 
-    if not gate:
-        reason = "and every gate this client works with reports a version"
-    elif theirs is None:
-        reason = "which is not a version this client can compare"
+    if theirs is None:
+        reason = "and that is not a version this client can compare"
     elif ours is None:
         reason = "and this client's own version is not a version it can compare"
     elif ours[0] != theirs[0]:
@@ -55,15 +52,10 @@ def refuse_incompatible(gate: str) -> None:
         return
 
     # Quoted only when it does not read, so that nothing it holds passes for the message's own.
-    if not gate:
-        shown = "no version"
-    elif theirs is None:
-        shown = f"KeePassGate {gate!r}"
-    else:
-        shown = f"KeePassGate {gate}"
-
+    shown = repr(gate) if theirs is None else gate
     raise IncompatibleGate(
-        f"this client is pykeepassgate {CLIENT_VERSION} and the gate reports {shown}, {reason}",
+        f"this client is pykeepassgate {CLIENT_VERSION} and the gate reports KeePassGate {shown}, "
+        f"{reason}",
         CLIENT_VERSION,
         gate,
     )

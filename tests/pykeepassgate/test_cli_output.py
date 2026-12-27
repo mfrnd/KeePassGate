@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import hashlib
 import io
 import json
@@ -18,13 +19,14 @@ import subprocess
 import sys
 import types
 import warnings
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from cryptography.hazmat.primitives import serialization
 
-from pykeepassgate import __version__, cli
+from pykeepassgate import __version__, cli, transport
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.testing import FakeGate, Issued
 
@@ -114,6 +116,10 @@ def test_a_listing_is_one_array_of_what_the_gate_said(
     ]
 
 
+#: Two times of a node, different so that neither can stand for the other.
+TIMES = {"created": "2026-01-02T03:04:05Z", "modified": "2026-02-03T04:05:06Z"}
+
+
 def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -122,6 +128,7 @@ def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
         {
             "entries": [
                 {"uuid": UUID, "group": GROUP, "title": None, "url": "https://invented.invalid"},
+                {"uuid": GROUP, "group": GROUP, "title": "Invented", "url": "", **TIMES},
             ]
         },
     )
@@ -129,7 +136,8 @@ def test_a_listed_entry_names_a_withheld_title_rather_than_printing_it_empty(
     assert cli.main(["entries", "--directory", str(kept), "-o", "json"]) == 0
 
     assert printed(capsys) == [
-        {"uuid": UUID, "group": GROUP, "url": "https://invented.invalid", "withheld": ["Title"]}
+        {"uuid": UUID, "group": GROUP, "url": "https://invented.invalid", "withheld": ["Title"]},
+        {"uuid": GROUP, "group": GROUP, "title": "Invented", "url": "", **TIMES, "withheld": []},
     ]
 
 
@@ -148,6 +156,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
             },
             "protected": ["Password"],
             "expires": None,
+            **TIMES,
         },
     )
 
@@ -156,6 +165,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
     assert printed(capsys) == {
         "uuid": UUID,
         "group": GROUP,
+        **TIMES,
         "expires": None,
         "expired": False,
         "fields": {"Notes": "first\nsecond", "Title": "Invented Service"},
@@ -346,6 +356,27 @@ def test_pairing_says_what_was_approved_and_where_it_was_stored(
     assert INVITATION not in json.dumps(shown)
 
 
+def test_pairing_names_the_certificate_of_the_identity_it_replaced(
+    kept: Path,
+    gate: FakeGate,
+    bundle: dict[str, Any],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Its only key goes, and nothing named the certificate the gate went on admitting.
+    from test_pairing import INVITATION, Gate
+
+    before = credentials_module.load(kept).admission_key
+    gate.handler = Gate(gate, gate.host_certificate, bundle=bundle)
+    pairing = ["pair", "--port", str(gate.port), "--name", "agent-invented"]
+    pairing += ["--invitation", INVITATION, "--directory", str(kept)]
+
+    assert cli.main(pairing) == 0
+    assert f"admission key {before}, which the gate may still admit" in capsys.readouterr().out
+
+    assert cli.main([*pairing, "-o", "json"]) == 0
+    assert printed(capsys)["replaced"] == credentials_module.load(kept).admission_key
+
+
 def test_revoke_says_what_it_gave_up(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -368,6 +399,24 @@ def test_revoke_says_when_the_gate_refused_the_certificate_already(
     assert cli.main(["revoke", "--directory", str(kept), "-o", "json"]) == 0
 
     assert printed(capsys)["alreadyRefused"] is True
+
+
+def test_revoke_does_not_answer_for_the_gate_about_a_certificate_only_this_clock_calls_expired(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A clock running ahead of the gate's makes a certificate the gate admits look expired, and
+    # the gate, which was never asked, was reported as refusing it.
+    answering(gate, {"ok": True})
+    expires = credentials_module.certificate_in(kept / "identity.pem").not_valid_after_utc
+    monkeypatch.setattr(transport, "now", lambda: expires + timedelta(minutes=6))
+
+    assert cli.main(["revoke", "--directory", str(kept), "-o", "json"]) == 0
+
+    shown = printed(capsys)
+    assert shown["alreadyRefused"] is False
+    assert shown["expired"] is True
+    assert gate.requests == []
+    assert not kept.exists()
 
 
 @pytest.mark.parametrize(
@@ -416,10 +465,11 @@ def test_plain_output_is_written_in_the_encoding_pythonioencoding_names(
 ) -> None:
     # For a reader that decodes with another code page. What the code page lacks is written as its
     # escape, as UTF-8 writes a lone surrogate, rather than ending the listing part way through.
+    # The stream is as Python hands it over with the variable set.
     monkeypatch.setenv("PYTHONIOENCODING", "cp437")
     answering(gate, {"attachments": [{"name": "ä.pem", "size": 1}, {"name": "€.pem", "size": 2}]})
     written = io.BytesIO()
-    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(written, encoding="cp1252"))
+    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(written, encoding="cp437"))
 
     assert cli.main(["attachments", UUID, "--directory", str(kept)]) == 0
 
@@ -433,32 +483,55 @@ def test_the_error_handler_pythonioencoding_names_is_kept_for_input_and_output(
 ) -> None:
     # Standard error keeps its escapes whatever the variable names, as Python's own reading of it
     # has it, so a sentence about a failure never fails to be written.
-    monkeypatch.setenv("PYTHONIOENCODING", "ascii:replace")
+    monkeypatch.setenv("PYTHONIOENCODING", ":replace")
     for name in ("stdin", "stdout", "stderr"):
-        monkeypatch.setattr(f"sys.{name}", io.TextIOWrapper(io.BytesIO(), encoding="utf-8"))
+        monkeypatch.setattr(f"sys.{name}", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
 
     cli._encoded_streams()
 
-    assert (sys.stdin.encoding, sys.stdin.errors) == ("ascii", "replace")
-    assert (sys.stdout.encoding, sys.stdout.errors) == ("ascii", "replace")
+    assert (sys.stdin.encoding, sys.stdin.errors) == ("utf-8", "replace")
+    assert (sys.stdout.encoding, sys.stdout.errors) == ("utf-8", "replace")
     # Python's own name for the handler: cspell:ignore backslashreplace
-    assert (sys.stderr.encoding, sys.stderr.errors) == ("ascii", "backslashreplace")
+    assert (sys.stderr.encoding, sys.stderr.errors) == ("utf-8", "backslashreplace")
 
 
-def test_utf8_named_by_pythonioencoding_is_read_as_utf8_is_without_it(
-    monkeypatch: pytest.MonkeyPatch,
+class _Terminal(io.TextIOWrapper):
+    """A stream over a terminal, which is a text wrapper as a stream over a file is."""
+
+    def isatty(self) -> bool:
+        return True
+
+
+@pytest.mark.parametrize("named", [None, "cp437"], ids=["nothing named", "a code page named"])
+@pytest.mark.parametrize(
+    "encoding", ["utf-8", "cp850"], ids=["console", "console in Python's legacy mode"]
+)
+def test_a_terminal_keeps_the_encoding_python_gave_it(
+    monkeypatch: pytest.MonkeyPatch, named: str | None, encoding: str
 ) -> None:
-    # A byte order mark, which Windows PowerShell puts before what it sends as UTF-8, is still
-    # dropped from input, and output still starts with none.
-    monkeypatch.setenv("PYTHONIOENCODING", "UTF8")
-    piped = "\N{BYTE ORDER MARK}rotated\n".encode()
-    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(piped), encoding="cp1252"))
-    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
+    # A Windows console takes UTF-8 whatever `PYTHONIOENCODING` names, and the code page in
+    # Python's legacy mode: anything else written to it shows as other text.
+    if named is not None:
+        monkeypatch.setenv("PYTHONIOENCODING", named)
+
+    monkeypatch.setattr("sys.stdout", _Terminal(io.BytesIO(), encoding=encoding))
 
     cli._encoded_streams()
 
-    assert sys.stdin.read() == "rotated\n"
-    assert sys.stdout.encoding == "utf-8"
+    assert (sys.stdout.encoding, sys.stdout.errors) == (encoding, "backslashreplace")
+
+
+def test_input_read_before_the_command_line_is_called_is_left_as_it_is(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A program that read its own input and then calls `main`, which raised
+    # `io.UnsupportedOperation` whatever the command: a stream read from takes no other encoding.
+    answering(gate, {"attachments": []})
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"own\nrest\n"), encoding="ascii"))
+    assert sys.stdin.readline() == "own\n"
+
+    assert cli.main(["attachments", UUID, "--directory", str(kept)]) == 0
+    assert sys.stdin.readline() == "rest\n"
 
 
 @pytest.mark.parametrize(
@@ -560,9 +633,7 @@ def test_the_warning_is_pythons_own_and_a_filter_silences_it(
     assert "OutputEncodingWarning" not in capsys.readouterr().err
 
 
-def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself() -> None:
     shown = io.StringIO()
     cli._warned("decodes otherwise", cli.OutputEncodingWarning, "cli.py", 1, shown)
     assert shown.getvalue() == "OutputEncodingWarning: decodes otherwise\n"
@@ -573,9 +644,37 @@ def test_a_warning_is_shown_as_a_failure_is_and_never_fails_itself(
 
     cli._warned("cannot be written", UserWarning, "cli.py", 1, Gone())
 
-    # No standard error at all, as under `pythonw`. cspell:ignore pythonw
+
+# A process started with no console has neither stream: cspell:ignore pythonw
+@pytest.mark.parametrize("output", ["plain", "json"])
+def test_a_command_that_worked_with_no_standard_output_exits_with_0(
+    gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch, output: str
+) -> None:
+    # As under `pythonw`. The entry is made by then, and a failure would have a script make it
+    # again.
+    answering(gate, {"uuid": UUID})
+    monkeypatch.setattr("sys.stdout", None)
+
+    assert cli.main(["add", "--title", "x", "--directory", str(kept), "-o", output]) == 0
+    assert sys.stdout is None
+
+
+@pytest.mark.parametrize(
+    "arguments", [["field", UUID, "Password"], ["field"]], ids=["a refusal", "a wrong argument"]
+)
+def test_a_failure_with_no_standard_error_leaves_standard_output_empty(
+    kept: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    arguments: list[str],
+) -> None:
+    # `$(pykeepassgate field ... 2>&-)`, where a script takes standard output for the value.
     monkeypatch.setattr("sys.stderr", None)
-    cli._warned("nowhere to go", UserWarning, "cli.py", 1)
+
+    with contextlib.suppress(SystemExit):
+        assert cli.main([*arguments, "--directory", str(kept)]) == 1
+
+    assert capsys.readouterr().out == ""
 
 
 @pytest.mark.skipif(os.name != "nt", reason="a console decodes with a code page on Windows")

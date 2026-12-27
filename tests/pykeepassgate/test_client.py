@@ -378,7 +378,7 @@ def test_a_revoked_client_and_one_that_never_paired_look_the_same(
     gate.version = None
     gate.handler = lambda path, body, client: (401, json.dumps({"error": "unpaired"}))
 
-    with pytest.raises(NotAdmitted, match="never admitted, it was revoked, or it has expired"):
+    with pytest.raises(NotAdmitted, match="never admitted, it was revoked, given up or taken away"):
         paired.status()
 
 
@@ -429,7 +429,7 @@ def test_a_certificate_that_has_expired_is_named_as_expired_before_anything_is_d
     assert gate.names == [], "nothing was dialed to learn it"
     # The same refusal is met whatever was asked, so it says what to do for giving the identity up
     # as well as for going on with it.
-    assert "`revoke` does, takes it away" in str(refused.value)
+    assert "`revoke` takes them away" in str(refused.value)
 
 
 def test_a_certificate_expired_only_by_a_clock_ahead_of_the_gate_s_is_still_offered(
@@ -504,8 +504,8 @@ def test_a_certificate_is_offered_until_the_leeway_has_passed_and_not_after(
 
 @pytest.mark.parametrize(
     "expires",
-    ["", "whenever", "2001-02-03", "2001-02-03T04:05:06Z"],
-    ids=["none", "a word", "a day", "a moment past"],
+    ["whenever", "2001-02-03", "2001-02-03T04:05:06Z"],
+    ids=["a word", "a day", "a moment past"],
 )
 def test_the_expiry_client_json_stores_refuses_nothing(
     expires: str, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
@@ -1532,6 +1532,82 @@ def test_a_connection_timeout_given_to_a_tagged_call_is_the_one_it_dials_with(
     assert dialed == [PEER_TIMEOUT, given, PEER_TIMEOUT]
 
 
+def test_a_group_given_notes_alone_is_sent_no_name(gate: FakeGate, paired: GateClient) -> None:
+    sent: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        sent.append(json.loads(body))
+        return 200, '{"ok":true}'
+
+    gate.handler = answer
+    paired.update_group("7b1c" * 8, notes="invented")
+
+    assert sent == [{"Notes": "invented"}]
+
+
+def test_a_connection_timeout_given_to_a_head_or_a_get_is_the_one_it_dials_with(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+) -> None:
+    gate.handler = lambda path, body, client: (200, '{"ok":true}')
+    dialed: list[float] = []
+
+    def dial(host: str, port: int, timeout: float) -> socket.socket:
+        dialed.append(timeout)
+        return socket.create_connection((host, port), timeout)
+
+    stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
+    client = GateClient(stored, connection_timeout=PEER_TIMEOUT, dial=dial)
+
+    client.head("/groups/" + "7b1c" * 8, connection_timeout=PEER_TIMEOUT + 3.5)
+    client.get("/groups", connection_timeout=PEER_TIMEOUT + 4.5)
+
+    assert dialed == [PEER_TIMEOUT, PEER_TIMEOUT + 3.5, PEER_TIMEOUT + 4.5]
+
+
+@pytest.mark.parametrize("word", ["busy", "locked", "undecided"])
+@pytest.mark.parametrize(
+    "call",
+    [
+        *TAGGED.values(),
+        lambda client, **budgets: client.get("/groups", **budgets),
+        lambda client, **budgets: client.head("/groups/" + "7b1c" * 8, **budgets),
+    ],
+    ids=[*TAGGED, "get", "head"],
+)
+def test_each_call_waits_a_refusal_out_under_the_budget_given_for_its_word(
+    gate: FakeGate,
+    paired: GateClient,
+    monkeypatch: pytest.MonkeyPatch,
+    call: Callable[..., object],
+    word: str,
+) -> None:
+    waited: list[float] = []
+    monkeypatch.setattr(transport, "pause", waited.append)
+    refusals = [word]
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        if refusals:
+            return 503, json.dumps({"error": refusals.pop()})
+        return 200, TAGGED_ENTRY
+
+    gate.handler = answer
+    gate.retry_after = "3"
+
+    call(paired, **{f"retry_{word}_timeout": 30.0})
+
+    assert waited == [3.0]
+
+
+def test_open_hands_the_create_budget_to_the_client_it_opens(
+    tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
+) -> None:
+    credentials_module.save(tmp_path / "kept", gate.port, bundle)
+
+    client = GateClient.open(tmp_path / "kept", retry_create_timeout=7.5)
+
+    assert client._retry_create_timeout == 7.5
+
+
 #: What makes an answer longer than the smallest limit a read can be given, as a member no
 #: reader asks for.
 PAD = "x" * 2048
@@ -1892,8 +1968,9 @@ def test_the_identifier_a_key_gives_is_known_before_anything_is_sent(
     assert paired.entry_uuid(key) == create_key.entry_uuid(CLIENT_KEY, key)
     assert gate.requests == []
 
-    with pytest.raises(ValueError, match="at least one character"):
-        paired.entry_uuid("")
+    for refused in ("", 7):
+        with pytest.raises(ValueError, match="at least one character"):
+            paired.entry_uuid(refused)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("given", [None, "0f1e2d3c" * 4], ids=["made here", "given"])
@@ -2101,6 +2178,74 @@ class TestSendingACreateAgain:
         told.append(str(uncertain.__cause__))
         for value in (SECRET, "not-a-real-key", "an invented entry"):
             assert not any(value in text for text in told), f"{value!r} is carried"
+
+    @pytest.mark.parametrize("word", ["busy", "locked", "undecided"])
+    def test_a_create_waits_a_refusal_out_under_the_client_s_budget_for_its_word(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        word: str,
+    ) -> None:
+        self._making(gate)
+        making = gate.handler
+        refusals = [word]
+        gate.handler = lambda path, body, client: (
+            (503, json.dumps({"error": refusals.pop()}))
+            if refusals
+            else making(path, body, client)
+        )
+        gate.retry_after = "3"
+        budget: dict[str, Any] = {f"retry_{word}_timeout": 30.0}
+
+        GateClient(stored, connection_timeout=PEER_TIMEOUT, **budget).create_entry(title="x")
+
+        assert waited == [3.0]
+
+    def test_a_create_refused_as_busy_and_then_lost_is_uncertain(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # Both in one try: the refusal waited out settles nothing about the answer lost after it,
+        # and a program told that nothing was made would make a second entry.
+        made, _ = self._making(gate)
+        making = gate.handler
+        refusals = ["busy"]
+
+        def busy_once(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            if refusals:
+                return 503, json.dumps({"error": refusals.pop()})
+            gate.lose_answers = 1
+            return making(path, body, client)
+
+        gate.handler = busy_once
+        gate.retry_after = "3"
+
+        client = GateClient(
+            stored,
+            connection_timeout=PEER_TIMEOUT,
+            retry_busy_timeout=30.0,
+            retry_create_timeout=0,
+        )
+
+        with pytest.raises(CreateUncertain) as raised:
+            client.create_entry(title="x")
+
+        assert list(made.values()) == [raised.value.uuid]
+        assert waited == [3.0]
+
+    def test_a_refusal_the_callback_hands_back_before_anything_was_made_is_that_refusal(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        gate.handler = lambda path, body, client: (503, json.dumps({"error": "busy"}))
+
+        def raising(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            raise error
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30.0, on_wait=raising
+        )
+
+        with pytest.raises(GateBusy):
+            client.create_entry(title="x")
+
+        assert waited == []
 
     @pytest.mark.parametrize("landing", [True, False], ids=["landed", "never reached"])
     def test_an_uncertain_create_is_settled_by_its_key(
@@ -2467,6 +2612,53 @@ class TestSendingACreateAgain:
         assert answered == [2]
         assert waited == [transport.FALLBACK_RETRY_AFTER] * 2
         assert moment == [14]
+
+    def test_no_try_follows_an_on_wait_between_tries_that_ran_past_the_deadline(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
+        moment: list[float],
+    ) -> None:
+        _, keys = self._making(gate)
+        gate.lose_answers = 1
+
+        def slow(error: GateUnavailable | CreateUncertain, delay: float) -> None:
+            moment[0] += 10
+
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=6, on_wait=slow
+        )
+
+        with pytest.raises(CreateUncertain):
+            client.create_entry(title="an invented entry")
+
+        assert len(keys) == 1
+
+    def test_a_try_refused_and_then_never_sent_made_nothing(
+        self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
+    ) -> None:
+        # The status route, the create refused as busy, and a dial that fails: the request the
+        # gate refused was written, and the request after it was not.
+        gate.handler = lambda path, body, client: (503, json.dumps({"error": "busy"}))
+        client = GateClient(
+            stored, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30, dial=self._dialing(3)
+        )
+
+        with pytest.raises(TransportError, match="invented relay") as raised:
+            client.create_entry(title="an invented entry")
+
+        assert not isinstance(raised.value, CreateUncertain)
+        assert len(gate.requests) == 1
+
+    def test_exceptions_that_name_each_other_still_carry_the_uncertain_create(self) -> None:
+        # Python keeps such a circle where a callback made one, and following it would never end.
+        raised: Exception = ValueError("the callback's own")
+        other: Exception = KeyError("what it was handling")
+        raised.__context__, other.__context__ = other, raised
+        uncertain = CreateUncertain("0f1e2d3c" * 4, "A9C6" * 8)
+
+        client_module._beneath(raised, GateBusy("busy"), uncertain)
+
+        assert raised.__context__ is other
+        assert other.__context__ is uncertain
 
     def test_a_503_after_a_lost_answer_asking_past_the_deadline_is_uncertain(
         self, gate: FakeGate, paired: GateClient, waited: list[float]

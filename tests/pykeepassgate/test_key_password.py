@@ -694,8 +694,9 @@ class TestTheCommandLine:
             (_Pipe(), (), "asked for only at a terminal"),
             (_Terminal(), ("not the one",), "does not open"),
             (_Terminal(), ("",), "no password was typed"),
+            (_Terminal(), ("x" * 1024,), "at most 1023 bytes"),
         ],
-        ids=["no terminal", "the wrong one", "none typed"],
+        ids=["no terminal", "the wrong one", "none typed", "one no key is stored under"],
     )
     def test_a_key_that_will_not_open_is_an_exit_code_naming_the_file(
         self,

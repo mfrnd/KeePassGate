@@ -88,11 +88,11 @@ class Pairing:
     pairing family. `PAIRING.md` asks the client library to name that possibility,
     because it is otherwise indistinguishable from nothing listening.
 
-    **Every refusal `request` can meet from the gate comes after the challenge
-    is taken, or says the invitation is gone.** The gate checks the name and the
-    profiles before it takes the challenge, and `_usable` refuses those here
-    first. So recovery from a refusal that spares the invitation is a fresh
-    `hello`, never a second `request`.
+    **Every refusal of the request itself comes after the challenge is taken, or
+    names the invitation as gone**, and a `503` answered before the request is
+    judged spends nothing. The gate checks the name and the profiles before it takes
+    the challenge, and `_usable` refuses those here first. So recovery from a
+    refusal that spares the invitation is a fresh `hello`, never a second `request`.
 
     **Only `hello` waits out a `503`, and that asymmetry is the whole of what the
     retry budgets mean here.** Phase 3 spends nothing and carries nothing forward,
@@ -196,10 +196,9 @@ class Pairing:
                     "the gate's proof did not verify, so this is not the right KeePass"
                 )
 
-            # Absent from a gate older than the member, which this client leads.
-            version = body.get("version", "")
+            version = body.get("version")
             if not isinstance(version, str):
-                raise ProtocolError("the gate answered the hello with a version that is not text")
+                raise ProtocolError("the gate answered the hello without its version as text")
 
             compatibility.refuse_incompatible(version)
             return Exchange(challenge=challenge, binding=bound, nonce=nonce)
@@ -403,10 +402,10 @@ def _refuse(reply: transport.Response) -> None:
         # exactly this request, which `api.pair` asks for again by itself.
         #
         # What `busy` asks about is the writer's `Blocked`, which looks at no group dialog and
-        # not at Database Maintenance, the screen, and at the write an entry dialog holding an
-        # entry the write touches: so the message names those rather than guessing at a dialog
-        # the gate never asked about, and tells only of the causes that end by themselves that
-        # they do.
+        # not at Database Maintenance, the screen, and at the write the OTP Generator
+        # Settings dialog and an entry dialog holding an entry the write touches: so the message
+        # names those rather than guessing at a dialog the gate never asked about, and tells only of
+        # the causes that end by themselves that they do.
         #
         # The challenge does not survive, so retrying this half alone earns `409 no exchange`.
         # What can be tried again is the whole pairing, which is what `api.pair` is.
@@ -416,11 +415,11 @@ def _refuse(reply: transport.Response) -> None:
             busy=(
                 "the gate cannot put this pairing to the operator or write it right now: KeePass "
                 "is in the middle of something of its own (an operation, a save that would stop "
-                "to ask the operator something, its TAN wizard, or an entry dialog holding an "
-                "entry the write touches), another pairing or renewal is in front of the "
-                "operator, or there is no screen to ask on. An operation and another request end "
-                "by themselves. The invitation is still good, but this exchange is not: start "
-                "again from a hello"
+                "to ask the operator something, its TAN wizard, XML Replace or OTP Generator "
+                "Settings dialog, or an entry dialog holding an entry the write touches), another "
+                "pairing or renewal is in front of the operator, or there is no screen to ask on. "
+                "An operation and another request end by themselves. The invitation is still good, "
+                "but this exchange is not: start again from a hello"
             ),
             undecided=(
                 "the database holds more than one certificate authority and the operator has "
@@ -439,14 +438,6 @@ def _refuse(reply: transport.Response) -> None:
 
     if reply.status == 401 and error == "proof":
         raise ProofRefused("the gate refused the proof, so that is not the token it is holding")
-
-    if reply.status == 404:
-        # A path under `/pair/` that is neither hello nor request. Not what a connection
-        # that lost its invitation gets: that name resolves to nothing and the gate drops
-        # the connection without a word, so it arrives here as a `TransportError`.
-        raise PairingError(
-            "the gate has no such pairing route, so these two halves disagree about the wire"
-        )
 
     if reply.status == 409 and error == "no exchange":
         # The challenge is what is gone, not the invitation: it ran out, a second hello took it

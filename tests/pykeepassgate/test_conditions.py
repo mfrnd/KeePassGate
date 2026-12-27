@@ -196,8 +196,7 @@ def test_a_listed_node_has_no_tag_and_says_where_to_get_one(
 
 
 def test_two_reads_of_one_node_are_equal_whatever_tag_each_came_with() -> None:
-    # A tag says which version a write may be made against, not what the node holds, and a read
-    # without one is what a client the gate hands none to gets.
+    # A tag names the version a write may be made against, and is no part of the node.
     assert Group.read(GROUP, TAG) == Group.read(GROUP, None)
     assert Entry.read(ENTRY, TAG) == Entry.read(ENTRY, NEXT)
     assert hash(Group.read(GROUP, TAG)) == hash(Group.read(GROUP, NEXT))
@@ -327,6 +326,7 @@ def test_a_condition_that_could_not_be_one_header_line_is_refused_before_anythin
         '"a',
         '"a b"',
         ",",
+        "W/",
     ],
     ids=[
         "no quotes",
@@ -338,6 +338,7 @@ def test_a_condition_that_could_not_be_one_header_line_is_refused_before_anythin
         "no closing quote",
         "a space inside",
         "only a comma",
+        "only the mark of a weak tag",
     ],
 )
 def test_a_condition_the_gate_could_not_match_is_refused_before_anything_is_dialed(

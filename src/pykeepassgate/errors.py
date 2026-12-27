@@ -35,24 +35,27 @@ class TransportError(GateError):
 
 
 class CreateUncertain(TransportError):
-    """A create whose answer was lost, so whether it made the entry is not known.
+    """A create the gate did not confirm, so whether it made the entry is not known.
 
     `create_entry` sends a create again with the same create key when the connection fails after
     the request may have reached the gate, and this is what is left once those repeats have spent
     `retry_create_timeout`, or met an answer that asking again cannot change. `create_key` is the
     key every try carried, and `uuid` the identifier the entry is under if a try made it.
+    `__cause__` is how the last try failed: a lost answer, or an answer that leaves it open.
 
     **Settled in either of two ways**: read `uuid`, where this client's rules let it read the
     entry, or call `create_entry` again with `create_key=` this key and the same values, which
-    makes the entry if no try did and raises `UuidTaken` if a try did. It carries the key and the
-    identifier and none of the entry's values, so nothing the entry holds travels in it or in its
-    message. A `TransportError`, so a caller that catches that already catches this.
+    makes the entry if no try did and raises `UuidTaken` if a try did. The second holds only under
+    the pairing that sent the create, since after pairing again the key gives another identifier. It
+    carries the key and the identifier and none of the entry's values, so nothing the entry holds
+    travels in it or in its message. A `TransportError`, so a caller that catches that already
+    catches this.
     """
 
     def __init__(self, create_key: str, uuid: str) -> None:
         """Keep the key every try carried and the identifier it gives, and tell how to settle it."""
         super().__init__(
-            f"the answer to a create was lost, and whether it made the entry is not known. If it "
+            f"a create was not confirmed, and whether it made the entry is not known. If it "
             f"did, the entry is {uuid}: read it, or create again with create_key {create_key}, "
             f"which makes the entry if nothing did and raises UuidTaken if a try did"
         )
@@ -116,6 +119,15 @@ class NotPaired(StorageError):
     gave its identity up, or was told to look in the wrong place. A `StorageError` and nothing
     else, not a `FileNotFoundError` as well, so `except GateError` catches it with everything
     else this client raises and nothing outside this hierarchy is ever needed to catch it.
+    """
+
+
+class IdentityInUse(StorageError):
+    """Another operation holds the identity directory this one was about to change.
+
+    A pairing, a renewal, a revocation or a removal, in another program or on another thread of
+    this one. Raised at once, before anything is asked of the gate and with nothing changed, so
+    the same call can be made again once the other operation has ended.
     """
 
 
@@ -208,8 +220,8 @@ class RenewalUnanswered(RenewalError):
 class GateUnavailable(GateError):
     """The gate answered `503`: not now, and nothing was done.
 
-    The gate refuses with a `503` before it acts, every time, so this is the one refusal that says
-    nothing happened, and the only one this client will wait out. Why is the gate's word, kept as
+    The gate refuses with a `503` before it acts, every time, so nothing was done, and a `503` is
+    the only refusal this client will wait out. Its reason is the gate's word, kept as
     `error`, and each word the gate is known to send has a class of its own below, because each
     ends differently and a caller willing to wait out one is not necessarily willing to wait out
     another. A word this client does not know, or none at all, is this class itself, and it is
@@ -233,11 +245,13 @@ class GateBusy(GateUnavailable):
     """`503 busy`: KeePass is in the middle of something, and this waits until it is not.
 
     A dialog open on the group or entry being written is the usual reason: the plugin refuses a
-    write that the dialog would take straight back off again when it is accepted. A message box open
-    in KeePass, KeePass still part way through a save or an import after the half minute a write
-    waits for it, and a save that would stop to ask the operator something are the others, and a
-    read, or a write as it is first asked about, meets it when KeePass's own thread could not be
-    held still for it, which is KeePass busy with something it does not pause in.
+    write that the dialog would take straight back off again when it is accepted. Another client's
+    write ahead of this one for longer than 20 seconds, a message box open in KeePass, KeePass still
+    part way through a save or an import after the half minute a write waits for it, and a save that
+    would stop to ask the operator something are the others, and a read, or a write as it is first
+    asked about, meets it when KeePass's own thread could not be held still for it, which is KeePass
+    busy with something it does not pause in, or part way through a merge. So does a read that
+    holds that thread for more than five seconds, which can meet it again each time it is asked.
     """
 
     #: The word the gate sends with this refusal.
@@ -252,15 +266,19 @@ class GateBusy(GateUnavailable):
         """Keep what the gate said about coming back, and until when it holds an approval.
 
         `held_until` is set only on `pair` and `renew`, when the operator approved and KeePass
-        was too busy to write it: the gate holds the approval until then, in UTC, and the same
-        request asked again before then is written without the dialog. `None` everywhere else.
+        was too busy to write it: the gate holds the approval until then, in UTC, or until
+        KeePass locks, and the same request asked again before then is written without the dialog.
+        `None` everywhere else.
         """
         super().__init__(message, self.word, retry_after)
         self.held_until = held_until
 
 
 class DatabaseLocked(GateUnavailable):
-    """`503 locked`: every route answers this while the database is locked.
+    """`503 locked`: every route answers this while the database is locked, or due to be locked.
+
+    KeePass looks at its lock deadline once a second and never during a save, so the gate answers
+    this from the moment that deadline has passed.
 
     It names the lock and nothing else, deliberately: not which database, not whether the caller
     would have been admitted. A client learns that it should wait, which is the only thing it can
@@ -326,8 +344,8 @@ class StoreSplit(GateUnavailable):
 
     A copy that made a store of its own met this one in a synchronize, and the operator is asked
     at KeePass which store to keep. Every route answers this until somebody answers, pairing
-    included. It ends only when a person chooses, and can end with the store this client belongs
-    to not kept, after which this client reaches nothing and pairs again. Nothing waits it out.
+    included. It ends when the operator keeps a store or starts the store again. A client of a store
+    not kept reaches nothing and pairs again. Nothing waits it out.
     """
 
     #: The word the gate sends with this refusal.
@@ -349,8 +367,9 @@ class StoreOutdated(GateUnavailable):
 
     A later release of the plugin raised the store or wrote a record of a kind this release
     does not know, or the store was written before this release's format. Every route answers
-    this until the plugin on that machine is updated, or the operator starts the store again.
-    Nothing waits it out: what ends it is an install or a store started again.
+    this until the plugin on that machine is updated, or the operator starts the store again, after
+    which this client pairs again. Nothing waits it out: what ends it is an install or a store
+    started again.
     """
 
     #: The word the gate sends with this refusal.
@@ -361,7 +380,7 @@ class StoreOutdated(GateUnavailable):
         super().__init__(
             message
             or "the gate's plugin does not read this database's store, and serves nothing until "
-            "it is updated",
+            "it is updated or the operator starts the store again at KeePass",
             self.word,
             retry_after,
         )
@@ -371,8 +390,9 @@ class StoreStopped(GateUnavailable):
     """`503 stopped`: the database's store is not whole, and the gate serves nothing from it.
 
     A record of the plugin's was deleted or edited by hand, or a merge left the store with
-    something missing. Every route answers this until the operator seals the store again at
-    KeePass, after looking at what it shows. Nothing waits it out.
+    something missing. Every route answers this until the operator at KeePass seals the store again,
+    after looking at what it shows, or starts it again, after which this client pairs again. Nothing
+    waits it out.
     """
 
     #: The word the gate sends with this refusal.
@@ -383,7 +403,7 @@ class StoreStopped(GateUnavailable):
         super().__init__(
             message
             or "the gate found this database's store not whole, and serves nothing until the "
-            "operator seals it again at KeePass",
+            "operator seals it or starts it again at KeePass",
             self.word,
             retry_after,
         )
@@ -418,16 +438,21 @@ class StoreFrozen(GateUnavailable):
 
 
 class NotAdmitted(GateError):
-    """The gate does not admit this certificate: no record, a revoked one, or an expired one.
+    """The gate does not admit this certificate: unknown, revoked, given up or expired.
 
     Every connection is checked against the record, not against the certificate alone, so this is
-    also what a revoked client sees, immediately. A certificate that has expired by the gate's clock
+    also what a revoked client sees, immediately. A certificate given up, or taken away by the
+    operator, is refused the same. A certificate that has expired by the gate's clock
     is refused as one with no record, and this client names it as expired, with the moment, before
-    it dials, when this machine's clock is `client.CLOCK_LEEWAY` past the expiry stored with it: a
+    it dials, when this machine's clock is `client.CLOCK_LEEWAY` past its expiry: a
     clock running behind the gate's dials and meets the `401`. Pairing again is the way back from
-    all three for a client that still wants to reach the gate, because a renewal needs a certificate
-    that is still admitted and has not expired; for one that does not, what is stored protects
-    nothing, and `forget`, or the command line's `revoke`, takes it away.
+    all of these for a client that still wants to reach the gate, because a renewal needs a
+    certificate that is still admitted and has not expired; for one that does not, what is stored
+    protects nothing, and `forget`, or the command line's `revoke`, takes it away.
+
+    **Unless the identity's directory holds another certificate by then**, renewed or paired by
+    another program while this client was open: the message asks to open the identity again, which
+    is all it takes.
     """
 
 
@@ -483,12 +508,12 @@ class Unresolved(GateError):
     it leaves as text since what they come to is the machine's and that plugin's rather than the
     database's. What it refuses: a reference that searches by anything but a whole
     identifier, which KeePass answers from the whole database and the gate from what this client
-    may see; a reference to an entry this client cannot read, absent, in the recycle bin and
-    refused being one answer; a placeholder KeePass replaces and the resolver does not;
-    references that go round in a circle, or further than KeePass follows; and a value that takes
-    more work to give than `refs.COMPILES` and `refs.CHARACTERS` allow. Which name KeePass would
-    read is `AmbiguousName`'s. The message names the reference or the placeholder, and never the
-    value it was found in.
+    may see; a reference to an entry this client cannot read, absent, in the recycle bin or in a
+    group that was the bin, and refused being one answer; a placeholder KeePass replaces and the
+    resolver does not; references that go round in a circle, or further than KeePass follows; and a
+    value that takes more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. A name
+    only KeePass can match is `AmbiguousName`'s. The message names the reference or the placeholder,
+    and never the value it was found in.
     """
 
 
@@ -502,11 +527,10 @@ class AmbiguousName(GateError):
     which beyond ASCII are not Python's. So an entry's `title`, `username`, `password`, `url` and
     `notes`, and a placeholder or a reference standing for such a string, raise this when the
     entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a
-    null in it, and
-    `refs.resolve` raises it for a placeholder that names a field only when letters beyond ASCII
-    are compared without their case. Empty or another field's value could stand where KeePass
-    reads a value, or where the gate withheld a value. The message names the string or the
-    placeholder, and never a value.
+    null in it, and `refs.resolve` and `refs.resolve_entry` raise it for a placeholder that names a
+    field only when letters beyond ASCII are compared without their case. Empty or another field's
+    value could stand where KeePass reads a value, or where the gate withheld a value. The message
+    names the string or the placeholder, and never a value.
     """
 
 
@@ -633,7 +657,7 @@ class UuidTaken(GateError):
         """Keep the identifier that is taken, and tell what to do next."""
         super().__init__(
             f"the identifier {uuid} that the create key gives is taken already, so nothing was "
-            "made. Where the key settles a create whose answer was lost, that create made the "
+            "made. If the key settles a create whose answer was lost, that create made the "
             "entry; otherwise create again with a new create key, as create_entry does unless "
             "given a key"
         )

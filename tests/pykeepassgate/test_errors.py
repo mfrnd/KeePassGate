@@ -17,11 +17,8 @@ import pykeepassgate.errors as errors
 #: Where the repository is, if these tests are in one, as `test_reference.py` finds it.
 REPOSITORY = Path(__file__).resolve().parents[2]
 
-#: The two pages a caller reads to learn what to catch: the documentation and the package's own.
-TABLES = {
-    "docs": REPOSITORY / "docs" / "pykeepassgate.md",
-    "README": REPOSITORY / "src" / "pykeepassgate" / "README.md",
-}
+#: The page that lists what to catch.
+PAGE = REPOSITORY / "docs" / "pykeepassgate.md"
 
 #: What the client raises from the standard library, each for a mistake in the calling program
 #: rather than anything the gate said.
@@ -72,22 +69,21 @@ def test_everything_this_library_raises_is_exported_from_the_package_as_well() -
         assert getattr(pykeepassgate, name) is getattr(errors, name)
 
 
-@pytest.mark.parametrize("page", list(TABLES.values()), ids=list(TABLES))
-def test_each_table_of_what_to_catch_names_everything_this_client_raises(page: Path) -> None:
-    # A row for every class `errors.py` defines but the root, which the text above each table
+def test_the_table_of_what_to_catch_names_everything_this_client_raises() -> None:
+    # A row for every class `errors.py` defines but the root, which the text above the table
     # names instead, and one for each of the standard library's that a caller can meet. A class
     # added without a row fails here, and so does a row left behind by a class taken away.
     #
     # Skipped only where these tests are not in the repository, as `test_reference.py` skips. A
-    # page missing inside it fails: a skip would turn the one check holding the tables to this
+    # page missing inside it fails: a skip would turn the one check holding the table to this
     # module into a green skip whenever a page was moved or renamed.
     if not (REPOSITORY / "pyproject.toml").exists():  # pragma: no cover, only outside it
         pytest.skip(f"no repository at {REPOSITORY}, so no page to hold to this module")
 
-    if not page.exists():
-        pytest.fail(f"no page at {page} to hold to this module, which is where it is kept")
+    if not PAGE.exists():
+        pytest.fail(f"no page at {PAGE} to hold to this module, which is where it is kept")
 
-    section = page.read_text("utf-8").split("## What to catch", 1)[1].split("\n## ", 1)[0]
+    section = PAGE.read_text("utf-8").split("## Errors to catch", 1)[1].split("\n## ", 1)[0]
     rows = set(re.findall(r"^\| `(\w+)` \|", section, flags=re.MULTILINE))
     raised = {
         name

@@ -13,12 +13,29 @@ made every caller drive both halves by hand would be teaching the wrong lesson.
 
 from __future__ import annotations
 
+import contextlib
 from datetime import timedelta
 from pathlib import Path
 
+from cryptography import x509
+
 from .client import ROOT, GateClient, NewField, Renewal, Status
 from .create_key import entry_uuid, new_create_key
-from .credentials import Credentials, Prepared, default_directory, forget, load, prepare, save
+from .credentials import (
+    FILES,
+    IDENTITY_FILE,
+    Credentials,
+    Prepared,
+    admission_key_of,
+    contents,
+    default_directory,
+    exclusive,
+    forget,
+    load,
+    prepare,
+    save,
+    stored_key,
+)
 from .errors import (
     AmbiguousName,
     AuthorityUndecided,
@@ -27,6 +44,7 @@ from .errors import (
     GateBusy,
     GateError,
     GateUnavailable,
+    IdentityInUse,
     IncompatibleGate,
     MalformedToken,
     NoAttachment,
@@ -73,10 +91,13 @@ from .transport import (
     DEFAULT_RETRY_CREATE_TIMEOUT,
     DEFAULT_RETRY_LOCKED_TIMEOUT,
     DEFAULT_RETRY_UNDECIDED_TIMEOUT,
+    KEEP,
     LOOPBACK,
     MAX_RESPONSE_KILOBYTES,
     PAIRING_CONNECTION_TIMEOUT,
     Dial,
+    Given,
+    Keep,
     KeyPassword,
     OnWait,
     Retry,
@@ -97,6 +118,7 @@ __all__ = [
     "DEFAULT_RETRY_CREATE_TIMEOUT",
     "DEFAULT_RETRY_LOCKED_TIMEOUT",
     "DEFAULT_RETRY_UNDECIDED_TIMEOUT",
+    "KEEP",
     "LONGEST_LIFETIME",
     "LOOPBACK",
     "MAX_RESPONSE_KILOBYTES",
@@ -119,9 +141,12 @@ __all__ = [
     "GateClient",
     "GateError",
     "GateUnavailable",
+    "Given",
     "Group",
     "Identity",
+    "IdentityInUse",
     "IncompatibleGate",
+    "Keep",
     "KeyPassword",
     "MalformedToken",
     "NewField",
@@ -159,6 +184,7 @@ __all__ = [
     "Withheld",
     "default_directory",
     "entry_uuid",
+    "exclusive",
     "forget",
     "load",
     "new_create_key",
@@ -211,8 +237,9 @@ def pair(
     **An approval the gate holds is asked for again by itself.** When the operator approves and
     KeePass is too busy to write it, the gate keeps the approval and answers `GateBusy` with
     `held_until`, and this starts the exchange again, every `Retry-After`, until the approval is
-    written or that moment passes, without spending the busy budget and within the six minutes the
-    gate gives a pairing. The same name, profiles and lifetime are what make it the same request.
+    written, that moment passes or KeePass locks, without spending the busy budget and within the
+    six minutes the gate gives a pairing. The same name, profiles and lifetime are what make it the
+    same request.
 
     **`on_wait` is called before each wait the pairing makes**, as `on_wait(error, delay)`, with
     `error`, the refusal, and `delay`, the seconds about to be waited: every exchange started
@@ -222,12 +249,12 @@ def pair(
     reaches the caller in place of the wait, with nothing kept, as after any pairing that does
     not complete: a `503` is answered before the invitation is spent, so the invitation is still
     good. A callback that raises while the gate holds an approval stops this call from asking for
-    it, and the approval is not lost by that: the gate keeps it until `held_until`, and the same
-    request asked again before then is written without the dialog. `None`, the default, calls
-    nothing. An `on_wait` that cannot be called is a `ValueError`, before anything is asked or
-    prepared, and so is a coroutine function, a generator function, an async generator function,
-    or an object with any of those as its `__call__`, which the pairing would call and never
-    await or iterate. A callable handing back a coroutine, a generator, an async generator or
+    it, and the approval is not lost by that: the gate keeps it until `held_until` or until KeePass
+    locks, and the same request asked again before then is written without the dialog. `None`, the
+    default, calls nothing. An `on_wait` that cannot be called is a `ValueError`, before anything is
+    asked or prepared, and so is a coroutine function, a generator function, an async generator
+    function, or an object with any of those as its `__call__`, which the pairing would call and
+    never await or iterate. A callable handing back a coroutine, a generator, an async generator or
     another awaitable all the same is a `TypeError` at the wait it was called for, in place of
     that wait, with the refusal as its `__context__`.
 
@@ -244,7 +271,15 @@ def pair(
     `prepare` finds it out first, when a refusal has cost nothing, and holds the four files open
     across every attempt, so the write goes through handles already granted; a pairing that does
     not complete takes away again whatever files opening created. `allow_shared_directory` is
-    passed to it, and accepts a directory other accounts can reach; see `prepare`.
+    passed to it, and accepts a directory other accounts can reach; see `prepare`. The directory
+    is held for the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`.
+    A write that fails all the same is a `StorageError` naming the certificate the gate admits, and
+    an identity there before is written back, or named as well where that fails too. An interrupt
+    in the middle of the write is raised as it came, once the identity there before is written back.
+
+    **An identity already there is written over once the operator approves**, and with it the only
+    key of its certificate, which the gate may still admit. `load` tells whether there is one, and
+    its `admission_key` is what the operator finds that certificate by.
 
     **`key_password` stores the client's key encrypted under it**: the password, as text or
     bytes, or a callable returning it, which is asked once and before the hello, since a password
@@ -277,6 +312,7 @@ def pair(
     key_password_limit(key_password)
 
     with prepare(where, allow_shared_directory=allow_shared_directory) as prepared:
+        replaced, before = stored_key(where), _whole(where)
         # Last, once nothing else can be refused before the hello, the directory among them,
         # because a callable may be asking a person.
         password = None if key_password is None else key_secret(key_password)
@@ -304,4 +340,67 @@ def pair(
 
                 raise
 
-            return prepared.save(port, bundle, key_password=password)
+            fresh = contents(port, bundle, password)
+            try:
+                prepared.write(fresh)
+                return load(where)
+            except BaseException as error:
+                # Ctrl+C between two of the files among them, which is raised as it came.
+                whole = prepared._written
+                back = False
+                if before is not None and not whole:
+                    with contextlib.suppress(StorageError):
+                        prepared.write(before)
+                    back = _whole(where) == before
+
+                if not isinstance(error, StorageError):
+                    raise
+
+                raise _unstored(where, fresh, error, replaced, whole=whole, back=back) from error
+
+
+def _whole(where: Path) -> dict[str, bytes] | None:
+    """The four files in a directory, or `None` where they do not load as an identity."""
+    with contextlib.suppress(StorageError, OSError):
+        load(where)
+        return {name: (where / name).read_bytes() for name in FILES}
+
+    return None
+
+
+def _unstored(
+    where: Path,
+    fresh: dict[str, bytes],
+    error: StorageError,
+    replaced: str | None,
+    *,
+    whole: bool,
+    back: bool,
+) -> StorageError:
+    """The refusal of an identity that would not store, which the gate admits by then.
+
+    `replaced` is the admission key of the identity that was there, which `back` states is in place
+    again. Its only key is gone with any of the four files written over otherwise.
+    """
+    if replaced is None:
+        former = ""
+    elif back:
+        former = f". The identity there before, admission key {replaced}, is in place again"
+    else:
+        former = (
+            f". The identity there before, admission key {replaced}, was written over, and the "
+            "gate may still admit it: the operator takes its certificate away on the clients page"
+        )
+    if whole:
+        return StorageError(
+            f"the pairing is done and its identity is stored in {where}, and then: {error}. Open "
+            f"it to go on, rather than pairing again{former}"
+        )
+
+    key = admission_key_of(x509.load_pem_x509_certificate(fresh[IDENTITY_FILE]))
+    return StorageError(
+        f"the pairing was approved and its identity could not be stored: {error}. The gate admits "
+        "the certificate all the same, and the invitation is spent. Have the operator take the "
+        "certificate away on the KPG tab's clients page, where the tooltip of its row shows its "
+        f"admission key, {key}, and pair again with another invitation{former}"
+    )

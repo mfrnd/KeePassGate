@@ -15,21 +15,23 @@ the context of the entry it came from, as KeePass does, so a reference to a refe
 too, as far as KeePass follows it.
 
 **What it refuses, with `Unresolved`.** A reference that searches by anything but a whole
-identifier: KeePass takes the first match in the whole database, and a search through the gate
-would see only what this client may list, so the two could answer with different secrets. A
-reference to an entry this client cannot read, since the gate answers one that is not there, one in
-the recycle bin, which the API does not serve though KeePass follows a reference into it, and one
-it may not reach alike. Every other placeholder KeePass replaces, from `{UUID}` to `{CMD:...}`,
-listed in `REFUSED`, and one of those an earlier replacement made, which KeePass replaces or
-leaves as text by where in its own order the placeholder's step falls. References that go round in
-a circle or further than KeePass follows, where KeePass gives up at the deepest level and answers
-that value as empty, keeping the text around it: this refuses the whole value rather than give
-that. And a value that takes more work than `COMPILES` and `CHARACTERS` allow, which KeePass
-would go on with. **And what it refuses with `AmbiguousName`**: a placeholder whose name matches
-a field only when letters beyond ASCII are compared without their case, which is a comparison
-KeePass makes its own way, and a standard string the entry holds under no name spelled exactly
-so while it holds a name beyond ASCII or with a null in it, which KeePass's collation may read as
-that string. A value it may not read, behind a reference or a placeholder, raises `Withheld`.
+identifier: KeePass takes the first match in the whole database, and a search through the gate would
+see only what this client may list, so the two could answer with different secrets. A reference
+whose identifier an earlier replacement put there, since a value would then be sent to the gate as
+the name of an entry. A reference to an entry this client cannot read, since the gate answers one
+that is not there, one in the recycle bin or in a group that was the bin, which the API does not
+serve though KeePass follows a reference into both, and one it may not reach alike. Every other
+placeholder KeePass replaces, from `{UUID}` to `{CMD:...}`, listed in `REFUSED`, and one of those an
+earlier replacement made, which KeePass replaces or leaves as text by where in its own order the
+placeholder's step falls. References that go round in a circle or further than KeePass follows,
+where KeePass gives up at the deepest level and answers that value as empty, keeping the text around
+it: this refuses the whole value rather than give that. And a value that takes more work than
+`SECONDS` and `CHARACTERS` allow, which KeePass would go on with. **And what it refuses with
+`AmbiguousName`**: a placeholder whose name matches a field only when letters beyond ASCII are
+compared without their case, which is a comparison KeePass makes its own way, and a standard string
+the entry holds under no name spelled exactly so while it holds a name beyond ASCII or with a null
+in it, which KeePass's collation may read as that string. A value it may not read, behind a
+reference or a placeholder, raises `Withheld`.
 
 **What it leaves as it is.** Braces that name nothing KeePass knows, which are ordinary in a
 generated password, and a reference too malformed for KeePass to read, both as KeePass leaves them.
@@ -48,7 +50,8 @@ make a placeholder out of the text around it.
 from __future__ import annotations
 
 import string
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from . import transport
@@ -74,16 +77,16 @@ DEPTH = 12
 #: the ones it skips; one after them is left as text there, and so here.
 REFERENCES = 20
 
-#: How many values one value may take compiling, its own included: a placeholder or a reference
-#: is compiled again each time it is found, as KeePass compiles it, so strings that name each
-#: other in wide layers inside `DEPTH` take as many compilations as there are paths through them,
-#: and a few hundred characters held 34 strings for 37 seconds. Past this, `Unresolved`, which
-#: KeePass would not raise: no value a person wrote needs a thousand.
-COMPILES = 1000
+#: The seconds of this thread's processor time one resolution may take, every string of an
+#: entry together. Strings that name each other in wide layers inside `DEPTH` are compiled once for
+#: every path through them, and every compilation looks for every name its entry holds, so a few
+#: hundred characters can take hours. Past this, `Unresolved`, which KeePass would not raise.
+#: Processor time, since a wait for the gate or for the operator is no work of this client's.
+SECONDS = 5.0
 
-#: How many characters the values a value is made of may come to, counted as each is compiled,
-#: for strings few enough to stay inside `COMPILES` that are long: a note of 1 MiB named twenty
-#: times. Past this, `Unresolved` as well.
+#: The characters the values of one resolution may come to, counted as each is compiled, so a
+#: string named by another counts again there: a note of 1 MiB named twenty times. This is what
+#: bounds the memory a resolution takes. Past it, `Unresolved` as well.
 CHARACTERS = 4 * 1024 * 1024
 
 #: What each letter of a reference asks for, which `I`, the entry's identifier, completes.
@@ -93,14 +96,16 @@ WANTED = {"T": TITLE, "U": USERNAME, "P": PASSWORD, "A": URL, "N": NOTES}
 # cspell:ignore APPDIR DIRSEP DOCDIR GOOGLECHROME GROUPPATH HMACOTP INTERNETEXPLORER PICKCHARS
 # cspell:ignore PICKPASSWORDCHARS RMVSCM SELPATH TIMEOTP USERINFO
 
-#: Every placeholder KeePass 2.61.1 replaces that this does not follow, read off `SprEngine`,
+#: Every placeholder KeePass replaces that this does not follow, read off `SprEngine`,
 #: `EntryUtil` and `AppLocator`, and the start of each one that takes parameters. Some answer out
 #: of what this client cannot see: the machine KeePass runs on, its clock, its clipboard, the group
 #: selected in its window. Some act rather than answer: running a command, generating a password,
 #: showing a dialog, setting the clipboard. And the rest, an entry's identifier, the parts of its
 #: URL, its group, a comment or a text transformation, are outside what this was given to follow.
+#: A string whose name begins `KPG.` is the plugin's own, which the gate hands out to nobody.
 #: Each is refused rather than left as text KeePass would have changed.
 REFUSED = (
+    "{S:KPG.",
     "{C:",
     "{CMD:",
     "{T-CONV:",
@@ -211,6 +216,9 @@ def resolve(
     anything is resolved, whether or not the value names another entry.
 
     A value with nothing in it KeePass could replace comes back as it is, and nothing is asked.
+
+    **The result can hold a password of any entry `client` may read**, chosen by whoever may
+    change `entry`. `resolve_entry` marks such a string `protected`, which this cannot.
     """
     _limit(max_response_kilobytes)
     _fields(entry)
@@ -226,10 +234,11 @@ class Resolved:
 
     `protected` is about what went into the value as well as where it is stored: a URL holding
     `{REF:P@I:<uuid>}` comes out holding a password, and is protected here though the database
-    does not protect the URL. So is a string the database protects, whatever it names.
+    does not protect the URL. So is a string the database protects, whatever it names. Printed
+    without its value, as everything this client hands back is.
     """
 
-    value: str
+    value: str = field(repr=False)
     protected: bool
 
 
@@ -244,10 +253,10 @@ def resolve_entry(
     One moment, as KeePass compiles every string out of the one database it holds: each entry a
     reference names is read once for all of them, and `entry` never again, so no two strings, and
     no string and a reference to its own entry, answer out of two versions of one entry. Each
-    string keeps a reference cache and a budget of its own, as KeePass gives each value a context
-    of its own. A string the rule withholds is left out, as `withheld` names it, and the first
-    string that cannot be given raises, with nothing given. `max_response_kilobytes` is
-    `resolve`'s, for every entry read on the way.
+    string keeps a reference cache of its own, as KeePass gives each value a context of its own, and
+    all of them share `SECONDS` and `CHARACTERS`. A string the rule withholds is left out, as
+    `withheld` names it, and the first string that cannot be given raises, naming that string, with
+    nothing given. `max_response_kilobytes` is `resolve`'s, for every entry read on the way.
     """
     _limit(max_response_kilobytes)
     fields = _fields(entry)
@@ -258,9 +267,14 @@ def resolve_entry(
             continue
 
         stored = fields[name]
-        value, borrowed = (
-            resolution.resolved(stored, entry) if _might_change(stored) else (stored, False)
-        )
+        try:
+            value, borrowed = (
+                resolution.resolved(stored, entry) if _might_change(stored) else (stored, False)
+            )
+        except (AmbiguousName, Unresolved, Withheld) as refused:
+            refused.args = (f"{name!r} cannot be given: {refused}",)
+            raise
+
         given[name] = Resolved(value, borrowed or name in entry.protected)
 
     return given
@@ -401,11 +415,10 @@ def _splice(text: str, found: list[int], length: int, value: str) -> str:
     return "".join(pieces)
 
 
-#: The reason `Unresolved` gives for a value that comes to more than `CHARACTERS`.
+#: The reason `Unresolved` gives for a resolution that goes through more than `CHARACTERS`.
 _TOO_LONG = (
-    f"this value comes to more than {CHARACTERS} characters as KeePass would give it, which "
-    "KeePass would go on making and this will not: strings that name each other can come to more "
-    "than this client can hold"
+    f"working this out goes through more than {CHARACTERS} characters, counting a string again "
+    "each time another one names it, which KeePass would go on with and this client will not"
 )
 
 
@@ -417,12 +430,12 @@ class _Resolution:
     which it puts back into every value from then on before it looks for another; it decides how
     many references a value can hold, so it is kept rather than left out. `path` is the fields being
     compiled, outermost first, which is how a circle is seen when KeePass would only run out of
-    depth. `compiles` and `characters` are the work done so far, which `COMPILES` and `CHARACTERS`
-    bound, and `protected` whether a value the database protects went in. Each is the value's own,
-    begun again by `resolved`. `read` is the resolution's, kept for every value it is asked for,
-    since one resolution is one moment: each entry a reference named, and the entry the values came
-    from, from the start, so that a reference to it is answered out of the read the caller holds.
-    `limit` is how much of its answer each of those reads takes, as the caller gave it.
+    depth, and `protected` whether a value the database protects went in. Each is the value's own,
+    begun again by `resolved`. `ends` and `characters` are the resolution's, which `SECONDS` and
+    `CHARACTERS` bound over every value it is asked for. So is `read`, since one resolution is one
+    moment: each entry a reference named, and the entry the values came from, from the start, so
+    that a reference to it is answered out of the read the caller holds. `limit` is how much of its
+    answer each of those reads takes, as the caller gave it.
     """
 
     def __init__(self, client: Entries, entry: Entry, limit: int | transport.Keep) -> None:
@@ -431,14 +444,13 @@ class _Resolution:
         self._read: dict[str, Entry] = {entry.uuid.upper(): entry}
         self._cache: list[tuple[str, str]] = []
         self._path: list[tuple[str, str]] = []
-        self._compiles = 0
+        self._ends = time.thread_time() + SECONDS
         self._characters = 0
         self._protected = False
 
     def resolved(self, value: str, entry: Entry) -> tuple[str, bool]:
         """One value as KeePass would give it, and whether a protected value went into it."""
         self._cache, self._path = [], []
-        self._compiles = self._characters = 0
         self._protected = False
         return self.compile(value, entry, 0), self._protected
 
@@ -451,26 +463,28 @@ class _Resolution:
                 "it, which this will not give as an answer"
             )
 
-        self._compiles += 1
-        if self._compiles > COMPILES:
-            raise Unresolved(
-                f"working this value out takes more than {COMPILES} compilations of the strings "
-                "and references it names, which KeePass would go through and this will not: "
-                "strings that name each other in wide layers take a compilation for every path "
-                "through them, which grows past any wait"
-            )
-
+        self._within()
         _refuse(text, REFUSED)
+        stored = text
         text = self._strings(text, entry, level)
-        _refuse(text, LATE, made=True)
-        text = self._references(text, level)
-        _refuse(text, LATE, made=True)
+        _refuse(text, LATE)
+        text = self._references(text, stored, level)
+        _refuse(text, LATE)
 
         self._characters += len(text)
         if self._characters > CHARACTERS:
             raise Unresolved(_TOO_LONG)
 
         return text
+
+    def _within(self) -> None:
+        """Refuse to go on once this resolution has taken `SECONDS`."""
+        if time.thread_time() > self._ends:
+            raise Unresolved(
+                f"working this out takes more than {SECONDS:g} seconds of processor time, which "
+                "KeePass would go on with and this client will not: strings that name each other "
+                "in wide layers take a step for every path through them"
+            )
 
     def _strings(self, text: str, entry: Entry, level: int) -> str:
         """The placeholders for the entry's own strings: `FillEntryStrings`.
@@ -485,10 +499,12 @@ class _Resolution:
 
         folded, wide = _fold(text), _wide(text)
         for name in names:
+            self._within()
             placeholder = "{" + name + "}" if name in STANDARD else "{S:" + name + "}"
             found = _present(folded, wide, placeholder)
             if found:
-                value = self._compiled(entry, name, placeholder, level)
+                spelled = text[found[0] : found[0] + len(placeholder)]
+                value = self._compiled(entry, name, spelled, level)
                 text = _splice(text, found, len(placeholder), value)
                 folded = _splice(folded, found, len(placeholder), _fold(value))
                 wide = _splice(wide, found, len(placeholder), _wide(value))
@@ -543,8 +559,11 @@ class _Resolution:
         self._protected = self._protected or name in entry.protected
         return compiled
 
-    def _references(self, text: str, level: int) -> str:
-        """The references: `FillRefPlaceholders`, with its cache, its order and its limit."""
+    def _references(self, text: str, stored: str, level: int) -> str:
+        """The references: `FillRefPlaceholders`, with its cache, its order and its limit.
+
+        `stored` is the text before anything was replaced in it, which `_follow` compares with.
+        """
         offset = 0
         for _ in range(REFERENCES):
             text = self._cached(text)
@@ -558,7 +577,7 @@ class _Resolution:
                 break
 
             reference = text[start : end + 1]
-            followed = self._follow(reference, level)
+            followed = self._follow(reference, stored, level)
             if followed is None:
                 offset = start + 1
                 continue
@@ -581,8 +600,13 @@ class _Resolution:
 
         return text
 
-    def _follow(self, reference: str, level: int) -> str | None:
-        """What a reference comes to, or `None` for one KeePass leaves as text: `FindRefTarget`."""
+    def _follow(self, reference: str, stored: str, level: int) -> str | None:
+        """The text a reference comes to, or `None` for one KeePass leaves as text: `FindRefTarget`.
+
+        **A reference a replacement completed is refused.** Its identifier can be a value, a
+        password of 32 hexadecimal digits among them, which the read would hand to the gate's
+        audit file and a refusal to a log.
+        """
         inner = reference[len("{REF:") : -1]
         if len(inner) <= 4 or inner[1] != "@" or inner[3] != ":":
             return None
@@ -606,14 +630,20 @@ class _Resolution:
                 "search every identifier in the database for it and take the first that matches"
             )
 
-        target = self._entry(search, wanted)
+        if reference not in stored:
+            raise Unresolved(
+                f"a reference asking for {wanted} names an identifier that a placeholder or "
+                "another reference put there, and the identifier would be sent to the gate and "
+                "recorded, which a value must never be: write the identifier itself"
+            )
+
+        target = self._entry(search, reference)
         if wanted == "I":
             return self.compile(target.uuid.upper(), target, level + 1)
 
-        through = "{REF:" + wanted + "@I:" + search + "}"
-        return self._compiled(target, WANTED[wanted], through, level)
+        return self._compiled(target, WANTED[wanted], reference, level)
 
-    def _entry(self, uuid: str, wanted: str) -> Entry:
+    def _entry(self, uuid: str, reference: str) -> Entry:
         """The entry a reference names, read once, or a refusal for one this client cannot read."""
         key = uuid.upper()
         if key not in self._read:
@@ -624,10 +654,10 @@ class _Resolution:
                     raise
 
                 raise Unresolved(
-                    "{REF:" + wanted + "@I:" + uuid + "} refers to an entry this client cannot "
-                    "read: it is not there, it is in the recycle bin, which the API does not "
-                    "serve though KeePass follows a reference into it, or the rules do not let "
-                    "this client reach it, which the gate answers alike"
+                    f"{reference} refers to an entry this client cannot read: it is not there, "
+                    "it is in the recycle bin or in a group that was the bin, which the API does "
+                    "not serve though KeePass follows a reference into both, or the rules do not "
+                    "let this client reach it, which the gate answers alike"
                 ) from refused
 
         return self._read[key]
@@ -654,27 +684,19 @@ def _upper(letter: str) -> str:
     return letter.upper() if letter.isascii() else letter
 
 
-def _refuse(text: str, refused: tuple[str, ...], made: bool = False) -> None:
-    """Raise for the first placeholder in the text KeePass would replace and this does not.
+def _refuse(text: str, refused: tuple[str, ...]) -> None:
+    """Raise for the first placeholder in the text that this does not follow.
 
-    `made` is for the checks after a replacement, where a placeholder may have been made by one:
-    KeePass handles each placeholder at one step of its order, and replaces one made after that
-    step no more, so whether it would is a question of where the step falls, and the refusal says
-    so rather than claiming KeePass replaces it.
+    A placeholder that takes parameters is found by its start alone, so a text that only begins
+    like one, such as `{C:` left open, is refused as well although KeePass leaves it.
     """
     folded = _fold(text)
     for placeholder in refused:
-        if _fold(placeholder) in folded:
-            named = f"{placeholder}{'' if placeholder.endswith('}') else '...}'}"
-            if made:
-                raise Unresolved(
-                    f"{named} is a placeholder this client does not follow, and it is here after "
-                    "a replacement, which may have made it: whether KeePass would still replace "
-                    "it depends on where in its own order that placeholder is handled, so this "
-                    "value cannot be given as KeePass would give it"
-                )
-
+        at = folded.find(_fold(placeholder))
+        if at >= 0:
+            spelled = text[at : at + len(placeholder)]
+            named = spelled if spelled.endswith("}") else spelled + "...}"
             raise Unresolved(
-                f"{named} is a placeholder KeePass replaces and this client does not, so this "
-                "value cannot be given as KeePass would give it"
+                f"{named} is a placeholder this client does not follow here, and KeePass may "
+                "replace it, so this value cannot be given as KeePass would give it"
             )

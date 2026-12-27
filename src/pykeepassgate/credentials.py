@@ -24,11 +24,13 @@ per guess against a password a person types.
 
 What it does do is refuse to be careless. The files are *created* with owner-only permissions
 where the platform has them, rather than created and then narrowed, a file already there is
-narrowed before anything is written into it, and the key is written once
-rather than through a temporary file that a crash could leave behind. A directory cannot be made
-that way, because `mkdir` gives its mode to the last directory alone, so each one this client
-makes is narrowed straight after it, and one that was already there keeps the mode it had.
-Nothing is written at all until the whole bundle has been read and found to be what it claims.
+narrowed before anything is written into it, and a pairing writes the key once
+rather than through a temporary file that a crash could leave behind. A renewal writes the new
+identity whole into `<dir>.renewing` and a copy of the old identity into `<dir>.retired`, and then
+writes over the four files. A directory cannot be made that way, because `mkdir` gives its mode to
+the last directory alone, so each one this client makes is narrowed straight after it, and one that
+was already there keeps the mode it had. Nothing is written at all until the whole bundle has been
+read and found to be what it claims.
 
 **The four files are opened before the exchange and written through those handles after it**, so
 nothing that could take away the right to write them, a permission or attribute changed or the
@@ -43,11 +45,15 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import errno
 import hashlib
+import importlib
 import json
 import os
 import re
 import stat
+import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -61,7 +67,7 @@ from . import sni, transport
 
 # The encryption scheme PKCS#5 names for a key under a password, named the way it names it.
 # cspell:ignore PBES
-from .errors import NotPaired, ProtocolError, StorageError
+from .errors import IdentityInUse, NotPaired, ProtocolError, StorageError
 
 IDENTITY_FILE = "identity.pem"
 AUTHORITY_FILE = "authority.pem"
@@ -70,8 +76,19 @@ DETAILS_FILE = "client.json"
 
 #: The four files an identity is, in the order they are written, so that `client.json`, which
 #: `load` reads first and refuses without, is the last thing to change. Nothing else in a directory
-#: is this client's: a renewal moves these four and leaves anything beside them where it is.
+#: is this client's: a renewal writes over these four and leaves anything beside them as it is.
 FILES = (IDENTITY_FILE, GATE_KEY_FILE, AUTHORITY_FILE, DETAILS_FILE)
+
+#: The two directories a renewal of `<dir>` keeps beside it, `<dir>.renewing` and `<dir>.retired`.
+RENEWING, RETIRED = "renewing", "retired"
+
+#: The byte a lock is taken on where a lock covers bytes rather than a file, which is Windows. Far
+#: past the end of every file here, since Windows keeps a locked byte from every other reader.
+_LOCKED_BYTE = 1 << 30
+
+#: The longest a short read of an identity and the writing of its four files wait for each other,
+#: in seconds. Either takes milliseconds, so what lasts longer is no reason to stop.
+_SHORT_WAIT = 10.0
 
 #: The reparse tags of a link on Windows, `IO_REPARSE_TAG_SYMLINK` and
 #: `IO_REPARSE_TAG_MOUNT_POINT`, which is a junction. Written out because `stat` names them only on
@@ -100,11 +117,8 @@ _DEVICES = frozenset(
 )
 
 
-def default_directory(name: str = "default") -> Path:
-    """Where credentials live when nobody says otherwise.
-
-    Per profile rather than one place, because a client that has paired with two databases holds
-    two identities and they are not interchangeable.
+def profile_name(name: str) -> str:
+    """Refuse a name no profile can have, and hand back one that can be one.
 
     **A profile is ASCII letters, digits, hyphens and underscores**, and anything else is refused
     with `ValueError` rather than joined. That keeps out everything that made a name other than
@@ -119,16 +133,14 @@ def default_directory(name: str = "default") -> Path:
     directory: a renewal of `work` keeps `work.renewing` and `work.retired`, and a profile called
     either would stand where that renewal keeps its own. Every name with a dot is kept for that,
     including whatever a later version keeps there. **Nor is a profile a device name**, `CON`,
-    `NUL`, `COM1` and the rest, which Windows reads as the device. An identity stored under a name
-    refused here before this rule is reached by naming its directory.
+    `NUL`, `COM1` and the rest, which Windows reads as the device.
     """
     if _PROFILE.fullmatch(name) is None:
         raise ValueError(
             f"profile {name!r} is not a profile's name, which is ASCII letters, digits, hyphens "
             "and underscores alone: a path is what a directory is for, and a dot names what this "
             "client keeps beside a profile, as a renewal of 'work' keeps 'work.renewing' and "
-            "'work.retired'. An identity already stored under such a name is reached by naming "
-            "its directory"
+            "'work.retired'"
         )
 
     if name.upper() in _DEVICES:
@@ -136,6 +148,20 @@ def default_directory(name: str = "default") -> Path:
             f"profile {name!r} is a name Windows reads as a device rather than a directory, which "
             "no profile is, on any platform"
         )
+
+    return name
+
+
+def default_directory(name: str = "default") -> Path:
+    """The usual place for a profile's credentials on this platform.
+
+    Per profile rather than one place, because a client that has paired with two databases holds
+    two identities and they are not interchangeable.
+
+    A name that is no profile's is refused with `ValueError`, as `profile_name` has it, and a
+    platform account with no home directory, where the usual place is under it, with `StorageError`.
+    """
+    profile_name(name)
 
     # `os.name` rather than `sys.platform`, which a type checker narrows to whichever platform it
     # happens to be running on and then calls the other branch unreachable.
@@ -146,15 +172,26 @@ def default_directory(name: str = "default") -> Path:
         # enterprise settings. A credential that identifies this client should not
         # follow the person to every machine they sign into.
         local = os.environ.get("LOCALAPPDATA")
-        base = Path(local) if local else Path.home() / "AppData" / "Local"
+        base = Path(local) if local else _home() / "AppData" / "Local"
     else:
         # A relative value is ignored, as the XDG Base Directory specification says it is to be:
         # it would name another directory from every working directory, so a `pair` run in one
         # would store what an `identity` run in another could not find.
         config = os.environ.get("XDG_CONFIG_HOME")
-        base = Path(config) if config and Path(config).is_absolute() else Path.home() / ".config"
+        base = Path(config) if config and Path(config).is_absolute() else _home() / ".config"
 
     return base / "pykeepassgate" / name
+
+
+def _home() -> Path:
+    """The home directory, or a refusal that names the way to go on without one."""
+    try:
+        return Path.home()
+    except RuntimeError:
+        raise StorageError(
+            "no home directory was found for this account, so there is no usual place for an "
+            "identity: name a directory for it, which is --directory on the command line"
+        ) from None
 
 
 @dataclass(frozen=True)
@@ -220,9 +257,8 @@ class Credentials:
         """Whether the key in `identity.pem` is stored under a password.
 
         Read off the label the key was written under, so nothing is decrypted and nobody is asked
-        for anything to say so: `save` writes a key it was given a password for as an `ENCRYPTED
-        PRIVATE KEY`, and any other as a `PRIVATE KEY`. A file holding neither holds no key this
-        client can use, which is a `StorageError` rather than an answer either way.
+        for anything to tell it, `encrypts_key`. A file holding no key is a `StorageError` rather
+        than an answer either way.
         """
         try:
             held = self.identity.read_bytes()
@@ -232,7 +268,7 @@ class Credentials:
         if encrypts_key(held):
             return True
 
-        if b"-----BEGIN PRIVATE KEY-----" in held:
+        if b"PRIVATE KEY-----" in held:
             return False
 
         raise StorageError(f"{self.identity} holds no key this client can read")
@@ -244,8 +280,8 @@ class Credentials:
         The plugin keys this client's admission record on the same digest, and its audit file
         names this certificate by it on every line, as `admissionKey`, so a person holding both can
         tell which lines are this certificate's. A renewal changes it, and `client_key` does not.
-        Read off the certificate in `identity.pem` rather than stored beside it, so it cannot
-        disagree with the certificate this client presents, `certificate_in`.
+        Read off the certificate in `identity.pem` now, `certificate_in`, which another program may
+        have renewed since a client was opened.
         """
         return admission_key_of(certificate_in(self.identity))
 
@@ -289,13 +325,26 @@ def anchors(authority: bytes) -> list[bytes]:
     ]
 
 
+def stored_key(directory: Path) -> str | None:
+    """The admission key of the certificate a directory holds, or `None` where it holds none."""
+    try:
+        return admission_key_of(certificate_in(directory / IDENTITY_FILE))
+    except StorageError:
+        return None
+
+
 def encrypts_key(identity: bytes) -> bool:
     """Whether the bytes of an `identity.pem` hold a key stored under a password, by its label.
 
     `save` writes a key it was given a password for as an `ENCRYPTED PRIVATE KEY`, so nothing is
-    decrypted to tell.
+    decrypted to tell. `openssl ec`, which a person may put a password on the key with, writes an
+    `EC PRIVATE KEY` with the password's use on a line of its own, and `ssl` opens either.
     """
-    return b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in identity
+    # cspell:ignore Proc
+    return (
+        b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in identity
+        or b"Proc-Type: 4,ENCRYPTED" in identity
+    )
 
 
 def holds_key(identity: bytes) -> bool:
@@ -336,7 +385,192 @@ def _is_key(value: object) -> TypeGuard[str]:
     )
 
 
-def forget(directory: Path) -> None:
+def beside(directory: Path, purpose: str) -> Path:
+    """A name next to this directory, for what a renewal keeps there and for the lock file.
+
+    Named from the directory as a whole path, `..` taken lexically, because an identity is opened
+    by whatever path a caller gave: `.` has no name to put a suffix on, which `with_name`
+    refused with a bare `ValueError`, and `..` named `...renewing` in the working directory,
+    inside the identity's directory rather than beside it. A root has nothing beside it at all,
+    which is a `StorageError` naming what to do instead.
+    """
+    whole = Path(os.path.normpath(directory.absolute()))
+    if not whole.name:
+        raise StorageError(
+            f"{directory} is a root, and this client keeps a lock file beside an identity's "
+            "directory and a renewal two directories, which a root has nowhere to put: keep the "
+            "identity in a directory of its own"
+        )
+
+    return whole.with_name(f"{whole.name}.{purpose}")
+
+
+def resolved(directory: Path) -> Path:
+    """The directory a path leads to, past every link, of which Windows forbids some."""
+    try:
+        return directory.resolve()
+    except OSError as error:
+        raise StorageError(f"{directory} could not be followed: {error}") from error
+
+
+@contextlib.contextmanager
+def exclusive(directory: Path, operation: str, *, writing: bool = False) -> Iterator[None]:
+    """Hold an identity's directory for one operation, or refuse with `IdentityInUse` at once.
+
+    A pairing, a renewal, a revocation and a removal each decide by what the directory holds, wait
+    for the gate and mostly for a person, and then write or remove files there. Two of them at once
+    lose the only key of a certificate the gate admits, so each holds the directory from its first
+    look to its last write. `operation` is what the refusal calls the operation it stopped.
+    `writing` is a pairing's or a renewal's, which stores a key there.
+
+    **The hold is a lock of the operating system's on `<dir>.lock`**, a file beside the
+    directory, so a crash frees it and the file on its own means nothing. The file is never
+    removed: a program waiting to lock a removed file and a program making a new file would each
+    hold a lock of its own. `<dir>.renewing` and `<dir>.retired` belong to the same identity and
+    are held by the same file.
+
+    **It excludes two threads and two clients in one process as well**, since the lock belongs to
+    the file opened here: `flock` and not `lockf`, which a process takes twice. So a second
+    operation started inside the first is refused too, and a step of the first is given
+    `held=True`, as `forget` takes it.
+
+    **An identity can be given up where no lock file can be made**, in a directory this account may
+    not write to. No pairing and no renewal starts there, since `writing` needs the lock, and so a
+    revocation and a removal have no operation to exclude and go on without it.
+
+    **Opening an identity does not take it**, so no request waits for another program's renewal,
+    `unwritten`. A directory that is not there is `NotPaired`, with no lock file made.
+    """
+    if _absent(directory):
+        raise _unpaired(directory)
+
+    path = _lock_file(directory)
+    descriptor = None
+    try:
+        descriptor = os.open(path, _OPENING | os.O_CREAT, _OWNER_ONLY)
+    except OSError as error:
+        if writing or os.path.lexists(path):
+            raise StorageError(f"{path} could not be opened: {error}") from error
+
+    if descriptor is None:
+        yield
+        return
+
+    try:
+        try:
+            free = _lock(descriptor)
+        except OSError as error:
+            raise StorageError(f"{path} could not be locked: {error}") from error
+
+        if not free:
+            raise IdentityInUse(
+                f"{directory} is in use by another pairing, renewal, revocation or removal, so "
+                f"{operation} did not start. Nothing was asked of the gate and nothing was "
+                "changed: try again once the other operation has ended"
+            )
+
+        try:
+            yield
+        finally:
+            _unlock(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _lock_file(directory: Path) -> Path:
+    """The lock file of the identity a directory belongs to, as a renewal's two directories do.
+
+    Named from the directory a path leads to, since an identity can be reached through a link as
+    well, and a lock file for each name would let two operations into one directory.
+    """
+    path = beside(resolved(directory), "lock")
+    owner = path.with_suffix("")
+    if owner.suffix in (f".{RENEWING}", f".{RETIRED}"):
+        return owner.with_suffix(".lock")
+
+    return path
+
+
+@contextlib.contextmanager
+def unwritten(directory: Path) -> Iterator[None]:
+    """Keep the four files from being written over during a short read of them.
+
+    `Prepared.write` holds the same lock, on `identity.pem` itself, for as long as it writes and no
+    longer, so an identity is opened as it was or as it became, and never as part of each. The
+    read is what names a file that will not open, so nothing is raised for one here.
+    """
+    try:
+        descriptor = os.open(
+            directory / IDENTITY_FILE, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+        )
+    except OSError:
+        yield
+        return
+
+    try:
+        with _briefly(descriptor):
+            yield
+    finally:
+        os.close(descriptor)
+
+
+@contextlib.contextmanager
+def _briefly(descriptor: int) -> Iterator[None]:
+    """Hold an open file's lock, waiting for it no longer than `_SHORT_WAIT`.
+
+    Going on without it after that, and on a file system that has no locks: a writer holds an
+    approved identity that exists nowhere else, and a reader reads what is there.
+    """
+    until = time.monotonic() + _SHORT_WAIT
+    held = False
+    with contextlib.suppress(OSError):
+        while not (held := _lock(descriptor)) and time.monotonic() < until:
+            time.sleep(0.01)
+
+    try:
+        yield
+    finally:
+        if held:
+            _unlock(descriptor)
+
+
+def _lock(descriptor: int) -> bool:
+    """Take the lock on an open file without waiting, and hand back whether it was free.
+
+    Looked up rather than imported, since each platform has one of the two modules and a type
+    checker reads both branches. `flock` belongs to the opening of the file, as the lock Windows
+    gives does, where `lockf` belongs to the process.
+    """
+    # cspell:ignore EACCES lockf EAGAIN EDEADLK NBLCK UNLCK
+    try:
+        if os.name == "nt":
+            msvcrt = importlib.import_module("msvcrt")
+            os.lseek(descriptor, _LOCKED_BYTE, os.SEEK_SET)
+            msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl = importlib.import_module("fcntl")
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        if error.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+            return False
+        raise
+
+    return True
+
+
+def _unlock(descriptor: int) -> None:
+    """Let go of a lock at once, which Windows leaves for later where the file is only closed."""
+    with contextlib.suppress(OSError):
+        if os.name == "nt":
+            msvcrt = importlib.import_module("msvcrt")
+            os.lseek(descriptor, _LOCKED_BYTE, os.SEEK_SET)
+            msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl = importlib.import_module("fcntl")
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+
+
+def forget(directory: Path, *, held: bool = False) -> None:
     """Take away what pairing or a renewal stored in a directory, and the directory if emptied.
 
     For an identity nothing can use any more, which is one whose certificate has been revoked: a
@@ -360,7 +594,20 @@ def forget(directory: Path) -> None:
     gate admits; and a removal that stopped at the first file held left the whole of an identity
     given up, which a renewal then advised putting in place. A file that would not go is a
     `StorageError` naming it, after the others are gone.
+
+    **The directory is held while the files go**, `exclusive`, so a removal while a pairing or a
+    renewal waits for the operator is refused with `IdentityInUse`. A program that revokes first
+    holds it over both, as the command line's `revoke` does, and passes `held=True` here.
     """
+    if _absent(directory):
+        return
+
+    with contextlib.nullcontext() if held else exclusive(directory, "the removal"):
+        _forget(directory)
+
+
+def _forget(directory: Path) -> None:
+    """Remove the four files of a directory `forget` holds, and the directory if that empties it."""
     unremoved: list[tuple[Path, OSError]] = []
     first = (IDENTITY_FILE, DETAILS_FILE)
     for name in (*first, *(each for each in FILES if each not in first)):
@@ -431,12 +678,14 @@ class Prepared:
 
     Leaving the `with` closes every handle and, if nothing was written by then, takes away again
     each file that opening created: a pairing that did not complete leaves no empty identity
-    behind, and a file that was already there is left exactly as it was.
+    behind, and a file that was already there is left exactly as it was. The directory is held for
+    as long, `exclusive`, so those files are this pairing's own.
     """
 
     def __init__(self, directory: Path) -> None:
         """Hold nothing yet: `prepare` opens the files, and closes them again on a refusal."""
         self.directory = directory
+        self.held = contextlib.ExitStack()
         self._handles: dict[str, int] = {}
         self._created: list[str] = []
         self._written = False
@@ -455,10 +704,13 @@ class Prepared:
         """Replace all four files, truncating each only as it is written.
 
         Not before: the handles are opened while the pairing may yet be refused, and an existing
-        identity is the working one until there is another to put in its place.
+        identity is the working one until there is another to put in its place. **Held against a
+        program opening the identity while they are written**, `unwritten`, which would otherwise
+        read a file cut short, or some of each identity.
         """
-        for name in FILES:
-            _write(self.directory / name, self._handles[name], contents[name])
+        with _briefly(self._handles[IDENTITY_FILE]):
+            for name in FILES:
+                _write(self.directory / name, self._handles[name], contents[name])
 
         # Written before the directory is flushed, so that a refusal to flush leaves the files
         # where they are rather than taking away an identity the gate has already admitted. Each
@@ -494,6 +746,7 @@ class Prepared:
                 with contextlib.suppress(OSError):
                     (self.directory / name).unlink()
         self._created.clear()
+        self.held.close()
 
     def open(self, name: str) -> None:
         """Open one file for writing without truncating it, creating it if it is not there.
@@ -552,28 +805,6 @@ def contents(
     }
 
 
-def carrying(held: dict[str, bytes], client_key: str) -> dict[str, bytes]:
-    """The four files of an identity as `held`, with `client.json` naming this client key.
-
-    For a renewal, which stores the key its answer names in the copy of the identity it renews
-    from, and the key stored before in the renewed identity when that copy cannot be made. The
-    other three files are left as they are, and so is a `client.json` that names the key already,
-    so that the files are then `held` byte for byte, and a `client.json` that does not read as an
-    object, which holds no key to correct: `load` refuses the copy as it refuses the original, and
-    a renewal that has its answer by then raises nothing of its own over it.
-    """
-    try:
-        details = json.loads(held[DETAILS_FILE].decode("utf-8"))
-    except (ValueError, RecursionError):
-        return held
-
-    if not isinstance(details, dict) or details.get("clientKey") == client_key:
-        return held
-
-    corrected = json.dumps(details | {"clientKey": client_key}, indent=2).encode("utf-8") + b"\n"
-    return held | {DETAILS_FILE: corrected}
-
-
 def load(directory: Path) -> Credentials:
     """Read back what `save` wrote.
 
@@ -586,18 +817,18 @@ def load(directory: Path) -> Credentials:
 
     **No `client.json` at all is `NotPaired`**, a `StorageError` rather than a
     `FileNotFoundError`: nothing is stored here, which is a state and not damage, and it is the
-    one a caller meets first, so it is this library's to name like every other.
+    one a caller meets first, so it is this library's to name like every other. So is a directory
+    with nothing in any of the four files, as a first pairing leaves it while it waits for the
+    operator, and after it was killed there. A directory this account may not look into is a plain
+    `StorageError`, since what it holds is not known.
 
     **Every member is held to what `save` writes**, and the text ones and the profiles are not
     converted into it: `str` makes a `null` the four letters `None`, and `tuple` spells a string
     out one character at a time, which `identity` would then show as that many profiles approved.
     """
     details_path = directory / DETAILS_FILE
-    if not details_path.exists():
-        raise NotPaired(
-            f"no paired client in {directory}: pair first, or name the profile or the directory "
-            "the pairing used"
-        )
+    if _absent(details_path) or all(_nothing(directory / name) for name in FILES):
+        raise _unpaired(directory)
 
     # `RecursionError` as well, which a file nested deeper than the decoder's stack allows raises,
     # and which is no `ValueError`.
@@ -624,8 +855,7 @@ def load(directory: Path) -> Credentials:
     if not isinstance(profiles, list) or not all(isinstance(name, str) for name in profiles):
         raise StorageError(f"{details_path} names its profiles as something other than names")
 
-    # Required like every other member: nothing was ever distributed, so there is no older
-    # `client.json` without it to read.
+    # Required like every other member, since every client writes it.
     client_key = details.get("clientKey")
     if not _is_key(client_key):
         raise StorageError(f"{details_path} names no client key this client wrote")
@@ -638,6 +868,31 @@ def load(directory: Path) -> Credentials:
         profiles=tuple(profiles),
         expires=details["expires"],
         client_key=client_key,
+    )
+
+
+def _absent(path: Path) -> bool:
+    """Whether nothing is at a path, and not merely nothing this account may look at."""
+    try:
+        path.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except OSError as error:
+        raise StorageError(f"{path} will not read: {error}") from error
+
+    return False
+
+
+def _nothing(path: Path) -> bool:
+    """Whether a file is not there or holds nothing."""
+    return _absent(path) or path.stat().st_size == 0
+
+
+def _unpaired(directory: Path) -> NotPaired:
+    """The refusal for a directory nothing is stored in, with what to do about it."""
+    return NotPaired(
+        f"no paired client in {directory}: pair first, or name the profile or the directory the "
+        "pairing used"
     )
 
 
@@ -717,11 +972,8 @@ def _client_key(bundle: dict[str, Any]) -> str:
 
 
 def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
-    """The text about the identity, beside the client key `_client_key` read.
-
-    The rest is the part of the bundle nothing else checks.
-    """
-    profiles = bundle.get("profiles") or []
+    """The text about the identity, beside the client key `_client_key` read, each required."""
+    profiles = bundle.get("profiles")
     if not isinstance(profiles, list) or not all(isinstance(name, str) for name in profiles):
         # `list()` over a string spells it out one character at a time, and the operator is
         # then shown six profiles nobody approved.
@@ -729,9 +981,9 @@ def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
 
     details = {
         "port": port,
-        "subject": _optional(bundle, "subject"),
-        "database": _optional(bundle, "database"),
-        "expires": _optional(bundle, "expires"),
+        "subject": _text(bundle, "subject"),
+        "database": _text(bundle, "database"),
+        "expires": _text(bundle, "expires"),
         "profiles": list(profiles),
         "clientKey": client_key,
     }
@@ -739,18 +991,12 @@ def _details(port: int, bundle: dict[str, Any], client_key: str) -> bytes:
     return json.dumps(details, indent=2).encode("utf-8") + b"\n"
 
 
-def _optional(bundle: dict[str, Any], key: str) -> str:
-    """Text the bundle may leave out, which is not the same as text it set to null.
-
-    `get` with a default fires only on absence, so a JSON `null` travels all the way to `str()`
-    and comes back as the four letters `None`.
-    """
-    value = bundle.get(key)
-    return value if isinstance(value, str) else ""
-
-
 def prepare(
-    directory: Path, allow_shared_directory: bool = False, *, beside: bool = False
+    directory: Path,
+    allow_shared_directory: bool = False,
+    *,
+    beside: bool = False,
+    held: bool = False,
 ) -> Prepared:
     """Make the directory and open the four files, so that `save` can write into them later.
 
@@ -769,6 +1015,10 @@ def prepare(
     the write that matters. Opening truncates nothing: an identity already there is left exactly
     as it was until the write, and a file that opening created is taken away again if the write
     never comes. `save` called on its own prepares for itself.
+
+    **And it holds the directory**, `exclusive`, from before the first look at what it holds until
+    it is closed, the wait for the operator included, so no other pairing, renewal, revocation or
+    removal runs there in between. `held` is for a renewal, which holds it already.
 
     **`allow_shared_directory` waives one question and only one**: whether a directory that
     already existed belongs to another account or may be written by one. It is for a caller who
@@ -794,10 +1044,43 @@ def prepare(
 
     refuse_link(directory)
 
+    # Once for nothing: a file system that refuses this refuses it again after the write, when the
+    # invitation is spent and the identity is stored whole.
+    _flush(directory)
+
+    prepared = Prepared(directory)
+    if not held:
+        prepared.held.enter_context(exclusive(directory, "the pairing", writing=True))
+
+    try:
+        _open_all(prepared, allow_shared_directory, beside)
+    except BaseException:
+        prepared.close()
+        raise
+
+    return prepared
+
+
+def _open_all(prepared: Prepared, allow_shared_directory: bool, beside: bool) -> None:
+    """Check the directory `prepare` holds, and open the four files in it."""
+    directory = prepared.directory
+
+    if beside or not allow_shared_directory:
+        refuse_shared(directory, beside)
+
+    for name in FILES:
+        _replaceable(directory / name)
+
+    for name in FILES:
+        prepared.open(name)
+
+
+def refuse_shared(directory: Path, beside: bool) -> None:
+    """Refuse a directory another account owns or may write to, where the platform can tell."""
     # Looked up rather than named: Windows has no `geteuid`, and a type checker told which
     # platform it runs on calls a branch on `os.name` unreachable or its call undefined.
     me = getattr(os, "geteuid", None)
-    if me is not None and (beside or not allow_shared_directory):
+    if me is not None:
         status = directory.stat()
         reason = _shared(status.st_mode, status.st_uid, me())
         if reason and beside:
@@ -812,19 +1095,6 @@ def prepare(
                 f"{directory} cannot hold credentials: {reason}. If that is intended, "
                 "allow_shared_directory, or --allow-shared-directory on pair or renew, accepts it"
             )
-
-    for name in FILES:
-        _replaceable(directory / name)
-
-    prepared = Prepared(directory)
-    try:
-        for name in FILES:
-            prepared.open(name)
-    except BaseException:
-        prepared.close()
-        raise
-
-    return prepared
 
 
 def refuse_link(path: Path) -> None:
@@ -854,7 +1124,8 @@ def write_owner_only(path: Path, content: bytes) -> None:
     `Prepared.open` does, and narrows a file already there through the handle before anything is
     written into it. On Windows the mode means nothing and the file takes its directory's ACL, as
     the identity's files do. A file already there is held to what `_held_to` asks of such a file. A
-    failure is a `StorageError` naming the path.
+    failure is a `StorageError` naming the path, and a write that fails takes away again a file
+    this made, while the content of a file already there is gone by then.
     """
     try:
         try:
@@ -867,10 +1138,16 @@ def write_owner_only(path: Path, content: bytes) -> None:
         raise StorageError(f"{path} could not be opened for writing: {error}") from error
 
     try:
-        _held_to(path, descriptor, existed)
-        _write(path, descriptor, content)
-    finally:
-        os.close(descriptor)
+        try:
+            _held_to(path, descriptor, existed)
+            _write(path, descriptor, content)
+        finally:
+            os.close(descriptor)
+    except BaseException:
+        if not existed:
+            with contextlib.suppress(OSError):
+                path.unlink()
+        raise
 
 
 #: How a file this client writes a key into is opened: for writing, never through a symbolic link
@@ -1040,8 +1317,9 @@ def _write(path: Path, descriptor: int, content: bytes) -> None:
     cache, because a renewal takes the other copies of an identity away once it has written this
     copy, and gives the old certificate up on the gate: written and not flushed, a power loss
     straight after a renewal that reported success could leave the identity's files empty with
-    neither copy left and the old certificate revoked. That is the file's data: its name is the
-    directory's, which `Prepared.write` flushes once all four are written.
+    neither copy left and the old certificate revoked. On macOS the flush reaches the drive and not
+    past the drive's own cache. That is the file's data: its name is the directory's, which
+    `Prepared.write` flushes once all four are written.
     """
     _own(path, _OWNER_ONLY, descriptor)
 
@@ -1059,10 +1337,10 @@ def _write(path: Path, descriptor: int, content: bytes) -> None:
 def _own(path: Path, mode: int, descriptor: int | None = None) -> None:
     """Narrow what a platform with permissions will honor.
 
-    Suppressed on Windows only, where the inherited ACL is what actually decides and a
-    `chmod` means almost nothing either way. Everywhere else a refusal means the key is
-    still readable by whoever could read it before, which is the one thing this function
-    exists to prevent, so it is reported rather than swallowed.
+    Suppressed on Windows only, where the ACL decides, which `_make` gives a directory of its own
+    and every file inherits, and a `chmod` means almost nothing either way. Everywhere else a
+    refusal means the key is still readable by whoever could read it before, which is the one thing
+    this function exists to prevent, so it is reported rather than swallowed.
     """
     if os.name == "nt":
         with contextlib.suppress(OSError):

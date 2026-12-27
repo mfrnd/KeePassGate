@@ -16,9 +16,10 @@ from typing import Any
 
 import pytest
 from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import Encoding
 
-from pykeepassgate import credentials
+from pykeepassgate import credentials, transport
 from pykeepassgate.client import GateClient
 from pykeepassgate.errors import NotPaired, ProtocolError, StorageError
 from pykeepassgate.testing import Issued
@@ -63,6 +64,31 @@ def test_whether_the_key_is_under_a_password_is_read_off_its_label(
 
     assert plain.key_encrypted is False
     assert kept.key_encrypted is True
+
+
+@pytest.mark.parametrize("password", [None, b"not-a-real-one"])
+def test_a_key_openssl_wrote_in_its_older_form_is_read_as_every_request_reads_it(
+    tmp_path: Path, bundle: dict[str, Any], password: bytes | None
+) -> None:
+    # `openssl ec` puts a password on a key in this form, and `ssl` opens it, so `identity` called
+    # a key unreadable that every other command worked with.
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    held = stored.identity.read_bytes()
+    key = serialization.load_pem_private_key(held, password=None)
+    stored.identity.write_bytes(
+        held[: held.index(b"-----BEGIN PRIVATE KEY-----")]
+        + key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.TraditionalOpenSSL,
+            serialization.NoEncryption()
+            if password is None
+            else serialization.BestAvailableEncryption(password),
+        )
+    )
+
+    assert stored.key_encrypted is (password is not None)
+    assert credentials.holds_key(stored.identity.read_bytes())
+    transport.paired_context(stored.authority, stored.identity, lambda: password or b"")
 
 
 def test_an_identity_holding_no_key_is_neither_encrypted_nor_not(
@@ -188,6 +214,44 @@ def test_loading_from_nowhere_says_where_it_looked(tmp_path: Path) -> None:
         credentials.load(tmp_path / "nothing")
 
     assert str(tmp_path / "nothing") in str(refused.value)
+
+
+def test_a_pairing_killed_while_it_waited_leaves_nothing_paired(
+    tmp_path: Path, bundle: dict[str, Any]
+) -> None:
+    # The four files are made before the gate is asked, and a killed process takes none away. Read
+    # as damage, a program that pairs on `NotPaired` never did.
+    where = tmp_path / "kept"
+    where.mkdir()
+    for name in credentials.FILES:
+        (where / name).touch()
+
+    with pytest.raises(NotPaired, match="pair first"):
+        credentials.load(where)
+
+    credentials.save(where, 45678, bundle)
+    (where / credentials.DETAILS_FILE).write_bytes(b"")
+    with pytest.raises(StorageError, match="will not read") as damaged:
+        credentials.load(where)
+    assert not isinstance(damaged.value, NotPaired), "an identity beside it is damage"
+
+
+def test_a_directory_this_account_may_not_look_into_is_not_called_unpaired(
+    tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stored = credentials.save(tmp_path / "kept", 45678, bundle)
+    status = Path.stat
+
+    def refusing(self: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if self.parent == stored.directory:
+            raise PermissionError(13, "not for this account", str(self))
+        return status(self, follow_symlinks=follow_symlinks)
+
+    monkeypatch.setattr(Path, "stat", refusing)
+
+    with pytest.raises(StorageError, match="not for this account") as refused:
+        credentials.load(stored.directory)
+    assert not isinstance(refused.value, NotPaired)
 
 
 def test_nothing_stored_is_this_librarys_to_name_and_nobody_elses(tmp_path: Path) -> None:
@@ -409,9 +473,10 @@ def test_the_names_a_save_creates_are_flushed_with_the_directories_holding_them(
     stored = credentials.save(tmp_path / "made" / "kept", 45678, bundle)
 
     # Each directory made into the one above it while it is prepared, and the identity's own
-    # once its four files are in it.
+    # then as well, to learn whether it can be, and once its four files are in it.
     made = [node(tmp_path / "made"), node(tmp_path)]
-    expected = ["file"] * 4 if os.name == "nt" else [*made, *["file"] * 4, node(stored.directory)]
+    kept = node(stored.directory)
+    expected = ["file"] * 4 if os.name == "nt" else [*made, kept, *["file"] * 4, kept]
     assert flushed == expected
 
 
@@ -430,6 +495,45 @@ def test_a_directory_that_cannot_be_flushed_is_refused_in_this_librarys_terms(
 
     with pytest.raises(StorageError, match="could not be flushed to the disk"):
         credentials.save(tmp_path / "kept", 45678, bundle)
+
+
+def test_a_directory_already_there_that_cannot_be_flushed_is_refused_before_it_is_opened(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Only a directory made for the pairing was flushed before the gate was asked, so one already
+    # there was refused once the invitation was spent and the identity stored whole.
+    where = tmp_path / "kept"
+    where.mkdir()
+
+    def refusing(directory: Path) -> None:
+        raise StorageError(f"{directory} could not be flushed to the disk: refused")
+
+    monkeypatch.setattr(credentials, "_flush", refusing)
+
+    with pytest.raises(StorageError, match="could not be flushed"):
+        credentials.prepare(where)
+    assert list(where.iterdir()) == []
+
+
+@pytest.mark.parametrize("existed", [False, True])
+def test_a_write_that_fails_leaves_no_part_of_a_secret_in_a_file_it_made(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existed: bool
+) -> None:
+    path = tmp_path / "fetched.bin"
+    if existed:
+        path.write_bytes(b"what was there")
+    real = os.write
+
+    def full(descriptor: int, content: bytes) -> int:
+        if len(content) < 100:
+            raise OSError("no space")
+        return real(descriptor, content[:50])
+
+    monkeypatch.setattr(os, "write", full)
+
+    with pytest.raises(StorageError, match="no space"):
+        credentials.write_owner_only(path, bytes(100))
+    assert path.exists() is existed
 
 
 #: What a member of a damaged bundle is given to mean that it is taken out rather than replaced.
@@ -589,14 +693,17 @@ def test_a_first_pairing_that_is_refused_leaves_no_orphaned_key(
     assert not where.exists() or list(where.iterdir()) == []
 
 
-def test_a_null_where_text_was_expected_is_stored_as_nothing(
-    tmp_path: Path, bundle: dict[str, Any]
+@pytest.mark.parametrize(
+    ("member", "empty"),
+    [("subject", None), ("database", None), ("expires", None), ("profiles", None), ("expires", "")],
+)
+def test_a_bundle_that_leaves_a_required_member_empty_is_refused(
+    tmp_path: Path, bundle: dict[str, Any], member: str, empty: str | None
 ) -> None:
-    # `get(key, "")` fires only on absence, so a JSON null used to reach `str()` and come back as
-    # the four letters `None`.
-    bundle["subject"] = None
+    bundle[member] = empty
 
-    assert credentials.save(tmp_path / "kept", 45678, bundle).subject == ""
+    with pytest.raises(ProtocolError, match=member):
+        credentials.save(tmp_path / "kept", 45678, bundle)
 
 
 def test_the_authority_is_written_as_the_certificate_it_parsed(

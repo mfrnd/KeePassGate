@@ -227,6 +227,24 @@ class TestParsing:
         with pytest.raises(ProtocolError, match="not a content length"):
             transport._parse(raw)
 
+    @pytest.mark.parametrize(
+        ("head", "refusal"),
+        [
+            ("Content-Length: 1", "past its own content length"),
+            ("Content-Length: 2\r\nContent-Length: 2", "more than once"),
+            ("Content-Length : 2", "white space"),
+            ("X-Invented: a\r\n Content-Length: 2", "white space"),
+            ("Transfer-Encoding : chunked", "white space"),
+        ],
+        ids=["a longer body", "two lengths", "a spaced name", "a folded line", "a spaced coding"],
+    )
+    def test_an_answer_two_readers_could_frame_differently_is_refused(
+        self, head: str, refusal: str
+    ) -> None:
+        # The plugin writes none of these. The peer of a pairing is not verified yet, and could.
+        with pytest.raises(ProtocolError, match=refusal):
+            transport._parse(f"HTTP/1.1 200 OK\r\n{head}\r\n\r\n{{}}".encode())
+
 
 class TestParsingChunks:
     """A body in chunks is what its chunks hold, and nothing short of the grammar is read."""
@@ -921,6 +939,7 @@ class TestWhatThisClientWillNotSend:
             ("/a b", "request line cannot"),
             ("/a?b c", "request line cannot"),
             ("/a%zz", "does not begin an escape"),
+            ("/a%2G", "does not begin an escape"),
             ("/a%4", "does not begin an escape"),
             ("/a%", "does not begin an escape"),
         ],
@@ -928,6 +947,7 @@ class TestWhatThisClientWillNotSend:
             "a control", "DEL", "a quote", "a hash", "an angle", "a brace", "a bar", "a backslash",
             "a space", "a space in the query",
             "a percent that begins no escape, before no hex digit",
+            "a percent that begins no escape, before a hex digit and a letter that is none",
             "a percent that begins no escape, before one hex digit",
             "a percent that begins no escape, at the end",
         ],
@@ -979,20 +999,27 @@ class TestTheAnswerIsFramedRatherThanEnded:
         ) as connection, pytest.raises(TransportError, match="short of its own content length"):
             connection.send("GET", "/gate/whoami")
 
-    def test_an_answer_that_declares_no_length_is_taken_as_it_stands(
+    def test_an_answer_that_declares_no_length_is_taken_from_a_head_alone(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
-        # What an answer to a HEAD looks like. RFC 9110 section 9.3.2 permits the missing length,
-        # and the gate serves HEAD everywhere it serves GET, so refusing this would refuse half
-        # the routes there are.
+        # RFC 9110 section 9.3.2 permits the missing length on the answer to a HEAD, which has no
+        # body. A GET answered so could be cut short anywhere and read as whole.
         gate.declare = ""
-        gate.handler = lambda path, body, client: (200, '{"ok": true}')
+        gate.handler = lambda path, body, client: (200, "")
         context = transport.paired_context(authority.pem, client_certificate.pem)
 
         with transport.connect(
             gate.port, context, "abc.def.kpg", connection_timeout=PEER_TIMEOUT
         ) as connection:
-            assert connection.send("GET", "/gate/whoami").body == '{"ok": true}'
+            assert connection.send("HEAD", "/gate/whoami").status == 200
+
+        with (
+            transport.connect(
+                gate.port, context, "abc.def.kpg", connection_timeout=PEER_TIMEOUT
+            ) as connection,
+            pytest.raises(ProtocolError, match="does not state how long it is"),
+        ):
+            connection.send("GET", "/gate/whoami")
 
     def test_a_length_that_is_not_a_number_is_refused(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
@@ -1196,6 +1223,32 @@ class TestAWaitOnThePeer:
             released.set()
 
         assert not answered_first, "the interrupt was taken only once the peer had answered"
+
+    @pytest.mark.parametrize("interrupted", [True, False])
+    def test_a_handshake_never_answered_ends_with_an_interrupt_or_its_timeout(
+        self, authority: Authority, client_certificate: Issued, interrupted: bool
+    ) -> None:
+        # A peer that takes the connection and stays silent held a Ctrl+C for the whole timeout,
+        # six minutes of it for a pairing.
+        context = transport.paired_context(authority.pem, client_certificate.pem)
+        timer = threading.Timer(0.3, _thread.interrupt_main)
+
+        with socket.create_server(("127.0.0.1", 0)) as silent:
+            started = time.monotonic()
+            if interrupted:
+                timer.start()
+            with pytest.raises(KeyboardInterrupt if interrupted else TransportError), (
+                transport.connect(
+                    silent.getsockname()[1],
+                    context,
+                    "abc.def.kpg",
+                    connection_timeout=10.0 if interrupted else 1.5,
+                )
+            ):
+                pass
+            waited = time.monotonic() - started
+
+        assert waited < 5.0 if interrupted else waited >= 1.4
 
     def test_a_read_still_waits_out_its_whole_timeout(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
@@ -1740,6 +1793,18 @@ class TestTheCallbackBeforeAWait:
         assert waited == [2.0]
         assert untouched(made)
 
+    @pytest.mark.parametrize(("left", "waits"), [(2.0, True), (1.9, False)])
+    def test_an_approval_is_waited_for_only_while_it_is_held_as_long_as_the_wait(
+        self, monkeypatch: pytest.MonkeyPatch, waited: list[float], left: float, waits: bool
+    ) -> None:
+        # Asked about after its moment, it is gone and the operator is asked again.
+        moment = transport.now()
+        monkeypatch.setattr(transport, "now", lambda: moment)
+        held = GateBusy("busy", 2.0, moment + dt.timedelta(seconds=left))
+
+        assert transport.Retry(held=10.0).waited(held) is waits
+        assert waited == ([2.0] if waits else [])
+
     def test_an_approval_held_is_announced_once_for_each_wait_whichever_budget_spends_it(
         self, waited: list[float]
     ) -> None:
@@ -1859,12 +1924,16 @@ class TestASettingThatCannotWork:
         with pytest.raises(ValueError, match="port"):
             transport.port_number(port)
 
-    @pytest.mark.parametrize("seconds", [0, 0.0, -1.0, math.nan, math.inf, -math.inf, True])
+    @pytest.mark.parametrize("seconds", [0, 0.0, -1.0, math.nan, math.inf, -math.inf, True, 1e10])
     def test_a_socket_timeout_that_bounds_no_wait(self, seconds: Any) -> None:
         # Zero dialed non-blocking and read as nothing listening; the rest left `socket` as a
         # `ValueError` or an `OverflowError` from inside the call.
         with pytest.raises(ValueError, match="connection_timeout"):
             transport.connection_limit(seconds)
+
+    def test_the_longest_socket_timeout_is_one_a_socket_takes(self) -> None:
+        with socket.socket() as taking:
+            taking.settimeout(transport.connection_limit(transport.LONGEST_CONNECTION_TIMEOUT))
 
     @pytest.mark.parametrize("seconds", [-1.0, math.nan, math.inf, -math.inf, True])
     def test_a_budget_that_cannot_be_spent(self, seconds: Any) -> None:

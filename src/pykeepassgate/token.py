@@ -5,8 +5,8 @@ It is written as base64url without padding, so it survives being pasted into a U
 configuration file or a chat window without anything quoting it. That alphabet is RFC 4648
 section 5, and the padding it omits is section 3.2. https://www.rfc-editor.org/rfc/rfc4648#section-5
 
-The plugin only ever encodes and this only ever decodes, so `encode` exists here to be tested
-against `decode` rather than because a client needs it.
+The plugin writes tokens and this reads them. `encode` is here because `decode` writes a token again
+to refuse any spelling but the plugin's.
 """
 
 from __future__ import annotations
