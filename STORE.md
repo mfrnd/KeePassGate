@@ -6363,11 +6363,12 @@ letter where nothing arrives, so that every change that waits for OK has a row; 
 refuses, that row is Refused, struck through, as any row the node does not name.
 
 **Enter and Escape are the dialog's OK and Cancel** wherever the table holds the keyboard and
-no picker is open, as on every other page of the dialog, and a picker's own while the picker
-is open. **The columns keep their widths for the life of the dialog**: the profile's column
-leaves the room of the vertical scroll bar whether or not the bar shows, the Permissions column
-is as wide as a mask whether or not a row shows a mask, the State column as its longest word,
-and the last column as its bin or its X. **The panel has a name of its own** for UI automation,
+no picker is open, as on every other page of the dialog and on the lists of the settings
+dialog's KPG tab, and a picker's own while the picker is open. **The columns keep their widths
+for the life of the dialog**: the profile's column leaves the room of the vertical scroll bar
+whether or not the bar shows, the Permissions column is as wide as a mask whether or not a row
+shows a mask, the State column as its longest word, and the last column as its bin or its X. **The
+panel has a name of its own** for UI automation,
 and the box's accessible object answers the box's whole tooltip as its help; UI automation's
 own proxy for a Windows button reads the tooltip's window instead, cut after 127 characters,
 measured. **Where an OK kept some changes and left others out**, the message after the close

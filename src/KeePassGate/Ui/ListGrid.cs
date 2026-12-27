@@ -19,13 +19,16 @@ namespace KeePassGate.Ui
     /// that put its rows in another order would leave every X, every menu and every count on
     /// another row than the one it stands on.
     ///
+    /// **Enter and Escape are the dialog's OK and Cancel** wherever the keyboard stands on the
+    /// list, as on the access table of a group or an entry, `DialogGrid`.
+    ///
     /// **A page may open a menu of its own on it.** `WM_CONTEXTMENU` is what all three gestures
     /// send: the right button released over the grid, Shift and F10, and the menu key, the
     /// keyboard's with no position. Taken here rather than by giving the grid a
     /// `ContextMenuStrip`, which opens wherever the pointer is, or in the middle of the grid for
     /// the keyboard, rather than at the row the menu is about, and acts on no row at all.
     /// </remarks>
-    internal sealed class ListGrid : DataGridView
+    internal sealed class ListGrid : DialogGrid
     {
         // cspell:ignore CONTEXTMENU
         private const int ContextMenuMessage = 0x007B;

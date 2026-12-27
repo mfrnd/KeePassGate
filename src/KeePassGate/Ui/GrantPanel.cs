@@ -1056,14 +1056,8 @@ namespace KeePassGate.Ui
         /// selection is taken off again.
         ///
         /// **Enter and Escape are the dialog's**, as on every other page of the dialog, wherever
-        /// the keyboard stands on the table and no picker is open. A `DataGridView` on .NET
-        /// Framework 4.8 answers Enter on every row as its own input, a move down a row, and Escape
-        /// on its empty line as its own input as well, the end of an edit no cell here ever starts,
-        /// measured: left to the grid, Enter would never press OK, and Escape would leave the
-        /// dialog open once the empty line is pressed. Escape handed to the dialog reaches its
-        /// Cancel through the grid's own handling of a dialog key; Enter is answered as the dialog
-        /// answers Enter, its accept button pressed. A picker takes both keys before they reach
-        /// the table, `Picker.ProcessCmdKey`.
+        /// the keyboard stands on the table and no picker is open, `DialogGrid`. A picker takes both
+        /// keys before they reach the table, `Picker.ProcessCmdKey`.
         ///
         /// **The columns keep their widths for the life of the dialog.** The profile's column takes
         /// the width the others leave with the room of the vertical scroll bar kept whether or not
@@ -1071,7 +1065,7 @@ namespace KeePassGate.Ui
         /// and a column held to the longest text the column can show is as wide with that text
         /// shown as without, `HoldTo`.
         /// </remarks>
-        private sealed class Table : DataGridView
+        private sealed class Table : DialogGrid
         {
             private readonly List<Floor> _floors = new List<Floor>();
 
@@ -1174,37 +1168,6 @@ namespace KeePassGate.Ui
                         Fit();
                     }
                 });
-            }
-
-            protected override bool IsInputKey(Keys keyData)
-            {
-                return !Dialogs(keyData) && base.IsInputKey(keyData);
-            }
-
-            protected override bool ProcessDialogKey(Keys keyData)
-            {
-                if (!Dialogs(keyData) || (keyData & Keys.KeyCode) != Keys.Enter)
-                {
-                    return base.ProcessDialogKey(keyData);
-                }
-
-                // Outside any catch of this plugin's, as the dialog presses the button itself:
-                // what the button does is the dialog's.
-                var form = FindForm();
-                var accept = form == null ? null : form.AcceptButton;
-                if (accept != null)
-                {
-                    accept.PerformClick();
-                }
-
-                return true;
-            }
-
-            /// <summary>Whether a key is Enter or Escape, held with neither Alt nor Control.</summary>
-            private static bool Dialogs(Keys keyData)
-            {
-                var key = keyData & Keys.KeyCode;
-                return (keyData & (Keys.Alt | Keys.Control)) == Keys.None && (key == Keys.Enter || key == Keys.Escape);
             }
 
             /// <summary>
