@@ -9,7 +9,7 @@ which is the record a pull request's upload leaves out.
 leaves an alert dismissed when its finding goes away, noting only when, so without this the list
 would keep every suppression that ever was. Opened again, an alert whose finding is gone settles as
 fixed at once, and one whose finding stayed when its comment went is open, as it should be. A
-dismissal whose reason was reworded in the code is made again with the new one. Only
+dismissal whose reason was reworded in the code is opened again and made with the new one. Only
 dismissals this made are touched, which its comments begin with `Suppressed in code:` to mark; one
 somebody made by hand stays theirs.
 
@@ -91,6 +91,10 @@ def sync(github: Alerts, ref: str, commit: str, category: str,
                     github.change_alert(alert["number"], {"state": "open"})
                     opened.append(alert["number"])
             elif standing != comment:
+                # GitHub refuses to dismiss an alert that is dismissed already, so a reworded
+                # reason goes on one opened again first.
+                if state == "dismissed":
+                    github.change_alert(alert["number"], {"state": "open"})
                 github.change_alert(alert["number"], {"state": "dismissed",
                                                       "dismissed_reason": "won't fix",
                                                       "dismissed_comment": comment})
