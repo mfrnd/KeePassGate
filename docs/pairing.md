@@ -277,8 +277,8 @@ change Approve found, and no profile.
 
 A program that asks again after an approval was kept, as above, and finds by then that the
 profiles moved, gets the same dialog back in the same way, opening with the profiles and the
-lifetime the kept approval carries. Every other request's first dialog carries no such line, opens
-with every profile checked and takes a press on Approve at once.
+lifetime the kept approval carries. Every other request's first dialog carries no such line and opens
+with every profile checked.
 
 **KeePass's TAN wizard and its XML Replace dialog refuse the whole thing before anybody is
 disturbed**, both under Tools, open on the same database: each changes entries from inside its own
