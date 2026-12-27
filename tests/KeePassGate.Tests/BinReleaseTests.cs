@@ -377,6 +377,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = new ReleaseBinsForm(new[] { new ReleaseBinRow(FormerId, "Recycle Bin") }))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
         public void The_dialog_names_each_bin_by_its_name_and_identifier_and_releases_what_is_ticked()
         {
             var rows = new[]

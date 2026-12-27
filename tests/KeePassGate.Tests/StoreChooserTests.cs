@@ -162,6 +162,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = new StoreChooserForm(Choice(out _, out _), "Invented Vault"))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
         public void No_store_is_selected_as_the_dialog_opens_and_Keep_waits_for_a_choice()
         {
             // Both stores can be kept, and one of them is from outside: selected for the operator,

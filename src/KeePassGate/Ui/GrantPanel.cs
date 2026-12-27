@@ -206,7 +206,7 @@ namespace KeePassGate.Ui
             // up against the table. A strip rather than a margin, because a docked control is laid
             // out edge to edge and its margin is not consulted at all. The strip lends the table
             // what the table's last row lacks, `Lend`.
-            _air = new Panel { Dock = DockStyle.Bottom, Height = _band };
+            _air = new Panel { Name = GrantTab.AirName, Dock = DockStyle.Bottom, Height = _band };
 
             _grid = BuildGrid();
 

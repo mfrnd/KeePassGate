@@ -594,6 +594,15 @@ namespace KeePassGate.Tests
             return New(Timeout, "ops");
         }
 
+        [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = New(TimeSpan.FromMinutes(1), "reader", "ops"))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
         /// <summary>
         /// The dialog of this kind, counting down from this timeout, about these profiles.
         /// </summary>
