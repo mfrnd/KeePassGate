@@ -497,6 +497,30 @@ def test_the_client_asks_for_alerts_by_ref_and_changes_one(api: str) -> None:
     assert _Api.calls[1][:3] == ("PATCH", "/repos/o/r/code-scanning/alerts/9", {"state": "open"})
 
 
+@pytest.mark.parametrize(("read_back", "sent"), [("dismissed", 1), ("open", 2), (None, 2)])
+def test_an_alert_changed_by_a_request_that_failed_is_not_changed_again(
+    monkeypatch: pytest.MonkeyPatch, read_back: str | None, sent: int,
+) -> None:
+    github = review.GitHub("o/r", "secret", "http://unused")
+    monkeypatch.setattr(review, "_setback", lambda _refusal, _setbacks: None)
+    patches = []
+
+    def call(method: str, path: str, body: object = None) -> tuple[dict[str, object], None]:
+        assert path == "/code-scanning/alerts/9"
+        if method == "GET":
+            if read_back is None:
+                raise review.Refused(502, "bad gateway")
+            return {"state": read_back}, None
+        patches.append(body)
+        if len(patches) == 1:
+            raise review.Refused(502, "bad gateway")
+        return {}, None
+
+    monkeypatch.setattr(github, "_call", call)
+    github.change_alert(9, {"state": "dismissed"})
+    assert len(patches) == sent
+
+
 def test_the_client_reads_the_commit_a_branch_is_at(api: str) -> None:
     assert review.GitHub("o/r", "secret", api).head("refs/heads/master") == "abc"
     assert _Api.calls[0][:2] == ("GET", "/repos/o/r/git/ref/heads/master")
