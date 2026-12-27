@@ -28,6 +28,9 @@ namespace KeePassGate.Ui
     ///   that can be dismissed into one is a dialog that will be. Keep is an `ApproveButton`, so
     ///   no letter presses it and it never becomes the button Enter presses, which a focused
     ///   button otherwise does: a bare K on either button, or Enter on a focused Keep, kept.
+    /// - **No authority is selected as the dialog opens**, and Keep is off until one is. The order
+    ///   of the list tells nothing about which copy the clients use, so an authority selected for
+    ///   the operator could be the wrong one, a single press away from being kept.
     /// - **Only an authority that reads can be kept.** One that will not is listed, because it is
     ///   still one the database holds, and keeping another retires it.
     /// - **One copy answers.** The audit the evidence comes from is this machine's own, so copies
@@ -259,14 +262,7 @@ namespace KeePassGate.Ui
             // Escape cancels and Enter reaches nothing: keeping is a press, never a dismissal.
             CancelButton = cancel;
 
-            if (choice.Options.Count > 0)
-            {
-                Select(choice.Options[0].Fingerprint);
-            }
-            else
-            {
-                ShowSelected();
-            }
+            ShowSelected();
         }
 
         /// <summary>The digest the operator kept, or null when they did not keep one.</summary>

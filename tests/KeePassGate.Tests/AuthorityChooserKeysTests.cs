@@ -101,6 +101,9 @@ namespace KeePassGate.Tests
 
             dialog.Show();
             OffScreenForm.Pump();
+            Assert.That(ControlTree.FindByName<Button>(dialog, GateTab.KeepButtonName).Enabled, Is.False,
+                "showing the dialog selects no authority");
+            dialog.Select(choice.Options.First(option => option.CanKeep).Fingerprint);
             return dialog;
         }
 
