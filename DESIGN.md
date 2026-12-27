@@ -2071,36 +2071,36 @@ So the rules here:
   by design because it is waiting on a person rather than on the wire. Closing the socket there does
   not cancel anything: the invitation is still spent and the record still saved, and only the answer
   is lost. `GateOptions.PairingBudget` covers what a pairing waits for ahead of its write: the
-  screen, because one pairing is put to the operator at a time and a second waits as long again
-  just to get in front of them, then its turn on KeePass's thread, the dialog, the grace on it and
-  a busy KeePass settling. The write is not among them, for the reason given below.
+  screen and its turn on KeePass's thread, because one pairing is put to the operator at a time and
+  a second waits as long again just to get in front of them, then the dialog, the grace on it and a
+  busy KeePass settling. The write is not among them, for the reason given below.
 
   **A dialog that comes up late is given only what is left of that budget**, which reverses a
   decision rather than refining it. The sum used to count the dialog as two minutes and the grace,
-  while the dialog's own countdown starts when the dialog is built, and a request that waited its
-  two minutes for the screen and then for its turn, which the prompt allows two minutes and the
-  grace as well, still gave the operator the whole of their two minutes, on purpose. The worst case
-  came to 427 seconds against the 360 the connection is given, and the deadline then closed the
-  socket under the write: the invitation spent and the record saved, with no certificate handed
-  back. The operator's ruling of 2026-11-16 keeps the budget and shortens the dialog instead. Each
-  dialog is given the operator's two minutes or what is left of the budget, counted from when the
-  request arrived, less what follows the dialog as the budget adds it up, whichever is less: the
-  grace of fifteen seconds, the two a busy KeePass is given to settle, and the twenty and thirty of
-  the writer's lock and turn, sixty-seven seconds in all. The countdown on the dialog starts from
-  the shorter time, so the operator is shown how long they have. The deadline is dropped before
-  the writer's two waits, where the record is handed to the writer, so the connection outlives
-  them whatever they take; they are set aside all the same because the client counts them, and a
-  client waiting as long as the budget, as the reference client does, is then still waiting when
-  the save begins. Everything ahead of the save ends inside the six minutes, and only the save is
-  left to a longer connection timeout.
+  while the dialog's own countdown starts when the dialog is built. A request could wait two minutes
+  for the screen and then, counted afresh, two minutes and the grace for its turn, and the operator
+  was still given the whole of their two minutes after that, on purpose. The worst case came to 427
+  seconds against the 360 the connection is given, and the deadline then closed the socket under the
+  write: the invitation spent and the record saved, with no certificate handed back. The operator's
+  ruling of 2026-11-16 keeps the budget and shortens the dialog instead. Each dialog is given the
+  operator's two minutes or what is left of the budget, counted from when the request arrived, less
+  what follows the dialog as the budget adds it up, whichever is less: the grace of fifteen seconds,
+  the two a busy KeePass is given to settle, and the twenty and thirty of the writer's lock and
+  turn, sixty-seven seconds in all. The countdown on the dialog starts from the shorter time, so the
+  operator is shown how long they have. The deadline is dropped before the writer's two waits, where
+  the record is handed to the writer, so the connection outlives them whatever they take; they are
+  set aside all the same because the client counts them, and a client waiting as long as the budget,
+  as the reference client does, is then still waiting when the save begins. Everything ahead of the
+  save ends inside the six minutes, and only the save is left to a longer connection timeout.
 
   **And a dialog left less than thirty seconds is not shown**: the request is answered `503 busy`
   with nothing spent, as a request that never got the screen is. Thirty seconds is enough to read
-  the request once and press a button, which a dialog that flashed up and closed again is not. It is
-  also under the thirty-eight seconds a dialog has left when it comes up as late as the waits above
-  allow, two minutes for the screen and two minutes and the grace for the turn, so the floor never
-  turns away a request those waits alone delayed; what it turns away is a request that lost time
-  before it reached the screen as well. `GateOptionsTests` pins that relation.
+  the request once and press a button, which a dialog that flashed up and closed again is not. **The
+  waits for the screen and for the turn are a single wait**, two minutes, with the grace beyond it
+  for KeePass's thread to take the turn, so a dialog delayed by nothing else comes up within two and
+  a quarter minutes, with 158 seconds of the budget left for it, and is given the whole of its two
+  minutes. Only a request that lost time before it reached the screen as well, or whose write found
+  its approval stale, gets a shorter dialog or none. `GateOptionsTests` pins that relation.
 
   **A pairing whose write finds its approval stale puts the dialog up again inside the same
   budget**, `PAIRING.md` §311. The deadline was dropped before that write, and is taken up again

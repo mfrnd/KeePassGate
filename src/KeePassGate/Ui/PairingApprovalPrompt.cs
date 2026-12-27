@@ -54,10 +54,8 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// Enough to read the request once and press a button, which a dialog that flashed up and
-        /// closed again is not. And under what a dialog has left when it comes up as late as the
-        /// waits written down here allow, two minutes for the screen and the dialog's own time and
-        /// the grace for its turn, so that this never turns away a request those waits alone
-        /// delayed: `GateOptionsTests` pins that relation, and `DESIGN.md` §119 has the
+        /// closed again is not. A request delayed by the wait for the screen and its turn alone is
+        /// never left this little: `GateOptionsTests` pins that, and `DESIGN.md` §119 has the
         /// arithmetic.
         /// </remarks>
         public static readonly TimeSpan Shortest = TimeSpan.FromSeconds(30);

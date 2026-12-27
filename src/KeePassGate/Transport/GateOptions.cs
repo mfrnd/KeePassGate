@@ -163,20 +163,19 @@ namespace KeePassGate.Transport
         /// write drops it once more.
         ///
         /// **A dialog that comes up late is given what is left of this, not the whole of
-        /// `ApprovalTimeout`**, which reverses a decision. The dialog's countdown starts when it is
-        /// built, and a dialog that waited `ApprovalTimeout` for the screen and then
-        /// `ApprovalTimeout + PairingApprovalPrompt.Grace` for its turn on KeePass's thread used to
-        /// give the operator the whole of their time on purpose, which came to 427 seconds against
-        /// these 360. Now `PairingOptions.DialogLeft` sets aside what follows the dialog,
-        /// `PairingOptions.AfterTheDialog`: the grace, `ApprovalSettle` for a busy KeePass to
-        /// settle once the operator has approved, and `DatabaseWriter.LockTimeout +
+        /// `ApprovalTimeout`**, which reverses a decision, `DESIGN.md` §119. The dialog's countdown
+        /// starts when it is built, and `PairingOptions.DialogLeft` sets aside what follows the
+        /// dialog, `PairingOptions.AfterTheDialog`: the grace, `ApprovalSettle` for a busy KeePass
+        /// to settle once the operator has approved, and `DatabaseWriter.LockTimeout +
         /// DatabaseWriter.WriteTimeout` for the writer's lock and turn. Those two run after the
         /// deadline is dropped and are set aside all the same, so that a client waiting as long
         /// as this budget is still waiting when the save begins. The dialog is given the rest or
         /// `ApprovalTimeout`, whichever is less, and is not shown with less than
         /// `PairingApprovalPrompt.Shortest` left.
-        /// `GateOptionsTests.The_pairing_budget_outlasts_everything_a_pairing_waits_for` keeps that
-        /// floor under what a dialog still has when it comes up as late as those waits allow.
+        /// `PairingApprovalPrompt` waits `ApprovalTimeout` for the screen and the turn on KeePass's
+        /// thread together, and the grace beyond it, and
+        /// `GateOptionsTests.The_pairing_budget_outlasts_everything_a_pairing_waits_for` pins that a
+        /// dialog delayed by those alone still has the whole of `ApprovalTimeout`.
         ///
         /// **A renewal is measured against it too**, because it waits for the same things: the
         /// same screen, which it shares with every pairing, the same dialog and grace, and the same

@@ -44,19 +44,15 @@ namespace KeePassGate.Tests
                 + DatabaseWriter.LockTimeout + DatabaseWriter.WriteTimeout;
             Assert.That(pairing.AfterTheDialog, Is.EqualTo(afterTheDialog));
 
-            // How late a dialog can come up from the waits written down: the screen, which a
-            // second request waits for as long as its operator was going to be given, and then its
-            // turn on KeePass's thread, which is waited for as long again and the grace. A dialog
-            // coming up that late used to give the operator the whole of their time all the same,
-            // which came to 427 seconds against the 360 of the budget. It is given what is left
-            // now, and that has to be enough to read, or the floor would turn away a request that
-            // nothing but those waits delayed.
-            var latest = pairing.ApprovalTimeout + pairing.ApprovalTimeout + PairingApprovalPrompt.Grace;
+            // How late a dialog can come up from the waits written down: the screen and the turn on
+            // KeePass's thread, which a second request waits for as long as its operator is going
+            // to be given, and the grace. A dialog that late still has the whole of its time.
+            var latest = pairing.ApprovalTimeout + PairingApprovalPrompt.Grace;
             var leftThen = options.PairingBudget - afterTheDialog - latest;
 
-            Assert.That(leftThen, Is.GreaterThanOrEqualTo(PairingApprovalPrompt.Shortest),
-                "a dialog delayed only by the waits the budget names would never be shown, and every " +
-                "request behind another would be answered busy.");
+            Assert.That(leftThen, Is.GreaterThanOrEqualTo(pairing.ApprovalTimeout),
+                "a request behind another would be given a shorter dialog than its operator's own time.");
+            Assert.That(pairing.ApprovalTimeout, Is.GreaterThan(PairingApprovalPrompt.Shortest));
         }
 
         [Test]

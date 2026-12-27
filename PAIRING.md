@@ -154,13 +154,13 @@ to the end of the same budget, §311. A renewal refused until a date or forever 
 answer is handed to the writer, for the same reason: that answer is saved as a record is, and the
 client is answered `403 refused` once the save is over, §312.
 
-**A dialog that comes up late has less than two minutes.** Its countdown starts from what is left
-of the budget once the waits after the dialog are set aside, when that is shorter, so everything
-ahead of the save, the writer's lock and turn included, still ends inside the budget; with less
-than thirty seconds left the dialog is not shown at all, and the request is answered `503 busy`
-with nothing spent. That reverses giving every dialog its whole two minutes however late it came
-up, which took the worst case past the budget: `DESIGN.md` §119 has the arithmetic. **A dialog the
-request puts to the operator again is given what is left the same way**, §311, and nothing ahead
+**A dialog that comes up late can have less than two minutes.** Its countdown starts from what is
+left of the budget once the waits after the dialog are set aside, when that is shorter, so
+everything ahead of the save, the writer's lock and turn included, still ends inside the budget;
+with less than thirty seconds left the dialog is not shown at all, and the request is answered `503
+busy` with nothing spent. That reverses giving every dialog its whole two minutes however late it
+came up, which took the worst case past the budget: `DESIGN.md` §119 has the arithmetic. **A dialog
+the request puts to the operator again is given what is left the same way**, §311, and nothing ahead
 of a dialog is waited for past the moment the dialog could still be shown for thirty seconds, so
 that the further dialogs of a request end inside its budget too.
 
