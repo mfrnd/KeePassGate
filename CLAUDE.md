@@ -1161,11 +1161,12 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   On .NET Framework 4.8 Enter moves the current cell down a row, and Escape on the line for a
   new row ends an edit that no read only cell ever began, so on a dialog with an accept and a
   cancel button Enter never presses OK while the keyboard stands on the table, and Escape
-  leaves the dialog open once the empty line was pressed. The table of the grant editor hands
-  both keys to the dialog where no picker is open: Escape through the grid's own handling of a
-  dialog key, and Enter by pressing the accept button. `GrantPickerTests` holds it on a shown
-  form, in `Escape_after_a_press_on_the_table_presses_the_dialog_s_Cancel` and
-  `Enter_after_a_press_on_the_table_presses_the_dialog_s_OK`.
+  leaves the dialog open once the empty line was pressed. `DialogGrid`, which the table of the
+  grant editor and the lists of the KPG tab are, hands both keys to the dialog: Escape through
+  the grid's own handling of a dialog key, and Enter by pressing the accept button. While a
+  mouse button is held Escape stays the grid's, which ends the drag of a column's edge with it.
+  `GrantPickerTests` holds it on a shown form, in `Escape_after_a_press_on_the_table_presses_the_dialog_s_Cancel` and
+  `Enter_after_a_press_on_the_table_presses_the_dialog_s_OK`, and `ListGridTests` for the lists.
 - **KeePass hands an earlier version of an entry over with no parent group.** A revision read
   from the file is put into the history of its entry and given no parent, measured on KeePass
   2.62, so the entry dialog opened on it holds an entry from which nothing above can be reached:
@@ -1602,8 +1603,8 @@ the tools this branch carries.
   comment, all of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
   codes, which suppress more than they look like. `tools/suppressions.py` decides that as CodeQL
   does: it finds the comments with tree-sitter's grammar of each language and applies CodeQL's own
-  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the pinned CodeQL
-  made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
+  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the CodeQL
+  version it names made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
   `tokenize`, once both had been built: they found the same comments in every file of the
   repository and agreed with CodeQL on every vector, and this one is a third of the size, needs no
   build, and reads every branch of an `#if`, which covers whatever CodeQL reads across the two

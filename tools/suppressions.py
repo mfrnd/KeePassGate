@@ -7,9 +7,8 @@ covers, and all of them need CodeQL's answer rather than one of their own, so it
 here. Run as a script, this is the lint: it refuses every comment that is not the one spelling,
 naming the file, the line and what to write instead.
 
-**What CodeQL reads**, which is its alert-suppression query at the pinned version,
-`AlertSuppression.qll` in `shared/util`, held to what that version does by
-`tests/tools/SuppressionVectors.json`:
+**What CodeQL reads**, which is its alert-suppression query, `AlertSuppression.qll` in
+`shared/util`, held by `tests/tools/SuppressionVectors.json` to what the version named there does:
 
 - `codeql[...]` anywhere in a comment standing alone on its line covers the next line.
 - `lgtm[...]` anywhere in a comment covers the comment's own line, and the next as well when the

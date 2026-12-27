@@ -533,6 +533,53 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_OK_of_which_nothing_was_kept_tells_each_reason_in_its_own_sentence()
+        {
+            // The sentences `docs/access-control.md` gives the operator, each for the reason the
+            // write left a press, under the heading for an OK that kept nothing.
+            Seed();
+            var group = GroupUnderRoot("Fictitious");
+            Crowded(group, "reader");
+
+            using (var groupDialog = GroupDialog(group))
+            {
+                var tab = Tabs().TabFor(groupDialog);
+                Assert.That(tab.Sheet.Set("reader", ".RU....."), Is.Null);
+                Assert.That(tab.Rules.Write(tab.Sheet.Changes), Is.EqualTo(NoneKept(GrantTab.NoRoom)));
+
+                Assert.That(
+                    tab.Rules.Write(Pressed(new RowChange(RowChangeKind.Set, "not a profile", AclGrant.Of(new[] { AclVerb.Read }), null, NodeRule.None, null))),
+                    Is.EqualTo(NoneKept(GrantTab.ChangeOutOfForm)));
+
+                // The switch turned to refuse reached the store while the dialog stood.
+                var refusing = new RuleChanges(null, new SwitchChange(true, NodeRule.None, null, null));
+                Assert.That(tab.Rules.Write(refusing), Is.Null);
+                Assert.That(
+                    tab.Rules.Write(Pressed(new RowChange(RowChangeKind.Settle, "ops", AclGrant.Of(new[] { AclVerb.Read }), null, NodeRule.None, null))),
+                    Is.EqualTo(NoneKept(GrantTab.StoreChanged)));
+
+                foreach (var entry in _database.RootGroup.GetEntries(true).Where(entry => entry.Strings.ReadSafe(StoreComposer.Kind).Length > 0).ToList())
+                {
+                    entry.ParentGroup.Entries.Remove(entry);
+                }
+
+                Assert.That(
+                    tab.Rules.Write(Pressed(new RowChange(RowChangeKind.Set, "ops", AclGrant.Of(new[] { AclVerb.Read }), null, NodeRule.None, null))),
+                    Is.EqualTo(NoneKept(GrantTab.StoreUnreadable)));
+            }
+        }
+
+        private static string NoneKept(string reason)
+        {
+            return GrantTab.NoneKept + Environment.NewLine + reason;
+        }
+
+        private static RuleChanges Pressed(RowChange change)
+        {
+            return new RuleChanges(new[] { change }, null);
+        }
+
+        [Test]
         public void A_rule_whose_new_version_does_not_fit_is_told_as_not_kept_and_the_rest_is_written()
         {
             Seed();

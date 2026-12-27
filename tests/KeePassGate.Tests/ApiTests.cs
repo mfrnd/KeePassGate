@@ -2696,6 +2696,7 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(200), method + " " + path);
                 Assert.That(context.Content != null, Is.EqualTo(written), method + " " + path);
                 Assert.That(context.Json == null, Is.EqualTo(written), method + " " + path);
+                Framed(context, method, path.Replace("{group}", _group));
             }
         }
 
@@ -2726,6 +2727,7 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(200), method + " " + under);
                 Assert.That(context.Content != null, Is.EqualTo(written), method + " " + under);
                 Assert.That(context.Json == null, Is.EqualTo(written), method + " " + under);
+                Framed(context, method, "/entries/" + _entry + under);
             }
         }
 
@@ -4918,15 +4920,14 @@ namespace KeePassGate.Tests
             // every read of an entry or of a field driven from here reads its values.
             var json = context.Document();
             Declared(method, path, context.Status, json ?? string.Empty);
+            Framed(context, method, path);
 
             return new Answer(context.Status, json, context.Headers);
         }
 
-        /// <summary>
-        /// The statuses each operation declares, by its identifier, read off the document once.
-        /// </summary>
-        private static readonly Lazy<IReadOnlyDictionary<string, HashSet<string>>> Statuses =
-            new Lazy<IReadOnlyDictionary<string, HashSet<string>>>(() =>
+        /// <summary>The answers each operation declares, by its identifier, read off the document once.</summary>
+        private static readonly Lazy<IReadOnlyDictionary<string, Microsoft.OpenApi.Models.OpenApiResponses>> Answers =
+            new Lazy<IReadOnlyDictionary<string, Microsoft.OpenApi.Models.OpenApiResponses>>(() =>
             {
                 Microsoft.OpenApi.Models.OpenApiDocument document;
                 using (var stream = typeof(SpecDocument).Assembly.GetManifestResourceStream("KeePassGate.Spec.openapi.yaml"))
@@ -4937,8 +4938,32 @@ namespace KeePassGate.Tests
 
                 return document.Paths.Values
                     .SelectMany(path => path.Operations.Values)
-                    .ToDictionary(o => o.OperationId, o => new HashSet<string>(o.Responses.Keys), StringComparer.Ordinal);
+                    .ToDictionary(o => o.OperationId, o => o.Responses, StringComparer.Ordinal);
             });
+
+        /// <summary>
+        /// Fails a `get` answered `200` in another framing than the document declares for it.
+        /// </summary>
+        /// <remarks>
+        /// An answer handed over as what writes it goes out in chunks, and one handed over whole
+        /// under a length. The Python client's stand-in gate is held to the same declarations, by
+        /// `test_reference.py`, so a route that changes its framing fails on both sides.
+        /// </remarks>
+        private static void Framed(GateContext context, string method, string path)
+        {
+            if (context.Status != 200 || !string.Equals(method, "GET", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            IReadOnlyDictionary<string, string> captured;
+            var operation = Operations.Value.Single(o =>
+                string.Equals(o.Method, method, StringComparison.Ordinal) && o.Path.TryMatch(path, out captured));
+            Assert.That(
+                context.Content != null,
+                Is.EqualTo(Answers.Value[operation.OperationId]["200"].Headers.ContainsKey("Transfer-Encoding")),
+                operation.OperationId + " is answered in another framing than the document declares");
+        }
 
         /// <summary>The operations the router is built from, read once.</summary>
         private static readonly Lazy<IReadOnlyList<SpecOperation>> Operations =
@@ -4973,7 +4998,7 @@ namespace KeePassGate.Tests
             bool allowed;
             if (operation != null)
             {
-                var declared = Statuses.Value[operation.OperationId].Contains(
+                var declared = Answers.Value[operation.OperationId].ContainsKey(
                     status.ToString(CultureInfo.InvariantCulture));
                 allowed = declared || undeclaredTarget || brokenVault;
             }

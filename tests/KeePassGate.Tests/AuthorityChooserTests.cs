@@ -370,6 +370,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void No_authority_is_selected_as_the_dialog_opens_and_Keep_waits_for_a_choice()
+        {
+            var choice = Choice(null);
+            Assume.That(choice.Options.All(option => option.CanKeep), Is.True);
+            using (var dialog = new AuthorityChooserForm(choice, null))
+            {
+                var keep = Button(dialog, GateTab.KeepButtonName);
+
+                Assert.That(List(dialog, GateTab.ChooserAuthorityListName).Items.Cast<ListViewItem>().Any(row => row.Selected), Is.False);
+                Assert.That(Box(dialog, GateTab.ChooserFingerprintBoxName).Text, Is.Empty);
+                Assert.That(List(dialog, GateTab.ChooserClientListName).Items, Is.Empty);
+                Assert.That(keep.Enabled, Is.False);
+                dialog.Keep();
+                Assert.That(dialog.Chosen, Is.Null, "nothing kept");
+
+                dialog.Select(_candidates[0]);
+                Assert.That(keep.Enabled, Is.True, "an authority that can be kept is selected");
+            }
+        }
+
+        [Test]
         public void Keeping_keeps_the_selected_one()
         {
             using (var dialog = new AuthorityChooserForm(Choice(null), null))

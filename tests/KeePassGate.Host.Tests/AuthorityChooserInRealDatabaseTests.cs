@@ -25,7 +25,8 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// The dialog itself is answered by the test rather than put on a screen: what is under test
-    /// here is when it is asked, how often, and what the answer does to the database.
+    /// here is when it is asked, how often, and what the answer does to the database. The one test
+    /// that shows the windows is about a lock closing them.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -111,6 +112,58 @@ namespace KeePassGate.Host.Tests
             {
                 Assert.That(served.DatabaseId, Is.EqualTo(_candidates[0]));
                 Assert.That(served.Unavailable, Is.Null);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_lock_closes_the_window_that_asks(bool split)
+        {
+            // The windows themselves, where the tests around answer for the operator: a lock has
+            // to reach whichever stands. The deadline closes a window the lock left standing, so
+            // that a failure ends.
+            using (var database = TemporaryDatabase.New())
+            {
+                if (split)
+                {
+                    StoreSeeds.Authority(new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance));
+                    Foreign(database.Database, StoreComposer.Key("from outside"));
+                }
+                else
+                {
+                    Undecided(database);
+                }
+
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => _saves++, null, _dialogs, NullGateLog.Instance);
+                using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { database.Database }; }, writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
+                using (var timer = new System.Windows.Forms.Timer { Interval = 50 })
+                {
+                    Form shown = null;
+                    var locked = false;
+                    var left = false;
+                    var since = System.Diagnostics.Stopwatch.StartNew();
+                    timer.Tick += (sender, e) =>
+                    {
+                        shown = shown ?? Application.OpenForms.Cast<Form>().SingleOrDefault(form => form is StoreChooserForm || form is AuthorityChooserForm);
+                        if (shown != null && !locked)
+                        {
+                            locked = true;
+                            ((IApprovalScreen)chooser).Locked();
+                        }
+                        else if (since.Elapsed > TimeSpan.FromSeconds(10) && shown != null && shown.Visible)
+                        {
+                            left = true;
+                            shown.Close();
+                        }
+                    };
+                    timer.Start();
+
+                    Assert.That(chooser.Ask(database.Database), Is.Null);
+
+                    Assert.That(shown, Is.InstanceOf(split ? typeof(StoreChooserForm) : typeof(AuthorityChooserForm)));
+                    Assert.That(left, Is.False, "the lock left the window standing");
+                }
             }
         }
 

@@ -318,6 +318,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_of_the_question_of_a_day_carries_a_name()
+        {
+            using (var form = new RefuseUntilForm(Today.AddDays(1), Today.AddDays(30), Today.AddDays(7), null))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
         public void The_question_of_a_day_gives_Refuse_no_letter_a_stray_key_could_press()
         {
             using (var form = new RefuseUntilForm(Today.AddDays(1), Today.AddDays(30), Today.AddDays(7), null))

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Ui;
+using KeePassGate.Tests.Fakes;
 using NUnit.Framework;
 
 namespace KeePassGate.Tests
@@ -19,6 +20,15 @@ namespace KeePassGate.Tests
 
         /// <summary>A screen 768 pixels tall less a taskbar of 48, at 100%.</summary>
         private const int SmallestWorkingHeight = 720;
+
+        [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = new CompactForm(3120, 7940, 1144, 2402, 1230))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
 
         [Test]
         public void It_states_the_room_before_and_after_what_moves_and_what_the_compaction_rests_on()

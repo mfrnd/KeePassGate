@@ -55,9 +55,10 @@ info:
     `Content-Length`. No chunk carries an
     extension and the content no trailer. A failure once the status has gone out cannot be
     answered: the connection is closed with the last chunk never sent, so an answer is whole
-    only when its last chunk arrived. A `head` of any of them names no framing, as it names no
-    length, and no value is read for its answer. Where it carries an `ETag`, that tag is taken
-    first, and the first tag taken over a value reads that value.
+    only when its last chunk arrived. Each `get` answered so declares `Transfer-Encoding` on its
+    `200`. A `head` of any of them names no framing, as it names no length, and no value is read
+    for its answer. Where it carries an `ETag`, that tag is taken first, and the first tag taken
+    over a value reads that value.
 
     **A declared path asked for with a method it does not declare answers `405`, carrying the
     methods it does.** RFC 9110 section 15.5.6 requires that list, and it is read off this
@@ -810,6 +811,9 @@ paths:
             each of its groups followed by everything inside that group before the next, a group's
             own groups in KeePass's order. A parent always comes before its children, and a group's
             whole subtree comes together, so a client can show the tree as the groups arrive.
+          headers:
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -980,6 +984,9 @@ paths:
       responses:
         "200":
           description: The groups one level down.
+          headers:
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1066,6 +1073,9 @@ paths:
       responses:
         "200":
           description: The entries in this group.
+          headers:
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1230,6 +1240,9 @@ paths:
       responses:
         "200":
           description: The entries.
+          headers:
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1293,6 +1306,8 @@ paths:
           headers:
             ETag:
               $ref: "#/components/headers/ETag"
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1413,6 +1428,8 @@ paths:
           headers:
             ETag:
               $ref: "#/components/headers/ETag"
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1583,6 +1600,8 @@ paths:
           headers:
             ETag:
               $ref: "#/components/headers/ETag"
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1726,6 +1745,8 @@ paths:
           headers:
             ETag:
               $ref: "#/components/headers/ETag"
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -1858,6 +1879,8 @@ paths:
           headers:
             ETag:
               $ref: "#/components/headers/ETag"
+            Transfer-Encoding:
+              $ref: "#/components/headers/TransferEncoding"
           content:
             application/json:
               schema:
@@ -3158,6 +3181,16 @@ components:
       required: true
       schema:
         type: string
+
+    TransferEncoding:
+      description: |
+        `chunked`, RFC 9112 section 7.1, on the `200` of every `get` whose answer grows with what the
+        database holds, in place of a `Content-Length`. This document's own description has the
+        framing.
+      required: true
+      schema:
+        type: string
+        enum: [chunked]
 
     ETag:
       description: |

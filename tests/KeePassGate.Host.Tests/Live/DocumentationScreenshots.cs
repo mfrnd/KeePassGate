@@ -953,8 +953,8 @@ namespace KeePassGate.Host.Tests.Live
         /// authorities before KeePass opened it, and the dialog would have come up at the open. The
         /// page describes two copies synchronized, so that is what is photographed.
         ///
-        /// **This copy's authority is selected before the shutter**, rather than whichever sorts
-        /// first, because it is the one with two clients: one the audit remembers and one it does
+        /// **This copy's authority is selected before the shutter**, since the dialog opens with
+        /// none selected, and because it is the one with two clients: one the audit remembers and one it does
         /// not, which are the two things its last column says. The focus is left on the list of
         /// authorities, where it rests when the dialog opens, rather than on the box of the full
         /// fingerprint below it, where a caret would blink.

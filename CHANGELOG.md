@@ -313,9 +313,13 @@ none, since it releases both.
   at all.
 - **The window that asks which store to keep** counts the clients of the stores set aside as well,
   and shows each store's authority and its age whole.
+- **The windows that ask which store and which authority to keep open with nothing selected**, and
+  Keep can be pressed once a store or an authority is chosen. The first of the list was selected
+  before, which could be a store brought in by a merge from outside, or an authority no client uses.
 - **The tooltips of the pages and dialogs stay for 32 seconds.**
 - **The lists of the KPG tab are easier to use without a mouse.** The Tab key leaves
-  them, they follow the high contrast colors of Windows, and a screen reader is told more.
+  them, Enter on them is the dialog's OK, Space on a count opens the Assignments page at what it
+  counts, they follow the high contrast colors of Windows, and a screen reader is told more.
 - **A database that KeePass is due to lock is answered `503 locked` at once.** Programs that write
   without a pause no longer hold off the lock after global user inactivity, nor the locks that
   Windows asks for. Every save still counts as activity for **Lock workspace after KeePass
@@ -328,6 +332,8 @@ none, since it releases both.
   the character.
 - **The answer to a pairing and to a renewal lists the profiles in the order of
   `GET /gate/whoami`.**
+- **The routing document declares `Transfer-Encoding` on every read answered in chunks.** The
+  answers themselves are framed as before.
 - **A request with a length too large for any number is answered `413`**, where it was `400`.
 - **The audit names the group or entry whose rules refuse a request**, also where two copies of the
   database changed its rules apart, and `removedProfiles` names every removed profile that would

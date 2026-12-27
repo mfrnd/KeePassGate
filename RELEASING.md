@@ -88,7 +88,28 @@ builds and checks everything and publishes nothing.
 
 ## A release
 
-1. **A pull request that makes the version**: `Version` in `Directory.Build.props`, which the
+1. **Run the measurements no gate runs**, on `master`, for a minor version. Each is marked
+   explicit, so a change that breaks one stays unseen until it is run by name. From the
+   repository's root, with KeePass provided by an earlier `build.ps1`, one after another, since
+   they measure time and memory:
+
+   ```powershell
+   dotnet test tests/KeePassGate.Tests -c Release --filter FullyQualifiedName~StoredRulesCostTests
+   dotnet test tests/KeePassGate.Tests -c Release --filter FullyQualifiedName~Past_the_ceiling_a_second_reading_costs
+   dotnet test tests/KeePassGate.Host.Tests -c Release --filter FullyQualifiedName~Headroom_at_one_room_size
+   dotnet test tests/KeePassGate.Host.Tests -c Release --filter FullyQualifiedName~StoreReadingCostTests
+   ```
+
+   Each filter names a single test or fixture, because a filter that joins two leaves the explicit
+   ones out. Every run has to pass and to report a number of tests above zero, since a filter that
+   matches nothing passes as well. A failure is fixed before the version is made.
+
+   Before the same releases, `cliVersion` in `src/defaults.json` of `github/codeql-action`, at the
+   commit `codeql.yml` pins, is compared with the version `tests/tools/SuppressionVectors.json`
+   names. Where it is newer, the file is regenerated as `TESTING.md` describes, in the next step's
+   pull request.
+
+2. **A pull request that makes the version**: `Version` in `Directory.Build.props`, which the
    build writes into the routing document as well, and the version's heading in `CHANGELOG.md`,
    with the date in place of unreleased, as `## 0.1.0, 2026-10-25`, or
    `## 0.1.1, the plugin, 2026-11-02` for a patch. The gate checks it like any other, and the
@@ -127,7 +148,7 @@ builds and checks everything and publishes nothing.
      - SharpYaml from 2.1.1 to 2.1.5
    ```
 
-2. **Merge it, wait for the gate and the code scan on `master` to pass on the merge, then tag the
+3. **Merge it, wait for the gate and the code scan on `master` to pass on the merge, then tag the
    merge and push the tag**. `release gate` refuses the push until then, which pushes nothing, and
    the same push is made again once it has passed:
 
@@ -137,7 +158,7 @@ builds and checks everything and publishes nothing.
    git push origin v<version>
    ```
 
-3. **Watch the run.** It refuses a patch whose heading names another half than the half it
+4. **Watch the run.** It refuses a patch whose heading names another half than the half it
    changed, and a commit the gate or the code scan did not pass on, which `release gate` has already
    refused. A tag the workflow refuses has published nothing: delete it, locally and with
    `git push origin :refs/tags/v<version>`, which only an administrator can, past the tag ruleset,

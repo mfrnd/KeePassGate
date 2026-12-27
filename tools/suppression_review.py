@@ -767,9 +767,20 @@ class GitHub:
         return self._pages(f"/code-scanning/alerts?{query}")
 
     def change_alert(self, number: int, fields: dict[str, Any]) -> None:
-        """One alert dismissed or opened again."""
-        _patiently(partial(self._call, "PATCH", f"/code-scanning/alerts/{number}", fields),
-                   lambda: False)
+        """One alert dismissed or opened again.
+
+        GitHub refuses a state the alert has already, so a request that failed on its side is read
+        back before it is sent again.
+        """
+        alert = f"/code-scanning/alerts/{number}"
+
+        def landed() -> bool:
+            try:
+                return bool(self._call("GET", alert)[0]["state"] == fields["state"])
+            except Refused:
+                return False
+
+        _patiently(partial(self._call, "PATCH", alert, fields), landed)
 
     def head(self, ref: str) -> str:
         """The commit a ref, `refs/heads/master` for instance, is at."""

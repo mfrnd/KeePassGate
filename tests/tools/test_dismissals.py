@@ -18,6 +18,7 @@ import pytest
 
 import dismissals
 import suppressions
+from suppression_review import Refused
 
 COMMIT = "c" * 40
 CATEGORY = "/language:csharp"
@@ -32,12 +33,14 @@ def _alert(number: int, line: int, *, rule: str = "cs/a", commit: str = COMMIT,
 
 
 class FakeAlerts:
-    """Alerts by state, and every change asked for."""
+    """Alerts by state, and every change asked for, refused where GitHub refuses it."""
 
     def __init__(self, opened: list[dict[str, Any]], dismissed: list[dict[str, Any]]) -> None:
         self.by_state = {"open": opened, "dismissed": dismissed}
         self.changes: list[tuple[int, dict[str, Any]]] = []
         self.at = COMMIT
+        self.states = {alert["number"]: state for state, alerts in self.by_state.items()
+                       for alert in alerts}
 
     def head(self, ref: str) -> str:
         assert ref == "refs/heads/master"
@@ -48,6 +51,9 @@ class FakeAlerts:
         return self.by_state[state]
 
     def change_alert(self, number: int, fields: dict[str, Any]) -> None:
+        if self.states[number] == fields["state"]:
+            raise Refused(400, f"Alert is already {fields['state']}.")
+        self.states[number] = fields["state"]
         self.changes.append((number, fields))
 
 
@@ -100,7 +106,8 @@ def test_a_dismissal_still_suppressed_stays_and_one_no_longer_is_opened_again() 
 def test_a_reason_reworded_in_the_code_reaches_its_dismissal() -> None:
     github = FakeAlerts([], [_alert(1, 4, comment="Suppressed in code: as it was")])
     assert _sync(github, {("A.cs", 4, "cs/a")}, {("A.cs", 4, "cs/a"): "as it is"}) == ([1], [])
-    assert github.changes == [(1, {"state": "dismissed", "dismissed_reason": "won't fix",
+    assert github.changes == [(1, {"state": "open"}),
+                              (1, {"state": "dismissed", "dismissed_reason": "won't fix",
                                    "dismissed_comment": "Suppressed in code: as it is"})]
 
 

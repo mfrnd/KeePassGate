@@ -41,6 +41,9 @@ namespace KeePassGate.Ui
         /// <summary>Whatever is wrong, if anything is. Never a rule's own content.</summary>
         public const string WarningLabelName = "KpgGrantWarningLabel";
 
+        /// <summary>The strip of air between the table and the box under it.</summary>
+        public const string AirName = "KpgGrantAir";
+
         public const string GridControlName = "KpgGrantGrid";
 
         /// <summary>What a screen reader calls the table, which has no text of its own.</summary>

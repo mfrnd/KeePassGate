@@ -1,5 +1,5 @@
 {
-  "codeql": "2.27.3",
+  "codeql": "2.27.6",
   "cases": [
     {
       "name": "codeql-above",

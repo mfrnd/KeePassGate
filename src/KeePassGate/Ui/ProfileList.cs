@@ -121,7 +121,7 @@ namespace KeePassGate.Ui
         /// <summary>What the heading of the column counting clients shows under the pointer.</summary>
         public static readonly string ClientsTip = Tooltips.Wrapped(
             "The number of clients holding this profile, counting those the gate lets in. Double-click a "
-            + "count to see them on the Assignments page.");
+            + "count, or press Space on it, to see them on the Assignments page.");
 
         private readonly List<string> _shown = new List<string>();
 

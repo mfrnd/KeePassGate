@@ -4,6 +4,9 @@ using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
 using KeePassGate.Ui;
+using KeePassGate.Testing;
+using KeePassLib;
+using System.Windows.Forms;
 using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests
@@ -315,6 +318,41 @@ namespace KeePassGate.Host.Tests
             Assert.That(Authority(), Is.True);
             Assert.That(_database.Database.Modified, Is.False,
                 "a saved database has nothing left to save, which is what the tab is telling them to do");
+        }
+
+        [Test]
+        public void The_bin_a_waiting_Create_would_make_is_not_offered_as_a_former_bin()
+        {
+            // A reading draws the identifier of the bin it would make afresh each time, so the bin
+            // the press recorded is not the bin a later drawing of the page would make.
+            Assume.That(_database.Database.RecycleBinEnabled, Is.True);
+            _database.Database.RecycleBinUuid = PwUuid.Zero;
+
+            PendingDatabase pending;
+            using (var panel = NewPanel(out pending))
+            {
+                panel.CreateAuthority();
+                Assume.That(pending.AuthorityWaiting, Is.True);
+
+                for (var drawing = 0; drawing < 2; drawing++)
+                {
+                    using (var reading = pending.Store.Read())
+                    {
+                        Assume.That(reading.InForce.BinsOutOfReach, Is.Not.Empty, "the press records the bin it makes");
+                        Assert.That(BinActs.Releasable(reading), Is.Empty);
+                    }
+
+                    panel.Describe();
+                }
+
+                // `Visible` answers for every parent as well, so the page has to be in front.
+                panel.CreateControl();
+                var page = ControlTree.FindByName<TabPage>(panel, GateTab.StorePageName);
+                ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName).SelectedTab = page;
+                panel.PerformLayout();
+                Assume.That(page.Visible, Is.True);
+                Assert.That(ControlTree.FindByName<Control>(panel, GateTab.ReleaseBinsButtonName).Visible, Is.False);
+            }
         }
 
         [Test]

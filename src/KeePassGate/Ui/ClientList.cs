@@ -214,7 +214,7 @@ namespace KeePassGate.Ui
         public static readonly string ProfilesTip = Tooltips.Wrapped(
             "The profiles this certificate holds that grant, then in parentheses how many more it holds that "
             + "the database no longer names, which grant nothing. The row's tooltip names each. Double-click a "
-            + "count to see the client's profiles on the Assignments page.");
+            + "count, or press Space on it, to see the client's profiles on the Assignments page.");
 
         /// <summary>
         /// What the profiles column shows of a certificate: how many of its profiles the database

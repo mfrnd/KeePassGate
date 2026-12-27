@@ -335,6 +335,16 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            var rows = new[] { new SealRow(SealSummary.SummaryEntry, "The store", "Replaced by a new one", "The seal writes a new summary entry.", Array.Empty<string>()) };
+            using (var form = new SealForm(new SealSummary("The store is stopped.", SealSummary.OverAffected, rows, "Kept: 1 authority.")))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
         public void With_nothing_to_list_a_line_takes_the_list_s_place()
         {
             var store = new ComposedStore(One);

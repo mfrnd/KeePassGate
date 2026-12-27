@@ -946,7 +946,8 @@ def _response(
 #: answer that grows with what a database holds: each listing, and a read of an entry, of a
 #: single field or of a single attachment. A read of a single group goes out under a length, as
 #: every other answer does, what the caller may do at a group or an entry included. Matched
-#: against the path of a target, without its query.
+#: against the path of a target, without its query. Held to the operations the routing document
+#: declares `Transfer-Encoding` for, by `test_reference.py`.
 _SENT_IN_CHUNKS = re.compile(
     r"/groups(/[^/]+/(groups|entries))?"
     r"|/entries(/[^/]+(/(fields|attachments)(/[^/]+)?)?)?"

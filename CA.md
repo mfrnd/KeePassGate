@@ -374,7 +374,8 @@ keep, and a retirement is never removed, so once the answers meet in a synchroni
 and every client is refused, with no way back but a new authority and every client paired again. The
 KPG tab then shows every authority the database has held as retired, rather than showing no
 authority yet, as it does after a delete, which retires an authority too. **So the chooser warns,
-before anything is chosen**, to answer on one copy and synchronize before answering on another.
+before anything is chosen**, to answer on one copy and synchronize before answering on another. No
+authority is selected as the chooser opens, and **Keep this authority** is off until one is.
 
 **Recreating and deleting both delete every admission the retired authority issued, and no
 revocation.** Each such admission names that authority as its issuer, and the retirement refuses

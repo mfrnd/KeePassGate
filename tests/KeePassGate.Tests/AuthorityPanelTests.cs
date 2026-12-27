@@ -52,6 +52,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_its_pages_carries_a_name()
+        {
+            using (var panel = NewPanel(true))
+            {
+                Assert.That(Unnamed.On(panel), Is.Empty);
+            }
+        }
+
+        [Test]
         public void It_opens_saying_there_is_no_authority_yet()
         {
             using (var panel = NewPanel(true))

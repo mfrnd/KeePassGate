@@ -561,6 +561,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = new GrantPanel(Sheets.Of(Rules.Stored(("reader", "row:R")), null), GrantTab.GroupScope, null, null, null))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
         public void The_rows_of_a_rule_in_versions_and_of_a_limit_are_on_the_light_red_and_a_first_showing_highlights_nothing()
         {
             var rule = Rules.Stored(("reader", "row:R"), ("reader", "row:RL"), ("ops", "off:R"), ("deploy", "row:CR"), ("lost", null));

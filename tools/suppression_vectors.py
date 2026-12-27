@@ -6,8 +6,8 @@ is written down with whether CodeQL suppressed it; `tests/tools/test_suppression
 tool the same question of the same source and expects the same answer, finding by finding. Without
 them the tool would be held only to what somebody believed CodeQL does.
 
-**Regenerated from CodeQL, never from the tool**, and again whenever the CodeQL the workflow pins
-moves, since a new version may read a comment differently. That is the bundle
+**Regenerated from CodeQL, never from the tool**, and again before a release where the CodeQL the
+workflow pins has moved, since a new version may read a comment differently. That is the bundle
 `github/codeql-action` releases as `codeql-bundle-v<version>`, the one its pinned commit links,
 whose `codeql` executable is the one argument this needs. A bundle extracted under a long path may
 fail to read its own query packs on Windows, where paths over 260 characters need `subst` or a short

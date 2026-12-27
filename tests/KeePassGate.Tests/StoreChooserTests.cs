@@ -162,6 +162,39 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Every_control_on_it_carries_a_name()
+        {
+            using (var form = new StoreChooserForm(Choice(out _, out _), "Invented Vault"))
+            {
+                Assert.That(Unnamed.On(form), Is.Empty);
+            }
+        }
+
+        [Test]
+        public void No_store_is_selected_as_the_dialog_opens_and_Keep_waits_for_a_choice()
+        {
+            // Both stores can be kept, and one of them is from outside: selected for the operator,
+            // it would be a single press away from being served.
+            var choice = Choice(out var own, out _);
+            Assume.That(choice.Options.All(option => option.CanKeep), Is.True);
+            using (var dialog = new StoreChooserForm(choice, null))
+            {
+                var keep = Find<Button>(dialog, GateTab.KeepStoreButtonName);
+
+                Assert.That(dialog.Selected(), Is.Null);
+                Assert.That(Find<ListView>(dialog, GateTab.StoreChooserListName).Items.Cast<ListViewItem>().Any(row => row.Selected), Is.False);
+                Assert.That(Find<TextBox>(dialog, GateTab.StoreChooserKeyBoxName).Text, Is.Empty);
+                Assert.That(Find<ListView>(dialog, GateTab.StoreChooserClientListName).Items, Is.Empty);
+                Assert.That(keep.Enabled, Is.False);
+                dialog.Keep();
+                Assert.That(dialog.Chosen, Is.Null, "nothing kept");
+
+                dialog.Select(own);
+                Assert.That(keep.Enabled, Is.True, "a store that can be kept is selected");
+            }
+        }
+
+        [Test]
         public void Keeping_keeps_the_selected_store_and_canceling_keeps_nothing()
         {
             var choice = Choice(out var own, out var foreign);
