@@ -353,6 +353,11 @@ none, since it releases both.
   file could choose the meeting for an entry of a database the file was merged into. An entry is now
   the plugin's where it sits in the plugin's group or has a field whose name begins `KPG.`, and by
   nothing else.
+- **An import with Create new IDs no longer stops the store by chance.** Each of the plugin's
+  records it copies gets a random identifier, and an identifier that began as a record's own does,
+  about once in 1.4 million copies, had the copy read as damage: the store stopped and asked for a
+  seal with nothing damaged. A copy whose content is whole, now or in its history, is passed over
+  whatever its identifier.
 - **The KPG tab no longer takes a rule the store then leaves out.** On an entry with a field whose
   name begins `KPG.` the tab took presses, and **OK** left them out with "A change was not in a form
   the store takes." The tab now shows that no rule applies there.

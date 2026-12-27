@@ -81,6 +81,9 @@ namespace KeePassGate.Store
         private static readonly Dictionary<string, string> NoMembers = new Dictionary<string, string>(StringComparer.Ordinal);
 
         private readonly Dictionary<string, bool> _under = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        // The names of the keys under which it is a whole record of another entry.
+        private readonly HashSet<string> _copied = new HashSet<string>(StringComparer.Ordinal);
         private HashSet<StoreCarried> _carries;
         private byte[] _text;
 
@@ -261,9 +264,25 @@ namespace KeePassGate.Store
                 throw new InvalidOperationException("a kept form was asked about a key without its text");
             }
 
-            passes = Checks(key.Bytes) && Placed(key.Bytes, entry);
+            var checks = Checks(key.Bytes);
+            passes = checks && Placed(key.Bytes, entry);
             _under.Add(key.Name, passes);
+            if (checks && !passes && ReadsAsKind)
+            {
+                _copied.Add(key.Name);
+            }
+
             return passes;
+        }
+
+        /// <summary>
+        /// Whether it is a whole record of another entry under this key, `STORE.md` §621: its
+        /// check passes, it reads as its kind, and its content gives another identifier than the
+        /// entry's. Answered for a key <see cref="Passes"/> was asked about.
+        /// </summary>
+        public bool Copied(FoundKey key)
+        {
+            return _copied.Contains(key.Name);
         }
 
         /// <summary>

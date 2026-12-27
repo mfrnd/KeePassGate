@@ -409,8 +409,8 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §609: a version of a profile's rule is placed by the subject hash of
             // `rule:` and the node and the tag of the profile's name. The same strings under the
-            // tag of another name, or under the subject hash of the whole object and 0, sit under
-            // an identifier of the store and are not what was written: damage, and no record.
+            // tag of another name, or under the subject hash of the whole object and 0, are a
+            // copy, `STORE.md` §621: passed over, and no record.
             var row = Row("agent-455");
             var store = new ComposedStore(One);
             store.Add(row);
@@ -430,7 +430,8 @@ namespace KeePassGate.Tests
                 var copied = new ComposedStore(One);
                 copied.Add(new StoreComposer.Composed(pair.Value, row.Strings));
                 var read = copied.Read();
-                Assert.That(read.Damage, Is.EqualTo(1), pair.Key);
+                Assert.That(read.Damage, Is.Zero, pair.Key);
+                Assert.That(read.PassedOver.Single().Hex, Is.EqualTo(StoreComposer.HexOf(pair.Value)), pair.Key);
                 Assert.That(read.InForce.Records.Any(record => record.Is("version")), Is.False, pair.Key);
             }
         }
@@ -461,7 +462,9 @@ namespace KeePassGate.Tests
             var whole = new ComposedStore(One);
             whole.Add(new StoreComposer.Composed(
                 StoreComposer.IdentifierOf(One, "version", Rule("agent-144433"), 0, zero.Strings[StoreComposer.Check]), zero.Strings));
-            Assert.That(whole.Read().Damage, Is.EqualTo(1), "a row whose tag is 0 is not placed by its whole object");
+            Assert.That(
+                whole.Read().InForce.Records.Any(record => record.Is("version")), Is.False,
+                "a row whose tag is 0 is not placed by its whole object");
         }
 
         private static IEnumerable<TestCaseData> Placements()

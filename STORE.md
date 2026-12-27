@@ -3265,9 +3265,29 @@ a record written from a copy left a file with no store key (`measured-two-readin
 `measured-copies-extended` 3 to 5). Both stay on the branch as measurements of readings not taken;
 section 2 of the first report is of the rewrite §628 builds.
 
-**Damage** is a candidate with no version that passes under any key found whose identifier begins
-with the tag of some kind the plugin knows under the store key: an entry that sits under an
-identifier of the store and is not what the plugin wrote.
+**Damage** is a candidate with no version that passes under any key found, that is no whole copy
+(below), and whose identifier begins with the tag of some kind the plugin knows under the store key:
+an entry that sits under an identifier of the store and is not what the plugin wrote.
+
+**A whole copy is no damage, whatever identifier it was given** (the operator, 2026-12-27). A
+version whose check passes under a key found, that reads as its kind, and whose content gives
+another identifier than the entry's is a record of another entry, so the entry is a copy and is
+passed over. A random identifier begins with the tag of a kind about once in 1.4 million draws, and
+an import with Create new IDs draws an identifier for each record it copies: read by the tag alone,
+such a copy stopped a store in which nothing was damaged, until a seal. The reading takes nothing
+from an entry passed over, so an entry of the store that a person gave the whole strings of another
+record, with no version of its own left in the history, reads as the entry stripped of its strings
+does (above), and a client can write no such string (§633). What that entry took away is still
+restated by a summary entry; where the summary entry that restates it is lost the same way, the
+decision is lost as in row 3 of §639 (reasoning). An edited copy is damage where its identifier
+meets a tag and no version in its history is whole, and so is a copy of a record of a kind the
+plugin does not know, or under a key no longer found. It rules out telling a copy by the form of its
+identifier: KeePass, Keepass2Android and KeePassXC set the highest bit of byte 9 in every identifier
+they draw (measured for KeePass 2.62 over 200,000 draws, and read off the source of the other two),
+and KeePassDX and KeePassDroid write the halves of an identifier reversed, so that the bit lands
+elsewhere (read off their source). *Held by* `StoreReadingPassedOverTests`: a whole copy under the
+tag of each of four kinds is passed over, the same copy edited stops the store and is passed over
+again with the whole version in its history, and a whole copy under a key set aside is passed over.
 
 **An entry that fails and is not the store's** is a candidate with no version that passes and no
 such tag. It is passed over and shown on the tab, and is never damage. KeePass's importer brings
@@ -3282,10 +3302,10 @@ where a tag under the key not kept meets a tag under the store key, about once i
 pairs of tags, and on purpose for whoever holds the key not kept, who can try keys until a tag
 under that key meets a tag of the store, which the identifiers of the store's records show. An
 entry of the store whose own versions all fail and that carries a version passing under another
-key reads under the store key as an entry stripped of its strings does (above), and that version
-has to give the entry's whole identifier under the other key (reasoning). The measured reading
-reads such an entry in the same way: `probe/read.py` counts as damage only a candidate that
-passes under no key found, though no run gave it such an entry.
+key reads under the store key as an entry stripped of its strings does (above; reasoning). The
+measured reading reads such an entry in the same way: `probe/read.py` counts as damage only a
+candidate that passes under no key found, though no run gave it such an entry. It counts a whole
+copy whose identifier meets a tag as damage.
 
 **Where no key is found**, nothing is recognized as the store's, and nothing is served (§632).
 
@@ -3535,9 +3555,9 @@ accepted class of §639. `KeepActsTests` holds K10.
 ### The history rule §622
 
 **The rule** (decision 7). Every record carries the check. A record counts in its current version
-when that version passes, or else in the newest version in the entry's history that passes. An
-entry of the store with no passing version anywhere is damage, and damage stops the gate for the
-whole database, as a missing summary entry does (§624).
+when that version passes, or else in the newest version in the entry's history that passes. An entry
+of the store with no passing version anywhere is damage, but for a whole copy (§621), and damage
+stops the gate for the whole database, as a missing summary entry does (§624).
 
 **What it is for.** A person who changes a character of a revocation in KeePass's entry dialog
 makes a newer version of that entry, and the newer version wins KeePass's own Synchronize. A

@@ -175,9 +175,12 @@ namespace KeePassGate.Store
                         continue;
                     }
 
+                    // A copy of a record is no damage, whatever identifier it was given: a random
+                    // identifier begins with a tag by chance.
                     var tag = candidate.Hex.Substring(0, StoreFormat.TagLength * 2);
                     var tagged = false;
-                    for (var key = 0; key < keys.Count; key++)
+                    var copied = forms[at].Any(form => keys.Any(form.Copied));
+                    for (var key = 0; key < keys.Count && !copied; key++)
                     {
                         string kind;
                         if (known[key].TryGetValue(tag, out kind))
