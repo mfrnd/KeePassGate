@@ -224,7 +224,7 @@ namespace KeePassGate.Tests
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Split));
             Assert.That(reading.Reason, Does.StartWith("records under " + StoreFormat.MaxKeys));
-            Assert.That(reading.Holds(at.Stranger), Is.False, "at the ceiling a stranger's entry is passed over and served");
+            Assert.That(reading.Holds(at.Stranger), Is.True, "a stranger's entry carries a string of the store");
 
             var past = Keyed(StoreFormat.MaxKeys + 1);
             var beyond = StoreReading.Of(past.Candidates, Array.Empty<byte[]>(), null, new StoreKept());
@@ -241,7 +241,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Past_the_ceiling_the_guard_hides_what_it_hid_and_every_entry_carrying_a_string_of_the_store()
+        public void Past_the_ceiling_the_guard_hides_every_entry_carrying_a_string_of_the_store_and_no_other()
         {
             var past = Keyed(StoreFormat.MaxKeys + 1);
             var beyond = StoreReading.Of(past.Candidates, Array.Empty<byte[]>(), null, new StoreKept());
@@ -252,7 +252,7 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(beyond.Holds(past.Stranger), Is.True, "a stranger's entry carries a string of the store");
-            Assert.That(beyond.Holds(past.Stripped), Is.True, "a record stripped of its strings is still told by its tag");
+            Assert.That(beyond.Holds(past.Stripped), Is.False, "a record stripped of its strings carries nothing of the store");
             Assert.That(beyond.Holds(new byte[16]), Is.False, "an entry of the operator's is served");
         }
 
@@ -296,8 +296,7 @@ namespace KeePassGate.Tests
                 stranger,
                 new Dictionary<string, string> { { "KPG.Kind", "revoked" }, { "KPG.Data", "{}" }, { "KPG.Mac", "00" } }));
 
-            // A record of the first key, every string of the store taken off it, so no candidate:
-            // only its identifier tells it.
+            // A record of the first key, every string of the store taken off it, so no candidate.
             var stripped = StoreComposer.Tag(KeyOf(0), "revoked").Concat(new byte[13]).ToArray();
             return (candidates, stranger, stripped);
         }

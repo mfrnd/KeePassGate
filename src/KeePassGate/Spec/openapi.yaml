@@ -1500,12 +1500,11 @@ paths:
                     reads. A name the entry carries, or a name the database cannot tell from a name
                     it carries, is `409`. Looking like another name in any other way, by a letter of
                     another script or a space at its end, is not refused. A name beginning `KPG.` is
-                    `400 malformed` too, whether or not the entry carries it, because every route
-                    answers such a string as a string the entry does not hold, as `Unreachable`
-                    describes, so no route could name it again. A client the rules do not let reach
-                    the entry is answered `404`, whatever the body names, since the rules are asked
-                    before the body. Each field `createEntry` makes under `fields` is held to all of
-                    this, as `NewEntry` describes, with the same answers.
+                    `400 malformed` too, because the plugin keeps such a name for itself, as
+                    `Unreachable` describes, so no route could name it again. A client the rules do
+                    not let reach the entry is answered `404`, whatever the body names, since the
+                    rules are asked before the body. Each field `createEntry` makes under `fields`
+                    is held to all of this, as `NewEntry` describes, with the same answers.
 
                     A name holding a brace is `400 malformed` too: KeePass reaches a field by its
                     name between two braces, and its own dialog refuses a brace there. The name is a
@@ -2986,15 +2985,15 @@ components:
         list, which would say the node is there and holds nothing.
 
         **What the plugin keeps for itself is a node that is not there**, on every route, as the
-        recycle bin is: its own group with everything inside it, every entry of its store wherever
-        it sits, and on any other entry each string whose name begins `KPG.`. None is in a listing,
-        a sweep, an answer or a tag, and a request naming any of them, to read it, change it, add
-        to it or remove it, is this answer, except that such a string named in the path of a route
-        about one string is the `no field` of `NoField`, which a name the entry does not hold gets
-        there, and such a name a body brings to be made is `400 malformed`, as the `name` of
-        `createField` describes. **So is every group that was the recycle bin** and that the store
-        records, wherever it sits and with everything inside it, until the operator releases it,
-        `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
+        recycle bin is: its own group with everything inside it, and every entry, wherever it sits,
+        that carries a string whose name begins `KPG.`, now or in its history. None is in a listing,
+        a sweep, an answer or a tag, and a request naming any of them, to read it, change it, add to
+        it or remove it, is this answer. On any other entry a string of such a name, named in the
+        path of a route about one string, is the `no field` of `NoField`, which a name the entry
+        does not hold gets there, and such a name a body brings to be made is `400 malformed`, as
+        the `name` of `createField` describes. **So is every group that was the recycle bin** and
+        that the store records, wherever it sits and with everything inside it, until the operator
+        releases it, `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
       content:
         application/json:
           schema:
@@ -3010,7 +3009,7 @@ components:
     # maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
     # there from a part that is not. What stays out of reach is unchanged, since an entry not there
     # and an entry refused are still one answer. A protected value this caller may not write or
-    # strip, and a string the plugin keeps for itself, carried or not, are `no field` as well, so
+    # strip, and a string the plugin keeps for itself, are `no field` as well, so
     # that neither reads differently from a name the entry does not hold, §508. §515
     NoField:
       description: |
@@ -3019,7 +3018,7 @@ components:
         client reach for this operation, the two answered alike. `no field` is the entry reached
         and no string under this name for this operation: a name the entry does not hold, a
         standard field it does not carry among them, and a name beginning `KPG.`, which the plugin
-        keeps for itself, whether or not the entry holds it. On `updateField` it is also a
+        keeps for itself. On `updateField` it is also a
         protected value this client may not set, which `protected` decides, and on `stripField` a
         protected field this client may not take away, as `stripField` describes, so that a
         refusal there reads as the absence beside it: the field may then be there. Decided before
@@ -3323,7 +3322,7 @@ components:
         a name the entry does not carry, which is `404 no field`, even where the database could not
         keep it apart from a name the entry does carry. That is `409` only for a name a body brings,
         as `createField`, `createAttachment`, `EntryFields` and `NewEntry` state. A name beginning
-        `KPG.` is a name no entry carries, as `NoField` describes.
+        `KPG.` is a name no entry a route reaches carries, as `Unreachable` describes.
       schema:
         type: string
         minLength: 1

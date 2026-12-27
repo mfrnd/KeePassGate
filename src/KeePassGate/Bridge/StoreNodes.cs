@@ -12,14 +12,12 @@ namespace KeePassGate.Bridge
     /// **A group is the store's by its identifier, with everything inside it**, wherever it sits,
     /// so this needs nothing but the group and its parents: <see cref="Holds(PwGroup)"/>.
     ///
-    /// **An entry is the store's wherever it sits**, `STORE.md` §621, and that is the store's
-    /// reading of the hold the lookup is made in: an entry is the store's when it sits in the
-    /// plugin's group, when its identifier begins with the tag of a kind under any key the
-    /// reading found, or when some version of it passes its check under any of them, which is
-    /// how a copy under another identifier is told. Every key found counts here, whether it
-    /// stands or was set aside, `STORE.md` §649, since an entry under a key not kept can hold an
-    /// authority's private key as well. <see cref="StoreFormat"/> states what follows from
-    /// telling a record by its tag.
+    /// **An entry is the store's when it sits in the plugin's group, or when it carries a string
+    /// whose name begins `KPG.`**, in its current version or in its history, as the store's reading
+    /// of the hold the lookup is made in found it. So a record is hidden wherever it sits, damaged,
+    /// copied or under any key, and with no key in the file at all, and no entry any route answers
+    /// for carries an authority's private key. An entry of the operator's own with a field named
+    /// so is hidden as well.
     ///
     /// **Hiding asks nothing of what the reading makes of a record**: not whether it counts, not
     /// whether it is damage, not whether the store is stopped.
@@ -62,7 +60,9 @@ namespace KeePassGate.Bridge
         /// **Byte for byte, and as the entry's own dictionary compares names**, since that
         /// dictionary finds a stored name by a spelling its collation cannot tell from it,
         /// `KdbxVault.Holds`: a name the culture reads as beginning with the prefix is the
-        /// store's as well. Asked in KeePass's culture, as every read is.
+        /// store's as well. Asked in KeePass's culture, as every read is. An entry carrying a name
+        /// that begins with the prefix byte for byte is hidden whole, so this answers for a name
+        /// only the culture reads so, and for a name a request brings.
         /// </remarks>
         public static bool IsField(string name)
         {

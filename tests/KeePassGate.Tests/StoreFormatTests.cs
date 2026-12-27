@@ -107,8 +107,8 @@ namespace KeePassGate.Tests
         public void Every_kind_the_store_was_measured_with_is_a_kind_it_knows()
         {
             // The kinds of the records the measured code wrote, in the order it lists them. A kind
-            // the reading does not know cannot be told by its tag, so a kind left out of the
-            // table is a record whose identifier hides nothing, and one the reading stops for.
+            // the reading does not know is a record the reading stops for, `STORE.md` §621, so a
+            // kind left out of the table stops the gate for every store that holds a record of it.
             var known = StoreKinds.All.Select(kind => kind.Name).ToList();
 
             Assert.That(

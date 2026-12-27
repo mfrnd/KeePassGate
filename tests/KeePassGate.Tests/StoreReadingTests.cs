@@ -29,7 +29,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_authority_s_key_is_found_and_tells_every_record_under_it_by_its_tag()
+        public void An_authority_s_key_is_found_and_the_guard_asks_nothing_of_an_identifier()
         {
             var authority = Authority(One, 'a');
             var reading = Read(_versions.Candidate(authority));
@@ -37,13 +37,17 @@ namespace KeePassGate.Tests
             Assert.That(reading.Found(One, Two), Is.EqualTo(1));
             Assert.That(reading.Holds(authority.Identifier), Is.True);
 
+            // An entry that carries no string of the store is the operator's, `STORE.md` §633,
+            // whatever its identifier begins with.
             foreach (var kind in StoreKinds.All)
             {
                 var tagged = StoreComposer.Tag(One, kind.Name).Concat(new byte[13]).ToArray();
-                Assert.That(reading.Holds(tagged), Is.True, kind.Name + " is told by its tag");
+                Assert.That(reading.Holds(tagged), Is.False, kind.Name);
             }
 
             Assert.That(reading.Holds(new byte[16]), Is.False);
+            Assert.That(reading.Holds(null), Is.False);
+            Assert.That(reading.Holds(new byte[3]), Is.False);
         }
 
         [Test]
@@ -68,13 +72,14 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_copy_of_the_authority_gives_no_key_and_is_still_held_by_its_check()
+        public void A_copy_of_the_authority_gives_no_key_and_is_still_held()
         {
             var authority = Authority(One, 'a');
             var copy = Identifier(0x77);
 
             var alone = Read(_versions.Candidate(copy, authority.Strings));
             Assert.That(alone.Found(One, Two), Is.EqualTo(0), "a copy is no source of the store key, STORE.md §621");
+            Assert.That(alone.Holds(copy), Is.True, "with no key found");
 
             var beside = Read(_versions.Candidate(authority), _versions.Candidate(copy, authority.Strings));
             Assert.That(beside.Holds(copy), Is.True, "a copy is absent all the same, STORE.md §633");
@@ -101,7 +106,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_record_of_a_kind_nobody_knows_is_held_by_its_check()
+        public void A_record_of_a_kind_nobody_knows_is_held()
         {
             var unknown = StoreComposer.Record(One, "future", "about:x", StoreComposer.Content(("about", "x")));
             var reading = Read(_versions.Candidate(Authority(One, 'a')), _versions.Candidate(unknown));
@@ -110,13 +115,20 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_stranger_s_entry_is_held_by_nothing()
+        public void An_entry_that_is_no_record_is_held_for_a_string_of_the_store_in_any_version()
         {
-            var stranger = _versions.Candidate(
-                Identifier(0x55),
-                new Dictionary<string, string> { { "KPG.Kind", "revoked" }, { "KPG.Data", "{}" }, { "KPG.Mac", "00" } });
+            // `STORE.md` §633: no key, no check and no kind is asked, so an entry of the
+            // operator's own with such a field is held, and one whose history alone carries it.
+            var note = new Dictionary<string, string> { { "KPG.Note", "x" } };
+            var current = _versions.Candidate(Identifier(0x55), note);
+            var before = _versions.Candidate(Identifier(0x56), new Dictionary<string, string>(), note);
 
-            Assert.That(Read(_versions.Candidate(Authority(One, 'a')), stranger).Holds(Identifier(0x55)), Is.False);
+            foreach (var reading in new[] { Read(current, before), Read(_versions.Candidate(Authority(One, 'a')), current, before) })
+            {
+                Assert.That(reading.Holds(Identifier(0x55)), Is.True);
+                Assert.That(reading.Holds(Identifier(0x56)), Is.True, "in its history alone");
+                Assert.That(reading.Holds(Identifier(0x57)), Is.False);
+            }
         }
 
         [Test]
@@ -305,22 +317,31 @@ namespace KeePassGate.Tests
         {
             // A version checked when the file held one key, and kept, then a second key arrives
             // by a merge: the kept form was never asked about it, so it is read again rather than
-            // answered without its text.
-            var copyOfTwo = Identifier(0x12);
+            // answered without its text, once, and by no reading after that. The authority's own
+            // form is among those read again, and the key it gave goes with the form it replaces.
             var authorityTwo = Authority(Two, 'c');
-            var candidate = _versions.Candidate(copyOfTwo, authorityTwo.Strings);
+            var candidate = _versions.Candidate(StoreComposer.Record(
+                Two, "revoked", "client:" + Hex('d'), StoreComposer.Content(("client", Hex('d')))));
 
             var kept = new StoreKept();
-            StoreReading.Of(new[] { _versions.Candidate(Authority(One, 'a')), candidate }, NoDeletions, null, kept);
+            var one = _versions.Candidate(Authority(One, 'a'));
+            StoreReading.Of(new[] { one, candidate }, NoDeletions, null, kept);
 
-            var reading = StoreReading.Of(
-                new[] { _versions.Candidate(Authority(One, 'a')), candidate, _versions.Candidate(authorityTwo) },
-                NoDeletions,
-                kept,
-                new StoreKept());
+            var both = new[] { one, candidate, _versions.Candidate(authorityTwo) };
+            var next = new StoreKept();
+            var reads = _versions.Reads;
+            var reading = StoreReading.Of(both, NoDeletions, kept, next);
+            kept.Leave(next);
+            Assert.That(_versions.Reads, Is.GreaterThan(reads), "read again for the key found since");
+            Assert.That(
+                reading.Found.Select(key => StoreComposer.HexOf(key.Bytes)),
+                Is.EqualTo(new[] { StoreComposer.HexOf(One), StoreComposer.HexOf(Two) }),
+                "each key whole once the forms kept before are let go");
+            Assert.That(next.Find(candidate.Hex, candidate.Versions[0]).Passes(reading.Found[1], candidate.Identifier), Is.True);
 
-            Assert.That(reading.Found(One, Two), Is.EqualTo(2));
-            Assert.That(reading.Holds(copyOfTwo), Is.True, "the copy passes under the key found since");
+            reads = _versions.Reads;
+            Assert.That(StoreReading.Of(both, NoDeletions, next, new StoreKept()).Found(One, Two), Is.EqualTo(2));
+            Assert.That(_versions.Reads, Is.EqualTo(reads), "asked about both keys, so read by no later hold");
         }
 
         [Test]
@@ -388,8 +409,8 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §609: a version of a profile's rule is placed by the subject hash of
             // `rule:` and the node and the tag of the profile's name. The same strings under the
-            // tag of another name, or under the subject hash of the whole object and 0, sit under
-            // an identifier of the store and are not what was written: damage, and no record.
+            // tag of another name, or under the subject hash of the whole object and 0, are a
+            // copy, `STORE.md` §621: passed over, and no record.
             var row = Row("agent-455");
             var store = new ComposedStore(One);
             store.Add(row);
@@ -409,7 +430,8 @@ namespace KeePassGate.Tests
                 var copied = new ComposedStore(One);
                 copied.Add(new StoreComposer.Composed(pair.Value, row.Strings));
                 var read = copied.Read();
-                Assert.That(read.Damage, Is.EqualTo(1), pair.Key);
+                Assert.That(read.Damage, Is.Zero, pair.Key);
+                Assert.That(read.PassedOver.Single().Hex, Is.EqualTo(StoreComposer.HexOf(pair.Value)), pair.Key);
                 Assert.That(read.InForce.Records.Any(record => record.Is("version")), Is.False, pair.Key);
             }
         }
@@ -440,7 +462,9 @@ namespace KeePassGate.Tests
             var whole = new ComposedStore(One);
             whole.Add(new StoreComposer.Composed(
                 StoreComposer.IdentifierOf(One, "version", Rule("agent-144433"), 0, zero.Strings[StoreComposer.Check]), zero.Strings));
-            Assert.That(whole.Read().Damage, Is.EqualTo(1), "a row whose tag is 0 is not placed by its whole object");
+            Assert.That(
+                whole.Read().InForce.Records.Any(record => record.Is("version")), Is.False,
+                "a row whose tag is 0 is not placed by its whole object");
         }
 
         private static IEnumerable<TestCaseData> Placements()

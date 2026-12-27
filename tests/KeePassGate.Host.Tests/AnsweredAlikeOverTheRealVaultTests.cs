@@ -96,20 +96,21 @@ namespace KeePassGate.Host.Tests
         [TestCase("DELETE", "CRUSL", TestName = "A strip of a protected string of the store's on an ordinary entry waits as long as a name of the store's it lacks")]
         public void A_name_of_the_store_s_waits_as_long_whatever_stands_under_it(string method, string mask)
         {
-            // KeePass holds the string, and no route reaches a string of the store's on any
-            // entry, so it and a name with nothing under it are both answered as a string the
-            // entry lacks, and the two are paced as a name the entry lacks is.
-            _entry.Strings.Set("KPG.Planted", new ProtectedString(true, "not-a-real-secret"));
+            // KeePass holds the string, whose name its culture alone reads as the store's, the
+            // soft hyphen passed over, so the entry is not hidden whole. No route reaches such a
+            // string on any entry, so it and a name with nothing under it are both answered as a
+            // string the entry lacks, and the two are paced as a name the entry lacks is.
+            _entry.Strings.Set("KPG\u00AD.Planted", new ProtectedString(true, "not-a-real-secret"));
             DatabaseRules.Rule(_database.Database, _group, ("agent", mask));
 
-            var held = Send(method, "KPG.Planted");
-            var missing = Send(method, "KPG.Invented");
+            var held = Send(method, "KPG%C2%AD.Planted");
+            var missing = Send(method, "KPG%C2%AD.Invented");
 
             Assert.That(held.Context.Status, Is.EqualTo(404), held.Context.Document());
             Assert.That(missing.Context.Document(), Is.EqualTo(held.Context.Document()), "the two are answered alike");
             Assert.That(held.Turns, Is.EqualTo(2), "the decision's turn and the charge's");
             Assert.That(missing.Turns, Is.EqualTo(held.Turns), "and the name of the store's pays as many");
-            Assert.That(_entry.Strings.ReadSafe("KPG.Planted"), Is.EqualTo("not-a-real-secret"));
+            Assert.That(_entry.Strings.ReadSafe("KPG\u00AD.Planted"), Is.EqualTo("not-a-real-secret"));
         }
 
         [TestCase("PUT", "CRUL", "Password", false, TestName = "An update of a password the entry lacks where the database protects it is paced as one refusal")]

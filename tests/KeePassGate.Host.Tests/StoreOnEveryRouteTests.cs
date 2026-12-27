@@ -35,8 +35,9 @@ namespace KeePassGate.Host.Tests
     /// does. Every way an operation names a node is driven with every node of the store: the
     /// plugin's group, a group inside it and a second group with its prefix elsewhere, records
     /// inside the group and outside it, in the recycle bin, under a second store key, damaged,
-    /// stripped, a copy under another identifier and a record of a kind the plugin does not
-    /// know. Each answer is held, byte for byte with its headers, to the same request about a
+    /// stripped inside the group, a copy under another identifier, a record of a kind the plugin
+    /// does not know, and an entry of the operator's own that carries a string of the store in its
+    /// current version or in its history alone. Each answer is held, byte for byte with its headers, to the same request about a
     /// node that is not there. A listing, and a read of an ordinary node, is held to its answer
     /// before the store was added, so nothing of the store is in any listing.
     ///
@@ -147,14 +148,18 @@ namespace KeePassGate.Host.Tests
 
         private const string Stored = "a value the store wrote";
 
+        /// <summary>
+        /// A name KeePass's culture alone reads as beginning `KPG.`, passing over its soft hyphen,
+        /// so that the entry holding it is not the store's and only the field is left out.
+        /// </summary>
+        private const string Collated = "KPG\u00AD.Note";
+
+        private const string CollatedInPath = "KPG%C2%AD.Note";
+
         private TemporaryDatabase _database;
         private SpecRouter _router;
 
-        /// <summary>The tags of the store keys of these tests, <see cref="Untagged"/>.</summary>
-        private List<int> _tags;
-
         private PwEntry _service;
-        private PwEntry _stranger;
         private PwGroup _fictitious;
         private PwGroup _holder;
         private PwGroup _shelf;
@@ -185,12 +190,6 @@ namespace KeePassGate.Host.Tests
             _database = TemporaryDatabase.New();
             var root = _database.RootGroup;
             DatabaseRules.Rule(_database.Database, root, (Profile, Everything));
-            using (var reading = DatabaseRules.Keyed(_database.Database).Read())
-            {
-                _tags = new[] { reading.InForce.Key.Bytes, Key("one"), Key("two") }
-                    .SelectMany(key => StoreKinds.All.Select(kind => StoreFormat.TagNumber(StoreFormat.Tag(key, kind.Name))))
-                    .ToList();
-            }
 
             // Rules naming the plugin's own group and a record of it, which the product writes for
             // no node of the store and a file can hold all the same: they reach nothing.
@@ -207,7 +206,6 @@ namespace KeePassGate.Host.Tests
             _service = Entry(_fictitious, "an invented service");
             _service.Strings.Set("Account", new ProtectedString(false, "an invented account"));
             _service.Binaries.Set("notes.txt", new ProtectedBinary(false, new byte[] { 1, 2, 3 }));
-            _stranger = Entry(_fictitious, "an entry another program wrote");
 
             _bin = Group(root, "Recycle Bin");
             _database.Database.RecycleBinUuid = _bin.Uuid;
@@ -356,16 +354,16 @@ namespace KeePassGate.Host.Tests
             // The pairs above hold each of these, byte for byte, to a name the entry does not
             // hold, and would pass as well if both answered as the entry, so the word is pinned
             // here, `openapi.yaml` §515: the caller reaches this entry, so a name the plugin keeps
-            // for itself is the field's `404`, carried or not, protected or not, and whatever tag
+            // for itself is the field's `404`, whatever stands under it, and whatever tag
             // is named.
             AddTheStore();
             var store = Snapshot();
             var body = method == "PUT" ? Bodies.Of(("value", Stored)) : null;
             var expected = HttpResponse.ErrorBody(VaultHandlers.NoFieldError);
 
-            foreach (var field in new[] { "KPG.Note", StoreFormat.DataField, "KPG.New", "Absent.Field" })
+            foreach (var field in new[] { CollatedInPath, "KPG.Note", StoreFormat.DataField, "Absent.Field" })
             {
-                var path = "/entries/" + Id(_stranger) + "/fields/" + field;
+                var path = "/entries/" + Id(_service) + "/fields/" + field;
                 foreach (var ifMatch in new[] { null, "*", "\"" + new string('0', 32) + "\"" })
                 {
                     var answer = Send(new Request(method, path, body, ifMatch));
@@ -376,6 +374,32 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(Snapshot(), Is.EqualTo(store));
+            Assert.That(_service.Strings.ReadSafe(Collated), Is.EqualTo(Stored));
+        }
+
+        [Test]
+        public void An_entry_that_only_meets_a_tag_or_was_stripped_of_every_string_is_an_ordinary_entry()
+        {
+            // `STORE.md` §633: nothing of an identifier is asked, so an entry of the operator's
+            // whose identifier begins as a record's does is served. So is a record outside the
+            // plugin's group that lost every string of the store, its history's among them, and it
+            // has nothing of the store left to serve.
+            AddTheStore();
+            var met = Entry(_fictitious, "an invented entry that meets a tag");
+            var identifier = met.Uuid.UuidBytes;
+            Buffer.BlockCopy(StoreFormat.Tag(Key("one"), StoreKinds.Client), 0, identifier, 0, StoreFormat.TagLength);
+            met.Uuid = new PwUuid(identifier);
+            var stripped = Record(_fictitious, Key("one"), "client", "client:" + Hex('9'), Data(("client", Hex('9'))));
+            _storeEntries.Remove(stripped);
+            Strip(stripped);
+
+            foreach (var entry in new[] { met, stripped })
+            {
+                var answer = Send(new Request("GET", "/entries/" + Id(entry)));
+
+                Assert.That(answer.Status, Is.EqualTo(200), answer.Document());
+                AssertNothingOfTheStoreIn(answer, Id(entry));
+            }
         }
 
         /// <summary>
@@ -492,11 +516,8 @@ namespace KeePassGate.Host.Tests
             }
             else
             {
-                foreach (var entry in new[] { _service, _stranger })
-                {
-                    var name = (names & Names.Attachment) != 0 ? "notes.txt" : PwDefs.TitleField;
-                    targets.Add(path.Replace("{uuid}", Id(entry)).Replace("{name}", name));
-                }
+                var name = (names & Names.Attachment) != 0 ? "notes.txt" : PwDefs.TitleField;
+                targets.Add(path.Replace("{uuid}", Id(_service)).Replace("{name}", name));
             }
 
             foreach (var target in targets)
@@ -562,22 +583,23 @@ namespace KeePassGate.Host.Tests
             // entry does not hold is, whether the entry holds it or not, and a body that would
             // make such a string answered as a name no route could name again, which it is, as
             // the map above has it, and nothing is made.
-            var stranger = Id(_stranger);
-            foreach (var field in new[] { "KPG.Note", StoreFormat.DataField, "KPG.New" })
+            var service = Id(_service);
+            foreach (var field in new[] { Collated, StoreFormat.DataField, "KPG.New" })
             {
                 if ((names & Names.FieldInBody) != 0)
                 {
-                    var target = Target(path, stranger, null);
+                    var target = Target(path, service, null);
                     yield return new Pair(
                         new Request(operation.Method, target, Bodies.Of(("name", field), ("value", Stored))),
                         new Request(operation.Method, target, Bodies.Of(("name", ".."), ("value", Stored))));
                     continue;
                 }
 
-                var named = new Request(operation.Method, Target(path, stranger, field), body);
+                var spelled = field == Collated ? CollatedInPath : field;
+                var named = new Request(operation.Method, Target(path, service, spelled), body);
                 foreach (var store in Variants(operation, named))
                 {
-                    yield return new Pair(store, store.With(Target(path, stranger, "Absent.Field")));
+                    yield return new Pair(store, store.With(Target(path, service, "Absent.Field")));
                 }
             }
         }
@@ -729,15 +751,11 @@ namespace KeePassGate.Host.Tests
                 Data(("after", string.Empty), ("key", StoreComposer.KeyName(one))));
             unmeasured.Strings.Set(StoreFormat.CheckField, new ProtectedString(false, new string('0', 64)));
 
-            // Stripped of every string of the store, STORE.md §621.
-            var stripped = Record(_fictitious, one, "client", "client:" + Hex('9'), Data(("client", Hex('9'))));
-            foreach (var name in stripped.Strings.Select(pair => pair.Key).Where(StoreFormat.IsField).ToList())
-            {
-                stripped.Strings.Remove(name);
-            }
+            // Stripped of every string of the store, STORE.md §621, and the store's by its group.
+            Strip(Record(group, one, "client", "client:" + Hex('9'), Data(("client", Hex('9')))));
 
             // A copy of the authority's entry, under an identifier of its own, and a record of a
-            // kind the plugin does not know, which its tag cannot tell.
+            // kind the plugin does not know.
             var copy = Entry(_fictitious, "KPG authority copy");
             foreach (var pair in authority.Strings.Where(pair => StoreFormat.IsField(pair.Key)))
             {
@@ -749,9 +767,20 @@ namespace KeePassGate.Host.Tests
             Strings(unknown, one, "future", Data(("about", "something later")));
             _storeEntries.Add(unknown);
 
-            // Strings of the store on an entry that is not the store's.
-            _stranger.Strings.Set("KPG.Note", new ProtectedString(false, Stored));
-            _stranger.Strings.Set(StoreFormat.DataField, new ProtectedString(true, Stored));
+            // A string the culture alone reads as the store's, on an entry that is not the store's.
+            _service.Strings.Set(Collated, new ProtectedString(true, Stored));
+
+            // Entries of the operator's own that carry a string of the store, now and before.
+            var noted = Entry(_fictitious, "an entry another program wrote");
+            noted.Strings.Set("KPG.Note", new ProtectedString(false, Stored));
+            noted.Strings.Set(StoreFormat.DataField, new ProtectedString(true, Stored));
+            _storeEntries.Add(noted);
+            var once = Entry(_fictitious, "an entry that carried such a string once");
+            once.Strings.Set("KPG.Note", new ProtectedString(false, Stored));
+            once.CreateBackup(null);
+            Strip(once);
+            Assume.That(once.History.UCount, Is.EqualTo(1u));
+            _storeEntries.Add(once);
 
             Assume.That(_storeEntries.Count, Is.GreaterThan(10));
         }
@@ -828,6 +857,14 @@ namespace KeePassGate.Host.Tests
             StoreEntries.Put(entry, StoreComposer.Record(key, kind, kind, data));
         }
 
+        private static void Strip(PwEntry entry)
+        {
+            foreach (var name in entry.Strings.Select(pair => pair.Key).Where(StoreFormat.IsField).ToList())
+            {
+                entry.Strings.Remove(name);
+            }
+        }
+
         private static string Data(params (string Name, string Value)[] members)
         {
             return StoreComposer.Content(members);
@@ -857,30 +894,13 @@ namespace KeePassGate.Host.Tests
 
         private PwEntry Entry(PwGroup parent, string title)
         {
-            var entry = new PwEntry(true, true) { Uuid = Untagged() };
+            var entry = new PwEntry(true, true);
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, title));
             entry.Strings.Set(PwDefs.UserNameField, new ProtectedString(false, "an invented user"));
             entry.Strings.Set(PwDefs.PasswordField, new ProtectedString(true, "an invented password"));
             entry.Binaries.Set("notes.txt", new ProtectedBinary(false, new byte[] { 7, 8 }));
             parent.AddEntry(entry, true);
             return entry;
-        }
-
-        /// <summary>
-        /// A random identifier that begins with no tag of a store key of these tests. An entry whose
-        /// identifier meets a tag is absent on every route, as `STORE.md` §633 has it, and a random
-        /// one did on a hosted runner.
-        /// </summary>
-        private PwUuid Untagged()
-        {
-            PwUuid identifier;
-            do
-            {
-                identifier = new PwUuid(true);
-            }
-            while (_tags.Contains(StoreFormat.TagNumber(identifier.UuidBytes)));
-
-            return identifier;
         }
 
         private static string Id(PwGroup group)
@@ -894,8 +914,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Everything of the store a route could change, and the strings of the store on the
-        /// entry that is not the store's, as one text.
+        /// Everything of the store a route could change, as one text.
         /// </summary>
         private string Snapshot()
         {
@@ -911,13 +930,12 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// The store's entries and the strings of the store on the entry that is not the store's,
-        /// as one text: where each sits and everything it holds.
+        /// The store's entries as one text: where each sits and everything it holds.
         /// </summary>
         private string Records()
         {
             var text = new StringBuilder();
-            foreach (var entry in _storeEntries.Concat(new[] { _stranger }))
+            foreach (var entry in _storeEntries)
             {
                 text.Append("entry ").Append(Id(entry)).Append(' ').Append(entry.ParentGroup == null ? "-" : Id(entry.ParentGroup))
                     .Append(' ').Append(entry.History.UCount).Append(' ').Append(entry.LastModificationTime.Ticks).Append('\n');
@@ -944,7 +962,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(document, Does.Not.Contain(node).IgnoreCase, what);
             }
 
-            Assert.That(document, Does.Not.Contain(Stored).And.Not.Contain("KPG."), what);
+            Assert.That(document, Does.Not.Contain(Stored).And.Not.Contain("KPG.").And.Not.Contain(Collated), what);
         }
 
         private static void AssertSame(GateContext answer, GateContext expected, string what)

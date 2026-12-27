@@ -86,10 +86,9 @@ none, since it releases both.
   on the routes naming the part, where it was `404 no such route`, the answer an entry that is not
   there gets. The new word is answered once the rules let the caller reach the entry for the
   operation; an entry that is not there, or that the caller may not reach, is still
-  `no such route`. On those routes a name beginning `KPG.` is `no field` whether or not the entry
-  holds it, and so is a protected value the caller may not write or strip, which was
-  `no such route` as well. A `head` still answers the status alone, and a create's refusals by
-  the rules are unchanged.
+  `no such route`. On those routes a name beginning `KPG.` is `no field`, and so is a protected
+  value the caller may not write or strip, which was `no such route` as well. A `head` still answers
+  the status alone, and a create's refusals by the rules are unchanged.
 - **A name beginning `KPG.` sent to `createField` is `400 malformed`**, where it was
   `404 no such route`, which told a program that had reached the entry that the entry was not
   there. It is now the answer `createEntry` gives such a name under `fields`, the same word from
@@ -144,6 +143,10 @@ none, since it releases both.
   client paired before shows the same key twice until it renews, and the audit file's `clientKey`
   for it differs from the admission key the approval's line names as `issued`. A client paired
   before keeps the key it was paired with.
+- **An entry with a field whose name begins `KPG.`, now or in an earlier version of the entry, is
+  taken for the plugin's own**: no program reaches the entry, and its KPG tab takes no rule. In 0.4
+  a program was served such an entry without the field. `docs/access-control.md` describes how to
+  give the entry back to programs.
 
 ### New
 
@@ -344,6 +347,20 @@ none, since it releases both.
 
 ### Fixed
 
+- **An entry is no longer hidden from every program because its random identifier begins as the
+  plugin's own do.** The plugin told its entries by the first three bytes of the identifier, which
+  the identifier of an ordinary entry meets about once in 1.4 million entries, and whoever made a
+  file could choose the meeting for an entry of a database the file was merged into. An entry is now
+  the plugin's where it sits in the plugin's group or has a field whose name begins `KPG.`, and by
+  nothing else.
+- **An import with Create new IDs no longer stops the store by chance.** Each of the plugin's
+  records it copies gets a random identifier, and an identifier that began as a record's own does,
+  about once in 1.4 million copies, had the copy read as damage: the store stopped and asked for a
+  seal with nothing damaged. A copy whose content is whole, now or in its history, is passed over
+  whatever its identifier.
+- **The KPG tab no longer takes a rule the store then leaves out.** On an entry with a field whose
+  name begins `KPG.` the tab took presses, and **OK** left them out with "A change was not in a form
+  the store takes." The tab now shows that no rule applies there.
 - **An open database whose authority does not read no longer holds KeePass up at every
   connection.** Where the parts of the authority's record read but do not fit together, a key that
   is not its certificate's, a host certificate from another authority or a gate key of the wrong

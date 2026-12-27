@@ -849,9 +849,9 @@ namespace KeePassGate.Host.Tests
                         compositions.Add(part.Elapsed.TotalMilliseconds);
                         Assert.That(left, Is.Empty);
 
-                        // Every entry seeded is a node below the root, since no counted identifier
-                        // begins with the tag of a kind, `STORE.md` §633, and every version below
-                        // that follows is renewed.
+                        // Every entry seeded is a node below the root, since none carries a
+                        // string of the store, `STORE.md` §633, and every version below that
+                        // follows is renewed.
                         var renewed = new HashSet<string>(act.Records.Select(record => record.Member(StoreKinds.ObjectMember)), StringComparer.Ordinal);
                         Assert.That(
                             entries.Take(following).Count(entry => renewed.Contains(StoreComposer.RowObject(Hex.Of(entry.Uuid.UuidBytes), Profile))),
@@ -1211,8 +1211,7 @@ namespace KeePassGate.Host.Tests
         /// <summary>
         /// Every group under the root and every entry given an identifier counted out rather than
         /// drawn: a mark of its own in the first four bytes and its place in the last four, so a
-        /// run repeats what the tree holds, and no identifier begins with the tag of a kind but
-        /// where a tag meets the mark, which the run asserts against.
+        /// run repeats what the tree holds.
         /// </summary>
         private static void Counted(PwDatabase database)
         {

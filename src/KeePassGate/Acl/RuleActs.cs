@@ -246,11 +246,15 @@ namespace KeePassGate.Acl
             return node != null && node.Length == NodeLength && node.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
         }
 
-        /// <summary>Whether the node is the plugin's own: its group, or an entry carrying a string of the store.</summary>
+        /// <summary>
+        /// Whether the node is the plugin's own by its identifier: its group, or an entry that
+        /// carries a string of the store, `STORE.md` §633. An entry without one inside the
+        /// plugin's group takes no press on its tab.
+        /// </summary>
         private static bool Owned(StoreReading reading, string node)
         {
             return StoreFormat.IsGroupIdentifier(Bytes(node))
-                   || reading.Candidates.Any(candidate => string.Equals(candidate.Hex, node, StringComparison.Ordinal));
+                   || reading.Holds(Bytes(node));
         }
 
         private static byte[] Bytes(string hex)

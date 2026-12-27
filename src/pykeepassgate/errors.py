@@ -590,7 +590,7 @@ class NoField(RouteRefused):
 
     Raised by `field`, `update_field` and `strip_field` for a name the entry does not hold, a
     standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps
-    for itself whether or not the entry holds it. From `update_field` and `strip_field` the field
+    for itself. From `update_field` and `strip_field` the field
     may also be there and protected, where this client's rules do not let it set the value or
     take the field away: the gate answers that as an absence, so that the refusal and the absence
     read alike. So the entry need not be read again to learn that the entry is there. Where the

@@ -144,8 +144,8 @@ routing document: each operation it declares is a case, a case is held to the op
 shape, and an operation with no case fails, so a route cannot be added without stating how it
 names a node. Each case drives the real router over the real vault, against a store composed in a
 real tree, and holds every answer byte for byte to the answer about a node that is not there.
-`STORE.md` §633 lists what it drives, and what tells a node of the store is held to the code the
-store was measured with by `StoreFormatTests`, in the unit tier.
+`STORE.md` §633 lists what it drives, and the store's formats are held to the code the store was measured
+with by `StoreFormatTests`, in the unit tier.
 
 **It reads the store out of real databases.** `StoreInRealDatabaseTests` walks a real tree, the
 recycle bin and its groups among it, holds a hold to a single reading, and reads a store again

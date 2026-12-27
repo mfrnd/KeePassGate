@@ -212,7 +212,7 @@ namespace KeePassGate.Vault
         /// <see cref="DeleteField"/>, <see cref="UpdateAttachment"/> and
         /// <see cref="DeleteAttachment"/>, answer <see cref="VaultWrite.Lacks"/> where the entry
         /// is reached and the part is not there for the change: a name the entry does not hold,
-        /// a string whose name begins `KPG.` whether or not the entry holds it, and, for the two
+        /// a string whose name begins `KPG.`, and, for the two
         /// about a string, a protected string <see cref="VaultAsking.AllowsField"/> refuses. A
         /// string of the store is never asked about protected values, so that no line the audit
         /// is handed tells such a string from a name the entry does not hold. That is asked after

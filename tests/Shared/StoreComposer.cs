@@ -297,12 +297,11 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// How many of these keys a reading found, told by what it hides: an identifier that
-        /// begins with a key's tag of a summary entry is the store's only under a key found.
+        /// How many of these keys a reading found, told by their names, which outlast the keys.
         /// </summary>
         internal static int Found(this Store.StoreReading reading, params byte[][] keys)
         {
-            return keys.Count(key => reading.Holds(Tag(key, "head").Concat(new byte[13]).ToArray()));
+            return keys.Count(key => reading.Found.Any(found => found.Name == KeyName(key)));
         }
 
         /// <summary>A record composed: its identifier, and its strings by name.</summary>

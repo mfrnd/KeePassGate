@@ -520,8 +520,11 @@ takes it away. The group the database names as its bin now is not listed:
 where there are any: entries that carry the plugin's strings and are not the store's, such as a
 stranger's entry an import brought in, a copy of a record made by a duplicate or by an import that
 gives new identifiers, and the entries of a store set aside. Such an entry grants nothing and takes
-nothing away, wherever it sits. Resting the pointer on the row names the first 20 by the path of
-their group and their title, in the order of KeePass's tree, and counts the rest.
+nothing away, and no program reaches it, wherever it sits. An entry of the operator's own is among
+them where the entry, or an earlier version of it, has a field whose name begins `KPG.`;
+[`access-control.md`](access-control.md) describes how to give it back to programs. Resting the
+pointer on the row names the first 20 by the path of their group and their title, in the order of
+KeePass's tree, and counts the rest.
 
 **A database that keeps fewer history items than KeePass's own 10 is stated beside the table**, as
 **This database keeps 5 history items per entry, so a record whose content is edited by hand stops
