@@ -164,7 +164,10 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What Shift and F10 and the menu key send: a request with no position.</summary>
+        /// <summary>
+        /// Asks for the menu as Shift and F10 and the menu key do, with a request that has no
+        /// position.
+        /// </summary>
         private static void AskFromTheKeyboard(DataGridView grid)
         {
             TestNativeMethods.SendMessage(grid.Handle, ContextMenu, grid.Handle, (IntPtr)(-1));
@@ -188,7 +191,7 @@ namespace KeePassGate.Tests
             Pump();
         }
 
-        /// <summary>What the menu shows, in order, a separator as a dash.</summary>
+        /// <summary>The items the menu shows, in order, a separator as a dash.</summary>
         private static string[] Shown(ContextMenuStrip menu)
         {
             return menu.Items.Cast<ToolStripItem>()

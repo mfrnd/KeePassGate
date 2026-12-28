@@ -9,7 +9,9 @@ using KeePassGate.Testing;
 
 namespace KeePassGate.Host.Tests.Live
 {
-    /// <summary>What came back from the gate of a real KeePass, or why nothing did.</summary>
+    /// <summary>
+    /// The answer from the gate of a real KeePass, or the reason nothing came back.
+    /// </summary>
     internal sealed class LiveReply
     {
         public bool Answered { get; set; }
@@ -78,14 +80,14 @@ namespace KeePassGate.Host.Tests.Live
             return Send(port, serverName, certificate, method, path, body, Answered);
         }
 
-        /// <summary>How long a request the gate answers at once is given to be answered.</summary>
+        /// <summary>The time given to a request the gate answers at once.</summary>
         public static readonly TimeSpan Answered = TimeSpan.FromSeconds(15);
 
         /// <summary>
-        /// How long a request that waits on the operator is given: longer than every wait a
-        /// fixture makes for the dialog to appear and for its answer to come back, so the client is
-        /// never the one that gives up first. A renewal answered after fifteen seconds was read as
-        /// a connection closed without an answer while the gate issued and saved a record for a
+        /// The time given to a request that waits on the operator: longer than every wait a fixture
+        /// makes for the dialog to appear and for its answer to come back, so the client is never
+        /// the one that gives up first. A renewal answered after fifteen seconds was read as a
+        /// connection closed without an answer while the gate issued and saved a record for a
         /// certificate nobody received.
         /// </summary>
         public static readonly TimeSpan OnTheOperator = TimeSpan.FromSeconds(150);

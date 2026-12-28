@@ -11,9 +11,10 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a pairing's approval dialog is built from, read off a single reading of the plugin's
-    /// store: the names on the list, and the names off it a removal is known of, as the reading
-    /// tells it; and what a reading that does not serve the authority asked under holds instead.
+    /// The profiles a pairing's approval dialog is built from, read off a single reading of the
+    /// plugin's store: the names on the list, and the names off it whose removal the reading knows
+    /// of. The fixture also covers what a reading holds instead when it does not serve the
+    /// authority asked under.
     /// </summary>
     [TestFixture]
     public sealed class AskedProfilesTests

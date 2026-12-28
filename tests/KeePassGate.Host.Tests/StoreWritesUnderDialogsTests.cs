@@ -21,9 +21,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// Which of KeePass's windows a write into the plugin's store meets, `STORE.md` §626 and §644
-    /// item 14, against the windows `DESIGN.md` §124 lists, and the refusal the measurement asks
-    /// for.
+    /// The KeePass windows a write into the plugin's store meets, `STORE.md` §626 and §644 item 14,
+    /// against the windows `DESIGN.md` §124 lists, and the refusal the measurement asks for.
     /// </summary>
     /// <remarks>
     /// Measured as `SnapshotHazardTests` measures the group dialog, in two halves, since that

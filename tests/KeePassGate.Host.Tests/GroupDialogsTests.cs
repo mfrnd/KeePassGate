@@ -788,9 +788,9 @@ namespace KeePassGate.Host.Tests
 
                     // **And it refuses rather than allowing.** Forgetting is not the same as
                     // knowing nothing is open: the dialog above is still on screen, and the watch
-                    // that would have noticed it has stopped. Answering null here would say a
-                    // record may be written into a group whose dialog is about to put its own copy
-                    // back over it, which is the one failure this class exists to prevent.
+                    // that would have noticed it has stopped. Answering null here would let a
+                    // record be written into a group whose dialog is about to put its own copy back
+                    // over it, which is the one failure this class exists to prevent.
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Does.Contain("not being watched"),
                         "a watch that has stopped must refuse, not allow, and not from the dialog it noted");
 
@@ -807,8 +807,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What the watch refuses for this fixture's database, of every question the plugin asks
-        /// it, with an entry of its own to ask about.
+        /// The refusals of the watch for this fixture's database, out of every question the plugin
+        /// asks it, with an entry of its own to ask about.
         /// </summary>
         private IReadOnlyList<string> Refusals()
         {
@@ -844,7 +844,7 @@ namespace KeePassGate.Host.Tests
         /// </summary>
         /// <remarks>
         /// Built by reflection because the constructor is internal to KeePass. That is the point
-        /// rather than an obstacle: this is a shape only KeePass can make, so only KeePass can say
+        /// rather than an obstacle: this is a shape only KeePass can make, so only KeePass can show
         /// whether the guard still recognizes it.
         /// </remarks>
         private PwEntryForm BulkEntryDialogFor(params PwEntry[] selection)

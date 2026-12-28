@@ -12,10 +12,10 @@ namespace KeePassGate.Tests.Fakes
     /// A database in a dictionary, so the API's handlers can be driven without a password manager.
     /// </summary>
     /// <remarks>
-    /// The whole reason `IVault` is a seam. What the handlers do to a tree, what they say about it
-    /// and what they refuse are all decidable here in a few lines each; `KdbxVaultTests` is where
-    /// the same operations meet a real KDBX4, and what it asks is whether the real vault holds to
-    /// what is decided here.
+    /// This fake is the whole reason `IVault` is a seam. With it, a test decides in a few lines
+    /// what the handlers do to a tree, what they answer about it and what they refuse.
+    /// `KdbxVaultTests` runs the same operations against a real KDBX4, and asks whether the real
+    /// vault holds to what is decided here.
     ///
     /// The nodes it hands out are `TestNode`s wired into the same shape as the tree, so a rule
     /// put at a group really does reach the entries under it.
@@ -60,9 +60,9 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>Set to refuse every change, the way a locked or busy database does.</summary>
-        /// <remarks>A database <see cref="Lock"/> has locked refuses every change whatever this says,
-        /// with the reason the real vault gives. Asked of the vault, it is counted as every way of
-        /// asking the vault is, <see cref="LooseLookups"/>.</remarks>
+        /// <remarks>A database <see cref="Lock"/> has locked refuses every change whatever is set
+        /// here, with the reason the real vault gives. Asked of the vault, it is counted as every
+        /// way of asking the vault is, <see cref="LooseLookups"/>.</remarks>
         public string WriteBlocked
         {
             get
@@ -100,7 +100,7 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Why a change is refused before it is attempted, as the fake itself asks it.
+        /// The reason a change is refused before it is attempted, read by the fake itself.
         /// </summary>
         private string Blocked
         {
@@ -139,35 +139,35 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// How many reads have been held by <see cref="Held"/>, each counted once however many
-        /// holds it took inside itself.
+        /// The number of reads held by <see cref="Held"/>, each counted once however many holds it
+        /// took inside itself.
         /// </summary>
         public int HeldReads { get; private set; }
 
         /// <summary>
-        /// How many times the vault was asked with nothing held: outside every
+        /// The number of times the vault was asked with nothing held: outside every
         /// <see cref="Held"/> and outside every change.
         /// </summary>
         /// <remarks>
-        /// What no request may do. Two lookups each held alone are two moments of the database,
-        /// with room between them for whatever the operator does next. **Every way a request can
-        /// ask the vault is counted**: a lookup, a listing, a view, a tag, a change, whether the
-        /// database is open, which names it protects, whether it can be written, and a walk up
-        /// the rules from any of its nodes. <see cref="RootAlias"/> is a constant, which asks
-        /// the database nothing, and <see cref="Attachment"/> and <see cref="NodeOf"/> are a
+        /// No request may ask that way. Two lookups each held alone are two moments of the
+        /// database, with room between them for whatever the operator does next. **Every way a
+        /// request can ask the vault is counted**: a lookup, a listing, a view, a tag, a change,
+        /// whether the database is open, which names it protects, whether it can be written, and a
+        /// walk up the rules from any of its nodes. <see cref="RootAlias"/> is a constant, which
+        /// asks the database nothing, and <see cref="Attachment"/> and <see cref="NodeOf"/> are a
         /// test's own look at the fake, which no request reaches.
         /// </remarks>
         public int LooseLookups { get; private set; }
 
         /// <summary>
-        /// How many times a view's strings or attachments were made, a value was read or
-        /// digested, an attachment read or digested, a tag taken, or a title or a URL read for
-        /// a listing, with a hold standing.
+        /// The number of times any of these happened with a hold standing: a view's strings or
+        /// attachments were made, a value or an attachment was read or digested, a tag was taken,
+        /// or a title or a URL was read for a listing.
         /// </summary>
         /// <remarks>
-        /// What a read may never do: each of those grows with what a client wrote, and the
-        /// hold is KeePass's own thread standing still. A view and a listing's descriptions
-        /// are taken inside the hold and asked for all of that after it.
+        /// A read may never do any of this under a hold: each grows with what a client wrote, and
+        /// the hold is KeePass's own thread standing still. A view and a listing's descriptions are
+        /// taken inside the hold and asked for all of that after it.
         /// </remarks>
         public int ValueWorkHeld { get; private set; }
 
@@ -229,7 +229,10 @@ namespace KeePassGate.Tests.Fakes
             get { return _root.Uuid; }
         }
 
-        /// <summary>What a real database protects by default, which is enough to test with.</summary>
+        /// <summary>
+        /// Whether the field is among those a real database protects by default, which is enough to
+        /// test with.
+        /// </summary>
         /// <remarks>
         /// Asked with the comparer the store looks names up by, as the real one is, so that a key
         /// the database would read as the password is the password here too.
@@ -419,8 +422,8 @@ namespace KeePassGate.Tests.Fakes
 
         /// <summary>Marks a field this entry already has as protected.</summary>
         /// <remarks>
-        /// The route for it would be a create, and a create refuses a name that is taken. What a
-        /// test wants here is the state, not the journey.
+        /// The route for it would be a create, and a create refuses a name that is taken. A test
+        /// wants the state here, not the journey.
         /// </remarks>
         public void Protect(string entryUuid, string field)
         {
@@ -433,9 +436,9 @@ namespace KeePassGate.Tests.Fakes
         /// database protects its name.
         /// </summary>
         /// <remarks>
-        /// What the real vault stores with the value, and what every lookup here folds into one
-        /// answer with the name, so a write that dropped the flag for a name the database protects
-        /// could not otherwise be told from a write that kept it.
+        /// The real vault stores the flag with the value, and every lookup here folds it into one
+        /// answer with the name. Without this method, a write that dropped the flag for a name the
+        /// database protects could not be told from a write that kept it.
         /// </remarks>
         public bool Flagged(string entryUuid, string field)
         {
@@ -449,8 +452,8 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// How many days KeePass's options give a new entry before it expires, negative for none,
-        /// which is what KeePass itself answers until somebody switches the option on.
+        /// The number of days KeePass's options give a new entry before it expires, negative for
+        /// none. KeePass itself answers a negative number until somebody switches the option on.
         /// </summary>
         public int NewEntryExpiresInDays { get; set; } = -1;
 
@@ -467,7 +470,9 @@ namespace KeePassGate.Tests.Fakes
             return group == null ? null : group.Describe();
         }
 
-        /// <summary>How many tags have been taken, so that a test can say a route took none.</summary>
+        /// <summary>
+        /// The number of tags taken, so that a test can tell that a route took none.
+        /// </summary>
         public int TagsTaken { get; private set; }
 
         /// <summary>
@@ -476,8 +481,8 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         /// <remarks>
         /// This vault writes every update, so the skip itself is the host tier's to pin, over
-        /// the real vault. What is pinned here is the answer, read off the caller's view of the
-        /// node as the real vault reads it, from the sight a handler hands over.
+        /// the real vault. The answer is pinned here, read off the caller's view of the node as the
+        /// real vault reads it, from the sight a handler hands over.
         /// </remarks>
         public bool Saw { get; private set; }
 
@@ -681,13 +686,13 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What a view holds, condensed as the real vault condenses a view and from the view
-        /// alone: protection as the database decides it, a value in sight by its digest and
-        /// never by reading it, a withheld value as a fixed mark, each
-        /// attachment the view holds by name and size, with its digest only where attachments
-        /// are read, whatever its size, and nothing for attachments the view does not hold,
-        /// with no mark of how far the sight reaches. The view never asks this for a sight that
-        /// does not read.
+        /// The tag of a view: its content, condensed as the real vault condenses a view and from
+        /// the view alone. Protection goes in as the database decides it, a value in sight by its
+        /// digest and never by reading it, and a withheld value as a fixed mark. Each attachment
+        /// the view holds goes in by name and size, with its digest only where attachments are
+        /// read, whatever its size. Attachments the view does not hold add nothing, and no mark
+        /// shows how far the sight reaches. The view never asks this for a sight that does not
+        /// read.
         /// </summary>
         /// <remarks>
         /// **Less the two times**, because nothing here keeps any. The real vault's tag carries
@@ -718,8 +723,8 @@ namespace KeePassGate.Tests.Fakes
                 parts.Add(field.IsWithheld ? string.Empty : Convert.ToBase64String(field.Digest()));
             }
 
-            // What the view holds of the attachments, and no mark for how far the sight reaches,
-            // as the real tag is taken.
+            // The attachments the view holds, and no mark for how far the sight reaches, as the
+            // real tag is taken.
             foreach (var attachment in view.Attachments ?? Array.Empty<VaultViewAttachment>())
             {
                 parts.Add("attachment");
@@ -843,50 +848,50 @@ namespace KeePassGate.Tests.Fakes
         public const int Piece = KeePassGate.Bridge.StoredBinaries.Piece;
 
         /// <summary>
-        /// How many times a string value has been read off a view, each of which the real
-        /// vault decrypts, so that a test can tell an answer was refused before any value was
+        /// The number of times a string value has been read off a view, each of which the real
+        /// vault decrypts. A test can tell from it that an answer was refused before any value was
         /// read rather than after, that a value out of the caller's sight was never read, and
         /// that an answer read each value it wrote a single time.
         /// </summary>
         /// <remarks>
-        /// A tag reads nothing here, <see cref="StringDigests"/>, so what this counts is what an
-        /// answer's content read, and that is counted when the content is written.
+        /// A tag reads nothing here, <see cref="StringDigests"/>, so this counts what an answer's
+        /// content read, at the time the content is written.
         /// </remarks>
         public int StringReads { get; set; }
 
         /// <summary>
-        /// How many times a string value has been digested for a tag, so that a test can tell
-        /// a value out of the caller's sight was never digested, and that an answer carrying
+        /// The number of times a string value has been digested for a tag. A test can tell from it
+        /// that a value out of the caller's sight was never digested, and that an answer carrying
         /// no tag digested nothing.
         /// </summary>
         public int StringDigests { get; set; }
 
         /// <summary>
-        /// How many times an attachment's bytes have been read off a view, each of which the
-        /// real vault reads out of KeePass's own buffer, so that a test can tell an answer was
+        /// The number of times an attachment's bytes have been read off a view, each of which the
+        /// real vault reads out of KeePass's own buffer. A test can tell from it that an answer was
         /// refused, or handed over and never written, with no piece of an attachment read.
         /// </summary>
         /// <remarks>
-        /// A tag reads nothing here, <see cref="AttachmentDigests"/>, so what this counts is
-        /// what an answer's content read, and that is counted when the content is written.
+        /// A tag reads nothing here, <see cref="AttachmentDigests"/>, so this counts what an
+        /// answer's content read, at the time the content is written.
         /// </remarks>
         public int AttachmentReads { get; set; }
 
         /// <summary>
-        /// How many pieces of attachments have been handed out, over every read counted in
+        /// The number of pieces of attachments handed out, over every read counted in
         /// <see cref="AttachmentReads"/>.
         /// </summary>
         public int AttachmentPieces { get; set; }
 
         /// <summary>
-        /// How many times an attachment has been digested for a tag, so that a test can tell
-        /// an attachment out of the caller's sight was never digested, and that an answer
+        /// The number of times an attachment has been digested for a tag. A test can tell from it
+        /// that an attachment out of the caller's sight was never digested, and that an answer
         /// carrying no tag digested nothing.
         /// </summary>
         public int AttachmentDigests { get; set; }
 
         /// <summary>
-        /// What is stored under this name, for a test to look at: nothing is counted.
+        /// The content stored under this name, for a test to look at. Nothing is counted.
         /// </summary>
         public byte[] Attachment(string entryUuid, string name)
         {
@@ -1450,13 +1455,13 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What every change asks about its caller once it has found its node, as the real vault
-        /// asks it: inside the change, of the node as it is found there.
+        /// Asks the questions every change has about its caller once it has found its node. As in
+        /// the real vault, they are asked inside the change, of the node as it is found there.
         /// </summary>
         /// <remarks>
-        /// The real vault's answers, so a handler test meets them: a change handed no questions
-        /// is refused, as a change the rules refuse is, a string the change may not touch is a
-        /// field the entry does not carry, and questions that cannot be answered are `busy`.
+        /// The answers are the real vault's, so a handler test meets them. A change handed no
+        /// questions is refused, as a change the rules refuse is. A string the change may not touch
+        /// is a field the entry does not carry, and questions that cannot be answered are `busy`.
         /// </remarks>
         private VaultWrite Refusal(VaultAsking asking, VaultFound found, out VaultTagging tagging)
         {
@@ -1539,15 +1544,15 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What the change does about the tag of the node it left, or null where the read that
+        /// Asks what the change does about the tag of the node it left. Null when the read that
         /// confirms it cannot be made.
         /// </summary>
         /// <remarks>
         /// The real vault reads the node again once the change is made, to ask whether the caller
         /// may still be handed its tag, and that read is a lookup here: counted, and a moment
         /// <see cref="After"/> can land at, so that a test can have KeePass's thread fail to be
-        /// held after the change has landed. What cannot be answered leaves the tag out and the
-        /// change in, as the real vault answers it.
+        /// held after the change has landed. A question that cannot be answered leaves the tag out
+        /// and the change in, as in the real vault.
         /// </remarks>
         private VaultTagging Tagging(VaultAsking asking, VaultFound left)
         {
@@ -1693,8 +1698,8 @@ namespace KeePassGate.Tests.Fakes
             }
 
             /// <summary>
-            /// What the group holds, condensed as the real vault condenses it, less the two times
-            /// for the reason the entry's tag gives.
+            /// The tag of the group: its content, condensed as the real vault condenses it, less
+            /// the two times for the reason the entry's tag gives.
             /// </summary>
             public string Tag()
             {

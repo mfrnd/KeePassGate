@@ -14,8 +14,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the authority chooser's two lists hold, measured on a dialog that has been shown with
-    /// the theme KeePass draws its windows with.
+    /// The rows the authority chooser's two lists hold, measured on a dialog that has been shown
+    /// with the theme KeePass draws its windows with.
     /// </summary>
     /// <remarks>
     /// **Shown and themed, or it proves nothing.** A list with no window handle reports no rows,
@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
         }
     }
 
-    /// <summary>What one list reported once the dialog was shown.</summary>
+    /// <summary>The values one list reported once the dialog was shown.</summary>
     [Serializable]
     internal sealed class ListFit
     {

@@ -16,7 +16,9 @@ namespace KeePassGate.Testing
     /// </remarks>
     public static class HttpAnswer
     {
-        /// <summary>How much is asked for at once, which is where the decoding used to go wrong.</summary>
+        /// <summary>
+        /// The number of bytes asked for at once, which is where the decoding used to go wrong.
+        /// </summary>
         public const int ChunkBytes = 4096;
 
         /// <summary>

@@ -314,7 +314,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_head_that_stops_half_way_is_answered_rather_than_ignored()
         {
-            // Somebody is there: they said something first. Silence is what a port with nothing
+            // Somebody is there: they sent something first. Silence is what a port with nothing
             // behind it looks like, and it is not this.
             var result = Read("GET /gate/status HTTP/1.1\r\nHost: gate\r\nHo");
 
@@ -338,9 +338,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_refusal_says_how_much_body_is_still_on_its_way()
         {
-            // What the refusal has to take off the wire before the connection ends. Without it the
-            // answer is written into a socket that is then closed over the peer's unread bytes, and
-            // the reset that follows discards it.
+            // The length the refusal has to take off the wire before the connection ends. Without
+            // it the answer is written into a socket that is then closed over the peer's unread
+            // bytes, and the reset that follows discards it.
             var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: " + (_options.MaxBodyBytes + 1) + "\r\n\r\n");
 
             Assert.That(result.Status, Is.EqualTo(413));
@@ -462,8 +462,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_head_over_the_cap_that_never_ends_is_read_until_the_connection_stops()
         {
-            // Which is what the connection's deadline makes of a head that goes on for ever: the
-            // socket is closed under the read, and the refusal is still the 431.
+            // The connection's deadline ends a head that goes on for ever: the socket is closed
+            // under the read, and the refusal is still the 431.
             var padding = new string('a', 2 * _options.MaxHeadBytes);
             var result = Read("POST /thing HTTP/1.1\r\nHost: gate\r\nContent-Length: 5\r\nX-Thing: " + padding);
 

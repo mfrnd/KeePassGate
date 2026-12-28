@@ -41,8 +41,8 @@ namespace KeePassGate.Tests
 
                 var reader = Start(() => seen = ui.Hold(() =>
                 {
-                    // What KeePass would do next, asked for now. It may not happen until the read
-                    // is over, which is what keeps the tree still under it.
+                    // This stands for the work KeePass would do next, asked for now. It may not
+                    // happen until the read is over, which is what keeps the tree still under it.
                     form.BeginInvoke((MethodInvoker)(() => Interlocked.Increment(ref moved)));
                     Thread.Sleep(200);
                     return Volatile.Read(ref moved);
@@ -59,7 +59,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_hold_carries_a_stamp_no_other_hold_had_and_its_inner_holds_share_it()
         {
-            // What lets a hold read the plugin's store once, `IReadHold.Stamp`: a number for the
+            // `IReadHold.Stamp` lets a hold read the plugin's store once. It is a number for the
             // outermost hold, shared by the holds inside it, never given twice, and 0 outside a
             // hold and on KeePass's own thread.
             using (var form = Made())
@@ -269,12 +269,12 @@ namespace KeePassGate.Tests
         [Test]
         public void KeePass_s_timers_keep_their_time_under_a_stream_of_reads()
         {
-            // What KeePass's inactivity lock and its clipboard clearing run on. Turns posted one
-            // after another held a timer off for as long as the stream lasted, because Windows
-            // makes a timer's message only once nothing else is queued; started on Idle, they
-            // leave every timer on time. Measured at 125 ms between ticks of a 100 ms timer with
-            // thirty-two readers, against 112 ms with none. `TimerUnderTurns` has the measure and
-            // the figures behind it.
+            // KeePass's inactivity lock and its clipboard clearing run on these timers. Turns
+            // posted one after another held a timer off for as long as the stream lasted, because
+            // Windows makes a timer's message only once nothing else is queued. Turns started on
+            // Idle leave every timer on time. Measured at 125 ms between ticks of a 100 ms timer
+            // with thirty-two readers, against 112 ms with none. `TimerUnderTurns` has the measure
+            // and the figures behind it.
             using (var loop = new UiLoop())
             using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
             {

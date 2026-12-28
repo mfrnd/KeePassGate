@@ -33,7 +33,7 @@ namespace KeePassGate.Tests.Fakes
             /// The whole line the log file would be given for this entry, the exception included.
             /// </summary>
             /// <remarks>
-            /// What a test about what reaches the file asks, rather than <see cref="Message"/>
+            /// A test about what reaches the file reads this rather than <see cref="Message"/>
             /// alone: the file's line carries the exception's own text after the message, so a
             /// name or a blob in an exception the plugin logs reaches the file with the message
             /// clean.
@@ -74,8 +74,8 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What a catch-all caught. A test that finds such an entry has found something nobody
-        /// predicted, which is nearly always a defect rather than a refusal.
+        /// The entries for the exceptions a catch-all caught. A test that finds such an entry has
+        /// found something nobody predicted, which is nearly always a defect rather than a refusal.
         /// </summary>
         public IEnumerable<Entry> Surprises
         {

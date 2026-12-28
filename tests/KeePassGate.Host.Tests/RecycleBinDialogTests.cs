@@ -93,8 +93,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_settings_dialog_puts_back_a_bin_that_was_there_when_it_opened()
         {
-            // What makes the bin that already exists safe, and so what the refusal can leave
-            // alone: the dialog loads the bin it finds as its choice and writes that back.
+            // The refusal can leave a bin that already exists alone, because that bin is safe: the
+            // dialog loads the bin it finds as its choice and writes that back.
             var bin = new PwGroup(true, true, "Recycle Bin", PwIcon.TrashBin);
             _database.RootGroup.AddGroup(bin, true);
             _database.Database.RecycleBinUuid = bin.Uuid;
@@ -166,9 +166,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_bin_that_was_already_there_when_the_dialog_opened_is_not_refused()
         {
-            // What the dialog copied, the dialog puts back, as the test of a bin that was there
-            // when it opened measures, so only the branch that makes the first bin is a hazard. Refusing more than that would stop every removal on a database whose
-            // operator has the settings dialog open, and that dialog is where the KPG tab lives.
+            // The dialog puts back what it copied, as the test of a bin that was there when it
+            // opened measures, so only the branch that makes the first bin is a hazard. Refusing
+            // more than that would stop every removal on a database whose operator has the settings
+            // dialog open, and that dialog is where the KPG tab lives.
             var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
             var first = Created(_vault.CreateEntry(group, Named("an invented service")));
             var second = Created(_vault.CreateEntry(group, Named("another invented service")));

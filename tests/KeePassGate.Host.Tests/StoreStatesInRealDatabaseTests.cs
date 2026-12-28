@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What a real database's store reads as after what KeePass does to it: an edit as KeePass
+    /// The reading of a real database's store after what KeePass does to it: an edit as KeePass
     /// makes one, a deletion with its deletion record, and a merge by each of KeePass's methods,
     /// `STORE.md` §622 to §624 and the rows of §639 to §642 the store's core holds alone.
     /// </summary>

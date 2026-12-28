@@ -17,7 +17,7 @@ namespace KeePassGate.Host.Tests.Live
     /// it with the entry kept on its own stack, and when the editor closes changed it writes the
     /// edited bytes back onto that entry, whatever happened to the entry meanwhile. A removal that
     /// landed underneath it was answered as done and then undone by the operator's save, and an
-    /// update was overwritten, with nothing to say either had happened.
+    /// update was overwritten, with nothing to show that either had happened.
     ///
     /// **Typed into rather than built and registered**, which is how `VaultWritesUnderDialogsTests`
     /// asks about the dialogs it can stand up: the write-back is KeePass's main window's, after

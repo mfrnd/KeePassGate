@@ -68,8 +68,8 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What a dialog for these profiles reads of this store now, under the authority the store
-        /// serves now.
+        /// Reads from this store now what a dialog for these profiles reads, under the authority
+        /// the store serves now.
         /// </summary>
         public static AskedProfiles Read(IGateStore store, IReadOnlyCollection<string> profiles)
         {
@@ -77,9 +77,10 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What a dialog for these profiles reads of this store now under this authority, judged
-        /// by the member the handler's target judges a reading by, `StoreReadings.Asked`: a store
-        /// that no longer serves the authority answers its word, as the handler's reading does.
+        /// Reads from this store now what a dialog for these profiles reads, under this authority.
+        /// The reading is judged by `StoreReadings.Asked`, the member the handler's target judges a
+        /// reading by: a store that no longer serves the authority answers its word, as the
+        /// handler's reading does.
         /// </summary>
         private static AskedProfiles Read(IGateStore store, string authority, IReadOnlyCollection<string> profiles)
         {

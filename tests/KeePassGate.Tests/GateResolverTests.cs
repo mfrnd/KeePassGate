@@ -9,7 +9,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the resolver does with the references it was handed, on every outcome.
+    /// The resolver's accounting of the references it was handed, on every outcome.
     /// </summary>
     /// <remarks>
     /// **The accounting is the subject here, not the matching.** `IGateTargets.Current` hands out

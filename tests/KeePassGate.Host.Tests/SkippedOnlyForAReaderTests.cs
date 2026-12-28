@@ -70,8 +70,8 @@ namespace KeePassGate.Host.Tests
             _database.Dispose();
         }
 
-        // What is sent is what the database already holds, every time. A rule that reads what
-        // the request names is answered without a write, and a rule that does not is written.
+        // Every request sends what the database already holds. A rule that reads what the request
+        // names is answered without a write, and a rule that does not is written.
         [TestCase("field", "RU", true, TestName = "An open field its caller may read")]
         [TestCase("field", "U", false, TestName = "An open field its caller may not read")]
         [TestCase("field", "UL", false, TestName = "An open field its caller may only list")]

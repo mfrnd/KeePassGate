@@ -133,11 +133,11 @@ namespace KeePassGate.Tests
         public void A_router_with_no_pairing_says_no_more_about_those_paths_than_any_other()
         {
             // The identity refusal cannot come first, because pairing exists to serve somebody who
-            // has nothing. What replaces it is that the document says which operations need no
-            // certificate, and a build with no pairing behind them answers what every other path
-            // answers this caller, before anything has looked at what was sent. Saying `404` here
-            // while every other path said `401` made this one prefix the only one in the API that
-            // replied differently, which is all an unadmitted caller needs to find it.
+            // has nothing. Instead, the document declares which operations need no certificate, and
+            // a build with no pairing behind them answers what every other path answers this
+            // caller, before anything has looked at what was sent. Answering `404` here while every
+            // other path answered `401` made this one prefix the only one in the API that replied
+            // differently, which is all an unadmitted caller needs to find it.
             foreach (var path in new[] { "/pair/hello", "/pair/request" })
             {
                 var context = Request("POST", path, ClientIdentity.Stranger("db"));
@@ -188,8 +188,8 @@ namespace KeePassGate.Tests
                 _router.Handle(context);
 
                 // 405 rather than the refusal a stranger gets elsewhere, because these two routes
-                // are declared in a document that ships inside the plugin. Nothing is revealed by
-                // saying so that reading the document would not.
+                // are declared in a document that ships inside the plugin. The answer reveals
+                // nothing that reading the document would not.
                 Assert.That(context.Status, Is.EqualTo(405), "on " + method);
 
                 // RFC 9110 section 15.5.6 requires it, and the value is the document's own
@@ -447,8 +447,8 @@ namespace KeePassGate.Tests
             // holds, and its certificate is judged there the way it is judged anywhere, so every
             // ordinary route used to answer on a connection whose deadline is the pairing budget.
             // It gains no permission by that, because the same certificate reaches the same routes
-            // on its own name. What it gains is the six minutes on the thread that only a
-            // connection waiting on a person is supposed to have.
+            // on its own name. It does gain the six minutes on the thread that only a connection
+            // waiting on a person is supposed to have.
             using (var target = _minted.Afresh())
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, NullGateLog.Instance))
             {
@@ -700,7 +700,7 @@ namespace KeePassGate.Tests
             Assert.Throws<ArgumentNullException>(() => _router.Handle(null));
         }
 
-        /// <summary>A pairing handler that only says what it was given.</summary>
+        /// <summary>A pairing handler that only records what it was given.</summary>
         private sealed class RecordingHandler
         {
             private readonly List<string> _paths = new List<string>();
@@ -834,9 +834,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_segment_its_parameter_does_not_allow_is_a_path_the_document_does_not_declare()
         {
-            // The document said a uuid is 32 characters and nothing held a request to it: three
-            // characters matched the route and were left for a lookup to answer. Refused as an
-            // undeclared path is, so not with a `405` naming what the path serves either.
+            // The document declared that a uuid is 32 characters, and nothing held a request to it:
+            // three characters matched the route and were left for a lookup to answer. Such a
+            // segment is refused as an undeclared path is, so it gets no `405` naming what the path
+            // serves either.
             var document = SpecDocument.Parse(
                 "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{" +
                 "\"/entries/{uuid}\":{\"parameters\":[{\"name\":\"uuid\",\"in\":\"path\",\"required\":true," +
@@ -1001,8 +1002,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revoked_certificate_stays_refused_when_its_record_comes_back()
         {
-            // What a stale copy of the file merged in does: the record is back, profiles and all.
-            // The revocation beside it is what the gate reads, and it never moves.
+            // A stale copy of the file, merged in, brings the record back, profiles and all. The
+            // gate reads the revocation beside it, and that never moves.
             using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops"))
             {
                 _ours.Admit(certificate, "ops");
@@ -1021,8 +1022,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_profiles_come_from_the_record_and_not_from_the_certificate()
         {
-            // A certificate claiming more than its record grants is a certificate that grants what
-            // its record says.
+            // A certificate claiming more than its record grants gets what its record grants.
             using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops", "admin"))
             {
                 _ours.Admit(certificate, "readonly");
@@ -1050,7 +1050,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_profile_taken_off_the_list_is_one_the_client_no_longer_holds()
         {
-            // Removing a profile touches the list and nothing else. The record still says `ops`,
+            // Removing a profile touches the list and nothing else. The record still names `ops`,
             // and the gate reads the two side by side on every connection.
             using (var certificate = _ours.IssueClientToRead("agent-fictitious", "ops", "reader"))
             {
@@ -1283,8 +1283,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_certificate_for_serving_rather_than_connecting_is_refused()
         {
-            // The other half of the same rule: an extended key usage that is present and says
-            // something else is a certificate for a different job.
+            // The other half of the same rule: a certificate whose extended key usage is present
+            // and names something else is a certificate for a different job.
             using (var serving = SelfSigned("1.3.6.1.5.5.7.3.1"))
             {
                 Assert.That(ClientCredentials.IsForClientAuthentication(serving), Is.False);

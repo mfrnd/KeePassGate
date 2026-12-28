@@ -13,14 +13,14 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What happens to a failure nobody predicted.
+    /// A failure nobody predicted, and the count and the log line it leaves.
     /// </summary>
     /// <remarks>
     /// Some places in the plugin catch every exception, because there an escaping exception would
     /// do more harm than the defect it carries, which `DESIGN.md` §141 spells out. The risk that
     /// comes with such a catch is that it turns a defect into a log line nobody reads, so this
-    /// fixture is about the other half: that it is counted, and that the count reaches the one
-    /// screen the operator already looks at.
+    /// fixture is about the other half: that the defect is counted, and that the count reaches the
+    /// one screen the operator already looks at.
     /// </remarks>
     [TestFixture]
     public sealed class GateIncidentsTests

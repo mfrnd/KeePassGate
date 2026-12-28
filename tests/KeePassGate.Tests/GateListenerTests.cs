@@ -86,7 +86,7 @@ namespace KeePassGate.Tests
         {
             // Nothing tries this port again in the process, so the reason has to outlive the
             // attempt: it is what the window under Tools shows for the rest of the session, and
-            // what the box at startup says instead of sending somebody to read a log.
+            // what the box at startup shows instead of sending somebody to read a log.
             var taken = _listener.Port;
 
             using (var second = new GateListener(
@@ -171,7 +171,7 @@ namespace KeePassGate.Tests
                 refusals + " refusals left " + (after - before) + " handles open");
         }
 
-        /// <summary>How many handles the test process holds right now.</summary>
+        /// <summary>The number of handles the test process holds right now.</summary>
         private static int Handles()
         {
             using (var process = Process.GetCurrentProcess())
@@ -302,13 +302,14 @@ namespace KeePassGate.Tests
         /// </summary>
         /// <remarks>
         /// **The one check this plugin does not make itself.** It reads the first certificate the
-        /// client sent and asks the anchor and the record about it, and whether the client holds
+        /// client sent and asks the anchor and the record about it. The proof that the client holds
         /// the key behind it is TLS 1.3's CertificateVerify, verified inside Bouncy Castle. Every
         /// other client in these tests is `SslStream`, which always proves possession, so nothing
         /// held the gate to it: a dependency upgrade or a change to the transport that stopped
         /// checking would have admitted anybody holding a copy of a public certificate. Signed with
-        /// the right key the same client is answered, which is what says the refusal is about the
-        /// key. The status route is written out because what names it changes as the routing does.
+        /// the right key, the same client is answered, which shows that the refusal is about the
+        /// key. The status route is written out because the member that names it changes as the
+        /// routing does.
         /// </remarks>
         [Test]
         public void A_certificate_presented_without_its_key_is_refused_in_the_handshake()
@@ -324,13 +325,13 @@ namespace KeePassGate.Tests
             Assert.That(genuine.Status, Is.EqualTo(200), "the client itself works: " + genuine);
             Assert.That(forged.Answered, Is.False, "a certificate without its key was answered: " + forged);
 
-            // Why it was refused is asked of the gate's log rather than of the client. The gate
-            // closes a refused connection with the client's request still unread, Windows answers
-            // that with a reset, and a reset that reaches the client before its first read takes
-            // the alert with it: a client made to wait half a second before reading never saw
-            // `decrypt_error` at all. And waited for rather than read at once, because the line
-            // is written by the connection's own thread once the alert has gone, so a client
-            // can be told before the log is.
+            // The reason for the refusal is read from the gate's log rather than from the client.
+            // The gate closes a refused connection with the client's request still unread, Windows
+            // answers that with a reset, and a reset that reaches the client before its first read
+            // takes the alert with it: a client made to wait half a second before reading never saw
+            // `decrypt_error` at all. The log is waited for rather than read at once, because the
+            // connection's own thread writes the line once the alert has gone, so the client can
+            // be told before the log is.
             Assert.That(
                 Waited(() => _log.Entries.Any(entry =>
                     entry.Message.StartsWith("a handshake failed", StringComparison.Ordinal)
@@ -442,7 +443,9 @@ namespace KeePassGate.Tests
             Assert.That(line.Due(TimeSpan.FromSeconds(71), out since), Is.False);
         }
 
-        /// <summary>How many lines of this fixture's log tell of a drop for this reason.</summary>
+        /// <summary>
+        /// The number of lines in this fixture's log that report a drop for this reason.
+        /// </summary>
         private int Drops(GateOutcome outcome)
         {
             var start = "dropped a connection: " + outcome.ToString().ToLowerInvariant();
@@ -940,9 +943,9 @@ namespace KeePassGate.Tests
             // And the reason is written down. Stopping and failing arrive here as the same
             // exceptions, and only the running flag tells them apart: `Stop` clears it first, so a
             // failure while it is still set is the case this test is standing in for. The log is
-            // the one place that reason could be kept, and it used to be dropped there. Which
-            // exception arrives depends on whether the accept had begun, which the two cases below
-            // decide rather than leave to the scheduler.
+            // the one place that reason could be kept, and it used to be dropped there. The
+            // exception that arrives depends on whether the accept had begun, which the two cases
+            // below decide rather than leave to the scheduler.
             Assert.That(
                 Waited(delegate { return _log.Errors.Any(e => e.Message.Contains("the accept loop failed")); }),
                 Is.True, "an accept that ended for a reason nobody chose said nothing about it");
@@ -1066,13 +1069,13 @@ namespace KeePassGate.Tests
                     Assert.That(Waited(delegate { return _log.Warnings.Any(w => w.Message.Contains("already being served")); }),
                         Is.True, "nothing refused a connection past the ceiling");
 
-                    // And said so once. A refusal costs the peer one packet and happens before
-                    // anything is known about it, so a line each is a log a stranger can grow
-                    // until whatever else is in it is buried. A second line, if it were coming at
-                    // all, would be written the moment the next refusal was, which is why this
-                    // waits only long enough to see one arrive. Short on purpose: a slow machine
-                    // can only push a second line past the window and let this pass, never make a
-                    // single line look like two.
+                    // And a single line reports the refusals. A refusal costs the peer one packet
+                    // and happens before anything is known about it, so a line each is a log a
+                    // stranger can grow until whatever else is in it is buried. A second line, if
+                    // it were coming at all, would be written the moment the next refusal was,
+                    // which is why this waits only long enough to see one arrive. Short on purpose:
+                    // a slow machine can only push a second line past the window and let this pass,
+                    // never make a single line look like two.
                     var second = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                     while (DateTime.UtcNow < second)
                     {
@@ -1176,13 +1179,13 @@ namespace KeePassGate.Tests
         public void A_write_that_outlasts_the_budget_is_still_answered()
         {
             // The budget exists for a peer that feeds the connection slowly, and once the whole
-            // request is off the wire the peer has nothing left to feed. What is left is this
-            // plugin's own write and save, which no number bounds: a save is a whole-database
-            // write of whatever size the database is, over whatever storage it is on. Closing the
-            // socket under one frees nothing, because the thread runs on to the end of the save
-            // and the connection slot is given back when the thread finishes. All it destroys is
-            // the answer, so the write lands, the client is told the connection closed with no
-            // answer, and it holds no identifier for what it created.
+            // request is off the wire the peer has nothing left to feed. The rest is this plugin's
+            // own write and save, which no number bounds: a save is a whole-database write of
+            // whatever size the database is, over whatever storage it is on. Closing the socket
+            // under a save frees nothing, because the thread runs on to the end of the save and the
+            // connection slot is given back when the thread finishes. All it destroys is the
+            // answer, so the write lands, the client is told the connection closed with no answer,
+            // and it holds no identifier for what it created.
             //
             // The budget is generous because the handshake is inside it and a loaded machine can
             // take seconds over one, and the handler outlasts it by two seconds while still
@@ -1211,8 +1214,8 @@ namespace KeePassGate.Tests
         public void An_answer_written_as_it_is_sent_reaches_a_client_whole_over_the_socket()
         {
             // The answer to a read of an entry or of a field, over real TLS: several chunks,
-            // each a record, with text beyond ASCII in the last of them. What the client takes
-            // out of the chunks is the text the handler wrote, and nothing else.
+            // each a record, with text beyond ASCII in the last of them. The client takes out of
+            // the chunks the text the handler wrote, and nothing else.
             var text = "{\"notes\":\"" + new string('n', 5 * 16 * 1024) + " naïve ✓\"}";
             var handler = new WritingHandler(writer => writer.Write(text));
             using (var listener = new GateListener(
@@ -1234,11 +1237,11 @@ namespace KeePassGate.Tests
         [TestCase(true)]
         public void Content_that_fails_part_way_is_counted_and_the_client_is_handed_no_whole_answer(bool decrypting)
         {
-            // What the content of an answer throws has no answer left to give: the status is on
-            // the wire. It reaches the connection's thread, which counts it where the operator
-            // sees it and closes the connection, and the client finds an answer with no last
-            // chunk, or no answer at all where the close reached it first. A value that cannot
-            // be decrypted is counted as well: the connection's thread takes a
+            // An exception thrown while the content of an answer is written can no longer be
+            // answered: the status is on the wire. It reaches the connection's thread, which counts
+            // it where the operator sees it and closes the connection, and the client finds an
+            // answer with no last chunk, or no answer at all where the close reached it first. A
+            // value that cannot be decrypted is counted as well: the connection's thread takes a
             // `CryptographicException` of its own for material released at a close, and the
             // content's is no such thing.
             var log = new QueueLog();
@@ -1431,7 +1434,10 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a client read before the connection ended, or why it ended without a word.</summary>
+        /// <summary>
+        /// The text a client read before the connection ended, or the reason it ended without a
+        /// word.
+        /// </summary>
         private static string ReadAll(System.IO.Stream stream)
         {
             using (var read = new MemoryStream())
@@ -1458,13 +1464,14 @@ namespace KeePassGate.Tests
         [TestCase(true)]
         public void An_answer_its_peer_does_not_read_is_cut_off_at_the_budget(bool writtenAsItIsSent)
         {
-            // How fast an answer is read is the peer's doing, as the pace of its request was. The
-            // socket's send timeout bounds one send, which is one TLS record, so a peer reading a
-            // record inside each timeout held a thread and a slot for as long as the answer
+            // The peer sets the pace at which an answer is read, as it set the pace of its request.
+            // The socket's send timeout bounds one send, which is one TLS record, so a peer reading
+            // a record inside each timeout held a thread and a slot for as long as the answer
             // lasted. Here a read may block for two minutes and the budget is five seconds, which
             // is generous because the handshake is inside it, and nothing reads the answer, which
-            // is far larger than the buffers between the two ends: the write is closed under at
-            // the budget, or at the end of a send timeout this waits a quarter of.
+            // is far larger than the buffers between the two ends: the connection is closed under
+            // the write at the budget, or else at the end of the send timeout, of which this test
+            // waits a quarter.
             var options = new GateOptions
             {
                 Port = 0,

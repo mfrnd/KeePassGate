@@ -59,8 +59,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_KeePass_named_to_run_in_is_taken_whatever_its_release()
         {
-            // What `build.ps1 -RunInKeePassDir` is for: the plugin as built, in a KeePass released
-            // after it. The difference is what was asked for, so it is reported and not refused.
+            // `build.ps1 -RunInKeePassDir` is for this case: the plugin as built, in a KeePass
+            // released after it. The difference is what was asked for, so it is reported and not
+            // refused.
             string report;
             var later = new Version(CompiledAgainst.Major, CompiledAgainst.Minor + 1, 0, 0);
 

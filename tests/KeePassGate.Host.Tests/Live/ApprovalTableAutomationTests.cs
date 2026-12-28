@@ -15,7 +15,7 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests.Live
 {
     /// <summary>
-    /// What UI automation reports of the pairing dialog's table of profiles: each cell a text, and
+    /// The pairing dialog's table of profiles as UI automation reports it: each cell a text, and
     /// each row's box a check box read out as the row, not an unnamed box.
     /// </summary>
     /// <remarks>
@@ -342,7 +342,7 @@ namespace KeePassGate.Host.Tests.Live
             return store;
         }
 
-        /// <summary>What a dialog for these profiles reads of this store now.</summary>
+        /// <summary>Reads this store now, as a dialog for these profiles does.</summary>
         private static AskedProfiles Asked(KdbxStore store, string[] asked)
         {
             using (var reading = store.Read())
@@ -363,10 +363,13 @@ namespace KeePassGate.Host.Tests.Live
             return request.Showing(request.Read());
         }
 
-        /// <summary>How a box is read before its name: by the identifier a fixture finds it by.</summary>
+        /// <summary>
+        /// The identifier a fixture finds a box by, which starts the box's reading, before its
+        /// name.
+        /// </summary>
         private const string Box = GateTab.ProfileBoxName + ": ";
 
-        /// <summary>What automation reports of the table, read on a thread of its own.</summary>
+        /// <summary>Reads the table as automation reports it, on a thread of its own.</summary>
         private static Reading Read(IntPtr table)
         {
             return OnAThreadOfItsOwn(() => Reading.Of(AutomationElement.FromHandle(table)));
@@ -420,11 +423,11 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>How long a reading of automation may take before the test fails.</summary>
+        /// <summary>The time a reading of automation may take before the test fails.</summary>
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// What a reading of automation answers, taken on a thread of its own while this thread
+        /// Takes a reading of automation on a thread of its own and returns it, while this thread
         /// waits in <see cref="Thread.Join(TimeSpan)"/>.
         /// </summary>
         /// <remarks>
@@ -481,7 +484,7 @@ namespace KeePassGate.Host.Tests.Live
             /// <summary>Every row of a table, by its name.</summary>
             public IReadOnlyList<string> Rows { get; private set; }
 
-            /// <summary>What automation reports of this table, read in a single search.</summary>
+            /// <summary>Reads this table as automation reports it, in a single search.</summary>
             public static Reading Of(AutomationElement table)
             {
                 var cache = new CacheRequest();

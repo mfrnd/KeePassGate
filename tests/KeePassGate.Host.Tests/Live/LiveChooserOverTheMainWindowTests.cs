@@ -13,10 +13,10 @@ namespace KeePassGate.Host.Tests.Live
     /// synchronizes the database underneath it.
     /// </summary>
     /// <remarks>
-    /// **What only this proves** is the claim `WindowEnabling` rests on, about KeePass rather than
-    /// about this plugin: that a trigger fires inside the modal loop of a dialog KeePass has not
-    /// registered, and that the synchronize it runs ends by enabling the main window behind it.
-    /// The host tier makes KeePass's two assignments itself; this lets KeePass make them.
+    /// **Only this proves** the claim `WindowEnabling` rests on, about KeePass rather than about
+    /// this plugin: that a trigger fires inside the modal loop of a dialog KeePass has not
+    /// registered, and that the synchronize it runs ends by enabling the main window behind it. The
+    /// host tier makes KeePass's two assignments itself; this lets KeePass make them.
     ///
     /// **Two copies of one file**, each of which recreated its authority, merged before KeePass
     /// starts, so the database KeePass opens holds both and the question comes up as it opens.
@@ -39,7 +39,9 @@ namespace KeePassGate.Host.Tests.Live
 
         private const string Replica = "replica.kdbx";
 
-        /// <summary>How often the trigger synchronizes, as often as KeePass lets it.</summary>
+        /// <summary>
+        /// The seconds between two synchronizes of the trigger, as few as KeePass allows.
+        /// </summary>
         private const int SynchronizeSeconds = 10;
 
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(60);
@@ -47,7 +49,7 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>Long enough for the first synchronize to fall due and save.</summary>
         private static readonly TimeSpan SynchronizeTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>How long the window is watched once the synchronize has saved.</summary>
+        /// <summary>The time the window is watched once the synchronize has saved.</summary>
         private static readonly TimeSpan AfterTheSave = TimeSpan.FromSeconds(3);
 
         private static readonly TimeSpan Poll = TimeSpan.FromMilliseconds(100);

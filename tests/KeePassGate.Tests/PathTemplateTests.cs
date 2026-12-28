@@ -6,7 +6,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Which path is which route, which is the one decision a router makes before anything else.
+    /// The choice of the route for a path, which is the one decision a router makes before anything
+    /// else.
     /// </summary>
     /// <remarks>
     /// Most of these are about what does **not** match. A template that matched one path too many
@@ -104,8 +105,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_template_says_what_the_document_wrote()
         {
-            // What a log or a failure names, so that it is the document's own text rather than
-            // something reconstructed from the parts.
+            // A log or a failure names a template by this text, so it is the document's own text
+            // rather than something reconstructed from the parts.
             Assert.That(PathTemplate.Parse("/entries/{uuid}").ToString(), Is.EqualTo("/entries/{uuid}"));
         }
 

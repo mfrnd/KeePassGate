@@ -33,13 +33,17 @@ namespace KeePassGate.Host.Tests.Live
     {
         private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>How long KeePass is watched for a question once the revocation is sent.</summary>
+        /// <summary>
+        /// The time KeePass is watched for a question once the revocation is sent.
+        /// </summary>
         private static readonly TimeSpan Watched = TimeSpan.FromSeconds(60);
 
-        /// <summary>What the writer logs for a database that closed inside its save.</summary>
+        /// <summary>The line the writer logs for a database that closed inside its save.</summary>
         private const string ClosedLine = "the database closed as its save ended";
 
-        /// <summary>What the gate logs as it closes the connections to a database that closed.</summary>
+        /// <summary>
+        /// The line the gate logs as it closes the connections to a database that closed.
+        /// </summary>
         private const string ConnectionsLine = "a database was closed";
 
         /// <summary>The audit line for a client's revocation of itself.</summary>

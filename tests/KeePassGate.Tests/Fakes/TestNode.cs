@@ -42,14 +42,14 @@ namespace KeePassGate.Tests.Fakes
             }
         }
 
-        /// <summary>How many times the rules here have been read.</summary>
+        /// <summary>The number of times the rules here have been read.</summary>
         public int Reads { get; private set; }
 
         public IAclNode Parent { get; private set; }
 
         public string Name { get; private set; }
 
-        /// <summary>How many walks have been run from this node.</summary>
+        /// <summary>The number of walks run from this node.</summary>
         public int Walks { get; private set; }
 
         /// <summary>Walks where it is, since a tree that is not a database has no thread to hold.</summary>

@@ -79,9 +79,9 @@ namespace KeePassGate.Tests
         private const string StoreOpen = "KPG.Unmarked";
 
         /// <summary>
-        /// How long a test waits for the audit's writer, or for a request held behind it: a
-        /// minute, since a wait that ends as it should costs a passing test nothing, and a shorter
-        /// wait would fail a test on a host that is merely busy.
+        /// The time a test waits for the audit's writer, or for a request held behind it: a minute,
+        /// since a wait that ends as it should costs a passing test nothing, and a shorter wait
+        /// would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
@@ -173,8 +173,8 @@ namespace KeePassGate.Tests
         public void A_name_the_entry_lacks_is_charged_only_where_a_protected_value_would_be_refused(
             string method, string mask)
         {
-            // Where the protected value goes through, its answer is not the absent name's, and
-            // nothing is hidden by waiting: the absent name takes the decision's turn alone.
+            // If the protected value goes through, its answer differs from the absent name's, and
+            // waiting would hide nothing: the absent name takes the decision's turn alone.
             _vault.Granting(_group, Rules.Granting(("agent", mask)));
 
             var allowed = Send(method, Secret, "agent");
@@ -557,8 +557,8 @@ namespace KeePassGate.Tests
             }
 
             /// <summary>
-            /// How many lines wait behind the line being written, which counts against the bound
-            /// until it is written, so that the queue is a line short of it.
+            /// The number of lines waiting behind the line being written. That line counts against
+            /// the bound until it is written, so the queue is a line short of the bound.
             /// </summary>
             public const int Behind = JsonLinesAudit.QueueBound - 2;
 
@@ -600,7 +600,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a request was answered, how long its turns took, what it wrote.</summary>
+        /// <summary>
+        /// The answer to a request, the time its turns took, and the lines it wrote.
+        /// </summary>
         private sealed class Served
         {
             public Served(int status, string document, int turns, TimeSpan waited, IReadOnlyList<AuditEntry> lines)

@@ -10,8 +10,8 @@ namespace KeePassGate.Host.Tests
     /// The fixtures here build panels that are never meant to reach a confirmation. Passing null
     /// instead would put the real one there, and the real one is a modal `MessageBox`: a test that
     /// reached it would stop dead with a dialog nobody is there to answer, on a build machine as
-    /// much as on a desk. Failing loudly is what says the test went somewhere it was not supposed
-    /// to go.
+    /// much as on a desk. Failing loudly shows that the test went somewhere it was not supposed to
+    /// go.
     /// </remarks>
     internal sealed class NeverAsked : IOperatorPrompt
     {

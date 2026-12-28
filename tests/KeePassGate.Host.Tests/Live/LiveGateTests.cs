@@ -18,9 +18,9 @@ namespace KeePassGate.Host.Tests.Live
     /// Nothing in this fixture is a stand-in. KeePass is a separate process. The client is an
     /// ordinary `SslStream` in this one. The certificate it presents was issued by the authority
     /// inside the database file, which the test can do because it holds the file and its password,
-    /// exactly as the design says: possession of the file is possession of the authority.
+    /// exactly as the design has it: possession of the file is possession of the authority.
     ///
-    /// What it proves that the loopback tests cannot: that the plugin starts a listener inside
+    /// This fixture proves what the loopback tests cannot: that the plugin starts a listener inside
     /// KeePass, finds the open database, reads its authority out of its store, and serves with a
     /// certificate whose private key came back out of a KDBX file.
     /// </remarks>
@@ -168,9 +168,9 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_refusal_was_recorded_with_the_certificate_it_refused()
         {
-            // Both halves. The fixed half says a refusal happened; the digest says which
-            // certificate, which is the half an operator needs and the half a test that matched
-            // only the prefix would never have missed going away.
+            // Both halves. The fixed half reports a refusal; the digest names the certificate. That
+            // is the half an operator needs, and the half whose loss a test that matched only the
+            // prefix would never have noticed.
             Assert.That(_pluginLog, Does.Contain("refused a certificate with no admission in force"));
             Assert.That(_pluginLog, Does.Contain(_refusedDigest));
         }
@@ -206,7 +206,7 @@ namespace KeePassGate.Host.Tests.Live
             };
         }
 
-        /// <summary>What came back from the gate, or why nothing did.</summary>
+        /// <summary>The gate's answer, or the reason nothing came back.</summary>
         private sealed class Reply
         {
             public bool Answered { get; set; }

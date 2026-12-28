@@ -7,18 +7,21 @@ using KeePassGate.Ui;
 namespace KeePassGate.Tests.Fakes
 {
     /// <summary>
-    /// Where an OK on a node's tab writes, as a test sees it: every change handed over, and an
-    /// answer of the test's choosing.
+    /// Takes the writes of an OK on a node's tab: it keeps every change handed over, and gives the
+    /// answer the test chose.
     /// </summary>
     internal sealed class FakeNodeRules : INodeRules
     {
         /// <summary>Every set of changes handed over, in order.</summary>
         public List<RuleChanges> Written { get; } = new List<RuleChanges>();
 
-        /// <summary>What a write answers: null for every change kept, or what the operator is told of changes not kept.</summary>
+        /// <summary>
+        /// The answer to a write: null when every change was kept, or the text the operator is told
+        /// about the changes not kept.
+        /// </summary>
         public string Refusal { get; set; }
 
-        /// <summary>What a write throws, or null for nothing.</summary>
+        /// <summary>The exception a write throws, or null for none.</summary>
         public Exception Thrown { get; set; }
 
         public string Write(RuleChanges changes)

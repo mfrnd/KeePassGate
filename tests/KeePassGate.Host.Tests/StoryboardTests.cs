@@ -12,7 +12,7 @@ using Side = KeePassGate.Host.Tests.Live.Storyboard.Side;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What composes every frame of the moving picture, told a short story made of pictures drawn
+    /// The composer of every frame of the moving picture, told a short story made of pictures drawn
     /// here.
     /// </summary>
     /// <remarks>
@@ -29,7 +29,9 @@ namespace KeePassGate.Host.Tests
     [TestFixture]
     public sealed class StoryboardTests
     {
-        /// <summary>What the client printed, which the story is told to show as the invented value.</summary>
+        /// <summary>
+        /// The line the client printed, which the story is told to show as the invented value.
+        /// </summary>
         private const string Actual = "admission key: 0123456789abcdef0123456789abcdef";
 
         private const string Invented = "admission key: 5eed5eed5eed5eed5eed5eed5eed5eed";

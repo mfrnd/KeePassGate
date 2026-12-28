@@ -18,10 +18,10 @@ namespace KeePassGate.Tests
     /// </remarks>
     internal sealed class StoreVersions : IStoreStrings
     {
-        /// <summary>How many values were read whole.</summary>
+        /// <summary>The number of values read whole.</summary>
         public int Reads { get; private set; }
 
-        /// <summary>How many values were asked their length.</summary>
+        /// <summary>The number of values asked for their length.</summary>
         public int Lengths { get; private set; }
 
         public int Length(object value)

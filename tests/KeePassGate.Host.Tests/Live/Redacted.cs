@@ -13,9 +13,9 @@ namespace KeePassGate.Host.Tests.Live
     /// <remarks>
     /// **A last resort, and the smallest one available.** Everywhere else the value itself was made
     /// to hold still: the authority and the admitted client are written into the database, and the
-    /// invitation code is put into its box. What is left cannot be reached either way. An
-    /// invitation identifier is derived from a token minted in the plugin's memory, whose only seam
-    /// is a clock, and the port a client connected from is chosen by the operating system. Both are
+    /// invitation code is put into its box. The rest cannot be reached either way. An invitation
+    /// identifier is derived from a token minted in the plugin's memory, whose only seam is a
+    /// clock, and the port a client connected from is chosen by the operating system. Both are
     /// shown in labels, and a label paints from its managed text and never reads the window's, so
     /// nothing outside the process can write to one.
     ///
@@ -31,11 +31,11 @@ namespace KeePassGate.Host.Tests.Live
     ///
     /// **It is a visible bar rather than a plausible value.** A number painted in would be a
     /// picture claiming the program produced something it did not, and a reader could not tell. A
-    /// bar says a value is not being shown, which is true and ordinary in documentation.
+    /// bar marks a value as not shown, which is true and ordinary in documentation.
     ///
-    /// **What this costs.** Inside the bar the picture can no longer report anything, including a
-    /// label that has moved or text that has outgrown its room. That is the reason to cover as
-    /// little as possible, and the reason nothing is covered that could be settled instead.
+    /// **The cost.** Inside the bar the picture can no longer report anything, including a label
+    /// that has moved or text that has outgrown its room. That is the reason to cover as little as
+    /// possible, and the reason nothing is covered that could be settled instead.
     /// </remarks>
     internal static class Redacted
     {
@@ -136,7 +136,9 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The headers of the two columns on the clients page that hold a moment.</summary>
         private static readonly string[] MomentHeaders = { KeePassGate.Ui.ClientList.AdmittedHeader, KeePassGate.Ui.ClientList.UntilHeader };
 
-        /// <summary>Where the header of a column with this caption is, or an empty rectangle.</summary>
+        /// <summary>
+        /// The rectangle of the header of a column with this caption, or an empty rectangle.
+        /// </summary>
         private static System.Windows.Rect HeaderOf(AutomationElement grid, string caption)
         {
             foreach (AutomationElement element in grid.FindAll(
@@ -203,7 +205,7 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>Where a control is on screen, if it is here at all.</summary>
+        /// <summary>The rectangles a control takes up on screen, if it is here at all.</summary>
         private static IEnumerable<Rectangle> RectanglesOf(AutomationElement window, string identifier)
         {
             var found = new List<Rectangle>();

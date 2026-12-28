@@ -14,11 +14,11 @@ namespace KeePassGate.Tests.Fakes
 
         public bool IsOpen { get; set; }
 
-        /// <summary>How many times the database was marked as modified.</summary>
+        /// <summary>The number of times the database was marked as modified.</summary>
         /// <remarks>
-        /// Seen move by a panel handed this database itself, and by `PendingDatabase.Apply` when
-        /// a dialog's OK replays onto it, and never by a panel behind the `PendingDatabase` the
-        /// factory gives it, whose own mark does nothing.
+        /// The count moves for a panel handed this database itself, and when
+        /// `PendingDatabase.Apply` replays a dialog's OK onto it. It never moves for a panel behind
+        /// the `PendingDatabase` the factory gives it, whose own mark does nothing.
         /// </remarks>
         public int MarkedModifiedCount { get; private set; }
 
@@ -30,7 +30,9 @@ namespace KeePassGate.Tests.Fakes
             get { return Records; }
         }
 
-        /// <summary>What a screen calls it. Invented, like everything else in a test.</summary>
+        /// <summary>
+        /// The name a screen shows for the database. Invented, like everything else in a test.
+        /// </summary>
         public string Name { get; set; }
 
         /// <summary>
@@ -49,8 +51,9 @@ namespace KeePassGate.Tests.Fakes
         public HistoryLimits ShownHistory { get; set; }
 
         /// <summary>
-        /// What marking the database as modified throws, or null for a mark that works. For the
-        /// failure nobody predicted, which the handlers that catch everything have to count.
+        /// The exception that marking the database as modified throws, or null for a mark that
+        /// works. It stands for the failure nobody predicted, which the handlers that catch
+        /// everything have to count.
         /// </summary>
         public System.Exception MarkThrows { get; set; }
 
@@ -81,7 +84,7 @@ namespace KeePassGate.Tests.Fakes
         }
     }
 
-    /// <summary>An operator who always says the same thing, and remembers being asked.</summary>
+    /// <summary>An operator who always gives the same answer, and remembers being asked.</summary>
     internal sealed class FakePrompt : IOperatorPrompt
     {
         private readonly bool _answer;
@@ -95,10 +98,12 @@ namespace KeePassGate.Tests.Fakes
 
         public string LastQuestion { get; private set; }
 
-        /// <summary>What the last <see cref="Tell"/> said, or null when nothing has been said.</summary>
+        /// <summary>
+        /// The news of the last <see cref="Tell"/>, or null when nothing has been told.
+        /// </summary>
         public string LastNews { get; private set; }
 
-        /// <summary>How many times <see cref="Tell"/> was called.</summary>
+        /// <summary>The number of times <see cref="Tell"/> was called.</summary>
         public int Told { get; private set; }
 
         public bool Confirm(string title, string question)

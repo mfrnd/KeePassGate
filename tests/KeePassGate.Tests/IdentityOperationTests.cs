@@ -135,8 +135,9 @@ namespace KeePassGate.Tests
         [Test]
         public void It_says_what_the_record_holds_and_nothing_else()
         {
-            // What a rule grants at a node is a question about the node. Nothing about a group, an
-            // entry or a rule is in here, and the members are exactly the ones the document requires.
+            // The answer holds nothing about a group, an entry or a rule, because what a rule
+            // grants at a node is a question about the node. Its members are exactly the ones the
+            // document requires.
             using (var certificate = _authority.IssueAdmittedClientToRead("reader"))
             {
                 var answer = Answered("GET", Identified(certificate));
@@ -244,7 +245,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the gate makes of a certificate, which is what this route reports.</summary>
+        /// <summary>
+        /// The identity the gate reads from a certificate, which is what this route reports.
+        /// </summary>
         private ClientIdentity Identified(X509Certificate2 certificate)
         {
             return ClientCredentials.For(certificate, _authority, NullGateLog.Instance);

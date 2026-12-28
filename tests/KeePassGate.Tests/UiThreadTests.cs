@@ -14,7 +14,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a timeout means when the work was queued for somebody else's thread, and where the
+    /// The meaning of a timeout when the work was queued for somebody else's thread, and where the
     /// work's own failure ends up.
     /// </summary>
     /// <remarks>
@@ -268,9 +268,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Work_waits_for_KeePass_s_thread_to_be_idle_and_never_starts_inside_DoEvents()
         {
-            // How KeePass pumps while it saves, imports, synchronizes or exports: `DoEvents` in a
-            // loop, which never raises Idle. Work posted with `BeginInvoke` started there, inside
-            // the operation; queued, it waits for the operation to end.
+            // KeePass pumps this way while it saves, imports, synchronizes or exports: `DoEvents`
+            // in a loop, which never raises Idle. Work posted with `BeginInvoke` started there,
+            // inside the operation. Queued work waits for the operation to end.
             using (var form = new Form())
             using (var ui = new ControlUiThread(form, NoMerge))
             {
@@ -300,9 +300,9 @@ namespace KeePassGate.Tests
         [Test]
         public void KeePass_s_timers_keep_their_time_under_a_stream_of_work()
         {
-            // What KeePass's inactivity lock and its clipboard clearing run on. Work posted one
-            // after another held a timer off for as long as the stream lasted, because Windows
-            // makes a timer's message only once nothing else is queued; started on Idle, it leaves
+            // KeePass's inactivity lock and its clipboard clearing run on these timers. Work posted
+            // one after another held a timer off for as long as the stream lasted, because Windows
+            // makes a timer's message only once nothing else is queued. Work started on Idle leaves
             // every timer on time. `TimerUnderTurns` has the measure and the figures behind it.
             using (var loop = new UiLoop())
             using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
@@ -322,9 +322,10 @@ namespace KeePassGate.Tests
         public void A_message_box_on_KeePass_s_thread_is_said_before_anything_is_queued()
         {
             // A native dialog's loop never raises Idle, so work queued under one waits for it to
-            // close. Said at once instead, so that the writer and the prompt can answer at once.
-            // Shown, so it runs alone and holds the desktop: a message box takes the activation
-            // from whatever held it, in this process or another.
+            // close. The dialog is reported at once instead, so that the writer and the prompt can
+            // answer at once. The test shows a real message box, so it runs alone and holds the
+            // desktop: a message box takes the activation from whatever held it, in this process or
+            // another.
             using (var loop = new UiLoop())
             using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
             {
@@ -418,7 +419,7 @@ namespace KeePassGate.Tests
             return escapes;
         }
 
-        /// <summary>How many turns are waiting in the queue, read off the queue itself.</summary>
+        /// <summary>The number of turns waiting in the queue, read off the queue itself.</summary>
         /// <remarks>
         /// Read rather than exposed, because nothing but this test needs to know: the work has to
         /// be waiting before the plugin stops, or the test is about work asked for afterwards.

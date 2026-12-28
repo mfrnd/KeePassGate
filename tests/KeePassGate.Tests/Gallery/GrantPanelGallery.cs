@@ -17,8 +17,8 @@ namespace KeePassGate.Tests.Gallery
     /// The grant tab in every state a row, the box and the page can be in.
     /// </summary>
     /// <remarks>
-    /// What varies here is what each row stands for and how much room the table is left with: a
-    /// reason over the table takes a band, the rows of a rule in several versions and of a limit
+    /// The pictures differ in what each row stands for and in how much room the table is left with:
+    /// a reason over the table takes a band, the rows of a rule in several versions and of a limit
     /// take room of their own, and more rows than fit take a scroll bar. The texts of every cell,
     /// line and tooltip are written to the test's output beside each picture, so that a reviewer
     /// reads what a tooltip holds without hovering over a picture.
@@ -240,8 +240,9 @@ namespace KeePassGate.Tests.Gallery
         }
 
         /// <summary>
-        /// What a row or the box is given to draw beyond its texts: the bracket and the places in bold
-        /// as `GrantMarks.Of` answers them, and the color set behind the row or the box.
+        /// Describes the marks a row or the box is given to draw beyond its texts: the bracket and
+        /// the places in bold as `GrantMarks.Of` answers them, and the color set behind the row or
+        /// the box.
         /// </summary>
         private static string Drawn(GrantMarks marks, Color behind)
         {

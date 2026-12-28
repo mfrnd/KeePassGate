@@ -12,14 +12,14 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Who a store admits, `STORE.md` §615: each rule alone, over stores the test composes, and
-    /// the rules that could turn on the order of entries in every order.
+    /// The clients a store admits, `STORE.md` §615: each rule alone, over stores the test composes,
+    /// and the rules that could turn on the order of entries in every order.
     /// </summary>
     /// <remarks>
     /// The authority served is the stand-in `ComposedStore` begins with, filed under `Hex('a')`.
-    /// Every admission holds a certificate made here, since an admission reads only where its
-    /// `der` decodes to the certificate its `certificate` names; whose authority issued it is the
-    /// anchor pin's question, asked before any admission is looked up, and not asked here.
+    /// Every admission holds a certificate made here, since an admission reads only where its `der`
+    /// decodes to the certificate its `certificate` names. The authority that issued it is a
+    /// question for the anchor pin, asked before any admission is looked up, and not asked here.
     /// </remarks>
     [TestFixture]
     public sealed class StoreAdmissionsTests
@@ -216,7 +216,7 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(Revocations))]
         public void A_certificate_taken_away_is_refused_while_its_admission_stays_beside_the_statement(string by)
         {
-            // What a merge or a copy that has not written since leaves: the admission still in
+            // A merge, or a copy that has not written since, leaves this: the admission still in
             // force beside a statement that took its certificate away. The statement refuses it,
             // and nothing else here does.
             var store = new ComposedStore(One);

@@ -82,8 +82,8 @@ namespace KeePassGate.Tests
             _locked.Dispose();
             _locked.Dispose();
 
-            // The constructor keeps a copy, so the fixture's own array is not the one wiped. What
-            // is observable is that the target stops answering to the name it was resolving by.
+            // The constructor keeps a copy, so the fixture's own array is not the one wiped. The
+            // wipe shows in the target instead: it stops answering to the name it was resolving by.
             Assert.That(SniName.Matches(SniName.For(_locked.GateKey), _gateKey), Is.False,
                 "the key is what a locked database still holds, so the last release has to wipe it");
         }
@@ -657,7 +657,9 @@ namespace KeePassGate.Tests
 
             public Exception Throws { get; set; }
 
-            /// <summary>How many of the closes spared the connections waiting on the operator.</summary>
+            /// <summary>
+            /// The number of closes that spared the connections waiting on the operator.
+            /// </summary>
             public int Spared { get; private set; }
 
             /// <summary>Every authority a close by authority was for, in order.</summary>
@@ -708,11 +710,13 @@ namespace KeePassGate.Tests
             public int Locked { get; private set; }
 
             /// <summary>
-            /// What each close let go of, null for a close that named no database.
+            /// The databases each close let go of, null for a close that named no database.
             /// </summary>
             public List<IReadOnlyCollection<string>> ClosedFor { get; } = new List<IReadOnlyCollection<string>>();
 
-            /// <summary>What taking the question away throws, or null for one that goes.</summary>
+            /// <summary>
+            /// The exception thrown when the question is taken away, or null when that succeeds.
+            /// </summary>
             public Exception Refusal { get; set; }
 
             void IApprovalScreen.Locked()

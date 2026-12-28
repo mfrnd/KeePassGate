@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the rules answer, on a tree that is not a database.
+    /// The rules' answers on a tree that is not a database.
     /// </summary>
     /// <remarks>
     /// Every tree here is invented, and so is every profile name on it. A rule names profiles and
@@ -50,7 +50,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_nearest_rule_wins_even_when_it_grants_less()
         {
-            // The point of nearest wins, and the reason there is no deny syntax: a rule that says
+            // The point of nearest wins, and the reason there is no deny syntax: a rule that grants
             // less takes away what a rule above it gave, by being closer.
             var root = TestNode.Root("root").Granting("reader", AclVerb.Read, AclVerb.Update);
             var group = root.Child("read only").Granting("reader", AclVerb.Read);
@@ -148,7 +148,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Reading_into_a_node_counts_a_switch_only_in_a_rule_holding_read()
         {
-            // What decides what a tag covers, which is what its caller may read. A switch reaches
+            // This decides what a tag covers, which is what its caller may read. A switch reaches
             // as far as the verbs of its own rule, so `read` in one rule and a switch in another
             // read no further in, while two rules each holding `read` with a switch open both
             // parts, as two reads through them would.
@@ -197,8 +197,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_secrets_switch_covers_whichever_verbs_the_rule_holds()
         {
-            // What the letter means: not "may read secrets" but "and the protected values too",
-            // for whichever of the six this rule holds. An agent that may correct a URL does not
+            // The letter means not "may read secrets" but "and the protected values too", for
+            // whichever of the six verbs this rule holds. An agent that may correct a URL does not
             // thereby get to overwrite a password.
             var editor = new[] { "editor" };
             var entry = TestNode.Root("root")
@@ -275,8 +275,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_switch_reaches_every_verb_the_same_rule_grants()
         {
-            // What the letter means: not "may read attachments" but "and the attachments too", for
-            // whichever of the six this rule holds.
+            // The letter means not "may read attachments" but "and the attachments too", for
+            // whichever of the six verbs this rule holds.
             var entry = TestNode.Root("root")
                 .Granting("editor", AclVerb.Read, AclVerb.Update, AclVerb.Delete, AclVerb.Attachments)
                 .Child("an entry");
@@ -393,8 +393,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_decision_says_what_answered_it()
         {
-            // What the router writes into the audit log, which is why it names a node rather than
-            // quoting one. The name is a UUID by the time a real database supplies it.
+            // The router writes the decision into the audit log, which is why it names a node
+            // rather than quoting it. The name is a UUID by the time a real database supplies it.
             var granted = AclResolver.Decide(
                 TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry"), Reader, AclVerb.Read);
 
@@ -783,7 +783,10 @@ namespace KeePassGate.Tests
             return Rules.Stored(versions.ToArray());
         }
 
-        /// <summary>What the node gives the reader, by letters and by each question the gate asks of the alphabet.</summary>
+        /// <summary>
+        /// The access the node gives the reader, by letters and by each question the gate asks of
+        /// the alphabet.
+        /// </summary>
         private static Answered Answer(IAclNode node)
         {
             var questions = new[] { AclVerb.Read, AclVerb.Update }
@@ -821,7 +824,7 @@ namespace KeePassGate.Tests
             return string.Concat(AclVerbs.Grantable.Where(grant.Holds).Select(VerbMask.LetterOf));
         }
 
-        /// <summary>What a node gives, by letters and by the questions it permits.</summary>
+        /// <summary>The access a node gives, by letters and by the questions it permits.</summary>
         private struct Answered : IEquatable<Answered>
         {
             public Answered(string letters, string questions)

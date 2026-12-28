@@ -10,7 +10,9 @@ using NUnit.Framework;
 
 namespace KeePassGate.Tests
 {
-    /// <summary>What actually goes on the wire, which is the only place a HEAD can be checked.</summary>
+    /// <summary>
+    /// The bytes that actually go on the wire, which is the only place a HEAD can be checked.
+    /// </summary>
     /// <remarks>
     /// The router decides what a HEAD answers; this decides what a HEAD *sends*. They were checked
     /// only at the first of those, which is how an answer went out with a length that disagreed
@@ -166,8 +168,8 @@ namespace KeePassGate.Tests
                 Fits("503 " + word, 503, HttpResponse.ErrorBody(word), null);
             }
 
-            // What a read of a node is refused with. A `412` carries no tag: the node's tag goes
-            // out on a read that is answered, and in the body of a write that landed.
+            // The refusals of a read of a node. A `412` carries no tag: the node's tag goes out on
+            // a read that is answered, and in the body of a write that landed.
             Fits("404", 404, HttpResponse.ErrorBody(SpecRouter.UnreachableError), null);
             Fits("412", 412, HttpResponse.ErrorBody(VaultHandlers.PreconditionFailedError), null);
 
@@ -213,7 +215,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the request reader refuses this request with, which is this status.</summary>
+        /// <summary>
+        /// The request reader's refusal of this request, which must have this status.
+        /// </summary>
         private static HttpReadResult Refused(int status, string request, GateOptions options)
         {
             using (var stream = new MemoryStream(Encoding.ASCII.GetBytes(request)))

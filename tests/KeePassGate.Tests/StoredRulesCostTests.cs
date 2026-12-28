@@ -11,8 +11,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What working out the rules of a reading costs a hold, `STORE.md` §617, where every version
-    /// names many others in `after`.
+    /// The cost to a hold of working out the rules of a reading, `STORE.md` §617, when every
+    /// version names many others in `after`.
     /// </summary>
     /// <remarks>
     /// **A measurement to read, and not a gate to pass**, since a time on a shared machine is no
@@ -22,12 +22,12 @@ namespace KeePassGate.Tests
     /// of which names the configuration it was built in.
     ///
     /// A version's `after` grows by an identifier for each edit and each renewal until a
-    /// compaction's ledger names them, and the walk never reads it: so a store of a row at each
-    /// of many nodes, each version naming many identifiers, the reading made once, and then, the
-    /// median and the worst of 21 after a first, the rules of that reading worked out and the
-    /// walk run at every node, timed and with the bytes allocated beside the time. Allocations
-    /// are counted for the application domain, which is why the fixture runs with nothing beside
-    /// it. `StoredRulesTests` holds that a walk leaves the lists unparsed.
+    /// compaction's ledger names them, and the walk never reads it. So the store has a row at each
+    /// of many nodes, with each version naming many identifiers, and the reading is made once. Then
+    /// the rules of that reading are worked out and the walk is run at every node, timed and with
+    /// the bytes allocated beside the time: the median and the worst of 21 runs after a first.
+    /// Allocations are counted for the application domain, which is why the fixture runs with
+    /// nothing beside it. `StoredRulesTests` holds that a walk leaves the lists unparsed.
     /// </remarks>
     [TestFixture]
     [Explicit("a measurement to read, not a gate to pass")]

@@ -21,16 +21,18 @@ using Org.BouncyCastle.Tls.Crypto.Impl.BC;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What every reader on the path makes of a certificate meant to outlive the database it is
-    /// in, at the two ends the authority could have been given: none at all, and a hundred years.
+    /// Pins what every reader on the path makes of a certificate meant to outlive the database it
+    /// is in, at the two ends the authority could have been given: none at all, and a hundred
+    /// years.
     /// </summary>
     /// <remarks>
     /// The measurement that settles how long an authority and its host certificate live, kept as
     /// tests. The operator asked for no expiry, RFC 5280's `99991231235959Z`, and for a hundred
-    /// years if that turned out not to be fully supported. The builder writes the first as the RFC asks, and `X509Certificate2.NotAfter`
-    /// cannot read it back in a zone ahead of UTC: it has no `DateTime` for a local moment past
-    /// the end of year 9999, so it answers the last one there is and says nothing. A hundred
-    /// years is read exactly by everything here, in every zone tried.
+    /// years if that turned out not to be fully supported. The builder writes the first as the RFC
+    /// asks, and `X509Certificate2.NotAfter` cannot read it back in a zone ahead of UTC: it has no
+    /// `DateTime` for a local moment past the end of year 9999, so it answers the last one there is
+    /// and gives no sign of it. A hundred years is read exactly by everything here, in every zone
+    /// tried.
     ///
     /// The certificates are built here rather than by `AuthorityIssuer`, because what is pinned is
     /// what the platform does with a value, whatever the issuer happens to give.
@@ -75,9 +77,10 @@ namespace KeePassGate.Tests
         [Test]
         public void NotAfter_cannot_hold_no_well_defined_expiration_in_a_zone_ahead_of_UTC()
         {
-            // The reason the authority does not use it. Ahead of UTC the local moment would be in
-            // the year 10000, and what comes back instead is the last moment a `DateTime` can hold,
-            // which converted back to UTC is that many hours early. No exception says so.
+            // This is why the authority does not use it. Ahead of UTC the local moment would be in
+            // the year 10000. The property returns the last moment a `DateTime` can hold instead,
+            // and that moment converted back to UTC is as many hours early as the zone is ahead. No
+            // exception reports it.
             var der = Authority(NoWellDefinedExpiration).CertificateDer;
 
             using (LocalTimeZone.At(1))
@@ -177,7 +180,7 @@ namespace KeePassGate.Tests
             Assert.That(accepted, Is.True, "what was sent chains, is current, and ends when it was issued to");
         }
 
-        /// <summary>How a zone is named in a failure message.</summary>
+        /// <summary>The name of a zone in a failure message.</summary>
         private static string Zone(int hours)
         {
             return "UTC" + hours.ToString("+0;-0;+0", System.Globalization.CultureInfo.InvariantCulture);
@@ -189,16 +192,16 @@ namespace KeePassGate.Tests
             return new DateTimeOffset(moment.ToUniversalTime(), TimeSpan.Zero);
         }
 
-        /// <summary>How RFC 5280 writes a moment as GeneralizedTime.</summary>
+        /// <summary>A moment as GeneralizedTime, written as RFC 5280 writes it.</summary>
         private static string Written(DateTimeOffset moment)
         {
             return moment.UtcDateTime.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture) + "Z";
         }
 
         /// <summary>
-        /// The end of a certificate's validity as it is encoded: the type its tag says and the text
-        /// inside it. Read off the DER rather than off a property, because a property is a reading
-        /// and the question is what was written.
+        /// The end of a certificate's validity as it is encoded: the type its tag names and the
+        /// text inside it. It is read off the DER rather than off a property, because a property is
+        /// a reading and the question is what was written.
         /// </summary>
         private static string EndOf(byte[] der)
         {

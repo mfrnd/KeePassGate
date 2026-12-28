@@ -145,7 +145,7 @@ namespace KeePassGate.Host.Tests
             // tab writes, so before it, Cancel undid nothing the tab had done.
             _injector.Attach(_form);
 
-            // Cleared rather than assumed, for the reason the test below says: a fresh database
+            // Cleared rather than assumed, for the reason the test below gives: a fresh database
             // does not reliably start unmodified once KeePass's own statics have been loaded.
             _database.Database.Modified = false;
 

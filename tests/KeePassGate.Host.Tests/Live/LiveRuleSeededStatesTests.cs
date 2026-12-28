@@ -24,7 +24,7 @@ namespace KeePassGate.Host.Tests.Live
     /// written underneath it is seen. The seeding is held to what each step needs before KeePass
     /// starts, so that a step that finds otherwise is about the window and not about the seed.
     ///
-    /// **What UI automation reads is held to the tab's own sentences**: each State cell's word and
+    /// **UI automation's reading is held to the tab's own sentences**: each State cell's word and
     /// its help text, which is the cell's tooltip, and the help text of a line a press changed,
     /// `STORE.md` §657.
     /// </remarks>
@@ -381,7 +381,7 @@ namespace KeePassGate.Host.Tests.Live
             return LiveRules.Accept(_driver, tab.Dialog) && _log.WaitFor(mark, LiveRules.WrittenLine, LiveRules.WriteTimeout);
         }
 
-        /// <summary>What the client is answered at each node of the session.</summary>
+        /// <summary>Asks for the gate's answer to the client at each node of the session.</summary>
         private void Ask(IDictionary<string, string> answers)
         {
             foreach (var group in new[] { (Bound, BoundUuid), (Cut, CutUuid), (Above, AboveUuid), (Full, FullUuid) })

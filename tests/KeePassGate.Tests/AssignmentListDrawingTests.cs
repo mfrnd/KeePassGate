@@ -12,7 +12,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the Assignments list draws across itself: a line under each group's last line, the
+    /// The lines the Assignments list draws across itself: a line under each group's last line, the
     /// list's last line among them, and none between the lines of a group.
     /// </summary>
     /// <remarks>
@@ -78,8 +78,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// Where a line's client cell is in a picture of the whole grid: inside the frame the
-        /// picture holds and the cell's rectangle does not.
+        /// The rectangle of a line's client cell in a picture of the whole grid. The picture holds
+        /// the grid's frame, and the cell's own rectangle does not count it.
         /// </summary>
         private static Rectangle InPicture(DataGridView grid, int row)
         {

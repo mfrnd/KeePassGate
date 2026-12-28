@@ -45,7 +45,7 @@ namespace KeePassGate.Tests
 
         private static byte[] _template;
 
-        /// <summary>Where the template's serial number ends.</summary>
+        /// <summary>The offset at which the template's serial number ends.</summary>
         private static int _serialEnd;
 
         /// <summary>
@@ -693,14 +693,16 @@ namespace KeePassGate.Tests
             return der;
         }
 
-        /// <summary>Where the contents of the element at this place begin.</summary>
+        /// <summary>The offset at which the contents of the element at this place begin.</summary>
         private static int Inside(byte[] der, int at)
         {
             var length = der[at + 1];
             return at + 2 + (length < 0x80 ? 0 : length & 0x7F);
         }
 
-        /// <summary>Where the element after the element at this place begins.</summary>
+        /// <summary>
+        /// The offset at which the element after the element at this place begins.
+        /// </summary>
         private static int Over(byte[] der, int at)
         {
             var length = der[at + 1];

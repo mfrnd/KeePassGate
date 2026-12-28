@@ -272,8 +272,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How a copy reads: its state, the keys that stand, and the records in force, by their
-        /// identifiers.
+        /// The reading of a copy: its state, the keys that stand, and the records in force, by
+        /// their identifiers.
         /// </summary>
         private static string ReadAs(TemporaryDatabase database)
         {

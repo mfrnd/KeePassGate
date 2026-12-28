@@ -12,8 +12,8 @@ namespace KeePassGate.Testing
     /// dialog showed, each by the product's own members.
     /// </summary>
     /// <remarks>
-    /// **What is left here is the operator and KeePass's thread.** A test's answer is a value, so
-    /// an approval it gives without what the dialog showed is made again through
+    /// **All this class supplies is the operator and KeePass's thread.** A test's answer is a
+    /// value, so an approval it gives without what the dialog showed is made again through
     /// `PairingRequest.Approve`, the member the dialog's Approve answers through; and the turn on
     /// KeePass's thread is run where it is asked, as the real thread runs it once it is idle.
     /// </remarks>
@@ -35,7 +35,10 @@ namespace KeePassGate.Testing
             };
         }
 
-        /// <summary>What the screen answers an operator who answers each shown request as this decides.</summary>
+        /// <summary>
+        /// The screen's answer to a request, with an operator who answers each request shown as
+        /// <paramref name="answer"/> decides.
+        /// </summary>
         public static PairingApproval Ask(PairingRequest request, Func<PairingRequest, PairingApproval> answer)
         {
             return Screen((shown, allowed) => answer(shown), null).Ask(request, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5));

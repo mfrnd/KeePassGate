@@ -27,8 +27,8 @@ namespace KeePassGate.Tests.Gallery
         [Test]
         public void Screenshot()
         {
-            // Nothing named. The page has to say where a profile comes from, because the table
-            // says nothing at all.
+            // Nothing named. The page has to explain where a profile comes from, because the table
+            // shows nothing at all.
             Shoot("profiles-01-empty", Gallery.SettingsPage, Named());
 
             // The ordinary case: a name that is granted something and held by somebody.
@@ -63,8 +63,8 @@ namespace KeePassGate.Tests.Gallery
         [Test]
         public void ScreenshotAfterAGesture()
         {
-            // What the page says once something has happened, which is a band it does not otherwise
-            // have.
+            // The page once something has happened: its message is a band the page does not
+            // otherwise have.
             var profiles = Named(Profile("reader", 1, 0));
 
             using (var list = new ProfileList(profiles, null))
@@ -108,7 +108,7 @@ namespace KeePassGate.Tests.Gallery
             return new FixedProfiles(profiles);
         }
 
-        /// <summary>What one row of the table is, without a database behind it.</summary>
+        /// <summary>One row of the table, without a database behind it.</summary>
         private sealed class Counted
         {
             public string Name { get; set; }
@@ -129,8 +129,8 @@ namespace KeePassGate.Tests.Gallery
             }
 
             /// <summary>
-            /// The longest thing a removal says: what the name does now, the rules left waiting,
-            /// and the clients still holding it.
+            /// The longest message a removal leaves: what the name does now, the rules left
+            /// waiting, and the clients still holding it.
             /// </summary>
             public string LastRemoval
             {

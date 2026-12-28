@@ -18,7 +18,7 @@ namespace KeePassGate.Host.Tests.Live
     /// a pointer moving across a still dialog would be the whole picture again for every step it
     /// takes. It reduces each frame to colors it chooses itself, with dithering, so a dialog's
     /// flat gray comes out speckled. It writes no loop extension, so the file plays once, and a
-    /// frame's delay is reachable only through metadata it documents poorly. What is left to write
+    /// frame's delay is reachable only through metadata it documents poorly. The part left to write
     /// is small: a header, a loop extension, and per frame a delay, a palette and the pixels
     /// compressed with LZW, the variable-width coder every GIF has used since 1989.
     ///
@@ -55,7 +55,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </remarks>
         private const int ExactShare = 2;
 
-        /// <summary>How many entries those exact colors may take, leaving the rest to the cut.</summary>
+        /// <summary>
+        /// The most palette entries those exact colors may take, leaving the rest to the cut.
+        /// </summary>
         private const int MostExact = 160;
 
         private readonly BinaryWriter _writer;
@@ -246,7 +248,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// How many bits an index takes to tell this many colors apart, and one at the least.
+        /// The number of bits an index needs to tell this many colors apart, at least one.
         /// </summary>
         private static int BitsFor(int colors)
         {

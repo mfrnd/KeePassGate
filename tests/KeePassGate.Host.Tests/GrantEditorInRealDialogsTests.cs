@@ -605,7 +605,10 @@ namespace KeePassGate.Host.Tests
             Assert.That(_log.Warnings, Has.Some.Contains(NodeOf(group).Substring(0, 8)), "and the node");
         }
 
-        /// <summary>How many lost versions a crowded rule holds: more than a single version can name in a string.</summary>
+        /// <summary>
+        /// The number of lost versions a crowded rule holds: more than a single version can name in
+        /// a string.
+        /// </summary>
         private const int Crowd = (StoreFormat.MaxWritten / 32) + 1;
 
         /// <summary>
@@ -989,7 +992,10 @@ namespace KeePassGate.Host.Tests
             return VerbMask.Of(Read().At(NodeOf(entry)).Row("reader").Versions.Single().Letters);
         }
 
-        /// <summary>What the entry of this identifier gives the profile `reader` in this database, as the gate's next hold reads the rules.</summary>
+        /// <summary>
+        /// The verbs the entry of this identifier gives the profile `reader` in this database, as
+        /// the gate's next hold reads the rules.
+        /// </summary>
         private static string Gives(PwDatabase database, PwUuid entry)
         {
             using (var reading = new KdbxStore(database, GateVersion.Current, null).Read())
@@ -1148,7 +1154,7 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>How many entries the plugin's store holds.</summary>
+        /// <summary>The number of entries the plugin's store holds.</summary>
         private int StoreEntries()
         {
             return _database.RootGroup.Groups.Where(group => StoreNodes.Holds(group)).Sum(group => (int)group.Entries.UCount);

@@ -655,10 +655,10 @@ namespace KeePassGate.Tests
         [Test]
         public void The_tab_has_a_page_for_each_of_its_four_subjects_and_the_assignments_after_the_clients()
         {
-            // What this database can issue, the names a rule can grant to, who holds what was
-            // issued, and the store that keeps the records of all three. Four questions asked on
-            // different occasions, so four pages, and the pairs of the clients and the profiles
-            // read together on a fifth, after the clients.
+            // The four subjects are what this database can issue, the names a rule can grant to,
+            // who holds what was issued, and the store that keeps the records of all three. They
+            // are asked about on different occasions, so each has a page, and the pairs of clients
+            // and profiles are read together on a fifth, after the clients.
             using (var panel = NewPanel(true))
             {
                 var tabs = ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName);
@@ -678,8 +678,8 @@ namespace KeePassGate.Tests
         [Test]
         public void It_says_which_button_makes_any_of_this_real()
         {
-            // Which used to be the opposite sentence. The tab wrote at once, and a tab that has
-            // already acted, inside a dialog offering OK and Cancel, is a tab lying about the
+            // The notice used to be the opposite sentence. The tab wrote at once, and a tab that
+            // has already acted, inside a dialog offering OK and Cancel, is a tab lying about the
             // buttons around it.
             using (var panel = NewPanel(true))
             {
@@ -709,8 +709,8 @@ namespace KeePassGate.Tests
                     Assert.That(reading.Presence, Is.EqualTo(AuthorityPresence.Present));
                 }
 
-                // The table is what says it happened. A sentence saying so as well was a line of
-                // height spent naming something already on screen.
+                // The table shows that it happened. A sentence repeating it was a line of height
+                // spent naming something already on screen.
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.PresentHeadline));
                 Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.Empty);
                 Assert.That(Label(panel, GateTab.ResultLabelName).Visible, Is.False);
@@ -726,8 +726,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(_database.MarkedModifiedCount, Is.EqualTo(1));
 
-                // Where the operator is told to press OK and then save is the standing notice,
-                // once, rather than every answer repeating it.
+                // The standing notice tells the operator to press OK and then save, once, rather
+                // than every answer repeating it.
                 Assert.That(Label(panel, GateTab.NoticeLabelName).Text, Does.Contain("save the database"));
             }
         }
@@ -1358,9 +1358,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_tab_that_cannot_read_its_authority_lists_nobody()
         {
-            // A damaged authority is exactly when the operator most wants to believe what the tab
-            // says. Going on showing the clients it listed a minute ago would be a lie about who
-            // can reach this database, and the safe answer is nobody.
+            // A damaged authority is exactly when the operator most wants to believe the tab. Still
+            // showing the clients it listed a minute ago would be a lie about who can reach this
+            // database, and the safe answer is nobody.
             using (var panel = NewPanel(true))
             {
                 panel.CreateAuthority();
@@ -1373,7 +1373,7 @@ namespace KeePassGate.Tests
                 _database.Records.ThrowOnRead = new DatabaseShut("the database refused it");
                 panel.Describe();
 
-                // The headline says which state this is and the detail says why. A store that
+                // The headline names the state, and the detail gives the reason. A store that
                 // refuses a read is damage the operator is told about, not an authority that
                 // silently lists nobody.
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text,
@@ -1389,7 +1389,7 @@ namespace KeePassGate.Tests
         {
             // The database changes while this dialog is open: pairing is invited from this page and
             // writes its record from somewhere else. A page showing only what was true when the tab
-            // was built would say nobody is admitted about the client just approved.
+            // was built would report nobody as admitted, although a client was just approved.
             using (var panel = NewPanel(true))
             {
                 panel.CreateAuthority();
@@ -1497,8 +1497,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_revocation_pressed_on_the_tab_is_not_logged_before_OK_lands_it()
         {
-            // The log said an admission record was removed as X was pressed, and a Cancel left the
-            // line standing over a client still admitted. OK logs what it lands.
+            // The log recorded an admission record as removed when X was pressed, and a Cancel left
+            // that line standing over a client still admitted. OK logs what it lands.
             var pending = new PendingDatabase(_database, null);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
@@ -2173,9 +2173,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_record_from_another_authority_draws_no_expiry_warning_on_the_first_page()
         {
-            // J065: one record, two answers on one tab. The clients page said "not this authority"
-            // beside it, and the first page said a client expires within 30 days, which sends the
-            // operator to pair again a program that never reached the database.
+            // J065: one record, two answers on one tab. The clients page showed "not this
+            // authority" beside it, and the first page warned that a client expires within 30 days,
+            // which sends the operator to pair again a program that never reached the database.
             using (var panel = NewPanel(true))
             {
                 panel.CreateAuthority();
@@ -2193,7 +2193,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a row of the clients page says in the column that says how long.</summary>
+        /// <summary>The text of a row of the clients page in the Until column.</summary>
         private static string UntilOf(ClientList list, int row)
         {
             var grid = ControlTree.FindByName<DataGridView>(list, ClientList.ListName);
@@ -2204,8 +2204,8 @@ namespace KeePassGate.Tests
         public void Every_record_is_a_stranger_once_the_authority_is_gone()
         {
             // Nothing is served for a database with no authority, so no record in it reaches
-            // anything. The first page says that in words and counts them; this is the clients
-            // page agreeing, which is the whole point of asking the same question twice.
+            // anything. The first page states that in words and counts the records. Here the
+            // clients page agrees, which is the whole point of asking the same question twice.
             using (var panel = NewPanel(true))
             {
                 var record = Admit("agent-fictitious", DateTimeOffset.UtcNow);
@@ -2445,7 +2445,8 @@ namespace KeePassGate.Tests
         public void The_band_is_measured_against_a_line_as_long_as_it_can_hold()
         {
             // J031: the line the tab is measured against is only the longest there is while it is
-            // long enough to be cut, and nothing said so. Shortened, every test stayed green.
+            // long enough to be cut, and nothing asserted that. When it was shortened, every test
+            // stayed green.
             var longest = AuthorityPanel.LongestResult();
 
             Assert.That(longest.Length, Is.EqualTo(Clipped.Limit + 3));
@@ -2540,7 +2541,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What the facts table says beside a name. The count lives there rather than in the
+        /// The value the facts table shows beside a name. The count lives there rather than in the
         /// sentences below it, so this is where a test asks about it.
         /// </summary>
         private static string Fact(Control panel, string name)
@@ -2636,10 +2637,10 @@ namespace KeePassGate.Tests
         [Test]
         public void The_clients_page_says_when_the_gate_cannot_see_the_authority_yet()
         {
-            // The one place the waiting arrangement costs something, and it is invisible from where
-            // the operator is standing: they pressed Create, the first page says there is an
-            // authority, and a client pairing against the gate is answered out of the database
-            // KeePass is holding, which has not been told.
+            // This is the one place where holding changes back until OK costs something, and the
+            // operator cannot see it: they pressed Create, the first page shows an authority, and a
+            // client pairing against the gate is answered out of the database KeePass is holding,
+            // which does not have it yet.
             var pending = new PendingDatabase(_database, null);
 
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
@@ -2728,7 +2729,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_code_from_an_accepted_dialog_is_not_the_profile_edit_s_to_take_back()
         {
-            // What the edit takes back is what Cancel would: the codes made on this dialog.
+            // The edit takes back what Cancel would: the codes made on this dialog.
             var pending = new PendingDatabase(_database, null);
 
             using (var book = new InvitationBook(_log))
@@ -2823,10 +2824,10 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False,
                     "so no new code is handed out against the list this dialog is about to write over");
 
-                // The band under the button, which is the only place this reason can be given. A
-                // dead button says nothing about why it is dead, and this was the one of the three
-                // reasons the page left unsaid. The band is sized to its text and hidden when
-                // there is none, so the text is what says whether it is showing.
+                // The band under the button is the only place this reason can be given. A dead
+                // button does not explain itself, and of the three reasons this was the one the
+                // page did not give. The band is sized to its text and hidden when there is none,
+                // so the text shows whether the band is visible.
                 Assert.That(Label(panel, GateTab.InviteNoticeName).Text,
                     Is.EqualTo(GateTab.PendingProfilesNotice));
                 Assert.That(GateTab.PendingProfilesNotice, Does.Contain("Press OK"));
@@ -2875,8 +2876,8 @@ namespace KeePassGate.Tests
         {
             // A code handed out now either cannot be spent, or is spent against the authority this
             // dialog is about to replace: the client pairs, is issued a certificate, and OK
-            // invalidates it. The notice says what to do; the dead button is what stops somebody
-            // doing it anyway.
+            // invalidates it. The notice tells the operator what to do; the dead button is what
+            // stops somebody handing out a code anyway.
             var pending = new PendingDatabase(_database, null);
 
             using (var panel = new AuthorityPanel(
@@ -2910,12 +2911,12 @@ namespace KeePassGate.Tests
         [Test]
         public void Both_tables_on_the_tab_have_something_to_be_read_aloud()
         {
-            // A grid carries no text, so what UI automation reports as its name is whatever
-            // `AccessibleName` says and nothing at all otherwise. `CONVENTIONS.md` names a grid as
-            // one of the few controls that needs one, and names the trap in the same paragraph:
+            // A grid carries no text, so UI automation reports its `AccessibleName` as its name,
+            // and no name at all when that is not set. `CONVENTIONS.md` names a grid as one of the
+            // few controls that need an accessible name, and names the trap in the same paragraph:
             // the tests that drive a real KeePass point at a control by its `AutomationId`, which
-            // comes from `Name`, so the phrase must be a phrase rather than the identifier and
-            // must not displace it.
+            // comes from `Name`, so the phrase must be a phrase rather than the identifier and must
+            // not displace it.
             using (var panel = NewPanel(true))
             {
                 var clients = ControlTree.FindByName<DataGridView>(panel, ClientList.ListName);

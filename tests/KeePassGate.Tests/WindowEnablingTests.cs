@@ -9,15 +9,16 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a save made inside a modal dialog does to the window underneath it: the plugin's own
-    /// save inside somebody else's dialog, and KeePass's inside a dialog of the plugin's.
+    /// The window underneath a modal dialog, and what a save made inside that dialog does to it:
+    /// the plugin's own save inside somebody else's dialog, and KeePass's inside a dialog of the
+    /// plugin's.
     /// </summary>
     /// <remarks>
     /// On a real form and a real modal loop, because the whole of this is the difference between
     /// what WinForms records and what the window is. `ShowDialog` disables the owner by calling
     /// `EnableWindow` and never touches `Control.Enabled`, so a test that asks the property gets
     /// "enabled" throughout and sees nothing at all. Both halves are pinned here: the hazard, so
-    /// that a KeePass or a WinForms that stopped behaving this way says so, and the repair.
+    /// that a KeePass or a WinForms that stopped behaving this way fails a test, and the repair.
     ///
     /// The body under test is `MainForm.UIBlockInteraction`'s, which is
     /// `Enabled = !UIIsInteractionBlocked()` run once at the start of a save and once at the end.
@@ -212,7 +213,9 @@ namespace KeePassGate.Tests
             public bool EnabledAfter { get; set; }
         }
 
-        /// <summary>What `MainForm.SaveDatabase` does to the main window around its save.</summary>
+        /// <summary>
+        /// Does to the main window what `MainForm.SaveDatabase` does around its save.
+        /// </summary>
         private static void KeePassBlocksAndUnblocks(Form main)
         {
             main.Enabled = false;

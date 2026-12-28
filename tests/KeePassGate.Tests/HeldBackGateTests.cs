@@ -16,7 +16,7 @@ namespace KeePassGate.Tests
     /// </summary>
     /// <remarks>
     /// Nothing is served, and a client is told so rather than dropped: each candidate answers
-    /// under its own gate key with its own stored host certificate, and says `503 undecided`
+    /// under its own gate key with its own stored host certificate, and gives `503 undecided`
     /// whatever it is asked and whoever asks, a client the candidate admitted included.
     /// </remarks>
     [TestFixture]

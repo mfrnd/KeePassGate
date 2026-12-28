@@ -129,8 +129,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_Create_and_a_Recreate_on_a_database_with_no_key_are_held_and_written_as_a_Create()
         {
-            // What is left of the two starts the store under the key the Create made, which is
-            // what a Create writes, and its name is what the log gives for an act left out.
+            // The act left of the two starts the store under the key the Create made, as a Create
+            // does, and the log names it a Create when it is left out.
             var live = new FakeGateDatabase();
             var pending = new PendingDatabase(live, NullGateLog.Instance);
 
@@ -637,11 +637,11 @@ namespace KeePassGate.Tests
         [Test]
         public void A_sitting_of_presses_composes_each_act_once_until_the_store_or_the_acts_held_change()
         {
-            // What the buffer composed is kept while the store and the acts held stay as they
+            // The buffer keeps what it composed while the store and the acts held stay as they
             // were: a press composes its own act over what the acts before it leave, and a read
             // composes nothing a press or a read before it composed. A press and a read each read
-            // the live store as often whatever the acts held. A change to the store composes every
-            // act again.
+            // the live store the same number of times whatever acts are held. A change to the store
+            // composes every act again.
             var live = new FakeGateDatabase();
             var served = StoreSeeds.Authority(live.Store);
             var clients = Enumerable.Range(0, 4).Select(index => Admitted(live, served).ClientKey).ToList();

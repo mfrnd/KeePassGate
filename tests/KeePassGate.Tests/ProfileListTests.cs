@@ -11,14 +11,15 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The profiles page: what it shows, what it says, and what it asks the database to do.
+    /// The profiles page: what it shows, the messages it gives, and what it asks the database to
+    /// do.
     /// </summary>
     /// <remarks>
     /// Driven through the page's own methods rather than its buttons, for the reason every panel
     /// here is: `Button.PerformClick` does nothing on a form that was never shown, silently.
     ///
     /// **One thing on this page cannot be tested that way**, and it is what Enter does in the name
-    /// box. Which handler a key reaches is decided before the key reaches anything, by a form that
+    /// box. The handler a key reaches is decided before the key reaches anything, by a form that
     /// exists and a message loop that is running, so the two tests about it use a real window and
     /// post the key onto the queue. Calling the handler passes whether or not the key would ever
     /// have arrived, which is how a box that never once saw Enter kept a green test for it.
@@ -162,10 +163,10 @@ namespace KeePassGate.Tests
         [Test]
         public void Enter_is_reported_as_dealt_with_so_the_box_neither_keeps_it_nor_beeps()
         {
-            // The other half of claiming the key: having asked for it, the page has to say it is
-            // finished with it. `SuppressKeyPress` is what takes the character away from the box,
-            // which is what a text box handed a Return it cannot show otherwise answers with a
-            // beep. The decision, called directly, because it is a decision.
+            // The other half of claiming the key: having asked for it, the page has to report that
+            // it is finished with it. `SuppressKeyPress` takes the character away from the box,
+            // because a text box handed a Return it cannot show otherwise answers with a beep. The
+            // test calls the decision directly, because it is a decision.
             var database = new FakeProfiles();
 
             using (var page = new ProfileList(database, null))
@@ -295,8 +296,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Removing_a_profile_says_what_it_did_to_the_rules()
         {
-            // Which is the number that matters on this page. A deletion that reached rules took
-            // something away from somebody, and the operator has just done it in one click.
+            // The number of rules the profile was taken out of is the number that matters on this
+            // page. A deletion that reached rules took something away from somebody, and the
+            // operator has just done it in one click.
             var database = new FakeProfiles();
             database.Add("ops");
             database.LastRemoval = "The profile ops is gone, and was taken out of 3 rules.";
@@ -511,7 +513,7 @@ namespace KeePassGate.Tests
         public void A_page_with_nobody_to_ask_brings_nothing_back()
         {
             // No answer is not a yes. A page built without a prompt refuses rather than putting
-            // rules back in force on nobody's say.
+            // rules back in force without anybody's consent.
             var profiles = new FakeProfiles { Waiting = "Adding ops again puts the rule naming it back in force." };
 
             using (var page = new ProfileList(profiles, null))
@@ -608,10 +610,10 @@ namespace KeePassGate.Tests
 
             private TextBox _box;
 
-            /// <summary>How often the dialog's own OK was pressed.</summary>
+            /// <summary>The number of times the dialog's own OK was pressed.</summary>
             public int Accepted { get; private set; }
 
-            /// <summary>How often its Cancel was.</summary>
+            /// <summary>The number of times its Cancel was pressed.</summary>
             public int Canceled { get; private set; }
 
             /// <summary>Shows the page on it, with the focus where an operator would put it.</summary>
@@ -670,7 +672,7 @@ namespace KeePassGate.Tests
 
             public List<string> Removed { get; } = new List<string>();
 
-            /// <summary>What every gesture answers with, or null when they all work.</summary>
+            /// <summary>The answer to every gesture, or null when they all work.</summary>
             public string Refusal { get; set; }
 
             public string LastRemoval { get; set; }
@@ -680,10 +682,15 @@ namespace KeePassGate.Tests
                 return _names;
             }
 
-            /// <summary>How many nodes name it, by name, for the tests that show a count.</summary>
+            /// <summary>
+            /// The number of nodes that name each profile, by name, for the tests that show a
+            /// count.
+            /// </summary>
             public Dictionary<string, int> RuleCounts { get; } = new Dictionary<string, int>();
 
-            /// <summary>How many clients hold it, the same way.</summary>
+            /// <summary>
+            /// The number of clients that hold each profile, by name, for the same tests.
+            /// </summary>
             public Dictionary<string, int> ClientCounts { get; } = new Dictionary<string, int>();
 
             public IReadOnlyDictionary<string, int> Rules()
@@ -714,7 +721,9 @@ namespace KeePassGate.Tests
                 return null;
             }
 
-            /// <summary>What adding any name would bring back, or null when nothing would.</summary>
+            /// <summary>
+            /// The warning about what adding any name would bring back, or null when nothing would.
+            /// </summary>
             public string Waiting { get; set; }
 
             public string Returning(string name)

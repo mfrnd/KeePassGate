@@ -623,7 +623,7 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What a copy decides, as a reading made at the call reads it.</summary>
+        /// <summary>The answers a copy gives, as a reading made at the call reads them.</summary>
         private static Reading Read(TemporaryDatabase database)
         {
             using (var reading = Store(database).Read())
@@ -681,7 +681,10 @@ namespace KeePassGate.Host.Tests
             database.Database.Modified = true;
         }
 
-        /// <summary>What a copy decides: its state, the clients revoked, the names, and the ledgers in force.</summary>
+        /// <summary>
+        /// The answers a copy gives: its state, the clients revoked, the names, and the ledgers in
+        /// force.
+        /// </summary>
         private sealed class Reading
         {
             public Reading(StoreState state, HashSet<string> revoked, HashSet<string> names, int ledgers)

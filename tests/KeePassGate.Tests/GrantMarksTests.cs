@@ -11,9 +11,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the grant table draws on a row beyond its texts, worked out from the rows the sheet
-    /// hands over: which rows are bound, where the bracket closes, which letters are bold and which
-    /// background a row takes.
+    /// The marks the grant table draws on a row beyond its texts, worked out from the rows the
+    /// sheet hands over: which rows are bound, where the bracket closes, which letters are bold and
+    /// which background a row takes.
     /// </summary>
     [TestFixture]
     public sealed class GrantMarksTests
@@ -249,7 +249,7 @@ namespace KeePassGate.Tests
             Assert.That(marks.SelectMany(mark => mark.Bold), Is.Empty);
         }
 
-        /// <summary>Where each row stands in its bracket: alone, first, middle or last.</summary>
+        /// <summary>The place of each row in its bracket: alone, first, middle or last.</summary>
         private static string[] Shape(System.Collections.Generic.IList<GrantMarks> marks)
         {
             return marks.Select(mark => !mark.Bound

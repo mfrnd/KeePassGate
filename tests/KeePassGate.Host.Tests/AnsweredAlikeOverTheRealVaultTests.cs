@@ -20,9 +20,9 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// The two are answered alike, and only the refusal writes a line beyond the request's
-    /// decision, so the absent string is charged the turn that line takes. Which of the two a
-    /// change met is the vault's to find, from the entry KeePass holds, and this is what holds
-    /// the real vault to finding it, beside the fake the unit tier drives the router with.
+    /// decision, so the absent string is charged the turn that line takes. The vault finds which of
+    /// the two a change met, from the entry KeePass holds. This fixture holds the real vault to
+    /// finding it, beside the fake the unit tier drives the router with.
     ///
     /// Driven by a clock and a wait of the test's own, with each client's burst spent before
     /// its request, so every turn a request takes is a wait counted here.

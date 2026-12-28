@@ -13,12 +13,12 @@ namespace KeePassGate.Testing
     /// The private key files this account holds, for the tests that assert none appears.
     /// </summary>
     /// <remarks>
-    /// **What appears, and both directories.** These are shared by the whole account, so a count
-    /// changes when anything else on the machine creates or removes a key, and a test that compared
-    /// counts failed while nothing was wrong. Watching only what appears leaves the far commoner
-    /// case, something else tidying up its own key, unable to fail anything. And `Crypto\Keys` is
-    /// CNG only: a regression that wrote through a legacy provider would land in `Crypto\RSA` and
-    /// go unseen, so the directory both are in is watched.
+    /// **The watch covers the files that appear, in both directories.** These are shared by the
+    /// whole account, so a count changes when anything else on the machine creates or removes a
+    /// key, and a test that compared counts failed while nothing was wrong. Watching only what
+    /// appears leaves the far commoner case, something else tidying up its own key, unable to fail
+    /// anything. And `Crypto\Keys` is CNG only: a regression that wrote through a legacy provider
+    /// would land in `Crypto\RSA` and go unseen, so the directory both are in is watched.
     ///
     /// **And only a key the test made counts**, because what appears is not the test's alone. A
     /// fixture whose client is `SslStream` loads a key that lands here, through
@@ -81,7 +81,8 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// How many attempts in a row have to leave a file unread before the code is accused.
+        /// The number of attempts in a row that have to leave a file unread before the code is
+        /// accused.
         /// </summary>
         private const int Attempts = 3;
 
@@ -177,27 +178,28 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// What the name of every marker begins with, so that a test run passes over the markers of
-        /// another.
+        /// The start of every marker's name, so that a test run passes over the markers of another.
         /// </summary>
         private const string Marker = "KeePassGate.Tests.";
 
-        /// <summary>How long the watch may take to catch up with the files ahead of the marker.</summary>
+        /// <summary>
+        /// The time the watch may take to catch up with the files ahead of the marker.
+        /// </summary>
         private static readonly TimeSpan WatchPatience = TimeSpan.FromSeconds(30);
 
-        /// <summary>How long a file is waited for while its writer holds it.</summary>
+        /// <summary>The time a file is waited for while its writer holds it.</summary>
         private static readonly TimeSpan ReadPatience = TimeSpan.FromSeconds(2);
 
         /// <summary>
-        /// How long a file has to have lived before it is opened, and how long a refused open
-        /// waits before the next: twice the 25 ms after which no key made and deleted inside a
-        /// `using` was there to be read.
+        /// The time a file has to have lived before it is opened, and the time from a refused open
+        /// to the next: twice the 25 ms after which no key made and deleted inside a `using` was
+        /// there to be read.
         /// </summary>
         private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(50);
 
         /// <summary>
-        /// What a file holds once it has lived a moment and its writer has let go of it, or null if
-        /// it went first.
+        /// Reads a file once it has lived a moment and its writer has let go of it. Null if it went
+        /// first.
         /// </summary>
         private static byte[] ReadAsWritten(string path)
         {
@@ -277,7 +279,7 @@ namespace KeePassGate.Testing
             public byte[] Bytes { get; }
         }
 
-        /// <summary>What appeared while a window ran.</summary>
+        /// <summary>The files that appeared while a window ran.</summary>
         internal sealed class Written
         {
             public Written(string[] holding, string[] unread)

@@ -13,8 +13,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the tab says, and which buttons that leaves. The wording is tested because it is the
-    /// only thing standing between an operator and a decision that revokes every client at once.
+    /// The wording of the tab, and the buttons left enabled with it. The wording is tested because
+    /// it is the only thing standing between an operator and a decision that revokes every client
+    /// at once.
     /// </summary>
     [TestFixture]
     public sealed class AuthorityDescriptionTests
@@ -38,7 +39,9 @@ namespace KeePassGate.Tests
             _issuer.Dispose();
         }
 
-        /// <summary>These records, listed in full. A test that means the other case says so.</summary>
+        /// <summary>
+        /// These records, listed in full. A test that means the other case states it.
+        /// </summary>
         private static AdmissionListing Listed(params AdmissionRecord[] records)
         {
             return new AdmissionListing(records, true);
@@ -290,8 +293,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_fact_is_a_name_and_a_value_rather_than_a_sentence()
         {
-            // Which is what lets the tab lay them out as a table. A value that carried its own
-            // label would put the label in the wrong column.
+            // This lets the tab lay the facts out as a table. A value that carried its own label
+            // would put the label in the wrong column.
             _service.Create();
 
             using (var reading = _service.Read())
@@ -534,8 +537,8 @@ namespace KeePassGate.Tests
         public void A_client_that_renewed_is_judged_by_the_certificate_that_ends_last()
         {
             // The record it renewed from stays until the client gives that certificate up, and
-            // counted on its own it said the client was expiring, then that it had expired,
-            // while the renewed certificate had a year left.
+            // counted on its own it reported the client as expiring, and then as expired, while the
+            // renewed certificate had a year left.
             _service.Create();
 
             using (var older = _issuer.IssueClientToRead("agent-renewing", TimeSpan.FromDays(7)))
@@ -630,9 +633,9 @@ namespace KeePassGate.Tests
         [TestCase(ClientReach.NotYetValid)]
         public void A_record_the_gate_refuses_before_its_dates_is_not_warned_about(ClientReach reach)
         {
-            // J065: the warning says a client is about to stop being admitted, and a record from
-            // another authority never was: the clients page says "not this authority" beside it
-            // while this page told the operator to expect it to expire.
+            // J065: the warning means that a client is about to stop being admitted, and a record
+            // from another authority never was admitted. The clients page shows "not this
+            // authority" beside it, while this page told the operator to expect it to expire.
             _service.Create();
 
             using (var certificate = _issuer.IssueClientToRead("agent-fictitious"))
@@ -675,9 +678,9 @@ namespace KeePassGate.Tests
                     var text = string.Join(" ",
                         AuthorityDescription.Of(reading, Listed(record), null, DateTimeOffset.UtcNow).Details);
 
-                    // On what the description can actually say. "admitted client" is not a phrase
-                    // it produces in any state, so asserting its absence passed whatever the text
-                    // said; expiry is what a client is ever mentioned for.
+                    // Asserted on a word the description can actually contain. "admitted client" is
+                    // not a phrase it produces in any state, so asserting its absence passed
+                    // whatever the text was. Expiry is all a client is ever mentioned for.
                     Assert.That(text, Does.Not.Contain("expire"),
                         "a client with plenty of time left is not worth a line");
                 }
@@ -701,8 +704,8 @@ namespace KeePassGate.Tests
                     "One admission record cannot be read and admits nobody. The Clients page lists it."));
             }
 
-            // K024: the sentence says where the operator can act, which is the clients page and
-            // its X, and says it in the plural once there is more than one.
+            // K024: the sentence names the place where the operator can act, the clients page and
+            // its X, and is in the plural once there is more than one record.
             StoreSeeds.Client(_records, StoreRecords.Unread('b'));
 
             using (var reading = _service.Read())
@@ -719,7 +722,7 @@ namespace KeePassGate.Tests
         public void A_listing_that_could_not_be_made_is_not_reported_as_damage()
         {
             // The count and the records are two reads of the same store. When the read that
-            // produced the records fails, every stored record looks unreadable, and saying so
+            // produced the records fails, every stored record looks unreadable, and reporting that
             // points the operator at Recreate, which destroys the authority and all of them.
             _service.Create();
 
@@ -850,12 +853,13 @@ namespace KeePassGate.Tests
         [Test]
         public void The_line_of_how_full_the_store_is_names_the_share_it_compacts_itself_at_and_what_a_full_store_takes()
         {
-            // `STORE.md` §643: the fuller of the two measures in whole percent, the share at which
-            // the store compacts itself, and what a full store takes: a full store is frozen and
-            // served for reads, so what stops is a write that needs room. Where the names have
-            // reached the share, the next write compacts first, which the line states in the place
-            // of the share, full for want of names among it; and where the items are the fuller
-            // past the share, which a compaction keeps, the line states that instead.
+            // `STORE.md` §643: the line gives the fuller of the two measures in whole percent, the
+            // share at which the store compacts itself, and what a full store takes. A full store
+            // is frozen and served for reads, so what stops is a write that needs room. If the
+            // names have reached the share, the next write compacts first, and the line states that
+            // in place of the share. A store full for want of names gets that line too. If the
+            // items are the fuller and those a compaction keeps are past the share, the line states
+            // that instead.
             var names = new StoreRoom(2000, 2001, 10);
             Assume.That(names.NamesFull, Is.EqualTo(25));
             Assert.That(AuthorityDescription.Fullness(names), Is.EqualTo(
@@ -877,11 +881,11 @@ namespace KeePassGate.Tests
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line + 1000, StoreRoom.Line + 1001, 5500)), Is.EqualTo(
                 "The store is 62% full; its next write compacts it first."), "the names the fuller, with the items past the share");
 
-            // Where the items past the share hold statements of certificates taken away, a
-            // compaction moves those into its ledger, `STORE.md` §611, and the next write of the
-            // plugin's own compacts first where that brings the items back under the share; where
-            // the items it keeps are past the share too, the line is that of items it keeps; below
-            // the share it waits for the share as the names do.
+            // If the items past the share hold statements of certificates taken away, a compaction
+            // moves those into its ledger, `STORE.md` §611, and the next write of the plugin's own
+            // compacts first if that brings the items back under the share. If the items a
+            // compaction keeps are past the share too, the line is the one about items past the
+            // share. Below the share, the compaction waits for the share as it does for the names.
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 1400)), Is.EqualTo(
                 "The store is 63% full; its next write compacts it first."), "the items the fuller, a compaction moving them under the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 10)), Is.EqualTo(

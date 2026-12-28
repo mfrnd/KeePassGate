@@ -22,10 +22,10 @@ namespace KeePassGate.Host.Tests
     /// file and opened again, `STORE.md` §648.
     /// </summary>
     /// <remarks>
-    /// What `DELETE /gate/certificate` writes is a record of kind `withdrawn` in the plugin's
-    /// store, and what decides whether it happened is what decides it for every change: KeePass's
-    /// own save, the modified flag it clears, and the file hashed back afterwards. Each way that
-    /// can go wrong leaves the certificate admitted or not, and these tell which.
+    /// `DELETE /gate/certificate` writes a record of kind `withdrawn` into the plugin's store.
+    /// Whether it happened is decided as for every change: by KeePass's own save, the modified flag
+    /// it clears, and the file hashed back afterwards. Each way that can go wrong leaves the
+    /// certificate admitted or not, and these tests tell which.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -88,8 +88,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_certificate_a_renewal_issued_is_still_admitted_after_the_old_certificate_is_given_up()
         {
-            // What the reference client does after every renewal: it gives the old certificate
-            // up once the new identity is stored, and the record names the renewal it read.
+            // The reference client does this after every renewal: it gives the old certificate up
+            // once the new identity is stored, and the record names the renewal it read.
             using (var old = Issue("agent-fictitious"))
             using (var renewed = Issue("agent-fictitious"))
             {
@@ -150,8 +150,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_certificate_given_up_that_lands_is_announced_and_one_that_does_not_is_not()
         {
-            // What the Clients page listens to, so that a client leaving while the page is open
-            // leaves the list too.
+            // The Clients page listens to this announcement, so that a client leaving while the
+            // page is open leaves the list too.
             var announced = 0;
             var landing = new DatabaseWriter(CurrentThread.Instance, Save, null, () => announced++, _dialogs, null);
             var failing = new DatabaseWriter(CurrentThread.Instance, database => { }, null, () => announced++, _dialogs, null);
@@ -477,7 +477,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_certificate_given_up_that_no_save_kept_puts_back_what_its_write_deleted()
         {
-            // What is taken back out is everything the write changed and nothing it did not: the
+            // Everything the write changed is taken back out, and nothing it did not change: the
             // admission of a revoked client that came back beside its revocation, which the write
             // deleted with a deletion record, is put back as it was, and the revocation stays.
             var key = Admitted();

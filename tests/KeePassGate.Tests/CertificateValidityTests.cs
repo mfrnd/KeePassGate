@@ -81,7 +81,7 @@ namespace KeePassGate.Tests
         {
             // The tab holds a date rather than the certificate it came from, so it asks the
             // overload. The two comparisons had drifted by one boundary: at exactly `notAfter` the
-            // tab said expired while the gate was still serving.
+            // tab showed the certificate as expired while the gate was still serving.
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {
                 var notAfter = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero);

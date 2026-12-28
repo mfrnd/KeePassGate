@@ -144,7 +144,7 @@ namespace KeePassGate.Tests
         {
             // A client can hold both at once, and then it reaches nothing: the router counts it as
             // admitted only while no invitation brought it, and the pairing routes are for clients
-            // that are not paired. The operator's log has to say which of the two decided that,
+            // that are not paired. The operator's log has to show which of the two decided that,
             // and it used to read exactly like an ordinary admitted connection.
             byte[] nonce;
             var name = NewClient().NewName(out nonce);
@@ -274,8 +274,8 @@ namespace KeePassGate.Tests
         public void A_record_whose_save_outlasts_the_pairing_budget_is_still_handed_over()
         {
             // The pairing budget is a sum of waits on a person and on a busy KeePass, and it ends
-            // where the record is handed to the writer. What follows is a whole-database save that
-            // no number bounds, with the invitation already spent inside it, so a deadline still
+            // where the record is handed to the writer. A save of the whole database follows. No
+            // number bounds it, and the invitation is already spent inside it, so a deadline still
             // running there can only throw away the certificate of a record that lands anyway.
             //
             // The save stands here after the record has landed, which is where the invitation is

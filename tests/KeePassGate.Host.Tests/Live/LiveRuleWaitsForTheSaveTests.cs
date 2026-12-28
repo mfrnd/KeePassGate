@@ -45,7 +45,7 @@ namespace KeePassGate.Host.Tests.Live
 
         private const string ArchiveUuid = "AA000000000000000000000000000003";
 
-        /// <summary>What the entry is renamed to in the case of automatic saving.</summary>
+        /// <summary>The title the entry is renamed to in the case of automatic saving.</summary>
         private const string Renamed = "Shared Mailbox renamed";
 
         private LiveSession _session;
@@ -392,7 +392,9 @@ namespace KeePassGate.Host.Tests.Live
             return made;
         }
 
-        /// <summary>What a save over a replaced file left of the window's rule and the other copy's.</summary>
+        /// <summary>
+        /// The window's rule and the other copy's, as a save over a replaced file left them.
+        /// </summary>
         private sealed class Replaced
         {
             public string Answer { get; set; }
@@ -414,7 +416,10 @@ namespace KeePassGate.Host.Tests.Live
             public string OtherInTheFile { get; set; }
         }
 
-        /// <summary>What KeePass asked as the database was to end, and what stood after the answer.</summary>
+        /// <summary>
+        /// The question KeePass asked before closing or locking the database or exiting, and the
+        /// state after the answer.
+        /// </summary>
         private sealed class Ending
         {
             public string Asked { get; set; }

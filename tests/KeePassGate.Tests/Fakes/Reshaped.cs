@@ -18,8 +18,8 @@ namespace KeePassGate.Tests.Fakes
     /// </summary>
     /// <remarks>
     /// Worked on the ASN.1 rather than through a generator, because a generator writes only what it
-    /// means and every shape here is one nobody means. What each method keeps is everything it does
-    /// not name, so a test that changes one thing has changed one thing. `Minted` is for the
+    /// means and every shape here is one nobody means. Each method keeps everything it does not
+    /// name, so a test that changes one thing has changed one thing. `Minted` is for the
     /// certificates a stranger is free to issue properly; this is for the ones that are not proper.
     /// </remarks>
     internal static class Reshaped

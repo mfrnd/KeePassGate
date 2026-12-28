@@ -277,10 +277,11 @@ namespace KeePassGate.Tests
                         var acts = act.Skip(2).Cast<JArray>().ToList();
                         var commands = command.Substring("Compact store with ".Length).Split(new[] { ", " }, StringSplitOptions.None);
 
-                        // Where a write before compacted at the store's line, nothing is left to
+                        // When a write before compacted at the store's line, nothing is left to
                         // compact, and the model holds the press beside the acts and writes the
-                        // acts alone at OK. The Store page offers no press there, `CompactActs.Withheld`,
-                        // so the acts are pressed alone and written alone at OK, as the model's.
+                        // acts alone at OK. The Store page offers no press there,
+                        // `CompactActs.Withheld`, so the acts are pressed alone and written alone
+                        // at OK, as the model's are.
                         var held = compacted.Succeeded;
                         if (!held)
                         {
@@ -337,8 +338,8 @@ namespace KeePassGate.Tests
                 case "Create":
                     return Service(store).Create().Succeeded;
                 case "Pair":
-                    // Where no authority is served, as where two stand, there is nothing to pair
-                    // under, and the model's pairing does not apply either.
+                    // With no authority served, as when two stand, there is nothing to pair under,
+                    // and the model's pairing does not apply either.
                     var served = StoreSeeds.Served(store);
                     if (served == null)
                     {
@@ -442,11 +443,12 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The settings dialog's OK over a buffer holding the seal first, and the act pressed after
-        /// it where there is one: every act composed again over the store as it stands, written in
-        /// a single write, and the buffer let go; whether anything was written.
+        /// Stands in for the settings dialog's OK over a buffer holding the seal first, and the act
+        /// pressed after it if there is one. Every act is composed again over the store as it
+        /// stands and written in a single write, and the buffer is let go. Answers whether anything
+        /// was written.
         /// </summary>
-        /// <param name="acts">How many acts the buffer holds, the seal among them.</param>
+        /// <param name="acts">The number of acts the buffer holds, the seal among them.</param>
         /// <param name="first">Whether a seal or a compaction is held first.</param>
         private static bool Ok(MemoryStore store, ref PendingRecords buffer, int acts, string where, bool first = true)
         {
@@ -779,8 +781,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What the model's deletion records named in a sequence, at its start and at any step,
-        /// by identifier: the kind and the subject, which is what an item with no subject is about.
+        /// The entries the model's deletion records named in a sequence, at its start and at any
+        /// step, by identifier. Each gives the kind and the subject, which is what an item with no
+        /// subject is about.
         /// </summary>
         private static Dictionary<string, JObject> ModelTold(JObject sequence)
         {
@@ -965,7 +968,8 @@ namespace KeePassGate.Tests
                     }
                 }
 
-                // What is taken away, what is served, and who is admitted with which names.
+                // The clients and authorities taken away, the authority served, and the clients
+                // admitted with their names.
                 AssertTaken(
                     reading,
                     StoreKinds.Revoked,
@@ -1009,7 +1013,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(admitted, Is.EquivalentTo(modelAdmitted), where + ": the clients admitted, with their names");
 
-                // What every node gives every profile, and each client's answer to a renewal.
+                // The verbs every node gives every profile, and each client's answer to a renewal.
                 var nodes = Tree((JObject)sequence["tree"], KeePassGate.Acl.StoredRules.Of(reading));
                 foreach (var node in (JObject)answer["rules"]["gives"])
                 {
@@ -1035,7 +1039,7 @@ namespace KeePassGate.Tests
                     Assert.That(value, Is.EqualTo((string)answered.Value["value"]), where + ": the answer to " + label + "'s renewals");
                 }
 
-                // What a stopped store lost, as the model's listing has it.
+                // The losses of a stopped store, as the model's listing has them.
                 var losses = StoreLosses.Of(reading);
                 var expected = (JObject)step["losses"];
                 if (losses == null)
@@ -1053,9 +1057,9 @@ namespace KeePassGate.Tests
                     losses.Damaged.Select(damaged => damaged.Kind).OrderBy(kind => kind, StringComparer.Ordinal),
                     Is.EqualTo(((JArray)expected["damaged"]).Select(damaged => (string)damaged["kind"]).OrderBy(kind => kind, StringComparer.Ordinal)),
                     where + ": the entries that are damage, by kind");
-                // Where no summary entry is in force the model's listing names no summary entry,
-                // and the product's names those a deletion record tells of at the greatest height
-                // of any summary entry of the store, present, damaged or told of, the summary entry
+                // When no summary entry is in force, the model's listing names no summary entry.
+                // The product's names those a deletion record tells of at the greatest height of
+                // any summary entry of the store, present, damaged or told of, the summary entry
                 // deleted last, `StoreLosses.Heads`.
                 var noneInForce = ((JArray)expected["reasons"]).Any(reason => (string)reason == "no summary entry of the store is in force");
                 var told = ((JArray)step["deletions"]).Where(item => (string)item["kind"] == StoreKinds.Head).Select(item => (int)item["number"]).ToList();

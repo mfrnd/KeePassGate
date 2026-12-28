@@ -11,13 +11,13 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the KPG tab holds until the dialog it is on is accepted.
+    /// The changes the KPG tab holds until the dialog it is on is accepted.
     /// </summary>
     /// <remarks>
-    /// **This reverses a decision.** Every button on that tab wrote at once, and that was wrong:
-    /// a dialog with OK and Cancel on it tells that nothing has happened yet. What these settle is that
-    /// Cancel means Cancel, that OK writes exactly what was waiting into the plugin's store, and
-    /// that neither one disturbs what landed under the dialog.
+    /// **This reverses a decision.** Every button on that tab wrote at once, and that was wrong: OK
+    /// and Cancel on a dialog mean that nothing has happened yet. These tests settle that Cancel
+    /// means Cancel, that OK writes exactly what was waiting into the plugin's store, and that
+    /// neither one disturbs what landed under the dialog.
     /// </remarks>
     [TestFixture]
     public sealed class PendingChangesTests

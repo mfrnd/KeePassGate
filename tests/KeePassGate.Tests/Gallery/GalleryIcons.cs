@@ -17,9 +17,9 @@ namespace KeePassGate.Tests.Gallery
     /// being reviewed against the wrong contents.
     ///
     /// So it is lent a marker the same size the real icon is, in a flat color no icon in KeePass
-    /// uses. What a reviewer reads off it is how much room the heading takes and where it sits, and
-    /// nothing about what it looks like: the picture itself is settled by `GateIconTests`, which
-    /// runs where there is a KeePass to ask.
+    /// uses. A reviewer reads off it how much room the heading takes and where it sits, and nothing
+    /// about what it looks like: the picture itself is settled by `GateIconTests`, which runs where
+    /// there is a KeePass to ask.
     ///
     /// A `SetUpFixture` rather than a line in each fixture, because what is lent is static and
     /// four fixtures lending it in turn is four chances to forget to give it back.

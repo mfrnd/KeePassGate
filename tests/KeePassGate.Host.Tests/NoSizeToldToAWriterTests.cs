@@ -45,7 +45,7 @@ namespace KeePassGate.Host.Tests
         private const string Title = "an invented service";
         private const string Pad = "Pad";
 
-        // What every write here adds to the entry: a value where an empty string was, or a name
+        // The text every write here adds to the entry: a value where an empty string was, or a name
         // and a value together.
         private const string Written = "0123456789";
 
@@ -125,8 +125,8 @@ namespace KeePassGate.Host.Tests
             Assert.That(Fields(second), Is.EqualTo(Fields(first)), "the longer password it is withheld adds nothing");
             Assert.That(Fields(first), Does.Contain("\"Password\":null"));
 
-            // What is in sight grows past the number a read was refused at, in both entries
-            // alike. Both are still served, each value as it is stored, and still alike.
+            // The part in sight grows past the number a read was refused at, in both entries alike.
+            // Both are still served, each value as it is stored, and still alike.
             var over = new string('u', Written.Length + Room + Shorter.Length + 1);
             Assume.That(Asked("PUT", Path(shorter) + "/fields/" + PwDefs.UserNameField,
                 Bodies.Of(("value", over)), "agent").Status, Is.EqualTo(200));

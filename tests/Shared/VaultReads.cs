@@ -41,7 +41,10 @@ namespace KeePassGate.Testing
             return new VaultViewField(name, isProtected, sight, read == null ? null : Whole(read), isListed, digest);
         }
 
-        /// <summary>What hands out, as a single piece, the value something answers whole.</summary>
+        /// <summary>
+        /// An action that hands out, as a single piece, the value <paramref name="read"/> answers
+        /// whole.
+        /// </summary>
         public static System.Action<System.Action<string>> Whole(System.Func<string> read)
         {
             return piece =>
@@ -62,8 +65,8 @@ namespace KeePassGate.Testing
     /// <remarks>
     /// `IVault` hands out an entry only as a view, filtered by what the caller asking may read, so
     /// that no route can read an entry without the rules being asked. A test checking a value it
-    /// wrote is not a route and has no rules, so it asks with <see cref="Sights.Whole"/>. What
-    /// a view withholds is tested where the rules are: through the router, and on the view itself.
+    /// wrote is not a route and has no rules, so it asks with <see cref="Sights.Whole"/>. The
+    /// withholding is tested where the rules are: through the router, and on the view itself.
     /// </remarks>
     public static class VaultReads
     {

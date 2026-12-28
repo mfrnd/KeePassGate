@@ -16,7 +16,9 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>The names every sheet here is given unless a test names its own.</summary>
         public static readonly string[] Names = { "reader", "ops", "deploy" };
 
-        /// <summary>What arrives under a group granting each profile its mask, or nothing for no pair.</summary>
+        /// <summary>
+        /// The rules arriving under a group that grants each profile its mask, or none for no pair.
+        /// </summary>
         public static AclInheritance Arriving(params (string Profile, string Mask)[] rules)
         {
             return rules == null || rules.Length == 0

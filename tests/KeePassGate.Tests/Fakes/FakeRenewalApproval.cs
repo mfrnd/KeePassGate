@@ -27,10 +27,10 @@ namespace KeePassGate.Tests.Fakes
 
         public RenewalRequest LastRequest { get; private set; }
 
-        /// <summary>How long the dialog was told it may stand at most, for the budget.</summary>
+        /// <summary>The longest the dialog was told it may stand, for the budget.</summary>
         public TimeSpan LastLeft { get; private set; }
 
-        /// <summary>How long the operator takes to answer.</summary>
+        /// <summary>The time the operator takes to answer.</summary>
         public TimeSpan Thinks { get; set; }
 
         /// <summary>Run while the operator is deciding, which is how a test changes the world under them.</summary>
@@ -42,7 +42,9 @@ namespace KeePassGate.Tests.Fakes
             return new FakeRenewalApproval(request => RenewalApproval.Approved(request.Profiles, request.Lifetime));
         }
 
-        /// <summary>What the operator was told of answers not kept as given, in order.</summary>
+        /// <summary>
+        /// The news the operator was told about answers not kept as given, in order.
+        /// </summary>
         public List<string> Told { get; } = new List<string>();
 
         public void Tell(string news)

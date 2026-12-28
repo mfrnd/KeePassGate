@@ -438,9 +438,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_reading_in_progress_does_not_hold_up_the_target_being_let_go()
         {
-            // What KeePass's thread does at a lock: let the target go, which must not wait for a
-            // reading a connection thread is still making, as one whose hold lapsed is. Each entry
-            // carries the same large content, which the reading parses for each, so it lasts.
+            // At a lock, KeePass's thread lets the target go. That must not wait for a reading a
+            // connection thread is still making, for example a reading that goes on after its hold
+            // lapsed. Each entry carries the same large content, which the reading parses for each,
+            // so it lasts.
             Add(_group, Authority(One, 'a'));
             var large = new ProtectedString(false, "{\"about\":\"" + new string('x', 900000) + "\"}");
             for (var entry = 0; entry < 150; entry++)

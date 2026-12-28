@@ -30,22 +30,23 @@ namespace KeePassGate.Host.Tests.Live
         private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// What Windows' own file dialog calls its file name box. The platform's identifier, not
-        /// KeePass's and not ours, and the same since the dialog was redesigned for Vista.
+        /// The identifier of the file name box in Windows' own file dialog. It is the platform's,
+        /// not KeePass's and not ours, and the same since the dialog was redesigned for Vista.
         /// </summary>
         private const string FileNameBox = "1148";
 
         /// <summary>
-        /// What KeePass names its main form, which WinForms reports to UI automation as the
-        /// window's identifier. KeePass's own name, set by its designer.
+        /// The name of KeePass's main form, which WinForms reports to UI automation as the window's
+        /// identifier. KeePass's own name, set by its designer.
         /// </summary>
         /// <remarks>
         /// **By identifier rather than by title**, because a title is a sentence for the operator
         /// and more than one window of this process carries the product's name in it: the box
         /// the plugin raises when the gate cannot take its port is titled `KeePassGate (KPG)` and
-        /// sits on top of the main window, and the authority chooser's title names the product
-        /// as well. Taken for the main window, either one was sent every menu key that followed,
-        /// and the fixture failed later on a menu or a dialog rather than on what the box said.
+        /// sits on top of the main window, and the authority chooser's title names the product as
+        /// well. Taken for the main window, either of them was sent every menu key that followed,
+        /// and the fixture failed later on a menu or a dialog rather than on the message of the
+        /// box.
         /// </remarks>
         private const string MainFormName = "MainForm";
 
@@ -58,7 +59,7 @@ namespace KeePassGate.Host.Tests.Live
         private readonly Dictionary<string, Keyboard.Stroke[]> _menuKeys =
             new Dictionary<string, Keyboard.Stroke[]>(StringComparer.Ordinal);
 
-        // What `ExpandMenu` opened, outermost first, for `CollapseMenu` to close.
+        // The items `ExpandMenu` opened, outermost first, for `CollapseMenu` to close.
         private readonly List<AutomationElement> _expanded = new List<AutomationElement>();
 
         private KeePassDriver(Process process, AutomationElement mainWindow)
@@ -73,8 +74,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What KeePass's main window says in its title bar, which is where it marks a database
-        /// holding changes nobody has saved.
+        /// The title of KeePass's main window, where KeePass marks a database holding changes
+        /// nobody has saved.
         /// </summary>
         public string MainWindowTitle
         {
@@ -129,7 +130,7 @@ namespace KeePassGate.Host.Tests.Live
         /// </remarks>
         public void Synchronize(string path)
         {
-            // What KeePass titles the dialog, which is the name of the command.
+            // The title KeePass gives the dialog, which is the name of the command.
             const string title = "Synchronize";
 
             var dialog = OpenWith(title, KeysFor("File", "Synchronize", "Synchronize with File"));
@@ -367,7 +368,9 @@ namespace KeePassGate.Host.Tests.Live
             return gone;
         }
 
-        /// <summary>Selects the first row of the entry list, and says which entry that was.</summary>
+        /// <summary>
+        /// Selects the first row of the entry list, and returns the name it shows.
+        /// </summary>
         /// <remarks>
         /// The row is looked for by more than one control type because how a list reports itself is
         /// the provider's business rather than KeePass's: the same list is a `DataItem` under one
@@ -424,7 +427,8 @@ namespace KeePassGate.Host.Tests.Live
         /// item opens.
         /// </summary>
         /// <param name="then">
-        /// What chooses the item once the keys have reached it, or null when the last key does.
+        /// The action that chooses the item once the keys have reached it, or null when the last
+        /// key does.
         /// </param>
         private AutomationElement OpenWith(string windowTitlePart, Keyboard.Stroke[] keys, Action then = null)
         {
@@ -479,7 +483,7 @@ namespace KeePassGate.Host.Tests.Live
         /// menu on the way down is opened through the tree before the level below it is looked
         /// for, and all of them are closed again, innermost first, before anything is sent.
         ///
-        /// What was wasteful was doing it on every call, since the keys belong to the KeePass build
+        /// Doing it on every call was the wasteful part, since the keys belong to the KeePass build
         /// rather than to the moment. Remembered here, an item costs its double open once per
         /// session and every later call opens the menu exactly once, which is also what somebody
         /// watching the desktop expects to see.
@@ -582,7 +586,7 @@ namespace KeePassGate.Host.Tests.Live
             System.Threading.Thread.Sleep(300);
         }
 
-        /// <summary>Where on the screen an element is, in whole pixels.</summary>
+        /// <summary>The rectangle an element takes up on the screen, in whole pixels.</summary>
         public static System.Drawing.Rectangle Bounds(AutomationElement element)
         {
             var bounds = element.Current.BoundingRectangle;
@@ -640,7 +644,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What the tab shows beside a name, for the facts it lays out as a table.
+        /// The value the tab shows beside a name, for the facts it lays out as a table.
         /// </summary>
         /// <remarks>
         /// Found by matching the value rather than by walking from the name, because the
@@ -686,8 +690,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// A window of this KeePass whose title says what it is, or null if none appears in time.
-        /// The pairing dialog arrives on its own while a connection thread waits for it.
+        /// A window of this KeePass whose title contains this text, or null if none appears in
+        /// time. The pairing dialog arrives on its own while a connection thread waits for it.
         /// </summary>
         public AutomationElement WaitForWindow(string titlePart, TimeSpan timeout)
         {
@@ -730,9 +734,9 @@ namespace KeePassGate.Host.Tests.Live
         ///
         /// The row is looked for as more than one control type for the same reason: under that
         /// provider a row is a `DataItem` named by its first column, and under another it is a
-        /// `ListItem`. What comes back is read off the box below the list rather than trusted from
-        /// the selection, because that box is what an operator reads before pressing Keep, and Keep
-        /// keeps what it describes.
+        /// `ListItem`. The fingerprint returned is read off the box below the list rather than
+        /// trusted from the selection, because that box is what an operator reads before pressing
+        /// Keep, and Keep keeps what it describes.
         /// </remarks>
         public string SelectAuthority(AutomationElement chooser, string shortFingerprint)
         {
@@ -1047,7 +1051,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// How far in from the Refuse button's right edge a press lands to reach its arrow.
+        /// The distance in from the Refuse button's right edge at which a press reaches its arrow.
         /// </summary>
         /// <remarks>
         /// Inside the arrow's part, which is as wide as a line of the dialog's text is tall and
@@ -1127,9 +1131,9 @@ namespace KeePassGate.Host.Tests.Live
         ///
         /// **And the exit code is read.** A KeePass ended by something thrown on a thread of its
         /// own, a shutting down plugin's among them, exits within the time as well, and only its
-        /// code tells the two apart. Which of them it was goes into <see cref="Diagnostics"/>, and
-        /// into <see cref="ShutDownReport"/> with when the close was delivered and, for a KeePass
-        /// still running, what it shows, so that a fixture can put it in its failure.
+        /// code tells the two apart. The outcome goes into <see cref="Diagnostics"/>, and into
+        /// <see cref="ShutDownReport"/> together with when the close was delivered and, for a
+        /// KeePass still running, what it shows, so that a fixture can put it in its failure.
         /// </remarks>
         public bool ShutDown()
         {
@@ -1177,8 +1181,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What the last <see cref="ShutDown"/> came to: when the close was delivered, when KeePass
-        /// exited and with what code, or what a KeePass that had not exited was showing.
+        /// The outcome of the last <see cref="ShutDown"/>: when the close was delivered, when
+        /// KeePass exited and with what code, or what a KeePass that had not exited was showing.
         /// </summary>
         public string ShutDownReport { get; private set; } = "KeePass was never asked to close";
 
@@ -1206,7 +1210,7 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>How long a dialog is given to close once it has been told to.</summary>
+        /// <summary>The time a dialog is given to close once it has been told to.</summary>
         private static readonly TimeSpan DialogCloseTimeout = TimeSpan.FromSeconds(15);
 
         /// <summary>The window behind an element, or none for an element that has gone.</summary>
@@ -1289,8 +1293,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Where the main window's menus are looked for: its menu bar, or the whole window when no
-        /// menu bar is a child of it.
+        /// The element the main window's menus are looked for in: its menu bar, or the whole window
+        /// when no menu bar is a child of it.
         /// </summary>
         /// <remarks>
         /// Not the whole window when it can be helped, because the window holds the entry list, and

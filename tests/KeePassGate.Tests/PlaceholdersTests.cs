@@ -10,12 +10,12 @@ namespace KeePassGate.Tests
     // cspell:ignore NEWPASSWORD
 
     /// <summary>
-    /// Which texts hold a string KeePass searches for or the name of a variable, and which are
-    /// ordinary.
+    /// The check that tells a text holding a string KeePass searches for, or the name of a
+    /// variable, from an ordinary text.
     /// </summary>
     /// <remarks>
-    /// Without KeePass. What KeePass itself makes of a text that passes is
-    /// `PlaceholdersAgainstKeePassTests`.
+    /// These tests run without KeePass. `PlaceholdersAgainstKeePassTests` covers what KeePass
+    /// itself makes of a text that passes.
     /// </remarks>
     [TestFixture]
     public sealed class PlaceholdersTests

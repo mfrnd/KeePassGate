@@ -24,11 +24,11 @@ namespace KeePassGate.Host.Tests.Live
     /// </summary>
     /// <remarks>
     /// The old admission is left valid by the renewal on purpose, so the client gives the old
-    /// certificate up itself, as the reference client does, presenting it. What this establishes
-    /// that nothing smaller does: that the new admission reaches KeePass's own save before the
-    /// answer, that the bundle it answers with is one a client can connect with, and that once
-    /// KeePass has gone the file holds the new admission, a record of kind withdrawn that takes
-    /// the old certificate away and names the renewal, and no admission of the old certificate.
+    /// certificate up itself, as the reference client does, presenting it. This establishes what
+    /// nothing smaller does: that the new admission reaches KeePass's own save before the answer,
+    /// that the bundle it answers with is one a client can connect with, and that once KeePass has
+    /// gone the file holds the new admission, a record of kind withdrawn that takes the old
+    /// certificate away and names the renewal, and no admission of the old certificate.
     ///
     /// **And a refusal chosen from the Refuse button's menu**, in KeePass's own modal loop, which
     /// is where a menu on a dialog either owns its clicks and its keys or does not. The new
@@ -530,7 +530,7 @@ namespace KeePassGate.Host.Tests.Live
             return shown;
         }
 
-        /// <summary>How long a press on the clients page is given to show on the page.</summary>
+        /// <summary>The time a press on the clients page is given to show on the page.</summary>
         private static readonly TimeSpan PressTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>

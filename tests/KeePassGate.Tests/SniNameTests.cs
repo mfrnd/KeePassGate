@@ -111,10 +111,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_name_whose_nonce_and_tag_share_one_label_is_refused()
         {
-            // What a client that forgot the 63 octet label limit would send: the right nonce and
-            // the right tag as one label of 64 characters. Made from a real name, so what refuses
-            // it is the shape and not the tag, and a parser that took it would be taking a second
-            // spelling of a valid name.
+            // A client that forgot the 63 octet label limit would send this: the right nonce and
+            // the right tag as one label of 64 characters. It is made from a real name, so it is
+            // refused for its shape and not for its tag, and a parser that took it would be taking
+            // a second spelling of a valid name.
             var name = SniName.For(Key, Nonce);
             var merged = name.Remove(name.IndexOf('.'), 1);
 

@@ -89,7 +89,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_answer_that_names_its_length_is_read_as_it_arrived()
         {
-            // What looks like a chunk in a body that was not sent in chunks is the body.
+            // Text that looks like a chunk, in a body that was not sent in chunks, is the body.
             var raw = Encoding.ASCII.GetBytes(
                 "HTTP/1.1 200 OK\r\nContent-Length: 12\r\n\r\n3\r\nabc\r\n0\r\n\r\n");
 

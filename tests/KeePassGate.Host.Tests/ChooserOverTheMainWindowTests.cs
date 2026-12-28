@@ -19,12 +19,12 @@ namespace KeePassGate.Host.Tests
     /// while KeePass blocks and unblocks that window underneath it.
     /// </summary>
     /// <remarks>
-    /// **What KeePass does under the chooser.** The chooser is not registered with
+    /// **KeePass unblocks its main window under the chooser.** The chooser is not registered with
     /// `GlobalWindowManager`, so KeePass's periodic trigger goes on firing inside its modal loop,
     /// and a trigger that synchronizes or saves ends in `UIBlockInteraction(false)`, which assigns
     /// `Enabled = true` to the main window. The modal loop disabled that window natively and left
-    /// the property alone, so the assignment enabled it, and the operator could work in it behind
-    /// a question still standing. The two assignments are made here as KeePass makes them, from a
+    /// the property alone, so the assignment enabled it, and the operator could work in it behind a
+    /// question still standing. The two assignments are made here as KeePass makes them, from a
     /// timer inside the chooser's own loop, which is where KeePass's trigger runs.
     ///
     /// On a real shown window, because the property reads true throughout: only the window's own

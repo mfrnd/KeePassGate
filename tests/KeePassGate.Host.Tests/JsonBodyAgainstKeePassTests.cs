@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What a request body may carry, held to what KeePass writes into a `.kdbx`: a character
-    /// `StrUtil.SafeXmlString` takes out of a string is a character a body is refused for.
+    /// The characters a request body may carry, held to those KeePass writes into a `.kdbx`: a body
+    /// is refused for a character `StrUtil.SafeXmlString` takes out of a string.
     /// </summary>
     /// <remarks>
     /// The agreement was measured once, by calling that method on every code point and comparing,

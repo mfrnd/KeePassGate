@@ -15,9 +15,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass itself requires of a plugin, asserted against the compiled assembly rather
-    /// than against the source. KeePass finds the entry point by name, so a rename that a
-    /// compiler accepts happily produces a plugin that silently does nothing.
+    /// KeePass's own requirements of a plugin, asserted against the compiled assembly rather than
+    /// against the source. KeePass finds the entry point by name, so a rename that a compiler
+    /// accepts happily produces a plugin that silently does nothing.
     /// </summary>
     [TestFixture]
     public sealed class PluginNamingTests
@@ -513,7 +513,9 @@ namespace KeePassGate.Host.Tests
             return ControlTree.FindByName<TabPage>(form, GateTab.PageControlName);
         }
 
-        /// <summary>How many handlers KeePass's window manager calls when a window opens.</summary>
+        /// <summary>
+        /// The number of handlers KeePass's window manager calls when a window opens.
+        /// </summary>
         private static int WindowManagerHandlers()
         {
             var field = typeof(GlobalWindowManager).GetField(

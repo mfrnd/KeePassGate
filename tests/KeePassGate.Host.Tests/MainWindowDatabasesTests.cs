@@ -13,7 +13,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// How KeePass announces an open, a lock and a close, and which database each one is about.
+    /// KeePass's announcements of an open, a lock and a close, and the database each announcement
+    /// is about.
     /// </summary>
     /// <remarks>
     /// Against the real `MainForm` and the real event arguments, driven in the order KeePass
@@ -121,7 +122,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_lock_is_announced_first_while_the_database_can_still_be_read()
         {
-            // What a lock answers with is whatever the gate last read, so it has to be told while
+            // A lock answers with whatever the gate last read, so the gate has to be told while
             // there is still something to read: after the close the database is empty.
             var document = Document(First);
             var readable = new List<bool>();
@@ -194,9 +195,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_close_that_names_no_file_after_a_lock_is_not_announced_as_the_locked_one()
         {
-            // What remembering on every close and forgetting on every close is for, now that a
-            // locked database is found through its document: the lock leaves its path behind, and
-            // a database that was never saved has none to put in its place.
+            // Remembering on every close and forgetting on every close is for this case, now that a
+            // locked database is found through its document: the lock leaves its path behind, and a
+            // database that was never saved has none to put in its place.
             var first = Document(First);
             Lock(first);
             var unsaved = Unsaved();
@@ -237,9 +238,9 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What `MainForm.LockAllDocuments` does to one document, in its order: the close events
-        /// that `CloseDocument` raises, with the database emptied between them, and only once that
-        /// has returned the file kept on the document.
+        /// Locks one document as `MainForm.LockAllDocuments` does, in its order: raises the close
+        /// events that `CloseDocument` raises, with the database emptied between them, and only
+        /// once that has returned keeps the file on the document.
         /// </summary>
         /// <remarks>
         /// Read off KeePass 2.61.1's `LockAllDocuments`, which takes the connection before the

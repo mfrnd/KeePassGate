@@ -7,14 +7,14 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a node has in force before it says anything, which is what the editor shows beside
-    /// what is being written.
+    /// The permissions in force at a node before it has a rule of its own, which the editor shows
+    /// beside the rule being written.
     /// </summary>
     /// <remarks>
-    /// This answers for showing rather than for deciding, so what it must never do is describe a
-    /// permission nobody has. Each profile it lists is listed with what the walk gives it, every
-    /// cut on the way taken, so a table built from it shows what arrives and never what a rule
-    /// further up granted before a node below cut it.
+    /// This answer is for display, not for a decision, so it must never describe a permission
+    /// nobody has. Each profile is listed with what the walk gives it, every cut on the way taken,
+    /// so a table built from it shows what arrives and never what a rule further up granted before
+    /// a node below cut it.
     /// </remarks>
     [TestFixture]
     public sealed class AclInheritanceTests
@@ -68,10 +68,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_switch_that_refuses_above_stops_the_walk()
         {
-            // What is above a refusing switch reaches nothing under it, so listing it as inherited
-            // would be listing a permission nobody has. Nothing more is told of the switch: a
-            // profile with no row here is refused with it or without it, and a rule written here
-            // is nearer.
+            // A rule above a refusing switch reaches nothing under it, so listing it as inherited
+            // would list a permission nobody has. Nothing more is reported about the switch: a
+            // profile with no row here is refused with it or without it, and a rule written here is
+            // nearer.
             var root = TestNode.Root("root").Granting("reader", AclVerb.Read);
             var group = root.Child("sealed").Sealing("editor", AclVerb.Update);
 

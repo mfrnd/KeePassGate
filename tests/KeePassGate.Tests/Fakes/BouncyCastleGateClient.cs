@@ -21,11 +21,11 @@ namespace KeePassGate.Tests.Fakes
     /// versions it offers are the test's to choose.
     /// </summary>
     /// <remarks>
-    /// **What `SslStream` cannot be asked to do.** It always signs the handshake with the key of the
+    /// **`SslStream` cannot do this.** It always signs the handshake with the key of the
     /// certificate it presents and offers what the operating system allows, so a client built on
     /// it can never find out whether the gate checks that the key is there, or which versions the
-    /// gate refuses and why. This one signs with whatever key it is handed and offers exactly the
-    /// versions it is given.
+    /// gate refuses and why. This client signs with whatever key it is handed and offers exactly
+    /// the versions it is given.
     /// </remarks>
     internal static class BouncyCastleGateClient
     {
@@ -136,15 +136,16 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// Everything until the gate closes, with an alert it sends thrown rather than read as the
-        /// end.
+        /// Reads everything until the gate closes. An alert the gate sends is thrown rather than
+        /// read as the end.
         /// </summary>
         /// <remarks>
         /// Under TLS 1.3 the client's handshake is over before the gate has checked the client's
-        /// certificate, so a gate refusing it says so with an alert that arrives on the first read,
+        /// certificate, so a gate that refuses it sends an alert, which arrives on the first read,
         /// **unless the reset behind it arrives first**: the gate closes with this client's request
         /// unread, and Windows then resets the connection and throws away whatever the client had
-        /// not read yet. So what the alert said is the gate's log to answer, not this.
+        /// not read yet. The gate's log, and not this method, therefore settles which alert was
+        /// sent.
         /// </remarks>
         private static string ReadToEnd(Stream stream)
         {

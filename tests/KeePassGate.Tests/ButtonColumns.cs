@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a screen reader is told about a column of buttons whose heading is a picture.
+    /// The words a screen reader gets for a column of buttons whose heading is a picture.
     /// </summary>
     /// <remarks>
     /// The clients, the profiles and the rules each end in a column of Xs under a painted bin, and

@@ -11,8 +11,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Which lock a test that shows a window takes: the lock of the desktop it is on, so that runs
-    /// on the same desktop take turns and runs on different desktops do not.
+    /// A test that shows a window takes the lock of the desktop it is on, so that runs on the same
+    /// desktop take turns and runs on different desktops do not.
     /// </summary>
     /// <remarks>
     /// The desktop this fixture makes is never shown and holds no window: a thread of its own is
@@ -121,8 +121,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_lock_of_this_thread_is_the_lock_of_the_desktop_it_is_on()
         {
-            // Which desktop that is depends on where the run was started, so the names are
-            // asserted readable and the lock is asserted to be theirs.
+            // The desktop depends on where the run was started, so the test asserts that the names
+            // are readable and that the lock is theirs.
             var station = Station();
             var desktop = DesktopAttribute.NameOf(
                 TestNativeMethods.GetThreadDesktop(TestNativeMethods.GetCurrentThreadId()));
@@ -219,8 +219,8 @@ namespace KeePassGate.Tests
         /// </summary>
         /// <remarks>
         /// A thread of its own because Windows moves only a thread that owns no window and no hook,
-        /// which a fresh thread is and a test's thread need not be. What the work throws is thrown
-        /// here rather than on that thread, where it would end the process.
+        /// which a fresh thread is and a test's thread need not be. An exception from the work is
+        /// thrown here rather than on that thread, where it would end the process.
         /// </remarks>
         private static T OnDesktop<T>(IntPtr desktop, Func<T> work)
         {

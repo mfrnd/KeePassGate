@@ -62,7 +62,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Done_after_dispose_throws_when_nothing_was_made()
         {
-            // What the class remark holds: dispose closes the writer, so `Done` comes first.
+            // The class remark states the order: dispose closes the writer, so `Done` comes first.
             var writer = new JsonWriter().Text("a", "b");
             writer.Dispose();
 
@@ -570,7 +570,7 @@ namespace KeePassGate.Tests
         public void A_read_of_the_bytes_that_throws_leaves_text_that_is_not_a_finished_document()
         {
             // An attachment the store refuses part way is refused where its pieces are being
-            // written, with the status long gone. What is left is open inside the string, so no
+            // written, with the status long gone. The text is left open inside the string, so no
             // reader takes it for the attachment.
             using (var text = new StringWriter())
             {
@@ -629,7 +629,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What hands text over in pieces of a length, the last as long as is left.</summary>
+        /// <summary>Hands text over in pieces of a length, the last as long as is left.</summary>
         private static Action<Action<string>> InPieces(string text, int piece)
         {
             return take =>
@@ -642,8 +642,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What hands bytes over in order, in pieces of this many, the last holding what is
-        /// left.
+        /// Hands bytes over in order, in pieces of this many, the last holding what is left.
         /// </summary>
         private static Action<Action<byte[], int, int>> InPieces(byte[] bytes, int size)
         {

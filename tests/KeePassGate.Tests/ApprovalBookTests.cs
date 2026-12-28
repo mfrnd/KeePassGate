@@ -608,7 +608,9 @@ namespace KeePassGate.Tests
             return PairingClock.For(() => _now).Read().After(TimeSpan.FromMinutes(6));
         }
 
-        /// <summary>What the dialog is built from, read from the store as it stands.</summary>
+        /// <summary>
+        /// The profiles the dialog is built from, read from the store as it stands.
+        /// </summary>
         private AskedProfiles Shown(MemoryStore store, params string[] profiles)
         {
             using (var reading = store.Read())
@@ -635,7 +637,10 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a write is held to, read from a store held in memory in the write's turn.</summary>
+        /// <summary>
+        /// The store data a write is checked against, read from a store held in memory in the
+        /// write's turn.
+        /// </summary>
         private sealed class Ground : IWriteGround
         {
             private readonly StoreReading _reading;
@@ -660,7 +665,9 @@ namespace KeePassGate.Tests
                 return _reading.InForce == null ? (IReadOnlyCollection<string>)Array.Empty<string>() : _reading.InForce.RemovalsOnceKnown(profile);
             }
 
-            /// <summary>How many times the admissions were listed for the clients regaining names.</summary>
+            /// <summary>
+            /// The number of times the admissions were listed for the clients regaining names.
+            /// </summary>
             public int Listings { get; private set; }
 
             public IReadOnlyDictionary<string, IReadOnlyCollection<string>> Regaining(IReadOnlyCollection<string> profiles)

@@ -63,8 +63,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_types_an_entry_into_a_window_that_holds_its_title_and_nothing_else_is_asked()
         {
-            // What the switch is for: no window associated, nothing switched on, and the title alone
-            // is enough. A KeePass that stops picking entries this way takes the reason away.
+            // The reason for the switch: with no window associated and nothing switched on, the
+            // title alone is enough. A KeePass that stops picking entries this way takes the reason
+            // away.
             Assume.That(_entry.AutoType.AssociationsCount, Is.Zero);
 
             Assert.That(Typed(Title + " - an invented browser"), Is.EqualTo(new[] { PwDefs.DefaultAutoTypeSequence }));
@@ -74,8 +75,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_types_nothing_for_an_entry_whose_own_switch_is_off()
         {
-            // Whatever the group says and whatever window the operator associated with the entry, so
-            // that the one switch is enough.
+            // The entry's own switch is enough, whatever the group is set to and whatever window
+            // the operator associated with the entry.
             _database.RootGroup.EnableAutoType = true;
             _entry.AutoType.Add(new AutoTypeAssociation("*", string.Empty));
             Assume.That(Typed("any window"), Is.Not.Empty);

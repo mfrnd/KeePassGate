@@ -39,9 +39,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_digest_of_a_value_is_handed_out_only_for_a_string_in_sight()
         {
-            // What a tag takes a value by, with the value never read for it. Dropped with the
-            // reader for a withheld string, so nothing about a withheld value can reach a tag
-            // through the view, and absent where the store keeps none.
+            // A tag takes a value by its digest, with the value never read for it. The digest is
+            // dropped with the reader for a withheld string, so nothing about a withheld value can
+            // reach a tag through the view, and it is absent where the store keeps none.
             var asked = 0;
             Func<byte[]> digest = () =>
             {
@@ -202,7 +202,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_view_whose_sight_does_not_read_has_no_tag()
         {
-            // Who is handed a tag is decided here and not by a route: nothing rendering from the
+            // The view, and not a route, decides who is handed a tag: nothing rendering from the
             // view of a caller without `read` has a tag to hand out.
             var asked = 0;
             Func<VaultEntryView, string> tagger = view =>

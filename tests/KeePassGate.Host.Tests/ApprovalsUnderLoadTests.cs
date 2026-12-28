@@ -256,9 +256,10 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What KeePass's save does to the message queue: the interaction block raised for as long
-        /// as it runs, a pump on the way in, one per step of the serialization and one on the way
-        /// out. A dialog delivered by any of them was delivered inside the save.
+        /// Treats the message queue as KeePass's save does: raises the interaction block for as
+        /// long as it runs, and pumps the queue on the way in, once per step of the serialization
+        /// and once on the way out. A dialog delivered by any of these pumps was delivered inside
+        /// the save.
         /// </summary>
         private void KeePassLikeSave(PwDatabase database)
         {

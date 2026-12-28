@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// How much room one of KeePass's tabbed dialogs leaves this plugin's page, icon and all.
+    /// The room one of KeePass's tabbed dialogs leaves this plugin's page, icon and all.
     /// </summary>
     /// <remarks>
     /// **Decorated by `TabPageInjector` itself**, because the icon is what changes the room: a tab

@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace KeePassGate.Tests
 {
-    /// <summary>What a text a client writes may hold, by what it is to KeePass.</summary>
+    /// <summary>The limits on a text a client writes, by what the text is to KeePass.</summary>
     [TestFixture]
     public sealed class WrittenTextTests
     {

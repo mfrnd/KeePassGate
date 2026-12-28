@@ -207,13 +207,13 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Where each frame in a GIF is drawn and how large it is, from its image descriptor, in
-        /// the order the file holds them.
+        /// The position and size of each frame in a GIF, from its image descriptor, in the order
+        /// the file holds them.
         /// </summary>
         /// <remarks>
-        /// The file's blocks walked as GIF89a lays them out: the header and the screen's
-        /// descriptor, the screen's color table when it has one, then extensions and images until
-        /// the trailer, every one of them a run of sub-blocks after its own fixed part.
+        /// Walks the file's blocks as GIF89a lays them out: the header and the screen's descriptor,
+        /// the screen's color table when it has one, then extensions and images until the trailer,
+        /// every one of them a run of sub-blocks after its own fixed part.
         /// </remarks>
         private static Rectangle[] Descriptors(byte[] gif)
         {

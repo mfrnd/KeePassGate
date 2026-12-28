@@ -156,8 +156,8 @@ namespace KeePassGate.Tests
         private const TextFormatFlags RightToLeftReading = TextFormatFlags.Left | TextFormatFlags.RightToLeft;
 
         /// <summary>
-        /// Which columns of a drawn line carry ink, from its first to its last, which is the line
-        /// as it reads with wherever it was drawn taken away.
+        /// The columns of a drawn line that carry ink, from its first to its last: the line as it
+        /// reads, without the place it was drawn at.
         /// </summary>
         private static string Ink(string text, TextFormatFlags flags)
         {
@@ -198,8 +198,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(first, Is.GreaterThanOrEqualTo(0), "nothing was drawn for " + text);
 
-                // Cut to the ink, so that two lines drawn against different edges compare as what
-                // they say.
+                // Cut to the ink, so that two lines drawn against different edges compare by their
+                // text.
                 var all = columns.ToString().Split(',');
                 return string.Join(",", all.Skip(first).Take(last - first + 1));
             }

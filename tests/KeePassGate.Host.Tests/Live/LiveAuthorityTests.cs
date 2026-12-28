@@ -79,7 +79,7 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(_fingerprintAfterCreating, Is.Not.Null.And.Not.Empty);
 
             // The value on its own, because the tab lays its facts out as a table: the name is in
-            // one label and what it says is in another.
+            // one label and its value is in another.
             Assert.That(_fingerprintAfterCreating, Does.Match(@"^[0-9a-f]{16}$"));
         }
 
@@ -139,7 +139,7 @@ namespace KeePassGate.Host.Tests.Live
 
             // OK rather than Escape, and that is what this half of the test is now about: the tab
             // holds its changes until the dialog it is on is accepted, so Escape here would leave a
-            // database with no authority in it and nothing to say why.
+            // database with no authority in it and nothing to show why.
             Assert.That(keePass.AcceptDialog(dialog), Is.True, keePass.Diagnostics);
 
             keePass.Save();

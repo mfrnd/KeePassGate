@@ -118,7 +118,9 @@ namespace KeePassGate.Tests
                 kind.Name == StoreKinds.Version ? "; objects of the types " + string.Join(", ", StoreKinds.ObjectTypes) : string.Empty);
         }
 
-        /// <summary>What bytes 9 and 10 of a kind's identifier hold, as the description words it.</summary>
+        /// <summary>
+        /// The content of bytes 9 and 10 of a kind's identifier, as the description words it.
+        /// </summary>
         private static string Held(StoreNumber number)
         {
             switch (number)

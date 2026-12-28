@@ -21,7 +21,10 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class ChunkedContentTests
     {
-        /// <summary>What a TLS record carries, which a chunk with its size and line ends is held to.</summary>
+        /// <summary>
+        /// The number of bytes a TLS record carries, which a chunk with its size and line ends is
+        /// held to.
+        /// </summary>
         private const int Record = 16 * 1024;
 
         [Test]

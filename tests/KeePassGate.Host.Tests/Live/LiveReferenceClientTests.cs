@@ -69,16 +69,24 @@ namespace KeePassGate.Host.Tests.Live
         private const string Conditioned = "agent-invented-under-a-tag";
         private const string Overtaken = "agent-invented-under-a-stale-tag";
 
-        /// <summary>What the grant comes to at the entry and at the root, as the KPG tab writes it.</summary>
+        /// <summary>
+        /// The mask the grant comes to at the entry and at the root, as the KPG tab writes it.
+        /// </summary>
         private const string Mask = "CRU..LAP";
 
-        /// <summary>What the plugin logs, at a level worth a look, for the stale write this test sends.</summary>
+        /// <summary>
+        /// The line the plugin logs, at a level worth a look, for the stale write this test sends.
+        /// </summary>
         private const string PreconditionLine = "a change was refused, its precondition failing";
 
-        /// <summary>What the plugin logs when the lock reaches it, as `LiveLockTests` reads it.</summary>
+        /// <summary>
+        /// The line the plugin logs when the lock reaches it, as `LiveLockTests` reads it.
+        /// </summary>
         private const string LockedLine = "locked, answering with the responder";
 
-        /// <summary>What the plugin logs, at a level worth a look, for the write this test turns away.</summary>
+        /// <summary>
+        /// The line the plugin logs, at a level worth a look, for the write this test turns away.
+        /// </summary>
         private const string BusyLine =
             "a change was refused as busy: an entry dialog is open on the entry this would be written to";
 
@@ -273,7 +281,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             // `renew` and `revoke_certificate` against the real plugin: the new identity is stored,
             // it is admitted, and the old one was given up, which the client only reports as done
-            // once the gate has said so.
+            // once the gate has confirmed it.
             Assert.That(_renewed, Is.Not.Null, "the client never paired, so nothing was renewed");
             Assert.That(_renewed.ExitCode, Is.Zero, _renewed.ToString());
             Assert.That(_renewed.Output, Does.Contain("renewed CN=" + Name));
@@ -366,7 +374,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_gate_says_what_the_client_may_do_at_the_entry_and_at_the_root()
         {
-            // The rule is on the root and nothing below it says otherwise, so the entry inherits it
+            // The rule is on the root and nothing below it overrides it, so the entry inherits it
             // whole: one line for the one profile the client holds, and the line after it for the
             // node's own box, which neither node ticks.
             Assert.That(_entryAccess, Is.Not.Null, "the client never paired, so nothing was asked");
@@ -494,7 +502,9 @@ namespace KeePassGate.Host.Tests.Live
             return "\"" + (tag ?? string.Empty).Replace("\"", "\\\"") + "\"";
         }
 
-        /// <summary>What a command printed after a label at the start of a line, or null.</summary>
+        /// <summary>
+        /// The text a command printed after a label at the start of a line, or null.
+        /// </summary>
         private static string Printed(Run run, string label)
         {
             var line = run.Output

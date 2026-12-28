@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests.Live
 {
-    /// <summary>What an end to end run does once the last fixture in it has finished.</summary>
+    /// <summary>The last step of an end to end run, after its last fixture has finished.</summary>
     /// <remarks>
     /// A fixture of NUnit's own kind, for the whole namespace, so it runs once whichever fixtures a
     /// filter chose, the screenshots included, and after all of them: the queue

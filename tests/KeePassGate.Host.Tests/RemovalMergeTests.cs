@@ -13,19 +13,19 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass's own synchronize makes of a removal through the API, against two real copies
-    /// of one database.
+    /// A removal through the API under KeePass's own synchronize, against two real copies of one
+    /// database.
     /// </summary>
     /// <remarks>
     /// A merge decides a group, an entry and the recycle bin setting by their times, and takes a
     /// group whole, its own fields with it, from whichever copy's group was modified last. So
     /// whatever a removal stamps claims to be the newer edit at the next synchronize, and these
-    /// hold the vault to stamping what KeePass's own delete stamps and nothing more. The other
-    /// copy's edit is given a time of its own, after the copies were made and before the removal,
-    /// so that the order is the test's rather than the clock's. Both directions are asked, since
-    /// `File > Synchronize` can be run on either copy. A rule is a record of the plugin's store,
-    /// merged as an entry of its own, and a rule narrowed on the other copy is held beside the
-    /// group's fields.
+    /// tests hold the vault to stamping what KeePass's own delete stamps and nothing more. The
+    /// other copy's edit is given a time of its own, after the copies were made and before the
+    /// removal, so that the order is the test's rather than the clock's. Both directions are asked,
+    /// since `File > Synchronize` can be run on either copy. A rule is a record of the plugin's
+    /// store, merged as an entry of its own, and a rule narrowed on the other copy is held beside
+    /// the group's fields.
     /// </remarks>
     [TestFixture]
     [NonParallelizable]

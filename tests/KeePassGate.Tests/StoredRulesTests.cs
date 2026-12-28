@@ -12,14 +12,14 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a node holds, `STORE.md` §617: the rows and the switch as the standing and the lost
-    /// versions of their objects read, and the rules of a reading of the store, held to what the
-    /// measured reading gives at every node of every store of the meaning vectors.
+    /// The rules a node holds, `STORE.md` §617: the rows and the switch as the standing and the
+    /// lost versions of their objects read, and the rules of a reading of the store, held to what
+    /// the measured reading gives at every node of every store of the meaning vectors.
     /// </summary>
     /// <remarks>
     /// The stores are composed by the measured code, never from this side, and read here by the
-    /// product's own reading; what each node gives is asked of the resolver, which walks the rules
-    /// read. A store a reading has nothing in force for gives no rule at all.
+    /// product's own reading. The verbs each node gives are asked of the resolver, which walks the
+    /// rules read. A store a reading has nothing in force for gives no rule at all.
     /// </remarks>
     [TestFixture]
     public sealed class StoredRulesTests
@@ -633,7 +633,10 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the store held of each object of a node's rules, built again from what was read.</summary>
+        /// <summary>
+        /// The versions the store held of each object of a node's rules, built again from what was
+        /// read.
+        /// </summary>
         private static IEnumerable<RuleObject> Objects(NodeRule rule)
         {
             foreach (var profile in rule.Profiles)

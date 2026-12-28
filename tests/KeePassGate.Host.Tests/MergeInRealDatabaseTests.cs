@@ -15,8 +15,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass's own synchronize does to admissions and revocations, to rules, and to the
-    /// standing answers to a renewal, against copies of one real database.
+    /// Admissions and revocations, rules, and the standing answers to a renewal under KeePass's own
+    /// synchronize, against copies of one real database.
     /// </summary>
     /// <remarks>
     /// An admission and a revocation are each an entry of the plugin's store, written once, so
@@ -524,9 +524,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_deletion_record_of_a_replaced_version_takes_an_older_copy_of_it_out_by_Synchronize()
         {
-            // What the deletion record a write leaves is for, `STORE.md` §627 step 3: the other
-            // copy's entry of the version replaced, last changed before the deletion, is deleted
-            // by Synchronize in that copy, and is not brought back into the copy that replaced.
+            // The deletion record a write leaves is for this case, `STORE.md` §627 step 3: the
+            // other copy's entry of the version replaced, last changed before the deletion, is
+            // deleted by Synchronize in that copy, and is not brought back into the copy that
+            // replaced.
             var node = "switch:" + new string('1', 32);
             foreach (var intoReplacer in new[] { true, false })
             {
@@ -622,7 +623,7 @@ namespace KeePassGate.Host.Tests
         {
             // Each authority is one record, whole in itself, so a merge cannot take a certificate
             // from one replica and a private key from another, and neither beats the other on a
-            // clock. What arrives is a choice for the operator, with both candidates intact.
+            // clock. They arrive as a choice for the operator, with both candidates intact.
             var created = Authority(_elsewhere).Create();
             Assume.That(created.Succeeded, Is.True, created.Message);
 

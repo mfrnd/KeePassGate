@@ -32,19 +32,18 @@ namespace KeePassGate.Host.Tests
     /// `STORE.md` §626.
     /// </summary>
     /// <remarks>
-    /// **Where a press can be handled is read off KeePass's own types**: the window's handlers
-    /// pump nothing, so no turn of the writer starts inside a press, and the writer's save pumps
-    /// at every step, `MainForm.SaveDatabase` through `UIBlockInteraction` and the status bar
-    /// logger through `ContinueWork` while the key is derived and `SetProgress` after each entry
-    /// it writes. `LiveMaintenanceInsideASaveTests` sees the presses handled there in a real
-    /// KeePass.
+    /// **The places where a press can be handled are read off KeePass's own types**: the window's
+    /// handlers pump nothing, so no turn of the writer starts inside a press, and the writer's save
+    /// pumps at every step, `MainForm.SaveDatabase` through `UIBlockInteraction` and the status bar
+    /// logger through `ContinueWork` while the key is derived and `SetProgress` after each entry it
+    /// writes. `LiveMaintenanceInsideASaveTests` sees the presses handled there in a real KeePass.
     ///
-    /// **What a press there does is held here** with the real window's own handlers, run at each
-    /// of those points of a real save of a real file through the real writer: before the write,
-    /// as the save begins, inside the key derivation, after the first entry and after the last
-    /// entry are written, and once the file is written. The window is registered as its own load
-    /// registers it, so the dialog watch sees it open as it sees it in KeePass, and every write
-    /// lands under it.
+    /// **These tests hold what a press there does**, with the real window's own handlers, run at
+    /// each of those points of a real save of a real file through the real writer: before the
+    /// write, as the save begins, inside the key derivation, after the first entry and after the
+    /// last entry are written, and once the file is written. The window is registered as its own
+    /// load registers it, so the dialog watch sees it open as it sees it in KeePass, and every
+    /// write lands under it.
     /// </remarks>
     [TestFixture]
     [Category(Batches.Third)]
@@ -251,9 +250,9 @@ namespace KeePassGate.Host.Tests
                 var modified = _database.Database.Modified;
                 var marks = window.HasModifiedDatabase;
 
-                // What KeePass does once the window has closed, which `MainForm.OnToolsDbMaintenance`
-                // does after `ShowDialog` returns: the window's close where the press was not the
-                // close, then the database marked from what the window changed.
+                // KeePass does this once the window has closed, in `MainForm.OnToolsDbMaintenance`
+                // after `ShowDialog` returns: the window's close where the press was not the close,
+                // then the database marked from what the window changed.
                 if (press != Press.PluginData)
                 {
                     PressIn(window, Press.PluginData);
@@ -398,8 +397,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What each press leaves in memory and in the file the write's save left, by when it was
-        /// handled, as read off where the save writes what.
+        /// Asserts what each press leaves in memory and in the file the write's save left, by when
+        /// it was handled, as read off the order in which the save writes.
         /// </summary>
         private static void Expect(Press press, Moment moment, Seen memory, Seen file)
         {
@@ -679,8 +678,8 @@ namespace KeePassGate.Host.Tests
                 return;
             }
 
-            // What `MainForm.SaveDatabase` delivers as it blocks KeePass's interaction, before
-            // `PwDatabase.Save` is called.
+            // `MainForm.SaveDatabase` delivers this press as it blocks KeePass's interaction,
+            // before `PwDatabase.Save` is called.
             if (armed.Moment == Moment.AsTheSaveBegins)
             {
                 armed.Fire("as the save began");
@@ -688,7 +687,7 @@ namespace KeePassGate.Host.Tests
 
             database.Save(armed);
 
-            // What it delivers as it lifts that block again, after the file is written.
+            // And it delivers this press as it lifts that block again, after the file is written.
             if (armed.Moment == Moment.AfterTheFile)
             {
                 armed.Fire("once the file was written");
@@ -714,7 +713,7 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What a database holds that a press or the write changes.</summary>
+        /// <summary>The parts of a database that a press or the write changes.</summary>
         private sealed class Seen
         {
             public StoreState State { get; set; }

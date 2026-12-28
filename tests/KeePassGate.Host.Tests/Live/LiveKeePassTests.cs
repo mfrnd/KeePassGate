@@ -114,9 +114,9 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void That_window_does_not_repeat_what_KeePass_already_reports()
         {
-            // It used to say which version was loaded. KeePass has a plugins dialog of its own that
-            // lists every plugin with its version, which is where somebody checking one looks and
-            // where the answer is right for all of them at once.
+            // The window used to show the version that was loaded. KeePass has a plugins dialog of
+            // its own that lists every plugin with its version, which is where somebody checking
+            // one looks and where the answer is right for all of them at once.
             Assert.That(_textOnTheStatusWindow, Does.Not.Contain(GateVersion.Current),
                 "Text on the status window was: " + _textOnTheStatusWindow);
         }
@@ -197,9 +197,9 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The same, with KeePass's own inactivity lock set, for the fixture that runs it.</summary>
         public static LiveSession Begin(bool withAuthority, int lockAfterSeconds)
         {
-            // Which KeePass the session copies is settled before anything is made. Left to itself
-            // the tier runs in the KeePass it was built against and ignores itself over any other,
-            // and a KeePass named to run in is taken whatever its release, which is what naming it
+            // The KeePass the session copies is settled before anything is made. Left to itself the
+            // tier runs in the KeePass it was built against and ignores itself over any other, and
+            // a KeePass named to run in is taken whatever its release, which is what naming it
             // asked for.
             string reason;
             if (KeePassDev.RunInDirectory != null)
@@ -244,7 +244,7 @@ namespace KeePassGate.Host.Tests.Live
         /// a directory somebody else made at that path in the meantime keeps its own list and
         /// creating it again succeeds without a word. **And a root owned by another account is
         /// refused**, since an owner can put a directory of its own in place of any directory
-        /// inside it, whatever that directory's list says.
+        /// inside it, whatever that directory's list allows.
         /// </remarks>
         private static void CreatePrivately(string directory)
         {
@@ -335,7 +335,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Where a session builds its throwaway KeePass, chosen so a picture of it can be published.
+        /// The directory a session builds its throwaway KeePass in, chosen so a picture of it can
+        /// be published.
         /// </summary>
         /// <remarks>
         /// **Not the temporary directory, and the reason is secrecy rather than tidiness.** KeePass

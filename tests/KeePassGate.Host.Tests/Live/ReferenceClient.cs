@@ -172,7 +172,7 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>What one run of a program printed, and how it ended.</summary>
+        /// <summary>The output of one run of a program, and how the run ended.</summary>
         internal sealed class Run
         {
             public Run(int exitCode, string output, string errors)

@@ -25,10 +25,10 @@ namespace KeePassGate.Tests
     /// and a stand-in for the person at the keyboard.
     /// </summary>
     /// <remarks>
-    /// The ordering assertions are the ones worth reading. What is spent and what is not, on each
-    /// of the ways a pairing can end, is `PAIRING.md` §306 restated as tests, and getting one
-    /// of them wrong is either an invitation that can be used twice or an invitee who loses theirs
-    /// because nobody was at the screen.
+    /// The ordering assertions are the ones worth reading. For each way a pairing can end, the
+    /// tests restate `PAIRING.md` §306 on what is spent and what is not. If one of these endings is
+    /// wrong, either an invitation can be used twice, or an invitee loses theirs because nobody was
+    /// at the screen.
     /// </remarks>
     [TestFixture]
     public sealed class PairingHandlerTests
@@ -52,7 +52,7 @@ namespace KeePassGate.Tests
             _minted.Dispose();
         }
 
-        // Where the document declares the two operations, which is how the router chooses them.
+        // The document's paths for the two operations, by which the router chooses them.
         private static readonly string HelloPath = GateOperations.PathOf(GateOperations.PairHello);
         private static readonly string RequestPath = GateOperations.PathOf(GateOperations.PairRequest);
 
@@ -73,7 +73,9 @@ namespace KeePassGate.Tests
         /// <summary>The handler's clock where a test sets a clock, or null for the system's.</summary>
         private Func<DateTimeOffset> _clock;
 
-        /// <summary>What stood as each dialog came up, <see cref="Standing"/>, in order.</summary>
+        /// <summary>
+        /// The line <see cref="Standing"/> gave as each dialog came up, in order.
+        /// </summary>
         private List<string> _atEachDialog;
 
         [SetUp]
@@ -182,11 +184,11 @@ namespace KeePassGate.Tests
         {
             var context = Send("POST", HelloPath, "{}", null, Approving());
 
-            // 401, which is what the router answers an unadmitted caller about every path there
-            // is, rather than the 404 this used to give. What that buys is one refusal for one
-            // caller: whether a route exists is not what it hides, because the routes are
-            // declared in a document that ships inside the plugin and `GET /pair/hello` answers
-            // `405` for that reason. What it hides is whether this caller was close to using it.
+            // 401, as the router answers an unadmitted caller about every path there is, rather
+            // than the 404 this used to give, so that one caller gets one refusal. The 401 does not
+            // hide whether a route exists: the routes are declared in a document that ships inside
+            // the plugin, and `GET /pair/hello` answers `405` for that reason. It hides whether
+            // this caller was close to using the route.
             Assert.That(context.Status, Is.EqualTo(401),
                 "a caller that may not pair is refused the way it is refused everywhere");
         }
@@ -355,8 +357,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_log_says_who_paired_and_not_what_they_may_reach()
         {
-            // Which profiles a client holds is in the record already, and a log repeating them is a
-            // second copy of the thing worth stealing, in a file nothing rotates.
+            // The record already holds the client's profiles, and a log repeating them is a second
+            // copy of the thing worth stealing, in a file nothing rotates.
             Hello(ClientProof());
 
             Request("agent-fictitious", new[] { "ops-invented" }, Approving("ops-invented"));
@@ -400,10 +402,10 @@ namespace KeePassGate.Tests
             // dialog while the other is spending it. Only one of them can win, and the winner is
             // whoever burns it: the loser is turned away with nothing issued and no record written.
             //
-            // What this pins is the ordering rather than the race. The burn comes before the
-            // record, so a rearrangement that wrote first would admit both of them, and every other
-            // test here would still pass: they check that the invitation ends up gone, which it
-            // does either way.
+            // The test pins the ordering rather than the race. The burn comes before the record, so
+            // a rearrangement that wrote first would admit both of them, and every other test here
+            // would still pass: they check that the invitation ends up gone, which it does either
+            // way.
             Hello(ClientProof());
 
             var approval = new FakePairingApproval(request =>
@@ -612,12 +614,13 @@ namespace KeePassGate.Tests
         [Test]
         public void A_name_put_on_the_list_while_the_dialog_showed_it_as_new_is_not_written_as_approved()
         {
-            // The dialog showed the name as "(new)", and the operator answered that. A read of the
-            // list after the dialog took in the name another approval put on it meanwhile, so the
-            // write found the list agreeing with it and wrote the record as though the name had
-            // been listed all along. What the write compares now is the list the dialog was built
-            // from, which is what the operator answered: nothing is written, and the same request
-            // puts the dialog up again over the list as it stands.
+            // The dialog showed the name as "(new)", and the operator answered that. Another
+            // approval put the name on the list meanwhile. The list used to be read after the
+            // dialog, so the write found the list agreeing with that reading and wrote the record
+            // as though the name had been listed all along. The write now compares the current list
+            // with the list the dialog was built from, since the operator answered that list:
+            // nothing is written, and the same request puts the dialog up again over the list as it
+            // stands.
             Hello(ClientProof());
             var approval = Answering(request =>
             {
@@ -916,7 +919,7 @@ namespace KeePassGate.Tests
             Assert.That(JsonBody.Read(context.Json).Array("profiles"), Is.EqualTo(new[] { "ops", "reader" }), context.Json);
         }
 
-        /// <summary>How long a certificate was issued for, counted from now.</summary>
+        /// <summary>The lifetime a certificate was issued with, counted from now.</summary>
         private static TimeSpan Lasts(X509Certificate2 certificate)
         {
             return new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero) - DateTimeOffset.UtcNow;
@@ -1273,12 +1276,12 @@ namespace KeePassGate.Tests
             [Values(AsRecordAndItem, AsItemAlone, AsDeletionRecordAlone)] string how)
         {
             // The operator approved `ops` off the list and the write was answered busy, the
-            // approval held. A synchronize brings a removal of `ops` made in another copy: the
-            // retry writes nothing, as an Add on the Profiles page that a removal overtook writes
-            // nothing, `STORE.md` §627. Where the dialog showed `ops` added, the retry puts the
-            // dialog to the operator again over the name as it stands, restored; where it showed
-            // `ops` restored already, no row reads otherwise, and the retry writes the approval
-            // over the reading that holds the removal, with no dialog.
+            // approval held. A synchronize brings a removal of `ops` made in another copy. At first
+            // the retry writes nothing, as an Add on the Profiles page that a removal overtook
+            // writes nothing, `STORE.md` §627. If the dialog showed `ops` as added, the retry puts
+            // the dialog to the operator again over the name as it stands, restored. If it showed
+            // `ops` as restored already, no row reads differently, and the retry writes the
+            // approval over the reading that holds the removal, with no dialog.
             OffTheList(before);
             var approval = Agreeing();
             _target.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
@@ -1307,11 +1310,12 @@ namespace KeePassGate.Tests
         {
             // The dialog is built from a reading made before it is shown, and a synchronize lands
             // while the operator reads it, after the dialog's last reading. The operator unchecks
-            // `deploy` and picks thirty days. Where `ops` was shown added, the dialog shown again
-            // opens with that answer, `deploy` unchecked, thirty days chosen and `ops`, restored
-            // now, unchecked, which the operator checks again; its Approve writes what the
-            // operator approved. Where `ops` was shown restored already, no row reads otherwise,
-            // and the approval is written as given, over the reading that holds the removal.
+            // `deploy` and picks thirty days. If `ops` was shown as added, the dialog shown again
+            // opens with that answer, `deploy` unchecked and thirty days chosen, but with `ops`,
+            // restored now, unchecked. The operator checks `ops` again, and Approve on that dialog
+            // writes what the operator approved. If `ops` was shown as restored already, no row
+            // reads differently, and the approval is written as given, over the reading that holds
+            // the removal.
             OffTheList(before);
             var dialogs = 0;
             var approval = Answering(request =>
@@ -1486,11 +1490,11 @@ namespace KeePassGate.Tests
         [Test]
         public void Nothing_of_a_request_s_dialogs_reaches_the_next_request()
         {
-            // What a write found and what the operator answered belong to the request. A request
-            // whose dialog shown again is refused leaves nothing behind: the request on the code
-            // handed out next starts from its own reading, its first dialog carries no notice and
-            // no highlight and shows `ops` as that reading shows it, restored, and its approval is
-            // written at once.
+            // A write's findings and the operator's answers belong to the request they came from. A
+            // request whose dialog shown again is refused leaves nothing behind. The request on the
+            // code handed out next starts from its own reading: its first dialog carries no notice
+            // and no highlight and shows `ops` as that reading shows it, restored, and its approval
+            // is written at once.
             var dialogs = 0;
             var approval = Answering(request => ++dialogs == 2
                 ? PairingApproval.Refused()
@@ -1673,10 +1677,10 @@ namespace KeePassGate.Tests
         [Test]
         public void A_dialog_shown_again_with_too_little_of_the_budget_left_is_not_shown()
         {
-            // The screen puts up no dialog that cannot be read, `PairingApprovalPrompt.Shortest`.
-            // Where the first round used so much of the budget that too little is left for a
-            // dialog, the request is answered as a request too late for the screen is, `503 busy`,
-            // with nothing written or spent.
+            // The screen puts up no dialog with too little time left to read it,
+            // `PairingApprovalPrompt.Shortest`. If the first round used so much of the budget that
+            // too little is left for a dialog, the request is answered like a request that came too
+            // late for the screen, `503 busy`, with nothing written or spent.
             var now = DateTimeOffset.UtcNow;
             _clock = () => now;
             _options = new PairingOptions();
@@ -2529,7 +2533,7 @@ namespace KeePassGate.Tests
             Assert.That(_target.Admitted, Is.Null);
         }
 
-        /// <summary>What the log line of an approval its write found stale holds.</summary>
+        /// <summary>The text the log line holds for an approval its write found stale.</summary>
         private const string StaleLine = "was approved and not written, since the database no longer holds what the dialog showed";
 
         private const string ByALock = "a lock";
@@ -2715,13 +2719,13 @@ namespace KeePassGate.Tests
         private const string ByAMove = "a move on the list";
         private const string ByBoth = "both";
 
-        /// <summary>What the tooltips of the states explain for a table whose only state is removed.</summary>
+        /// <summary>The state tooltips of a table whose only state is removed.</summary>
         private static readonly string[] AddsBack = { PairingApprovalForm.RemovedTip };
 
         /// <summary>
-        /// What the tooltips of a dialog's states explain, each once: what Approve does for a new
-        /// name where the table holds a new name, then for a removed name where it holds a removed
-        /// name.
+        /// Returns the state tooltips of a dialog, each once: what Approve does for a new name if
+        /// the table holds a new name, then what it does for a removed name if the table holds a
+        /// removed name.
         /// </summary>
         private static string[] Explained(PairingRequest request)
         {
@@ -2844,10 +2848,13 @@ namespace KeePassGate.Tests
                    + _book.Outstanding().Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " outstanding";
         }
 
-        /// <summary>What stands as a dialog comes up before anything is written or spent.</summary>
+        /// <summary>
+        /// The line <see cref="Standing"/> gives as a dialog comes up before anything is written or
+        /// spent.
+        /// </summary>
         private const string NothingWritten = "nothing written, 1 outstanding";
 
-        /// <summary>What the screen answers, asked on a thread of its own.</summary>
+        /// <summary>Returns the screen's answer, asked for on a thread of its own.</summary>
         private static PairingApproval OnAnotherThread(Func<PairingApproval> ask)
         {
             PairingApproval answer = null;
@@ -2991,7 +2998,9 @@ namespace KeePassGate.Tests
             Assert.That(_held.Count, Is.Zero);
         }
 
-        /// <summary>What the log line of an approval given again with no dialog holds.</summary>
+        /// <summary>
+        /// The text the log line holds for an approval given again with no dialog.
+        /// </summary>
         private const string AsBeforeLine =
             "approved on the dialog before, and every row reads again as that dialog showed it, so it is written without the dialog again";
 
@@ -3001,8 +3010,8 @@ namespace KeePassGate.Tests
         private const string StateChanged = "Shown again: the table changed.";
 
         /// <summary>
-        /// What the real dialog opens with for this request: the profiles checked, in the order of
-        /// the rows, and the lifetime chosen.
+        /// Returns the choices the real dialog opens with for this request: the profiles checked,
+        /// in the order of the rows, and the lifetime chosen.
         /// </summary>
         private static (IReadOnlyList<string> Checked, TimeSpan Lifetime) Opened(PairingRequest request)
         {
@@ -3422,8 +3431,8 @@ namespace KeePassGate.Tests
                 pairing.PutOn(context);
             }
 
-            // What the router would have chosen, chosen here by the same rule: the path the
-            // document declares the operation at.
+            // The operation the router would have chosen, chosen here by the same rule: the path
+            // the document declares the operation at.
             var handler = Handler(approval);
             if (string.Equals(path, RequestPath, StringComparison.Ordinal))
             {

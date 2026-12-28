@@ -21,15 +21,15 @@ namespace KeePassGate.Host.Tests.Live
     /// diff in front of whoever ran it, and the pictures are checked in, so that diff would be a
     /// dozen changed binaries nobody asked for.
     ///
-    /// **What is captured is a window rather than the screen.** The file holds the dialog and
-    /// nothing around it: no desktop, no wallpaper and no other program's window. That matters
-    /// more here than it looks. These images are published, and everything visible in one is
-    /// published with it.
+    /// **It captures a window rather than the screen.** The file holds the dialog and nothing
+    /// around it: no desktop, no wallpaper and no other program's window. That matters more here
+    /// than it looks. These images are published, and everything visible in one is published with
+    /// it.
     ///
-    /// **What is behind the window is measured away rather than captured.** Windows 11 rounds
+    /// **The desktop behind the window is measured away rather than captured.** Windows 11 rounds
     /// the corners of a top-level window when it composes the desktop, so a screen copy over the
-    /// window's rectangle holds the desktop in those corners. Taking the same window over a
-    /// black backdrop and again over a white one gives the background at both ends, and a pixel
+    /// window's rectangle holds the desktop in those corners. Taking the same window over a black
+    /// backdrop and again over a white one gives the background at both ends, and a pixel
     /// composited over a background is `color * alpha + background * (1 - alpha)`, so
     /// `alpha = 1 - (white - black)` and the color is `black / alpha`.
     ///
@@ -41,10 +41,13 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     internal static class Screenshot
     {
-        /// <summary>Where the pictures go, set by the build task that asks for them.</summary>
+        /// <summary>
+        /// The environment variable that holds the directory the pictures go to, set by the build
+        /// task that asks for them.
+        /// </summary>
         public const string DirectoryVariable = "KPG_SCREENSHOT_DIR";
 
-        /// <summary>How long a repainted backdrop needs before the screen shows it.</summary>
+        /// <summary>The time a repainted backdrop needs before the screen shows it.</summary>
         private static readonly TimeSpan Repaint = TimeSpan.FromMilliseconds(250);
 
         /// <summary>`WM_CHANGEUISTATE`, which asks Windows to settle how a window indicates.</summary>
@@ -59,8 +62,8 @@ namespace KeePassGate.Host.Tests.Live
         private const int KeyboardCues = 0x1 | 0x2;
 
         /// <summary>
-        /// How long to let a window settle before reading the screen. A dialog reports itself to
-        /// the accessibility tree before it has finished painting, and a picture taken then has
+        /// The time a window is given to settle before the screen is read. A dialog reports itself
+        /// to the accessibility tree before it has finished painting, and a picture taken then has
         /// gray where its controls belong.
         /// </summary>
         private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(900);
@@ -87,11 +90,11 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// **A dialog that sizes itself is not its final size when it first appears.** The approval
-        /// dialog grows to fit what it has to say, and screenshotting it the moment it is on screen
-        /// caught it mid-decision: the picture stopped above the profile check boxes and the
-        /// buttons, which are exactly what the prose beside it describes. Waiting for two readings
-        /// to agree costs a few hundred milliseconds and is the difference between a screenshot and
-        /// a screenshot of half a dialog.
+        /// dialog grows to fit its text, and screenshotting it the moment it is on screen caught it
+        /// mid-decision: the picture stopped above the profile check boxes and the buttons, which
+        /// are exactly what the prose beside it describes. Waiting for two readings to agree costs
+        /// a few hundred milliseconds and is the difference between a screenshot and a screenshot
+        /// of half a dialog.
         /// </remarks>
         private static System.Windows.Rect Settled(AutomationElement window, string name)
         {
@@ -126,8 +129,9 @@ namespace KeePassGate.Host.Tests.Live
         /// is. Answers with the path written, so a test can assert the file arrived.
         /// </summary>
         /// <param name="parkFocusOn">
-        /// Where to leave the keyboard focus before the shutter, or null to leave it alone. See
-        /// <see cref="ParkTheFocus"/> for what it is for and why the caller has to name it.
+        /// The control to leave the keyboard focus on before the shutter, or null to leave the
+        /// focus alone. See <see cref="ParkTheFocus"/> for what it is for and why the caller has to
+        /// name it.
         /// </param>
         /// <param name="moment">
         /// Something on this window that changes on its own, and the moment it will hold still for,
@@ -156,10 +160,10 @@ namespace KeePassGate.Host.Tests.Live
         /// The picture <see cref="Capture"/> writes, kept in memory instead, which is what the
         /// frames of the moving picture are composed from.
         /// </summary>
-        /// <param name="name">What the picture is of, for the messages a failure gives.</param>
+        /// <param name="name">The subject of the picture, for the messages a failure gives.</param>
         /// <param name="area">
-        /// Where on the screen the picture was taken from, so that a caller can find a control in
-        /// it by the rectangle UI automation reports.
+        /// The part of the screen the picture was taken from, so that a caller can find a control
+        /// in it by the rectangle UI automation reports.
         /// </param>
         public static Bitmap Take(
             AutomationElement window,
@@ -334,7 +338,7 @@ namespace KeePassGate.Host.Tests.Live
             Thread.Sleep(Repaint);
         }
 
-        /// <summary>What the screen holds over one rectangle, with no alpha to speak of.</summary>
+        /// <summary>Copies one rectangle of the screen, with no alpha to speak of.</summary>
         private static Bitmap FromScreen(Rectangle area)
         {
             var bitmap = new Bitmap(area.Width, area.Height, PixelFormat.Format32bppRgb);
@@ -353,7 +357,7 @@ namespace KeePassGate.Host.Tests.Live
         /// Solved per channel and averaged, because the three should agree and averaging is what
         /// keeps a rounding error in one of them from showing as a colored fringe.
         ///
-        /// Where nothing of the window is left, the color underneath it is meaningless and is
+        /// At a pixel that holds nothing of the window, the color underneath is meaningless and is
         /// written as zero rather than as whichever backdrop happened to show through.
         /// </remarks>
         private static Bitmap Solve(Bitmap overBlack, Bitmap overWhite)

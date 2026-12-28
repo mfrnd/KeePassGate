@@ -52,8 +52,8 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// What follows the head, with content that was written in chunks put back together,
-        /// strictly: content left without its last chunk throws here.
+        /// The answer after its head, with content that was written in chunks put back together.
+        /// The decoding is strict: content left without its last chunk throws here.
         /// </summary>
         public string Body
         {
@@ -71,7 +71,8 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// How much of the request was never read, which over a socket is what provokes a reset.
+        /// The number of request bytes that were never read. Over a socket, they are what provokes
+        /// a reset.
         /// </summary>
         public long Unread
         {

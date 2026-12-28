@@ -178,7 +178,9 @@ namespace KeePassGate.Testing
             }
         }
 
-        /// <summary>What a mask in either form holds, or null for anything that is not one.</summary>
+        /// <summary>
+        /// The verbs a mask in either form holds, or null for anything that is not a mask.
+        /// </summary>
         private static IList<AclVerb> Verbs(string mask)
         {
             if (mask == null)

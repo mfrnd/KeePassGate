@@ -52,7 +52,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_root_group_answers_to_a_name_as_well_as_to_an_identifier()
         {
-            // Which is what lets a client holding `create` and nothing else put an entry somewhere
+            // The name lets a client holding `create` and nothing else put an entry somewhere
             // without first being granted `list` to find out where.
             var byName = _vault.Group(_vault.RootAlias);
             var byId = _vault.Group(_database.RootGroup.Uuid.ToHexString());
@@ -412,8 +412,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_custom_field_is_protected_only_when_the_string_says_so()
         {
-            // The other half of the same rule, and why the flag term stays. The database says
-            // nothing about a name it does not know, so a custom field's protection is whatever
+            // The other half of the same rule, and the reason the flag term stays. The database has
+            // no setting for a name it does not know, so a custom field's protection is whatever
             // the operator marked when it was created and nothing else.
             var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
 
@@ -926,8 +926,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_name_that_could_not_travel_in_a_path_is_still_a_name_here()
         {
-            // The vault stores whatever a database can hold. What can be addressed is the routing
-            // table's business, and after the path fix that includes a name with a separator in it.
+            // The vault stores whatever a database can hold. The routing table decides which names
+            // can be addressed, and after the path fix those include a name with a separator in it.
             var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
 
             Assert.That(_vault.CreateAttachment(uuid, "a/b", new byte[] { 1 }, VaultAskings.Free).Ok, Is.True);
@@ -1047,9 +1047,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_closed_database_says_so_and_lists_nothing()
         {
-            // What a lock does underneath a request: KeePass closes the database the vault reads,
-            // every lookup finds nothing, and this is what tells that apart from a node that has
-            // gone. Closed the way a lock closes it, and opened again the way an unlock does.
+            // At a lock, KeePass closes the database underneath a request, and every lookup the
+            // vault makes finds nothing. `IsOpen` tells that apart from a node that has gone. The
+            // database is closed the way a lock closes it, and opened again the way an unlock does.
             var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
             Assume.That(_vault.IsOpen, Is.True);
 
@@ -1369,9 +1369,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_deleted_group_goes_to_the_recycle_bin_too()
         {
-            // The documents promise this without qualifying it to entries. What was being
-            // destroyed outright was the group's name, its notes and the identifier its rule is
-            // found by, which is the part an operator would most want back.
+            // The documents promise this without qualifying it to entries. A delete used to destroy
+            // outright the group's name, its notes and the identifier its rule is found by, which
+            // is the part an operator would most want back.
             _database.Database.RecycleBinEnabled = true;
             var parent = Created(_vault.CreateGroup(_vault.RootAlias, "Holding", null));
             var group = Created(_vault.CreateGroup(parent, "Fictitious", null));
@@ -1480,9 +1480,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_expiry_is_read_as_KeePass_keeps_it()
         {
-            // KeePass keeps whether an entry expires and when, and keeps the moment while the
-            // entry does not expire as well. The moment means something only while the flag says
-            // so, and a moment kept for an entry that does not expire is not one to answer with.
+            // KeePass keeps whether an entry expires and when, and keeps the moment while the entry
+            // does not expire as well. The moment means something only while the flag is set, and a
+            // moment kept for an entry that does not expire is left out of the answer.
             var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
             var entry = Entry(uuid);
 
@@ -1908,10 +1908,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_refused_change_says_why_in_the_log()
         {
-            // A client is told `503 busy`, `409 conflict` or `500` and nothing more, which is all it
-            // can act on. What the operator has to clear, a dialog left open or a file that changed
-            // on disk, was worked out and then written nowhere, so an agent retrying a busy write
-            // for as long as it was allowed to left nothing to find.
+            // A client is told `503 busy`, `409 conflict` or `500` and nothing more, which is all
+            // it can act on. The cause the operator has to clear, a dialog left open or a file that
+            // changed on disk, was worked out and then written nowhere, so an agent retrying a busy
+            // write for as long as it was allowed to left nothing to find.
             var log = new RecordingLog();
             var vault = new KdbxVault(_database.Database, Writer(), TestTags.Fixed, log);
             var uuid = Created(vault.CreateEntry(vault.RootAlias, Named("an invented service")));
@@ -2128,7 +2128,7 @@ namespace KeePassGate.Host.Tests
             return write.Uuid;
         }
 
-        /// <summary>What an attachment holds, or null when it is not there.</summary>
+        /// <summary>The content of an attachment, or null when it is not there.</summary>
         private byte[] Stored(string uuid, string name)
         {
             var view = _vault.Whole(uuid);

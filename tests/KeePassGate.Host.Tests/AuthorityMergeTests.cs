@@ -9,14 +9,12 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass's own merges do to the authority in the plugin's store, against real
-    /// databases.
+    /// The authority in the plugin's store under KeePass's own merges, against real databases.
     /// </summary>
     /// <remarks>
     /// A retirement, once written, stays wherever the copy that wrote it takes part, so an
-    /// authority a stale copy brings back is served by nothing. What cannot be decided that way is
-    /// two authorities made apart, and those arrive side by side for the operator rather than
-    /// either winning on a clock.
+    /// authority a stale copy brings back is served by nothing. Two authorities made apart cannot
+    /// be decided that way. They arrive side by side for the operator, and neither wins on a clock.
     ///
     /// **Create new IDs brings no record**: every entry of the other copy arrives under another
     /// identifier, where it is a copy the store passes over, so the copy imported into stays as it
@@ -284,7 +282,10 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>How many entries of the database hold an authority's record filed under this `id`.</summary>
+        /// <summary>
+        /// The number of entries of the database that hold an authority's record filed under this
+        /// `id`.
+        /// </summary>
         private static int EntriesHolding(TemporaryDatabase database, string id)
         {
             return database.RootGroup.GetEntries(true).Count(entry =>

@@ -20,10 +20,10 @@ using BcCertificate = Org.BouncyCastle.X509.X509Certificate;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the pin refuses, and what it never does: a certificate from another authority, or
-    /// naming ours in other bytes, or under an anchor that is no authority, or of any shape this
-    /// plugin does not write, is refused, nothing is ever thrown at the caller, and nothing a
-    /// certificate names is ever fetched.
+    /// The pin refuses a certificate from another authority, a certificate that names our authority
+    /// in other bytes, a certificate under an anchor that is no authority, and a certificate of any
+    /// shape this plugin does not write. It never throws at the caller and never fetches anything a
+    /// certificate names.
     /// </summary>
     /// <remarks>
     /// The two measurements that made the chain engine unfit for this are the ones `AnchorPin`
@@ -42,9 +42,9 @@ namespace KeePassGate.Tests
     public sealed class AnchorPinTests
     {
         /// <summary>
-        /// How long the pin may take over a certificate, whichever way it answers. Generous
-        /// against a loaded machine and nowhere near the fifteen seconds an unbounded download cost
-        /// while a chain engine answered this: 15.0 s for the leaf that names one, 79 ms once the
+        /// The time the pin may take over a certificate, whichever way it answers. Generous against
+        /// a loaded machine and nowhere near the fifteen seconds an unbounded download cost while a
+        /// chain engine answered this: 15.0 s for the leaf that names a download, 79 ms once the
         /// retrieval was bounded to a millisecond, and nothing fetched at all now.
         /// </summary>
         private static readonly TimeSpan Promptly = TimeSpan.FromSeconds(3);
@@ -98,7 +98,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Two_authorities_share_a_subject_name_and_nothing_else()
         {
-            // Which is why the pin compares bytes: names would match here.
+            // This is why the pin compares bytes: names would match here.
             Assert.That(_foreign.Subject, Is.EqualTo(_ours.Subject));
             Assert.That(_foreign.RawData, Is.Not.EqualTo(_ours.RawData));
         }
@@ -194,7 +194,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_anchor_with_no_basic_constraints_vouches_for_nothing()
         {
-            // Which the chain engine tolerated as an untrusted root.
+            // The chain engine tolerated such an anchor as an untrusted root.
             var anchor = Minted.Named(AuthoritySubject)
                 .With(X509Extensions.KeyUsage, true, new KeyUsage(KeyUsage.KeyCertSign))
                 .SelfSigned();
@@ -655,7 +655,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>How long a request is given to arrive before none is believed to have been made.</summary>
+        /// <summary>
+        /// The time a request is given to arrive before none is believed to have been made.
+        /// </summary>
         private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(250);
 
         /// <summary>
@@ -857,7 +859,9 @@ namespace KeePassGate.Tests
             /// <summary>The URL a certificate can point at.</summary>
             public string CaIssuers { get; private set; }
 
-            /// <summary>How many connections arrived, which the failure message reports.</summary>
+            /// <summary>
+            /// The number of connections that arrived, which the failure message reports.
+            /// </summary>
             public int Arrivals
             {
                 get { return Interlocked.CompareExchange(ref _arrivals, 0, 0); }

@@ -27,8 +27,8 @@ namespace KeePassGate.Tests
     /// that follows for both profiles, two versions made apart, a node below a node below, and a
     /// version that reached the store after the tab read it. After every OK, what each node below
     /// holds is held to what the write above has to leave there, worked out here by letters from
-    /// the texts the store holds and from nothing the product resolves, and each node the write
-    /// left because the tab had not held its version is told, as no press.
+    /// the texts the store holds and from nothing the product resolves. Each node the write left
+    /// because the tab had not held its version is reported as left out, and not as a press.
     /// </remarks>
     [TestFixture]
     [Category(Batches.Second)]
@@ -63,16 +63,20 @@ namespace KeePassGate.Tests
         /// <summary>The second profile, which the nodes below rule beside the first.</summary>
         private const string Other = "ops";
 
-        /// <summary>What arrives for the second profile in a start above nodes.</summary>
+        /// <summary>The mask arriving for the second profile in a start above nodes.</summary>
         private const string OtherArriving = "RU";
 
-        /// <summary>What the limit below records: letters of its own, beside whatever the node gives.</summary>
+        /// <summary>
+        /// The mask the limit below records: letters of its own, beside whatever the node gives.
+        /// </summary>
         private const string Limited = "L";
 
         /// <summary>The letters of a rule, in their order.</summary>
         private const string Letters = "CRUSDLAP";
 
-        /// <summary>What a lost version is held as among the texts of its object.</summary>
+        /// <summary>
+        /// The text that stands for a lost version among the texts of its object.
+        /// </summary>
         private const string LostText = "(lost)";
 
         private static readonly string[] Profiles = { Profile, Other };
@@ -234,13 +238,14 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What each node below holds after OK, held to what the write above has to leave there,
-        /// worked out by letters, the nearer node first. For a profile, a node below follows where
-        /// its switch does not refuse, its row does not answer by itself, what arrives there
+        /// Holds each node below, after OK, to what the write above has to leave there, worked out
+        /// by letters, the nearer node first. For a profile, a node below follows if all of this
+        /// holds: its switch does not refuse, its row does not answer by itself, what arrives there
         /// changed with the act, every version letting the profile through held all that arrived
         /// before, or recorded nothing where nothing arrived, and the tab held every version
-        /// standing there for the profile. Each that follows records what arrives after, and each
-        /// that would follow but for the tab is told, as no press.
+        /// standing there for the profile. Each node that follows records what arrives after. A
+        /// node that fails only the condition about the tab is reported in <paramref name="left"/>
+        /// as left out, and not as a press.
         /// </summary>
         private static void AssertBelow(
             Dictionary<string, NodeTexts> before, Dictionary<string, NodeTexts> after, Start start, IReadOnlyList<RuleLeft> left, string where)
@@ -307,7 +312,10 @@ namespace KeePassGate.Tests
                 where + ": each node the write above left because the tab had not held its version, and no other");
         }
 
-        /// <summary>What each node of the tree gives each profile, by letters, from these texts and what the start has arriving.</summary>
+        /// <summary>
+        /// The letters each node of the tree gives each profile, from these texts and what the
+        /// start has arriving.
+        /// </summary>
         private static Dictionary<string, Dictionary<string, string>> Gives(Dictionary<string, NodeTexts> texts, Start start)
         {
             var gives = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal)
@@ -323,7 +331,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a node gives a profile, by letters, from the texts it holds and what arrives there,
+        /// The letters a node gives a profile, from the texts it holds and what arrives there,
         /// `STORE.md` §617: nothing where the row refuses, the letters every granting version
         /// holds where all of them grant, nothing where the switch refuses, and otherwise what
         /// arrives cut to the letters of each version of the row and each version of the switch.
@@ -387,7 +395,10 @@ namespace KeePassGate.Tests
             return new string(Letters.Where(letter => first.Contains(letter) && second.Contains(letter)).ToArray());
         }
 
-        /// <summary>What arrives at the node for a profile in a start: the start's mask for the first, and for the second above nodes.</summary>
+        /// <summary>
+        /// The mask arriving at the node for a profile in a start: the start's own for the first
+        /// profile, and <see cref="OtherArriving"/> for the second in a start above nodes.
+        /// </summary>
         private static string Arriving(Start start, string profile)
         {
             return profile == Profile ? start.Arriving ?? string.Empty : start.NodesBelow ? OtherArriving : string.Empty;

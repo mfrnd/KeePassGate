@@ -13,14 +13,14 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the authority chooser shows and what its two answers mean, built and pressed without
-    /// ever putting a window on the screen.
+    /// The authority chooser, what it shows and what its two answers mean, built and pressed
+    /// without ever putting a window on the screen.
     /// </summary>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
     public sealed class AuthorityChooserTests
     {
-        /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
+        /// <summary>The width of the smallest screen the dialog is held to, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
         private static readonly DateTimeOffset Admitted = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);

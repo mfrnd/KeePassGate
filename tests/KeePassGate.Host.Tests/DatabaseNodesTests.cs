@@ -77,8 +77,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_nodes_the_tree_holds_are_the_bin_and_what_is_in_it_as_well_each_with_its_title()
         {
-            // What the seal's dialog names a rule's node by, `STORE.md` §625: a rule a store lost
-            // may be about a node removed into the bin, which the database holds.
+            // The seal's dialog finds the name of a rule's node among these nodes, `STORE.md` §625:
+            // a rule a store lost may be about a node removed into the bin, which the database
+            // holds.
             var database = Tree();
             var bin = database.RootGroup.GetGroups(true).Single(group => group.Name == "first");
             database.RecycleBinUuid = bin.Uuid;

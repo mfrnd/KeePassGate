@@ -225,8 +225,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_name_that_appears_twice_is_refused()
         {
-            // Which one wins is the sort of question that turns into a parser difference somewhere,
-            // so there is no answer to give: it is not a body.
+            // Parsers come to differ over questions such as which one wins, so there is no answer
+            // to give: this is not a body.
             Assert.That(JsonBody.Read("{\"a\":\"1\",\"a\":\"2\"}"), Is.Null);
             Assert.That(JsonBody.Read("{\"a\":\"1\",\"a\":[\"2\"]}"), Is.Null);
         }
@@ -235,8 +235,8 @@ namespace KeePassGate.Tests
         public void A_trailing_comma_is_read_as_the_object_it_obviously_is()
         {
             // Json.NET accepts it, and refusing it would mean scanning for one character that
-            // changes nothing about what the object says. Pinned so that the leniency is a decision
-            // rather than something nobody noticed.
+            // changes nothing about what the object holds. Pinned so that the leniency is a
+            // decision rather than something nobody noticed.
             var body = JsonBody.Read("{\"a\":\"b\",}");
 
             Assert.That(body, Is.Not.Null);
@@ -258,7 +258,7 @@ namespace KeePassGate.Tests
         public void A_comment_inside_the_object_reaches_nothing_and_is_discarded()
         {
             // The same leniency in another shape. A comment holds no member and reaches nothing,
-            // so a body with one says exactly what the same body without one says.
+            // so a body holds exactly the same with a comment as without it.
             var inside = JsonBody.Read("{\"a\":\"b\" /* invented */}");
 
             Assert.That(inside, Is.Not.Null);
@@ -284,7 +284,7 @@ namespace KeePassGate.Tests
         {
             // Measured: Json.NET's reader reports a NUL after the object as the end of its input,
             // so one on its own passed the check that refuses anything after the closing brace.
-            // What follows a NUL was refused already, and is pinned beside it. The body reader
+            // Anything after a NUL was refused already, and is pinned beside it. The body reader
             // decodes strictly and lets a NUL through, so these are bytes a caller can send.
             Assert.That(JsonBody.Read(text), Is.Null);
         }
@@ -296,7 +296,7 @@ namespace KeePassGate.Tests
         {
             // Single quotes, a name with none, and an escaped apostrophe: Json.NET's grammar, like
             // the trailing comma and the comment above, and pinned for the same reason. None of
-            // them carries a member or changes what the object says.
+            // them carries a member or changes what the object holds.
             var body = JsonBody.Read(text);
 
             Assert.That(body, Is.Not.Null, text);

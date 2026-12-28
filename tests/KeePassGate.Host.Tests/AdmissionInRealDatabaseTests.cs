@@ -50,8 +50,9 @@ namespace KeePassGate.Host.Tests
         public void TearDown()
         {
             // Guarded, because NUnit runs this after a `SetUp` that threw. Without it a failure to
-            // create the authority is reported as a null reference here and the message saying what
-            // really went wrong is lost, along with the temporary directory this promises to delete.
+            // create the authority is reported as a null reference here and the message naming what
+            // really went wrong is lost, along with the temporary directory this promises to
+            // delete.
             if (_client != null)
             {
                 _client.Reset();
@@ -88,11 +89,11 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_admission_and_a_profile_name_in_the_store_leave_the_file_KDBX_4_0()
         {
-            // What the store costs, written down where it cannot be forgotten. KeePass stamps each
-            // key of the database's own custom data with a modification time, and a file carrying
-            // such a stamp is KDBX 4.1: `KdbxFile.GetMinKdbxVersion` holds so. The authority, the
-            // admissions and the profile names are entries of the plugin's store, which need
-            // nothing above 4.0.
+            // The store does not raise the version of the file, and this test keeps that from being
+            // forgotten. KeePass stamps each key of the database's own custom data with a
+            // modification time, and a file carrying such a stamp is KDBX 4.1, as
+            // `KdbxFile.GetMinKdbxVersion` decides. The authority, the admissions and the profile
+            // names are entries of the plugin's store, which need nothing above 4.0.
             using (var untouched = TemporaryDatabase.New())
             {
                 untouched.Save();
@@ -350,9 +351,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_client_whose_database_closed_under_its_connection_is_told_it_is_locked()
         {
-            // KeePass empties the database before it says why, so a connection resolved a moment
-            // earlier holds a target whose records are gone. Answered as no record, an admitted
-            // and unrevoked client was told `401 unpaired`, which says to pair again, and the
+            // KeePass empties the database before it reports why, so a connection resolved a moment
+            // earlier holds a target whose records are gone. Answered as no record, an admitted and
+            // unrevoked client was told `401 unpaired`, which tells it to pair again, and the
             // reference client's `revoke` deleted its identity.
             var databases = new[] { _database.Database }.ToList();
             using (var targets = new OpenDatabaseTargets(delegate { return databases; }, NullGateLog.Instance))

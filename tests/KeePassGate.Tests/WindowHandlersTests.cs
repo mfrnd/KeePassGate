@@ -16,8 +16,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// How a handler on a window of the plugin's own runs: what it did not name is recorded rather
-    /// than let through to WinForms' own dialog.
+    /// Handlers on a window of the plugin's own: an exception a handler did not name is recorded
+    /// rather than let through to WinForms' own dialog.
     /// </summary>
     /// <remarks>
     /// `DESIGN.md` §141: these handlers are dispatched wherever KeePass pumps messages, its own save

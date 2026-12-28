@@ -12,14 +12,14 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a reading of the store holds about a client's renewals, `STORE.md` §618: the standing
-    /// and the lost versions of `renew:` and the client key, and the answer they give together,
-    /// held to what the measured reading answers for every store of the meaning vectors.
+    /// A client's renewals in a reading of the store, `STORE.md` §618: the standing and the lost
+    /// versions of `renew:` and the client key, and the answer they give together, held to what the
+    /// measured reading answers for every store of the meaning vectors.
     /// </summary>
     /// <remarks>
     /// The stores are composed by the measured code, never from this side, and read here by the
-    /// product's own reading. The measured reading reads no clock; what an answer refuses is asked
-    /// here at each of the three moments the vectors name.
+    /// product's own reading. The measured reading reads no clock. Whether an answer refuses is
+    /// asked here at each of the three moments the vectors name.
     /// </remarks>
     [TestFixture]
     public sealed class StoredRenewalsTests

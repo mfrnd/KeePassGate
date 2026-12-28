@@ -15,9 +15,10 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the grant table draws beyond its texts, read off the pixels of a table that was shown:
-    /// the bracket binding the rows of a group, the letters in bold where the rows of a group differ,
-    /// and both of them under every color alike, right to left and at a larger size of text.
+    /// The marks the grant table draws beyond its texts, read off the pixels of a table that was
+    /// shown: the bracket binding the rows of a group, the letters in bold where the rows of a
+    /// group differ, and both of them under every color alike, right to left and at a larger size
+    /// of text.
     /// </summary>
     /// <remarks>
     /// **Shown, so it runs alone and holds the desktop**, for the reason `GrantTableFitsTests` gives:
@@ -150,9 +151,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_bracket_and_the_bold_letters_are_drawn_in_the_text_s_own_color_and_the_words_and_the_change_beside_them()
         {
-            // What the colors mark is told without them too: the bracket in the table's text color
-            // and the bold letters in the row's, so the marks stay with every color alike and under
-            // a high contrast setting, where no row takes a color.
+            // Everything the colors mark is marked without them too: the bracket is drawn in the
+            // table's text color and the bold letters in the row's. The marks therefore stay with
+            // every color alike, and under a high contrast setting, where no row takes a color.
             Show(AloneAndThree, 1f, (panel, grid, picture) =>
             {
                 var bracket = Bracket.Of(grid);
@@ -500,8 +501,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// Where a cell of the table is in a picture of the whole table: inside the frame the
-        /// picture holds and the cell's rectangle does not.
+        /// The rectangle of a cell in a picture of the whole table. The picture holds the table's
+        /// frame, and the cell's own rectangle does not count it.
         /// </summary>
         private static Rectangle InPicture(DataGridView grid, int column, int row)
         {
@@ -511,7 +512,9 @@ namespace KeePassGate.Tests
             return cell;
         }
 
-        /// <summary>Where the bracket of a row is drawn in the profile's cell, by its gap and its line.</summary>
+        /// <summary>
+        /// Finds the bracket drawn on a row in the profile's cell, by its gap and its line.
+        /// </summary>
         private sealed class Bracket
         {
             private readonly DataGridView _grid;
@@ -533,8 +536,9 @@ namespace KeePassGate.Tests
             }
 
             /// <summary>
-            /// How many pixels are drawn down the fullest column of the bracket's room, between the
-            /// arms' places: the whole height on a bound row, and less on a name standing alone.
+            /// The number of pixels drawn down the fullest column of the bracket's room, between
+            /// the arms' places: the whole height on a bound row, and less on a name standing
+            /// alone.
             /// </summary>
             public int Bar(Bitmap picture, int row)
             {
@@ -555,14 +559,14 @@ namespace KeePassGate.Tests
                 return fullest;
             }
 
-            /// <summary>How many pixels <see cref="Bar"/> looks at on a row.</summary>
+            /// <summary>The number of pixels <see cref="Bar"/> looks at on a row.</summary>
             public int BarHeight(int row)
             {
                 var cell = Cell(row);
                 return cell.Height - 1 - (2 * Band(cell));
             }
 
-            /// <summary>How wide the line is drawn halfway down a row.</summary>
+            /// <summary>The width of the line, measured halfway down a row.</summary>
             public int BarWidth(Bitmap picture, int row)
             {
                 var cell = Cell(row);
@@ -576,14 +580,20 @@ namespace KeePassGate.Tests
                 return drawn;
             }
 
-            /// <summary>How much is drawn past the line in the top band of a row, where the arm closing over the row reaches toward the name.</summary>
+            /// <summary>
+            /// The number of pixels drawn past the line in the top band of a row, where the arm
+            /// closing over the row reaches toward the name.
+            /// </summary>
             public int TopArm(Bitmap picture, int row)
             {
                 var cell = Cell(row);
                 return Arm(picture, cell, Line(picture, row), cell.Top);
             }
 
-            /// <summary>How much is drawn past the line in the bottom band of a row, where the arm closing under the row reaches toward the name.</summary>
+            /// <summary>
+            /// The number of pixels drawn past the line in the bottom band of a row, where the arm
+            /// closing under the row reaches toward the name.
+            /// </summary>
             public int BottomArm(Bitmap picture, int row)
             {
                 var cell = Cell(row);
@@ -605,8 +615,8 @@ namespace KeePassGate.Tests
             }
 
             /// <summary>
-            /// Where the name is drawn in a row's cell, as offsets from the cell's leading edge:
-            /// the first drawn column past the bracket's arms, and the width up to the last drawn
+            /// The place of the name in a row's cell, as offsets from the cell's leading edge: the
+            /// first drawn column past the bracket's arms, and the width up to the last drawn
             /// column.
             /// </summary>
             public Rectangle Text(Bitmap picture, int row)
@@ -635,7 +645,10 @@ namespace KeePassGate.Tests
                 return new Rectangle(first, 0, last - first + 1, 0);
             }
 
-            /// <summary>How much is drawn in a band from <paramref name="top"/>, between the line and the name.</summary>
+            /// <summary>
+            /// The number of pixels drawn in a band from <paramref name="top"/>, between the line
+            /// and the name.
+            /// </summary>
             private int Arm(Bitmap picture, Rectangle cell, int line, int top)
             {
                 var drawn = 0;
@@ -650,7 +663,9 @@ namespace KeePassGate.Tests
                 return drawn;
             }
 
-            /// <summary>Where the line of a bound row starts, as an offset from the leading edge.</summary>
+            /// <summary>
+            /// The start of a bound row's line, as an offset from the leading edge.
+            /// </summary>
             private int Line(Bitmap picture, int row)
             {
                 var cell = Cell(row);
@@ -673,7 +688,7 @@ namespace KeePassGate.Tests
             }
 
             /// <summary>
-            /// How deep the bands at a row's top and bottom are, where an arm is drawn: three lines
+            /// The depth of the bands at a row's top and bottom, where an arm is drawn: three lines
             /// of the bracket, and no more than a quarter of the row however the row is sized.
             /// </summary>
             private int Band(Rectangle cell)
@@ -734,7 +749,7 @@ namespace KeePassGate.Tests
                 return new Slots(grid, origin - 1, pitch);
             }
 
-            /// <summary>How much is drawn in each place of a row's mask.</summary>
+            /// <summary>The number of pixels drawn in each place of a row's mask.</summary>
             public int[] Ink(Bitmap picture, int row)
             {
                 var cell = Area(_grid, row);

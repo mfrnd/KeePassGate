@@ -60,8 +60,8 @@ namespace KeePassGate.Tests
             // profile, so serving with it meant writing the host key to the disk for as long as a
             // database was open. This asserts that nothing does.
             //
-            // The window is the handshake, and only that. What comes before it, minting a key
-            // pair and exporting and importing a PKCS#12, is measured by
+            // The window is the handshake, and only that. The work before it, minting a key pair
+            // and exporting and importing a PKCS#12, is measured by
             // `CertificateBlobTests.No_key_reaches_the_disk_from_minting_one_to_loading_it_back`,
             // which takes its baseline before any of it happens.
             //
@@ -122,9 +122,10 @@ namespace KeePassGate.Tests
         [Test]
         public void The_certificate_request_names_no_authority_and_one_signature_algorithm()
         {
-            // What a client is asked for. No authorities, because a client of the gate needs no
-            // help choosing a certificate and every authority's subject is the same name, and a
-            // single signature algorithm, ECDSA over P-256 with SHA-256, which a client's key is.
+            // The request for a client's certificate names no authorities, because a client of the
+            // gate needs no help choosing a certificate and every authority's subject is the same
+            // name. It names a single signature algorithm, ECDSA over P-256 with SHA-256, which a
+            // client's key is.
             var request = new GateTlsServer(new BcTlsCrypto(new SecureRandom()), _host)
                 .GetCertificateRequest();
 
@@ -152,7 +153,9 @@ namespace KeePassGate.Tests
             Assert.That(material.PrivateKey.IsPrivate, Is.True);
         }
 
-        /// <summary>What the TLS server is handed: the certificate and key, through the form they are stored in.</summary>
+        /// <summary>
+        /// The certificate and key the TLS server is handed, through the form they are stored in.
+        /// </summary>
         private static CertifiedKey Stored(CertifiedKey issued)
         {
             return CertifiedKey.From(CertificateBlob.Bytes(CertificateBlob.Save(issued)));

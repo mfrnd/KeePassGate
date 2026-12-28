@@ -22,14 +22,14 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What reading the plugin's store holds KeePass's thread for, through the real router and
-    /// vault, `STORE.md` §620 and §644, with the admission of a connection read by meaning,
-    /// §615 and §648, and the names read beside it, §616, and what a write of the operator's and
-    /// a pairing's write into it hold the thread for, §627, recorded in `FINDINGS.md` section 22,
-    /// an OK above versions that follow among them, §617 and §643, what the standing answers to
-    /// a renewal cost a connection's hold, their write and the store, §618 and §643, what a
-    /// ledger of replaced entries costs a hold and a compaction's write holds the thread for, §643,
-    /// and what the guard of a client's write into a frozen store holds it for, §656.
+    /// Measures how long the plugin's store holds KeePass's thread, through the real router and
+    /// vault, `STORE.md` §620 and §644, recorded in `FINDINGS.md` section 22. The reading is
+    /// measured with the admission of a connection read by meaning, §615 and §648, and the names
+    /// read beside it, §616. The writes are the operator's and a pairing's, §627, an OK above
+    /// versions that follow among them, §617 and §643. The rest is what the standing answers to a
+    /// renewal cost a connection's hold, their write and the store, §618 and §643, what a ledger of
+    /// replaced entries costs a hold and how long a compaction's write holds the thread, §643, and
+    /// how long the guard of a client's write into a frozen store holds it, §656.
     /// </summary>
     /// <remarks>
     /// **A measurement to read, and not a gate to pass**, since a time on a shared machine is no
@@ -682,10 +682,10 @@ namespace KeePassGate.Host.Tests
                     Assert.That(rows, Is.EqualTo(LostObjects + 1), "a row for each lost object, and for the summary entry deleted last");
                     Assert.That(kept, Does.StartWith("Kept: 1 authority"));
 
-                    // What the page asks of the stopped store at each reading it draws from:
-                    // the reading, and whether the seal's write would be taken and lift the
-                    // stop, `SealActs.Unsealable`, which plans the seal, applies it in memory
-                    // and reads what it leaves.
+                    // The page asks this of the stopped store at each reading it draws from: the
+                    // reading, and whether the seal's write would be taken and lift the stop,
+                    // `SealActs.Unsealable`, which plans the seal, applies it in memory and reads
+                    // what it leaves.
                     var readClock = Stopwatch.StartNew();
                     using (var reading = live.Store.Read())
                     {

@@ -122,8 +122,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_with_no_rules_reaches_nothing_at_all()
         {
-            // The state every database is in until somebody writes a grant. Not an error: a
-            // database nothing may reach until somebody says otherwise.
+            // Every database is in this state until somebody writes a grant. It is not an error:
+            // nothing may reach the database until somebody allows it.
             foreach (var path in new[] { "/groups", "/entries", "/entries/" + _entry })
             {
                 var answer = Get(path);
@@ -194,8 +194,8 @@ namespace KeePassGate.Tests
             var other = _vault.Add(_vault.RootAlias, "Private");
             _vault.AddEntry(other, "not for this client");
 
-            // The sweep is an operation on the root, so it needs `list` there. What one group then
-            // takes back is the empty rule, which grants nothing from itself down.
+            // The sweep is an operation on the root, so it needs `list` there. One group then takes
+            // that back with the empty rule, which grants nothing from itself down.
             _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "L")));
             _vault.Granting(other, Rules.Granting(("agent", "")));
 
@@ -287,8 +287,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_listing_is_taken_only_where_some_profile_may_list_and_shows_only_what_some_profile_may_list()
         {
-            // What the profiles pool is the way to an item, never the item: a profile entitled to
-            // the entry alone may not take the listing, and an entry no profile may list stays out.
+            // The profiles pool the way to an item, never the item: a profile entitled to the entry
+            // alone may not take the listing, and an entry no profile may list stays out.
             _profiles = new[] { "viewer" };
             _vault.Granting(_group, Rules.Granting(("lister", "L"), ("viewer", "")));
             _vault.Granting(_entry, Rules.Granting(("lister", ""), ("viewer", "L")));
@@ -316,7 +316,7 @@ namespace KeePassGate.Tests
         [Test]
         public void The_root_can_be_reached_by_name_rather_than_by_identifier()
         {
-            // Which is what lets a client granted `create` and nothing else put an entry somewhere.
+            // This lets a client granted `create` and nothing else put an entry somewhere.
             _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "C")));
 
             var made = Send("POST", "/groups/root/entries", "{\"Title\":\"an invented service\"}");
@@ -341,7 +341,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Listing_says_a_name_and_reading_says_a_value()
         {
-            // What makes `list` worth granting on its own. A client that may find an entry cannot
+            // This makes `list` worth granting on its own: a client that may find an entry cannot
             // read what is in it.
             _vault.Granting(_vault.RootAlias, Rules.Granting(("agent", "L")));
 
@@ -495,14 +495,14 @@ namespace KeePassGate.Tests
         public void The_sight_an_update_hands_the_vault_reads_what_the_update_names_or_does_not(
             string what, string mask, bool sees)
         {
-            // What the real vault skips an update on, when the update would change nothing: a
-            // caller that may write a value and not read it is written like any change, so that a
-            // guess at the value costs the same right or wrong. The handler hands the vault a
-            // sight and nothing else, and whether that sight reads what the update names is read
-            // off the caller's view, by the code the real vault reads it with. This vault writes
-            // every update and names the strings itself, so what is pinned here is the sight the
-            // handler hands over, and `SkippedOnlyForAReaderTests` holds the real vault to
-            // consulting the view with the names the update carries.
+            // The real vault decides by the sight whether to skip an update that would change
+            // nothing. From a caller that may write a value and not read it, such an update is
+            // written like any change, so that a guess at the value costs the same right or wrong.
+            // The handler hands the vault a sight and nothing else, and whether that sight reads
+            // what the update names is read off the caller's view, by the code the real vault reads
+            // it with. This vault writes every update and names the strings itself, so what is
+            // pinned here is the sight the handler hands over, and `SkippedOnlyForAReaderTests`
+            // holds the real vault to consulting the view with the names the update carries.
             Named(what, Rules.Granting(("agent", mask)));
 
             Assert.That(Updated(what).Status, Is.EqualTo(200));
@@ -1039,8 +1039,8 @@ namespace KeePassGate.Tests
             // **The tag coming back unchanged is this vault's, which keeps no times.** The real
             // vault writes a blind guess like any change, right or wrong, which moves `modified`
             // and with it the tag, for both alike: `TagOfTheCallersViewTests` holds it to that.
-            // What is pinned here is the half a vault without times can show: the value written
-            // is not in the tag.
+            // This test pins the half a vault without times can show: the value written is not in
+            // the tag.
             _profiles = new[] { "reader", "writer" };
             _vault.Plant(_entry, "Password", "not-a-real-password");
             _vault.Granting(_group, Rules.Granting(("reader", "RL"), ("writer", "UP")));
@@ -1426,7 +1426,7 @@ namespace KeePassGate.Tests
         {
             // The half that is easy to forget. Reading a credential is the attack everybody
             // pictures; replacing one with a credential the caller already knows is the quieter
-            // one, and an audit line saying an update happened does not tell them apart.
+            // one, and an audit line recording an update does not tell them apart.
             _vault.CreateField(_entry, "Password", "not-a-real-password", true, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("agent", "CRUL")));
 
@@ -1439,8 +1439,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_protected_field_is_not_reached_through_a_name_the_database_cannot_tell_from_it()
         {
-            // The guard cases above pass on the exact spelling and could say nothing about this
-            // one while the fake keyed its names byte for byte: on the fake the alias was simply
+            // The guard cases above pass on the exact spelling and could prove nothing about this
+            // alias while the fake keyed its names byte for byte: on the fake the alias was simply
             // absent, and on a real database it is the stored key. A client holding `update`, or
             // `strip` and `create`, and not `protected` was judged on the alias and reached the
             // credential.
@@ -1584,8 +1584,8 @@ namespace KeePassGate.Tests
         {
             // Fail closed on a marker, like everything else here. Anything that was not the word
             // `true` used to mean "not protected", so a client that meant to store a secret stored
-            // it in clear and was told 201 with nothing said. The document declares the two words
-            // and this refuses a third spelling of them.
+            // it in clear and was answered 201 with no hint of it. The document declares the two
+            // words and this refuses a third spelling of them.
             _vault.Granting(_group, Rules.Granting(("agent", "CRLP")));
 
             foreach (var marker in new[] { "True", "TRUE", "yes", "1", "on", "" })
@@ -1602,8 +1602,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_field_said_to_be_unprotected_in_so_many_words_is_created()
         {
-            // The other half of the marker, and the reason refusing what is neither costs an
-            // honest caller nothing: a body may say either word, and saying neither leaves the
+            // The other half of the marker, and the reason refusing what is neither costs an honest
+            // caller nothing: a body may carry either word, and a body with neither leaves the
             // answer to the database.
             _vault.Granting(_group, Rules.Granting(("agent", "CRL")));
 
@@ -1619,7 +1619,7 @@ namespace KeePassGate.Tests
         public void A_protected_field_cannot_be_stripped_to_make_room_for_a_chosen_one()
         {
             // Two calls that add up to the overwrite `PUT /entries/{uuid}/fields/{name}` refuses.
-            // The strip destroys the only mark saying the name was a secret, so the create that
+            // The strip destroys the only mark that the name was a secret, so the create that
             // follows reads as an ordinary one and puts the caller's value where the credential
             // was, in clear for every later rule holding `read` without the switch.
             _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
@@ -1637,9 +1637,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_rule_with_nowhere_to_put_anything_back_strips_a_protected_field_as_before()
         {
-            // `...S....` is what `DESIGN.md` §114 spells out and it is untouched. What the guard
-            // asks about is `create`, not `strip`, so a rule that may take a protected string off
-            // and may not add one takes it off without the switch.
+            // `...S....` is what `DESIGN.md` §114 spells out and it is untouched. The guard asks
+            // about `create`, not `strip`, so a rule that may take a protected string off and may
+            // not add one takes it off without the switch.
             _vault.CreateField(_entry, "PIN", "not-a-real-secret", true, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("agent", "RSL")));
 
@@ -1850,8 +1850,8 @@ namespace KeePassGate.Tests
         public void A_protected_value_is_withheld_from_a_rule_that_does_not_reach_protected_values()
         {
             // The grant this exists for. An agent that has to recognize an entry gets its title,
-            // its address and the fields nobody protected, and is told nothing it could sign in
-            // with. `list` says too little for that and `read` used to say too much.
+            // its address and the fields nobody protected, and nothing it could sign in with.
+            // `list` shows too little for that, and `read` used to show too much.
             _vault.CreateField(_entry, "Password", "not-a-real-password", true, VaultAskings.Free);
             _vault.CreateField(_entry, "UserName", "agent-fictitious", false, VaultAskings.Free);
             _vault.Granting(_group, Rules.Granting(("agent", "RL")));
@@ -2195,7 +2195,7 @@ namespace KeePassGate.Tests
                 Assert.That(_vault.AttachmentDigests, Is.EqualTo(1), method + ": the tag is taken from the digest");
                 Assert.That(_vault.AttachmentReads, Is.Zero, method + " read a piece before its content was written");
 
-                // What the transport does with each: the content of a HEAD is never run.
+                // `Document` treats each as the transport does: the content of a HEAD is never run.
                 Assert.That(context.Document() == got.Json, Is.EqualTo(method == "GET"), method);
                 Assert.That(_vault.AttachmentReads, Is.EqualTo(method == "GET" ? 1 : 0), method);
             }
@@ -2256,8 +2256,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_write_far_over_the_ceiling_is_refused_though_a_read_of_that_size_is_served()
         {
-            // What a write takes and what a read hands out are two sizes now. An attachment of
-            // the size refused here is served when KeePass holds it, and a write of it is still
+            // The size a write takes and the size a read hands out differ now. An attachment of the
+            // size refused here is served when KeePass holds it, and a write of it is still
             // `400 malformed`, on both writes, with nothing stored.
             _vault.Granting(_group, AllButProtected);
             var bytes = Invented(VaultHandlers.MaxAttachmentBytes + (64 * 1024));
@@ -2768,7 +2768,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_attachment_name_with_a_separator_in_it_is_addressable()
         {
-            // Which needs the path to be split before it is decoded, and is why that was fixed
+            // This needs the path to be split before it is decoded, which is why that was fixed
             // before any of this was written.
             _vault.Granting(_group, AllButProtected);
             var content = Convert.ToBase64String(new byte[] { 1, 2, 3 });
@@ -2957,11 +2957,12 @@ namespace KeePassGate.Tests
         [Test]
         public void A_protected_value_withheld_is_written_down_as_the_refusal_it_is()
         {
-            // The test above says an audit line saying an update happened does not tell the two
-            // apart. It did not, because nothing wrote the second line: the router recorded that
-            // `update` was granted, before dispatch, and the handler's refusal was recorded
-            // nowhere. The file therefore said this client had changed a password the gate had in
-            // fact refused it, and the attempt the switch exists to stop left no trace at all.
+            // The overwrite test further up notes that an audit line recording an update does not
+            // tell the two apart. It did not, because nothing wrote the second line: the router
+            // recorded that `update` was granted, before dispatch, and the handler's refusal was
+            // recorded nowhere. The file therefore showed this client changing a password the gate
+            // had in fact refused it, and the attempt the switch exists to stop left no trace at
+            // all.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
 
@@ -2985,8 +2986,8 @@ namespace KeePassGate.Tests
         {
             // A read is served from the caller's view, and the line for a value the view
             // withholds is the walk the view was decided by, written once and never asked for
-            // again. Where the view serves every value asked for, nothing further is written:
-            // a protected title shown through the listing's reach is no refusal.
+            // again. If the view serves every value asked for, nothing further is written: a
+            // protected title shown through the listing's reach is no refusal.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
 
@@ -3085,9 +3086,9 @@ namespace KeePassGate.Tests
         public void A_strip_the_guard_keeps_from_a_profile_writes_its_refusal_down(string tidier, string maker)
         {
             // The guard asks each profile on its own, under R10, and its refusal was written down
-            // by a walk pooling every profile. Where some profile could create a protected value,
-            // as `maker` can in the first case, that walk permitted and wrote nothing, so the
-            // attempt the guard exists to stop left no line.
+            // by a walk pooling every profile. If some profile could create a protected value, as
+            // `maker` can in the first case, that walk permitted and wrote nothing, so the attempt
+            // the guard exists to stop left no line.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
             _profiles = new[] { "tidier", "maker" };
@@ -3292,8 +3293,8 @@ namespace KeePassGate.Tests
                 "the database says this name is protected, whatever the request said");
             Assert.That(_vault.Flagged(_entry, "Password"), Is.True, "and it is stored with the flag set");
 
-            // And saying `false` out loud is the same request: it cannot take away a protection
-            // the database gives the name, so it is stored protected too and still answered 201.
+            // And an explicit `false` is the same request: it cannot take away a protection the
+            // database gives the name, so it is stored protected too and still answered 201.
             Assert.That(
                 Send("POST", "/entries/" + other + "/fields",
                      "{\"name\":\"Password\",\"value\":\"not-a-real-password\",\"protected\":\"false\"}").Status,
@@ -3403,10 +3404,10 @@ namespace KeePassGate.Tests
         public void A_string_marked_protected_before_the_write_s_turn_is_not_written_over(
             string method, string template, string body, string name, string word)
         {
-            // Which of an entry's strings carry their own protection is asked inside the write,
-            // of the entry as the write finds it. Asked by the handler beforehand, the answer
-            // was "nothing is protected" for a string the operator marked a moment later, and the
-            // write set or took away a string protected by its own flag for a rule without
+            // The write itself asks which of an entry's strings carry their own protection, and
+            // asks it of the entry as the write finds it. When the handler asked beforehand, the
+            // answer was "nothing is protected" for a string the operator marked a moment later,
+            // and the write set or took away a string protected by its own flag for a rule without
             // `protected`. The database here protects `Password` alone, so the flag is the only
             // thing standing in the way.
             _vault.Plant(_entry, name, "the stored value");
@@ -4057,7 +4058,7 @@ namespace KeePassGate.Tests
 
         /// <summary>Create keys the routing table or the reader refuses, each with the reason, as JSON.</summary>
         /// <remarks>
-        /// What the reader refuses is read out of `tests/Shared/CreateKeyVectors.json`, which
+        /// The keys the reader refuses are read out of `tests/Shared/CreateKeyVectors.json`, which
         /// `test_protocol.py` holds the client's `entry_uuid` to as well, so that the client
         /// refuses before sending exactly what this refuses.
         /// </remarks>
@@ -4259,8 +4260,8 @@ namespace KeePassGate.Tests
         [TestCase("CRUSDLA", TestName = "A protected field made with an entry is refused to every verb without the switch")]
         public void A_protected_field_made_with_an_entry_needs_the_switch_beside_create(string granted)
         {
-            // What `createField` asks of the entry, asked of the group whose rules the new entry
-            // has. The same field unmarked asks nothing of the switch, as it asks nothing there.
+            // The create asks of the group, whose rules the new entry has, what `createField` asks
+            // of the entry. The same field unmarked needs no switch, as it needs none there.
             _vault.Granting(_group, Rules.Granting(("agent", granted)));
 
             var refused = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
@@ -4436,9 +4437,9 @@ namespace KeePassGate.Tests
         public void A_database_locked_before_the_router_looks_is_told_so_and_recorded_nowhere()
         {
             // A lock landing while the request was still being read. There was nothing to decide
-            // about, so nothing was decided: the line a missing node gets would say the rules
-            // turned away what a lock turned away, and a request meeting the lock before routing
-            // writes no line either.
+            // about, so nothing was decided: the line a missing node gets would record that the
+            // rules turned away what a lock turned away, and a request meeting the lock before
+            // routing writes no line either.
             var audit = new RecordingAudit();
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(audit));
             _vault.Granting(_vault.RootAlias, AllButProtected);
@@ -4510,10 +4511,10 @@ namespace KeePassGate.Tests
         public void A_URL_is_stored_as_written_whatever_Windows_would_start_for_it()
         {
             // Every route that writes a URL stores it as it arrives, a command line, a path or a
-            // share as much as a web address. What KeePass's Open URL hands to Windows is the
-            // operator's to weigh, and docs/access-control.md is where the operator learns what
-            // that is. What KeePass would evaluate in a URL is refused, as in every other text,
-            // which `EveryWrittenTextTests` asks of each route.
+            // share as much as a web address. It is for the operator to weigh what KeePass's Open
+            // URL hands to Windows, and docs/access-control.md explains what that is. Whatever
+            // KeePass would evaluate is refused in a URL, as in every other text, which
+            // `EveryWrittenTextTests` asks of each route.
             _vault.Granting(_group, AllButProtected);
             const string Share = "\\\\invented.example\\share\\tool.exe";
 
@@ -4658,8 +4659,9 @@ namespace KeePassGate.Tests
         [Test]
         public void An_update_moves_an_expiry_and_takes_one_off()
         {
-            // What an agent rotating an expired password needs to finish the job: the fresh
-            // password stayed marked expired, and KeePass went on refusing to auto-type it.
+            // An agent rotating an expired password needs this to finish the job. Before an update
+            // could do it, the fresh password stayed marked expired, and KeePass went on refusing
+            // to auto-type it.
             _vault.Expire(_entry, new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
             _vault.Granting(_group, Rules.Granting(("agent", "UP")));
 
@@ -4814,7 +4816,7 @@ namespace KeePassGate.Tests
         /// <summary>A moment with nothing below the second, which is all a `.kdbx` keeps of one.</summary>
         private static readonly DateTimeOffset Moment = new DateTimeOffset(2031, 2, 3, 4, 5, 6, TimeSpan.Zero);
 
-        /// <summary>What a create answered with, which is what addresses it.</summary>
+        /// <summary>The identifier a create answered with, which addresses what it made.</summary>
         private static string Made(Answer answer)
         {
             Assert.That(answer.Status, Is.EqualTo(VaultHandlers.Created), answer.Json);
@@ -4846,8 +4848,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a write could have changed: every field of the entry, with its value and whether it
-        /// is protected, and how many entries the group holds.
+        /// The state a write could have changed: every field of the entry, with its value and
+        /// whether it is protected, and the number of entries the group holds.
         /// </summary>
         private string Written()
         {
@@ -4883,7 +4885,7 @@ namespace KeePassGate.Tests
             return Request(method, path, body, "If-Match", ifMatch, null, null);
         }
 
-        /// <summary>The same request, saying what the body is.</summary>
+        /// <summary>The same request, naming the media type of its body.</summary>
         private Answer Typed(string method, string path, string body, string mediaType)
         {
             return Request(method, path, body, "Content-Type", mediaType, null, null);
@@ -4982,8 +4984,8 @@ namespace KeePassGate.Tests
         /// the `405` a declared path answers to a method it does not declare, the `404 no such
         /// route` and `401` an undeclared target gets, and the `500 internal error` a read gives
         /// when the vault behind it breaks its own contract, which the top description names as
-        /// declared nowhere. What the transport answers before any route is chosen never reaches
-        /// a router driven directly, so none of it is allowed here.
+        /// declared nowhere. An answer the transport gives before any route is chosen never reaches
+        /// a router driven directly, so no such answer is allowed here.
         /// </remarks>
         private static void Declared(string method, string path, int status, string json)
         {

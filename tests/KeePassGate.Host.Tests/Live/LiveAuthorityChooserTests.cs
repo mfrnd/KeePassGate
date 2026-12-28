@@ -52,13 +52,15 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The second copy, beside the one KeePass opens.</summary>
         private const string OtherCopy = "other-copy.kdbx";
 
-        /// <summary>What each copy's client is admitted for. The status route asks for no grant.</summary>
+        /// <summary>
+        /// The profile each copy's client is admitted for. The status route asks for no grant.
+        /// </summary>
         private const string Profile = "ops";
 
         /// <summary>
-        /// What KeePass 2.61.1 puts between the file's name and its own in the main window's title
-        /// while the database holds changes nobody has saved, `throwaway.kdbx* - KeePass`, where a
-        /// saved one reads `throwaway.kdbx - KeePass`.
+        /// The text KeePass 2.61.1 puts between the file's name and its own in the main window's
+        /// title while the database holds changes nobody has saved: `throwaway.kdbx* - KeePass`,
+        /// where the title of a saved database reads `throwaway.kdbx - KeePass`.
         /// </summary>
         private const string UnsavedMark = "* - ";
 
@@ -291,7 +293,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// KeePass's title bar once it says what is expected of it, or as it last read.
+        /// KeePass's title bar once it shows the expected state, or as it last read.
         /// </summary>
         /// <remarks>
         /// Waited for rather than read once, because KeePass redraws its title on its own thread

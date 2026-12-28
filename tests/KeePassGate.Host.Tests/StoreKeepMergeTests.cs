@@ -30,7 +30,7 @@ namespace KeePassGate.Host.Tests
     /// brings copies together. A merge by new identifiers takes no record of the other copy, so the
     /// copy merged into reads as it did, held in every such cell.
     ///
-    /// **What is left to the other tiers**: K3, K4, K5 and K6 over real databases are
+    /// **Left to the other tiers**: K3, K4, K5 and K6 over real databases are
     /// `KeepStoreInRealDatabaseTests`; K7, a keep written by somebody holding the database's key,
     /// is a keep this plugin writes in any copy, which K2 here is; and K13's failing form is never
     /// written by the product, whose write refuses it, `StoreWriteShapeTests`.
@@ -213,7 +213,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(wrong, Is.Empty, measured.ToString());
         }
 
-        /// <summary>How a copy reads: its state, the keys that stand, and the records in force.</summary>
+        /// <summary>
+        /// The reading of a copy: its state, the keys that stand, and the records in force.
+        /// </summary>
         private static string ReadAs(TemporaryDatabase database)
         {
             using (var reading = Store(database).Read())

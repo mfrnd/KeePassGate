@@ -23,9 +23,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests.Live
 {
     /// <summary>
-    /// What the fixtures that drive a rule from a node's dialog to the file share: the plugin's
-    /// log read for what it reports, KeePass's title and questions, the file read while KeePass
-    /// runs, and the tree a session seeds.
+    /// The helpers shared by the fixtures that drive a rule from a node's dialog to the file: the
+    /// plugin's log read for what it reports, KeePass's title and questions, the file read while
+    /// KeePass runs, and the tree a session seeds.
     /// </summary>
     /// <remarks>
     /// **Nothing here sleeps for something the plugin or KeePass reports.** A write at a dialog's
@@ -35,22 +35,31 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     internal static class LiveRules
     {
-        /// <summary>What the plugin logs once the rules changed on a node's tab are written and the database is marked.</summary>
+        /// <summary>
+        /// The text the plugin logs once the rules changed on a node's tab are written and the
+        /// database is marked.
+        /// </summary>
         public const string WrittenLine = " were written, and KeePass now has changes to save";
 
-        /// <summary>What KeePass's title holds while the database holds changes nobody has saved.</summary>
+        /// <summary>
+        /// The mark in KeePass's title while the database holds changes nobody has saved.
+        /// </summary>
         public const string UnsavedMark = "* - ";
 
-        /// <summary>How long the write at a dialog's close is waited for, by its line in the log.</summary>
+        /// <summary>
+        /// The time the write at a dialog's close is waited for, by its line in the log.
+        /// </summary>
         public static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(30);
 
-        /// <summary>How long KeePass is given to draw a change of the mark in its title.</summary>
+        /// <summary>The time KeePass is given to draw a change of the mark in its title.</summary>
         public static readonly TimeSpan TitleTimeout = TimeSpan.FromSeconds(10);
 
-        /// <summary>How long a save of the operator's, with a slow key derivation, is given to end.</summary>
+        /// <summary>
+        /// The time a save of the operator's, with a slow key derivation, is given to end.
+        /// </summary>
         public static readonly TimeSpan SaveTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>How long a window KeePass or the plugin raises is given to come up.</summary>
+        /// <summary>The time a window KeePass or the plugin raises is given to come up.</summary>
         public static readonly TimeSpan WindowTimeout = TimeSpan.FromSeconds(20);
 
         /// <summary>The pointer to the bottom right corner of the screen, out of every window's middle.</summary>
@@ -331,7 +340,10 @@ namespace KeePassGate.Host.Tests.Live
                 timeout);
         }
 
-        /// <summary>What a question of KeePass's asks: its main instruction, or every text where it shows no main instruction.</summary>
+        /// <summary>
+        /// The text of a question of KeePass's: its main instruction, or every text where it shows
+        /// no main instruction.
+        /// </summary>
         public static string Asked(AutomationElement question)
         {
             var instruction = Uia.ById(question, ControlType.Text, "MainInstruction");
@@ -425,10 +437,12 @@ namespace KeePassGate.Host.Tests.Live
     /// <summary>The plugin's own log, read for what the plugin reports, from a mark on.</summary>
     internal sealed class PluginLog
     {
-        /// <summary>How the plugin's log stamps each line, in UTC, at its start.</summary>
+        /// <summary>
+        /// The format of the stamp, in UTC, that starts each line of the plugin's log.
+        /// </summary>
         private const string StampFormat = "yyyy-MM-dd'T'HH:mm:ss.fff'Z'";
 
-        /// <summary>How many characters that stamp takes.</summary>
+        /// <summary>The number of characters that stamp takes.</summary>
         private const int StampLength = 24;
 
         private readonly ThrowawayKeePass _keePass;
@@ -438,13 +452,13 @@ namespace KeePassGate.Host.Tests.Live
             _keePass = keePass;
         }
 
-        /// <summary>Where the log stands now: what a later wait reads from.</summary>
+        /// <summary>The log's end as it stands now, from which a later wait reads.</summary>
         public int Mark
         {
             get { return _keePass.ReadPluginLog().Length; }
         }
 
-        /// <summary>What the log holds from a mark on.</summary>
+        /// <summary>The text of the log from a mark on.</summary>
         public string Since(int mark)
         {
             var log = _keePass.ReadPluginLog();
@@ -539,7 +553,9 @@ namespace KeePassGate.Host.Tests.Live
     /// </remarks>
     internal sealed class GateAsker
     {
-        /// <summary>What a node that refuses this client is answered with: there is nothing there.</summary>
+        /// <summary>
+        /// The answer for a node that refuses this client: there is nothing there.
+        /// </summary>
         public const string Refused = "refused";
 
         private readonly int _port;
@@ -577,8 +593,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// How many connections this has made, each of which the gate logs a line for, starting
-        /// `connection to `, as it serves it.
+        /// The number of connections this has made. The gate logs a line starting `connection to `
+        /// for each as it serves it.
         /// </summary>
         public int Asked { get; private set; }
 
@@ -661,7 +677,7 @@ namespace KeePassGate.Host.Tests.Live
     {
         private static readonly TimeSpan PickerTimeout = TimeSpan.FromSeconds(10);
 
-        /// <summary>How long the table is given to show what a press did.</summary>
+        /// <summary>The time the table is given to show what a press did.</summary>
         private static readonly TimeSpan ShownTimeout = TimeSpan.FromSeconds(10);
 
         private const uint Wheel = 0x0800;
@@ -869,7 +885,9 @@ namespace KeePassGate.Host.Tests.Live
         {
             private const string RowWord = "Row ";
 
-            /// <summary>What a cell of the last column holds on a line that offers its X.</summary>
+            /// <summary>
+            /// The text of a cell in the last column on a line that offers its X.
+            /// </summary>
             private const string RemoveMark = "X";
 
             private Placed(AutomationElement element, int index, string heading)
@@ -958,7 +976,7 @@ namespace KeePassGate.Host.Tests.Live
                 return value == null || value == Nothing ? string.Empty : value;
             }
 
-            /// <summary>What a cell that holds nothing answers UI automation with as its value.</summary>
+            /// <summary>The value UI automation reports for a cell that holds nothing.</summary>
             private const string Nothing = "(null)";
         }
     }

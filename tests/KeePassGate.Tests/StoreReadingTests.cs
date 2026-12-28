@@ -649,7 +649,9 @@ namespace KeePassGate.Tests
         /// <summary>The holds of each series after a first, whose median is taken.</summary>
         private const int HeldRuns = 11;
 
-        /// <summary>How many times a hold after no renewal a hold after the renewals may take.</summary>
+        /// <summary>
+        /// The most a hold after the renewals may take, as a multiple of a hold after no renewal.
+        /// </summary>
         private const double HoldsApart = 15;
 
         /// <summary>The node the rows are about.</summary>

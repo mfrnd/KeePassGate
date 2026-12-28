@@ -47,7 +47,9 @@ namespace KeePassGate.Testing
             return new Owned<T>(this, made);
         }
 
-        /// <summary>What <see cref="Own"/> made, disposed on the loop's thread with this.</summary>
+        /// <summary>
+        /// The object <see cref="Own"/> made, disposed on the loop's thread with this.
+        /// </summary>
         public sealed class Owned<T> : IDisposable
             where T : class, IDisposable
         {

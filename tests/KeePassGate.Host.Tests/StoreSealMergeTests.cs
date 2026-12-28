@@ -424,7 +424,7 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What a node directly under the root receives for the profile.</summary>
+        /// <summary>The verbs a node directly under the root receives for the profile.</summary>
         private static AclGrant Arrives(TemporaryDatabase database)
         {
             using (var reading = Store(database).Read())

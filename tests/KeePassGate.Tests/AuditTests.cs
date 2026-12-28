@@ -11,7 +11,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a decision looks like once it is written down.
+    /// The line a decision becomes once it is written down.
     /// </summary>
     /// <remarks>
     /// Half of these are about what is not in a line. A log of titles is an inventory of the
@@ -98,8 +98,8 @@ namespace KeePassGate.Tests
         public void A_question_that_did_not_arise_is_null_rather_than_missing()
         {
             // A reader that has to tell "absent" from "not applicable" will guess. An explicit null
-            // says the question did not arise; a missing member says the log was written by
-            // something else.
+            // means that the question did not arise; a missing member means that something else
+            // wrote the log.
             var line = new AuditEntry(
                 At, "d1e2f3", null, null, "getStatus", null, null, true, "nothing to decide").Line();
 
@@ -110,7 +110,7 @@ namespace KeePassGate.Tests
             Assert.That(line, Does.Not.Contain("removedProfiles"),
                 "the one member written only where it applies, which is a refusal a removed profile caused");
 
-            // And the cost of saying it that way, asserted rather than left to be discovered: this
+            // And the cost of writing it that way, asserted rather than left to be discovered: this
             // plugin's own reader refuses null, so a question that never reached a node, which is
             // every certificate the gate refused, is exactly the line it cannot read back. Nothing
             // reads the audit back, so the trade is worth making; it is not worth making by
@@ -232,9 +232,9 @@ namespace KeePassGate.Tests
     public sealed class JsonLinesAuditTests
     {
         /// <summary>
-        /// How long a test waits for the audit to write what it was handed before it reads the
-        /// file: a minute, since a wait that ends as it should costs a passing test nothing, and a
-        /// shorter wait would fail a test on a host that is merely busy.
+        /// The time a test waits for the audit to write what it was handed, before the test reads
+        /// the file: a minute, since a wait that ends as it should costs a passing test nothing,
+        /// and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
@@ -308,8 +308,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// How many lines <see cref="Full"/> queues behind the line being written, which counts
-        /// against the bound until it is written.
+        /// The number of lines <see cref="Full"/> queues behind the line being written, which
+        /// counts against the bound until it is written.
         /// </summary>
         private const int Behind = JsonLinesAudit.QueueBound - 1;
 
@@ -364,8 +364,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Decisions_are_recorded_to_a_file_that_allows_only_appending()
         {
-            // What the measurement above is for. The audit used `File.AppendAllText`, so on a file
-            // an administrator had made append only it recorded nothing at all, and said so once.
+            // This case is the reason for the measurement above. The audit used
+            // `File.AppendAllText`, so on a file an administrator had made append only it recorded
+            // nothing at all, and reported that once.
             Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
             File.WriteAllText(path, string.Empty);
@@ -395,7 +396,7 @@ namespace KeePassGate.Tests
             // A file the account can rename away is not append only, so an administrator who means
             // it takes away removing and renaming in the directory as well. Setting the file aside
             // then fails, which the audit already survived: it goes on writing past its bound, and
-            // says once that it is doing so.
+            // reports that once.
             RecordedPastItsBound(0, BackupPrivileges.AsHeld);
         }
 
@@ -512,7 +513,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What <paramref name="probe"/> answers on a thread started here.</summary>
+        /// <summary>The answer of <paramref name="probe"/> on a thread started here.</summary>
         private static bool Started(Func<bool> probe)
         {
             var answer = false;
@@ -579,10 +580,10 @@ namespace KeePassGate.Tests
         public void A_file_that_can_be_written_again_says_so_and_the_next_failure_is_reported_too()
         {
             // Not every failure lasts. A program reading the file without letting anybody write
-            // to it stops every append for exactly as long as it holds the file. Reporting only
-            // the first failure said nothing would be recorded from then on, which was false the
-            // moment it let go, and spent the only report on it: a failure after that one, a full
-            // disk or a directory taken away, went unsaid.
+            // to it stops every append for exactly as long as it holds the file. Reporting only the
+            // first failure claimed that nothing would be recorded from then on, which was false
+            // the moment the program let go, and spent the only report on it: a later failure, a
+            // full disk or a directory taken away, went unreported.
             Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
@@ -684,8 +685,8 @@ namespace KeePassGate.Tests
         public void A_file_named_by_a_relative_path_is_made_absolute_before_it_is_said()
         {
             // Left as it was set, the name was resolved against KeePass's working directory on
-            // every append, which can change while it runs, and the log line meant to say where
-            // the audit is named a bare file name.
+            // every append, which can change while it runs, and the log line meant to show where
+            // the audit is gave a bare file name.
             var was = Environment.GetEnvironmentVariable(JsonLinesAudit.AuditFileVariable);
             try
             {
@@ -714,7 +715,8 @@ namespace KeePassGate.Tests
         [Test]
         public void An_audit_keeps_what_it_records_only_where_a_file_was_named()
         {
-            // What the pace asks before it holds a client back, which it does only to protect a file.
+            // The pace asks this before it holds a client back, which it does only to protect a
+            // file.
             Assert.That(Opened(Paths.Join(_directory, "audit.jsonl"), null).Keeps, Is.True);
             Assert.That(new JsonLinesAudit(null, null).Keeps, Is.False);
         }
@@ -1100,8 +1102,8 @@ namespace KeePassGate.Tests
         {
             // An append that fails part way, which a share can do, can leave the start of its text
             // in the file. So the pass after it begins with a line break where the file ends
-            // partway through a line, and only there. What the failed append left is written here
-            // through the handle holding the file.
+            // partway through a line, and only there. The test writes the remains of the failed
+            // append through the handle holding the file.
             Directory.CreateDirectory(_directory);
             var path = Paths.Join(_directory, "audit.jsonl");
             var audit = Opened(path, null);
@@ -1326,8 +1328,9 @@ namespace KeePassGate.Tests
         public void A_line_handed_over_once_the_writer_has_ended_is_counted_lost_and_reported_once()
         {
             // The writer ends at the plugin's unload, which is also a load the plugin refused, with
-            // KeePass carrying on and a connection still able to record. What it records then has
-            // nowhere to go, so it is counted where every lost line is, and the log is told once.
+            // KeePass carrying on and a connection still able to record. A line recorded then has
+            // nowhere to go, so it is counted where every lost line is, and the loss is logged
+            // once.
             var path = Paths.Join(_directory, "audit.jsonl");
             var log = new Fakes.RecordingGateLog();
             var audit = Opened(path, log);

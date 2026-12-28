@@ -21,7 +21,7 @@ namespace KeePassGate.Host.Tests
     /// With KeePass's own serializer, because a setting it does not take is left at its default
     /// without a word, and a default that arrives shows up in the end to end tier as a modal
     /// question before any plugin loads, a command line handed to another KeePass, or a workspace
-    /// locked by a stray Escape: each of them far from here, and none of them saying why.
+    /// locked by a stray Escape: each of them far from here, and none of them giving the reason.
     /// </remarks>
     [TestFixture]
     public sealed class ThrowawayConfigurationTests

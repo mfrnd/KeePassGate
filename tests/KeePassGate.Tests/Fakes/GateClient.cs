@@ -10,7 +10,7 @@ using KeePassGate.Testing;
 
 namespace KeePassGate.Tests.Fakes
 {
-    /// <summary>What came back, or why nothing did.</summary>
+    /// <summary>The gate's reply, or the reason none came back.</summary>
     internal sealed class GateReply
     {
         public bool Connected { get; set; }
@@ -24,7 +24,7 @@ namespace KeePassGate.Tests.Fakes
 
         public string Raw { get; set; }
 
-        /// <summary>Why it went wrong, for a failure message worth reading.</summary>
+        /// <summary>The reason it went wrong, for a failure message worth reading.</summary>
         public string Failure { get; set; }
 
         /// <summary>The certificate the server presented, which is how a test checks SNI selection.</summary>
@@ -89,7 +89,9 @@ namespace KeePassGate.Tests.Fakes
         /// Connects over TLS 1.3, writes the request at the pace asked for, and reads what came
         /// back, or why nothing did.
         /// </summary>
-        /// <param name="promptly">How many bytes from the start go at once, before the gap applies.</param>
+        /// <param name="promptly">
+        /// The number of bytes from the start that go at once, before the gap applies.
+        /// </param>
         private static GateReply Send(
             int port, string serverName, X509Certificate2 certificate, byte[] request, TimeSpan gap, int promptly)
         {
@@ -116,8 +118,8 @@ namespace KeePassGate.Tests.Fakes
                         delegate(object sender, X509Certificate presented, X509Chain chain, SslPolicyErrors errors)
                         {
                             // A client with no anchor in any machine store always sees errors here.
-                            // What it does about that is the client library's business, and this
-                            // one only records what it was shown.
+                            // The client library decides what to do about them, and this client
+                            // only records the certificate it was shown.
                             if (presented != null)
                             {
                                 reply.ServerCertificate = new X509Certificate2(presented);

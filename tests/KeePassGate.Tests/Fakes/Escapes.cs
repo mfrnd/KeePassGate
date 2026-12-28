@@ -21,10 +21,10 @@ namespace KeePassGate.Tests.Fakes
     /// </remarks>
     public sealed class Escapes
     {
-        /// <summary>What WinForms caught in the window procedure and handed on.</summary>
+        /// <summary>The exception WinForms caught in the window procedure and handed on.</summary>
         public Exception Unhandled { get; private set; }
 
-        /// <summary>What came straight out of the message pump instead.</summary>
+        /// <summary>The exception that came straight out of the message pump instead.</summary>
         public Exception Loose { get; private set; }
 
         /// <summary>

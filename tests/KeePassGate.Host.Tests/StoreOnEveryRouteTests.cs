@@ -57,7 +57,7 @@ namespace KeePassGate.Host.Tests
     public sealed class StoreOnEveryRouteTests
     {
         /// <summary>
-        /// How each declared operation names a node, by operation: the one list of these cases,
+        /// The way each declared operation names a node, by operation: the one list of these cases,
         /// which `STORE.md` §633 points to.
         /// </summary>
         private static readonly IReadOnlyDictionary<string, Names> Cases = new Dictionary<string, Names>(StringComparer.Ordinal)
@@ -403,7 +403,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How an operation names a node, read off the operation itself, or
+        /// The way an operation names a node, read off the operation itself, or
         /// <see cref="Names.Unknown"/> for a way this test does not know how to drive.
         /// </summary>
         private static Names Shape(SpecOperation operation)

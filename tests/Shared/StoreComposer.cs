@@ -13,10 +13,10 @@ namespace KeePassGate.Testing
     /// <remarks>
     /// **Composed here rather than by the plugin**, so that the reading is never held to a record
     /// only its own code could have made: two halves written on one side could agree on a form
-    /// nobody measured. What holds this composer to the measured code is `StoreFormatTests`, whose
-    /// vectors are the probe's own output, made by
-    /// `spikes/storage/probes/store-as-a-whole/vectors.py` on `spikes/storage-survival`, committed
-    /// there at `05c8cc64`, from `probe/store.py` beside it.
+    /// nobody measured. `StoreFormatTests` holds this composer to the measured code, with vectors
+    /// that are the probe's own output, made by `spikes/storage/probes/store-as-a-whole/vectors.py`
+    /// on `spikes/storage-survival`, committed there at `05c8cc64`, from `probe/store.py` beside
+    /// it.
     ///
     /// **Without a member `v`**, which the product writes nowhere, `STORE.md` §607, and every
     /// content's members sorted by name, as the measured code wrote them, with a nonce drawn at
@@ -297,7 +297,8 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// How many of these keys a reading found, told by their names, which outlast the keys.
+        /// The number of these keys a reading found, matched by their names, which outlast the
+        /// keys.
         /// </summary>
         internal static int Found(this Store.StoreReading reading, params byte[][] keys)
         {

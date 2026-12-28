@@ -47,8 +47,8 @@ namespace KeePassGate.Host.Tests.Live
     /// **Regenerate at one hundred per cent display scaling.** Nothing here declares itself
     /// aware of anything else, so the rectangle UI automation reports is in real pixels while
     /// the copy off the screen is of a surface Windows has scaled: the two disagree by whatever
-    /// the scaling is, and every picture comes out cropped wrong. The failure is loud rather
-    /// than quiet, since the first image already says it. Finding out still costs a run.
+    /// the scaling is, and every picture comes out cropped wrong. The failure is loud rather than
+    /// quiet, since the first image already shows it. Finding out still costs a run.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -57,10 +57,13 @@ namespace KeePassGate.Host.Tests.Live
     [NonParallelizable]
     public sealed partial class DocumentationScreenshots
     {
-        /// <summary>What the client is called while it pairs, and therefore in two of the images.</summary>
+        /// <summary>The client's name while it pairs, and therefore in two of the images.</summary>
         private const string ClientName = "agent-invented";
 
-        /// <summary>What the operator approves it for, and what the rules below then grant.</summary>
+        /// <summary>
+        /// The profile the operator approves the client for, which the rules below then grant
+        /// access.
+        /// </summary>
         private const string Profile = "reader";
 
         /// <summary>
@@ -223,7 +226,7 @@ namespace KeePassGate.Host.Tests.Live
             // authority, so nothing is ever served for it and nothing is asked of it over the wire.
             WaitUntilListening(driver, 0);
 
-            // The plugin's own window first, because it is what an operator opens first: it says
+            // The plugin's own window first, because it is what an operator opens first: it shows
             // what is loaded and whether anything is listening, before any database is involved.
             var status = driver.OpenStatusWindow();
             Assert.That(status, Is.Not.Null, "the Tools menu opened nothing. " + driver.Diagnostics);
@@ -954,10 +957,10 @@ namespace KeePassGate.Host.Tests.Live
         /// page describes two copies synchronized, so that is what is photographed.
         ///
         /// **This copy's authority is selected before the shutter**, since the dialog opens with
-        /// none selected, and because it is the one with two clients: one the audit remembers and one it does
-        /// not, which are the two things its last column says. The focus is left on the list of
-        /// authorities, where it rests when the dialog opens, rather than on the box of the full
-        /// fingerprint below it, where a caret would blink.
+        /// none selected, and because it is the one with two clients: one the audit remembers and
+        /// one it does not, which are the two things its last column shows. The focus is left on
+        /// the list of authorities, where it rests when the dialog opens, rather than on the box of
+        /// the full fingerprint below it, where a caret would blink.
         ///
         /// **Canceled rather than answered**, because the picture is of the question and nothing
         /// after it needs an answer.
@@ -985,7 +988,7 @@ namespace KeePassGate.Host.Tests.Live
             keePass.SeedLastRequest(SeededCopies.Agent(), ours, SeededCopies.AgentLastRequest);
 
             // Counted before this KeePass starts rather than written down, because how often an
-            // earlier session said so is that session's business.
+            // earlier session logged the line is that session's business.
             var log = keePass.ReadPluginLog();
             var driver = KeePassDriver.Start(keePass);
             WaitUntilServing(driver, Occurrences(log, ListeningLine), Occurrences(log, ServingLine));
@@ -1010,7 +1013,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_entry_picture_shows_an_inherited_rule_rather_than_its_own()
         {
-            // What the entry page is worth showing at all: a rule made on the group above, seen
+            // The entry page is worth showing because it shows a rule made on the group above, seen
             // from an entry that does not carry one. If the rule had landed on the entry the
             // picture would teach the reader the opposite of how this works.
             Assert.That(_ruleOnTheRoot.Profiles, Is.Not.Empty,
@@ -1096,9 +1099,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// **Opened at the last moment, from inside the wait for the shutter**, rather than before
-        /// the capture begins. What the capture does first, bringing the dialog forward and parking
-        /// the pointer, is what an open menu might not survive, and the open menu is what the
-        /// picture is of. By the time this runs the backdrop is already behind the dialog.
+        /// the capture begins. The capture first brings the dialog forward and parks the pointer,
+        /// which an open menu might not survive, and the open menu is what the picture is of. By
+        /// the time this runs the backdrop is already behind the dialog.
         ///
         /// **Opened with the pointer, and the pointer parked clear again**, so that nothing on the
         /// menu is highlighted and the button is not drawn hovered: what the picture shows is the
@@ -1196,52 +1199,54 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// The plugin is loaded and its gate is up. All a session gets whose database has no
-        /// authority: nothing is served for one, so there is no later line to wait for.
+        /// Waits until the plugin is loaded and its gate is up. A session whose database has no
+        /// authority gets no further: nothing is served for it, so there is no later line to wait
+        /// for.
         /// </summary>
         /// <param name="already">
-        /// How many times the plugin has said it already, in an earlier session of this same
-        /// KeePass. The log is opened for append and the port does not change, so asking whether
-        /// the line is present answers yes on the first poll after a restart and proves nothing
-        /// about the gate that has just started. Every KeePass this fixture starts after the first
-        /// is such a restart, over the same log.
+        /// The number of times the plugin has logged the line already, in an earlier session of
+        /// this same KeePass. The log is opened for append and the port does not change, so asking
+        /// whether the line is present answers yes on the first poll after a restart and proves
+        /// nothing about the gate that has just started. Every KeePass this fixture starts after
+        /// the first is such a restart, over the same log.
         /// </param>
         private void WaitUntilListening(KeePassDriver driver, int already)
         {
             WaitForLog(driver, ListeningLine, already, "The plugin never reported a listening gate.");
         }
 
-        /// <summary>What the plugin logs once its gate is up on this session's port.</summary>
+        /// <summary>The line the plugin logs once its gate is up on this session's port.</summary>
         private string ListeningLine
         {
             get { return "listening on 127.0.0.1:" + _session.KeePass.Port; }
         }
 
-        /// <summary>What it logs once the database KeePass opened is served.</summary>
+        /// <summary>The line it logs once the database KeePass opened is served.</summary>
         private const string ServingLine = "serving a database with authority";
 
         /// <summary>
-        /// Ready is the database being served, not the socket being open.
+        /// Waits until the database is served, not merely until the socket is open.
         /// </summary>
         /// <remarks>
         /// The listener starts inside the plugin's `Initialize`, and KeePass opens the database it
         /// was given on its command line only once its plugins are initialized. Until it does,
         /// there is no target: the tab has no authority to describe, and a connection resolves no
         /// name and is dropped before any TLS answer, which is the gate being fail-closed and is
-        /// correct. `serving a database with authority` is written when the target is built, which
-        /// the unlock that opening is does, so it is the moment both of those become true. The
-        /// pairing below sends on it, and every picture from here on is of a page that read the
-        /// database.
+        /// correct. `serving a database with authority` is written when the target is built.
+        /// Opening the database is an unlock, and the unlock builds the target, so that line marks
+        /// the moment both of those become true. The pairing below sends on it, and every picture
+        /// from here on is of a page that read the database.
         ///
         /// Both lines, in that order, because the serving line on its own would not tell a gate
         /// that never started from one that started and has nothing to serve yet.
         /// </remarks>
         /// <param name="listened">
-        /// How many times an earlier session of this same KeePass has reported a listening gate.
+        /// The number of times an earlier session of this same KeePass has reported a listening
+        /// gate.
         /// </param>
         /// <param name="served">
-        /// The same count for the serving line, which runs one behind: the first session's
-        /// database has no authority yet, so that session is never served and never says so.
+        /// The same count for the serving line, which runs one behind: the first session's database
+        /// has no authority yet, so that session is never served and never logs the line.
         /// </param>
         private void WaitUntilServing(KeePassDriver driver, int listened, int served)
         {

@@ -545,9 +545,10 @@ namespace KeePassGate.Tests
         [Test]
         public void The_factory_the_plugin_builds_cannot_be_given_no_audit()
         {
-            // A factory given none wrote nothing down and said nothing, so whether the operator's
-            // revocations reached the file was one argument in the wiring that nothing read. The
-            // plugin's own load builds it with this constructor, so a null there stops the load.
+            // A factory given no audit wrote nothing down and gave no sign of it, so whether the
+            // operator's revocations reached the file depended on one argument in the wiring that
+            // nothing read. The plugin's own load builds it with this constructor, so a null there
+            // stops the load.
             Assert.Throws<ArgumentNullException>(() => new AuthorityPanelFactory(
                 new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, null, new SessionRefusals(), new ApprovalBook()));
         }

@@ -13,7 +13,7 @@ namespace KeePassGate.Tests
     /// <remarks>
     /// An invitation never reaches the database, so the buffer the rest of the tab writes into
     /// cannot hold it back, and Cancel used to leave a copied code good for its whole lifetime.
-    /// What these settle is that Cancel takes back exactly what was made on that dialog, that OK
+    /// These tests settle that Cancel takes back exactly what was made on that dialog, that OK
     /// keeps it, and that a code somebody already used stays used.
     /// </remarks>
     [TestFixture]

@@ -18,8 +18,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What the vault does when a node's tag cannot be taken, and with an attachment kept
-    /// through another plugin's cipher, against a real database while that cipher stands.
+    /// The vault's behavior when a node's tag cannot be taken, and with an attachment kept through
+    /// another plugin's cipher, against a real database while that cipher stands.
     /// </summary>
     /// <remarks>
     /// **The hook is KeePass's own**, `ProtectedBinary.ExtCrypt`, which another plugin can set.
@@ -32,10 +32,10 @@ namespace KeePassGate.Host.Tests
     /// in place and nothing of it goes through the hook.
     ///
     /// **The hook can also be told to refuse**, which stands for a decryption or an encryption
-    /// failing once: memory protection refusing, or an allocation running out. What goes
-    /// through it of the gate's own is a read of an attachment kept through it, and the
-    /// digest a tag keeps for a protected attachment, kept in a container of KeePass's and so
-    /// through whatever cipher stands.
+    /// failing once: memory protection refusing, or an allocation running out. Two things of the
+    /// gate's own go through it: a read of an attachment kept through it, and the digest a tag
+    /// keeps for a protected attachment, kept in a container of KeePass's and so through whatever
+    /// cipher stands.
     ///
     /// It is a static of KeePass's, so <see cref="TearDown"/> takes it away again once the
     /// database that holds such attachments is gone.
@@ -289,12 +289,12 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_attachment_KeePass_came_to_keep_another_way_since_its_digest_was_kept_is_served_as_it_was()
         {
-            // KeePass keeps a protected attachment through whatever cipher stands when it last
-            // read the attachment itself: `ReadData` decrypts the buffer and encrypts it again,
-            // and a save reads every attachment. So an attachment the gate read in place, and
-            // digested, can be an attachment the gate reads through KeePass by the time it is
-            // asked for. What it holds is what it held, so it is served under the tag it was
-            // served under, holding the bytes it held.
+            // KeePass keeps a protected attachment through whatever cipher stands when it last read
+            // the attachment itself: `ReadData` decrypts the buffer and encrypts it again, and a
+            // save reads every attachment. So an attachment the gate read in place, and digested,
+            // can be an attachment the gate reads through KeePass by the time it is asked for. Its
+            // content is the same, so it is served under the tag it had before, with the bytes it
+            // had before.
             Granting(("agent", "RLA"));
             var path = "/entries/" + Uuid(_entry) + "/attachments/notes.txt";
             var before = Asked("GET", path, "agent");
@@ -364,7 +364,7 @@ namespace KeePassGate.Host.Tests
 
         /// <summary>A save, with the hook refusing nothing while the file is written.</summary>
         /// <remarks>
-        /// What is asked here is the tag, and a save reads every attachment the database holds,
+        /// These tests ask about the tag, and a save reads every attachment the database holds,
         /// history included, so a decryption refused there would fail the save rather than the tag.
         /// </remarks>
         private void Save(PwDatabase database)

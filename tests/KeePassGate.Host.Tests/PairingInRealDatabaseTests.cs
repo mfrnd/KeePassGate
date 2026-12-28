@@ -240,9 +240,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_record_that_lands_is_announced_once_it_is_on_the_disk()
         {
-            // What the clients page listens to. The moment worth announcing is this one and not
-            // the write before it: a record put in the database and not saved is taken back out
-            // again, and a page told about that would list a client the next request refuses.
+            // The clients page listens to this announcement. The moment worth announcing is this
+            // one and not the write before it: a record put in the database and not saved is taken
+            // back out again, and a page told about that would list a client the next request
+            // refuses.
             var announced = 0;
             var writer = new DatabaseWriter(
                 CurrentThread.Instance, Save, null, () => announced++, _dialogs, _log);
@@ -677,8 +678,8 @@ namespace KeePassGate.Host.Tests
         public void A_record_taken_back_out_redraws_the_title_bar_alone()
         {
             // A save that failed ended in `UpdateUIState` with the record still in, so the title
-            // bar says the database has something to save; the record then goes back out and the
-            // flag with it. What is left wrong on screen is that mark, and nothing else.
+            // bar shows that the database has something to save; the record then goes back out and
+            // the flag with it. That mark is left wrong on screen, and nothing else.
             _database.Database.Modified = false;
 
             var redraws = 0;
@@ -748,8 +749,8 @@ namespace KeePassGate.Host.Tests
             // would go out and the record would not be there for anybody to see or to revoke.
             using (var certificate = IssueClient())
             {
-                // After the certificate, so that nothing issuing did is what this is measuring:
-                // the file is written and the database says it has nothing unsaved.
+                // After the certificate, so that this measures nothing that issuing did: the file
+                // is written and the database is marked as having nothing unsaved.
                 _database.Save();
                 var theCopyAsItWas = System.IO.File.ReadAllBytes(_database.Path);
 
@@ -1041,9 +1042,8 @@ namespace KeePassGate.Host.Tests
         public void A_database_that_closed_while_the_record_waited_is_not_called_busy()
         {
             // The same database closing on KeePass's thread ahead of the marshaled write. The
-            // pairing is abandoned either way, and what the log says it might have been worth is
-            // the difference: a database that has gone is not one that would have worked a moment
-            // later.
+            // pairing is abandoned either way, and the difference is what the log makes of it: a
+            // database that has gone is not one that would have worked a moment later.
             var writer = new DatabaseWriter(new ClosesFirst(_database.Database), Save, null, _dialogs, _log);
 
             using (var certificate = IssueClient())
@@ -1845,12 +1845,12 @@ namespace KeePassGate.Host.Tests
                    + (Snapshot() == snapshot ? "unchanged" : "changed");
         }
 
-        /// <summary>What stands as a dialog comes up with nothing written, saved or spent.</summary>
+        /// <summary>The state as a dialog comes up with nothing written, saved or spent.</summary>
         private const string NothingWritten = "0 saved, 1 outstanding, unchanged";
 
         /// <summary>
-        /// What the real form opens with for this request, every row with whether it is checked and
-        /// then the lifetime chosen, noted here, and the approval of exactly that.
+        /// Notes what the real form opens with for this request, every row with whether it is
+        /// checked and then the lifetime chosen, and answers with the approval of exactly that.
         /// </summary>
         private static PairingApproval OpenedAndApproved(PairingRequest request, List<string> opened)
         {
@@ -2085,8 +2085,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What the real form shows for this request: every label, every row, and the text each
-        /// row's box is read out by, which carries the tip of the row's state.
+        /// The texts the real form shows for this request: every label, every row, and the text
+        /// each row's box is read out by, which carries the tip of the row's state.
         /// </summary>
         private static string Shown(PairingRequest request)
         {
@@ -2117,7 +2117,9 @@ namespace KeePassGate.Host.Tests
         private const string RegainedCause =
             "a client regains an approved profile, and the dialog did not show that client regaining that profile";
 
-        /// <summary>What the log reads of an approval given again over a reading whose rows read as before.</summary>
+        /// <summary>
+        /// The log's words for an approval given again over a reading whose rows read as before.
+        /// </summary>
         private const string WrittenAsBefore = "so it is written without the dialog again";
 
         private const string AsRecordAndItem = "as a record and its item";
@@ -2500,8 +2502,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What a stale copy merged in after a revocation leaves: the admission back in the tree
-        /// beside the revocation that refuses it, answering with its admission key.
+        /// Plants what a stale copy merged in after a revocation leaves: the admission back in the
+        /// tree beside the revocation that refuses it, answering with its admission key.
         /// </summary>
         private string PlantCameBackAdmission()
         {
@@ -2519,8 +2521,8 @@ namespace KeePassGate.Host.Tests
         /// </summary>
         /// <remarks>
         /// From an authority of its own made a week ago, because nothing can be issued from before
-        /// its authority began and this database's was made a moment ago. Whose authority it is
-        /// does not matter here, where its dates are what refuse it.
+        /// its authority began and this database's was made a moment ago. It does not matter here
+        /// whose authority it is, since the certificate's own dates are what refuse it.
         /// </remarks>
         private string PlantExpiredAdmission()
         {

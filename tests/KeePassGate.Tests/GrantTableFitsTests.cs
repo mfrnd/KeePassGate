@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the grant table has to fit, measured on a table that has actually been laid out.
+    /// The content the grant table has to fit, measured on a table that has actually been laid out.
     /// </summary>
     /// <remarks>
     /// Its own fixture, and shown, because a `DataGridView` with no window handle never sizes
@@ -88,9 +88,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_permissions_column_measures_rather_than_being_written_down()
         {
-            // What makes the heading fit at every scaling is that the column is sized to what is
-            // in it, the heading counted among it. A width or a floor in pixels is a width for the
-            // display somebody had open when they wrote it.
+            // The heading fits at every scaling because the column is sized to what is in it, the
+            // heading included. A width or a floor in pixels is a width for the display somebody
+            // had open when they wrote it.
             using (var form = OffScreenForm.New())
             using (var panel = Table())
             {
@@ -267,7 +267,7 @@ namespace KeePassGate.Tests
             return grid.Controls.OfType<HScrollBar>().Any(bar => bar.Visible);
         }
 
-        /// <summary>What this column's heading needs, which is what the grid says it needs.</summary>
+        /// <summary>The width this column's heading needs, as the grid reports it.</summary>
         private static int Needs(DataGridViewColumn column)
         {
             return column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.ColumnHeader, true);
@@ -294,7 +294,9 @@ namespace KeePassGate.Tests
             return tallest;
         }
 
-        /// <summary>What a heading is drawn in, which is the grid's own font unless one is set.</summary>
+        /// <summary>
+        /// The font a heading is drawn in, which is the grid's own unless one is set.
+        /// </summary>
         private static Font Heading(DataGridView grid)
         {
             return grid.ColumnHeadersDefaultCellStyle.Font ?? grid.Font;
@@ -365,8 +367,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// How far a mask of every letter in bold reaches when drawn as the table draws a mask:
-        /// each letter where the ordinary weight puts the letter, the right edge of the furthest.
+        /// The right edge of the furthest letter when a mask of every letter in bold is drawn as
+        /// the table draws a mask, each letter where the ordinary weight puts it.
         /// </summary>
         internal static int BoldReach(Font regular)
         {

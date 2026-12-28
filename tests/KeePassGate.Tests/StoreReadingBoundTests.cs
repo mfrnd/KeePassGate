@@ -10,8 +10,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a reading costs in the number of store keys a file brings, and what it answers past
-    /// the ceiling on them, `StoreFormat.MaxKeys`.
+    /// The cost of a reading in the number of store keys a file brings, and its answer past the
+    /// ceiling on them, `StoreFormat.MaxKeys`.
     /// </summary>
     /// <remarks>
     /// Anybody can make a file whose entries each pass under a key of their own, since a key is

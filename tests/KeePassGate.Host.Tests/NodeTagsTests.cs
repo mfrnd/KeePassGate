@@ -455,8 +455,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_view_whose_sight_does_not_read_has_no_tag_and_nothing_read_reaches_into_it()
         {
-            // Who is handed a tag is decided by the view: a sight without `read` has none, and
-            // is built reaching nothing `read` opens, whatever it was handed.
+            // The view decides who is handed a tag: a sight without `read` has none, and is built
+            // reaching nothing `read` opens, whatever it was handed.
             var blind = new VaultSight(false, true, VaultAttachmentSight.Read);
             Assert.That(blind.Reads, Is.False);
             Assert.That(blind.Protected, Is.False);
@@ -648,9 +648,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_digest_is_taken_once_for_as_long_as_KeePass_keeps_the_string()
         {
-            // What the digests are kept for: the first digest of a protected value copies the
-            // value out to read it, and a digest of the same string after it reads nothing.
-            // Counted in what each call allocates, since nothing else shows a value being read.
+            // The digests are kept for this: the first digest of a protected value copies the value
+            // out to read it, and a digest of the same string after it reads nothing. Counted in
+            // what each call allocates, since nothing else shows a value being read.
             const int Characters = 1000000;
             var value = new ProtectedString(true, Encoding.UTF8.GetBytes(new string('k', Characters)));
 
@@ -1394,7 +1394,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(write.Ok, Is.True, write.Reason);
             Assert.That(write.Tag, Is.EqualTo(GroupTag()));
 
-            // An empty one, since a group holding something is a `409` whatever the tag says.
+            // An empty group, since a group holding something is a `409` whatever the tag.
             var empty = new PwGroup(true, true, "Empty", PwIcon.Folder);
             _database.RootGroup.AddGroup(empty, true);
             var emptied = Asking(_vault.GroupTag(Uuid(empty)));
@@ -1439,7 +1439,10 @@ namespace KeePassGate.Host.Tests
                 null);
         }
 
-        /// <summary>A write made only while the node holds what this tag says, answering the tag it leaves.</summary>
+        /// <summary>
+        /// A write made only while the node holds what this tag stands for, answering the tag it
+        /// leaves.
+        /// </summary>
         private static VaultAsking Asking(string tag)
         {
             return VaultAskings.Tagged(VaultPrecondition.Read("\"" + tag + "\""), true);
@@ -1462,8 +1465,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What hands a view built by hand the digest of a value, as the store hands a view the
-        /// digest it keeps: a copy each time, for the tag to overwrite.
+        /// Hands a view built by hand the digest of a value, as the store hands a view the digest
+        /// it keeps: a copy each time, for the tag to overwrite.
         /// </summary>
         private static Func<byte[]> Digesting(string value)
         {
@@ -1477,8 +1480,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What NodeTags keeps for a string or an attachment it has digested, read off its own
-        /// table by the names the table and its members have, or a failure naming which went.
+        /// The object NodeTags keeps for a string or an attachment it has digested, read off its
+        /// own table by the names the table and its members have, or a failure naming which went.
         /// </summary>
         private static object Kept(object value)
         {

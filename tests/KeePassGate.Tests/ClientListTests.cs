@@ -243,8 +243,8 @@ namespace KeePassGate.Tests
         public void A_redraw_from_the_database_puts_the_last_press_line_away()
         {
             // A renewal landing while the page is open redraws it; the line from the last press
-            // used to stay, so a client could be listed under one saying it could not reach the
-            // database.
+            // used to stay, so a client could be listed under a line claiming that it could not
+            // reach the database.
             var record = Record("agent-fictitious", "ops");
 
             using (var list = ListOf(Refuses, record, Record("agent-invented", "ops")))
@@ -421,8 +421,8 @@ namespace KeePassGate.Tests
             {
                 list.Fill(new AdmissionListing(Array.Empty<AdmissionRecord>(), false), null, null);
 
-                // The grid is empty either way. What must not happen is the sentence under it
-                // telling the operator that nobody has access, when nobody could be counted.
+                // The grid is empty either way. The sentence under it must not tell the operator
+                // that nobody has access when nobody could be counted.
                 Assert.That(list.Clients, Is.Empty);
                 Assert.That(NoteOn(list), Is.EqualTo(ClientList.UnreadableText));
                 Assert.That(NoteOn(list), Is.Not.EqualTo(ClientList.NobodyText));
@@ -473,9 +473,9 @@ namespace KeePassGate.Tests
         public void The_last_moment_of_a_certificate_is_not_called_expired_yet()
         {
             // The gate serves a certificate up to and including its `notAfter` and refuses it
-            // afterwards, so a list saying `expired` one second early reports access as gone
-            // while the gate is still handing it out. That is a disagreement an operator can see
-            // and cannot explain, and it is the one `CertificateValidity` was written to end.
+            // afterwards, so a list showing `expired` one second early reports access as gone while
+            // the gate is still handing it out. That is a disagreement an operator can see and
+            // cannot explain, and it is the disagreement `CertificateValidity` was written to end.
             var record = Record("agent-fictitious", "ops");
 
             DateTimeOffset notAfter;
@@ -499,8 +499,8 @@ namespace KeePassGate.Tests
         {
             // The gate pins the anchor before it looks at the usage, the dates or the record
             // itself, so a certificate chaining somewhere else is refused whatever its own dates
-            // say. The row carried a date in the future anyway, which reads as a client that
-            // works until then: a page promising access nobody has.
+            // are. The row carried a date in the future anyway, which reads as a client that works
+            // until then: a page promising access nobody has.
             var record = Record("agent-fictitious", "ops");
 
             using (var list = new ClientList(Allows, Allows, Allows))
@@ -529,8 +529,8 @@ namespace KeePassGate.Tests
         public void An_admission_naming_an_authority_that_is_not_served_says_so_where_a_date_would_be()
         {
             // `STORE.md` §615: an admission whose `issuer` is not the authority served admits
-            // nobody, whatever its certificate chains to. What the listing judges is what the row
-            // shows, so the certificate's date is not shown as a client that works until then.
+            // nobody, whatever its certificate chains to. The row shows the listing's judgment, so
+            // the certificate's date does not appear there as if the client worked until then.
             var record = Record("agent-fictitious", "ops");
             var listing = new AdmissionListing(
                 new[] { record },
@@ -750,8 +750,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_list_of_records_that_will_not_read_is_not_called_empty()
         {
-            // Nobody is admitted by such a record, and a sentence under its row saying nobody ever
-            // was would contradict the row it sits under.
+            // Nobody is admitted by such a record, and a sentence under its row claiming that
+            // nobody ever was would contradict the row.
             using (var list = new ClientList(Allows, Allows, Allows))
             {
                 list.Fill(
@@ -771,8 +771,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Removed_clients_a_merge_brought_back_are_counted_under_the_list_rather_than_listed()
         {
-            // A stale copy merged in brings a record back and the revocation beside it refuses
-            // it. A row would read as a client, which is a page promising access nobody has; saying
+            // A stale copy merged in brings a record back and the revocation beside it refuses it.
+            // A row would read as a client, which is a page promising access nobody has; showing
             // nothing would hide that an old copy was merged in. So it is one line, until the next
             // write this plugin makes takes the records away.
             var client = Record("agent-fictitious", "ops");
@@ -818,8 +818,8 @@ namespace KeePassGate.Tests
             using (var form = Fakes.OffScreenForm.New())
             using (var list = new ClientList(Allows, Allows, Allows))
             {
-                // The gesture's line is up from the start on an empty list, which says nobody is
-                // admitted; with a client on it the line waits for a gesture.
+                // The gesture's line is up from the start on an empty list, where it states that
+                // nobody is admitted; with a client on it the line waits for a gesture.
                 var listing = mergeFirst
                     ? Listings.Of(gestureFirst ? Array.Empty<AdmissionRecord>() : new[] { client }, 2, true)
                     : new AdmissionListing(Array.Empty<AdmissionRecord>(), true);
@@ -1088,7 +1088,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a row's tooltip holds, without the marks: the name, the answer, if any, the
+        /// The text of a row's tooltip, without the marks: the name, the answer, if any, the
         /// profiles, none of them removed, and the two keys.
         /// </summary>
         private static string Keys(string answer, AdmissionRecord record)
@@ -1262,7 +1262,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What one row counts of the profiles its certificate holds, read off the grid.</summary>
+        /// <summary>
+        /// The count one row shows of the profiles its certificate holds, read off the grid.
+        /// </summary>
         private static string Counted(ClientList list, int row)
         {
             var grid = ControlTree.FindByName<DataGridView>(list, ClientList.ListName);
@@ -1272,7 +1274,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What one row says about how long it reaches this database, read off the grid.
+        /// The text one row shows for how long it reaches this database, read off the grid.
         /// </summary>
         /// <remarks>
         /// By index, because the column is one of the two the grid shares its width between and
@@ -1284,13 +1286,15 @@ namespace KeePassGate.Tests
             return Cell(list, row, 3);
         }
 
-        /// <summary>What one cell says, read off the grid.</summary>
+        /// <summary>The text one cell shows, read off the grid.</summary>
         private static string Cell(ClientList list, int row, int column)
         {
             return Convert.ToString(Grid(list).Rows[row].Cells[column].Value, CultureInfo.InvariantCulture);
         }
 
-        /// <summary>How many rows the grid holds, which is what the operator counts.</summary>
+        /// <summary>
+        /// The number of rows the grid holds, which is the number the operator counts.
+        /// </summary>
         private static int Rows(ClientList list)
         {
             return Grid(list).Rows.Count;

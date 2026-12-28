@@ -513,8 +513,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a plan comes to: refused and why, or what it adds, each record by what it holds
-        /// but the random member every content holds, what it deletes and what it sets back.
+        /// A plan as text: refused and why, or what it adds, deletes and sets back. A record it
+        /// adds is given by what it holds, apart from the random member every content holds.
         /// </summary>
         private static string Planned(StoreWrite write)
         {

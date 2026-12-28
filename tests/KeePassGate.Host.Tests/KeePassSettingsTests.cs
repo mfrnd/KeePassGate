@@ -55,7 +55,7 @@ namespace KeePassGate.Host.Tests
         public void A_port_saved_is_written_to_the_file_then_and_there()
         {
             // K003: the dictionary is memory until KeePass writes its configuration, which it did
-            // only at an ordinary exit, so a KeePass killed after the window said "Saved" started
+            // only at an ordinary exit, so a KeePass killed after the window showed "Saved" started
             // on the old port. Written as KeePass's own Options dialog writes it when accepted.
             var settings = Writing(true);
 

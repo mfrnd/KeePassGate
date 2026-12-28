@@ -30,18 +30,18 @@ namespace KeePassGate.Tests
     /// are `AuthorityService`'s, and a pairing, a renewal and a revocation are `AdmissionActs`'s,
     /// each written as the store writes an act: a certificate is issued for each of the model's
     /// clients, a pairing admits it under the authority served, a renewal admits a further
-    /// certificate under the same client key, and a revocation names that client key. The
-    /// admission the model's start holds is put into the store beside the product's Create, so
-    /// the records of kind `client` are compared like every other kind: what each write deletes of
-    /// them because a revocation or a retirement refuses them, `STORE.md` §627, and what stays. Not
-    /// compared are the versions of the root's rows the model's start holds, a kind these
-    /// sequences do not write, where the product's start holds the version record a Create writes,
-    /// so neither the model's items `version` nor the product's item `format` are counted among a
-    /// summary entry's items; nor are the names outside the sequence
-    /// of names, since the model's pairing writes no addition for a name it approves and the
-    /// product's does, `STORE.md` §627. The sequence of names compares both kinds of a name.
-    /// Where the model writes otherwise than `STORE.md` fixes, as a renewal's admission without
-    /// `from`, the shape is the same and the members are left to the product's own tests.
+    /// certificate under the same client key, and a revocation names that client key. The admission
+    /// the model's start holds is put into the store beside the product's Create, so the records of
+    /// kind `client` are compared like every other kind: what each write deletes of them because a
+    /// revocation or a retirement refuses them, `STORE.md` §627, and what stays. Two things are not
+    /// compared. The model's start holds versions of the root's rows, a kind these sequences do not
+    /// write, where the product's start holds the version record a Create writes, so neither the
+    /// model's items `version` nor the product's item `format` are counted among a summary entry's
+    /// items. Names are not compared outside the sequence of names, since the model's pairing
+    /// writes no addition for a name it approves and the product's does, `STORE.md` §627. The
+    /// sequence of names compares both kinds of a name. When the model writes something other than
+    /// `STORE.md` fixes, as a renewal's admission without `from`, the shape is the same and the
+    /// members are left to the product's own tests.
     ///
     /// **The sequences of rules are played through the acts of an OK** on a node's dialog,
     /// `RuleActs`, each press over the rules the copy holds as the model composes every act at its
@@ -1019,7 +1019,9 @@ namespace KeePassGate.Tests
             return new KeePassGate.Acl.RowChange(KeePassGate.Acl.RowChangeKind.RemoveVersions, profile, null, new[] { version.Id }, shown, below);
         }
 
-        /// <summary>What the model's copy answered before this step: its last step's answer, or the start's.</summary>
+        /// <summary>
+        /// The answer of the model's copy before this step: its last step's answer, or the start's.
+        /// </summary>
         private static JToken PreviousAnswer(JToken step)
         {
             var steps = (JArray)step.Parent;
@@ -1062,8 +1064,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What arrives at the node for each profile in the model's copy before the step: what the
-        /// node's parent gives, and nothing above the root.
+        /// The verbs that arrive at the node for each profile in the model's copy before the step:
+        /// those the node's parent gives, and nothing above the root.
         /// </summary>
         private static Dictionary<string, KeePassGate.Acl.AclGrant> Arriving(JObject sequence, JObject gives, string node)
         {
@@ -1149,9 +1151,10 @@ namespace KeePassGate.Tests
                 var added = after.Deletions.Where(hex => !before.Deletions.Contains(hex)).ToList();
                 var modelAdded = ((JArray)step["deletions"]).Where(item => !previous.Deletions.Contains((string)item["id"])).ToList();
 
-                // What left the file, in each: the model lists as deleted what the deletion records
-                // the step added name, which holds a version lost that no file held and leaves out
-                // an entry deleted with no deletion record.
+                // The records that left the file, in the product's and in the model's. The model
+                // lists as deleted the entries that the deletion records the step added name. That
+                // includes a version lost that no file held, and leaves out an entry deleted with
+                // no deletion record.
                 var now = new HashSet<string>(((JArray)step["present"]).Select(Id), StringComparer.Ordinal);
                 Assert.That(
                     before.Present.Where(pair => !after.Present.ContainsKey(pair.Key)).Select(pair => pair.Value).OrderBy(label => label, StringComparer.Ordinal),
@@ -1214,9 +1217,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What each version a step brought names, the model's identifiers taken for the product's:
-        /// each new version of the model's file is the product's new version of the same object
-        /// and text, and names the versions the model's names.
+        /// Compares the versions named by each version a step brought, the model's identifiers
+        /// taken for the product's: each new version of the model's file is the product's new
+        /// version of the same object and text, and names the versions the model's names.
         /// </summary>
         private static void AssertNamed(
             JToken step, MemoryStore store, Dictionary<string, string> mapped, HashSet<string> seenModel, HashSet<string> seenProduct, string where)
@@ -1450,7 +1453,9 @@ namespace KeePassGate.Tests
             AssertPresent(step, compared, reading, after);
         }
 
-        /// <summary>What a write deleted and the deletion records it added, held to the model's.</summary>
+        /// <summary>
+        /// Compares the records a write deleted and the deletion records it added with the model's.
+        /// </summary>
         private static void AssertDeleted(
             JToken step,
             string[] compared,
@@ -1489,8 +1494,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What is present after a step, the summary entries, the store key and the answer, held
-        /// to the model's.
+        /// Compares the records present after a step, the summary entries, the store key and the
+        /// answer with the model's.
         /// </summary>
         private static void AssertPresent(JToken step, string[] compared, StoreReading reading, Dictionary<string, string> after)
         {
@@ -1555,7 +1560,10 @@ namespace KeePassGate.Tests
                 new HashSet<string>(((JArray)last["deletions"]).Select(Id), StringComparer.Ordinal));
         }
 
-        /// <summary>What the model's copy held present before this step: its last step's, or the start's.</summary>
+        /// <summary>
+        /// The records the model's copy held present before this step: its last step's, or the
+        /// start's.
+        /// </summary>
         private static JArray PreviousPresent(JToken step)
         {
             var steps = (JArray)step.Parent;

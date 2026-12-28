@@ -373,7 +373,7 @@ namespace KeePassGate.Host.Tests
             return new DatabaseWriter(CurrentThread.Instance, own.Save, redraw, null, NullGateLog.Instance) { Own = own };
         }
 
-        /// <summary>What is known of a save that ran this way.</summary>
+        /// <summary>The result of a save that ran this way.</summary>
         private OwnSave Saved(Action<PwDatabase> save)
         {
             var own = new OwnSave(_window, save);

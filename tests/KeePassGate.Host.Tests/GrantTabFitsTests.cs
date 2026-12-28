@@ -95,10 +95,10 @@ namespace KeePassGate.Host.Tests
         [TestCase(2.00f)]
         public void Everything_on_the_grant_tab_fits_a_scaled_display(float scaling)
         {
-            // The dialog is built at the larger font, which is what a scaled display hands it:
-            // both of these are `AutoScaleMode.Font`, so the room grows with the text rather than
-            // staying behind it. What this catches is a control of ours sized in pixels, which
-            // would then be the one thing that did not grow.
+            // The dialog is built at the larger font, which is what a scaled display hands it: both
+            // of these are `AutoScaleMode.Font`, so the room grows with the text rather than
+            // staying behind it. This catches a control of ours sized in pixels, which would then
+            // be the one thing that did not grow.
             AssertFits(NewGroupForm, GrantTab.GroupScope, scaling);
             AssertFits(NewEntryForm, GrantTab.EntryScope, scaling);
         }
@@ -257,7 +257,10 @@ namespace KeePassGate.Host.Tests
                 .ToArray();
         }
 
-        /// <summary>How many lines a label laid out takes: its height inside its padding over the height of a line.</summary>
+        /// <summary>
+        /// The number of lines a label laid out takes: its height inside its padding over the
+        /// height of a line.
+        /// </summary>
         private static int LinesOf(Label label)
         {
             var line = TextRenderer.MeasureText("Ag", label.Font, Size.Empty, TextFormatFlags.NoPadding).Height;
@@ -265,8 +268,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How far a mask of every letter in bold reaches when drawn as the table draws a mask:
-        /// each letter where the ordinary weight puts the letter, the right edge of the furthest.
+        /// The right edge of the furthest letter in a mask of every letter in bold, drawn as the
+        /// table draws a mask: each letter where the ordinary weight puts it.
         /// </summary>
         private static int BoldReach(Font regular)
         {
@@ -478,12 +481,15 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How many rules beside every state the crowded states hold: more rows than the entry
+        /// The number of rules the crowded states hold beside every state: more rows than the entry
         /// dialog, the taller of the two, shows at any scaling measured.
         /// </summary>
         private const int MoreRulesThanFit = 30;
 
-        /// <summary>What arrives from the groups above for each profile, as the editor is given it.</summary>
+        /// <summary>
+        /// The verbs that arrive from the groups above for each profile, as the editor is given
+        /// them.
+        /// </summary>
         internal static AclInheritance Arriving(params (string Profile, string Mask)[] rules)
         {
             var grants = rules.ToDictionary(rule => rule.Profile, rule => Rules.Letters(rule.Mask), StringComparer.Ordinal);
@@ -616,7 +622,9 @@ namespace KeePassGate.Host.Tests
         }
     }
 
-    /// <summary>How tall the grant table was laid out, and what its heading and a row need.</summary>
+    /// <summary>
+    /// The height the grant table was laid out at, and the heights its heading and a row need.
+    /// </summary>
     [Serializable]
     internal sealed class GridFit
     {
@@ -628,7 +636,7 @@ namespace KeePassGate.Host.Tests
 
         public int Row { get; set; }
 
-        /// <summary>What the table on a panel that has been laid out came to.</summary>
+        /// <summary>Measures the table on a panel that has been laid out.</summary>
         public static GridFit Of(Control panel, Form dialog, string state, float scaling)
         {
             var grid = ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName);
@@ -644,7 +652,7 @@ namespace KeePassGate.Host.Tests
             };
         }
 
-        /// <summary>How many rows the table shows under its heading.</summary>
+        /// <summary>The number of rows the table shows under its heading.</summary>
         public int Rows
         {
             get { return Row <= 0 ? 0 : Math.Max(0, (Height - Heading) / Row); }

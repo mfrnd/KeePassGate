@@ -16,13 +16,13 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// Marking a database is two things, and only one of them is obvious. The flag records that
-    /// there is something to save; telling KeePass is what makes it say so. Without the second, the
-    /// title bar goes on claiming everything is on disk, and an operator who believes it closes
-    /// KeePass having lost the change they just made.
+    /// there is something to save; telling KeePass is what makes its window show it. Without the
+    /// second, the title bar goes on claiming everything is on disk, and an operator who believes
+    /// it closes KeePass having lost the change they just made.
     ///
-    /// That is what these ask, because it is invisible from anywhere else: nothing fails, nothing
-    /// is logged, and the only symptom is a window that quietly disagrees with the database behind
-    /// it.
+    /// These tests ask about the second, because it is invisible from anywhere else: nothing fails,
+    /// nothing is logged, and the only symptom is a window that quietly disagrees with the database
+    /// behind it.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -136,7 +136,10 @@ namespace KeePassGate.Host.Tests
             return box.Controls.OfType<System.Windows.Forms.TextBox>().Single();
         }
 
-        /// <summary>How many items of its history an entry keeps after this many backups, each of a title as long as the last.</summary>
+        /// <summary>
+        /// The number of items of its history an entry keeps after this many backups, each of a
+        /// title as long as the last.
+        /// </summary>
         private int Backups(int count)
         {
             var entry = new KeePassLib.PwEntry(true, true);
@@ -243,7 +246,7 @@ namespace KeePassGate.Host.Tests
         public void A_database_with_nobody_listening_still_records_the_change()
         {
             // Everything above this interface is testable without a window to repaint, so the
-            // notification is optional. What must not be optional is the flag.
+            // notification is optional. The flag must not be.
             var open = new OpenDatabase(_database.Database);
             _database.Database.Modified = false;
 
@@ -255,12 +258,11 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_change_from_the_tab_is_in_the_database_and_not_yet_in_the_file()
         {
-            // Asked of a real button and a real file, one layer below the tab: a panel on the
-            // live database changes it as soon as it is asked, and the file is written when the
-            // database is saved. What the tab's notice promises on top of that is that nothing
-            // reaches even this far until OK. If this
-            // ever stops being true in either direction, that sentence is a lie in a place an
-            // operator relies on it.
+            // Asked of a real button and a real file, one layer below the tab: a panel on the live
+            // database changes it as soon as it is asked, and the file is written when the database
+            // is saved. On top of that, the tab's notice promises that nothing reaches even this
+            // far until OK. If this ever stops being true in either direction, that sentence is a
+            // lie in a place an operator relies on it.
             _database.Save();
             Assume.That(_database.Database.Modified, Is.False);
 

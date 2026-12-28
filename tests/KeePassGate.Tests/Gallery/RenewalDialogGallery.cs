@@ -12,10 +12,10 @@ namespace KeePassGate.Tests.Gallery
     /// </summary>
     /// <remarks>
     /// The pairing dialog's sibling, so the same things vary: how much the list holds and how long
-    /// the names are. What it adds is a line for the profiles not carried over and the arrow on
-    /// Refuse. The menu the arrow opens is a window of its own, which a drawing of the dialog does
-    /// not hold; the question of a day is drawn on its own, for a certificate with weeks left and
-    /// for one ending within the week, where the day it starts on is the certificate's last day.
+    /// the names are. It adds a line for the profiles not carried over and the arrow on Refuse. The
+    /// menu the arrow opens is a window of its own, which a drawing of the dialog does not hold;
+    /// the question of a day is drawn on its own, for a certificate with weeks left and for one
+    /// ending within the week, where the day it starts on is the certificate's last day.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]

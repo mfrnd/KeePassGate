@@ -438,20 +438,21 @@ namespace KeePassGate.Host.Tests
         /// answers as it did before.
         /// </param>
         /// <param name="afterTheSecond">
-        /// What is done in the first copy once the second copy's steps are made, which can name a
-        /// certificate the second copy admitted.
+        /// Run in the first copy once the second copy's steps are made, and can name a certificate
+        /// the second copy admitted.
         /// </param>
         /// <param name="stops">
-        /// Where the copy merged into is left stopped, by method and copy; asserted there.
+        /// Whether the copy merged into is left stopped, by method and copy; asserted wherever it
+        /// is.
         /// </param>
-        /// <param name="before">What is done before the database is copied.</param>
+        /// <param name="before">Run before the database is copied.</param>
         /// <param name="afterTheMerge">
-        /// What is done in the copy merged into once the copies met, before it is asked; not done
-        /// after Create new IDs, and refused as wrong where the merge leaves the store not whole.
+        /// Run in the copy merged into once the copies met, before it is asked; not run after
+        /// Create new IDs, and refused as wrong where the merge leaves the store not whole.
         /// </param>
         /// <param name="afterTheCompaction">
-        /// What is done in the first copy once it is compacted, where the sequence is played with
-        /// the compaction, and before the copies are saved.
+        /// Run in the first copy once it is compacted, where the sequence is played with the
+        /// compaction, and before the copies are saved.
         /// </param>
         private void Run(
             Action<Copy> inFirst,

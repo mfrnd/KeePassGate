@@ -131,7 +131,7 @@ namespace KeePassGate.Tests
         public void A_key_on_a_focused_Approve_refuses(Keys key)
         {
             // A focused button becomes the form's default button, so Enter on Approve used to
-            // approve whatever AcceptButton said.
+            // approve whatever AcceptButton was set to.
             using (var dialog = Shown())
             {
                 var approve = Focus(Approve(dialog));
@@ -449,12 +449,14 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the close box sends, and what Alt with F4 sends.</summary>
+        /// <summary>The message that the close box and Alt with F4 send.</summary>
         private const int WmSysCommand = 0x0112;
 
         private const int ScClose = 0xF060;
 
-        /// <summary>What the window menu and the taskbar send straight to the window.</summary>
+        /// <summary>
+        /// The message the window menu and the taskbar send straight to the window.
+        /// </summary>
         private const int WmClose = 0x0010;
 
         /// <summary>Windows asking every window whether the session may end.</summary>
@@ -643,8 +645,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a renewal's refusal stands for after this request. A pairing's refusal stands for
-        /// nothing after it.
+        /// The refusal a renewal's answer leaves standing after this request. A pairing's refusal
+        /// leaves nothing standing.
         /// </summary>
         private static RenewalRefusal Standing(ApprovalDialog dialog)
         {
@@ -652,7 +654,7 @@ namespace KeePassGate.Tests
             return renewal != null ? renewal.Answer().Standing : null;
         }
 
-        /// <summary>What the log is to read of the dialog's answer.</summary>
+        /// <summary>The reason the log is to give for the dialog's answer.</summary>
         private static string Reason(ApprovalDialog dialog)
         {
             var pairing = dialog as PairingApprovalForm;
@@ -761,7 +763,9 @@ namespace KeePassGate.Tests
             return approve;
         }
 
-        /// <summary>What the keyboard reaches of the profiles: the first box of the table.</summary>
+        /// <summary>
+        /// The box the keyboard reaches among the profiles: the first of the table.
+        /// </summary>
         private static CheckBox Profiles(Control dialog)
         {
             var boxes = Boxes(dialog);

@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a change does about its node's tag and about an update that would change nothing,
-    /// read off how far its caller may read.
+    /// The tag of a node a change is about, and an update that would change nothing: what the
+    /// change does about each, read off how far its caller may read.
     /// </summary>
     /// <remarks>
     /// <see cref="VaultAsking.Tagging"/> is where a sight becomes the three things a vault acts
@@ -148,8 +148,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_caller_reads_what_a_change_names_as_far_as_its_view_holds()
         {
-            // What decides whether an update that would change nothing is skipped, read off the
-            // view the change found and not worked out again from the sight: every named string
+            // This decides whether an update that would change nothing is skipped. It is read off
+            // the view the change found and not worked out again from the sight: every named string
             // the entry carries has its value in the view.
             var open = new[] { "Account" };
             var secret = new[] { "Password" };

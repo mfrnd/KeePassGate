@@ -14,12 +14,12 @@ namespace KeePassGate.Host.Tests.Live
     /// A real KeePass serving a database whose store is stopped, `STORE.md` §624 and §656.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: the store read on KeePass's real thread through the real
-    /// hold, at each request, with the plugin loaded beside it, and KeePass's window still taking
-    /// its own work while requests arrive. The seeded authority's store has its summary entry
-    /// deleted for good before KeePass opens the file, with a deletion record as KeePass's own
-    /// delete and an emptied recycle bin leave it: every request is answered `503 stopped`, and
-    /// the log names the stop once for all of them.
+    /// **Shown by no other tier**: the store read on KeePass's real thread through the real hold,
+    /// at each request, with the plugin loaded beside it, and KeePass's window still taking its own
+    /// work while requests arrive. The seeded authority's store has its summary entry deleted for
+    /// good before KeePass opens the file, with a deletion record as KeePass's own delete and an
+    /// emptied recycle bin leave it: every request is answered `503 stopped`, and the log names the
+    /// stop once for all of them.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -112,10 +112,10 @@ namespace KeePassGate.Host.Tests.Live
     /// A real KeePass serving a database whose store is full, `STORE.md` §643 and §656.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: a frozen store read on KeePass's real thread at each request,
+    /// **Shown by no other tier**: a frozen store read on KeePass's real thread at each request,
     /// served to a client that reads, and answered `503 frozen` to its renewal before any dialog,
-    /// with the log naming the full store once. The seeded authority's store is given as many
-    /// items as a summary entry has names for before KeePass opens the file.
+    /// with the log naming the full store once. The seeded authority's store is given as many items
+    /// as a summary entry has names for before KeePass opens the file.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]

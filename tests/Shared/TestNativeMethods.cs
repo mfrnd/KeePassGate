@@ -10,8 +10,8 @@ namespace KeePassGate.Testing
     /// name.
     /// </summary>
     /// <remarks>
-    /// What the tests ask Windows directly is what WinForms, UI automation and .NET Framework either
-    /// do not offer or offer only as their own account of it: a key posted to a window's queue, the
+    /// The tests ask Windows directly for what WinForms, UI automation and .NET Framework either do
+    /// not offer or offer only as their own account of it: a key posted to a window's queue, the
     /// focus and the activation as Windows holds them, the windows of another process, a real
     /// pointer, where the shell drew a window's icon in the notification area, the desktop a thread
     /// is on and the window station holding it, a desktop a test makes for itself, whether Windows
