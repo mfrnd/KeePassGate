@@ -12,7 +12,7 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
-## 0.5.0, unreleased
+## 0.5.0, 2026-12-28
 
 ### Upgrading from 0.4
 
@@ -20,7 +20,7 @@ none, since it releases both.
    before goes on working with it, and a 0.5 PyKeePassGate refuses a 0.4 gate, `API.md` §411.
 2. **Then move each program to PyKeePassGate 0.5.** Nothing stored needs changing by hand. A client
    that a 0.4 PyKeePassGate paired at a 0.5 gate stores a client key its record does not carry, and
-   has to pair again under 0.5.
+   has to renew or pair again under 0.5.
 
 ### Breaking for programs and client authors
 
@@ -74,11 +74,12 @@ none, since it releases both.
   `GateClient.identity()` asks the gate instead, and its `expires` is when the gate stops admitting
   the certificate. `Credentials.expires`, the moment `client.json` stores, as text, stays.
 - **A 0.4 client stores a key its record does not carry when it pairs with this gate**, and has to
-  pair again under 0.5. It takes this gate for a gate it works with, by the comparison `API.md` §411
-  sets out, ignores `clientKey` and makes its own key, the admission key of the certificate it pairs
-  with. Its `identity` then prints a key that `whoami`, the Clients page and the audit file do not.
-  PyKeePassGate 0.5 refuses a 0.4 gate, at the pairing's hello and before a paired client's first
-  request, so it never stores a key a 0.4 gate made.
+  renew or pair again under 0.5, either of which stores the right key. It takes this gate for a gate
+  it works with, by the comparison `API.md` §411 sets out, ignores `clientKey` and makes its own
+  key, the admission key of the certificate it pairs with. Its `identity` then prints a key that
+  `whoami`, the Clients page and the audit file do not. PyKeePassGate 0.5 refuses a 0.4 gate, at the
+  pairing's hello and before a paired client's first request, so it never stores a key a 0.4 gate
+  made.
 - **`pykeepassgate pair` prints the client key**, as `client key` on the line above
   `admission key`, the two values lined up, so the person running the client can read out the key
   the audit file names the client by.

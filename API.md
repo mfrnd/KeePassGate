@@ -711,3 +711,32 @@ then pairs again, as from 0.2 to 0.3. A change to the operator's entries is answ
 `503 frozen` where the store has no room for the record of the bin the change leaves. The
 client changes only in what its errors describe, so a 0.3 client works with a 0.4 gate as the
 rule above has it. It stays in 0.4 by the rule for 0.x.
+
+**0.5 changes how a client is named, and stays 0.5.** From 0.5.0 on the gate makes the client key at
+the pairing, and it is never an admission key. The answers to a pairing and to a renewal carry it
+as `clientKey`, and the client stores it as it came. A 0.4 client that pairs with a 0.5 gate does
+not read it: it stores the admission key of its first certificate, which its record does not
+carry. The gate admits it all the same, and it holds the right key once it has renewed or paired
+again under 0.5, which the release notes mark as breaking. A client paired before keeps its key and
+needs nothing done. The store stays at format 2, so 0.5 reads the store 0.4 wrote and no program
+pairs again for the update alone.
+
+**0.5 refuses texts 0.4 stored.** A text KeePass would evaluate is `400 placeholder`. A line
+break or a tab in a title, a user name, a password, a URL or the name of a group is
+`400 control character`, and so are the other characters `UnfitText` in `openapi.yaml` lists, some
+of them in any text. A brace in the name of a custom field is `400 malformed`. A 0.4 client raises
+`RouteRefused` for each, and a program that wrote such a text has to change, which the release notes
+mark as breaking.
+
+**0.5 takes an entry with a field whose name begins `KPG.` out of the routes**, now or in an
+earlier version of the entry, as an entry of the plugin's own. 0.4 served such an entry without the
+field, and the release notes mark that as breaking.
+
+**0.5 adds words and members a client may rely on**, which is what moves the minor version. A
+field or an attachment missing from an entry the caller may reach is `404 no field` or
+`404 no attachment`, a create sent again under its `createKey` is `409 already created`, §413, a
+create takes custom fields under `fields`, §409, and the answer about access at a node carries
+`sealed`. PyKeePassGate 0.4 works on with each: it takes the two words for the `404` they were,
+sends neither `createKey` nor `fields`, and passes over `sealed`. A program that holds an answer to
+the schemas of the 0.4 document refuses `sealed` and `clientKey`, which the release notes mark as
+breaking. A 0.5 client relies on all of these, and refuses a 0.4 gate before it asks anything else.
