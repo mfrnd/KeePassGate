@@ -19,11 +19,14 @@
 # comment above it that gives the reason, as `CLAUDE.md` describes under Conventions. Code scanning
 # ignores the mark CodeQL puts on a suppressed finding, so each analysis is kept as CodeQL wrote it,
 # and the last job uploads it: on a pull request without the findings the code suppresses, so that
-# none becomes an alert there, and on `master` and the weekly run with all of them, where each
-# suppressed one is dismissed with its reason, so the Security tab lists every suppression. Then
-# that job fails on any finding nothing suppresses, anywhere in the code. The ruleset's own check
-# does not do that much, since it reads only the lines a pull request changed. `suppressions.yml`
-# puts every suppression a pull request adds, changes or removes to review there.
+# none becomes an alert there, and on `master` and the weekly run with all of them, where the alert
+# of each suppressed finding is dismissed with its reason, so the Security tab lists every
+# suppression. Then that job fails on any finding nothing suppresses, on any suppression under which
+# CodeQL found nothing, but for a branch of a C# `#if`, and on any finding CodeQL took a comment to
+# suppress that `judge` does not read as a suppression, anywhere in the code. The ruleset's own
+# check does not do that much, since it reads only the lines a pull request changed. The action
+# `judge` of `mfrnd/suppression-review` does that work, and `suppressions.yml` puts every
+# suppression a pull request adds, changes or removes to review there.
 #
 # **Pull requests, pushes to `master`, and once a week.** The first two as the gate has them, a pull
 # request's run grouped by its number and a push's by its commit, so neither cancels the other. The
@@ -36,9 +39,9 @@
 # **Each job holds what it needs, which is more than it uses.** Every job reads the repository and
 # writes security events: an analysis that fails uploads that it failed, and the last job uploads
 # the rest and dismisses what the code suppresses. Writing security events also reopens and
-# dismisses any alert and deletes analyses, and both jobs run code the repository holds, the C#
-# build with whatever the NuGet packages bring and the last job's tools with what `uv.lock`
-# installs, so no checkout here leaves the token in git's configuration for that code to find.
+# dismisses any alert and deletes analyses, and the C# build runs code the repository holds and
+# whatever the NuGet packages bring, so no checkout here leaves the token in git's configuration for
+# that code to find.
 
 name: codeql
 
@@ -67,7 +70,7 @@ jobs:
     env:
       # On a pull request the action otherwise has most data-flow queries leave out what is not
       # near a changed line, and the verdict is over the whole code. `init` reads it as well as
-      # `analyze`, so it is the job's. `tools/code_scanning.py` refuses an analysis cut that way.
+      # `analyze`, so it is the job's. `judge` refuses an analysis cut that way.
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: false
     strategy:
       # Every language reports for itself, as the gate's checks do.
@@ -124,6 +127,8 @@ jobs:
           path: analyzed
           if-no-files-found: error
 
+  # The job's ID is part of the key by which GitHub follows an alert, so under another ID GitHub
+  # would open every alert anew, and its name is a check the rulesets require.
   verdict:
     name: code scanning passed
     needs: analyze
@@ -136,85 +141,14 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - name: every analysis finished
-        if: needs.analyze.result != 'success'
-        env:
-          RESULT: ${{ needs.analyze.result }}
-        run: |
-          echo "::error::the analyses ended as $RESULT, which leaves nothing whole to judge."
-          exit 1
-
+      # `judge` reads the suppressions from this checkout. On a pull request it is the commit that
+      # merges it, which the analyses read as well.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The uv `uv.lock` holds, which has to be named, as `gate.yml` explains.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Every artifact named `analyzed-<language>`, judged together. It fails when an analysis did,
+      # and when GitHub did not take an upload, which can happen under a step that succeeded.
+      - uses: mfrnd/suppression-review/judge@e5de0c9025a3e4b8c1b5aba5992d0eaff0cc7218 # v0.2.0
         with:
-          version-file: uv.lock
-          enable-cache: true
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: analyzed-*
-          path: analyzed
-
-      - name: what each language uploads
-        env:
-          EVENT: ${{ github.event_name }}
-        run: uv run --locked python tools/code_scanning.py prepare --analyzed analyzed --upload upload --event "$EVENT"
-
-      - id: csharp
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: upload/csharp.sarif
-          category: /language:csharp
-          wait-for-processing: true
-
-      - id: python
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: upload/python.sarif
-          category: /language:python
-          wait-for-processing: true
-
-      - id: actions
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: upload/actions.sarif
-          category: /language:actions
-          wait-for-processing: true
-
-      # An upload can end as an error while the step that made it succeeds, which happened once in
-      # what `spikes/codeql-suppressions` measured: an analysis recorded as "Unknown Error", with
-      # no results, under a green job.
-      - name: the uploads landed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CSHARP: ${{ steps.csharp.outputs.sarif-id }}
-          PYTHON: ${{ steps.python.outputs.sarif-id }}
-          ACTIONS: ${{ steps.actions.outputs.sarif-id }}
-        run: |
-          for id in "$CSHARP" "$PYTHON" "$ACTIONS"; do
-            [ -n "$id" ] || { echo "::error::an upload was given no id"; exit 1; }
-            upload=$(gh api "repos/$GITHUB_REPOSITORY/code-scanning/sarifs/$id")
-            analyses=$(jq -r 'select(.processing_status == "complete") | .analyses_url // empty' <<< "$upload")
-            [ -n "$analyses" ] || { echo "::error::upload $id ended as $upload"; exit 1; }
-            error=$(gh api "$analyses" --jq '[.[] | select(.error != "")] | .[0].error // empty')
-            [ -z "$error" ] || { echo "::error::an analysis of upload $id failed: $error"; exit 1; }
-            echo "upload $id landed"
-          done
-
-      # Where everything was uploaded: each suppressed finding's alert dismissed with the reason
-      # its comment gives, and every dismissal made here that the code no longer backs opened
-      # again, so the Security tab lists the suppressions in the code and nothing else.
-      - name: the Security tab, kept to the code
-        if: github.event_name != 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          uv run --locked python tools/dismissals.py --analyzed analyzed
-          --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --ref "$GITHUB_REF"
-
-      - name: the verdict
-        run: uv run --locked python tools/code_scanning.py verdict --analyzed analyzed
+          analysis: ${{ needs.analyze.result }}

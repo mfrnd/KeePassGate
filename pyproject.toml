@@ -77,7 +77,8 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.6",
     # Only `build.ps1 -Task Lint` runs it, for its `lint`: which comments CodeQL takes for a
-    # suppression, and the one spelling this repository gives them.
+    # suppression, and the one spelling this repository gives them. `codeql.yml` and
+    # `suppressions.yml` run its actions, each pinned by commit there and not by this lock.
     "suppression-review>=0.2.0",
     # Only the release workflow runs it, to check that what it built is a distribution PyPI will
     # take, on a pull request as well, where nothing is uploaded and nothing else would look.
@@ -94,11 +95,11 @@ dev = [
 # What the client is built with, so that a release is built with what the gate built with rather
 # than with whatever was newest that day. Locked and never installed, since `uv sync` installs the
 # `dev` group alone. `build.ps1` and `release.yml` hold `uv build` to the hatchling locked here,
-# exported with its hashes, and every workflow's setup-uv installs the uv locked here through
-# `version-file: uv.lock`, while a machine of somebody's own keeps the uv it has. Each setup-uv
-# has to name the lock, because without it setup-uv finds the floor below and takes the newest
-# release above it. Dependabot moves both with the rest of the lock, a week after a release, and
-# the floors are where the pins started.
+# exported with its hashes, and every setup-uv a workflow here names installs the uv locked here
+# through `version-file: uv.lock`, while a machine of somebody's own keeps the uv it has. Each
+# setup-uv has to name the lock, because without it setup-uv finds the floor below and takes the
+# newest release above it. Dependabot moves both with the rest of the lock, a week after a release,
+# and the floors are where the pins started.
 build = [
     "hatchling>=1.33",
     "uv>=0.13.6",
