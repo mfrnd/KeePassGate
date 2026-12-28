@@ -5,7 +5,7 @@ using KeePassGate.Pipeline;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// The facts about a pairing connection that the transport knows and the router cannot work out
+    /// Carries what the transport knows about a pairing connection and the router cannot work out
     /// for itself: which invitation it arrived on, which certificate it was answered with, and
     /// where it came from.
     /// </summary>
@@ -86,8 +86,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// The address it came from, for the approval dialog and the log. Never trusted for
-        /// anything.
+        /// The address the connection came from, for the approval dialog and the log. Never trusted
+        /// for anything.
         /// </summary>
         public string Peer
         {

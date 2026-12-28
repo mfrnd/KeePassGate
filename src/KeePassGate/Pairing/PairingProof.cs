@@ -20,7 +20,7 @@ namespace KeePassGate.Pairing
     /// because this authority signs with `ecdsa-with-SHA256` and nothing else, which the issuer
     /// enforces and the tests assert.
     ///
-    /// The purpose of each proof, from `PAIRING.md` §304 and §305:
+    /// Each proof has its own purpose, `PAIRING.md` §304 and §305:
     ///
     /// - **The client speaks first.** An impostor learns nothing and does no work until the caller
     ///   has shown it holds the token, so a captured name replayed at the gate dies here rather than
@@ -75,10 +75,10 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// The content a pairing request commits to: the name asked for, the profiles asked for in
-        /// the order they were sent, and the lifetime asked for as the request wrote it, or nothing
-        /// when it asked for none. Both sides build this from the same values, so a request altered
-        /// on the way no longer proves itself.
+        /// The bytes a pairing request commits to: the name asked for, the profiles asked for in
+        /// the order they were sent, and the lifetime as the request wrote it, or nothing when it
+        /// asked for none. Both sides build this from the same values, so a request altered on the
+        /// way no longer proves itself.
         /// </summary>
         /// <remarks>
         /// A line each. The lifetime is signed for because the operator is shown it, like the

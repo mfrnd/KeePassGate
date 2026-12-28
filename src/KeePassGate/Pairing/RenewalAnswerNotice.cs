@@ -3,8 +3,8 @@ using System;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// The message to the operator, once the renewal dialog has closed, about a standing answer
-    /// that was not kept as given.
+    /// The message that tells the operator, once the renewal dialog has closed, that a standing
+    /// answer was not kept as given.
     /// </summary>
     /// <remarks>
     /// **Two cases and no others**, `PAIRING.md` §312. An answer the writer did not take, or took

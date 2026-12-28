@@ -5,7 +5,7 @@ using KeePassGate.Authority;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// The question the operator is asked when an admitted client asks for a new certificate.
+    /// An admitted client's request for a new certificate, as the operator's dialog shows it.
     /// </summary>
     /// <remarks>
     /// Everything here was read from the database or from the connection rather than from what the
@@ -18,7 +18,7 @@ namespace KeePassGate.Pairing
     {
         private static readonly string[] Nothing = Array.Empty<string>();
 
-        /// <summary>The question the operator is asked, and who asked it.</summary>
+        /// <summary>The renewal to put to the operator, and the client that asked for it.</summary>
         /// <param name="client">
         /// The certificate that asked, by admission key, which the audit names a line about this
         /// request by, or null where nothing writes a line down.
@@ -61,9 +61,7 @@ namespace KeePassGate.Pairing
         /// <summary>The database, by its authority's digest.</summary>
         public string DatabaseId { get; private set; }
 
-        /// <summary>
-        /// The name KeePass calls the database by, or empty when it has nothing to be called.
-        /// </summary>
+        /// <summary>KeePass's name for the database, or empty when it has none.</summary>
         public string DatabaseName { get; private set; }
 
         /// <summary>The name the client was issued under when it paired.</summary>
@@ -89,9 +87,7 @@ namespace KeePassGate.Pairing
         /// <summary>The address the request came from.</summary>
         public string Peer { get; private set; }
 
-        /// <summary>
-        /// The lifetime the client requested for the new certificate, or null for nothing.
-        /// </summary>
+        /// <summary>The lifetime the client asked for, or null when it asked for none.</summary>
         public TimeSpan? Lifetime { get; private set; }
 
         /// <summary>The certificate that asked, by admission key, or null.</summary>
@@ -158,14 +154,17 @@ namespace KeePassGate.Pairing
 
         /// <summary>The operator's no to this renewal.</summary>
         /// <param name="standing">
-        /// The answer to every later renewal by this client, or null for once only.
+        /// The answer to every later renewal by this client, or null when only this renewal is
+        /// refused.
         /// </param>
         public static RenewalApproval Refused(RenewalRefusal standing = null)
         {
             return new RenewalApproval(PairingDecision.Refused, null, null, standing, RefusedReason(standing));
         }
 
-        /// <summary>The log's text for a refusal, in the words of the menu it was chosen from.</summary>
+        /// <summary>
+        /// The log's text for a refusal, in the words of the menu it was chosen from.
+        /// </summary>
         private static string RefusedReason(RenewalRefusal standing)
         {
             if (standing == null)
@@ -219,14 +218,14 @@ namespace KeePassGate.Pairing
         /// The time the operator is given to answer a dialog shown at once.
         /// </param>
         /// <param name="left">
-        /// The longest time from now a dialog may stand, as for a pairing:
+        /// The longest a dialog may stand from now, as for a pairing:
         /// <see cref="PairingOptions.DialogLeft"/>.
         /// </param>
         RenewalApproval Ask(RenewalRequest request, TimeSpan timeout, TimeSpan left);
 
         /// <summary>
-        /// Reports to the operator that a standing answer given on the dialog was not kept as
-        /// given, once the dialog has closed, without waiting for the operator to read it.
+        /// Tells the operator, once the dialog has closed, that a standing answer given on it was
+        /// not kept as given. Does not wait for the operator to read it.
         /// </summary>
         /// <remarks>
         /// Asked from a connection thread, after the answer's write, and shown when KeePass is
@@ -236,7 +235,7 @@ namespace KeePassGate.Pairing
     }
 
     /// <summary>
-    /// The answer of a plugin with no screen: nothing is renewed and nothing is stored.
+    /// Answers for a plugin with no screen: nothing is renewed and nothing is stored.
     /// </summary>
     public sealed class NoRenewalApproval : IRenewalApproval
     {
