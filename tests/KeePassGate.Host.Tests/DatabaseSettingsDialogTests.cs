@@ -92,7 +92,7 @@ namespace KeePassGate.Host.Tests
             _injector.Attach(_form);
 
             Assert.That(Text(GateTab.StatusLabelName), Is.EqualTo(AuthorityDescription.AbsentHeadline),
-                "A tab that cannot reach the database says so, and this one must not have to.");
+                "The tab reaches the database and shows that it has no authority.");
         }
 
         [Test]
@@ -154,7 +154,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(HoldsAnAuthority(), Is.False);
             Assert.That(_database.Database.Modified, Is.False,
-                "and KeePass is not asked to save a change that was canceled");
+                "and a canceled change leaves KeePass nothing to save");
         }
 
         [Test]
@@ -321,7 +321,7 @@ namespace KeePassGate.Host.Tests
             strip.SelectedTab = ours;
 
             Assert.That(History().Text, Is.EqualTo(StorePanel.HistoryLine(3)));
-            Assert.That(Typed(number), Is.True, "the edit is still pending: nothing asked the box its value");
+            Assert.That(Typed(number), Is.True, "the edit is still pending, since nothing read the box's value");
             Assert.That(number.Text, Is.EqualTo("3"), "and still reads as typed");
             Assert.That(_database.Database.HistoryMaxItems, Is.EqualTo(10), "nothing written before OK");
         }

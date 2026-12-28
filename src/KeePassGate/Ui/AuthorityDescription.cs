@@ -979,7 +979,7 @@ namespace KeePassGate.Ui
 
         /// <summary>Shown when the admission records could not be listed at all.</summary>
         private const string CouldNotList =
-            "The admission records could not be read, so this says nothing about who is admitted.";
+            "The admission records could not be read, so the admitted clients are not shown.";
 
         private static string Expired(int clients)
         {

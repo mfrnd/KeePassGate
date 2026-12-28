@@ -128,7 +128,7 @@ namespace KeePassGate.Tests
                 var rows = ProfileRows.Of(list);
                 var view = ProfileRows.View(list);
 
-                Assert.That(rows.Count, Is.EqualTo(asked), "every profile is being asked for");
+                Assert.That(rows.Count, Is.EqualTo(asked), "a row for every profile asked for");
                 Assert.That(Checks(list), Has.Length.EqualTo(asked).And.All.True, "and every profile arrives checked");
                 Assert.That(view.ClientSize.Height, Is.GreaterThanOrEqualTo(rows[0].Height * Math.Min(asked, 10)),
                     "a table showing fewer rows than it was sized for is a table the operator cannot read");
@@ -319,7 +319,7 @@ namespace KeePassGate.Tests
 
                         TestContext.Out.WriteLine(
                             "at " + scaling.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
-                            + " the dialog shown again asks for " + dialog.PreferredSize + ", the table " + list.Size
+                            + " the dialog shown again prefers " + dialog.PreferredSize + ", the table " + list.Size
                             + " in cells of " + string.Join(", ", ProfileRows.Of(list)[0].Controls.Cast<Control>().Select(cell => cell.Width))
                             + ", the notice " + notice.Size + ": " + notice.Text);
                     }
@@ -398,7 +398,7 @@ namespace KeePassGate.Tests
                 Assert.That(box.Right, Is.LessThanOrEqualTo(name.Left), "the box is not before the name");
                 Assert.That(box.Right, Is.LessThanOrEqualTo(grant.Right + grant.Margin.Right), "the box is wider than its column");
                 Assert.That(box.AccessibleName, Is.EqualTo(name.Text).Or.StartsWith(name.Text + ". "),
-                    "what a screen reader reads of the box of " + name.Text + " is not its profile");
+                    "the accessible name of the box of " + name.Text + " does not start with its profile");
             }
         }
 
@@ -531,7 +531,7 @@ namespace KeePassGate.Tests
                 if (days == null)
                 {
                     Assert.That(lifetime.Items.Cast<string>(), Has.None.Contains(LifetimeChoice.AskedSuffix),
-                        "nothing is marked as asked for when nothing was");
+                        "no lifetime is marked as asked for when the client asked for none");
                 }
             }
         }
@@ -1314,7 +1314,7 @@ namespace KeePassGate.Tests
                 {
                     dialog.EndHeldBack();
                     throwing = true;
-                    Assert.Throws<IndexOutOfRangeException>(() => dialog.Watch(), "what was thrown goes on to the tick's handler");
+                    Assert.Throws<IndexOutOfRangeException>(() => dialog.Watch(), "the exception reaches the tick's handler");
                     Assert.That(Button(dialog, GateTab.ApproveButtonName).Enabled, Is.False);
                     Assert.That(Button(dialog, GateTab.ApprovalRefreshName).Enabled, Is.False);
                     Assert.That(Button(dialog, GateTab.RefuseButtonName).Enabled, Is.True);
@@ -1430,7 +1430,7 @@ namespace KeePassGate.Tests
                         Assert.That(dialog.Location, Is.EqualTo(bounds.Location), "the dialog's top edge moved");
                         Assert.That(dialog.Size, Is.EqualTo(new Size(bounds.Width, bounds.Height + grown)), "the dialog grew by other than its rows");
                         Assert.That(Below(dialog), Is.EqualTo(below.Select(place => Lowered(place, grown))),
-                            "what stands below the table moved by other than the rows' growth");
+                            "the controls below the table moved by other than the rows' growth");
                     }
                 }
             }
@@ -1485,7 +1485,7 @@ namespace KeePassGate.Tests
                         Assert.That(dialog.Location, Is.EqualTo(bounds.Location), "the dialog's top edge moved at " + scaling);
                         Assert.That(dialog.Size, Is.EqualTo(new Size(bounds.Width, bounds.Height + grown)), "the dialog grew by other than its view at " + scaling);
                         Assert.That(Below(dialog), Is.EqualTo(below.Select(place => Lowered(place, grown))),
-                            "what stands below the table moved by other than the view's growth at " + scaling);
+                            "the controls below the table moved by other than the view's growth at " + scaling);
                         Assert.That(dialog.Height, Is.LessThanOrEqualTo(SmallestWorkingHeight * scaling),
                             "the grown dialog is taller than the smallest screen at " + scaling);
                         TestContext.Out.WriteLine(
@@ -1544,7 +1544,7 @@ namespace KeePassGate.Tests
                         Assert.That(view.ClientSize.Height, Is.EqualTo(height), "the view shrank with its rows");
                         Assert.That(ProfileRows.Of(list)[1].Bottom, Is.LessThan(height), "no room under the last row");
                         Assert.That(dialog.Bounds, Is.EqualTo(bounds), "the dialog moved or shrank with its rows");
-                        Assert.That(Below(dialog), Is.EqualTo(below), "what stands below the table moved");
+                        Assert.That(Below(dialog), Is.EqualTo(below), "the controls below the table moved");
                     }
                 }
             }
@@ -2570,7 +2570,8 @@ namespace KeePassGate.Tests
                 Assert.That(Checks(list), Is.EqualTo(new[] { true, true, false }), "Space on the box focused");
 
                 dialog.Approve();
-                Assert.That(dialog.Answer().Profiles, Is.EqualTo(new[] { "ops", "reader" }), "what is granted is what is still checked");
+                Assert.That(dialog.Answer().Profiles, Is.EqualTo(new[] { "ops", "reader" }),
+                    "the profiles granted are those still checked");
             }
         }
 
@@ -2886,7 +2887,7 @@ namespace KeePassGate.Tests
 
                     Press(box, key);
                     Assert.That(-view.AutoScrollPosition.Y, Is.EqualTo(expected), key + " from " + from);
-                    Assert.That(OutOfSight(view, box), Is.True, key + " left the box in sight, which tells nothing");
+                    Assert.That(OutOfSight(view, box), Is.True, key + " left the box in sight, so the case proves nothing");
                     Assert.That(box.Focused, Is.True, key + " moved the focus");
 
                     PaintLayoutAndTick(dialog, GateTab.ApprovalCountdownName);
@@ -4214,7 +4215,7 @@ namespace KeePassGate.Tests
                 dialog.Approve();
 
                 Assert.That(dialog.Answer().Profiles, Is.EqualTo(asked),
-                    "what the line cut in half shows is there is exactly what is approved");
+                    "every profile is approved, those below the line cut in half included");
             }
         }
 
@@ -4295,7 +4296,7 @@ namespace KeePassGate.Tests
 
                     dialog.Approve();
                     Assert.That(dialog.Answer().Profiles, Is.EqualTo(new[] { "ops", "retired" }),
-                        "what is approved is the name, not what the table states of it");
+                        "the name alone is approved, without the state the table shows");
                 }
             }
         }
@@ -4398,7 +4399,7 @@ namespace KeePassGate.Tests
 
                 var listed = PairingRequests.Shown(store, new[] { "named-0" });
                 Assert.That(PairingApprovalForm.StateTip(listed, "named-0"), Is.Null,
-                    "a list that names every name asked for shows no name as new");
+                    "a name already on the list is not shown as new");
             }
         }
 
@@ -4453,9 +4454,9 @@ namespace KeePassGate.Tests
                 var shown = Texts(dialog);
 
                 Assert.That(shown, Does.Contain("Times out"),
-                    "a dialog that answers for the operator has to say that it will");
+                    "the dialog has to state that it times out");
                 Assert.That(shown, Does.Contain("nothing is issued"),
-                    "and which way it answers, because the two are not the same news");
+                    "and that nothing is issued then");
             }
         }
 
@@ -4810,7 +4811,7 @@ namespace KeePassGate.Tests
 
             var answer = prompt.Ask(Request(), TimeSpan.FromMinutes(2), left);
 
-            Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Approved), "what the operator decided stands");
+            Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Approved), "the operator's decision stands");
             Assert.That(given, Is.LessThanOrEqualTo(left - late),
                 "the time the dialog waited for its turn was not taken off what it was given");
             Assert.That(given, Is.GreaterThan(left - late - Patience));
@@ -4948,7 +4949,7 @@ namespace KeePassGate.Tests
                 var second = prompt.Ask(Request(), TimeSpan.FromMilliseconds(50), Ample);
 
                 Assert.That(second.Decision, Is.EqualTo(PairingDecision.Unavailable));
-                Assert.That(second.Reason, Is.Not.Empty, "the log is told which pairing this was");
+                Assert.That(second.Reason, Is.Not.Empty, "the answer carries a reason for the log");
                 Assert.That(ui.Asked, Is.EqualTo(1),
                     "a second dialog behind the first one is exactly what must not be raised");
                 Assert.That(_log.Warnings, Is.Not.Empty);
@@ -5742,7 +5743,7 @@ namespace KeePassGate.Tests
             Assert.That(dialogs, Is.Zero);
             Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Unserved));
             Assert.That(answer.Word, Is.EqualTo(HeldBackTarget.Undecided));
-            Assert.That(answer.Shown, Is.False, "asked of nobody");
+            Assert.That(answer.Shown, Is.False, "no dialog was shown to the operator");
         }
 
         [Test]

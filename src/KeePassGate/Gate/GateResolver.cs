@@ -297,7 +297,7 @@ namespace KeePassGate.Gate
                     // An ambiguous name is served by nobody, and a reference nobody hands out is a
                     // database whose host key and decrypted contents are never released.
                     _log.Warn("refusing to serve: " + matches +
-                              " databases or invitations answer to the same name, so they cannot be told apart");
+                              " databases or invitations answer to the same name, so they cannot be distinguished");
                     return GateResolution.Ambiguous();
                 }
 

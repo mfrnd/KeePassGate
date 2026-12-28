@@ -44,7 +44,7 @@ namespace KeePassGate.Tests
             Assert.That(until.IsForever, Is.False);
             Assert.That(until.IsThisSession, Is.False);
             Assert.That(until.Refuses(Then.AddSeconds(-1)), Is.True);
-            Assert.That(until.Refuses(Then), Is.False, "the moment named is the first one asked about again");
+            Assert.That(until.Refuses(Then), Is.False, "the refusal ends at the moment it names");
             Assert.That(until.NotBefore, Is.EqualTo(Then));
         }
 

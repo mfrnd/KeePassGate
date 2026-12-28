@@ -308,7 +308,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("refused")));
                 Assert.That(_saves, Is.EqualTo(1), "saved with the answer");
                 Assert.That(_database.Database.Modified, Is.False, "and nothing is left to save");
-                Assert.That(renewal.Told, Is.Empty, "and nothing is told");
+                Assert.That(renewal.Told, Is.Empty, "and the operator is told nothing");
                 Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.False, "nothing is held in memory");
 
                 var key = renewal.ClientKey;
@@ -361,7 +361,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(context.Status, Is.EqualTo(403), context.Json);
                     Assert.That(_saves, Is.EqualTo(1), "saved with the answer");
                     Assert.That(renewal.Standing.IsForever, Is.True);
-                    Assert.That(renewal.Told, Is.Empty, "and nothing is told");
+                    Assert.That(renewal.Told, Is.Empty, "and the operator is told nothing");
                     Assert.That(renewal.Session.Refuses(renewal.ClientKey), Is.False, "nothing is held in memory");
                 }
                 finally
@@ -371,15 +371,15 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        [TestCase("busy", TestName = "a refusal KeePass is too busy to save holds for this session and is told")]
-        [TestCase("tan wizard", TestName = "a refusal the TAN wizard keeps from a save holds for this session and is told")]
-        [TestCase("replaced", TestName = "a refusal over a file another copy replaced holds for this session and is told")]
-        [TestCase("unwatched", TestName = "a refusal while the dialogs are not watched holds for this session and is told")]
-        [TestCase("unsaved", TestName = "a refusal whose save did not land is taken back out, holds for this session and is told")]
-        [TestCase("summary entry", TestName = "a refusal while an entry dialog holds the summary entry holds for this session and is told")]
-        [TestCase("stopped", TestName = "a refusal into a store that stopped holds for this session and is told")]
-        [TestCase("outdated", TestName = "a refusal into a store of a later form holds for this session and is told")]
-        public void A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told(string cause)
+        [TestCase("busy", TestName = "a refusal KeePass is too busy to save holds for this session and is reported")]
+        [TestCase("tan wizard", TestName = "a refusal the TAN wizard keeps from a save holds for this session and is reported")]
+        [TestCase("replaced", TestName = "a refusal over a file another copy replaced holds for this session and is reported")]
+        [TestCase("unwatched", TestName = "a refusal while the dialogs are not watched holds for this session and is reported")]
+        [TestCase("unsaved", TestName = "a refusal whose save did not land is taken back out, holds for this session and is reported")]
+        [TestCase("summary entry", TestName = "a refusal while an entry dialog holds the summary entry holds for this session and is reported")]
+        [TestCase("stopped", TestName = "a refusal into a store that stopped holds for this session and is reported")]
+        [TestCase("outdated", TestName = "a refusal into a store of a later form holds for this session and is reported")]
+        public void A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_reported(string cause)
         {
             // Each arises once the operator has answered, under the dialog, where the questions
             // before the dialog cannot have seen it. The summary entry is asked about once the
@@ -526,7 +526,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(_saves, Is.Zero, "and nothing was saved");
 
                 var again = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
-                Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody("forever")), "the next renewal is told the answer");
+                Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody("forever")), "the next renewal gets the same answer");
                 Assert.That(renewal.Asked, Is.EqualTo(1));
             }
         }
@@ -550,7 +550,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_told()
+        public void A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_reported()
         {
             using (var renewal = new RealRenewal(this))
             {
@@ -566,7 +566,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_refusal_whose_file_did_not_verify_stays_in_force_and_marked_and_is_told()
+        public void A_refusal_whose_file_did_not_verify_stays_in_force_and_marked_and_is_reported()
         {
             // The save ran and the file does not hold what KeePass wrote, which tells nothing of
             // which of the two the file holds: the answer stays in the open database, in force,

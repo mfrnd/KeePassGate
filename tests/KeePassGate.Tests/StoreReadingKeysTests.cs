@@ -47,7 +47,7 @@ namespace KeePassGate.Tests
 
             kept.Clear();
 
-            Assert.That(reading.Retires(Hex('b'), served.Hex), Is.True, "told by the deletion record of its retirement");
+            Assert.That(reading.Retires(Hex('b'), served.Hex), Is.True, "known from the deletion record of its retirement");
             Assert.That(reading.Retires(Hex('c'), other.Hex), Is.False);
         }
 
@@ -80,7 +80,7 @@ namespace KeePassGate.Tests
             var gone = byDeletion.Kept(One, Two);
             byDeletion.Drop(gone);
             byDeletion.Delete(gone);
-            Assert.That(byDeletion.Read().State, Is.EqualTo(StoreState.Whole), "a deletion record that tells of it");
+            Assert.That(byDeletion.Read().State, Is.EqualTo(StoreState.Whole), "its deletion record");
         }
 
         [Test]
@@ -313,7 +313,7 @@ namespace KeePassGate.Tests
 
                 reading.Dispose();
                 Assert.Throws<InvalidOperationException>(() => one.Found.Count.ToString(CultureInfo.InvariantCulture), "the keys found");
-                Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "what is in force");
+                Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "the records in force");
                 Assert.Throws<InvalidOperationException>(() => one.Answering.Count.ToString(CultureInfo.InvariantCulture), "the authorities answering");
                 Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a'), string.Empty), "the retirements");
                 Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading made from it");
@@ -378,7 +378,7 @@ namespace KeePassGate.Tests
             {
                 using (reading.AsIf(StoreComposer.KeyName(One)))
                 {
-                    Assert.That(walks, Is.EqualTo(1), "walked by the reading under the key, which tells of the deletion record");
+                    Assert.That(walks, Is.EqualTo(1), "walked once, by the reading under the key, which places the deletion record");
                 }
 
                 using (var withoutTree = StoreReading.Afresh(read.Candidates, read.Deletions))

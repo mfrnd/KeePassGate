@@ -105,7 +105,7 @@ namespace KeePassGate.Host.Tests
                     if (!string.Equals((string)item["keepass"], compiled, StringComparison.Ordinal))
                     {
                         found.Add(item["name"] + ": " + JsonConvert.ToString(value) + " compiles to " +
-                                  JsonConvert.ToString(compiled) + ", and the file says " +
+                                  JsonConvert.ToString(compiled) + ", and the file records " +
                                   JsonConvert.ToString((string)item["keepass"]));
                         item["keepass"] = compiled;
                     }

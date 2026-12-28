@@ -448,19 +448,19 @@ namespace KeePassGate.Ui
 
         /// <summary>Read only: KeePass names no database for the dialog.</summary>
         public const string NoDatabase =
-            "KeePass does not tell the database of this dialog, so no rule can be written.";
+            "KeePass does not identify the database of this dialog, so no rule can be written.";
 
         /// <summary>Read only: KeePass does not tell whether the entry dialog is about a single entry as the entry stands.</summary>
         public const string EntryUntold =
-            "KeePass does not tell whether this dialog edits a single entry, so the rules are read only.";
+            "KeePass does not indicate whether this dialog edits a single entry, so the rules are read only.";
 
         /// <summary>Read only: KeePass names no group for a group dialog.</summary>
         public const string NoGroup =
-            "KeePass does not tell the group of this dialog, so no rule can be written.";
+            "KeePass does not identify the group of this dialog, so no rule can be written.";
 
         /// <summary>Read only: KeePass names no entry for an entry dialog.</summary>
         public const string NoEntry =
-            "KeePass does not tell the entry of this dialog, so no rule can be written.";
+            "KeePass does not identify the entry of this dialog, so no rule can be written.";
 
         /// <summary>The title of the message shown once a node's dialog has closed with rules that were not kept.</summary>
         public const string NotKeptTitle = GateName.Full;

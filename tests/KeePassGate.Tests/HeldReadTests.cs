@@ -494,7 +494,8 @@ namespace KeePassGate.Tests
 
             Assert.That(context.Status, Is.EqualTo(503), path);
             Assert.That(context.Document(), Is.EqualTo(HttpResponse.ErrorBody("busy")), path);
-            Assert.That(_audit.Entries.Single().Permitted, Is.True, "what was decided is written down all the same");
+            Assert.That(_audit.Entries.Single().Permitted, Is.True,
+                "the decision is recorded all the same");
         }
 
         [Test]
@@ -521,7 +522,7 @@ namespace KeePassGate.Tests
             if (landed)
             {
                 Assert.That(what == "lock" ? !_vault.IsOpen : _vault.Group(_group) == null, Is.True,
-                    "what was asked for did happen, after the read");
+                    "the removal or the lock did take place, after the read");
             }
         }
 

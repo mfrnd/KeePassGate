@@ -175,7 +175,7 @@ jobs:
           paths=$(yq -o=json '.on.pull_request.paths' <<< "$release")
           watched=$(jq -r '
             if type != "array" or length == 0
-            then error("release.yml checks no paths on a pull request, so what touches a release cannot be told")
+            then error("release.yml checks no paths on a pull request, so the files that touch a release cannot be determined")
             elif any(.[]; type != "string" or test("[\\[\\]*?+!]"))
             then error("release.yml checks a path pattern, which this compares as written and would never match")
             else .[]
@@ -189,7 +189,7 @@ jobs:
               sleep 10
             done
             if [ -z "$run" ]; then
-              echo "This touches what a release is built from, and no release check ran on $SHA." >&2
+              echo "This changes files a release is built from, and no release check ran on $SHA." >&2
               exit 1
             fi
             gh run watch "$run" --exit-status --interval 30

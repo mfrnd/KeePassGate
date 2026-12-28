@@ -265,7 +265,7 @@ namespace KeePassGate.Host.Tests
             var announced = 0;
             var writer = new DatabaseWriter(
                 CurrentThread.Instance,
-                delegate { throw new System.IO.IOException("the disk said no"); },
+                delegate { throw new System.IO.IOException("the disk refused the write"); },
                 null,
                 () => announced++,
                 _dialogs,
@@ -308,7 +308,8 @@ namespace KeePassGate.Host.Tests
                     () => writer.WriteAdmission(_database.Database, record, () => lines++));
 
                 Assert.That(lines, Is.EqualTo(1));
-                Assert.That(linesWhenTold, Is.EqualTo(1), "written before the page was told");
+                Assert.That(linesWhenTold, Is.EqualTo(1),
+                    "the line is written before the page is notified");
 
                 _database.SaveCloseAndReopen();
 
@@ -325,7 +326,7 @@ namespace KeePassGate.Host.Tests
             var lines = 0;
             var failing = new DatabaseWriter(
                 CurrentThread.Instance,
-                delegate { throw new System.IO.IOException("the disk said no"); },
+                delegate { throw new System.IO.IOException("the disk refused the write"); },
                 null,
                 _dialogs,
                 _log);
@@ -354,7 +355,7 @@ namespace KeePassGate.Host.Tests
                 _database.Save();
 
                 Assert.That(_database.Database.Modified, Is.False,
-                    "a saved database that still says it is modified would break the pairing readback");
+                    "a saved database that still reports itself as modified would break the pairing readback");
                 Assert.That(certificate, Is.Not.Null);
             }
         }
@@ -775,7 +776,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(Stored(record.AdmissionKey), Is.False,
                     "and the admission is taken back out of the database in memory as well");
                 Assert.That(_database.Database.Modified, Is.True,
-                    "which leaves KeePass asking before it discards the copy that holds the truth");
+                    "so KeePass asks before it discards the copy that holds the truth");
             }
         }
 
@@ -1665,7 +1666,7 @@ namespace KeePassGate.Host.Tests
                 using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())
                 {
                     Assert.That(reading.InForce.RemovalsOf("ops"), Is.Empty, "a name the file does not know");
-                    Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.Not.Empty, "a removal its deletion record tells of");
+                    Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.Not.Empty, "a removal known from its deletion record");
                 }
 
                 var target = targets.Current().Single();

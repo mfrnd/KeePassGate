@@ -159,7 +159,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(read.Field(PwDefs.UserNameField).Read(), Is.EqualTo("agent-fictitious"));
             Assert.That(read.Protected, Does.Contain(PwDefs.PasswordField),
-                "a password is protected because this database says that kind of field is");
+                "the password is protected because this database protects that kind of field");
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace KeePassGate.Host.Tests
             var narrow = _vault.View(uuid, found => new VaultSight(true, false, VaultAttachmentSight.None));
             Assert.That(narrow.Field("Big").IsWithheld, Is.True);
             Assert.That(narrow.Field("Big").Read(), Is.Null);
-            Assert.That(narrow.Protected, Does.Contain("Big"), "which strings are protected is still told");
+            Assert.That(narrow.Protected, Does.Contain("Big"), "the view still names the protected string");
             Assert.That(narrow.Field(PwDefs.TitleField).Read(), Is.EqualTo("an invented service"));
 
             var read = _vault.Whole(uuid);
@@ -299,13 +299,13 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(_vault.CreateField(uuid, "Invented", "first", false, VaultAskings.Free).Ok, Is.True);
             Assert.That(_vault.CreateField(uuid, "Invented", "again", false, VaultAskings.Free).IsConflict, Is.True,
-                "create adds what is not there, and says so when it already is");
+                "creating a field that already exists is a conflict");
 
             Assert.That(_vault.UpdateField(uuid, "Invented", "second", VaultAskings.Free).Ok, Is.True);
             Assert.That(_vault.Field(uuid, "Invented"), Is.EqualTo("second"));
 
             Assert.That(_vault.UpdateField(uuid, "NotThere", "x", VaultAskings.Free).Ok, Is.False,
-                "and update changes what is there, and says nothing is when it is not");
+                "and updating a field that does not exist fails");
         }
 
         [Test]
@@ -573,7 +573,7 @@ namespace KeePassGate.Host.Tests
             _vault.UpdateField(uuid, PwDefs.PasswordField, "not-a-real-password", VaultAskings.Free);
 
             Assume.That(Entry(uuid).Strings.Exists(PasswordAlias), Is.True,
-                "the database itself cannot tell the two names apart, which is what this is about");
+                "the database itself does not distinguish the two names, which this test needs");
 
             Assert.That(_vault.Field(uuid, PasswordAlias), Is.Null, "reading it finds nothing");
             Assert.That(_vault.UpdateField(uuid, PasswordAlias, "planted", VaultAskings.Free).Ok, Is.False, "writing it");
@@ -766,7 +766,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [TestCase(PwDefs.TitleField, TestName = "A custom field named as one of the five makes no entry")]
-        [TestCase(PasswordAlias, TestName = "A custom field the database cannot tell from the password makes no entry")]
+        [TestCase(PasswordAlias, TestName = "A custom field the database cannot distinguish from the password makes no entry")]
         public void A_custom_field_named_as_a_field_every_entry_has_is_a_conflict(string name)
         {
             // The entry holds the five before its custom fields are asked about, so a name the
@@ -1021,7 +1021,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(_vault.Subgroups(_vault.RootAlias).Select(g => g.Uuid), Has.No.Member(Hex(bin.Uuid)),
                 "nor as a child of the root, which is where KeePass puts it");
             Assert.That(_vault.Group(Hex(bin.Uuid)), Is.Null, "nor answer for it by name");
-            Assert.That(_vault.Entries(Hex(bin.Uuid)), Is.Null, "nor say what is in it, even that it is empty");
+            Assert.That(_vault.Entries(Hex(bin.Uuid)), Is.Null, "nor list its entries, not even as an empty list");
         }
 
         [Test]
@@ -1118,7 +1118,7 @@ namespace KeePassGate.Host.Tests
             var saves = _saves;
 
             Assert.That(_vault.UpdateEntry(uuid, new Dictionary<string, string>(), VaultAskings.Free).Ok, Is.True,
-                "an update that asks for nothing is not a refusal: the entry holds what it asked");
+                "an update that names nothing to change is not refused");
             Assert.That(_vault.UpdateGroup(group, null, null, VaultAskings.Free).Ok, Is.True);
 
             Assert.That(entry.LastModificationTime, Is.EqualTo(modified));
@@ -1573,7 +1573,8 @@ namespace KeePassGate.Host.Tests
                 Assert.That(Entry(today).ExpiryTime, Is.InRange(early, late));
                 Assert.That(Entry(month).Expires, Is.True);
                 Assert.That(Entry(month).ExpiryTime, Is.InRange(from, to));
-                Assert.That(Entry(silent).Expires, Is.False, "asked for and never assumed");
+                Assert.That(Entry(silent).Expires, Is.False,
+                    "no expiry is set unless the request names one");
             }
             finally
             {
@@ -1602,7 +1603,7 @@ namespace KeePassGate.Host.Tests
 
                 Assert.That(Entry(template).Expires, Is.False);
                 Assert.That(Entry(deeper).Expires, Is.False);
-                Assert.That(Entry(dated).ExpiryTime, Is.EqualTo(Moment.UtcDateTime), "a moment asked for outright");
+                Assert.That(Entry(dated).ExpiryTime, Is.EqualTo(Moment.UtcDateTime), "a moment the request names is applied");
                 Assert.That(Entry(outside).Expires, Is.True);
             }
             finally
@@ -1713,7 +1714,7 @@ namespace KeePassGate.Host.Tests
             var group = Created(_vault.CreateGroup(_vault.RootAlias, "Fictitious", null));
             var field = typeof(PwDatabase).GetField(
                 "m_pgRootGroup", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "where PwDatabase keeps its root group");
+            Assert.That(field, Is.Not.Null, "the field PwDatabase keeps its root group in");
 
             var database = _database.Database;
             var root = database.RootGroup;

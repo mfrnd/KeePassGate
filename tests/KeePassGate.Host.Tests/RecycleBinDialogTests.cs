@@ -174,7 +174,7 @@ namespace KeePassGate.Host.Tests
             var first = Created(_vault.CreateEntry(group, Named("an invented service")));
             var second = Created(_vault.CreateEntry(group, Named("another invented service")));
 
-            Assume.That(_vault.DeleteEntry(first, VaultAskings.Free).Ok, Is.True, "which makes the bin");
+            Assume.That(_vault.DeleteEntry(first, VaultAskings.Free).Ok, Is.True, "the deletion that makes the bin");
             Assume.That(_database.Database.RecycleBinUuid.Equals(PwUuid.Zero), Is.False);
 
             using (Opened())

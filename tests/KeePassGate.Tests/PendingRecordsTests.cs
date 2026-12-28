@@ -996,7 +996,7 @@ namespace KeePassGate.Tests
             StoreSeeds.Unname(copy, "ops");
             live.Records.Synchronize(copy);
             Assert.That(page.Names(), Does.Not.Contain("ops"), "the page reads what OK would write");
-            Assert.That(page.Overtaken("ops"), Is.True, "and tells why");
+            Assert.That(page.Overtaken("ops"), Is.True, "and reports the press as overtaken");
             var writes = live.Records.Writes;
             Assert.That(pending.OvertakenNow(), Is.EqualTo(new[] { "ops" }), "found before OK");
             Assert.That(live.Records.Writes, Is.EqualTo(writes), "by reading alone");
@@ -1053,7 +1053,7 @@ namespace KeePassGate.Tests
 
             StoreRecords.RemovedApart(live.Records, "ops");
             Assert.That(page.Names(), Does.Not.Contain("ops"), "the page reads what OK would write");
-            Assert.That(page.Overtaken("ops"), Is.True, "and tells why");
+            Assert.That(page.Overtaken("ops"), Is.True, "and reports the press as overtaken");
 
             pending.Apply();
 
@@ -1187,7 +1187,8 @@ namespace KeePassGate.Tests
                 Assert.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
             }
 
-            Assert.That(pending.Sealed, Is.Not.Null, "what the seal came to, for the audit's line");
+            Assert.That(pending.Sealed, Is.Not.Null,
+                "the outcome of the seal, for the audit's line");
         }
 
         [Test]
@@ -1383,7 +1384,8 @@ namespace KeePassGate.Tests
             using (var reading = live.Store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assert.That(StoreLedgers.Named(reading.InForce), Is.GreaterThanOrEqualTo(7998), "every summary entry told of");
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.GreaterThanOrEqualTo(7998),
+                    "the ledger names every summary entry that has a deletion record");
                 Assert.That(reading.InForce.Room.HasRoom, Is.True);
             }
 
@@ -1421,7 +1423,8 @@ namespace KeePassGate.Tests
                 Assert.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
             }
 
-            Assert.That(pending.Started, Is.Not.Null, "what the start came to, for the audit's line");
+            Assert.That(pending.Started, Is.Not.Null,
+                "the outcome of the start, for the audit's line");
             Assert.That(pending.Started.SetAside, Is.EqualTo(new[] { earlier }));
             Assert.That(
                 log.Entries.Select(entry => entry.Message),
@@ -1684,7 +1687,8 @@ namespace KeePassGate.Tests
                 Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EqualTo(new[] { "pf" }));
             }
 
-            Assert.That(pending.Compacted, Is.Not.Null, "what the compaction came to, for the audit's line");
+            Assert.That(pending.Compacted, Is.Not.Null,
+                "the outcome of the compaction, for the audit's line");
             Assert.That(pending.Compacted.Named, Is.EqualTo(named));
         }
 

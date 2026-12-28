@@ -828,7 +828,7 @@ namespace KeePassGate.Host.Tests
                         changes = new RuleChanges(
                             new[] { new RowChange(RowChangeKind.Set, Profile, Rules.Letters(run % 2 == 0 ? "RU" : "R"), null, rules.At(node), below) },
                             null);
-                        Assert.That(arriving.Profiles.Contains(Profile), Is.EqualTo(belowTheRoot), "what arrives from the root's rule");
+                        Assert.That(arriving.Profiles.Contains(Profile), Is.EqualTo(belowTheRoot), "the profile arrives from the root's rule only below the root");
                     }
 
                     opening.Add(clock.Elapsed.TotalMilliseconds);

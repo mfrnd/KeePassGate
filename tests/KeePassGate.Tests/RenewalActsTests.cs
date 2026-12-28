@@ -226,7 +226,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 var standing = StoredRenewals.Of(reading.InForce, client);
-                Assert.That(standing.Answer, Is.Null, "the lift asks");
+                Assert.That(standing.Answer, Is.Null, "after the lift the operator is asked again");
                 Assert.That(standing.Standing, Has.Count.EqualTo(1));
                 Assert.That(reading.InForce.Records.Select(record => record.Hex), Does.Not.Contain(first), "the refusal replaced is deleted");
                 Assert.That(reading.Deletions.Select(KeePassGate.Hex.Of), Does.Contain(first), "with a deletion record");

@@ -405,7 +405,7 @@ namespace KeePassGate.Spec
                 {
                     throw new InvalidOperationException(
                         operation.OperationId + " declares " + AclVerbs.Write(operation.Verb) +
-                        " and nothing says which node it is about, so no rule could be applied to it.");
+                        " and nothing names the node it is about, so no rule could be applied to it.");
                 }
 
                 if (!governed && _nodes.ContainsKey(operation.OperationId))

@@ -160,7 +160,7 @@ namespace KeePassGate
             // point somewhere else. The fallback is for a later refusal that forgets to record one:
             // an empty box shows even less than the log line.
             return _listener.Refusal
-                ?? "nothing is listening on 127.0.0.1:" + port + ". The log says why.";
+                ?? "nothing is listening on 127.0.0.1:" + port + ". The log has the reason.";
         }
 
         /// <summary>
@@ -347,7 +347,7 @@ namespace KeePassGate
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                _log.Warn("KeePass was not told the database changed: " + error.Message);
+                _log.Warn("KeePass was not notified that the database changed: " + error.Message);
             }
         }
 
@@ -690,7 +690,7 @@ namespace KeePassGate
             // An exit takes every held approval with it, as a lock does.
             Attempt("failed to let go of the held approvals", _approvals.Clear);
 
-            Attempt("failed to stop telling the KPG tab of answers held in memory", () =>
+            Attempt("failed to stop notifying the KPG tab of answers held in memory", () =>
             {
                 if (_sessionAnswers != null)
                 {
@@ -1116,7 +1116,8 @@ namespace KeePassGate
         {
             // One sentence for both halves, because they are one fact: whichever way it failed,
             // the operator has not been told. The route it is reported through tells the two apart.
-            const string unsaid = "the operator could not be told that the gate is not listening";
+            const string unsaid =
+                "the operator could not be informed that the gate is not listening";
 
             try
             {

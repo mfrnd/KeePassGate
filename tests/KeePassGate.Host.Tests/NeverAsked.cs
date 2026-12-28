@@ -18,13 +18,13 @@ namespace KeePassGate.Host.Tests
         public bool Confirm(string title, string question)
         {
             throw new InvalidOperationException(
-                "This fixture does not expect a confirmation, and was asked: " + title);
+                "This fixture expects no confirmation, and one was requested: " + title);
         }
 
         public void Tell(string title, string news)
         {
             throw new InvalidOperationException(
-                "This fixture does not expect to be told anything, and was told: " + title);
+                "This fixture expects no message, and one was shown: " + title);
         }
     }
 }

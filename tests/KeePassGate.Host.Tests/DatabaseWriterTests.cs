@@ -58,7 +58,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(saves, Is.EqualTo(1), "the work ran and the database was saved");
             Assert.That(outcome.IsBusy, Is.False,
-                "so telling the caller to retry would have it create the same thing twice");
+                "a busy answer would have the caller retry and create the same thing twice");
             Assert.That(outcome.Ok, Is.True);
             Assert.That(outcome.Uuid, Is.EqualTo("abcd"), "and it learns what it made");
         }
@@ -161,10 +161,11 @@ namespace KeePassGate.Host.Tests
                 _database.Database,
                 () => new VaultChange(VaultWrite.Created("abcd"), () => undone++));
 
-            Assert.That(outcome.Ok, Is.False, "a client told this was saved would never ask again");
+            Assert.That(outcome.Ok, Is.False,
+                "a client that takes this for saved would never retry");
             Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
             Assert.That(outcome.IsUnsaved, Is.False,
-                "and not that one, which says the change was taken back out");
+                "nor unsaved, which means the change was taken back out");
             Assert.That(undone, Is.Zero,
                 "nothing knows which of the two the file holds, so undoing is as likely to be wrong");
             Assert.That(redraws, Is.EqualTo(1), "the window shows the change and the mark that it is unsaved");
@@ -419,9 +420,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(redraws, Is.EqualTo(1));
             Assert.That(rebuilt, Is.True, "the tree and the list are what changed");
             Assert.That(told, Is.SameAs(_database.Database),
-                "and the window is told which database, since it rebuilds only the one in front: a " +
-                "write to a database in another tab would take the operator's search results away " +
-                "in one they are looking at");
+                "and the redraw names its database, since the window rebuilds only the database in " +
+                "front: a write to a database in another tab would otherwise discard the operator's " +
+                "search results in the database on screen");
         }
 
         [Test]
@@ -514,7 +515,8 @@ namespace KeePassGate.Host.Tests
 
             Assume.That(outcome.IsUnsaved, Is.True);
             Assume.That(_database.Database.Modified, Is.False);
-            Assert.That(redraws, Is.EqualTo(1), "the flag went back, so the window is told");
+            Assert.That(redraws, Is.EqualTo(1),
+                "the flag went back, so the window's mark is redrawn");
             Assert.That(rebuilt, Is.False, "and only that: the tree and the list never showed the change");
         }
 
@@ -546,7 +548,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(outcome.IsUnverified, Is.True, outcome.Reason);
             Assert.That(undone, Is.Zero);
             Assert.That(_database.Database.Modified, Is.True, "the file is not what KeePass read");
-            Assert.That(redraws, Is.EqualTo(1), "the window is told");
+            Assert.That(redraws, Is.EqualTo(1), "the window is redrawn");
             Assert.That(rebuilt, Is.True, "and shows the change in the tree and the list");
         }
 
@@ -590,7 +592,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(outcome.IsBusy, Is.True, outcome.Reason);
             Assert.That(outcome.Reason, Does.Contain("synchronize"),
-                "and it says which of KeePass's questions was forestalled");
+                "and the reason names the KeePass question that was avoided");
             Assert.That(changes, Is.Zero, "refused before anything was touched, so there is nothing to put back");
             Assert.That(saves, Is.Zero, "and nothing reached the save that would have asked");
         }
@@ -841,7 +843,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(writer.Change(_database.Database, () => VaultWrite.Created("abcd")).Ok, Is.True);
 
             Assert.That(savingDuring, Is.True, "the writer knows its own save is running");
-            Assert.That(during, Is.Null, "asked from another thread during that save, it is not KeePass's");
+            Assert.That(during, Is.Null, "checked from another thread, that save does not count as KeePass being busy");
             Assert.That(writer.Saving, Is.False);
 
             keePassBusy = true;

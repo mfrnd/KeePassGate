@@ -1380,7 +1380,7 @@ def test_a_listing_can_leave_expired_entries_out(gate: FakeGate, paired: GateCli
     answering(gate, listing_of("entries"))
 
     paired.entries()
-    assert gate.requests[-1] == ("GET", "/entries"), "the default asks nothing of the query"
+    assert gate.requests[-1] == ("GET", "/entries"), "the default sends no query"
 
     paired.entries(include_expired=False)
     assert gate.requests[-1] == ("GET", "/entries?includeExpired=false")
@@ -1399,7 +1399,7 @@ def test_an_entry_is_made_to_expire_or_not(gate: FakeGate, paired: GateClient) -
     gate.handler = answer
 
     paired.create_entry(title="x")
-    assert sent[-1] == {"Title": "x"}, "no expiry is asked for unless one is given"
+    assert sent[-1] == {"Title": "x"}, "no expiry is sent when none is given"
 
     paired.create_entry(title="x", expires="auto")
     assert sent[-1] == {"Title": "x", "expires": "auto"}
@@ -1486,7 +1486,7 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
         {"uuid": UUID, "group": OTHER, "fields": {"Title": 7}, "protected": [], "expires": None},
         lambda c: c.entry(UUID),
     ),
-    ("a field listed as unprotected by saying nothing", {"fields": [{"name": "x"}]},
+    ("a listed field with no protected flag", {"fields": [{"name": "x"}]},
      lambda c: c.fields(UUID)),
     ("a field whose value is a number", {"name": "x", "value": 7, "protected": False},
      lambda c: c.field(UUID, "x")),

@@ -312,7 +312,7 @@ namespace KeePassGate.Host.Tests
                 });
                 counted.Look();
 
-                Assert.That(counted.Readings, Is.EqualTo(1), "a single reading for every rule the hold asked");
+                Assert.That(counted.Readings, Is.EqualTo(1), "a single reading for every rule looked up in the hold");
                 Assert.That(hold.Hold(() => KdbxNodes.Of(_group, hold, rules).Rule), Is.Not.SameAs(first), "and none kept for the next hold");
             }
         }

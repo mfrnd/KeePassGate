@@ -287,6 +287,6 @@ namespace KeePassGate.Ui
             new FreeMessage(_window, _prompt, Busy, _incidents, _log).Tell(GrantTab.NotKeptTitle, news, Untold);
         }
 
-        private const string Untold = "the operator could not be told of rules the " + GateName.OnATab + " tab did not keep";
+        private const string Untold = "the operator could not be informed of rules the " + GateName.OnATab + " tab did not keep";
     }
 }

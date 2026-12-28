@@ -553,8 +553,8 @@ namespace KeePassGate.Host.Tests
                 foreach (var copy in new[] { 0, 1 })
                 {
                     var rule = world.RuleAt(world.Copy(copy), "N");
-                    Assert.That(rule.Switch.Lost, Is.Empty, "copy " + copy + ": the switch is not told of");
-                    Assert.That(rule.Row(zero).Lost, Has.Count.EqualTo(1), "copy " + copy + ": the row is");
+                    Assert.That(rule.Switch.Lost, Is.Empty, "copy " + copy + ": no version of the switch counts as lost");
+                    Assert.That(rule.Row(zero).Lost, Has.Count.EqualTo(1), "copy " + copy + ": a single version of the row counts as lost");
                 }
             }
 
@@ -577,7 +577,7 @@ namespace KeePassGate.Host.Tests
                     world.Run(step, "unknown", wrong);
                 }
 
-                Assert.That(world.RuleAt(world.Copy(0), "N").Row("pq").Lost, Is.Empty, "a tag no known name has tells of nothing");
+                Assert.That(world.RuleAt(world.Copy(0), "N").Row("pq").Lost, Is.Empty, "a tag of no known name reports nothing as lost");
                 foreach (var step in Steps("name 0 pq ; row 0 root pq rw ; gives 0 root pq RU ; gives 0 N pq - ; gives 1 N pq - ; sync 1 0 ; gives 1 N pq - ; gives 1 root pq RU"))
                 {
                     world.Run(step, "unknown", wrong);

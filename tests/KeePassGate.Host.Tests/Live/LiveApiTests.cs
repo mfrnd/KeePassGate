@@ -206,7 +206,7 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(_listed.Status, Is.EqualTo(200), _listed.Body);
             Assert.That(_listed.Body, Does.Contain(_uuid));
             Assert.That(_listed.Body, Does.Not.Contain("not-a-real-password"),
-                "a listing says an entry exists and never what is in it");
+                "a listing names the entry and never its password");
         }
 
         [Test]

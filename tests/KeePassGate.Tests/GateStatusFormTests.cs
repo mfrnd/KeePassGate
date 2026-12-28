@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
             var quiet = GateStatusForm.Facts(Listening(1), new GateIncidents(NullGateLog.Instance));
 
             Assert.That(Names(quiet), Does.Not.Contain("Incidents"),
-                "a row saying nothing went wrong is a row that teaches nobody to read the others");
+                "a row reporting that nothing went wrong would only distract from the others");
 
             var incidents = new GateIncidents(NullGateLog.Instance);
             incidents.Record("the connection thread", new System.InvalidOperationException("invented"));
@@ -194,7 +194,7 @@ namespace KeePassGate.Tests
             Assert.That(GateStatusForm.Waiting(Listening(51776), 51776), Is.Null, "nothing is waiting");
             Assert.That(GateStatusForm.Waiting(Listening(51776), 0), Is.Null, "nothing was chosen");
             Assert.That(GateStatusForm.Waiting(new Gate(false, 0), 52000), Is.Null,
-                "a gate on nothing moves nowhere, and says why it is on nothing instead");
+                "a gate that is not listening has no port to move from");
         }
 
         [Test]
@@ -224,7 +224,7 @@ namespace KeePassGate.Tests
                 Assert.That(taken, Is.EqualTo(52000));
                 Assert.That(said, Does.Contain("52000"));
                 Assert.That(said, Does.Contain("next time KeePass starts"),
-                    "nothing rebinds while the operator watches, so the window has to say when it will");
+                    "the gate does not move at once, so the window has to state when it does");
                 Assert.That(said, Does.Contain("pair again against the new one"),
                     "a client keeps the port it paired against, so it has to pair again");
             }
@@ -371,7 +371,7 @@ namespace KeePassGate.Tests
                 Assert.That(window.Changed, Is.True);
                 Assert.That(said, Does.Contain("stays on 127.0.0.1:51776"));
                 Assert.That(said, Does.Not.Contain("pair again"),
-                    "the clients are on this port already, and have nothing to be told");
+                    "the clients are on this port already, and none has to pair again");
             }
         }
 
@@ -387,7 +387,8 @@ namespace KeePassGate.Tests
                 window.Keep();
 
                 Assert.That(window.Applied, Is.True, "the operator was not refused");
-                Assert.That(window.Changed, Is.False, "and nothing moved, so there is nothing to say");
+                Assert.That(window.Changed, Is.False,
+                    "and nothing moved, so there is nothing to report");
             }
 
             using (var window = new GateStatusForm(Listening(51776), null, Takes, 52000))
@@ -398,7 +399,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(window.Changed, Is.True);
                 Assert.That(window.Result, Does.Contain("53000"),
-                    "and what is said is what the window answered");
+                    "and the result names the new port");
             }
         }
 
@@ -442,7 +443,8 @@ namespace KeePassGate.Tests
                 var said = window.Keep();
 
                 Assert.That(said, Is.EqualTo(GatePort.Refuse(80)));
-                Assert.That(window.Applied, Is.False, "the window stays open to say why");
+                Assert.That(window.Applied, Is.False,
+                    "the port is not applied, so the window stays open with the reason");
                 Assert.That(written, Is.Empty);
             }
         }

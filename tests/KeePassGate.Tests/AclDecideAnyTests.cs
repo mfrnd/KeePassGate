@@ -32,7 +32,7 @@ namespace KeePassGate.Tests
 
             Assert.That(decision.Permitted, Is.True);
             Assert.That(Masks(decision), Is.EqualTo(new[] { "reader .R...L.P", "editor C.U....." }),
-                "one member per profile, in the order they were asked about");
+                "one member per profile, in the order the profiles were given");
             Assert.That(decision.DecidedAt, Is.EqualTo("root"));
         }
 

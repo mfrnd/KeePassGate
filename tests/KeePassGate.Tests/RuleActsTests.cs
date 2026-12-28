@@ -1414,7 +1414,8 @@ namespace KeePassGate.Tests
                     RuleActs.Of(reading, node, _ => Open(), null, new RuleChanges(new[] { Set("pf", "R", NodeRule.None) }, new SwitchChange(true, NodeRule.None, null, null)), out var left),
                     Is.Null);
                 Assert.That(Told(left), Is.EquivalentTo(new (string, bool, RuleLeftReason)[] { ("pf", true, RuleLeftReason.OutOfForm), (null, true, RuleLeftReason.OutOfForm) }));
-                Assert.That(left.Select(change => change.Node), Is.All.EqualTo(node), "each change is told at the node it was handed over at");
+                Assert.That(left.Select(change => change.Node), Is.All.EqualTo(node),
+                    "each change is reported at the node it was handed over at");
             }
         }
 
@@ -1965,7 +1966,7 @@ namespace KeePassGate.Tests
             Assert.That(
                 left.Select(version => (version.Node, version.Profile, version.Pressed, version.Reason)),
                 Is.EqualTo(new[] { (N, "pf", false, RuleLeftReason.NotHeld) }),
-                "told at the node below, as no press, so that the log names why the change above did not reach it");
+                "reported at the node below and not as a press, so that the log explains why the change above did not reach it");
         }
 
         [Test]
@@ -2009,7 +2010,7 @@ namespace KeePassGate.Tests
             var unmoved = Above(store, G, tree, Rows(Set("pf", "RU", tab.Shown, tab.Below)), out _);
 
             Assert.That(Written(act), Is.EqualTo(new[] { (RowOf(G, "pf"), "row:RU", Sorted(group.Hex)) }));
-            Assert.That(Written(unmoved).Select(version => version.Object), Is.EqualTo(new[] { RowOf(N, "pf"), RowOf(G, "pf") }), "where it was not moved, N follows");
+            Assert.That(Written(unmoved).Select(version => version.Object), Is.EqualTo(new[] { RowOf(N, "pf"), RowOf(G, "pf") }), "without the move, N follows");
         }
 
         [Test]
@@ -2057,7 +2058,7 @@ namespace KeePassGate.Tests
             Assert.That(
                 left.Select(version => (version.Node, version.Profile, version.Pressed, version.Reason)),
                 Is.EqualTo(new[] { (N, "pf", false, RuleLeftReason.TooLong) }),
-                "told at the node below, as a version written anew and not as a press");
+                "reported at the node below, as a version written anew and not as a press");
             Assert.That(Written(act), Is.EqualTo(new[]
             {
                 (RowOf(Root, "pf"), "row:RU", Sorted(root.Hex)),

@@ -135,7 +135,7 @@ namespace KeePassGate.Host.Tests
             Assume.That(
                 Characters(shorter) - Shorter.Length,
                 Is.GreaterThan(Ceiling),
-                "what this caller is handed has to be past the number for this to test anything");
+                "the text this caller receives has to exceed the ceiling for a valid test");
 
             first = Asked("GET", Path(shorter), null, "agent");
             second = Asked("GET", Path(longer), null, "agent");

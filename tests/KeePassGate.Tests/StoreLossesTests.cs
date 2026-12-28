@@ -90,7 +90,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     losses.Lost.Select(loss => loss.Object + " " + string.Join(" ", loss.Lost)),
                     Is.EqualTo(((JObject)expected["lost"]).Properties().Select(lost => lost.Name + " " + string.Join(" ", Strings(lost.Value)))),
-                    "the objects lost, with the deletion records that tell of them");
+                    "the objects lost, with the deletion records of their versions");
                 Assert.That(losses.RefusesAfter, Is.EqualTo(Strings(expected["refusesAfter"])), "the objects a damaged version's deletion record would make refuse");
                 var ledger = (JObject)expected["ledger"];
                 if (ledger != null)
@@ -104,7 +104,7 @@ namespace KeePassGate.Tests
                     losses.Lost.Select(loss => loss.Object + " after " + string.Join(" ", loss.After) + " lost " + string.Join(" ", loss.Settles)),
                     Is.EqualTo(((JArray)expected["seal"]).Select(seal =>
                         (string)seal["object"] + " after " + string.Join(" ", Strings(seal["after"])) + " lost " + string.Join(" ", Strings(seal["lost"])))),
-                    "what the seal names for each lost object");
+                    "the versions the seal names for each lost object");
             }
         }
 
@@ -198,7 +198,8 @@ namespace KeePassGate.Tests
             var losses = StoreLosses.Of(store.Read());
 
             Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }));
-            Assert.That(losses.LedgerLost, Is.False, "nothing tells of a ledger");
+            Assert.That(losses.LedgerLost, Is.False,
+                "no deletion record shows that there was a ledger");
             Assert.That(losses.Heads, Is.EqualTo(new[] { before.Hex }));
         }
 

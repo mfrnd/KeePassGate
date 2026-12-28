@@ -152,7 +152,8 @@ namespace KeePassGate.Tests
             using (var further = store.Read())
             {
                 Assert.That(pressed.Again(further), Is.Null, "nothing is written for the press");
-                Assert.That(ProfileActs.Overtaken(further, pressed), Is.True, "and it is told why");
+                Assert.That(ProfileActs.Overtaken(further, pressed), Is.True,
+                    "and the press is reported as overtaken");
             }
         }
 
@@ -197,7 +198,8 @@ namespace KeePassGate.Tests
             using (var further = store.Read())
             {
                 Assert.That(pressed.Again(further), Is.Null, "nothing is written for the press");
-                Assert.That(ProfileActs.Overtaken(further, pressed), Is.True, "and it is told why");
+                Assert.That(ProfileActs.Overtaken(further, pressed), Is.True,
+                    "and the press is reported as overtaken");
             }
         }
 

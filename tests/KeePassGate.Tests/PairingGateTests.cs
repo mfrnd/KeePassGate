@@ -456,8 +456,8 @@ namespace KeePassGate.Tests
                 spent.Stop();
 
                 Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(20)),
-                    "a connection that named an invitation and asked nothing kept its slot for the " +
-                    "budget that waits on a person");
+                    "a connection that named an invitation and completed no request kept its slot " +
+                    "for the budget that waits on a person");
             }
         }
 

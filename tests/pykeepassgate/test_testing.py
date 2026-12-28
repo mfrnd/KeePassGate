@@ -366,9 +366,9 @@ def test_an_answer_that_grows_with_the_database_is_in_chunks_as_the_plugin_answe
     ],
     ids=[
         "a group",
-        "what the caller may do at a group",
-        "what the caller may do at an entry",
-        "who the caller is",
+        "the caller's access to a group",
+        "the caller's access to an entry",
+        "the caller's identity",
         "a refused read",
         "a refused read of an attachment",
         "a removal",
@@ -640,7 +640,7 @@ def test_a_request_the_plugin_refuses_is_refused_here_too(
 
     assert head.startswith(b"HTTP/1.1 %d " % status)
     assert json.loads(body) == {"error": reason}
-    assert asked == [], "and the handler was never asked"
+    assert asked == [], "and the handler was never called"
 
 
 @pytest.mark.parametrize("digits", ["9223372036854775808", "9" * 5000, "0" * 5000 + "1048577"])

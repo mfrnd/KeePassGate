@@ -844,7 +844,7 @@ def test_a_file_that_cannot_be_written_is_refused_in_this_librarys_terms(
 
     with pytest.raises(StorageError, match="could not be written"):
         credentials.save(where, 45678, bundle)
-    assert list(where.iterdir()) == [], "what opening created is taken away again"
+    assert list(where.iterdir()) == [], "the files created before the failure are removed"
 
 
 def test_a_directory_that_is_a_file_is_refused_in_this_librarys_terms(

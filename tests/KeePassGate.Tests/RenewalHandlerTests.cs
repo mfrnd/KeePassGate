@@ -226,7 +226,7 @@ namespace KeePassGate.Tests
                 Assert.That(shown.Name, Is.EqualTo("agent-fictitious"));
                 Assert.That(shown.Profiles, Is.EqualTo(new[] { "ops", "reader" }));
                 Assert.That(shown.Dropped, Is.EqualTo(new[] { "retired" }),
-                    "a name the database no longer holds is not offered, and the dialog says so");
+                    "a name the database no longer holds is passed to the dialog as dropped");
                 Assert.That(shown.Expires, Is.EqualTo(new DateTimeOffset(old.NotAfter.ToUniversalTime(), TimeSpan.Zero)));
                 Assert.That(shown.Lifetime, Is.EqualTo(TimeSpan.FromDays(30)));
                 Assert.That(shown.Peer, Is.EqualTo(Peer));
@@ -849,12 +849,12 @@ namespace KeePassGate.Tests
             }
         }
 
-        [TestCase("busy", "forever", TestName = "an answer forever that KeePass was too busy to take holds for this session and is told")]
-        [TestCase("failed", "forever", TestName = "an answer forever whose write could not be made holds for this session and is told")]
-        [TestCase("unsaved", "forever", TestName = "an answer forever whose save did not land holds for this session and is told")]
-        [TestCase("thrown", "forever", TestName = "an answer forever whose write threw holds for this session and is told")]
-        [TestCase("busy", "until", TestName = "an answer until a day that KeePass was too busy to take holds for this session and is told")]
-        public void A_standing_answer_that_was_not_written_holds_for_this_session_and_is_told(string how, string given)
+        [TestCase("busy", "forever", TestName = "an answer forever that KeePass was too busy to take holds for this session and is reported")]
+        [TestCase("failed", "forever", TestName = "an answer forever whose write could not be made holds for this session and is reported")]
+        [TestCase("unsaved", "forever", TestName = "an answer forever whose save did not land holds for this session and is reported")]
+        [TestCase("thrown", "forever", TestName = "an answer forever whose write threw holds for this session and is reported")]
+        [TestCase("busy", "until", TestName = "an answer until a day that KeePass was too busy to take holds for this session and is reported")]
+        public void A_standing_answer_that_was_not_written_holds_for_this_session_and_is_reported(string how, string given)
         {
             // An answer forever or until a day is saved as an approval's record is, and where the
             // write is refused or its save does not land, the answer holds until KeePass exits and
@@ -903,7 +903,7 @@ namespace KeePassGate.Tests
                 Assert.That(again.Status, Is.EqualTo(409), again.Json);
                 Assert.That(again.Json, Is.EqualTo(HttpResponse.ErrorBody("this session")));
                 Assert.That(operatorAt.Asked, Is.EqualTo(1), "answered without the dialog");
-                Assert.That(operatorAt.Told, Has.Count.EqualTo(1), "and told once");
+                Assert.That(operatorAt.Told, Has.Count.EqualTo(1), "and the operator is told once");
                 Assert.That(_audit.Entries[0].Reason,
                     Is.EqualTo(given == "forever" ? AdmissionAudit.RefusedForeverReason : AdmissionAudit.RefusedUntilReason),
                     "the audit holds the answer the operator gave");
@@ -911,7 +911,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_standing_answer_whose_save_did_not_verify_stays_in_force_and_is_told()
+        public void A_standing_answer_whose_save_did_not_verify_stays_in_force_and_is_reported()
         {
             // The save ran and the file does not hold what KeePass wrote: the answer stays in the
             // open database, which stays marked, as a change of the API's stays, and the operator

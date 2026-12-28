@@ -1062,7 +1062,8 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
 
                 var grid = ControlTree.FindByName<DataGridView>(panel, GrantTab.GridControlName);
-                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NoProfilesYet), "told before any press");
+                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NoProfilesYet),
+                    "the notice is shown before any press");
                 Assert.That(grid.NewRowIndex, Is.EqualTo(-1), "no empty line");
 
                 PressAt(grid, grid.GetCellDisplayRectangle(ProfileColumn, 0, false));
@@ -1091,7 +1092,8 @@ namespace KeePassGate.Tests
             {
                 var box = ControlTree.FindByName<CheckBox>(panel, GrantTab.SealCheckBoxName);
                 var tip = GrantTab.BoxTip(GrantBox.Cleared, false, true);
-                Assert.That(tip.Length, Is.GreaterThan(127), "a tip short enough to arrive whole tells nothing");
+                Assert.That(tip.Length, Is.GreaterThan(127),
+                    "a tip short enough to arrive whole would prove nothing");
 
                 Assert.That(box.AccessibleDescription, Is.EqualTo(tip));
                 Assert.That(box.AccessibilityObject.Help, Is.EqualTo(tip));
@@ -1370,7 +1372,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(panel.Picking, Is.True, "nothing opened at all");
                 Assert.That(grid.Rows[0].Displayed, Is.True);
-                Assert.That(panel.Warning, Is.Null, "and it said there was no room on a table with room");
+                Assert.That(panel.Warning, Is.Null, "and a warning is shown on a table with room");
                 Assert.That(_loop, Is.Empty);
             });
         }

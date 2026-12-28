@@ -875,8 +875,8 @@ def unavailable(reply: Response, *, busy: str, locked: str, undecided: str) -> G
 
     said = f"with {word!r}, a word this client does not know" if word else "and named no word"
     return GateUnavailable(
-        f"the gate cannot serve this right now: it answered 503 {said}, so nothing here knows "
-        "what ends it, and nothing waits it out",
+        f"the gate cannot serve this right now: it answered 503 {said}, so this client "
+        "does not know what ends it and does not wait",
         word,
         reply.retry_after,
     )
@@ -1127,8 +1127,8 @@ class Connection:
                     )
 
                 raise ProtocolError(
-                    f"the answer is over {limit} {unit}, the most this client was told to "
-                    "take of it. A read takes more when max_response_kilobytes, on the call or "
+                    f"the answer is over {limit} {unit}, the most this client is set to "
+                    "accept. A read accepts more when max_response_kilobytes, on the call or "
                     "on the client, or --max-response-kilobytes raises it"
                 )
 

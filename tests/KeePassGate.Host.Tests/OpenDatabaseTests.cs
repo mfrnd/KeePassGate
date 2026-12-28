@@ -97,8 +97,9 @@ namespace KeePassGate.Host.Tests
                 entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit " + edit));
             }
 
-            Assert.That((int)entry.History.UCount, Is.EqualTo(keptOfTwelve), "what KeePass keeps");
-            Assert.That(new OpenDatabase(_database.Database).HistoryLimit, Is.EqualTo(read), "what the page reads");
+            Assert.That((int)entry.History.UCount, Is.EqualTo(keptOfTwelve),
+                "the history items KeePass keeps");
+            Assert.That(new OpenDatabase(_database.Database).HistoryLimit, Is.EqualTo(read), "the limit the page reads");
         }
 
         [TestCase(-1L, null, 12)]
@@ -113,8 +114,8 @@ namespace KeePassGate.Host.Tests
             _database.Database.HistoryMaxItems = -1;
             _database.Database.HistoryMaxSize = setting;
 
-            Assert.That(Backups(12), Is.EqualTo(keptOfTwelve), "what KeePass keeps");
-            Assert.That(new OpenDatabase(_database.Database).HistorySizeLimit, Is.EqualTo(read), "what the page reads");
+            Assert.That(Backups(12), Is.EqualTo(keptOfTwelve), "the history items KeePass keeps");
+            Assert.That(new OpenDatabase(_database.Database).HistorySizeLimit, Is.EqualTo(read), "the limit the page reads");
         }
 
         [Test]
@@ -319,7 +320,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(Authority(), Is.True);
             Assert.That(_database.Database.Modified, Is.False,
-                "a saved database has nothing left to save, which is what the tab is telling them to do");
+                "a saved database has nothing left to save");
         }
 
         [Test]

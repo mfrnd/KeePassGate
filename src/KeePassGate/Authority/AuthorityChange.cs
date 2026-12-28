@@ -86,7 +86,7 @@ namespace KeePassGate.Authority
         {
             if (string.IsNullOrEmpty(reason))
             {
-                throw new ArgumentException("A refusal says why.", nameof(reason));
+                throw new ArgumentException("A refusal needs a reason.", nameof(reason));
             }
 
             return reason;

@@ -78,7 +78,7 @@ namespace KeePassGate.Tests
             Assert.That(field.IsProtected, Is.True);
             Assert.That(field.IsWithheld, Is.True);
             Assert.That(field.Read(), Is.Null);
-            Assert.That(field.Read(), Is.Null, "however often it is asked");
+            Assert.That(field.Read(), Is.Null, "a second read returns nothing either");
             Assert.That(reads, Is.Zero, "the reader handed in was dropped, so nothing can read the value through the view");
         }
 
@@ -123,7 +123,7 @@ namespace KeePassGate.Tests
                 Assert.That(view.Fields.Select(field => field.IsWithheld), Is.All.True);
                 Assert.That(view.Fields.Select(field => field.Read()), Is.All.Null);
                 Assert.That(view.Fields.Select(field => field.Name), Is.EqualTo(new[] { "Title", "Password" }));
-                Assert.That(view.Protected, Is.EqualTo(new[] { "Password" }), "which strings are protected is still told");
+                Assert.That(view.Protected, Is.EqualTo(new[] { "Password" }), "the protected strings are still named");
             }
 
             Assert.That(reads, Is.Zero, "the readers handed in were dropped");
@@ -372,7 +372,7 @@ namespace KeePassGate.Tests
                 Assert.That(view.Field("PIN").IsWithheld, Is.EqualTo(!sight.Protected));
             }
 
-            Assert.That(reads, Is.Zero, "names, flags and what is withheld are told with no value touched");
+            Assert.That(reads, Is.Zero, "names, flags and withheld strings are listed without reading a value");
         }
 
         [Test]
@@ -387,7 +387,7 @@ namespace KeePassGate.Tests
 
             Assert.That(view.Field("Title"), Is.Not.Null);
             Assert.That(view.Field("title"), Is.Null);
-            Assert.That(view.Field("Title­"), Is.Null, "a name the store's collation cannot tell apart is another name");
+            Assert.That(view.Field("Title­"), Is.Null, "a name the store's collation treats as equal is another name");
             Assert.That(view.Field(null), Is.Null);
             Assert.That(view.Attachment("notes.txt"), Is.Not.Null);
             Assert.That(view.Attachment("notes­.txt"), Is.Null);
@@ -486,7 +486,7 @@ namespace KeePassGate.Tests
             Assert.That(view.Attachment("notes.txt").Size, Is.EqualTo(3));
             Assert.That(view.Attachment("notes.txt").Name, Is.EqualTo("notes.txt"));
             Assert.That(view.Attachment("notes.txt").Digest, Is.Not.Null);
-            Assert.That(read, Is.Zero, "its name, its size and its digest are told with no byte read");
+            Assert.That(read, Is.Zero, "its name, its size and its digest are given without reading a byte");
 
             Assert.That(attachment.Bytes(), Is.EqualTo(new byte[] { 1, 2, 3 }));
             Assert.That(read, Is.EqualTo(1));
@@ -530,7 +530,7 @@ namespace KeePassGate.Tests
                     return "0123456789abcdef0123456789abcdef";
                 });
 
-            Assert.That(taken, Is.Empty, "a view nobody asks a tag of digests nothing");
+            Assert.That(taken, Is.Empty, "a view digests nothing until its tag is read");
 
             Assert.That(view.Tag, Is.EqualTo("0123456789abcdef0123456789abcdef"));
             Assert.That(view.Tag, Is.EqualTo("0123456789abcdef0123456789abcdef"));
@@ -590,7 +590,7 @@ namespace KeePassGate.Tests
             });
 
             Assert.That(asked[1].Guarded, Is.False,
-                "a view names no string, so how far its caller reads is asked whatever the entry holds");
+                "a view names no string, so it is not guarded even where the entry holds a protected string");
             Assert.That(vault.View("00000000000000000000000000000000", found => Sights.Whole), Is.Null,
                 "an entry that is not there has no view");
         }

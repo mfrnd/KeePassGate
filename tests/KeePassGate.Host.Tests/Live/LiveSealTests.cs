@@ -123,7 +123,7 @@ namespace KeePassGate.Host.Tests.Live
                 _whileTheSettingsDialogStood = Ask(keePass, admitted);
 
                 Assert.That(driver.AcceptDialog(dialog), Is.True, driver.Diagnostics);
-                WaitForLog(keePass, driver, "what the " + GateName.Product + " tab held was put into the database",
+                WaitForLog(keePass, driver, "the changes held on the " + GateName.Product + " tab were put into the database",
                     "The plugin never reported putting the seal into the database.");
 
                 // The line about serving again is written by the reading a connection makes, so

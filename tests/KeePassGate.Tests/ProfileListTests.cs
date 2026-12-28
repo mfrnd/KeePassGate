@@ -289,7 +289,7 @@ namespace KeePassGate.Tests
             using (var page = new ProfileList(database, null))
             {
                 Assert.That(page.Add("   "), Does.Contain("Type a name"));
-                Assert.That(database.Added, Is.Empty, "the database is not asked about an empty name");
+                Assert.That(database.Added, Is.Empty, "an empty name never reaches the database");
             }
         }
 
@@ -339,7 +339,8 @@ namespace KeePassGate.Tests
                 GridPresses.CellTwice(grid, 2, last);
                 GridPresses.Cell(grid, grid.Columns[ProfileList.RemoveColumnName].Index, last);
 
-                Assert.That(asked, Is.EqualTo(new[] { shown }), "the double-click asks for the profile on its row");
+                Assert.That(asked, Is.EqualTo(new[] { shown }),
+                    "the double-click requests the assignments of the profile on its row");
                 Assert.That(database.Removed, Is.EqualTo(new[] { shown }), "the X removes the profile on its row");
             }
         }

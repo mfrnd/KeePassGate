@@ -70,7 +70,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(never.Watching, Is.False,
                     "an empty desktop has nothing to note either, which is the whole problem");
                 Assert.That(never.Blocking(_database.Database.RootGroup), Is.Not.Null,
-                    "the sentence, which says it rather than leaving it to be inferred");
+                    "a watch that never started gives a refusal instead of silence");
             }
 
             Assert.That(_dialogs.Blocking(_database.Database.RootGroup), Is.Null,
@@ -198,7 +198,7 @@ namespace KeePassGate.Host.Tests
         public void Nothing_is_blocked_while_no_group_dialog_is_open()
         {
             Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
-            Assert.That(Refusals(), Is.Empty, "nor anything else the watch is asked");
+            Assert.That(Refusals(), Is.Empty, "no check of the watch refuses");
         }
 
         [Test]
@@ -288,7 +288,7 @@ namespace KeePassGate.Host.Tests
                 try
                 {
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
-                    Assert.That(Refusals(), Is.Empty, "nor anything else the watch is asked");
+                    Assert.That(Refusals(), Is.Empty, "no check of the watch refuses");
                 }
                 finally
                 {
@@ -357,7 +357,7 @@ namespace KeePassGate.Host.Tests
                 {
                     Assert.That(_dialogs.Blocking(first), Is.Not.Null);
                     Assert.That(_dialogs.Blocking(second), Is.Not.Null,
-                        "every entry of its database, since which of them it is about cannot be told");
+                        "every entry of its database, since the entry the dialog edits is unknown");
                     Assert.That(_dialogs.BlockingRemoval(_database.RootGroup), Is.Not.Null,
                         "and every group it might be filling");
                 }
@@ -763,12 +763,12 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_dialogs.Working(), Is.Null, "and closing it lets writes through again");
-            Assert.That(ended, Is.EqualTo(1), "told once, so that a page drawn from the database is drawn again");
+            Assert.That(ended, Is.EqualTo(1), "reported once, so that a page drawn from the database is drawn again");
 
             using (var never = new GroupDialogs(_windows, NullGateLog.Instance))
             {
                 Assert.That(never.Working(), Is.Not.Null,
-                    "a watch that is not running cannot say nothing is, so it refuses");
+                    "a watch that is not running cannot rule out work in progress, so it refuses");
             }
         }
 
@@ -784,7 +784,8 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.Watching, Is.False, "it tells that it has stopped");
+                    Assert.That(_dialogs.Watching, Is.False,
+                        "the watch reports that it has stopped");
 
                     // **And it refuses rather than allowing.** Forgetting is not the same as
                     // knowing nothing is open: the dialog above is still on screen, and the watch
@@ -961,7 +962,8 @@ namespace KeePassGate.Host.Tests
 
                     _dialogs.Dispose();
 
-                    Assert.That(_dialogs.Watching, Is.False, "it tells that it has stopped");
+                    Assert.That(_dialogs.Watching, Is.False,
+                        "the watch reports that it has stopped");
                     Assert.That(_dialogs.Blocking(entry), Does.Contain("not being watched"),
                         "a watch that has stopped must refuse, not allow, and not from the dialog it noted");
                 }

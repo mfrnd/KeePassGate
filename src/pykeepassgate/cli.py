@@ -539,7 +539,7 @@ def _parser() -> argparse.ArgumentParser:
     # Named as the API names what it answers: `whoami` asks `GET /gate/whoami`, and `identity`
     # reads the identity this client stored, without connecting.
     identity = commands.add_parser(
-        "identity", help="say what this client's stored identity is, without connecting"
+        "identity", help="show the identity stored for this client, without connecting"
     )
     _shared(identity)
     identity.set_defaults(run=_identity)
@@ -551,7 +551,7 @@ def _parser() -> argparse.ArgumentParser:
             "Asks the gate who this client is, as the database admitted it: the subject, the "
             "client key, the admission key, when the certificate expires, the profiles the rules "
             "are asked about now, and any the database no longer names, which grant nothing. "
-            "identity says what is stored, without connecting."
+            "identity shows the stored identity, without connecting."
         ),
     )
     _shared(who)
@@ -709,8 +709,8 @@ def _parser() -> argparse.ArgumentParser:
         "--expires",
         type=_expiry,
         help=(
-            "when it expires: a moment with its time zone, such as 2031-02-03T04:05:06Z, or auto "
-            "for whatever KeePass's options give a new entry. Left off, it does not expire."
+            "the expiry: a moment with its time zone, such as 2031-02-03T04:05:06Z, or auto for "
+            "the expiry KeePass's options give a new entry. Left off, the entry does not expire."
         ),
     )
     add.add_argument(
@@ -782,8 +782,8 @@ def _parser() -> argparse.ArgumentParser:
         "--expires",
         type=_changed_expiry,
         help=(
-            "when it expires from now on: a moment with its time zone, such as "
-            "2031-02-03T04:05:06Z, or never to take its expiry off. Left off, it stays as it is."
+            "the new expiry: a moment with its time zone, such as 2031-02-03T04:05:06Z, or never "
+            "to remove the expiry. Left off, the expiry stays as it is."
         ),
     )
     update.add_argument(
@@ -1126,8 +1126,8 @@ def _conditioned(parser: argparse.ArgumentParser) -> None:
         metavar="ETAG",
         type=_condition,
         help=(
-            "write only while the node still holds what this tag says, as -o json printed it "
-            "from a read, quotes and all; refused with exit 1, and nothing changed, when "
+            "write only while this tag is still the current tag of the node, as -o json printed "
+            "it from a read, quotes and all; refused with exit 1, and nothing changed, when "
             "somebody changed something this client may read of it since, or when the gate "
             "gives this client no tags, which it gives every client holding read, and with "
             "exit 2 before anything is sent when it is no tag the gate could match, without its "

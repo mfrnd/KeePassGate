@@ -149,7 +149,8 @@ namespace KeePassGate.Ui
                     Ledger,
                     TheStore,
                     Replaced,
-                    "Every deleted summary entry is taken as replaced by the plugin, since one deleted by hand cannot be told apart. "
+                    "Every deleted summary entry is taken as replaced by the plugin, "
+                    + "since an entry deleted by hand looks the same. "
                     + "Every rule with a deleted version grants nothing until it is set again.",
                     losses.LedgerDeletions));
             }

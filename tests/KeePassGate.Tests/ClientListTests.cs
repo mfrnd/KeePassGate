@@ -351,7 +351,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(list.Clients.Count, Is.EqualTo(1));
                 Assert.That(said, Does.Contain("still admitted"));
-                Assert.That(said, Does.Contain("the database is not open"), "the operator is told why");
+                Assert.That(said, Does.Contain("the database is not open"),
+                    "the message gives the reason");
             }
         }
 
@@ -631,7 +632,8 @@ namespace KeePassGate.Tests
                 var said = list.Revoke(0);
 
                 Assert.That(said, Does.StartWith("That client is still admitted:"));
-                Assert.That(said, Does.Contain("the database is not open"), "the operator is told why");
+                Assert.That(said, Does.Contain("the database is not open"),
+                    "the message gives the reason");
                 Assert.That(list.Unreadable, Is.EqualTo(new[] { damaged }));
                 Assert.That(Rows(list), Is.EqualTo(1));
             }
@@ -793,7 +795,7 @@ namespace KeePassGate.Tests
                     Is.EqualTo("Refused certificates of 1 client came back in a merge; still refused."), "one is one");
 
                 list.Fill(new AdmissionListing(new[] { client }, true), null, null);
-                Assert.That(list.Reappeared, Is.Null, "and nothing is said once they are gone");
+                Assert.That(list.Reappeared, Is.Null, "and no line is shown once they are gone");
             }
         }
 
@@ -1142,7 +1144,8 @@ namespace KeePassGate.Tests
             {
                 list.Fill(new AdmissionListing(new[] { record }, true), null, null);
 
-                Assert.That(Counted(list, 0), Is.EqualTo("2"), "a list nobody was asked about marks nothing removed");
+                Assert.That(Counted(list, 0), Is.EqualTo("2"),
+                    "without the database's list, no profile is counted as removed");
             }
 
             using (var list = new ClientList(Allows, Allows, Allows))

@@ -906,7 +906,7 @@ namespace KeePassGate.Tests
                     .Select(item => (string)item["id"]).Where(id => !ledgers.ContainsKey(id)).ToList();
                 var productNew = inForce.Ledger.Present.Select(present => present.Hex).Where(hex => !ledgers.ContainsValue(hex)).ToList();
                 Assert.That(productNew.Count, Is.EqualTo(modelNew.Count), where + ": the ledgers the step brought");
-                Assert.That(modelNew.Count, Is.LessThanOrEqualTo(1), where + ": a single ledger the step brought, which is what tells the model's ledger from the product's");
+                Assert.That(modelNew.Count, Is.LessThanOrEqualTo(1), where + ": the step brought a single ledger at most, so the model's ledger pairs with the product's");
                 if (modelNew.Count == 1)
                 {
                     ledgers[modelNew[0]] = productNew[0];

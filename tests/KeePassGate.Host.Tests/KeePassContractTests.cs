@@ -187,7 +187,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(combo, Is.Not.Null, "that dialog no longer offers the choice the refusal exists for");
             Assert.That(combo.FieldType, Is.EqualTo(typeof(ComboBox)));
-            Assert.That(groups, Is.Not.Null, "which item means which group is decided somewhere else now");
+            Assert.That(groups, Is.Not.Null, "the dialog no longer maps its items to groups in m_dictRecycleBinGroups");
         }
 
         [Test]
@@ -371,7 +371,7 @@ namespace KeePassGate.Host.Tests
                 KeePassContract.EntryFormEntryField, BindingFlags.NonPublic | BindingFlags.Instance);
 
             Assert.That(field, Is.Not.Null,
-                "Without this the editor cannot tell which entry a dialog is about.");
+                "Without this field the editor cannot identify the entry a dialog is about.");
             Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwEntry)));
         }
 
@@ -751,7 +751,8 @@ namespace KeePassGate.Host.Tests
                 var whole = new ProtectedBinary(guarded, new byte[] { 1, 2, 3, 4, 5 });
                 var copy = whole.ReadData();
                 Assert.That(copy, Is.EqualTo(new byte[] { 1, 2, 3, 4, 5 }));
-                Assert.That(copy, Is.Not.SameAs(whole.ReadData()), "a copy every time it is asked");
+                Assert.That(copy, Is.Not.SameAs(whole.ReadData()),
+                    "every read hands out a new copy");
                 Assert.That(copy, Is.Not.SameAs(KeePassMemory.Buffer(whole)), "the buffer itself was handed out");
 
                 Array.Clear(copy, 0, copy.Length);
@@ -805,8 +806,9 @@ namespace KeePassGate.Host.Tests
                 typeof(Monitor).GetMethod("Enter", new[] { typeof(object) }),
             };
 
-            Assert.That(decrypt, Is.Not.Null, "what decrypts the buffer where it stands is gone");
-            Assert.That(encrypt, Is.Not.Null, "what encrypts the buffer again is gone");
+            Assert.That(decrypt, Is.Not.Null,
+                "the method that decrypts the buffer where it stands is gone");
+            Assert.That(encrypt, Is.Not.Null, "the method that encrypts the buffer again is gone");
             Assert.That(enters.Any(enter => Calls(read, enter)), Is.True, "KeePass's read no longer takes a lock");
             Assert.That(Reads(read, sync), Is.True, "KeePass's read no longer locks on m_objSync");
             Assert.That(Calls(read, decrypt), Is.True, "KeePass's read no longer decrypts the buffer where it stands");
@@ -831,7 +833,7 @@ namespace KeePassGate.Host.Tests
             // an attachment of no bytes is kept as it is, whatever its flag.
             var supported = typeof(ProtectedBinary).GetProperty(
                 "ProtectedMemorySupported", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
-            Assert.That(supported, Is.Not.Null, "KeePass no longer tells whether Windows protects its memory");
+            Assert.That(supported, Is.Not.Null, "KeePass no longer reports whether Windows protects its memory");
             Assert.That(
                 supported.GetValue(null),
                 Is.EqualTo(true),
@@ -1267,7 +1269,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(method, Is.Not.Null);
             Assert.That(method.ReturnType, Is.EqualTo(typeof(bool)));
             Assert.That(block, Is.Not.Null,
-                "what raises the answer is gone, so a save may no longer be what makes it true");
+                "the method that blocks the window is gone, so a save may no longer block it");
             var count = typeof(MainForm).GetField("m_uUIBlocked", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(count, Is.Not.Null, "the count of what blocks the window is gone");
             Assert.That(Reads(method, count) && Reads(block, count), Is.True, "the answer is no longer that count");
@@ -1362,8 +1364,8 @@ namespace KeePassGate.Host.Tests
                     .GetProperty(swap, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
                     .GetSetMethod(true);
 
-                Assert.That(Calls(action, setter), Is.False, swap + " is asked for by the trigger");
-                Assert.That(Calls(export, setter), Is.False, swap + " is asked for on the trigger's way in");
+                Assert.That(Calls(action, setter), Is.False, swap + " is set by the trigger");
+                Assert.That(Calls(export, setter), Is.False, swap + " is set by the export the trigger calls");
                 Assert.That(Calls(typeof(ExchangeDataForm).GetMethod(
                         "PrepareExchangeEx", BindingFlags.Instance | BindingFlags.NonPublic), setter),
                     Is.True, swap + " is no longer what the export dialog sets");
@@ -1408,7 +1410,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(locking, Is.Not.Null);
             var asked = Sites(locking, typeof(MainForm).GetMethod(nameof(MainForm.UIIsInteractionBlocked)), 0x28);
             Assert.That(asked, Has.Count.EqualTo(1),
-                "KeePass's lock no longer asks whether its interaction is blocked, so a lock during a save may "
+                "KeePass's lock no longer checks whether its interaction is blocked, so a lock during a save may "
                 + "no longer be dropped, and WorkspaceLock may be locking twice");
 
             // The token's four bytes, a branch past the next instruction where the answer is no,
@@ -1437,7 +1439,7 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(Calls(tick, typeof(GlobalWindowManager).GetProperty("CanCloseAllWindows").GetGetMethod()), Is.True,
-                "the tick no longer asks whether every window can be closed");
+                "the tick no longer checks whether every window can be closed");
         }
 
         [Test]
@@ -1541,7 +1543,7 @@ namespace KeePassGate.Host.Tests
             try
             {
                 Assert.That(KeePassLib.Utility.MessageService.CurrentMessageCount, Is.EqualTo(before + 1),
-                    "raising the count no longer shows in the answer a write asks for");
+                    "raising the count no longer changes the count a write checks");
             }
             finally
             {
@@ -1665,7 +1667,8 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(flags, Is.Not.Null);
             Assert.That(Enum.IsDefined(flags.PropertyType, "Locking"), Is.True,
-                "without this the plugin cannot tell a lock from a close and would drop the responder.");
+                "without this flag the plugin cannot distinguish a lock from a close and would drop " +
+                "the responder.");
         }
 
         [Test]

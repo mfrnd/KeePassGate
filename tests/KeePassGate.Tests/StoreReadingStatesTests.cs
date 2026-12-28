@@ -261,7 +261,7 @@ namespace KeePassGate.Tests
 
             var other = new ComposedStore(One);
             other.Deleted.Add(StoreComposer.IdentifierOf(One, "replaced", "profile:reader", 0, new string('6', 64)));
-            Assert.That(other.Read().State, Is.EqualTo(StoreState.Whole), "a deletion record under the tag of another subject tells of no ledger");
+            Assert.That(other.Read().State, Is.EqualTo(StoreState.Whole), "a deletion record under the tag of another subject counts for no ledger");
         }
 
         [Test]

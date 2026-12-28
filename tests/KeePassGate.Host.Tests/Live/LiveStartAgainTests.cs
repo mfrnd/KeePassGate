@@ -29,8 +29,8 @@ namespace KeePassGate.Host.Tests.Live
     /// running KeePass overwrites what is written underneath it.
     ///
     /// **The wait at OK is for the tab's own line**,
-    /// `what the KeePassGate tab held was put into the database`: the line of a database served
-    /// again is written by the reading a connection makes, and only once a client has asked.
+    /// `the changes held on the KeePassGate tab were put into the database`: the line of a database
+    /// served again is written by the reading a connection makes, and only once a client has asked.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -48,7 +48,7 @@ namespace KeePassGate.Host.Tests.Live
         private const string UnsavedMark = "* - ";
 
         /// <summary>The line the settings dialog's OK writes once what the tab held is in the database.</summary>
-        private const string Applied = "what the " + GateName.Product + " tab held was put into the database";
+        private const string Applied = "the changes held on the " + GateName.Product + " tab were put into the database";
 
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(60);
 

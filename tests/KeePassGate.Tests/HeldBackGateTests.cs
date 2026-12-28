@@ -65,8 +65,8 @@ namespace KeePassGate.Tests
             Assert.That(reply.Status, Is.EqualTo(503), "on " + path + ": " + reply.Failure);
             Assert.That(reply.Body, Does.Contain(HeldBackTarget.Undecided));
             Assert.That(reply.Body, Does.Not.Contain(GateConversation.LockedError),
-                "nothing is locked, and a client told so would wait for an unlock that is not coming");
-            Assert.That(_handler.Calls, Is.Zero, "nothing it asked for is read");
+                "nothing is locked, and `locked` would make a client wait for an unlock in vain");
+            Assert.That(_handler.Calls, Is.Zero, "the request does not reach the handler");
         }
 
         [Test]
@@ -93,7 +93,8 @@ namespace KeePassGate.Tests
                 var identity = ClientCredentials.For(certificate, _undecided, null);
 
                 Assert.That(identity.IsPaired, Is.False);
-                Assert.That(identity.IsLocked, Is.False, "it is not locked, and must not say so");
+                Assert.That(identity.IsLocked, Is.False,
+                    "the database is not locked, and must not be reported as locked");
                 Assert.That(identity.UnavailableError, Is.EqualTo(HeldBackTarget.Undecided));
                 Assert.That(identity.Profiles, Is.Empty);
             }
@@ -109,7 +110,8 @@ namespace KeePassGate.Tests
             Assert.That(_undecided.AdmissionBlocked, Is.EqualTo("the gate holds the database back"));
             var write = _undecided.Admit(null, null, null);
             Assert.That(write.Ok, Is.False);
-            Assert.That(write.IsBusy, Is.True, "what is held back is read anew, so the invitee should try again");
+            Assert.That(write.IsBusy, Is.True,
+                "a database held back is read anew, so the invitee should try again");
         }
 
         [Test]

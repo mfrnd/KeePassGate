@@ -139,7 +139,7 @@ namespace KeePassGate.Host.Tests
             entry.ParentGroup.Entries.Remove(entry);
             Group(second).AddEntry(entry, true);
 
-            Assert.That(Create(first, uuid).IsAlreadyCreated, Is.True, "asked of the whole tree, not of the group");
+            Assert.That(Create(first, uuid).IsAlreadyCreated, Is.True, "the identifier is looked up in the whole tree, not in the group alone");
         }
 
         [Test]

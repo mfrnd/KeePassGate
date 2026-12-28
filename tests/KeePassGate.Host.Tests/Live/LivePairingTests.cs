@@ -127,7 +127,7 @@ namespace KeePassGate.Host.Tests.Live
         public void The_tab_hands_the_operator_a_token()
         {
             Assert.That(_token, Is.Not.Null.And.Not.Empty, "nothing was on the tab to give anybody");
-            Assert.That(PairingToken.Decode(_token), Is.Not.Null, "what was on screen is not a pairing token");
+            Assert.That(PairingToken.Decode(_token), Is.Not.Null, "the text on screen is not a pairing token");
         }
 
         [Test]
@@ -214,7 +214,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             Assert.That(_recordsInTheFile.Count, Is.EqualTo(1), "a refusal wrote a record");
             Assert.That(_profilesInTheFile, Is.EqualTo(new[] { "ops" }),
-                "a refusal named the profile it was asked for in the database's list");
+                "a refusal added the requested profile to the database's list");
         }
 
         [Test]
@@ -247,7 +247,7 @@ namespace KeePassGate.Host.Tests.Live
                 Is.EqualTo(1), string.Join(Environment.NewLine, pairings));
             Assert.That(pairings, Has.All.Contains("\"invitation\":\""), "each names its invitation");
             Assert.That(pairings, Has.None.Contains("ops"), "and none names a profile");
-            Assert.That(pairings, Has.None.Contains(UnlistedProfile), "not even one it was asked for");
+            Assert.That(pairings, Has.None.Contains(UnlistedProfile), "not even a profile the client requested");
         }
 
         [Test]
@@ -462,7 +462,7 @@ namespace KeePassGate.Host.Tests.Live
                 (failed == null ? string.Empty : "The request failed first: " + failed + " ") +
                 driver.Diagnostics);
             Assert.That(Uia.Describe(approval, ControlType.Text), Does.Contain(name),
-                "the dialog does not say who is asking");
+                "the dialog does not name the client");
 
             before(approval);
             Assert.That(driver.PressButton(approval, button), Is.True, driver.Diagnostics);

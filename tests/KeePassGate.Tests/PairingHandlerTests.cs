@@ -124,7 +124,7 @@ namespace KeePassGate.Tests
 
             Assert.That(challenge.Length, Is.EqualTo(PairingChallenge.Length));
             Assert.That(proof, Is.EqualTo(PairingProof.Server(_token, _binding, _nonce, challenge)),
-                "the server proof is what tells a client with no anchor that this is the real one");
+                "the server proof identifies the real gate to a client with no anchor");
         }
 
         [Test]
@@ -634,7 +634,7 @@ namespace KeePassGate.Tests
 
             var context = Request("agent-fictitious", new[] { "ops" }, approval);
 
-            Assert.That(approval.Requests[0].IsNew("ops"), Is.True, "the operator was told the name was new");
+            Assert.That(approval.Requests[0].IsNew("ops"), Is.True, "the first dialog shows the name as new");
             Assert.That(_atEachDialog[1], Is.EqualTo(NothingWritten), "nothing is recorded for an approval of what is no longer so");
             Assert.That(approval.Requests[1].IsNew("ops"), Is.False, "the dialog shown again shows the name on the list");
             Assert.That(context.Status, Is.EqualTo(200), context.Json);
@@ -844,7 +844,7 @@ namespace KeePassGate.Tests
 
             var context = Request("agent-fictitious", Array.Empty<string>(), approval);
 
-            Assert.That(approval.LastRequest.Lifetime, Is.Null, "nothing was asked for");
+            Assert.That(approval.LastRequest.Lifetime, Is.Null, "no lifetime was asked for");
             using (var certificate = IdentityIn(context))
             {
                 Assert.That(Lasts(certificate), Is.EqualTo(Lifetime.Unasked).Within(TimeSpan.FromMinutes(1)));
@@ -868,7 +868,7 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(JsonBody.Read(context.Json).Text("expires"), Is.Not.Null.And.Not.Empty,
-                "and the bundle says until when");
+                "and the bundle states its expiry");
         }
 
         [TestCase("P0D")]
@@ -999,7 +999,7 @@ namespace KeePassGate.Tests
             Assert.That(_book.Outstanding(), Is.Empty, "and spends the invitation");
             Assert.That(_audit.Entries, Has.Count.EqualTo(1), "the approval is written down when it lands");
             Assert.That(_log.Entries.Any(line => line.Message.Contains("approved earlier and held")), Is.True,
-                "and the log says it waited");
+                "and the log records that the approval was held");
         }
 
         [Test]
@@ -1120,7 +1120,7 @@ namespace KeePassGate.Tests
             var retry = Request("agent-fictitious", Array.Empty<string>(), approval);
 
             Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
-            Assert.That(approval.Asked, Is.EqualTo(2), "the operator of the database open again is asked again");
+            Assert.That(approval.Asked, Is.EqualTo(2), "the operator is asked again after the database is reopened");
         }
 
         [TestCase(true, 409, "no invitation", 1,

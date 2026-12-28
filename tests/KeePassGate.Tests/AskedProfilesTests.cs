@@ -147,7 +147,8 @@ namespace KeePassGate.Tests
                 Assert.That(asked.Word, Is.Null);
                 Assert.That(asked.Listed, Is.EqualTo(new[] { "ops" }));
                 Assert.That(asked.Held("gone", removal), Is.True);
-                Assert.That(asked.Held("ops", removal), Is.False, "a name on the list was not asked about");
+                Assert.That(asked.Held("ops", removal), Is.False,
+                    "no removal is held for a name on the list");
             }
 
             Assert.Throws<ArgumentException>(() => AskedProfiles.Of(null, new[] { "ops" }, Now));

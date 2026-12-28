@@ -222,7 +222,7 @@ namespace KeePassGate.Tests
             Assert.That(_log.Entries.Any(e => e.Message.EndsWith(invitation.Id + " withdrawn", StringComparison.Ordinal)),
                 Is.True);
             Assert.That(_log.Entries.Any(e => e.Message.Contains(" spent")), Is.False,
-                "nobody used it, and the log must not say anybody did");
+                "nobody used it, and the log must not record it as spent");
         }
 
         [Test]

@@ -237,7 +237,9 @@ namespace KeePassGate.Tests.Fakes
             StoreCandidate mine;
             if (other._candidates.Any(candidate => held.TryGetValue(candidate.Hex, out mine) && !ReferenceEquals(mine, candidate)))
             {
-                throw new InvalidOperationException("Both copies changed an entry apart, and the test's store holds no times to tell the newer by.");
+                throw new InvalidOperationException(
+                    "Both copies changed an entry apart, and the test's store holds no times " +
+                    "that identify the newer version.");
             }
 
             MergeWithoutDeletions(other);

@@ -70,7 +70,7 @@ namespace KeePassGate.Host.Tests.Live
             if (string.Equals(already, _wanted, StringComparison.Ordinal))
             {
                 Assert.Fail(
-                    "the countdown already said \"" + _wanted + "\" before the wait began, so a "
+                    "the countdown already showed \"" + _wanted + "\" before the wait began, so a "
                     + "picture taken now would be part way through that second and a later run "
                     + "would catch a different part of it. Everything between the dialog appearing "
                     + "and the shutter has to fit inside the margin: give it a wider one.");
@@ -88,7 +88,7 @@ namespace KeePassGate.Host.Tests.Live
             }
 
             Assert.Fail(
-                "the countdown never said \"" + _wanted + "\". It says \"" + Reading() + "\", "
+                "the countdown never showed \"" + _wanted + "\". It shows \"" + Reading() + "\", "
                 + "so the second being waited for is behind it and the margin is wrong.");
         }
 
@@ -101,7 +101,7 @@ namespace KeePassGate.Host.Tests.Live
             }
 
             Assert.Fail(
-                "the countdown ticked while the picture was being taken: it said \"" + _wanted
+                "the countdown ticked while the picture was being taken: it showed \"" + _wanted
                 + "\" when the shutter opened and \"" + now + "\" when it closed. The two "
                 + "exposures are of different windows, so nothing is committed.");
         }

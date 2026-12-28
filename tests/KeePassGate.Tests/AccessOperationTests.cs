@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             _vault.Granting(_vault.RootAlias, Rules.Granting(("editor", "RL")));
 
             Assert.That(Grants(Send("GET", "/entries/" + _entry + "/access", "editor"))["editor"],
-                Is.EqualTo(".R...L.."), "what the root grants reaches down to it");
+                Is.EqualTo(".R...L.."), "the rule on the root applies to the entry");
 
             _vault.Granting(_entry, Rules.Granting(("editor", "RUP")));
 
@@ -252,7 +252,8 @@ namespace KeePassGate.Tests
                 Is.EqualTo(new[] { GateOperations.EntryAccess, GateOperations.EntryAccess }));
             Assert.That(_audit.Entries.Select(line => line.Permitted), Is.EqualTo(new[] { true, false }));
             Assert.That(_audit.Entries.Select(line => line.Node).Distinct(),
-                Is.EqualTo(new[] { _vault.NodeOf(_entry).Name }), "both about the entry asked about");
+                Is.EqualTo(new[] { _vault.NodeOf(_entry).Name }),
+                "both lines name the entry of the request");
         }
 
         [Test]

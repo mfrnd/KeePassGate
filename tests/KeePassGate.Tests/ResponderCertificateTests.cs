@@ -72,7 +72,7 @@ namespace KeePassGate.Tests
             using (var host = _issuer.IssueHost(_authorityKey).Read())
             {
                 Assert.That(CertificateUris.Of(host), Has.No.Member(AuthorityIssuer.ResponderClaim),
-                    "otherwise a client could not tell what it is talking to");
+                    "a client recognizes a responder by this claim, so a host carries none");
             }
         }
 

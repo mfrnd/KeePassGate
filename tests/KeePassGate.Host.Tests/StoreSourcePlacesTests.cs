@@ -55,7 +55,7 @@ namespace KeePassGate.Host.Tests
                 var walk = StoreSource.Of(database.Database, root);
                 group.Name = "After";
 
-                Assert.That(walk.Candidates.Single().Place(), Is.EqualTo("After"), "made when asked for, never kept from the walk");
+                Assert.That(walk.Candidates.Single().Place(), Is.EqualTo("After"), "worked out on request, never kept from the walk");
             }
         }
 

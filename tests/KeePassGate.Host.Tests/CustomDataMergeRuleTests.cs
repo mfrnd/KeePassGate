@@ -104,7 +104,7 @@ namespace KeePassGate.Host.Tests
 
                     Assert.That(target.Database.CustomData.Get(Key), Is.EqualTo("held here"),
                         method + (stamped ? ", stamped" : ", unstamped")
-                        + ": a merge removed a key it never visited, which the design says it cannot");
+                        + ": a merge removed a key it never visited, which the design rules out");
                 }
             }
         }
@@ -330,7 +330,7 @@ namespace KeePassGate.Host.Tests
         {
             var read = typeof(StringDictionaryEx).GetMethod(
                 "GetLastModificationTime", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(read, Is.Not.Null, "KeePass no longer says when a key was written");
+            Assert.That(read, Is.Not.Null, "KeePass no longer reports when a key was written");
             return (DateTime?)read.Invoke(database.Database.CustomData, new object[] { key });
         }
     }

@@ -185,7 +185,7 @@ namespace KeePassGate.Host.Tests.Live
             var canceled = _discarded.Single(closed => closed.Case == EntryCanceled);
             Assert.That(canceled.Written, Is.False, "the entry dialog's Cancel wrote the rule");
             Assert.That(LiveRules.Marked(canceled.Title), Is.False,
-                "KeePass's title shows an unsaved change after the entry dialog's Cancel, so a mark after the OK tells nothing: " + canceled.Title);
+                "KeePass's title shows an unsaved change after the entry dialog's Cancel, so a mark after the OK proves nothing: " + canceled.Title);
 
             Assert.That(_entry.Closed, Is.True, "The entry dialog was never accepted.");
             Assert.That(LiveRules.Marked(_entry.Title), Is.True,
@@ -367,7 +367,7 @@ namespace KeePassGate.Host.Tests.Live
             // connection just made among them.
             _asker.AtGroup(ThrowawayKeePass.AutomationUuid);
             Assert.That(_log.WaitFor(0, "connection to ", _asker.Asked, LiveRules.WriteTimeout), Is.True,
-                "the log never wrote the connections asked on:" + Environment.NewLine + _log.Since(mark));
+                "the log never recorded the connections the test client made:" + Environment.NewLine + _log.Since(mark));
 
             _discarded.Add(new Discarded
             {

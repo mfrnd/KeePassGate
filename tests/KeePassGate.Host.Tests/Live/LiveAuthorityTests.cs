@@ -116,7 +116,7 @@ namespace KeePassGate.Host.Tests.Live
             // be the authority made again rather than kept, which the fingerprint alone may not
             // show. The press logs nothing, since it only waits for the dialog's OK; the OK logs
             // what it put into the database.
-            var written = _pluginLog.Split('\n').Count(line => line.Contains("tab held was put into the database"));
+            var written = _pluginLog.Split('\n').Count(line => line.Contains("tab were put into the database"));
 
             Assert.That(written, Is.EqualTo(1), _pluginLog);
             Assert.That(LiveSession.FailuresIn(_pluginLog), Is.Empty);

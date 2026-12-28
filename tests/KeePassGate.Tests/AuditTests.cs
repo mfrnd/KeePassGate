@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             Assert.That(renewal, Does.EndWith("\"issued\":\"3a9f\"}"));
             Assert.That(renewal, Does.Not.Contain("invitation"), "a renewal arrives on a certificate");
             Assert.That(revocation, Does.Contain("\"operation\":null"),
-                "the operator's revocation, which no route asked for");
+                "the operator's revocation, which came through no route");
             Assert.That(revocation, Does.Not.Contain("invitation").And.Not.Contain("issued"));
         }
 
@@ -496,7 +496,7 @@ namespace KeePassGate.Tests
 
             Assert.That(audit.Lost, Is.Zero, "the decision was recorded");
             Assert.That(System.Linq.Enumerable.Single(log.Errors).Message, Does.Contain("could not be set aside"),
-                "and the operator is told once that the file is growing past its bound");
+                "and one error reports that the file could not be set aside");
 
             FileAcls.Unseal(_directory);
 
@@ -736,7 +736,7 @@ namespace KeePassGate.Tests
             var reported = System.Linq.Enumerable.Single(log.Errors);
 
             Assert.That(reported.Message, Does.Contain(JsonLinesAudit.AuditFileVariable),
-                "and it says what to set to fix it");
+                "and it names the variable to set");
         }
 
         [Test]
@@ -810,7 +810,7 @@ namespace KeePassGate.Tests
                 Assert.That(audit.Lost, Is.Zero, "the decision was recorded, so nothing was lost");
                 Assert.That(File.ReadAllText(path), Does.Contain("readEntry"));
                 Assert.That(System.Linq.Enumerable.Count(log.Errors), Is.EqualTo(1),
-                    "and the operator is told once that the file is now growing past its bound");
+                    "and one error is logged for the file that is now growing past its bound");
             }
 
             audit.Record(Entry("readEntry", true));
@@ -852,7 +852,8 @@ namespace KeePassGate.Tests
 
             Assert.That(seen["aaaa"], Is.EqualTo(newer), "the newer line is in the current file");
             Assert.That(seen["bbbb"], Is.EqualTo(newer), "and here it is in the one set aside");
-            Assert.That(seen.ContainsKey("cccc"), Is.False, "a client nobody asked about is not reported");
+            Assert.That(seen.ContainsKey("cccc"), Is.False,
+                "a key that was not requested is not reported");
             Assert.That(seen.ContainsKey("dddd"), Is.False, "and one with no line is absent rather than invented");
         }
 
@@ -884,7 +885,8 @@ namespace KeePassGate.Tests
             var seen = JsonLinesAudit.LastSeen(path, new[] { "aaaa", "bbbb", "cccc", "dddd", "eeee" });
 
             Assert.That(seen.ContainsKey("aaaa"), Is.False, "issued on a pairing is not a request");
-            Assert.That(seen["bbbb"], Is.EqualTo(newer), "the certificate that asked to renew");
+            Assert.That(seen["bbbb"], Is.EqualTo(newer),
+                "the certificate that requested the renewal");
             Assert.That(seen.ContainsKey("cccc"), Is.False, "and not the one issued in its place");
             Assert.That(seen["dddd"], Is.EqualTo(older), "its request, and not the revocation that names it");
             Assert.That(seen.ContainsKey("eeee"), Is.False, "and a client key is read as no certificate, on any line");
@@ -1123,7 +1125,7 @@ namespace KeePassGate.Tests
 
             Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
-                "what the failed append left");
+                "the text the failed append left");
             Assert.That(lines[1], Does.StartWith("{\"at\":\"").And.Contain("deleteEntry"),
                 "and the pass after it, on a line of its own");
             Assert.That(audit.Lost, Is.EqualTo(1), "the line the held file refused");
@@ -1184,7 +1186,8 @@ namespace KeePassGate.Tests
             var lines = File.ReadAllLines(path);
 
             Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
-            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')), "what the last session left");
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
+                "the text the last session left");
             Assert.That(lines[1], Does.StartWith("{\"at\":\"").And.Contain("readEntry"),
                 "and the first pass of this one, on a line of its own");
             Assert.That(audit.Lost, Is.Zero);
@@ -1302,7 +1305,8 @@ namespace KeePassGate.Tests
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Does.Contain("\"operation\":\"pairRequest\""), "the pairing first");
             Assert.That(lines[1], Does.Contain("\"decision\":\"permitted\""), "then the request's decision");
-            Assert.That(lines[2], Does.Contain("\"decision\":\"refused\""), "and what was asked beside it");
+            Assert.That(lines[2], Does.Contain("\"decision\":\"refused\""),
+                "and the second decision of the same request");
         }
 
         [Test]
@@ -1344,7 +1348,7 @@ namespace KeePassGate.Tests
 
             Assert.That(audit.Lost, Is.EqualTo(2), "neither line is written, and both are counted");
             Assert.That(System.Linq.Enumerable.Single(log.Errors).Message, Does.Contain("was closed"),
-                "and the log is told once");
+                "and the log reports the closed audit once");
             Assert.That(File.ReadAllLines(path), Has.Length.EqualTo(1), "the line handed over before the close is the only line");
         }
 
@@ -1476,7 +1480,7 @@ namespace KeePassGate.Tests
             Assert.That(lines[Behind + 1], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"permitted\""),
                 "then the request's decision");
             Assert.That(lines[Behind + 2], Does.Contain("\"operation\":\"updateField\"").And.Contain("\"decision\":\"refused\""),
-                "and what was asked beside it");
+                "and the second decision of the same request");
         }
 
         [Test]
@@ -1526,7 +1530,7 @@ namespace KeePassGate.Tests
             Assert.That(all, Does.Not.Contain("deleteEntry").And.Not.Contain("updateEntry"));
             Assert.That(audit.Lost, Is.EqualTo(3), "and nothing more lost once the writer ended");
             Assert.That(System.Linq.Enumerable.Count(log.Errors, error => error.Contains("was closed")), Is.EqualTo(1),
-                "the log is told once");
+                "the log reports the closed audit once");
         }
 
         /// <summary>A refusal a removed profile caused, which is the line a list is written on.</summary>

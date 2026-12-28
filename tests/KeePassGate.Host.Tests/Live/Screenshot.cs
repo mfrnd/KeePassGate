@@ -77,7 +77,7 @@ namespace KeePassGate.Host.Tests.Live
             if (string.IsNullOrEmpty(directory))
             {
                 Assert.Ignore(
-                    "Screenshots are only taken when asked for. Run `.\\build.ps1 -Task Screenshots`, " +
+                    "Screenshots are taken only on request. Run `.\\build.ps1 -Task Screenshots`, " +
                     "which sets " + DirectoryVariable + ".");
             }
 

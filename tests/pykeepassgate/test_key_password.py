@@ -323,8 +323,8 @@ class TestPairingUnderAPassword:
             key_password=asked,
         )
 
-        assert sent_before == [0]
-        assert len(gate.requests) == 4, "two exchanges, and the password asked for once"
+        assert sent_before == [0], "the password is asked for once, before the first request"
+        assert len(gate.requests) == 4, "two exchanges of two requests each"
 
     def test_nobody_is_asked_for_a_password_a_pairing_refused_anyway_would_not_use(
         self, gate: FakeGate, tmp_path: Path
@@ -485,7 +485,7 @@ class _Terminal:
         return True
 
     def readline(self) -> str:
-        raise AssertionError("a terminal is asked through getpass, not read a line from")
+        raise AssertionError("a password at a terminal is read through getpass, not readline")
 
 
 class _Pipe:
@@ -593,7 +593,7 @@ class TestTheCommandLine:
 
         assert self._pair(gate, tmp_path / "kept") == 2
 
-        assert "key_password=" in capsys.readouterr().err, "it says how a program gives one"
+        assert "key_password=" in capsys.readouterr().err, "the error names the parameter"
         assert gate.names == []
 
     @pytest.mark.parametrize(

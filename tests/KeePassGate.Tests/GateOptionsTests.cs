@@ -131,7 +131,8 @@ namespace KeePassGate.Tests
             Assert.That(refused, Is.Not.Null.And.Not.Empty);
             Assert.That(refused, Does.Contain(GateOptions.PortVariable), "the reason does not name the variable");
             Assert.That(refused, Does.Contain("1024").And.Contain("65535"), "the reason does not give the range");
-            Assert.That(refused, Does.Contain("not listening"), "the reason does not say what it costs");
+            Assert.That(refused, Does.Contain("not listening"),
+                "the reason does not state that the gate is not listening");
 
             if (named.Length == 0)
             {

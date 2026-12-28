@@ -197,7 +197,7 @@ def test_a_renewal_stores_the_new_identity_and_gives_the_old_one_up_by_presentin
     assert renewal.retired is None
     assert renewal.credentials.directory == where
     assert renewal.credentials.expires == "2127-01-02T03:04:05Z"
-    assert api.load(where).expires == "2127-01-02T03:04:05Z", "what load finds is the new one"
+    assert api.load(where).expires == "2127-01-02T03:04:05Z", "load finds the renewed identity"
     # The same client under a new certificate: the client key is the key the gate handed over,
     # which it copied from the record that asked and so is the key the client paired under, and
     # the admission key is the new certificate's.
@@ -2919,9 +2919,9 @@ def test_a_busy_renewal_is_described_by_what_the_gate_asks_about(
         "of the operator, or there is no screen to ask on. An operation and another request end by "
         "themselves. Nothing changed, and the certificate this client holds still works"
     )
-    assert "Database Maintenance" not in said, "the gate asks nothing about that window"
+    assert "Database Maintenance" not in said, "that window is no cause of this refusal"
     assert "each of which ends by itself" not in said, "a dialog the operator keeps open does not"
-    assert "list of profiles" not in said, "the gate asks nothing about the list here"
+    assert "list of profiles" not in said, "the list of profiles is no cause of this refusal"
 
 
 def test_a_renewal_waits_out_two_authorities_on_the_budget_given_for_them(
@@ -3086,7 +3086,7 @@ def test_the_requests_beside_a_renewal_wait_on_the_budgets_the_client_was_given(
     gate.handler = answer
 
     assert client.renew().unrevoked is None
-    assert refusing == set(), "each was refused once and asked again"
+    assert refusing == set(), "each route was refused once"
 
 
 def test_giving_the_old_certificate_up_after_a_renewal_announces_its_waits(

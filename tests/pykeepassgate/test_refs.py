@@ -120,7 +120,7 @@ def test_the_resolver_gives_what_keepass_gives_or_refuses(case: dict[str, Any]) 
         with pytest.raises((Unresolved, AmbiguousName)):
             refs.resolve(database, entry, case["value"])
     elif case["resolver"] == "keeps":
-        assert case["keepass"] != case["value"], "KeePass changes it, which is why it is said"
+        assert case["keepass"] != case["value"], "KeePass changes the value the resolver keeps"
         assert refs.resolve(database, entry, case["value"]) == case["value"]
     else:
         assert refs.resolve(database, entry, case["value"]) == case["keepass"]

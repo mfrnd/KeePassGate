@@ -764,7 +764,7 @@ namespace KeePassGate.Tests
                 asking = true;
 
                 Assert.That(() => dialog.AskToRefuseUntil(), Throws.Nothing);
-                Assert.That(asked, Is.EqualTo(1), "the question is put over the day there was when it was asked");
+                Assert.That(asked, Is.EqualTo(1), "the question is put once, although midnight passed");
             }
         }
 
@@ -1015,7 +1015,7 @@ namespace KeePassGate.Tests
                 Assert.That(dialog.CanRefuseUntil, Is.False);
                 Assert.That(Item(dialog, GateTab.RefuseUntilName).Enabled, Is.False);
                 Assert.That(Item(dialog, GateTab.RefuseUntilName).Text, Is.EqualTo(GateTab.RefuseUntilEndingText),
-                    "and it says why");
+                    "and its text gives the reason");
 
                 dialog.AskToRefuseUntil();
                 Assert.That(asked, Is.False);

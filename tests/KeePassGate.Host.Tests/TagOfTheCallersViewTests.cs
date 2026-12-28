@@ -664,7 +664,7 @@ namespace KeePassGate.Host.Tests
             _entry.Strings.Remove(PwDefs.TitleField);
             _entry.Strings.Set(TitleAlias, new ProtectedString(true, "a look-alike title"));
             Assume.That(_entry.Strings.ReadSafe(PwDefs.TitleField), Is.EqualTo("a look-alike title"),
-                "the store finds the string under the name a listing asks for");
+                "the store finds the string under the name a listing looks up");
 
             var profiles = new[] { "reader", "lister" };
             DatabaseRules.Rule(_database.Database, _group, ("reader", "RU"), ("lister", "LP"));

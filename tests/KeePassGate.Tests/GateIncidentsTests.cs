@@ -313,7 +313,8 @@ namespace KeePassGate.Tests
             Assert.That(Matches("OfDocument", new Microsoft.OpenApi.Exceptions.OpenApiException()), Is.True);
             Assert.That(
                 Matches("OfDocument", new Microsoft.OpenApi.Readers.Exceptions.OpenApiUnsupportedSpecVersionException("9.9")),
-                Is.True, "which derives from `Exception` itself rather than from the other");
+                Is.True,
+                "the exception that derives from `Exception` itself rather than from the other");
             Assert.That(Matches("OfDocument", new FormatException()), Is.True);
         }
 
@@ -361,7 +362,8 @@ namespace KeePassGate.Tests
 
             if (names.Length == 0)
             {
-                throw new InvalidOperationException("No filter was found on Expected, so nothing would be asked.");
+                throw new InvalidOperationException(
+                    "No filter was found on Expected, so nothing would be tested.");
             }
 
             return names;

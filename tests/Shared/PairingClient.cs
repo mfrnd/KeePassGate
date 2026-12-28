@@ -155,7 +155,7 @@ namespace KeePassGate.Testing
         {
             if (_challenge == null)
             {
-                throw new InvalidOperationException("Say hello first.");
+                throw new InvalidOperationException("Send the hello before the request.");
             }
 
             var asked = profiles ?? Array.Empty<string>();

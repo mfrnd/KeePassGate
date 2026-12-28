@@ -109,7 +109,7 @@ def _flag(body: dict[str, Any], key: str) -> bool:
     """A member the document declares as true or false."""
     value = body.get(key)
     if not isinstance(value, bool):
-        raise ProtocolError(f"the gate's answer does not say whether it is {key}")
+        raise ProtocolError(f"the gate's answer has no true or false value for {key!r}")
 
     return value
 
@@ -207,7 +207,9 @@ def _expiry(body: dict[str, Any]) -> _Expiry:
 
     when = _moment(said)
     if when is None:
-        raise ProtocolError("the gate said when an entry expires in a form this client cannot read")
+        raise ProtocolError(
+            "the gate sent the expiry of an entry in a form this client cannot read"
+        )
 
     return _Expiry(when)
 
@@ -491,7 +493,7 @@ class Entry:
         """When the entry expires, in UTC, or `None` when it does not, once it has been read."""
         if self.expiry is None:
             raise AttributeError(
-                "this entry was listed rather than read, so it says nothing about when it expires. "
+                "this entry was listed rather than read, so its expiry is not known. "
                 "Read it with GateClient.entry() first."
             )
 
@@ -778,7 +780,7 @@ class Identity:
         expires = _moment(body.get("expires"))
         if expires is None:
             raise ProtocolError(
-                "the gate said when this client's certificate expires in a form this client "
+                "the gate sent the expiry of this client's certificate in a form this client "
                 "cannot read"
             )
 

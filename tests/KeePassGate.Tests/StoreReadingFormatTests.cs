@@ -41,7 +41,7 @@ namespace KeePassGate.Tests
             var deletion = new ComposedStore(One);
             var gone = Format(One, above);
             deletion.Delete(gone);
-            Assert.That(deletion.Read().State, Is.EqualTo(StoreState.Outdated), "a deletion record that tells of one");
+            Assert.That(deletion.Read().State, Is.EqualTo(StoreState.Outdated), "the deletion record of a version record");
         }
 
         [Test]

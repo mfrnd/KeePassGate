@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(grid.AccessibleName, Is.EqualTo(GrantTab.GridLabel));
                 Assert.That(grid.AccessibleName, Is.Not.EqualTo(grid.Name),
-                    "a table announcing its own lookup name tells a listener nothing");
+                    "a table announced by its lookup name gives a listener no information");
             }
         }
 
@@ -469,7 +469,7 @@ namespace KeePassGate.Tests
                 Assert.That(before.Count, Is.EqualTo(4));
                 Assert.That(panel.Warning, Is.EqualTo(GrantTab.EarlierVersion));
                 Assert.That(ControlTree.FindByName<Label>(panel, GrantTab.ScopeLabelName).Visible, Is.False,
-                    "the line telling that a rule can be overwritten stands over no table that takes no change");
+                    "no line about overwriting a rule stands over a table that takes no change");
                 Assert.That(grid.AllowUserToAddRows, Is.False);
                 Assert.That(grid.Rows.Cast<DataGridViewRow>().All(row => (string)row.Cells[ForgetColumn].Value == string.Empty), Is.True);
                 Assert.That(ControlTree.FindByName<CheckBox>(panel, GrantTab.SealCheckBoxName).Enabled, Is.False);
@@ -496,7 +496,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(refused.DefaultCellStyle.ForeColor, Is.EqualTo(SystemColors.GrayText));
                 Assert.That(refused.Cells[MaskColumn].Style.Font.Strikeout, Is.True);
-                Assert.That(refused.Cells[StateColumn].Value, Is.EqualTo("Refused"), "told by the word too");
+                Assert.That(refused.Cells[StateColumn].Value, Is.EqualTo("Refused"),
+                    "the state column names the refusal too");
                 Assert.That(Row(grid, "ops").Cells[MaskColumn].Style.Font, Is.Null, "a rule of the node's own is drawn plainly");
             }
         }
@@ -993,7 +994,8 @@ namespace KeePassGate.Tests
                 var grid = Grid(panel);
                 var line = ControlTree.FindByName<Label>(panel, GrantTab.ScopeLabelName);
 
-                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NoProfilesYet), "told before any press");
+                Assert.That(panel.Warning, Is.EqualTo(GrantTab.NoProfilesYet),
+                    "the notice is shown before any press");
                 Assert.That(GrantTab.NoProfilesYet, Does.Contain(GateName.OnATab).And.Contain("Profiles page"));
                 Assert.That(grid.AllowUserToAddRows, Is.False, "no empty line offers a profile where none is named");
                 Assert.That(ControlTree.FindByName<CheckBox>(panel, GrantTab.SealCheckBoxName).Enabled, Is.True);
@@ -1107,7 +1109,8 @@ namespace KeePassGate.Tests
                 var written = rules.Written.Single();
                 Assert.That(written.Rows.Select(change => change.Profile), Is.EqualTo(new[] { "ops", "reader" }));
                 Assert.That(written.Switch, Is.Not.Null);
-                Assert.That(prompt.Told, Is.Zero, "nothing to tell where every change was kept");
+                Assert.That(prompt.Told, Is.Zero,
+                    "no message is shown where every change was kept");
             }
         }
 
@@ -1162,7 +1165,7 @@ namespace KeePassGate.Tests
                 OffScreenForm.Pump();
 
                 Assert.That(rules.Written, Is.Empty);
-                Assert.That(prompt.Told, Is.Zero, "nothing is told where nothing is pressed");
+                Assert.That(prompt.Told, Is.Zero, "no message is shown where nothing changed");
             }
         }
 

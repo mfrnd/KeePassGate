@@ -636,7 +636,7 @@ namespace KeePassGate.Host.Tests
             StoreSeeds.Name(Store(), "agent");
             _chooser.AskAll();
 
-            Assert.That(_asked, Is.EqualTo(1), "once per state: the tab is where it is asked again");
+            Assert.That(_asked, Is.EqualTo(1), "asked a single time about the same authorities");
             Assert.That(_targets.Current().All(t => t.Unavailable == Gate.HeldBackTarget.Undecided), Is.True);
         }
 
@@ -916,7 +916,7 @@ namespace KeePassGate.Host.Tests
                     Assert.Throws<InvalidOperationException>(() => chooser.AskAll(), "not caught on the way");
 
                     Comes(() => asked == 2, "the round a moment later");
-                    Assert.That(asked, Is.EqualTo(2), "the database the failed round never reached is asked");
+                    Assert.That(asked, Is.EqualTo(2), "the operator is asked about the database the failed round never reached");
 
                     chooser.AskAll();
                     Assert.That(asked, Is.EqualTo(2), "and each database once, the database that failed among them");

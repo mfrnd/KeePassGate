@@ -82,7 +82,7 @@ namespace KeePassGate.Host.Tests
                 }
 
                 RemoveWithNoRecord(database, Entries(database, StoreKinds.Replaced).Single());
-                Assert.That(Stops(database), Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }), "nothing tells of the ledger");
+                Assert.That(Stops(database), Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }), "no stop names the ledger");
                 SealAtOk(database);
                 AssertGrantsNothing(database, names);
             });

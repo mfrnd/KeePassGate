@@ -276,7 +276,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(State(raised), Is.EqualTo(StoreState.Outdated));
 
             DeleteForGood(raised, record);
-            Assert.That(State(raised), Is.EqualTo(StoreState.Outdated), "the deletion record tells of it");
+            Assert.That(State(raised), Is.EqualTo(StoreState.Outdated), "the deletion record still marks the store as outdated");
 
             var gate = Store(One);
             gate.Database.MergeIn(raised.Database, PwMergeMethod.Synchronize);

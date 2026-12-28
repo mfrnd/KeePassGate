@@ -74,7 +74,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(File.ReadAllBytes(replaced), Is.EqualTo(File.ReadAllBytes(printed)));
             Assert.That(File.ReadAllBytes(unreplaced), Is.Not.EqualTo(File.ReadAllBytes(printed)),
-                "and the two lines draw differently, so the comparison above can tell them apart");
+                "and the two lines draw differently, so the comparison above can distinguish them");
         }
 
         [Test]

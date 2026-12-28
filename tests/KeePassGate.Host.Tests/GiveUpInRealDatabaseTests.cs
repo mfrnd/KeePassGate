@@ -209,7 +209,8 @@ namespace KeePassGate.Host.Tests
             }));
 
             Assert.That(lines, Is.EqualTo(1));
-            Assert.That(linesWhenTold, Is.EqualTo(1), "written before the page was told");
+            Assert.That(linesWhenTold, Is.EqualTo(1),
+                "the line is written before the page is notified");
             Assert.That(markedAtTheLine, Is.True, "and the change made beside the save is marked before either");
 
             _database.SaveCloseAndReopen();

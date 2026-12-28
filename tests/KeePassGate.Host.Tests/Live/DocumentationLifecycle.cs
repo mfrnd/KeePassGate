@@ -595,7 +595,7 @@ namespace KeePassGate.Host.Tests.Live
                     if (dialog == null)
                     {
                         var gone = ReferenceClient.Finish(pairing, output, errors, TimeSpan.FromSeconds(5));
-                        Assert.Fail("The approval dialog never appeared. The client said: " + gone + " " +
+                        Assert.Fail("The approval dialog never appeared. The client reported: " + gone + " " +
                                     driver.Diagnostics);
                     }
 
@@ -808,7 +808,7 @@ namespace KeePassGate.Host.Tests.Live
                     return null;
                 },
                 TimeSpan.FromSeconds(10));
-            Assert.That(cell, Is.Not.Null, "the grant editor has no cell saying '" + text + "': " + Uia.Inventory(dialog));
+            Assert.That(cell, Is.Not.Null, "the grant editor has no cell with the text '" + text + "': " + Uia.Inventory(dialog));
             return KeePassDriver.Bounds(cell);
         }
 

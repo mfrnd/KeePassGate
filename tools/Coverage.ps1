@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 
 $files = @(Get-ChildItem -Path $Reports -Recurse -Filter '*.cobertura.xml' -ErrorAction SilentlyContinue)
 if ($files.Count -eq 0) {
-    throw "No coverage report under $Reports. The tests run with --collect before this is asked."
+    throw "No coverage report under $Reports. Run the tests with --collect first."
 }
 
 # **Each report once.** A tier that writes a result file has its logger keep a copy of every

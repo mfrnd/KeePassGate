@@ -80,7 +80,8 @@ namespace KeePassGate.Tests
                 var box = Box(panel, GateTab.InvitationBoxName);
 
                 Assert.That(box.ReadOnly, Is.True, "it is to be copied, not edited");
-                Assert.That(PairingToken.Decode(box.Text), Is.Not.Null, "what is on screen is not a token");
+                Assert.That(PairingToken.Decode(box.Text), Is.Not.Null,
+                    "the text on screen is not a token");
                 Assert.That(((CodeBox)box).Placeholder, Is.Empty, "and nothing in gray claims there is none");
             }
         }
@@ -340,7 +341,8 @@ namespace KeePassGate.Tests
                 panel.CopyInvitation();
 
                 Assert.That(clipboard.Last, Is.EqualTo(Box(panel, GateTab.InvitationBoxName).Text));
-                Assert.That(PairingToken.Decode(clipboard.Last), Is.Not.Null, "what was copied is not a token");
+                Assert.That(PairingToken.Decode(clipboard.Last), Is.Not.Null,
+                    "the copied text is not a token");
             }
         }
 

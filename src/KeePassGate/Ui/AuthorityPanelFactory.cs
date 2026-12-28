@@ -237,8 +237,8 @@ namespace KeePassGate.Ui
                                 // certificate taken away that stands.
                                 if (database.Apply(() => Ended(live, database, before)))
                                 {
-                                    Log().Info("what the " + GateName.Product + " tab held was put into "
-                                        + "the database, which KeePass now says has changes to save");
+                                    Log().Info("the changes held on the " + GateName.Product + " tab were put into "
+                                        + "the database, which KeePass now shows as having unsaved changes");
                                 }
                             }
                             finally

@@ -32,8 +32,8 @@ namespace KeePassGate.Host.Tests
                     Is.EquivalentTo(new[] { root, group, inner, bin }.Select(node => node.Uuid)
                         .Concat(entries.Concat(new[] { late }).Select(entry => entry.Uuid))
                         .Select(uuid => Hex.Of(uuid.UuidBytes))),
-                    "the tree as it stands when the nodes are asked for, an entry added after the walk among them");
-                Assert.That(walk.Nodes().Count(), Is.EqualTo(8), "walked again at each asking, each node once");
+                    "the tree as it stands when the nodes are read, including an entry added after the walk");
+                Assert.That(walk.Nodes().Count(), Is.EqualTo(8), "walked again at each read, each node once");
             }
         }
 

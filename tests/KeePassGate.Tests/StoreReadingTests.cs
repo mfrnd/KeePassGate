@@ -280,7 +280,7 @@ namespace KeePassGate.Tests
 
             Assert.That(reading.Found(One, Two), Is.EqualTo(1), "the kept form still gives its key");
             Assert.That(_versions.Reads, Is.EqualTo(reads), "nothing was read again");
-            Assert.That(_versions.Lengths, Is.EqualTo(lengths), "nothing was asked its length again");
+            Assert.That(_versions.Lengths, Is.EqualTo(lengths), "no length was read again");
         }
 
         [Test]
@@ -341,7 +341,8 @@ namespace KeePassGate.Tests
 
             reads = _versions.Reads;
             Assert.That(StoreReading.Of(both, NoDeletions, next, new StoreKept()).Found(One, Two), Is.EqualTo(2));
-            Assert.That(_versions.Reads, Is.EqualTo(reads), "asked about both keys, so read by no later hold");
+            Assert.That(_versions.Reads, Is.EqualTo(reads),
+                "checked against both keys already, so a later hold reads nothing");
         }
 
         [Test]
@@ -582,7 +583,7 @@ namespace KeePassGate.Tests
                 }
 
                 Assert.That(found.LostOf("rule:short/pg"), Is.EqualTo(new[] { lost.Hex }), "lost beside its own deletion record");
-                Assert.That(found.LostOf("rule:short/pf"), Is.EqualTo(new[] { KeePassGate.Hex.Of(told) }), "told of at a node the file names");
+                Assert.That(found.LostOf("rule:short/pf"), Is.EqualTo(new[] { KeePassGate.Hex.Of(told) }), "lost at a node the file names");
             }
         }
 

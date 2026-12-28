@@ -184,7 +184,7 @@ namespace KeePassGate.Host.Tests
                         // A copy merged into by new identifiers takes no record of the other.
                         if (refused != (cell.Into == original))
                         {
-                            wrong.Add(cell.Name + ": the copy merged into " + (refused ? "refuses" : "admits") + " where it did not");
+                            wrong.Add(cell.Name + ": the copy merged into " + (refused ? "refuses" : "admits") + ", unlike before the merge");
                         }
                     }
                     else if (!refused)
@@ -268,7 +268,7 @@ namespace KeePassGate.Host.Tests
                             // and the copy from before never held the decision.
                             if (refused != before)
                             {
-                                wrong.Add(name + ": the copy merged into " + (refused ? "refuses" : "admits") + " where it did not");
+                                wrong.Add(name + ": the copy merged into " + (refused ? "refuses" : "admits") + ", unlike before the merge");
                             }
                         }
                         else if (!refused)

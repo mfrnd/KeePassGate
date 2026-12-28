@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
 
                     Assert.That(told, Is.EqualTo(1));
                     Assert.That(on, Is.EqualTo(Environment.CurrentManagedThreadId),
-                        "told on the window's thread, where every page listening draws");
+                        "raised on the window's thread, where every listening page draws");
                     Assert.That(escapes.Unhandled, Is.Null);
                     Assert.That(escapes.Loose, Is.Null);
                 }
@@ -79,7 +79,7 @@ namespace KeePassGate.Tests
                 refusals.Refuse(new string('b', 64));
                 Escapes.PumpUntil(() => false, TimeSpan.FromMilliseconds(200));
 
-                Assert.That(told, Is.EqualTo(1), "a notice let go of went on telling");
+                Assert.That(told, Is.EqualTo(1), "a disposed notice still reported an answer");
             }
         }
 
@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
 
             Assert.That(refusals.Refuses(Key), Is.True);
             Assert.That(log.Entries, Has.Some.Matches<RecordingGateLog.Entry>(
-                entry => entry.Message.Contains("was not told of an answer to a renewal held in memory")));
+                entry => entry.Message.Contains("was not notified of an answer to a renewal held in memory")));
         }
 
         [Test]
@@ -143,7 +143,7 @@ namespace KeePassGate.Tests
                 FromAnotherThread(() => refusals.Refuse(record.ClientKey));
                 Escapes.PumpUntil(() => list.StandingAt(0) != null, Patience);
 
-                Assert.That(list.StandingAt(0), Is.Not.Null, "the page was not told of the answer");
+                Assert.That(list.StandingAt(0), Is.Not.Null, "the answer did not reach the page");
                 Assert.That(list.StandingAt(0).Refusal.IsThisSession, Is.True);
             }
         }

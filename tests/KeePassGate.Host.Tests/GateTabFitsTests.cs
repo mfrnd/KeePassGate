@@ -931,7 +931,7 @@ namespace KeePassGate.Host.Tests
                                                           + grid.DisplayedRowCount(false) + " lines of " + grid.Rows.Count);
 
                                 Assert.That(list.Rows.Count(row => row.Client.StartsWith(longestClient + " (", StringComparison.Ordinal)),
-                                    Is.EqualTo(6), what + ": the two clients under one name are not told apart");
+                                    Is.EqualTo(6), what + ": the two clients under one name are not distinguished");
                                 Assert.That(list.Rows.Any(row => row.Removed && row.Profile == longestProfile), Is.True);
                                 Assert.That(columns, Is.LessThanOrEqualTo(grid.ClientSize.Width),
                                     what + ": the columns are " + columns + " wide in " + grid.ClientSize.Width);

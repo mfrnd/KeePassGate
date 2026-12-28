@@ -295,7 +295,8 @@ namespace KeePassGate.Tests
             store.Deleted.Add(Withdrawn(_second, Key(_third), Key(_first)).Identifier);
 
             var reading = store.Read();
-            Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(_second)), "the deletion record tells of it");
+            Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(_second)),
+                "the deletion record names it");
 
             Assert.That(AdmissionActs.TakeAway(reading, Key(_first)).Records.Single().Member("renewed"), Is.Empty);
         }

@@ -2007,7 +2007,8 @@ namespace KeePassGate.Bridge
         private static VaultWrite Indistinguishable()
         {
             return VaultWrite.Conflict(
-                "this database cannot tell that field name apart from one the entry already has");
+                "this database cannot distinguish that field name from a name the entry " +
+                "already has");
         }
 
         /// <summary>

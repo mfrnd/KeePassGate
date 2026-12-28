@@ -77,7 +77,7 @@ def test_a_read_keeps_the_tag_it_was_answered_with_exactly(
     found = read(paired)
 
     assert found.etag == TAG, "quotes and all, since it goes back as it came"
-    assert conditions == [None], "and a read asks nothing unless told to"
+    assert conditions == [None], "and a read sends no condition by default"
 
 
 @pytest.mark.parametrize(

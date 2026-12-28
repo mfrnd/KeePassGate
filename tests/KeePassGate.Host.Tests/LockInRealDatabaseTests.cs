@@ -415,7 +415,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(ClientCredentials.Again(paired, target, _log).UnavailableError, Is.EqualTo(HeldBackTarget.Undecided));
                     Assert.That(
                         _targets.Current().Select(current => current.Unavailable), Is.All.EqualTo(HeldBackTarget.Undecided),
-                        "as a connection made now is told");
+                        "the answer a new connection gets");
                 });
             }
         }
@@ -794,7 +794,8 @@ namespace KeePassGate.Host.Tests
             _database.Database.Close();
             _open.Clear();
             Assume.That(_targets.Current(), Is.Empty,
-                "nothing is served for a database that has gone until the event says which way it went");
+                "nothing is served for a database that has gone until the event shows whether it was a " +
+                "lock or a close");
 
             Assert.That(_targets.Lock(path), Is.True,
                 "a lock that follows such a connection is still a lock, and the connections still have to be closed");

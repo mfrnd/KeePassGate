@@ -741,7 +741,7 @@ namespace KeePassGate.Host.Tests.Live
             public override string ToString()
             {
                 var builder = new StringBuilder();
-                builder.Append(Name).Append(": told ").Append(Reply)
+                builder.Append(Name).Append(": answered ").Append(Reply)
                     .Append("; save seen ").Append(LiveRules.Moment(SaveSeen))
                     .Append(", pressed ").Append(LiveRules.Moment(Pressed))
                     .Append(", save over ").Append(LiveRules.Moment(SaveOver))
