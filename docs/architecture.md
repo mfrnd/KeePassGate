@@ -85,7 +85,7 @@ copies of the database stands in both versions once the copies are synchronized,
 grants what both allow until the operator has chosen between them, as
 [`access-control.md`](access-control.md#copies-of-a-database) describes.
 
-## The decision about a request
+## The path of a request
 
 ```mermaid
 sequenceDiagram

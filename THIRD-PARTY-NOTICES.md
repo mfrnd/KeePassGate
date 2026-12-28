@@ -13,11 +13,11 @@ exist whatever that license were.
 **The HTTP half of the transport is not among them.** The accept loop, the ClientHello peek and the
 request parser are this project's own code. **The TLS half is Bouncy Castle**, and the reason is
 recorded rather than assumed: the platform's own TLS refuses to serve with a key that has not been
-written to the user's profile, and `CA.md` §202 settles that an authority lives in the database and
-nowhere else. See `DESIGN.md` §133 and `ManagedTlsProbe.cs` on `spikes/tls-and-certificates`.
+written to the user's profile, and by `CA.md` §202 an authority lives in the database and nowhere
+else. See `DESIGN.md` §133 and `ManagedTlsProbe.cs` on `spikes/tls-and-certificates`.
 
 **KeePass itself is not redistributed.** The plugin is built against a local copy of `KeePass.exe`
-and ships neither it nor KeePassLib. The program a user runs is assembled on their machine, by
+and ships neither it nor KeePassLib. The combination a user runs is assembled on their machine, by
 KeePass's own loader, from two separately distributed halves.
 
 ## websocket-sharp, no longer taken

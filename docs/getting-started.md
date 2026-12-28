@@ -39,9 +39,9 @@ whichever directory it came from, and every 2.x release of Bouncy Castle,
 `BouncyCastle.Cryptography.dll`, carries the same assembly version. So when another plugin loaded
 its own Bouncy Castle first, that copy is the one KeePassGate is given, and an older one may lack
 something KeePassGate uses. The plugin compares the copy it was given with the one beside it as it
-starts, and when the one it was given is older it refuses to start and names both, where it would
-name a missing DLL. Updating the other plugin to a Bouncy Castle at least as new mends it, and so
-does removing that plugin.
+starts, and when the one it was given is older it refuses to start and names both copies, in the
+same box and in its log, as it would name a missing DLL. Updating the other plugin to a Bouncy
+Castle at least as new mends it, and so does removing that plugin.
 
 **From a release**, which is the way most installs go: every release of the plugin on
 [the releases page](https://github.com/mfrnd/KeePassGate/releases) carries
@@ -271,8 +271,7 @@ saves it before handing a certificate over, and [`pairing.md`](pairing.md) state
 renewal dialog, for an approval, **Refuse until a date** and **Refuse forever**. And every
 change a program makes through the gate is saved as it is made, along with anything else in that
 database that had not been saved yet, an edit made in KeePass included:
-[`architecture.md`](architecture.md#the-decision-about-a-request) states what else follows from
-that.
+[`architecture.md`](architecture.md#the-path-of-a-request) states what else follows from that.
 
 ## Recreating and deleting
 
@@ -756,7 +755,7 @@ handed:
   file, which nothing but the plugin reads, and `KEEPASSGATE_PORT` where it is set.
 - The parts each paired program was handed, its private key among them, which stay where the program
   stored them. The reference client gives its identity up with `pykeepassgate revoke` while the gate
-  still serves it, and [`pykeepassgate.md`](pykeepassgate.md#storage-of-the-identity) names the
+  still serves it, and [`pykeepassgate.md`](pykeepassgate.md#the-stored-identity) names the
   directory to delete once the gate is gone.
 
 ## Next

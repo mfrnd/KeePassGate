@@ -15,9 +15,9 @@ one page summary.
 | [`pairing.md`](pairing.md) | let a program in, and decide what it may reach |
 | [`access-control.md`](access-control.md) | name profiles, and write the rules that state what "may reach" means |
 | [`clients.md`](clients.md) | see who is in and which profiles each program holds, renew or refuse a program that is about to expire, take a single certificate away, and take a program back out |
-| [`other-programs.md`](other-programs.md) | the other programs that can save and merge the database, and the cost of the rest |
-| [`audit.md`](audit.md) | the place of the record of every decision, and the contents of a line in it |
-| [`architecture.md`](architecture.md) | the pieces, on one page |
+| [`other-programs.md`](other-programs.md) | check which other programs can save and merge the database, and what the others cost |
+| [`audit.md`](audit.md) | find the record of every decision, and read a line of it |
+| [`architecture.md`](architecture.md) | see how the parts fit together, on one page |
 | [`pykeepassgate.md`](pykeepassgate.md) | the client, from the other side |
 
 ## In short

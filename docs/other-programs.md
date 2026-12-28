@@ -11,7 +11,7 @@ computer, a phone or another password manager can save it and merge it too, and 
 merge either carries the plugin's entries through or loses some of them. This page lists what was
 measured of each program.
 
-## Criteria for a compatible program
+## Criteria for compatibility
 
 **A program is compatible when measurement shows all three:**
 
