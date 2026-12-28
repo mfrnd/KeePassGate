@@ -48,6 +48,6 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: mfrnd/suppression-review/review@e5de0c9025a3e4b8c1b5aba5992d0eaff0cc7218 # v0.2.0
+      - uses: mfrnd/suppression-review/review@1791ab5e6a28e7028a427c94f2fbf76139e615f1 # v0.2.1
         with:
           threads-for-removed: "true"
