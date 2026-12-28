@@ -5,8 +5,8 @@ using System.Text;
 namespace KeePassGate.Transport
 {
     /// <summary>
-    /// What the transport will and will not do. Every limit here is a refusal the design names in
-    /// `DESIGN.md` §104, gathered in one place so none of them is a number buried in a method.
+    /// The settings of the transport. Every limit here is a refusal the design names in `DESIGN.md`
+    /// §104, gathered in one place so none of them is a number buried in a method.
     /// </summary>
     public sealed class GateOptions
     {
@@ -55,7 +55,7 @@ namespace KeePassGate.Transport
         public int MaxBodyBytes { get; set; }
 
         /// <summary>
-        /// How many connections are served at once. Everything past it is closed rather than
+        /// The most connections served at once. Every connection past that is closed rather than
         /// queued.
         /// </summary>
         /// <remarks>
@@ -68,7 +68,7 @@ namespace KeePassGate.Transport
         public int MaxConnections { get; set; }
 
         /// <summary>
-        /// How long a single read or a single send may block before it fails.
+        /// The time a single read or a single send may block before it fails.
         /// </summary>
         /// <remarks>
         /// A send is one TLS record, so this bounds neither a request nor an answer: a peer that
@@ -83,11 +83,11 @@ namespace KeePassGate.Transport
         public TimeSpan Timeout { get; set; }
 
         /// <summary>
-        /// How long an answered connection waits on a quiet peer, once its own sending half is
+        /// The time an answered connection waits on a quiet peer, once its own sending half is
         /// shut, before closing. Two seconds.
         /// </summary>
         /// <remarks>
-        /// What the peer sent after its request is read and dropped first, because a socket
+        /// The bytes the peer sent after its request are read and dropped first, because a socket
         /// closed over unread bytes is answered by the stack with a reset, and the reset discards
         /// the answer the peer has not read yet: `GateListener.Linger` has the reasons. A client
         /// that closes ends the wait at once, so this is the time a peer that neither sends nor
@@ -102,7 +102,7 @@ namespace KeePassGate.Transport
         public TimeSpan Linger { get; set; }
 
         /// <summary>
-        /// How long a connection may take to deliver its request once its name has resolved, and
+        /// The time a connection may take to deliver its request once its name has resolved, and
         /// again to have its answer read, however slowly the peer sends or reads.
         /// </summary>
         /// <remarks>
@@ -123,19 +123,20 @@ namespace KeePassGate.Transport
         /// the values as well, so what it can cut short is the answer to a read and never a
         /// change, `DESIGN.md` §143.
         ///
-        /// **It used to be said to have a floor**, and the floor was `DatabaseWriter.LockTimeout`
-        /// plus `DatabaseWriter.WriteTimeout`, on the ground that the second of those bounds the
+        /// **The budget was once described as having a floor**, `DatabaseWriter.LockTimeout` plus
+        /// `DatabaseWriter.WriteTimeout`, on the ground that the second of those bounds the
         /// marshaled write and save. It does not: it bounds the wait for that call to *start*, and
         /// a call that has started is waited out with no clock on it at all. So the sum was not an
         /// upper bound on anything a writing request can spend, and no number is: a save is a
-        /// whole-database write of whatever size the database is, over whatever storage it is on.
-        /// A raised budget made the loss rarer and nothing more.
+        /// whole-database write of whatever size the database is, over whatever storage it is on. A
+        /// raised budget made the loss rarer and nothing more.
         /// </remarks>
         public TimeSpan Budget { get; set; }
 
         /// <summary>
-        /// How long a connection may take, once it turns out to be a pairing or a renewal, the two
-        /// exchanges that wait on a person, from the end of its request to the start of its write.
+        /// The time a connection that turns out to be a pairing or a renewal may take from the end
+        /// of its request to the start of its write. Those are the two exchanges that wait on a
+        /// person.
         /// </summary>
         /// <remarks>
         /// **A pairing connection is not slow, it is blocked on somebody reading a dialog**, and
@@ -184,8 +185,8 @@ namespace KeePassGate.Transport
         public TimeSpan PairingBudget { get; set; }
 
         /// <summary>
-        /// What the environment gives <see cref="PortVariable"/>, exactly as it gives it, or null
-        /// when it gives nothing.
+        /// The value of <see cref="PortVariable"/> in the environment, exactly as it stands there,
+        /// or null when there is none.
         /// </summary>
         /// <remarks>
         /// The text rather than a number, because whether it is a port is the question
@@ -208,9 +209,13 @@ namespace KeePassGate.Transport
         /// The port the gate takes as KeePass starts, or zero, with the reason, when the
         /// environment names something that is not a port.
         /// </summary>
-        /// <param name="chosen">What the operator chose on the Tools window, or zero for nothing.</param>
-        /// <param name="named">What <see cref="PortFromEnvironment"/> read, or null when it read nothing.</param>
-        /// <param name="refused">Why nothing may be taken, or null when a port may.</param>
+        /// <param name="chosen">
+        /// The port the operator chose on the Tools window, or zero when none was chosen.
+        /// </param>
+        /// <param name="named">
+        /// The text <see cref="PortFromEnvironment"/> read, or null when it read nothing.
+        /// </param>
+        /// <param name="refused">The reason no port may be taken, or null when one may.</param>
         /// <remarks>
         /// **The operator's choice first**, because it is the only one of the three a person made
         /// deliberately; then the variable, which is how a test takes a free port without touching
@@ -274,7 +279,7 @@ namespace KeePassGate.Transport
                 : shown.ToString(0, ShownLength) + "...";
         }
 
-        /// <summary>How much of a refused value is quoted back.</summary>
+        /// <summary>The most characters of a refused value that are quoted back.</summary>
         private const int ShownLength = 32;
     }
 }

@@ -4,8 +4,8 @@ using System.Runtime.Serialization;
 namespace KeePassGate.Transport
 {
     /// <summary>
-    /// What the content of an answer threw while the answer was written as it was sent, thrown
-    /// again under a name of its own.
+    /// An exception thrown by the content of an answer that is written as it is sent, thrown again
+    /// under a name of its own.
     /// </summary>
     /// <remarks>
     /// **So that a failure of the plugin's own reading is never taken for a peer that left.**

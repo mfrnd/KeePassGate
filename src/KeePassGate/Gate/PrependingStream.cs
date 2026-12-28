@@ -30,9 +30,9 @@ namespace KeePassGate.Gate
 
         public override bool CanRead
         {
-            // The prefix is readable whatever the socket says, and after it the answer is the
-            // socket's. Answering a constant made this claim readable when the inner stream had
-            // stopped being.
+            // The prefix is readable whatever state the socket is in, and after it the answer is
+            // the socket's. Answering a constant made this claim to be readable when the inner
+            // stream no longer was.
             get { return _position < _prefix.Length || _inner.CanRead; }
         }
 

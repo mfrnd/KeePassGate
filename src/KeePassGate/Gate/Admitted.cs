@@ -67,8 +67,8 @@ namespace KeePassGate.Gate
         public IReadOnlyList<string> Named { get; private set; }
 
         /// <summary>
-        /// What the reading that found the admission holds of the standing answers about its
-        /// client's renewals, `STORE.md` §618, worked out at the first time of asking.
+        /// The standing answers about this client's renewals in the reading that found the
+        /// admission, `STORE.md` §618. Worked out when first asked for.
         /// </summary>
         internal RenewalStanding Renewal
         {

@@ -3,7 +3,9 @@ using System.IO;
 
 namespace KeePassGate.Gate
 {
-    /// <summary>What was read off a socket before any TLS work, and what it said.</summary>
+    /// <summary>
+    /// The bytes read off a socket before any TLS work, and the server name found in them.
+    /// </summary>
     public sealed class ClientHelloPeek
     {
         private readonly byte[] _bytes;

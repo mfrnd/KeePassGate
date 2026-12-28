@@ -18,31 +18,32 @@ namespace KeePassGate.Gate
     /// after KeePass has closed the database, and held only in memory.
     /// Without it there is nothing to complete a handshake with, and a client gets a bare
     /// connection failure indistinguishable from a wrong port, a stopped KeePass, or an attack.
-    /// With it, a locked KeePass says "locked" and a client can wait rather than guess.
+    /// With it, a locked KeePass answers "locked" and a client can wait rather than guess.
     ///
     /// **The gate key**, because the gate resolves a name before any TLS work. Drop it and every
     /// connection is refused at the gate with the responder sitting unused. Of the three secrets it
     /// is the right one to keep: it authenticates nothing, and every paired client already holds it.
     ///
-    /// What it cannot do is the point. <see cref="Authority"/> is null, so no client certificate can
-    /// be validated and every caller is a stranger by construction rather than by a check somebody
-    /// has to remember. There are no records to find and nothing may be written, so pairing is
-    /// refused here for the same reason everything else is.
+    /// Its limits are the point. <see cref="Authority"/> is null, so no client certificate can be
+    /// validated and every caller is a stranger by construction rather than by a check somebody has
+    /// to remember. There are no records to find and nothing may be written, so pairing is refused
+    /// here for the same reason everything else is.
     /// </remarks>
     public sealed class LockedTarget : IGateTarget, IDisposable
     {
         /// <summary>
-        /// Why this target refuses, for the log and for the write it turns away.
+        /// The reason this target refuses, for the log and for the write it turns away.
         /// </summary>
         /// <remarks>
-        /// Not what the gate answers with. That is <see cref="Error"/>, which is the one word
-        /// `locked` and is written before a request is read; this is the sentence a person reads.
+        /// The gate does not answer with this. It answers with <see cref="Error"/>, the one word
+        /// `locked`, which is written before a request is read; this is the sentence a person
+        /// reads.
         /// </remarks>
         public const string Reason = "the database is locked";
 
         /// <summary>
-        /// What every connection to a locked database is answered with, under `503`: one word, so
-        /// that a client library can match on it and wait rather than parse a sentence.
+        /// The word every connection to a locked database is answered with, under `503`. A single
+        /// word, so that a client library can match on it and wait rather than parse a sentence.
         /// </summary>
         public const string Error = "locked";
 
@@ -77,8 +78,8 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>
-        /// Nothing. A locked database answers that it is locked and says nothing else about
-        /// itself, including what it is called.
+        /// Nothing. A locked database answers that it is locked and reveals nothing else about
+        /// itself, not even its name.
         /// </summary>
         /// <remarks>
         /// The name is only ever read to put on an approval dialog, and pairing is refused here

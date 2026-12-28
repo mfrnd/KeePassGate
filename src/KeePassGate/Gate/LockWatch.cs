@@ -39,13 +39,13 @@ namespace KeePassGate.Gate
     {
         /// <summary>
         /// Closes every connection to a database with any of these authorities, waiting on the
-        /// operator or not, and answers how many it closed. What an unlock does.
+        /// operator or not, and answers how many it closed. Called at an unlock.
         /// </summary>
         int Close(IReadOnlyCollection<string> databaseIds, string why);
 
         /// <summary>
-        /// Closes every connection to a database with any of these authorities except those
-        /// waiting on the operator, and answers how many it closed. What a close does, because
+        /// Closes every connection to a database with any of these authorities except those waiting
+        /// on the operator, and answers how many it closed. Called at a close, where
         /// <see cref="IApprovalScreen.Closed"/> has already taken their question away and each
         /// answers `503 locked` itself, as at a lock.
         /// </summary>
@@ -53,8 +53,8 @@ namespace KeePassGate.Gate
 
         /// <summary>
         /// Closes every connection except those waiting on the operator, and answers how many it
-        /// closed. What a lock does, because <see cref="IApprovalScreen.Locked"/> has already
-        /// taken their question away and each answers `503 locked` itself.
+        /// closed. Called at a lock, where <see cref="IApprovalScreen.Locked"/> has already taken
+        /// their question away and each answers `503 locked` itself.
         /// </summary>
         int CloseAllButAwaiting(string why);
     }
@@ -118,9 +118,7 @@ namespace KeePassGate.Gate
         }
     }
 
-    /// <summary>
-    /// What happens to the gate when a database is locked, unlocked or closed.
-    /// </summary>
+    /// <summary>Updates the gate when a database is locked, unlocked or closed.</summary>
     /// <remarks>
     /// `PAIRING.md` §308, and the state machine there is this class. Written against seams
     /// rather than against KeePass so that all of it can be exercised without a password manager,
@@ -161,17 +159,17 @@ namespace KeePassGate.Gate
     /// as its answer's write is allowed. A connection waiting for room in the audit holds it until
     /// the audit's storage answers. Nor is the order what keeps a later connection away from
     /// it: KeePass shuts the database before it raises the close, so a connection arriving in
-    /// between finds it shut whichever runs first. What the order is for is the guard on the
-    /// close: connections are closed only when the lock took something away, and only letting go
-    /// can answer that, so it runs first.
-    /// The data path is closed either way, because a locked target answers no records at all.
+    /// between finds it shut whichever runs first. The order serves the guard on the close:
+    /// connections are closed only when the lock took something away, and only letting go can
+    /// answer that, so it runs first. The data path is closed either way, because a locked target
+    /// answers no records at all.
     ///
     /// **A lock spares the connections waiting on the operator**, and closes the question they are
     /// waiting on instead. A pairing or renewal dialog holds no lock off, so a lock can fall under
     /// one, and closing its connection left the dialog offering an Approve over a locked database
     /// while the client was told nothing at all. The screen is told first, so the dialog closes as
     /// unanswered and its connection answers `503 locked`, `PAIRING.md` §308; every other
-    /// connection is closed as before. What the spared ones go on to do touches nothing: a locked
+    /// connection is closed as before. The spared connections touch nothing after that: a locked
     /// database writes nothing, and their deadline still bounds them.
     ///
     /// **A close spares them too**, the operator's ruling of 2026-11-08: the close of their own
@@ -208,14 +206,15 @@ namespace KeePassGate.Gate
         /// order rather than about rebinding.
         /// </param>
         /// <param name="incidents">
-        /// Where an unpredicted failure is reported. These handlers run on KeePass's own thread from
-        /// KeePass's own events, raised with nothing around them, so each of the three is one of
-        /// the places that catch everything. What escapes one stops KeePass's open, close or lock
-        /// where it was: a lock of every database stops at the one being closed and leaves the ones
-        /// after it unlocked, and a lock the inactivity timer began leaves the timer's critical
-        /// section held, since KeePass releases it outside a `finally`, so that timer locks nothing
-        /// again that session. That much is read off KeePass 2.61.1, not driven. The exception then
-        /// reaches WinForms, which puts its own error dialog over KeePass, offering to quit.
+        /// Takes the report of an unpredicted failure. These handlers run on KeePass's own thread
+        /// from KeePass's own events, raised with nothing around them, so each of the three is one
+        /// of the places that catch everything. An exception that escapes one of them stops
+        /// KeePass's open, close or lock where it was: a lock of every database stops at the
+        /// database being closed and leaves the databases after it unlocked, and a lock the
+        /// inactivity timer began leaves the timer's critical section held, since KeePass releases
+        /// it outside a `finally`, so that timer locks nothing again that session. That much is
+        /// read off KeePass 2.61.1, not driven. The exception then reaches WinForms, which puts its
+        /// own error dialog over KeePass, offering to quit.
         /// </param>
         /// <param name="screen">
         /// The questions put to the operator, which a lock takes away, or null where there is no
@@ -330,15 +329,15 @@ namespace KeePassGate.Gate
         /// and nothing is closed here: the close may yet be canceled.
         /// </summary>
         /// <remarks>
-        /// **What a lock answers with is only ever what the gate last read**, because by the time
-        /// the lock is announced the database has been cleared and cannot be asked. Reading used
-        /// to happen only when a connection arrived or a database opened, so everything that
-        /// changed since then without either was invisible to the lock: a Save As left the entry
-        /// under the old path and the lock matched nothing, an authority created on the KPG tab
-        /// had no entry and the lock answered nothing, and one deleted there still had one and the
-        /// lock answered `503 locked` for it. Reading here closes all three. It costs a walk of each
-        /// open database's store and a comparison of what stands there, and a key pair only where
-        /// an authority is new.
+        /// **A lock can answer only with what the gate last read**, because by the time the lock is
+        /// announced the database has been cleared and cannot be asked. Reading used to happen only
+        /// when a connection arrived or a database opened, so everything that changed since then
+        /// without either was invisible to the lock: a Save As left the entry under the old path
+        /// and the lock matched nothing, an authority created on the KPG tab had no entry and the
+        /// lock answered nothing, and one deleted there still had one and the lock answered
+        /// `503 locked` for it. Reading here closes all three. It costs a walk of each open
+        /// database's store and a comparison of what stands there, and a key pair only where an
+        /// authority is new.
         /// </remarks>
         private void OnClosing(object sender, EventArgs e)
         {
@@ -366,8 +365,8 @@ namespace KeePassGate.Gate
                 // **Each half runs whatever the first threw**, which the `finally` is for: in one
                 // step, a failure closing the question skipped letting go of the database, so a
                 // locked KeePass kept its host key and authority in memory, kept its connections
-                // and went on putting pairing requests in front of the operator. What the first
-                // threw still reaches the catch below, once the second has run.
+                // and went on putting pairing requests in front of the operator. An exception from
+                // the first still reaches the catch below, once the second has run.
                 if (e.IsLocking)
                 {
                     try

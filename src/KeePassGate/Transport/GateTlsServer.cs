@@ -16,10 +16,10 @@ namespace KeePassGate.Transport
     /// The server half of one TLS 1.3 handshake, in managed code.
     /// </summary>
     /// <remarks>
-    /// **Why this exists rather than `SslStream`.** SChannel refuses to serve with a key that has
-    /// not been written to the user's profile, so using it meant putting the host key on the disk
-    /// for as long as a database was served. That contradicted `CA.md` §202, so the TLS is ours
-    /// now and the key never leaves memory.
+    /// **This class replaces `SslStream`, which serves through SChannel.** SChannel refuses to
+    /// serve with a key that has not been written to the user's profile, so using it meant putting
+    /// the host key on the disk for as long as a database was served. That contradicted `CA.md`
+    /// §202, so the TLS is ours now and the key never leaves memory.
     ///
     /// Two other things come with that, both of which had already cost time. The offer is
     /// **TLS 1.3 and nothing else**, decided here rather than by the operating system's version.
@@ -28,9 +28,9 @@ namespace KeePassGate.Transport
     /// does: `ClientCertificateRequired = false` made SChannel send no request at all under
     /// TLS 1.3, and `= true` required nothing.
     ///
-    /// What has not changed is who decides. This class asks for a certificate and reports what
-    /// arrived. Whether it is worth anything is `ClientCredentials`, on the anchor pin and an
-    /// explicit extended key usage check.
+    /// The decision about a client has not moved. This class asks for a certificate and reports
+    /// what arrived. `ClientCredentials` decides whether it is worth anything, on the anchor pin
+    /// and an explicit extended key usage check.
     /// </remarks>
     internal sealed class GateTlsServer : DefaultTlsServer
     {
@@ -56,13 +56,13 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// What the client presented, as the rest of the plugin reads certificates. Null when it
-        /// presented nothing, which is a stranger rather than an error.
+        /// The certificate the client presented, in the type the rest of the plugin reads. Null
+        /// when it presented nothing, which is a stranger rather than an error.
         /// </summary>
         public X509Certificate2 PresentedCertificate { get; private set; }
 
         /// <summary>
-        /// What one of this server's own callbacks threw, or null when none did.
+        /// The exception one of this server's own callbacks threw, or null when none did.
         /// </summary>
         /// <remarks>
         /// **Kept here because Bouncy Castle does not keep it.** Whatever a server callback throws
@@ -155,8 +155,8 @@ namespace KeePassGate.Transport
             }
             catch (Exception error)
             {
-                // Noted and thrown on, as above. What a peer can make fail here is the reading
-                // just above, and that is answered rather than thrown.
+                // Noted and thrown on, as above. A peer can make only the reading just above fail,
+                // and that is answered rather than thrown.
                 Note(error);
                 throw;
             }

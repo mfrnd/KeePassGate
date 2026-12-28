@@ -9,7 +9,7 @@ namespace KeePassGate.Transport
     /// https://www.rfc-editor.org/rfc/rfc9112#section-7.1
     /// </summary>
     /// <remarks>
-    /// What is written here is gathered and sent a chunk at a time: the chunk's size in hex, a
+    /// The bytes written here are gathered and sent a chunk at a time: the chunk's size in hex, a
     /// line end, that many bytes, and a line end. <see cref="End"/> sends what is still held
     /// and the chunk of no bytes that closes the content. Nothing else here sends that last
     /// chunk, and that is the point of it being a call of its own: content whose writer failed
@@ -24,10 +24,10 @@ namespace KeePassGate.Transport
     /// what is underneath turns each write into a TLS record of its own. A chunk with its size
     /// and its line ends is as much as such a record carries.
     ///
-    /// **What it gathered is overwritten when it is let go.** An answer holds the values a
-    /// caller asked for, so the buffer here held them, and it is a copy of them on the way out
-    /// that this plugin can overwrite, as the base64 `JsonWriter.Base64` makes of an
-    /// attachment's bytes is: `StoredStrings` has what cannot be.
+    /// **The gathered bytes are overwritten when this is let go.** An answer holds the values a
+    /// caller asked for, so the buffer here held them, and it is a copy of them on the way out that
+    /// this plugin can overwrite, as the base64 `JsonWriter.Base64` makes of an attachment's bytes
+    /// is: `StoredStrings` has what cannot be.
     ///
     /// Writing only, and the stream underneath is somebody else's: neither closed nor flushed
     /// beyond what was written here.
@@ -138,7 +138,9 @@ namespace KeePassGate.Transport
             }
         }
 
-        /// <summary>Sends what is held, as a chunk short of <see cref="Most"/>.</summary>
+        /// <summary>
+        /// Sends the bytes held so far, as a chunk short of <see cref="Most"/>.
+        /// </summary>
         /// <remarks>
         /// Nothing held sends nothing: a chunk of no bytes is the last chunk, and only
         /// <see cref="End"/> sends that.
@@ -157,7 +159,7 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Sends what is still held and the last chunk, after which the content is whole.
+        /// Sends the bytes still held and the last chunk, after which the content is whole.
         /// </summary>
         public void End()
         {
@@ -174,8 +176,8 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Drops what is held and whatever is written from here on, for content whose writer
-        /// failed part way.
+        /// Drops the bytes still held and whatever is written from here on, for content whose
+        /// writer failed part way.
         /// </summary>
         /// <remarks>
         /// Whatever wrote into this still holds text of its own, and hands it on as it is let

@@ -14,14 +14,14 @@ namespace KeePassGate.Transport
     /// </summary>
     /// <remarks>
     /// Separate from the listener so that the whole of it can be exercised over a pair of memory
-    /// streams: no sockets, no TLS, no certificates. What the listener adds is the part that cannot
-    /// be tested that way, and it is kept as small as possible for exactly that reason.
+    /// streams: no sockets, no TLS, no certificates. The listener holds the part that cannot be
+    /// tested that way, and is kept as small as possible for exactly that reason.
     /// </remarks>
     public static class GateConversation
     {
         /// <summary>
-        /// What a locked database answers, on every path there is. One word, so that a client
-        /// library can match on it and wait rather than parse a sentence.
+        /// The word a locked database answers with, on every path there is. A single word, so that
+        /// a client library can match on it and wait rather than parse a sentence.
         /// </summary>
         public const string LockedError = Gate.LockedTarget.Error;
 
@@ -208,9 +208,9 @@ namespace KeePassGate.Transport
             var body = HttpRequestReader.ReadBody(stream, head, out refusal);
             if (body == null)
             {
-                // What the reader said, rather than one sentence for both of the things it refuses.
-                // A body that is not UTF-8 reported as one that ended early sends whoever reads the
-                // answer to the socket and to the length, where nothing is wrong.
+                // The reader's own reason, rather than one sentence for both of the things it
+                // refuses. A body that is not UTF-8 reported as one that ended early sends whoever
+                // reads the answer to the socket and to the length, where nothing is wrong.
                 logger.Warn("refused a request: " + refusal);
                 Answer(stream, 400, HttpResponse.ErrorBody(refusal), logger, IsHead(head.Method));
                 return;
@@ -219,8 +219,8 @@ namespace KeePassGate.Transport
             if (arrived != null)
             {
                 // Here rather than after the handler, because here is where the peer stops being
-                // able to make this connection take any longer. What follows is this plugin's own
-                // work, which is nothing to close a socket over, and then the write of the answer,
+                // able to make this connection take any longer. This plugin's own work follows,
+                // which is nothing to close a socket over, and then the write of the answer,
                 // which the listener bounds again once it begins: see `answering`.
                 arrived(head);
             }
@@ -256,7 +256,7 @@ namespace KeePassGate.Transport
                 //
                 // The method and not the path. A path names what it is about, a field or an
                 // attachment by what it is called, and a name does not go into a log that somebody
-                // with no right to the database may read. The exception says which handler it was.
+                // with no right to the database may read. The exception identifies the handler.
                 incidents.Record("a handler failed on " + head.Method, error);
                 answering?.Invoke();
                 Answer(
@@ -266,12 +266,12 @@ namespace KeePassGate.Transport
             }
 
             // The only answer a handler decided, so the only answer that can carry a field of
-            // its own or have its content written as it is sent. A failure while that
-            // content is written has no answer left to give. What the connection throws is an
-            // answer lost, as for any answer, `Answer`. What the content itself throws comes
-            // out of the writer as `AnswerContentFailed`, which nothing below filters, so it
-            // goes on to the connection's thread, which counts it. Either way the connection
-            // is closed over an answer left without its end.
+            // its own or have its content written as it is sent. A failure while that content is
+            // written has no answer left to give. An exception from the connection means a lost
+            // answer, as for any answer, `Answer`. An exception from the content itself comes out
+            // of the writer as `AnswerContentFailed`, which nothing below filters, so it goes on to
+            // the connection's thread, which counts it. Either way the connection is closed over an
+            // answer left without its end.
             answering?.Invoke();
             if (context.Content != null)
             {
@@ -293,13 +293,13 @@ namespace KeePassGate.Transport
         /// **libcurl sends this automatically for a body over 1 KB**, so a server that never answers
         /// leaves such a client waiting for its own timeout before it proceeds.
         ///
-        /// **Where this sits is the point.** By now `ReadHead` has already refused a body that is
-        /// too long, a duplicate length, and a transfer encoding, all without reading a byte of the
-        /// body. So a client the reader would have refused is refused **before** being invited to
-        /// send, which is better than the alternative: it sends a megabyte and is then told no.
-        /// That is the reader's refusals and no others. What the router refuses, about the
-        /// caller, the route or the rules, it refuses once the body is read, because the
-        /// transport reads a request whole before routing it.
+        /// **This check comes here on purpose.** By now `ReadHead` has already refused a body that
+        /// is too long, a duplicate length, and a transfer encoding, all without reading a byte of
+        /// the body. So a client the reader would have refused is refused **before** being invited
+        /// to send, which is better than the alternative: it sends a megabyte and is then told no.
+        /// That holds for the reader's refusals and no others. The router's refusals, about the
+        /// caller, the route or the rules, come once the body is read, because the transport reads
+        /// a request whole before routing it.
         ///
         /// An expectation that is not `100-continue` is refused rather than ignored, because
         /// ignoring one means proceeding while the client believes something that is not true.
@@ -314,9 +314,9 @@ namespace KeePassGate.Transport
 
             if (!string.Equals(expected.Trim(), "100-continue", StringComparison.OrdinalIgnoreCase))
             {
-                // What the peer expected is not repeated. It was the one string a peer chooses that
+                // The peer's expectation is not repeated. It was the one string a peer chooses that
                 // reached this log, at any length the head allows and carrying whatever it carried,
-                // and saying which expectation this server meets is all the line needs.
+                // and naming the expectation this server meets is all the line needs.
                 log.Warn("refused an expectation other than 100-continue");
                 Answer(stream, 417, HttpResponse.ErrorBody("expectation"), log, IsHead(head.Method));
                 return false;
@@ -383,8 +383,8 @@ namespace KeePassGate.Transport
             catch (IOException error)
             {
                 // The client went away mid-answer, and there is nothing to be done about it. There
-                // is something to say, though, and this used to say nothing: a change that was
-                // made and saved and then not reported is the one case where the audit has a
+                // is something to report, though, and this used to report nothing: a change that
+                // was made and saved and then not reported is the one case where the audit has a
                 // `permitted` line, the database has the change, and the client has neither the
                 // answer nor the identifier. Without a line here an operator finding the duplicate
                 // a retry made has no way to tell it from a refusal.
@@ -400,11 +400,11 @@ namespace KeePassGate.Transport
             }
         }
 
-        /// <summary>Says that an answer was decided and never reached the client.</summary>
+        /// <summary>Logs that an answer was decided and never reached the client.</summary>
         /// <remarks>
         /// A warning rather than an error, because nothing here failed: a peer is allowed to stop
-        /// reading. What it is worth is the status, which is what says whether anything happened
-        /// to the database before the socket went.
+        /// reading. The useful part of the line is the status, which shows whether anything
+        /// happened to the database before the socket went.
         /// </remarks>
         private static void Lost(IGateLog log, int status, Exception error)
         {

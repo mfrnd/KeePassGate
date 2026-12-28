@@ -87,7 +87,8 @@ namespace KeePassGate.Transport
         public const string UnavailableField = "KPG-Unavailable";
 
         /// <summary>
-        /// How long a client is told to wait before asking again, on every `503` this gate sends.
+        /// The number of seconds a client is told to wait before asking again, on every `503` this
+        /// gate sends.
         /// </summary>
         /// <remarks>
         /// Seconds, which is one of the two forms RFC 9110 section 10.2.3 allows and the only one
@@ -97,10 +98,9 @@ namespace KeePassGate.Transport
         /// **One number for every reason**, and that is the decision rather than an economy.
         /// A locked database, a dialog open on what a write would change, a save that would stop
         /// and ask, and KeePass part way through an import all answer `503`, and how long each of
-        /// them lasts is a person's business rather than this gate's. Which refusal it was is in
-        /// the body, where a client that wants to treat them differently reads it; putting two
-        /// different delays on the wire would invite reading a meaning into the difference that
-        /// nothing here measured.
+        /// them lasts is a person's business rather than this gate's. The body names the refusal,
+        /// for a client that wants to treat refusals differently; putting two different delays on
+        /// the wire would invite reading a meaning into the difference that nothing here measured.
         ///
         /// Two seconds, which no reason here is measured against. A save of a small database with
         /// a light key derivation is tens of milliseconds, while the project has measured one of
@@ -119,8 +119,8 @@ namespace KeePassGate.Transport
         public const int RetryAfterSeconds = 2;
 
         /// <summary>
-        /// How many characters of content written as it is sent are gathered before they are
-        /// encoded.
+        /// The number of characters gathered before they are encoded, for content written as it is
+        /// sent.
         /// </summary>
         private const int TextCharacters = 4096;
 
@@ -133,10 +133,10 @@ namespace KeePassGate.Transport
             return Reasons.TryGetValue(status, out reason) ? reason : "Status " + status;
         }
 
-        /// <summary>A JSON object saying only what went wrong, under `error`.</summary>
+        /// <summary>A JSON object holding only what went wrong, under `error`.</summary>
         /// <remarks>
-        /// **Mostly one word an agent can match on, and not always.** A refusal with more to say
-        /// than a word says it in a sentence, as the transport does about a head over its cap, and a
+        /// **Mostly one word an agent can match on, and not always.** A refusal that needs more
+        /// than a word gives a sentence, as the transport does about a head over its cap, and a
         /// client tells those apart by their status rather than by matching the words.
         ///
         /// The value is quoted and escaped by `Json.NET`, which arrived with the body reader and
@@ -155,9 +155,9 @@ namespace KeePassGate.Transport
         /// <remarks>
         /// **A HEAD is answered here because this is where the length is decided.** RFC 9112
         /// section 6.3: a response to HEAD is terminated by the blank line and cannot carry
-        /// content, whatever its header fields say. Blanking the body one layer above this is what
-        /// let the two disagree. The answer was emptied, the writer measured the empty string,
-        /// and `Content-Length: 0` went out where a GET would have said forty-five. RFC 9110
+        /// content, whatever its header fields announce. Blanking the body one layer above this is
+        /// what let the two disagree. The answer was emptied, the writer measured the empty string,
+        /// and `Content-Length: 0` went out where a GET would have carried forty-five. RFC 9110
         /// section 8.6 forbids exactly that: a length that is not what a GET would have sent.
         ///
         /// The field is omitted rather than corrected, which section 9.3.2 permits for a value
@@ -215,17 +215,17 @@ namespace KeePassGate.Transport
         ///
         /// **A failure part way cannot be answered.** The status is on the wire by then, so
         /// the content is left without its last chunk and the connection is closed over it: a
-        /// client reads an answer cut short, and takes none of it. What the stream underneath
-        /// throws is thrown on as it is, for whoever handles a connection that went away.
-        /// What <paramref name="content"/> itself throws is thrown on as
-        /// <see cref="AnswerContentFailed"/>, so that no filter written for a connection takes
-        /// a failure of the plugin's own reading for a peer that left.
+        /// client reads an answer cut short, and takes none of it. An exception from the stream
+        /// underneath is passed on as it is, for whoever handles a connection that went away. An
+        /// exception from <paramref name="content"/> itself is passed on as
+        /// <see cref="AnswerContentFailed"/>, so that no filter written for a connection takes a
+        /// failure of the plugin's own reading for a peer that left.
         ///
         /// **A HEAD asks for no content, and none is made**: <paramref name="content"/> is not
         /// run, and the answer names no framing, as a HEAD's answer names no length above.
         /// </remarks>
         /// <param name="content">
-        /// What writes the content, as text this writer encodes as UTF-8. Run once, here.
+        /// Writes the content, as text this writer encodes as UTF-8. Run once, here.
         /// </param>
         /// <param name="headers">As the answer above takes them.</param>
         public static void Write(
@@ -307,8 +307,8 @@ namespace KeePassGate.Transport
             if (status == 503)
             {
                 // Here rather than at each place that answers `503`, so that a refusal added later
-                // cannot be the one that forgets it. What each of them means is the body's
-                // job; <see cref="RetryAfterSeconds"/> says why they all wait the same.
+                // cannot be the one that forgets it. The body carries the meaning of each
+                // refusal; <see cref="RetryAfterSeconds"/> explains why they all wait the same.
                 lines.Append("Retry-After: ")
                     .Append(RetryAfterSeconds.ToString(CultureInfo.InvariantCulture))
                     .Append("\r\n");

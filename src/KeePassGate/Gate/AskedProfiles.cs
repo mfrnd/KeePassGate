@@ -8,10 +8,10 @@ using KeePassGate.Store;
 namespace KeePassGate.Gate
 {
     /// <summary>
-    /// What a pairing's approval dialog is built from, read from a single reading of the plugin's
-    /// store made afresh on KeePass's thread, `STORE.md` §616: the names on the list, and of each
-    /// name asked for that the list does not hold, the admitted clients whose admissions hold it
-    /// and the removals of it.
+    /// The store data a pairing's approval dialog is built from: the names on the list, and for
+    /// each name asked for that the list does not hold, the admitted clients whose admissions hold
+    /// it and the removals of it. Taken from a single reading of the plugin's store made afresh on
+    /// KeePass's thread, `STORE.md` §616.
     /// </summary>
     /// <remarks>
     /// **The removals are counted with the store key**, `StoreInForce.RemovalsOnceKnown`, as the
@@ -109,9 +109,9 @@ namespace KeePassGate.Gate
         public bool Served { get; private set; }
 
         /// <summary>
-        /// Where the reading did not serve, the word under `503` that the write answers the same
-        /// store with, and null where the authority asked under went, <see cref="Unserved"/>; null
-        /// where it served or failed.
+        /// When the reading did not serve, the word under `503` that the write answers the same
+        /// store with. Null when the authority asked under is no longer served,
+        /// <see cref="Unserved"/>, and when the reading served or failed.
         /// </summary>
         public string Word { get; private set; }
 
@@ -119,8 +119,8 @@ namespace KeePassGate.Gate
         public IReadOnlyList<string> Listed { get; private set; }
 
         /// <summary>
-        /// How a dialog built from this marks a name asked for: on the list, removed where a
-        /// removal of it is held or a client still holds it, and otherwise new.
+        /// The mark the dialog puts on a name asked for: listed when the name is on the list,
+        /// removed when a removal of it is held or a client still holds it, and otherwise new.
         /// </summary>
         public ProfileMark MarkOf(string profile)
         {
@@ -141,17 +141,18 @@ namespace KeePassGate.Gate
         public IReadOnlyDictionary<string, IReadOnlyList<AdmissionRecord>> Returning { get; private set; }
 
         /// <summary>
-        /// The names asked for off the list whose removal the dialog holds, in ordinal order: as
-        /// the reading tells it with the store key, made in this copy or brought in by a
-        /// synchronize, by its record, by an item of a summary entry or by a deletion record. What
-        /// the dialog marks as restored whether or not a client holds them.
+        /// The names asked for off the list whose removal the dialog holds, in ordinal order. With
+        /// the store key, the reading recognizes a removal by its record, by an item of a summary
+        /// entry or by a deletion record, whether it was made in this copy or brought in by a
+        /// synchronize. The dialog marks these names as restored whether or not a client holds
+        /// them.
         /// </summary>
         public IReadOnlyList<string> Removed { get; private set; }
 
         /// <summary>
-        /// What a single reading holds of these profiles where the store serves the authority
-        /// asked under: the names on the list, and of each name off it, the clients holding it
-        /// from the admissions the reading lists and the removals of it.
+        /// Collects what a single reading holds of these profiles when the store serves the
+        /// authority asked under: the names on the list, and for each name off it, the clients
+        /// holding it, from the admissions the reading lists, and the removals of it.
         /// </summary>
         /// <param name="reading">
         /// A reading made afresh in this turn of KeePass's thread, whose store key is still whole,
@@ -188,10 +189,10 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>
-        /// Of each of these names, the admissions that regain it were it put back on the list: the
-        /// admissions the reading lists that admit their certificate and whose certificate has not
-        /// expired. What a dialog shows under "Regained by", and what the write compares with it,
-        /// `IWriteGround.Regaining`.
+        /// For each of these names, the admissions that would regain it if it were put back on the
+        /// list: the admissions the reading lists that admit their certificate and whose
+        /// certificate has not expired. A dialog shows them under "Regained by", and the write
+        /// compares them with what the dialog showed, `IWriteGround.Regaining`.
         /// </summary>
         /// <remarks>
         /// **An admission whose certificate has expired regains nothing**, being refused on its

@@ -15,7 +15,7 @@ namespace KeePassGate.Transport
     /// length: owning the TLS left only a header parser to buy, and the one that fits the seam is
     /// LGPL-2.1 and unmaintained.
     ///
-    /// What that buys has to be paid for in refusals, so this is deliberately narrow. One request
+    /// Owning the parser is paid for in refusals, so this one is deliberately narrow. One request
     /// per connection, no keep-alive, no upgrade, no chunked bodies, no continuations, a bounded
     /// head and a bounded body. Everything it will not do is a refusal with a status rather than a
     /// best guess, because guessing is where request smuggling lives.
@@ -35,7 +35,9 @@ namespace KeePassGate.Transport
         private const int NotImplemented = 501;
         private const int VersionNotSupported = 505;
 
-        /// <summary>How much of a body is asked for at once, so nothing is sized from the wire.</summary>
+        /// <summary>
+        /// The most bytes of a body asked for at once, so nothing is sized from the wire.
+        /// </summary>
         private const int ChunkBytes = 8 * 1024;
 
         /// <summary>
@@ -89,7 +91,7 @@ namespace KeePassGate.Transport
                 case HeadOutcome.Broken:
                     // Bytes arrived and then the connection failed, so somebody is there to answer
                     // even though what they sent was never a request. Silence is reserved for a
-                    // connection that said nothing at all, because that is the one signal the gate
+                    // connection that sent nothing at all, because that is the one signal the gate
                     // uses to look like a port with nothing behind it.
                     return HttpReadResult.Refused(BadRequest, "the head ended early", MethodIn(head), 0);
             }
@@ -173,12 +175,12 @@ namespace KeePassGate.Transport
 
                 var value = line.Substring(colon + 1).Trim(' ', '\t');
 
-                // A bare CR or LF is not a line ending here, so either can sit inside a value, and so
-                // can NUL and every other control. RFC 9110 section 5.5 says a recipient of CR, LF or
-                // NUL in a value refuses the message or replaces them, and calls the other controls
-                // invalid as well; a tab is the one the grammar allows. Refused, as everything else
-                // this reader will not guess about, rather than handed to whatever reads the value
-                // next. https://www.rfc-editor.org/rfc/rfc9110#section-5.5
+                // A bare CR or LF is not a line ending here, so either can sit inside a value, and
+                // so can NUL and every other control. RFC 9110 section 5.5 requires a recipient of
+                // CR, LF or NUL in a value to refuse the message or replace them, and calls the
+                // other controls invalid as well; a tab is the one the grammar allows. Refused, as
+                // everything else this reader will not guess about, rather than handed to whatever
+                // reads the value next. https://www.rfc-editor.org/rfc/rfc9110#section-5.5
                 if (!IsFieldValue(value))
                 {
                     return HttpReadResult.Refused(
@@ -236,15 +238,15 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Reads exactly what the head declared. Null when there is no body to hand on, with
-        /// <paramref name="refusal"/> saying which of the two reasons it was.
+        /// Reads exactly what the head declared. Null when there is no body to hand on, and
+        /// <paramref name="refusal"/> then gives the reason, which is one of two.
         /// </summary>
         /// <remarks>
         /// Two failures, and they answered as one until a body that was not UTF-8 was reported as
         /// a body that ended early. That sends whoever reads it to the socket and to the length,
-        /// where everything is in order: all the bytes arrived and what was wrong was what they
-        /// said. The refusal is the same 400 either way, so only the sentence separates them, which
-        /// is why the sentence has to be the right one.
+        /// where everything is in order: all the bytes arrived and only their content was wrong.
+        /// The refusal is the same 400 either way, so only the sentence separates them, which is
+        /// why the sentence has to be the right one.
         /// </remarks>
         public static string ReadBody(Stream stream, HttpRequestHead head, out string refusal)
         {
@@ -337,9 +339,9 @@ namespace KeePassGate.Transport
         ///
         /// The count comes from the peer, so it bounds nothing on its own: a head announcing more
         /// than it will ever send is stopped by the socket's read timeout, and one that keeps
-        /// sending by `GateOptions.Budget`, which closes the connection whatever it is doing. What
-        /// the count buys is the ordinary case, where a client that announced a megabyte is
-        /// finished with after a megabyte and the answer it was sent is read rather than reset.
+        /// sending by `GateOptions.Budget`, which closes the connection whatever it is doing. The
+        /// count serves the ordinary case: a client that announced a megabyte is finished with
+        /// after a megabyte, and the answer it was sent is read rather than reset.
         ///
         /// Nothing is kept. The body was refused, so holding it is the one thing this must not do.
         /// </remarks>
@@ -386,8 +388,8 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// How much body the peer is sending without waiting to be asked, read off every header
-        /// line of the head, and for a head over the cap off the rest of it as well.
+        /// The number of bytes of body the peer is sending without waiting to be asked, read off
+        /// every header line of the head, and for a head over the cap off the rest of it as well.
         /// </summary>
         /// <remarks>
         /// One place, so that what a refusal drains and what a served request reads are the same
@@ -403,11 +405,11 @@ namespace KeePassGate.Transport
         /// announces nothing whatever length it gives, because it has sent nothing and is waiting
         /// to be told to, unless its request line is HTTP/1.0's, whose expectation is ignored.
         ///
-        /// A head over the cap is read on from <paramref name="stream"/> to its blank line, with
-        /// no line held past the cap, so that its body can be taken too. What bounds that read is
-        /// what bounds <see cref="Discard"/>: the socket's read timeout for a peer that stops, and
-        /// `GateOptions.Budget` for a peer that keeps sending. With no stream the head is all
-        /// there is, which is every head that ended within the cap, so a body is never read here.
+        /// A head over the cap is read on from <paramref name="stream"/> to its blank line, with no
+        /// line held past the cap, so that its body can be taken too. That read is bounded as
+        /// <see cref="Discard"/> is: by the socket's read timeout for a peer that stops, and by
+        /// `GateOptions.Budget` for a peer that keeps sending. With no stream the head is all there
+        /// is, which is every head that ended within the cap, so a body is never read here.
         /// </remarks>
         private static long AnnouncedBy(byte[] head, Stream stream, int cap)
         {
@@ -733,7 +735,9 @@ namespace KeePassGate.Transport
             return text.All(c => Ascii.IsLetterOrDigit(c) || "!#$%&'*+-.^_`|~".IndexOf(c) >= 0);
         }
 
-        /// <summary>What came of reading a head, which is not the same as what to answer.</summary>
+        /// <summary>
+        /// The outcome of reading a head, which is not the same as the answer to give.
+        /// </summary>
         private enum HeadOutcome
         {
             /// <summary>A whole head, up to and including the blank line.</summary>
@@ -796,7 +800,7 @@ namespace KeePassGate.Transport
 
                 if (buffer.Count >= cap)
                 {
-                    // What arrived, for the method at its start and nothing else.
+                    // The bytes that arrived, kept for the method at their start and nothing else.
                     head = buffer.ToArray();
                     return HeadOutcome.TooLong;
                 }
@@ -840,7 +844,7 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Whether a connection that stopped had said anything first, which is what separates a
+        /// Whether a connection that stopped had sent anything first, which is what separates a
         /// port nobody is behind from a request that was cut off.
         /// </summary>
         private static HeadOutcome Ended(List<byte> buffer)

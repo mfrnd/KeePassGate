@@ -26,14 +26,14 @@ namespace KeePassGate.Transport
     /// request.
     /// </summary>
     /// <remarks>
-    /// Owned rather than delegated, and `DESIGN.md` §104 says why: each open database has its
-    /// own host certificate, the server has to choose one before it has seen anything but the
+    /// Owned rather than delegated, and `DESIGN.md` §104 gives the reason: each open database has
+    /// its own host certificate, the server has to choose one before it has seen anything but the
     /// ClientHello, and no library on this platform can select one by name. So the hello is read
     /// off the socket, the name is resolved, a certificate is chosen, and the bytes already read
     /// are replayed into the TLS server.
     ///
     /// **The TLS is managed code rather than SChannel**, because SChannel will not serve with a key
-    /// that has not been written to the user's profile. `GateTlsServer` says the rest.
+    /// that has not been written to the user's profile. `GateTlsServer` has the rest.
     ///
     /// Two refusals happen here and nowhere else, both silent by design. A connection that is not
     /// TLS is dropped after five bytes. A name that resolves to no open database is dropped with no
@@ -52,8 +52,8 @@ namespace KeePassGate.Transport
         private readonly object _stateLock = new object();
 
         /// <summary>
-        /// How often a run of refusals above the ceiling, or of drops before TLS, is reported. See
-        /// `Refused` and `Dropped`.
+        /// The interval at which a run of refusals above the ceiling, or of drops before TLS, is
+        /// reported. See `Refused` and `Dropped`.
         /// </summary>
         private static readonly TimeSpan PaceInterval = TimeSpan.FromMinutes(1);
 
@@ -73,7 +73,7 @@ namespace KeePassGate.Transport
         /// runs in its translation's, which `MainForm` sets from the language file. A connection
         /// is served on a thread of its own, and that thread starts in the culture of the regional
         /// format: KeePass.exe declares no target framework, and .NET Framework then lets no
-        /// culture flow to a new thread or a pool item. Where the two collate differently, a tree
+        /// culture flow to a new thread or a pool item. If the two collate differently, a tree
         /// KeePass's thread built is searched in the other's order, and a key that is there is not
         /// found. A KeePass translated to Danish on an English format served an empty value for a
         /// field it listed, and answered `404` for an attachment it listed.
@@ -139,7 +139,7 @@ namespace KeePassGate.Transport
         private readonly Dictionary<string, long> _closedAt = new Dictionary<string, long>(StringComparer.Ordinal);
 
         /// <summary>
-        /// How many closes by authority there have been, under <see cref="_stateLock"/>.
+        /// The number of closes by authority so far, kept under <see cref="_stateLock"/>.
         /// </summary>
         private long _closings;
 
@@ -192,18 +192,20 @@ namespace KeePassGate.Transport
             get { return _listener; }
         }
 
-        /// <summary>How many conversations hold a slot, as the ceiling counts them.</summary>
+        /// <summary>
+        /// The number of conversations holding a slot, as the ceiling counts them.
+        /// </summary>
         internal int Conversations
         {
             get { return Volatile.Read(ref _conversations); }
         }
 
-        /// <summary>Why the port was not taken, or null while it was.</summary>
+        /// <summary>The reason the port was not taken, or null while it was.</summary>
         public string Refusal { get; private set; }
 
         /// <summary>
-        /// Records why this listener is never started, for a port refused before the socket was
-        /// asked for it. A listener that is already running keeps listening and ignores this.
+        /// Records the reason this listener is never started, for a port refused before the socket
+        /// was asked for it. A listener that is already running keeps listening and ignores this.
         /// </summary>
         /// <remarks>
         /// Kept here rather than beside the listener, because this is the one place that answers
@@ -280,10 +282,10 @@ namespace KeePassGate.Transport
                 Retire();
             }
 
-            // What the class remark has always said happens here. `Retire` closes the listener and
-            // nothing else: conversations already running kept their target references and ran on
-            // to their own deadline, up to the pairing budget, so a pairing could still hand out a
-            // certificate after the plugin had been told to stop.
+            // This is where a stop does what the class remark has always described. `Retire` closes
+            // the listener and nothing else: conversations already running kept their target
+            // references and ran on to their own deadline, up to the pairing budget, so a pairing
+            // could still hand out a certificate after the plugin had been told to stop.
             //
             // **Whether or not anything is still listening.** An accept loop that failed retired
             // the port itself, and a stop that then found nothing listening returned at once, so
@@ -310,7 +312,7 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Closes every connection being served, without stopping the listener. What a stop does.
+        /// Closes every connection being served, without stopping the listener. Called at a stop.
         /// </summary>
         /// <remarks>
         /// Closing the socket is what ends the conversation: the thread serving it is blocked in a
@@ -343,7 +345,7 @@ namespace KeePassGate.Transport
         /// renewal's included, and leaves every other database's.
         /// </summary>
         /// <remarks>
-        /// What an unlock does, and what a close did until the operator's ruling of 2026-11-08,
+        /// Called at an unlock, and at a close until the operator's ruling of 2026-11-08,
         /// <see cref="CloseButAwaiting"/>. Both used to close every connection, the operator's
         /// ruling R1: closing or unlocking a second database reset every request to the first,
         /// which was open all along, and closed the connection of a pairing waiting on the first
@@ -362,11 +364,11 @@ namespace KeePassGate.Transport
         /// database's.
         /// </summary>
         /// <remarks>
-        /// What a close does, the operator's ruling of 2026-11-08. The close has already closed the
-        /// dialog such a connection waits on, or kept that dialog from being shown, so what is left
-        /// to it is answering `503 locked`; closing it here was what left the client with no answer
-        /// at all. It is recorded before the close, since it resolved before its request was read,
-        /// so <see cref="Serving"/> never ends it, and its deadline still bounds it.
+        /// Called at a close, by the operator's ruling of 2026-11-08. The close has already closed
+        /// the dialog such a connection waits on, or kept that dialog from being shown, so what is
+        /// left to it is answering `503 locked`; closing it here was what left the client with no
+        /// answer at all. It is recorded before the close, since it resolved before its request was
+        /// read, so <see cref="Serving"/> never ends it, and its deadline still bounds it.
         /// </remarks>
         public int CloseButAwaiting(IReadOnlyCollection<string> databaseIds, string why)
         {
@@ -486,23 +488,22 @@ namespace KeePassGate.Transport
                         // Stopping looks like this, and so does failing. `Retire` clears
                         // `_running` before it closes the listener, so an accept that fails while
                         // the flag is still set is the case the `finally` below names: one nobody
-                        // chose. Saying nothing there was the whole of the report. The gate stops
-                        // listening for the rest of the session, the plugin's own window says only
-                        // that it is not listening, and the log, which is the one place a reason
-                        // could be, had the reason and threw it away. An accept refused for want
-                        // of buffers or of handles is what this is for, and the socket error code
-                        // is the whole of what distinguishes one.
+                        // chose. That end used to go unreported. The gate stops listening for the
+                        // rest of the session, the plugin's own window shows only that it is not
+                        // listening, and the log, which is the one place a reason could be, had the
+                        // reason and threw it away. An accept refused for want of buffers or of
+                        // handles is what this is for, and the socket error code is the whole of
+                        // what distinguishes one.
                         Ended("socket error " + error.SocketErrorCode, error);
                         return;
                     }
                     catch (ObjectDisposedException error)
                     {
-                        // **The same end, met before the accept began rather than during it.**
-                        // Which of the two a socket closed underneath the loop reaches is the
-                        // scheduler's choice, so these were taken for the plugin's own stop at
-                        // random, and the log was left without a reason whenever the accept had
-                        // not begun yet. Only `_running` tells a stop from a failure, whichever exception
-                        // arrives.
+                        // **The same end, met before the accept began rather than during it.** The
+                        // scheduler decides which of the two happens to a socket closed underneath
+                        // the loop, so these were taken for the plugin's own stop at random, and
+                        // the log was left without a reason whenever the accept had not begun yet.
+                        // Only `_running` tells a stop from a failure, whichever exception arrives.
                         Ended("its socket was closed", error);
                         return;
                     }
@@ -565,10 +566,10 @@ namespace KeePassGate.Transport
             }
             finally
             {
-                // Whatever ended this thread, nothing is being accepted any more. Said here rather
-                // than only in `Stop`, because an accept that fails for a reason nobody chose used
-                // to leave `IsListening` answering true forever: the tab reported a gate that was
-                // listening, and `Start` returned true without binding anything.
+                // Whatever ended this thread, nothing is being accepted any more. Recorded here
+                // rather than only in `Stop`, because an accept that fails for a reason nobody
+                // chose used to leave `IsListening` answering true forever: the tab reported a gate
+                // that was listening, and `Start` returned true without binding anything.
                 Retire();
             }
         }
@@ -622,8 +623,8 @@ namespace KeePassGate.Transport
         /// concession rather than an oversight. It is taken when the socket is accepted, which is
         /// before the ClientHello is read and before any name resolves, so a peer holding no gate
         /// key, no certificate and no invitation takes one by connecting, and about thirty-two of
-        /// them, reopened as each is cut, keep every admitted client out. What an admitted client
-        /// gets then is this: the socket closed before TLS, no status, and a warning in a log
+        /// them, reopened as each is cut, keep every admitted client out. All an admitted client
+        /// gets then is a socket closed before TLS, without a status, and a warning goes to a log
         /// nobody is watching.
         ///
         /// It is conceded because the remedies do not remedy it. A per-source cap has nothing to
@@ -633,15 +634,15 @@ namespace KeePassGate.Transport
         /// Closing it means reserving slots for connections whose name has resolved, or evicting
         /// the oldest that has not, and that is a design decision rather than a fix.
         ///
-        /// What it costs is the gate's availability and nothing else: no secret is reachable from a
-        /// slot and no write, and each slot holds a thread of the gate's own, see `Started`. A
-        /// connection whose name has the gate's shape also holds KeePass's thread still, once and
-        /// for a read of the open databases' stores, before the name is compared, `GateResolver`.
-        /// The ceiling bounds how many of either a stranger can have waiting at once. The peer it
-        /// leaves is somebody under another Windows account, or a user on the far end of the tunnel
-        /// the documentation recommends, since local code running as the operator is conceded
-        /// throughout anyway. A page in the operator's browser can take a slot as well, and holds
-        /// nothing of KeePass's.
+        /// The concession costs the gate's availability and nothing else: neither a secret nor a
+        /// write is reachable from a slot, and each slot holds a thread of the gate's own, see
+        /// `Started`. A connection whose name has the gate's shape also holds KeePass's thread
+        /// still, once and for a read of the open databases' stores, before the name is compared,
+        /// `GateResolver`. The ceiling bounds how many of either a stranger can have waiting at
+        /// once. The peer it leaves is somebody under another Windows account, or a user on the far
+        /// end of the tunnel the documentation recommends, since local code running as the operator
+        /// is conceded throughout anyway. A page in the operator's browser can take a slot as well,
+        /// and holds nothing of KeePass's.
         /// </remarks>
         private bool Take(TcpClient client)
         {
@@ -657,18 +658,18 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Says that a connection was refused above the ceiling, at most once an interval.
+        /// Logs that a connection was refused above the ceiling, at most once an interval.
         /// </summary>
         /// <remarks>
         /// Every refusal used to write a line of its own, and a refusal costs the peer one packet.
-        /// A peer that has proved nothing can hold the slots whatever this says, and then
-        /// every further connect is a line, each one opening and closing the log file, for as long
-        /// as it cares to keep connecting. Whatever else the log was for is buried, and once the
-        /// file reaches its bound, pushed out of it altogether.
+        /// A peer that has proved nothing can hold the slots whatever this logs, and then every
+        /// further connect is a line, each one opening and closing the log file, for as long as it
+        /// cares to keep connecting. Whatever else the log was for is buried, and once the file
+        /// reaches its bound, pushed out of it altogether.
         ///
-        /// The first refusal of a run is said at once, because that is the one worth reading, and
-        /// the rest are counted and reported with the next line that goes out. A run that stops is
-        /// missing its tail, which is what the first line being immediate costs: see
+        /// The first refusal of a run is reported at once, because that is the refusal worth
+        /// reading, and the rest are counted and reported with the next line that goes out. A run
+        /// that stops is missing its tail, which is what the first line being immediate costs: see
         /// <see cref="PacedLine"/>.
         /// </remarks>
         private void Refused()
@@ -922,7 +923,7 @@ namespace KeePassGate.Transport
                             var peek = ClientHelloReader.Read(raw);
                             if (peek == null)
                             {
-                                // Not TLS. Five bytes, and nothing said back.
+                                // Not TLS. Five bytes, and nothing sent back.
                                 return;
                             }
 
@@ -975,19 +976,19 @@ namespace KeePassGate.Transport
                                 // write's save is as unbounded as any other, and the invitation is
                                 // spent inside it.
                                 //
-                                // **Granted where phase 4 begins, not where the name resolves.**
-                                // The reason for the longer budget is that the connection is about
-                                // to wait on a person, and that becomes true when a request has
-                                // been read rather than when an invitation has been named. A
-                                // connection that has sent no request waits on nobody, and it used
-                                // to be handed six minutes of a connection slot for naming a secret
-                                // it held: a holder of one invitation could take every slot with
+                                // **Granted once phase 4 begins, not once the name resolves.** The
+                                // reason for the longer budget is that the connection is about to
+                                // wait on a person, and that becomes true when a request has been
+                                // read rather than when an invitation has been named. A connection
+                                // that has sent no request waits on nobody, and it used to be
+                                // handed six minutes of a connection slot for naming a secret it
+                                // held: a holder of one invitation could take every slot with
                                 // thirty-two slow connections, each sending a byte inside every
                                 // read window, and hold them for as long as the invitation lived
                                 // and six minutes more. That is the harm the locked case was
                                 // guarded against, and it was reachable against an unlocked
-                                // database all along. The locked case cannot reach this at all
-                                // now, because `GateConversation.Unavailable` answers `503` without
+                                // database all along. The locked case cannot reach this at all now,
+                                // because `GateConversation.Unavailable` answers `503` without
                                 // reading a request, so the guard is the shape of the code rather
                                 // than a condition beside it.
                                 //
@@ -1065,8 +1066,8 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// What the name a client asked for resolves to, or null when resolving it failed in a way
-        /// that is this side's, which is counted.
+        /// Resolves the name a client asked for. Null when that failed through a fault on this
+        /// side, which is counted.
         /// </summary>
         /// <remarks>
         /// **An `IOException` here is a defect, never a client leaving**, because resolving reads no
@@ -1112,8 +1113,8 @@ namespace KeePassGate.Transport
             private bool _delivered;
 
             /// <summary>
-            /// Where the budget <see cref="Await"/> gave ends, on <see cref="_running"/>; touched
-            /// only on the connection's own thread.
+            /// The moment on <see cref="_running"/> at which the budget <see cref="Await"/> gave
+            /// ends. Touched only on the connection's own thread.
             /// </summary>
             private TimeSpan _awaitEnds;
 
@@ -1144,9 +1145,9 @@ namespace KeePassGate.Transport
             /// Gives the connection a longer budget, counted again from now.
             /// </summary>
             /// <remarks>
-            /// **The budget is granted in stages**, because a connection that has named nothing
-            /// has said nothing anybody could have meant: it is owed a ClientHello and no more,
-            /// and it is holding a connection slot while it says it. This is where a connection
+            /// **The budget is granted in stages**, because a connection that has named nothing has
+            /// sent nothing anybody could have meant: it is owed the time for a ClientHello and no
+            /// more, and it holds a connection slot while it sends one. This is where a connection
             /// that has named a database is given the span the design writes down for delivering
             /// its request, and where the two exchanges that wait on a person, a pairing and a
             /// renewal, are given the longer span written down for that. A peer that named nothing
@@ -1181,8 +1182,8 @@ namespace KeePassGate.Transport
             /// <remarks>
             /// **Bounded by the listener as the first dialog is**, to the same end, so that a dialog
             /// shown again cannot hold the connection past the pairing budget whatever its own
-            /// countdown does. Where nothing is left, the connection is closed at once, which is
-            /// where the first dialog's deadline would have closed it.
+            /// countdown does. If nothing is left, the connection is closed at once, which is when
+            /// the first dialog's deadline would have closed it.
             /// </remarks>
             public void AwaitAgain()
             {
@@ -1205,7 +1206,7 @@ namespace KeePassGate.Transport
             /// identifier for what it created, and a retry makes a second one.
             ///
             /// **And there is no number that would do instead**, which is why this is a disarm
-            /// rather than a longer budget. What is left is a marshaled write whose save is a
+            /// rather than a longer budget. The work left is a marshaled write whose save is a
             /// whole-database write of whatever size the database is, over whatever storage it is
             /// on, and on a failure a message box that waits on a person. None of that is knowable
             /// before it runs. `DatabaseWriter.WriteTimeout` bounds the wait for the marshaled
@@ -1214,14 +1215,15 @@ namespace KeePassGate.Transport
             /// <see cref="Writing"/>.
             ///
             /// **A pairing or a renewal is disarmed later, where its record is handed to the
-            /// writer**, and not with its request. What comes between is a sum somebody wrote down:
-            /// the screen, the dialog, the grace on it and the settling of a busy KeePass, and
-            /// <see cref="GateOptions.PairingBudget"/> outlasts those together, so there the
-            /// deadline still means something. The write that follows is the same unbounded save as
-            /// any other, with the invitation spent inside it, and the handler marks where it begins
-            /// through `ConnectionDeadline`. A pairing whose write finds its approval stale puts the
-            /// dialog up again, which waits on a person as the first did, and takes the deadline up
-            /// again for it, <see cref="AwaitAgain"/>, until its next write disarms it once more.
+            /// writer**, and not with its request. The steps in between add up to a sum somebody
+            /// wrote down: the screen, the dialog, the grace on it and the settling of a busy
+            /// KeePass, and <see cref="GateOptions.PairingBudget"/> outlasts those together, so
+            /// there the deadline still means something. The write that follows is the same
+            /// unbounded save as any other, with the invitation spent inside it, and the handler
+            /// marks where it begins through `ConnectionDeadline`. A pairing whose write finds its
+            /// approval stale puts the dialog up again, which waits on a person as the first did,
+            /// and takes the deadline up again for it, <see cref="AwaitAgain"/>, until its next
+            /// write disarms it once more.
             /// </remarks>
             public void Disarm()
             {
@@ -1234,12 +1236,12 @@ namespace KeePassGate.Transport
             /// whose whole request was read.
             /// </summary>
             /// <remarks>
-            /// **How fast the answer is read is the peer's doing**, as the pace of its request was,
-            /// and nothing else bounds it. The socket's `SendTimeout` bounds one send, which is one
-            /// TLS record of up to sixteen kilobytes, so a peer that read a record inside every
-            /// timeout held a thread and a connection slot for as long as a large answer lasted:
-            /// an attachment of half a megabyte, two thirds of a megabyte as base64, read at under
-            /// two kilobytes a second, is about seven minutes.
+            /// **The peer sets the pace at which the answer is read**, as it set the pace of its
+            /// request, and nothing else bounds it. The socket's `SendTimeout` bounds one send,
+            /// which is one TLS record of up to sixteen kilobytes, so a peer that read a record
+            /// inside every timeout held a thread and a connection slot for as long as a large
+            /// answer lasted: an attachment of half a megabyte, two thirds of a megabyte as base64,
+            /// read at under two kilobytes a second, is about seven minutes.
             ///
             /// For an answer handed over whole the plugin's own work is over by now, so closing the
             /// socket here costs only an answer the peer was not reading. For an answer written as
@@ -1266,9 +1268,9 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// What the pairing routes need and nothing above the transport can work out: the
-        /// invitation, the certificate this connection was actually served with, and the nonce out
-        /// of the name it arrived on. Null on every connection that named a database.
+        /// Collects what the pairing routes need and only the transport can work out: the
+        /// invitation, the certificate this connection was actually served with, and the nonce from
+        /// the name it arrived on. Null on every connection that named a database.
         /// </summary>
         private static PairingConnection Pairing(
             GateResolution resolution, ClientHelloPeek peek, IGateTarget target, string peer)
@@ -1343,7 +1345,7 @@ namespace KeePassGate.Transport
         /// client reading a moment late lost the answer to a write that had landed, a `201`
         /// among them, and held no identifier for what it made.
         ///
-        /// What is read is TLS records, dropped with nothing decrypted. The deadline bounds the
+        /// The bytes read are TLS records, dropped with nothing decrypted. The deadline bounds the
         /// whole of it: the answer's own for an ordinary connection, a pairing's or a renewal's,
         /// or the budget a name earned for a connection whose request was never read. The cap is
         /// for a peer that keeps sending fast, which it can do only up to the size of one more
@@ -1392,7 +1394,7 @@ namespace KeePassGate.Transport
             }
         }
 
-        /// <summary>How much <see cref="Linger"/> takes off the socket at a time.</summary>
+        /// <summary>The most bytes <see cref="Linger"/> takes off the socket at a time.</summary>
         private const int LingerChunkBytes = 8 * 1024;
 
         private static string Peer(Socket socket)
@@ -1409,7 +1411,7 @@ namespace KeePassGate.Transport
             }
         }
 
-        /// <summary>How many closes by authority there have been so far.</summary>
+        /// <summary>The number of closes by authority so far.</summary>
         private long Closings()
         {
             lock (_stateLock)
@@ -1538,11 +1540,11 @@ namespace KeePassGate.Transport
 
                 // The invitation first, and both facts when both hold. A client can arrive holding
                 // an admitted certificate on an invitation's name, and that connection reaches
-                // nothing at all: the router counts it as admitted only while no invitation
-                // brought it, and the pairing routes are for clients that are not paired. Saying
-                // only "from <key>" was true and left out the one fact that explained the
-                // refusals, so the operator read an ordinary admitted connection being refused
-                // everywhere and had nothing to go on.
+                // nothing at all: the router counts it as admitted only while no invitation brought
+                // it, and the pairing routes are for clients that are not paired. A line with only
+                // "from <key>" was true and left out the one fact that explained the refusals, so
+                // the operator read an ordinary admitted connection being refused everywhere and
+                // had nothing to go on.
                 var who = client.IsPaired
                     ? " from " + CertificateDigest.Shorten(client.AdmissionKey)
                     : " from an unpaired client";
@@ -1575,7 +1577,7 @@ namespace KeePassGate.Transport
                 }
                 catch (Exception error) when (Expected.OfConnection(error))
                 {
-                    // The client may already have gone. Nothing to say about it.
+                    // The client may already have gone, which is nothing to report.
                 }
             }
         }
