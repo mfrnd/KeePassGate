@@ -352,7 +352,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_listing_of_a_store_that_cannot_be_judged_lists_nobody_and_says_it_could_not()
+        public void A_listing_with_no_reading_is_incomplete_and_a_listing_of_no_store_is_complete_and_empty()
         {
             Assert.That(StoreAdmissions.Listing(null).Complete, Is.False);
 

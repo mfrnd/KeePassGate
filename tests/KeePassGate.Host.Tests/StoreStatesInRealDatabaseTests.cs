@@ -134,7 +134,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Where_the_database_keeps_no_history_the_first_edit_stops_the_store()
+        public void The_first_edit_stops_the_store_when_the_database_keeps_no_history()
         {
             var store = Store(One);
             store.Database.HistoryMaxItems = 0;
@@ -229,7 +229,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Where_only_copies_of_the_store_s_entries_are_left_no_key_is_found()
+        public void No_key_is_found_when_only_copies_of_the_store_s_entries_are_left()
         {
             // Row 18 of `STORE.md` §642.
             var source = Store(One);

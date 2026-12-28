@@ -319,7 +319,7 @@ namespace KeePassGate.Tests
         [Test]
         [NonParallelizable]
         [Desktop]
-        public void A_message_box_on_KeePass_s_thread_is_said_before_anything_is_queued()
+        public void A_message_box_on_KeePass_s_thread_is_reported_before_anything_is_queued()
         {
             // A native dialog's loop never raises Idle, so work queued under one waits for it to
             // close. The dialog is reported at once instead, so that the writer and the prompt can

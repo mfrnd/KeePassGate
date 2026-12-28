@@ -75,7 +75,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_lock_lets_go_of_every_approval_and_says_so_on_each()
+        public void A_lock_lets_go_of_every_approval_and_marks_each_as_cleared()
         {
             var one = Hold("one");
             var two = Hold("two", "another db");

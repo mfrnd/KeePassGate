@@ -169,7 +169,7 @@ def test_nothing_is_told_apart_only_by_its_message() -> None:
     assert not issubclass(errors.PairingRefused, errors.PairingUnanswered)
 
 
-def test_what_a_caller_does_next_is_one_class_each_under_the_one_root() -> None:
+def test_every_error_with_a_remedy_of_its_own_is_directly_under_gate_error() -> None:
     # Each of these is its own row in the tables a caller acts on, and each calls for something
     # different to do next. A class moved under another is caught by the wrong handler: a revoked
     # client under `TransportError` would be retried by code that retries a connection that failed,

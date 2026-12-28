@@ -100,7 +100,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void What_the_operator_saved_in_the_editor_is_what_the_attachment_holds()
+        public void The_attachment_holds_the_operator_s_change_saved_in_the_editor()
         {
             Assert.That(_closed, Is.True, "the attachment editor did not close");
             Assert.That(_afterClosing.Status, Is.EqualTo(200), _afterClosing.Body);

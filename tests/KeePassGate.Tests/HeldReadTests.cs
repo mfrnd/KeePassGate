@@ -498,7 +498,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_operator_does_under_a_read_waits_for_the_read(
+        public void A_removal_or_a_lock_under_a_read_waits_for_the_read(
             [ValueSource(nameof(Paths))] string path,
             [Values("remove", "lock")] string what,
             [Range(0, 6)] int lookups)

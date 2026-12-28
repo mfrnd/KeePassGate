@@ -213,7 +213,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_database_that_retired_every_authority_it_held_says_so_and_offers_creation()
+        public void A_database_that_retired_every_authority_it_held_states_the_retirement_and_offers_creation()
         {
             // "No authority yet" is what a database that never had an authority is shown, and a
             // database whose authorities were all retired was shown it too, which sent the operator
@@ -386,7 +386,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Several_authorities_say_that_nothing_is_served_and_offer_no_creation()
+        public void Several_authorities_are_described_as_serving_nothing_and_offer_no_creation()
         {
             StoreSeeds.Undecided(_records);
 
@@ -405,7 +405,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Nothing_it_says_is_empty()
+        public void No_line_about_a_new_authority_is_empty()
         {
             _service.Create();
 
@@ -499,7 +499,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_days_said_are_those_the_last_client_warned_about_expires_within()
+        public void The_expiry_warning_names_the_days_left_and_counts_an_expired_client_apart()
         {
             _service.Create();
 
@@ -688,7 +688,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_record_the_table_counts_and_the_warnings_could_not_read_is_said_so()
+        public void Records_that_cannot_be_read_are_counted_with_a_pointer_to_the_Clients_page()
         {
             // Otherwise the tab counts one thing and warns about another, with nothing on screen to
             // reconcile them: the fact is every stored key and only a readable record can be checked.

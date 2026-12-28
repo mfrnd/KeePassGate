@@ -101,7 +101,7 @@ namespace KeePassGate.Tests
         [TestCase("a<b>")]
         [TestCase("a[b]")]
         [TestCase("a b")]
-        public void A_character_the_grammar_says_to_escape_is_refused_when_it_arrives_bare(string text)
+        public void A_character_the_grammar_requires_to_be_escaped_is_refused_when_it_arrives_bare(string text)
         {
             // RFC 3986 section 3.3. A field so named was served, and would be refused by any server
             // that follows the grammar, so a client that forgot to escape worked against this alone.
@@ -112,7 +112,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_grammar_lets_stand_for_itself_still_does()
+        public void Characters_the_grammar_allows_bare_or_escaped_are_accepted()
         {
             string decoded;
 

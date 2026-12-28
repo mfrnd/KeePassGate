@@ -461,13 +461,13 @@ explicit test beside its gated ones: it times a second reading of 20,000 entries
 store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes.
 
 **The cost of a write above is timed there as well**, in
-`What_an_OK_above_versions_that_follow_holds_the_thread_for`: an OK at the root group above
+`The_time_an_OK_above_versions_that_follow_holds_the_thread`: an OK at the root group above
 versions that follow it, with the reading in the writer's turn, the composition, the plan and
 the application each timed apart, the opening of that group's tab, and a hold of the gate
 before and after the OKs. `STORE.md` §643 has the figures.
 
 **The cost that every renewal adds for good is timed there too**, in
-`What_a_hold_and_an_OK_cost_after_this_many_renewals`: a store composed as writes above leave
+`The_cost_of_a_hold_and_an_OK_after_this_many_renewals`: a store composed as writes above leave
 a store, each renewal an identifier in the list of its version with a deletion record at that
 version's place, in the order the writes leave them, then a hold reading an entry and an OK
 above those versions. `STORE.md` §643 has the line each follows.

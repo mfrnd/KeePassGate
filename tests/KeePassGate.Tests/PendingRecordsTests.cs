@@ -730,7 +730,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_nothing_can_be_written_a_press_is_refused_and_OK_takes_nothing_away()
+        public void Recreating_is_refused_and_OK_takes_nothing_away_when_nothing_can_be_written()
         {
             // As where the dialogs that would take a write back are not watched.
             var live = new FakeGateDatabase();
@@ -1217,7 +1217,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_seal_deleted_and_the_stop_it_lifted_are_told_from_its_write()
+        public void The_deletions_of_a_seal_and_the_stop_it_lifted_are_reported_from_its_write()
         {
             // An entry edited so that no version passes stops the store, and the seal is pressed;
             // a second is merged in as OK writes. The log and the audit name what the write

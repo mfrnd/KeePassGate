@@ -108,7 +108,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Locking_a_database_names_it_and_says_it_is_a_lock()
+        public void Locking_a_database_announces_its_path_as_a_lock()
         {
             var document = Document(First);
 

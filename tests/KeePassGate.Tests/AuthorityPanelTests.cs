@@ -61,7 +61,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_opens_saying_there_is_no_authority_yet()
+        public void The_tab_opens_stating_no_authority_yet_and_offers_only_Create()
         {
             using (var panel = NewPanel(true))
             {
@@ -89,7 +89,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_no_key_is_found_no_start_is_offered()
+        public void With_no_store_key_Create_is_offered_and_no_Start_store_again()
         {
             using (var panel = NewPanel(true))
             {
@@ -337,7 +337,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_nothing_can_be_written_the_page_states_why_and_every_command_on_the_store_is_off()
+        public void The_page_states_why_and_disables_Create_Recreate_and_Delete_when_nothing_can_be_written()
         {
             // As where the dialogs that would take a write back are not watched: the log at load
             // names it, and the tab took presses that every OK then dropped.
@@ -355,7 +355,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_nothing_can_be_written_the_clients_page_offers_no_X()
+        public void The_clients_page_offers_no_X_when_nothing_can_be_written()
         {
             // The clients page follows the first page: no command on the store where nothing is
             // written into it in the session, `STORE.md` §636.
@@ -375,7 +375,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_nothing_can_be_written_the_profiles_page_offers_no_Add_and_no_X()
+        public void The_profiles_page_offers_no_Add_and_no_X_when_nothing_can_be_written()
         {
             // The profiles page follows the clients page, `STORE.md` §636.
             StoreSeeds.Authority(_database.Store);
@@ -676,7 +676,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_which_button_makes_any_of_this_real()
+        public void The_notice_names_OK_and_saving_the_database_on_one_line()
         {
             // The notice used to be the opposite sentence. The tab wrote at once, and a tab that
             // has already acted, inside a dialog offering OK and Cancel, is a tab lying about the
@@ -698,7 +698,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Creating_writes_an_authority_and_says_so()
+        public void Creating_writes_an_authority_shown_by_the_headline_alone()
         {
             using (var panel = NewPanel(true))
             {
@@ -1078,7 +1078,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_database_that_went_away_under_the_dialog_is_said_to_be_gone()
+        public void A_database_closed_under_the_dialog_is_shown_as_not_open_and_offers_no_creation()
         {
             // KeePass locks or closes the database while this dialog is open, which
             // `PendingDatabase.Apply` names as a state it has to answer. Whether the database is
@@ -2491,7 +2491,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Revoking_with_no_database_says_so_rather_than_throwing()
+        public void Revoking_with_no_database_returns_the_reason_rather_than_throwing()
         {
             using (var panel = new AuthorityPanel(null, new FakePrompt(true), _log))
             {
@@ -2635,7 +2635,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_clients_page_says_when_the_gate_cannot_see_the_authority_yet()
+        public void The_clients_page_states_that_a_new_authority_waits_for_OK()
         {
             // This is the one place where holding changes back until OK costs something, and the
             // operator cannot see it: they pressed Create, the first page shows an authority, and a
@@ -2895,7 +2895,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_tab_on_a_database_that_holds_nothing_back_never_says_that()
+        public void A_tab_on_a_database_that_holds_nothing_back_shows_no_waiting_notice()
         {
             // The panel is given whatever database it is given. One that writes as it goes has
             // nothing waiting, ever, and a notice about a dialog it is not on would be nonsense.

@@ -20,7 +20,7 @@ namespace KeePassGate.Tests
         [TestCase("CRUSDLA", "CRUSDLA.")]
         [TestCase("AP", "......AP")]
         [TestCase("", "........")]
-        public void Only_the_letters_say_what_all_eight_places_do(string letters, string places)
+        public void The_letters_alone_give_the_same_mask_as_all_eight_places(string letters, string places)
         {
             Assert.That(Rules.Letters(letters).SameAs(Rules.Letters(places)), Is.True);
             Assert.That(VerbMask.Of(Rules.Letters(letters)), Is.EqualTo(places));

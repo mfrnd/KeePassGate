@@ -123,7 +123,7 @@ def test_an_entry_s_listings_hand_out_its_tag_with_each_name(
     ],
     ids=["fields", "attachments"],
 )
-def test_a_listing_the_gate_gave_no_tag_for_has_none_and_says_why(
+def test_a_listing_the_gate_gave_no_tag_for_has_none_and_explains_the_absence(
     gate: FakeGate,
     paired: GateClient,
     listing: Callable[[GateClient], list[Any]],
@@ -184,7 +184,7 @@ def test_a_read_that_withholds_a_value_is_tagged_all_the_same(
     assert entry.etag == TAG
 
 
-def test_a_listed_node_has_no_tag_and_says_where_to_get_one(
+def test_a_listed_node_has_no_tag_and_names_the_call_that_returns_one(
     gate: FakeGate, paired: GateClient
 ) -> None:
     # A listing answers about a collection, and the gate tags none.

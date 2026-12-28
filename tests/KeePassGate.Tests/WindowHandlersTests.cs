@@ -47,7 +47,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_handler_did_not_name_is_recorded_rather_than_thrown()
+        public void An_exception_a_handler_did_not_name_is_recorded_rather_than_thrown()
         {
             Assert.DoesNotThrow(() => WindowHandlers.Run("Approve could not be carried out", Defect));
 

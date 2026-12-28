@@ -496,7 +496,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_connection_that_says_nothing_is_dropped_and_the_listener_carries_on()
+        public void A_connection_that_sends_nothing_does_not_stop_the_listener()
         {
             GateClient.SendRaw(_listener.Port, Array.Empty<byte>());
 

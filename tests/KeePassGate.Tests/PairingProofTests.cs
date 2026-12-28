@@ -108,7 +108,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_request_commits_to_is_the_name_the_profiles_and_the_lifetime()
+        public void A_request_commits_to_the_name_the_profiles_and_the_lifetime()
         {
             Assert.That(
                 PairingProof.Asked("agent-fictitious", new[] { "ops" }, "P30D"),

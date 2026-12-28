@@ -22,7 +22,7 @@ namespace KeePassGate.Tests
     public sealed class HttpResponseTests
     {
         [Test]
-        public void An_ordinary_answer_carries_its_content_and_says_how_long_it_is()
+        public void An_ordinary_answer_carries_its_content_and_its_length()
         {
             var written = Write(200, "{\"ok\":true}", false);
 
@@ -56,7 +56,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_refusal_that_is_worth_retrying_says_when_to_try_again()
+        public void A_busy_and_a_locked_refusal_both_carry_a_Retry_After()
         {
             // RFC 9110 section 10.2.3. Decided here rather than at each place that
             // answers `503`, so that a client sees one behavior and a refusal added later cannot

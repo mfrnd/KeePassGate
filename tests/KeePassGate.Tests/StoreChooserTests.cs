@@ -130,7 +130,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_dialog_says_what_happened_what_keeping_does_and_to_answer_on_a_single_copy()
+        public void The_dialog_explains_the_split_and_the_consequence_of_keeping_and_asks_for_an_answer_on_a_single_copy()
         {
             using (var dialog = new StoreChooserForm(Choice(out _, out _), "Invented Vault"))
             {

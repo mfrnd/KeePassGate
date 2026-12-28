@@ -73,7 +73,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_it_remembers_is_bounded_because_a_client_chooses_when_these_happen()
+        public void The_recent_incidents_are_bounded_to_the_newest_and_the_count_is_not()
         {
             for (var i = 0; i < GateIncidents.Keep * 3; i++)
             {
@@ -87,7 +87,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_it_remembers_names_the_place_and_the_kind_and_nothing_else()
+        public void A_recent_incident_names_the_place_and_the_kind_and_nothing_else()
         {
             _incidents.Record("a connection failed", new InvalidOperationException("a client's own words"));
 

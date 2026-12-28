@@ -259,7 +259,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void What_a_press_takes_away_is_in_memory_and_reaches_the_file_by_a_save_or_by_the_mark()
+        public void Each_press_s_removal_reaches_the_file_by_the_write_s_save_or_by_the_mark_and_the_next_save()
         {
             foreach (var cell in _cells)
             {

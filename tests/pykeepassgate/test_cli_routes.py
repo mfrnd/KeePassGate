@@ -150,7 +150,7 @@ def test_update_group_with_nothing_to_change_is_refused_before_anything_is_diale
     assert gate.requests == []
 
 
-def test_remove_group_says_what_it_removed(
+def test_remove_group_prints_the_uuid_of_the_removed_group(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(gate, {"ok": True})
@@ -161,7 +161,7 @@ def test_remove_group_says_what_it_removed(
     assert json.loads(capsys.readouterr().out) == {"uuid": GROUP}
 
 
-def test_fields_lists_names_and_says_which_are_protected(
+def test_fields_lists_the_names_and_marks_the_protected_fields(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(
@@ -316,7 +316,7 @@ def test_update_field_writes_the_value_and_nothing_about_protection(
     assert capsys.readouterr().out.strip() == f"updated Environment on {UUID}"
 
 
-def test_strip_field_says_what_it_took_off(
+def test_strip_field_names_the_field_and_its_entry(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(gate, {"ok": True})
@@ -395,7 +395,7 @@ def test_a_file_that_will_not_read_is_a_wrong_argument_and_nothing_is_dialed(
     assert gate.requests == []
 
 
-def test_strip_attachment_says_what_it_took_off(
+def test_strip_attachment_names_the_attachment_and_its_entry(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(gate, {"ok": True})

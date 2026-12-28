@@ -335,7 +335,7 @@ def test_every_lifetime_the_gate_allows_is_written_as_it_reads_one(days: int, wr
     assert lifetime_text(timedelta(days=days)) == written
 
 
-def test_what_a_pairing_sends_is_what_the_document_declares(
+def test_a_pairing_sends_the_requests_the_document_declares(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
     document = routing_table()
@@ -493,7 +493,7 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     ("error", "says", "never"),
     [("no exchange", "not spent", "gone"), ("no invitation", "gone", "not spent")],
 )
-def test_the_two_conflicts_say_opposite_things_about_the_invitation(
+def test_each_conflict_reports_the_invitation_as_either_unspent_or_gone(
     gate: FakeGate, pairing_gate: Gate, error: str, says: str, never: str
 ) -> None:
     # `no exchange` spends the challenge and nothing else, so the same invitation starts again
@@ -901,7 +901,7 @@ def test_pairing_hands_the_shared_directory_choice_to_the_check(
     assert stored.directory == where
 
 
-def test_what_prepare_returns_is_exported_beside_it(tmp_path: Path) -> None:
+def test_the_type_prepare_returns_is_part_of_the_api(tmp_path: Path) -> None:
     # A caller driving `Pairing` by hand calls `api.prepare` and holds what it returns until the
     # exchange is over, so the type of that is part of the library's surface as much as the
     # function is: annotating a variable with it should not mean reaching into `credentials`.
@@ -1091,7 +1091,7 @@ def test_an_interrupt_while_the_operator_reads_ends_the_pairing_with_nothing_kep
     assert list(where.iterdir()) == [], "nothing is kept that reads as an identity"
 
 
-class TestWhatPairingMayRepeat:
+class TestRepeatingAPairing:
     """The phase a retry budget reaches, settled against `PAIRING.md` and pinned here.
 
     The rule is the brief's: nothing may be re-sent once the invitation could have been spent. Phase
@@ -1511,7 +1511,7 @@ class TestTheCallbackBeforeAWait:
         assert told == [(held, 2.0), (held, 2.0)]
         assert waited == [2.0, 2.0]
 
-    def test_what_the_callback_raises_ends_the_pairing_with_nothing_kept(
+    def test_an_exception_the_callback_raises_ends_the_pairing_with_nothing_kept(
         self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
     ) -> None:
         pairing_gate.hello_refusals = [(503, "busy")] * 5
@@ -1538,7 +1538,7 @@ class TestTheCallbackBeforeAWait:
         assert waited == []
         assert list(where.iterdir()) == [], "the files opening created are taken away again"
 
-    def test_what_the_callback_raises_stops_asking_for_a_held_approval(
+    def test_an_exception_the_callback_raises_ends_the_wait_for_a_held_approval(
         self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
     ) -> None:
         # The client would otherwise go on asking for as long as the gate holds the approval. A
@@ -1584,7 +1584,7 @@ class TestTheCallbackBeforeAWait:
         assert told == [(DatabaseLocked, 2.0), (GateBusy, 2.0)]
         assert waited == [2.0, 2.0]
 
-    def test_what_the_callback_raises_ends_a_hello_with_nothing_more_asked(
+    def test_an_exception_the_callback_raises_ends_a_hello_with_nothing_more_asked(
         self, gate: FakeGate, pairing_gate: Gate, waited: list[float]
     ) -> None:
         pairing_gate.hello_refusals = [(503, "locked")] * 5

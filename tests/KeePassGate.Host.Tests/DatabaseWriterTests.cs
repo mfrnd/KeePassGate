@@ -100,7 +100,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_save_that_throws_says_the_same_thing()
+        public void A_change_whose_save_throws_is_answered_as_unsaved()
         {
             var writer = Writer(new RunsUiThread(), db => { throw new System.IO.IOException("the share went away"); });
 
@@ -344,7 +344,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_failed_save_that_left_the_file_alone_still_says_there_is_nothing_unsaved()
+        public void A_failed_save_that_left_the_file_alone_leaves_no_unsaved_mark_on_the_database()
         {
             // The other half, which shows that the writer does not simply refuse to clear the flag.
             // A transacted save that never touched the file, and a save that threw before it wrote
@@ -489,7 +489,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_change_taken_back_out_redraws_the_mark_saying_there_is_something_to_save()
+        public void A_change_taken_back_out_redraws_the_window_s_mark_and_rebuilds_no_list()
         {
             // `MainForm.SaveDatabase` ends a failed save in `UpdateUIState` while the change is
             // still in, so its title bar and save button show that the database has something to

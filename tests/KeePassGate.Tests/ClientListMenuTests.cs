@@ -123,7 +123,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_the_store_takes_no_write_the_menu_offers_Allow_renewal_alone()
+        public void The_menu_of_a_refused_client_offers_Allow_renewal_alone_when_the_store_takes_no_write()
         {
             Using((list, grid) =>
             {
@@ -217,7 +217,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_the_store_takes_no_write_the_menu_offers_no_Revoke_and_sets_Allow_renewal_apart()
+        public void The_menu_offers_no_Revoke_and_sets_Allow_renewal_apart_when_the_store_takes_no_write()
         {
             // `STORE.md` §636: no command on the store where nothing is written into it in the
             // session. Allow renewal stays, set apart from the line that states the certificate.
@@ -376,7 +376,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_choice_that_fails_is_said_under_the_list_rather_than_thrown_into_the_loop()
+        public void A_choice_that_fails_is_reported_under_the_list_rather_than_thrown_into_the_loop()
         {
             // The work of a choice is posted and runs one message after the menu has closed, where
             // whatever escapes reaches WinForms' own dialog rather than this list. A failure of the

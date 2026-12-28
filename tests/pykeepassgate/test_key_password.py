@@ -193,7 +193,7 @@ class TestOpeningTheKey:
         assert GateClient(plain, connection_timeout=PEER_TIMEOUT, key_password="unused").status().ok
         assert asked.asked == 0
 
-    def test_what_a_callable_raises_comes_out_as_it_was_raised(
+    def test_an_exception_the_password_callable_raises_comes_out_as_raised(
         self, stored: credentials_module.Credentials
     ) -> None:
         # The command line uses this, among other things, to refuse to ask where there is no

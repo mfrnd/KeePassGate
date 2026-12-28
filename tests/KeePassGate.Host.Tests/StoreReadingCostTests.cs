@@ -95,7 +95,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_request_holds_the_thread_for(int history)
+        public void The_time_a_request_holds_the_thread(int history)
         {
             using (var database = TemporaryDatabase.New())
             {
@@ -162,7 +162,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(32, 20, false)]
         [TestCase(32, 20, true)]
         [TestCase(32, 60, true)]
-        public void What_a_listing_costs_a_client_of_many_profiles_in_a_deep_tree(int profiles, int depth, bool protectedTitles)
+        public void The_cost_of_a_listing_to_a_client_of_many_profiles_in_a_deep_tree(int profiles, int depth, bool protectedTitles)
         {
             using (var database = TemporaryDatabase.New())
             {
@@ -203,7 +203,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_hold_costs_at_the_plugin_s_ceilings()
+        public void The_cost_of_a_hold_at_the_plugin_s_ceilings()
         {
             // The same database beside a store near both of the plugin's ceilings: what is in
             // force and the room are worked out at every hold, over every item and every
@@ -222,7 +222,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(true)]
         [TestCase(false)]
-        public void What_the_question_of_a_client_s_write_costs_over_a_frozen_store(bool forAnItem)
+        public void The_cost_of_the_question_of_a_client_s_write_over_a_frozen_store(bool forAnItem)
         {
             // `STORE.md` §656: a store frozen for want of an item beside a summary entry naming
             // nearly as many summary entries as a string the plugin writes holds, which a
@@ -257,7 +257,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(30000)]
         [TestCase(300000)]
-        public void What_a_hold_costs_beside_a_ledger_of_this_many_names(int names)
+        public void The_cost_of_a_hold_beside_a_ledger_of_this_many_names(int names)
         {
             // `STORE.md` §611 and §643: a ledger of replaced entries naming this many summary
             // entries, each deleted with a deletion record the ledger answers, beside a summary
@@ -278,7 +278,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_hold_costs_beside_a_ledger_carrying_30000_statements()
+        public void The_cost_of_a_hold_beside_a_ledger_carrying_30000_statements()
         {
             // `STORE.md` §611 and §643: a ledger carrying this many statements of certificates
             // taken away, beside a summary entry holding no item for them and 10,000 entries. The
@@ -300,7 +300,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_compaction_s_write_carrying_30000_statements_holds_the_thread_for()
+        public void The_time_a_compaction_s_write_carrying_30000_statements_holds_the_thread()
         {
             // `STORE.md` §643: a ledger carrying 29,000 statements and a summary entry holding an
             // item for 1,000 more, beside 10,000 entries; the compaction's write, whose ledger
@@ -336,7 +336,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_compaction_s_write_at_the_most_names_a_summary_entry_holds_holds_the_thread_for()
+        public void The_time_a_compaction_s_write_at_the_most_names_in_a_summary_entry_holds_the_thread()
         {
             // `STORE.md` §643, C11 of the measured code: a summary entry naming as many summary
             // entries as leave the store room for its next write, each deleted with a deletion
@@ -376,7 +376,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(0, GrowthClients)]
         [TestCase(10, 1)]
         [TestCase(10, GrowthClients)]
-        public void What_a_connection_s_hold_costs_with_its_admission_read_by_meaning(int history, int clients)
+        public void The_cost_of_a_connection_s_hold_with_its_admission_read_by_meaning(int history, int clients)
         {
             // The hold a connection is judged in, the product's own target asked for the
             // admission of the certificate on the connection, read by meaning from the reading of
@@ -404,7 +404,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public void What_a_connection_s_hold_costs_at_the_ceiling_of_statements(bool chained)
+        public void The_cost_of_a_connection_s_hold_at_the_ceiling_of_statements(bool chained)
         {
             // A summary entry restating as many certificates taken away as leave the store room,
             // beside a pairing's admission; or with each of them renewed from the certificate
@@ -437,7 +437,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(0, true)]
         [TestCase(10, false)]
         [TestCase(10, true)]
-        public void What_a_connection_s_hold_costs_with_the_names_it_reads(int history, bool removedOften)
+        public void The_cost_of_a_connection_s_hold_with_the_names_it_reads(int history, bool removedOften)
         {
             // The hold a connection is judged in reads the names beside the admission, `STORE.md`
             // §616 and §620: beside a composed store and a pairing's admission, with
@@ -473,7 +473,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_pairing_dialog_s_reading_holds_the_thread_for(int history)
+        public void The_time_a_pairing_dialog_s_reading_holds_the_thread(int history)
         {
             // The reading a pairing's dialog takes on KeePass's thread as it comes up and on each
             // tick of its countdown while it stands, `PAIRING.md` §303: afresh, with the store key,
@@ -509,7 +509,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_pairing_s_write_approving_32_new_names_holds_the_thread_for(int history)
+        public void The_time_a_pairing_s_write_approving_32_new_names_holds_the_thread(int history)
         {
             // A pairing whose approval adds 32 names the list does not hold, each an addition in
             // the admission's own write, `STORE.md` §627, beside the figure of a pairing that adds
@@ -521,7 +521,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_pairing_s_write_holds_the_thread_for(int history)
+        public void The_time_a_pairing_s_write_holds_the_thread(int history)
         {
             // A pairing's write on KeePass's thread once the operator approved it, `STORE.md` §627
             // and `DESIGN.md` §119, each series on a database of its own: the store's own part,
@@ -536,7 +536,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_write_of_the_operator_s_holds_the_thread_for(int history)
+        public void The_time_a_write_of_the_operator_s_holds_the_thread(int history)
         {
             // A Recreate as the settings dialog's OK writes it, the store's write timed alone on
             // the thread that makes it: the reading in the writer's turn, the plan, every entry it
@@ -568,7 +568,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_reading_beside_the_entries_of_three_earlier_stores_holds_the_thread_for(int history)
+        public void The_time_a_reading_beside_the_entries_of_three_earlier_stores_holds_the_thread(int history)
         {
             // `STORE.md` §632: three stores started again in turn, each holding a thousand
             // revocations before it is set aside, beside 10,000 entries. A reading finds every key,
@@ -618,7 +618,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(0)]
         [TestCase(10)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void What_the_seal_s_dialog_and_its_write_hold_the_thread_for_over_1000_lost_objects(int history)
+        public void The_time_the_seal_s_dialog_and_its_write_hold_the_thread_over_1000_lost_objects(int history)
         {
             // `STORE.md` §625: a store that lost a version at each of a thousand entries, each
             // deleted with its deletion record and with its summary entry, beside 10,000 entries.
@@ -719,7 +719,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_a_write_deleting_2000_replaced_versions_holds_the_thread_for(int history)
+        public void The_time_a_write_deleting_2000_replaced_versions_holds_the_thread(int history)
         {
             // A write whose version names 2,000 versions of its object, each deleted with a
             // deletion record, `STORE.md` §627 step 3: the store's write timed alone on the thread
@@ -765,7 +765,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(200, true)]
         [TestCase(2000, true)]
         [TestCase(9000, true)]
-        public void What_an_OK_above_versions_that_follow_holds_the_thread_for(int following, bool belowTheRoot)
+        public void The_time_an_OK_above_versions_that_follow_holds_the_thread(int following, bool belowTheRoot)
         {
             // An OK at the root group's dialog that widens or narrows a rule for the fixture's
             // profile above as many entries whose rule was taken off and follows it, `STORE.md`
@@ -899,7 +899,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(9000, 0)]
         [TestCase(9000, 90000)]
         [TestCase(9000, 360000)]
-        public void What_a_hold_and_an_OK_cost_after_this_many_renewals(int standing, int renewals)
+        public void The_cost_of_a_hold_and_an_OK_after_this_many_renewals(int standing, int renewals)
         {
             // A store as writes above leave it, composed directly rather than written by as many
             // OKs, `STORE.md` §617 and §643: versions below the root that let the fixture's
@@ -999,7 +999,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(1000, 1)]
         [TestCase(100, AnswersAgain)]
         [TestCase(1000, AnswersAgain)]
-        public void What_a_connection_s_hold_costs_beside_standing_answers(int clients, int answers)
+        public void The_cost_of_a_connection_s_hold_beside_standing_answers(int clients, int answers)
         {
             // The hold a connection is judged in, the product's own target asked for the
             // admission of the certificate on the connection, beside 10,000 entries, a composed
@@ -1072,7 +1072,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_an_answer_s_write_holds_the_thread_for(int history)
+        public void The_time_an_answer_s_write_holds_the_thread(int history)
         {
             // A refusal forever written once the operator chose it on the renewal dialog, in a
             // turn of the writer on KeePass's thread, `STORE.md` §618 and §627 and `PAIRING.md`
@@ -1088,7 +1088,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_an_answer_adds_to_the_store()
+        public void The_bytes_an_answer_adds_to_the_store()
         {
             // The bytes a version of each of the three texts takes, as the product writes it,
             // `STORE.md` §618 and §643: each naming a single identifier in `after`, the version

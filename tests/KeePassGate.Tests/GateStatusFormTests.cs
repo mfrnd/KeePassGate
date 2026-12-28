@@ -23,14 +23,14 @@ namespace KeePassGate.Tests
     public sealed class GateStatusFormTests
     {
         [Test]
-        public void It_says_where_the_gate_is_listening()
+        public void The_facts_name_the_address_and_port_the_gate_listens_on()
         {
             Assert.That(Named(GateStatusForm.Facts(Listening(45678), null), "Listening"),
                 Is.EqualTo("127.0.0.1:45678"));
         }
 
         [Test]
-        public void A_gate_that_is_not_listening_says_what_that_costs()
+        public void The_facts_state_that_nothing_can_reach_a_gate_that_is_not_listening()
         {
             var where = Named(GateStatusForm.Facts(new Gate(false, 0), null), "Listening");
 
@@ -39,7 +39,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_gate_nobody_has_asked_about_says_it_does_not_know()
+        public void The_address_is_reported_as_not_known_when_there_is_no_gate()
         {
             // Rather than reporting a port of zero, which reads as an answer.
             Assert.That(Named(GateStatusForm.Facts(null, null), "Listening"), Is.EqualTo("not known"));
@@ -92,7 +92,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_what_to_do_about_what_it_says()
+        public void The_advice_names_an_authority_or_the_log_for_a_silent_gate()
         {
             using (var serving = new GateStatusForm(Listening(45678), null))
             {
@@ -107,7 +107,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_gate_that_could_not_bind_says_why_and_what_mends_it()
+        public void The_advice_for_a_gate_that_could_not_bind_gives_the_reason_and_the_remedy()
         {
             // The port is taken once, at startup, so a refusal lasts the whole session. A line
             // that points to the log for the reason asks somebody to go and look for something they
@@ -141,7 +141,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_gate_that_is_down_still_says_the_rest_of_the_plugin_works()
+        public void The_advice_for_a_gate_that_is_down_states_that_everything_else_works()
         {
             // The half that is easy to leave out and expensive to leave out. Nothing else has
             // stopped, and an operator who reads "not listening" and closes the window would never
@@ -180,7 +180,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_port_waiting_for_the_next_start_is_said_in_words_before_the_advice()
+        public void A_port_waiting_for_the_next_start_is_stated_before_the_advice()
         {
             var waiting = GateStatusForm.Waiting(Listening(51776), 52000);
 
@@ -207,7 +207,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_port_is_written_down_and_says_it_waits_for_the_next_start()
+        public void A_port_is_written_down_and_announced_with_the_restart_and_pairing_it_needs()
         {
             var taken = 0;
 
@@ -246,7 +246,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_port_that_could_not_be_written_down_says_so_and_names_the_reason()
+        public void A_port_that_could_not_be_written_down_is_reported_with_the_reason()
         {
             using (var window = new GateStatusForm(Listening(45678), null,
                 port => "the configuration is read only", 45678))
@@ -480,7 +480,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_window_does_not_say_which_version_is_loaded()
+        public void The_facts_of_a_listening_gate_are_its_address_and_no_version()
         {
             // KeePass has a plugins dialog of its own that lists every plugin with its version,
             // which is where somebody checking one looks and where the answer is right for all of
@@ -492,7 +492,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_line_OK_writes_takes_no_room_until_it_has_something_to_say()
+        public void The_line_OK_writes_takes_no_room_until_OK_is_refused()
         {
             // An empty label still reserves a line, and this one is written only when OK is
             // refused: kept on screen, it was a blank band between the table and the advice.

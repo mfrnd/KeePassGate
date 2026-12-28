@@ -2118,9 +2118,9 @@ So the rules here:
   7.1 in the same series, and 49 against 34 with the histories. And the hold a connection is judged
   in, which reads the names with the admission, took 2.8 milliseconds beside 32 names against 2.7
   without them, and 8.9 beside a name added again after 7,936 removals, the most an addition's
-  content holds. `StoreReadingCostTests.What_a_pairing_s_write_holds_the_thread_for`,
-  `What_a_pairing_s_write_approving_32_new_names_holds_the_thread_for` and
-  `What_a_connection_s_hold_costs_with_the_names_it_reads`, `STORE.md` §620 and §627, and
+  content holds. `StoreReadingCostTests.The_time_a_pairing_s_write_holds_the_thread`,
+  `The_time_a_pairing_s_write_approving_32_new_names_holds_the_thread` and
+  `The_cost_of_a_connection_s_hold_with_the_names_it_reads`, `STORE.md` §620 and §627, and
   `FINDINGS.md` section 22.
 
   So the deadlock case is **mitigated rather than absent**, and earlier versions of this section

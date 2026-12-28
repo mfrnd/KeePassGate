@@ -340,7 +340,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void An_entry_dialog_that_no_longer_says_whether_it_is_several_is_taken_for_both()
+        public void An_entry_dialog_whose_selection_cannot_be_read_blocks_every_entry_and_group()
         {
             // A KeePass that renamed the merged selection's field. Read as holding nothing, that
             // took every Edit Entries dialog for one entry's, and the synthetic entry behind it is
@@ -737,7 +737,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void KeePass_s_progress_window_says_it_is_working_until_it_closes()
+        public void KeePass_s_progress_window_is_reported_as_work_until_it_closes()
         {
             // The one sign XML Replace gives of merging into the live database, which it does
             // with this window as its status logger. The real window, registered the way its own

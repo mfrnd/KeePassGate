@@ -81,7 +81,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_it_reports_is_what_each_operation_s_own_question_would_answer()
+        public void The_letters_reported_agree_with_the_answer_to_each_question_asked_alone()
         {
             // Through the same walk, so a letter is a question an operation would be permitted and
             // a dot one it would be refused, for every verb, both switches, and every shape of

@@ -87,7 +87,7 @@ namespace KeePassGate.Host.Tests
         [TestCase("group", "RU", true, TestName = "A group its caller may read")]
         [TestCase("group", "U", false, TestName = "A group its caller may not read")]
         [TestCase("group", "UL", false, TestName = "A group its caller may only list")]
-        public void What_is_already_there_is_skipped_only_for_a_caller_that_may_read_it(
+        public void A_write_of_what_is_already_there_is_skipped_only_for_a_caller_that_may_read_it(
             string what, string mask, bool skipped)
         {
             DatabaseRules.Rule(_database.Database, _group, ("agent", mask));

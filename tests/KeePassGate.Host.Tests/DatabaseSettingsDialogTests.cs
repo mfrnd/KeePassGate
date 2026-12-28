@@ -253,7 +253,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_dialog_with_no_database_behind_it_says_so_rather_than_guessing()
+        public void A_dialog_with_no_database_behind_it_states_that_no_database_is_open()
         {
             using (var bare = KeePassDialogs.NewDatabaseSettingsForm())
             {

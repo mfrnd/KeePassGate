@@ -122,7 +122,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void That_window_says_where_the_gate_is_listening()
+        public void That_window_names_the_address_the_gate_listens_on()
         {
             Assert.That(_textOnTheStatusWindow, Does.Contain("127.0.0.1:"),
                 "Text on the status window was: " + _textOnTheStatusWindow);

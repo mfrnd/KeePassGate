@@ -628,7 +628,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_rule_the_sheet_refuses_is_said_rather_than_swallowed()
+        public void A_rule_the_sheet_refuses_brings_a_warning_and_no_change()
         {
             // A profile name no certificate could carry, which a record composed by something
             // other than the plugin can hold, and the table shows. A picker that took a rule on it

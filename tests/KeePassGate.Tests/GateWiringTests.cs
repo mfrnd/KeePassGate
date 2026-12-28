@@ -1236,7 +1236,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_answer_the_store_takes_no_write_for_is_not_lifted_and_the_page_says_why()
+        public void An_answer_the_store_takes_no_write_for_is_not_lifted_and_the_page_gives_the_reason()
         {
             // `STORE.md` §636: where the store takes no write in the session, Allow renewal is
             // still offered, lifts nothing of the store and states why under the list.

@@ -119,7 +119,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Adding_the_same_name_twice_says_so_rather_than_writing_again()
+        public void Adding_the_same_name_twice_reports_it_as_already_named_and_writes_nothing()
         {
             var database = Serving(new FakeGateDatabase());
             var profiles = new DatabaseProfiles(database, null);
@@ -171,7 +171,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Removing_a_profile_leaves_its_rules_where_they_are_and_says_so()
+        public void Removing_a_profile_leaves_its_rules_in_place_and_states_how_many_stay()
         {
             // The list is the only thing removal touches. A client holds only the names the list
             // still names, so the rules are inert without being rewritten, and adding the name
@@ -197,7 +197,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_removal_no_rule_named_says_only_what_the_name_does_now()
+        public void Removing_a_profile_named_by_no_rule_states_only_that_it_grants_nothing()
         {
             // Because "gone" and "gone, with rules waiting for it" are different pieces of news.
             var database = Serving(new FakeGateDatabase { Nodes = new TestRuledNodes() });
@@ -220,7 +220,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Adding_a_removed_name_back_says_how_many_rules_come_back_and_restores_them()
+        public void Adding_a_removed_name_back_counts_the_rules_it_puts_back_in_force_and_changes_none()
         {
             // A full undo: nothing was rewritten, so the rules that were waiting are the rules in
             // force the moment the name is listed again.
@@ -364,7 +364,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Removing_a_profile_leaves_every_record_as_it_was_approved_and_says_who_holds_it()
+        public void Removing_a_profile_leaves_every_record_as_approved_and_counts_the_clients_that_hold_it()
         {
             // A record keeps every name it was approved for. The gate reads it beside the list, so
             // a name off the list grants nothing, and the operator is told who would regain it.

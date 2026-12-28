@@ -182,7 +182,7 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(MeasuredStores))]
-        public void What_the_store_holds_of_each_bin_is_what_the_measured_reading_found(string name)
+        public void The_state_of_each_bin_is_what_the_measured_reading_found(string name)
         {
             // `tests/Shared/StoreMeaningVectors.json` holds, for each store about bins, what
             // `probe/read.py` answered of each group a version is of: hidden where the group is

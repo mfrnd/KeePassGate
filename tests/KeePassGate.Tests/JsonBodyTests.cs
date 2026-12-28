@@ -117,7 +117,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Escapes_read_the_way_JSON_says()
+        public void Escapes_read_as_the_characters_they_stand_for()
         {
             // `\b` and `\f` are the two JSON escapes missing from this list, and they are missing
             // because the policy refuses them rather than because the grammar does. See

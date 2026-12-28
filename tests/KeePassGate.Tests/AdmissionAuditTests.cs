@@ -99,7 +99,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_refused_renewal_says_which_of_the_four_answers_the_operator_gave()
+        public void A_refused_renewal_records_which_of_the_four_answers_the_operator_gave()
         {
             _check.Admissions.RenewalRefused(Database, Key, ClientKey, null);
             _check.Admissions.RenewalRefused(Database, Key, ClientKey, RenewalRefusal.ThisSession());
@@ -118,7 +118,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_renewal_refused_by_an_earlier_answer_says_nobody_was_asked()
+        public void A_renewal_refused_by_an_earlier_answer_is_recorded_as_refused_without_asking()
         {
             _check.Admissions.RenewalRefusedWithoutAsking(Database, Key, ClientKey, RenewalRefusal.ThisSession());
             _check.Admissions.RenewalRefusedWithoutAsking(
@@ -402,7 +402,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_admission_audit_given_nowhere_to_write_writes_nothing_and_says_nothing()
+        public void An_admission_audit_given_nowhere_to_write_does_not_throw()
         {
             var nowhere = new AdmissionAudit(null);
 

@@ -22,7 +22,7 @@ namespace KeePassGate.Tests
     public sealed class AuditEntryTests
     {
         [Test]
-        public void A_compaction_s_line_says_whether_a_write_made_it_first_or_the_operator_pressed_it()
+        public void The_line_of_a_compaction_carries_its_counts_and_whether_it_was_automatic()
         {
             // `STORE.md` §643, `docs/audit.md`: the members of the line of a compaction.
             var at = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
@@ -204,7 +204,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Permitted_is_the_rules_word_and_no_admission_says_it()
+        public void Permitted_is_the_rules_word_and_an_approved_admission_reads_approved()
         {
             // The operator's words are their own, so that a line reading `permitted` still means
             // only that the rules allowed something.
@@ -577,7 +577,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_file_that_can_be_written_again_says_so_and_the_next_failure_is_reported_too()
+        public void A_file_that_can_be_written_again_is_logged_with_its_losses_and_the_next_failure_is_reported_too()
         {
             // Not every failure lasts. A program reading the file without letting anybody write
             // to it stops every append for exactly as long as it holds the file. Reporting only the
@@ -682,7 +682,7 @@ namespace KeePassGate.Tests
         // Alone, because the variable it sets names the audit for the whole process.
         [Test]
         [NonParallelizable]
-        public void A_file_named_by_a_relative_path_is_made_absolute_before_it_is_said()
+        public void A_file_named_by_a_relative_path_is_resolved_to_an_absolute_path()
         {
             // Left as it was set, the name was resolved against KeePass's working directory on
             // every append, which can change while it runs, and the log line meant to show where
@@ -722,7 +722,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_audit_with_nowhere_to_write_says_so_rather_than_going_quiet()
+        public void An_audit_with_nowhere_to_write_logs_one_error_naming_the_variable_to_set()
         {
             // The case worth hearing about, and the one that made no sound at all: every request
             // is answered as usual, `Lost` stays zero because nothing was attempted, and not one
@@ -740,7 +740,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_it_is_writing_is_written_down_as_it_opens()
+        public void An_audit_logs_the_path_it_writes_to_as_it_opens()
         {
             // Nothing on a screen names this file and the operator's page can only give the
             // default, so a machine where the variable is set, or where the default resolved
@@ -819,7 +819,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_it_writes_by_default_is_this_user_and_never_beside_a_database()
+        public void The_default_path_names_the_plugin_and_ends_in_the_default_file_name()
         {
             // A database is often on a share or in somebody's cloud folder, and a record of which
             // agent read which entry does not belong in either.

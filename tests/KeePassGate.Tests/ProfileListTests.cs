@@ -31,7 +31,7 @@ namespace KeePassGate.Tests
     public sealed class ProfileListTests
     {
         [Test]
-        public void A_database_naming_nothing_says_where_a_profile_comes_from()
+        public void The_text_for_a_database_naming_nothing_points_to_pairing()
         {
             using (var page = new ProfileList(new FakeProfiles(), null))
             {
@@ -242,7 +242,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_name_a_redraw_takes_off_the_page_is_no_longer_said_to_be_available()
+        public void A_name_a_redraw_takes_off_the_page_is_reported_as_removed_in_another_copy()
         {
             // A removal of the name that the press did not see, as a merge brings it while the
             // dialog is open, takes the name added here out of what OK will write, and the line
@@ -263,7 +263,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_name_a_redraw_takes_off_the_page_for_another_reason_is_not_said_to_be_removed_elsewhere()
+        public void A_name_a_redraw_takes_off_the_page_for_another_reason_is_reported_as_impossible_to_add()
         {
             // The authority it was added under gone, or the store stopped or split under the
             // dialog: no removal made apart, and the line states only what holds.
@@ -294,7 +294,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Removing_a_profile_says_what_it_did_to_the_rules()
+        public void Removing_a_profile_shows_the_database_s_line_with_the_number_of_rules()
         {
             // The number of rules the profile was taken out of is the number that matters on this
             // page. A deletion that reached rules took something away from somebody, and the
@@ -445,7 +445,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_row_says_how_many_rules_name_it_and_how_many_clients_hold_it()
+        public void A_row_counts_the_rules_that_name_its_profile_and_the_clients_that_hold_it()
         {
             // Two different costs of removing it, and they do not move together: a profile with
             // rules and no clients was written ahead of the client that will hold it, and one with
@@ -467,7 +467,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_page_with_no_database_behind_it_is_present_and_says_so()
+        public void A_page_with_no_database_behind_it_is_empty_and_answers_an_Add_with_the_reason()
         {
             // Rather than absent, which is the same choice the tab makes about being there at all:
             // a page that explains itself beats one that is missing without explanation.

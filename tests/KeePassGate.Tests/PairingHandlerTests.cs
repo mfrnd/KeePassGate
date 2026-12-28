@@ -284,7 +284,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_comes_back_is_everything_a_client_needs_and_nothing_else()
+        public void The_answer_to_a_pairing_holds_every_declared_member_and_no_other()
         {
             Hello(ClientProof());
 
@@ -302,7 +302,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_comes_back_names_the_client_by_the_key_its_record_carries()
+        public void The_answer_to_a_pairing_names_the_client_by_the_key_its_record_carries()
         {
             // Read from the record written rather than made again, so the client stores the key the
             // database names it by, which is never the key of the certificate handed over.
@@ -339,7 +339,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_record_says_what_the_operator_approved_rather_than_what_was_asked_for()
+        public void The_record_holds_the_profiles_approved_and_not_the_profiles_asked_for()
         {
             Hello(ClientProof());
 
@@ -355,7 +355,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_log_says_who_paired_and_not_what_they_may_reach()
+        public void The_log_names_the_client_that_paired_and_none_of_its_profiles()
         {
             // The record already holds the client's profiles, and a log repeating them is a second
             // copy of the thing worth stealing, in a file nothing rotates.
@@ -463,7 +463,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_lock_that_took_the_question_away_spends_nothing_and_says_the_database_is_locked()
+        public void A_lock_that_took_the_question_away_spends_nothing_and_is_answered_locked()
         {
             // `PAIRING.md` §308: unanswered, as a timeout is, and told what every connection to a
             // locked database is told.

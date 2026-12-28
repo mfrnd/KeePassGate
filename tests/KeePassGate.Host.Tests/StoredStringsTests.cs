@@ -488,7 +488,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_takes_the_pieces_throwing_stops_the_read()
+        public void A_throw_while_a_piece_is_taken_stops_the_read()
         {
             // An answer is written to a peer, and a peer that goes away throws out of the
             // write. The read stops there and what was thrown comes out as it was thrown.
@@ -511,7 +511,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Where_KeePass_keeps_a_value_is_as_it_was_measured_here()
+        public void The_fields_KeePass_keeps_a_value_in_are_as_they_were_measured_here()
         {
             // The two fields the reader finds a value in. On a KeePass that keeps a value
             // otherwise, a protected value is read through KeePass's own copy of its bytes,

@@ -310,7 +310,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_group_dialog_still_says_when_it_is_adding_a_group()
+        public void The_group_dialog_still_holds_whether_it_is_adding_a_group()
         {
             var type = KeePassAssembly.GetType(KeePassContract.GroupFormTypeName, false);
             var field = type.GetField(
@@ -323,7 +323,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_entry_dialog_still_says_when_it_is_about_several_entries()
+        public void The_entry_dialog_still_holds_whether_it_is_on_several_entries()
         {
             // Without this the tab reads a merged selection's cue string as a document, calls the
             // rules unreadable, and offers a button that removes the key from every entry chosen.
@@ -337,7 +337,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_entry_dialog_still_says_when_it_is_only_being_read()
+        public void The_entry_dialog_still_holds_whether_it_is_only_being_read()
         {
             // A history revision. KeePass keeps nothing typed on that dialog, so an editable tab
             // there is one that throws the operator's work away and shows an old revision's rules
@@ -1250,7 +1250,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_main_window_still_says_when_it_has_blocked_itself()
+        public void The_main_window_still_reports_whether_it_has_blocked_itself()
         {
             // The window a write refuses behind. Answered from the count `UIBlockInteraction`
             // keeps, which both read, and which is what a save, an import and a synchronize raise:
@@ -1669,7 +1669,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_closing_file_still_says_which_file_it_was()
+        public void The_closed_event_still_names_the_file_and_carries_its_flags()
         {
             // The path is what identifies a database across a lock, because `PwDatabase.Close`
             // clears the object it belonged to. This is the surface the plugin actually reads it

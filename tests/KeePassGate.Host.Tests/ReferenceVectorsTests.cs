@@ -74,7 +74,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void KeePass_compiles_every_value_as_the_vectors_say()
+        public void KeePass_compiles_every_value_to_what_the_vectors_hold()
         {
             var document = JObject.Parse(File.ReadAllText(VectorsPath, Encoding.UTF8));
             var writing = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(WriteVariable));
@@ -132,7 +132,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Every_case_names_an_entry_the_vectors_hold_and_says_what_the_client_does()
+        public void Every_case_has_a_unique_name_and_names_an_entry_the_vectors_hold_and_the_client_s_behavior()
         {
             var document = JObject.Parse(File.ReadAllText(VectorsPath, Encoding.UTF8));
             var entries = new HashSet<string>(

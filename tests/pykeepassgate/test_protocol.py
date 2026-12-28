@@ -73,7 +73,7 @@ class TestToken:
     def test_a_token_is_written_the_way_the_plugin_writes_it(self) -> None:
         assert token_module.encode(TOKEN) == TOKEN_TEXT
 
-    def test_what_the_plugin_wrote_reads_back_as_what_it_wrote(self) -> None:
+    def test_a_token_the_plugin_wrote_reads_back_as_the_same_bytes(self) -> None:
         assert token_module.decode(TOKEN_TEXT) == TOKEN
 
     def test_a_token_is_forty_three_characters_and_carries_no_padding(self) -> None:
@@ -154,7 +154,7 @@ class TestProofs:
     def test_the_server_proof_is_what_the_gate_answers_with(self) -> None:
         assert proofs.server(TOKEN, BINDING, NONCE, CHALLENGE) == unb64(PROOF_SERVER)
 
-    def test_what_a_request_commits_to_is_the_name_the_profiles_and_the_lifetime(self) -> None:
+    def test_a_request_commits_to_the_name_the_profiles_and_the_lifetime(self) -> None:
         assert proofs.asked("agent-invented", ["reader", "writer"], "P30D") == unb64(PROOF_ASKED)
 
     def test_a_request_asking_for_no_lifetime_commits_to_an_empty_line_for_it(self) -> None:

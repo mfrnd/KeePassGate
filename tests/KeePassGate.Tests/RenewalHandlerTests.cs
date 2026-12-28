@@ -212,7 +212,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_operator_is_shown_what_the_record_holds_rather_than_anything_the_client_said()
+        public void The_operator_is_shown_the_client_s_record_and_the_lifetime_asked_for()
         {
             var operatorAt = FakeRenewalApproval.Approving();
 
@@ -1593,7 +1593,7 @@ namespace KeePassGate.Tests
             TestName = "A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing")]
         [TestCase("a setting aside", 401, "unpaired",
             TestName = "An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing")]
-        public void What_lets_the_approval_go_while_it_settles_ends_the_wait_and_writes_nothing(
+        public void An_approval_let_go_while_it_settles_ends_the_wait_and_writes_nothing(
             string how, int status, string error)
         {
             // KeePass busy as the operator answers, then a lock: the approval is let go, and the
@@ -1867,7 +1867,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_lock_that_took_the_question_away_changes_nothing_and_says_the_database_is_locked()
+        public void A_lock_that_took_the_question_away_changes_nothing_and_is_answered_locked()
         {
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
@@ -2038,7 +2038,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_authority_past_its_century_issues_nothing_and_says_so()
+        public void An_authority_past_its_century_issues_nothing_and_answers_internal_error()
         {
             var aCenturyOn = new AuthorityIssuer(
                 () => DateTimeOffset.UtcNow + AuthorityIssuer.AuthorityLifetime + TimeSpan.FromDays(1));

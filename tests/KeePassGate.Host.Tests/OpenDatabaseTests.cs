@@ -358,7 +358,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Where_the_dialogs_are_not_watched_the_tab_holds_no_act_and_states_why()
+        public void The_tab_holds_no_act_and_the_store_names_the_reason_when_the_dialogs_are_not_watched()
         {
             // The plugin's load logs a watch that did not start, and every write of the store is
             // refused from then on: the tab took the press all the same, and OK dropped it.

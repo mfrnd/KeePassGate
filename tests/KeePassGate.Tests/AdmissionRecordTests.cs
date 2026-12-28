@@ -304,7 +304,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_an_admission_grants_cannot_be_added_to_by_whoever_holds_it()
+        public void The_profiles_of_an_admission_are_handed_out_read_only()
         {
             // `IReadOnlyList<T>` is a view of a list, not a copy of a list, and the profiles are
             // the member of an admission that grants anything.

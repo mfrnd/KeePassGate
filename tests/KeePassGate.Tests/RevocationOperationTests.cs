@@ -96,7 +96,7 @@ namespace KeePassGate.Tests
         [TestCase("lost", 503, "lost")]
         [TestCase("undecided", 503, "undecided")]
         [TestCase("frozen", 503, "frozen")]
-        public void What_the_write_came_to_is_what_the_client_is_told(string outcome, int status, string error)
+        public void Each_outcome_of_the_write_has_an_answer_of_its_own(string outcome, int status, string error)
         {
             // In the vault writes' words. A record that went before the write could make it is the
             // one case of its own: the operator revoked it in between, so the answer is the one

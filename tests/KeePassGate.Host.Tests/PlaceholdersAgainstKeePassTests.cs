@@ -276,7 +276,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_KeePass_hands_out_itself_is_read_at_each_write()
+        public void The_placeholders_KeePass_announces_are_read_at_each_write()
         {
             // The names of the five fields, and the list KeePass asks plugins to put their
             // placeholders into.

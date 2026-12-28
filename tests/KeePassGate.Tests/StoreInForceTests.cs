@@ -33,7 +33,7 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(Measured))]
-        public void What_is_in_force_is_what_the_measured_reading_found_in_force(string name)
+        public void The_state_and_standing_authorities_and_refusals_are_what_the_measured_reading_found(string name)
         {
             // `tests/Shared/StoreMeaningVectors.json` holds what `probe/read.py` answered, with its
             // history rule on, for stores composed by `probe/store.py`. Compared: the state, every
@@ -933,7 +933,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_in_force_is_worked_out_for_a_store_that_is_stopped_or_whole_and_for_no_other()
+        public void A_whole_or_stopped_store_has_records_in_force_and_an_absent_or_split_or_unreadable_store_has_none()
         {
             Assert.That(new ComposedStore(One).Read().InForce, Is.Not.Null, "whole");
 
@@ -1030,7 +1030,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_deletion_record_alone_takes_away_is_held_apart_from_what_a_record_or_an_item_takes_away()
+        public void The_decisions_a_deletion_record_alone_tells_of_are_held_apart_from_those_a_record_or_an_item_names()
         {
             // `STORE.md` §623 step 2: each counts by the union, and only what no record present and
             // no item of a summary entry present names is known by its deletion record alone.
@@ -1182,7 +1182,7 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(MeasuredRules))]
-        public void What_stands_and_what_is_lost_is_what_the_measured_reading_found(string name)
+        public void The_versions_that_stand_and_the_objects_lost_are_what_the_measured_reading_found(string name)
         {
             // `tests/Shared/StoreMeaningVectors.json` holds, for each store of rules, the texts of
             // the versions that stand for each object and the objects that are lost, as

@@ -151,7 +151,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_last_request_comes_from_the_audit_and_says_so_when_there_is_none()
+        public void The_last_request_comes_from_the_audit_and_is_shown_as_none_in_the_audit_when_there_is_none()
         {
             var choice = Choice(keys => new Dictionary<string, DateTimeOffset> { { _admission.AdmissionKey, Requested } });
             var client = choice.Options.Single(o => o.Fingerprint == _candidates[0]).Clients.Single();
@@ -235,7 +235,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_dialog_says_what_happened_and_what_choosing_does()
+        public void The_dialog_counts_the_authorities_and_states_the_consequence_of_choosing()
         {
             using (var dialog = new AuthorityChooserForm(Choice(null), "Invented Vault"))
             {

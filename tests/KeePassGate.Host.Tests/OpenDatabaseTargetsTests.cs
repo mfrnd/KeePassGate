@@ -789,7 +789,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_database_being_served_that_loses_its_authority_is_said_to_be_dropped()
+        public void A_served_database_that_loses_its_authority_is_logged_once_with_the_reason()
         {
             // Every other refusal on this path is logged, and this one was silent: the database
             // left the answer set, and each of its clients got a dropped connection with nothing in

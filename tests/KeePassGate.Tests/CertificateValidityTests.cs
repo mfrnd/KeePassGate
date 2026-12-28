@@ -100,7 +100,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_left_is_never_negative()
+        public void The_time_left_is_never_negative()
         {
             using (var certificate = _authority.IssueClientToRead("agent-fictitious"))
             {

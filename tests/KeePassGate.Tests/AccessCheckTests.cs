@@ -216,7 +216,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_written_down_names_the_client_the_database_and_the_node()
+        public void A_line_names_the_admission_the_database_the_node_the_moment_and_the_reason()
         {
             var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
 
@@ -232,7 +232,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_written_down_names_the_certificate_and_the_client_its_record_belongs_to()
+        public void A_line_names_the_certificate_that_asked_and_the_client_its_record_belongs_to()
         {
             // A client that renewed: the certificate asking is not the one it paired with, and the
             // line names both, the second as the record carried it to the credential check.
@@ -274,7 +274,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_written_down_carries_no_profile()
+        public void A_line_names_no_profile_the_client_holds()
         {
             // A log line records what was decided about a node, not what the client is. The
             // profiles a client holds are in the database already, and a log repeating them is a
@@ -294,7 +294,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_refusal_a_removed_profile_would_have_permitted_says_so_and_names_it()
+        public void A_refusal_a_removed_profile_would_have_permitted_names_the_removal_and_the_profile()
         {
             // The record holds `ops` and the list does not, so the client asks holding `reader`
             // alone and the rule for `ops` answers about nobody. Written as the rules refusing,
@@ -526,7 +526,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_request_that_never_reached_a_node_still_says_so()
+        public void A_request_that_reached_no_node_is_recorded_as_refused_with_no_node()
         {
             _check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, null);
 
@@ -623,7 +623,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_question_about_every_verb_a_removed_profile_would_have_answered_says_so()
+        public void A_refused_question_about_every_verb_names_the_removed_profile_that_would_have_answered()
         {
             var entry = TestNode.Root("root").Granting("ops", AclVerb.Read).Child("an entry");
 

@@ -391,7 +391,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_decision_says_what_answered_it()
+        public void A_decision_names_its_outcome_and_the_deciding_node()
         {
             // The router writes the decision into the audit log, which is why it names a node
             // rather than quoting it. The name is a UUID by the time a real database supplies it.

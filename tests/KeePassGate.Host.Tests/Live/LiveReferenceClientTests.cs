@@ -327,7 +327,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_gate_says_which_profiles_count_for_the_client()
+        public void The_gate_names_the_profiles_that_count_for_the_client()
         {
             Assert.That(_gateWhoami, Is.Not.Null, "the client never paired, so nothing was asked");
             Assert.That(_gateWhoami.Output, Does.Contain("subject:          CN=" + Name));
@@ -376,7 +376,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_gate_says_what_the_client_may_do_at_the_entry_and_at_the_root()
+        public void The_gate_reports_the_client_s_access_at_the_entry_and_at_the_root()
         {
             // The rule is on the root and nothing below it overrides it, so the entry inherits it
             // whole: one line for the one profile the client holds, and the line after it for the

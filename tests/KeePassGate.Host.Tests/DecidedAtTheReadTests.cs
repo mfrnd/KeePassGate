@@ -157,7 +157,7 @@ namespace KeePassGate.Host.Tests
         [TestCase("/entries/{entry}/fields/Open")]
         [TestCase("/entries/{entry}/attachments")]
         [TestCase("/entries/{entry}/attachments/notes.txt")]
-        public void What_the_operator_does_once_the_hold_has_ended_is_in_neither_the_answer_nor_its_tag(string path)
+        public void The_operator_s_edit_after_the_hold_is_in_neither_the_answer_nor_its_tag(string path)
         {
             // A read takes its view of the entry inside the hold and asks the view for values,
             // lengths, attachments and the tag once the hold has ended, on its own thread. The

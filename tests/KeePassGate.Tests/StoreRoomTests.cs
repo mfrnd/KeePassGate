@@ -103,7 +103,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_next_summary_entry_names_counts_each_summary_entry_once_however_many_name_it()
+        public void The_next_summary_entry_names_each_summary_entry_once_however_many_name_it()
         {
             // A summary entry replaced, beside its deletion record, and named by the summary
             // entry in force: named once.
@@ -257,7 +257,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void How_far_a_store_has_grown_is_stated_by_its_counts_and_its_ceilings()
+        public void The_growth_of_a_store_is_stated_by_its_counts_and_its_ceilings()
         {
             var room = Naming(3972).Room;
 

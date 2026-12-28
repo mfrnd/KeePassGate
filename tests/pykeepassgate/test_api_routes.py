@@ -69,7 +69,7 @@ IDENTITY: dict[str, Any] = {
 }
 
 
-def test_the_gate_says_who_this_client_is_as_it_was_admitted(
+def test_identity_reads_every_member_the_gate_answers_to_whoami(
     gate: FakeGate, paired: GateClient, document: dict[str, Any]
 ) -> None:
     answering(gate, IDENTITY)
@@ -140,7 +140,7 @@ def test_a_segment_that_names_nothing_is_refused_before_anything_is_dialed(
     assert gate.names == [], "nothing was dialed"
 
 
-def test_the_gate_says_what_each_profile_may_do_at_a_node(
+def test_a_node_s_access_carries_a_mask_for_each_profile_and_its_seal(
     gate: FakeGate, paired: GateClient, document: dict[str, Any]
 ) -> None:
     # The example in `openapi.yaml` §511: one mask per profile, as the KPG tab shows a rule, at a
@@ -210,7 +210,7 @@ def test_a_question_naming_no_verb_or_a_letter_no_mask_has_is_refused(letters: s
         Access.of({"grants": {"reader": "CRUSDLAP"}, "sealed": False}).allows(letters)
 
 
-def test_what_a_client_may_do_prints_as_the_masks_it_is() -> None:
+def test_an_access_prints_and_compares_by_its_masks_and_its_seal() -> None:
     found = Access(grants={"reader": ".R...L.P"}, sealed=True)
 
     assert repr(found) == "Access(grants={'reader': '.R...L.P'}, sealed=True)"
@@ -312,7 +312,7 @@ def test_a_listed_entry_has_no_password_because_it_was_never_asked_for(
         _ = listed.password
 
 
-def test_a_read_entry_carries_its_fields_and_says_which_are_protected(
+def test_a_read_entry_carries_its_fields_and_names_the_protected_fields(
     gate: FakeGate, paired: GateClient
 ) -> None:
     answering(
@@ -431,7 +431,7 @@ class TestAWithheldValueIsNeverAValue:
         with pytest.raises(Withheld):
             read(entry)
 
-    def test_the_names_say_what_the_entry_holds_withheld_ones_included(self, entry: Entry) -> None:
+    def test_the_names_of_an_entry_s_fields_include_the_withheld_fields(self, entry: Entry) -> None:
         assert entry.fields is not None
         assert list(entry.fields) == ["Title", "UserName", "Password", "Invented", "Deploy key"]
         assert len(entry.fields) == 5
@@ -675,7 +675,7 @@ def test_a_title_a_listing_withholds_raises_rather_than_reading_as_none(
 
 
 @pytest.mark.parametrize("member", ["title", "url"])
-def test_a_listing_that_does_not_say_a_title_or_a_url_is_not_read_as_either(
+def test_a_listed_entry_without_its_title_or_its_url_is_a_protocol_error(
     gate: FakeGate, paired: GateClient, member: str
 ) -> None:
     # The document requires both on every listed entry, `null` when withheld. One that is missing
@@ -1261,7 +1261,7 @@ def test_a_route_about_the_gate_or_the_caller_is_asked_as_the_document_declares_
     assert gate.requests[-1] == (declaration["method"].upper(), declaration["path"])
 
 
-def test_a_read_entry_says_when_it_expires(gate: FakeGate, paired: GateClient) -> None:
+def test_a_read_entry_carries_its_expiry_or_none(gate: FakeGate, paired: GateClient) -> None:
     """`None` is an entry that does not expire, and a moment is when one does."""
     answering(
         gate,
@@ -1303,7 +1303,7 @@ def test_an_entry_expiring_later_has_not_expired(gate: FakeGate, paired: GateCli
     assert not paired.entry(UUID).expired
 
 
-def test_a_listed_entry_says_nothing_about_when_it_expires(
+def test_a_listed_entry_has_no_expiry_rather_than_none(
     gate: FakeGate, paired: GateClient
 ) -> None:
     """Absent rather than never: a listing does not carry it, so a listed entry has none."""
@@ -1317,7 +1317,7 @@ def test_a_listed_entry_says_nothing_about_when_it_expires(
         _ = listed.expired
 
 
-def test_a_listed_entry_says_nothing_about_which_strings_are_protected(
+def test_a_listed_entry_has_no_protected_names_rather_than_none(
     gate: FakeGate, paired: GateClient
 ) -> None:
     """Absent rather than none: a listing names no protected strings, though it may withhold some.
@@ -1583,7 +1583,7 @@ def test_a_listed_entry_holds_no_custom_fields_rather_than_none(
         paired.entries()[0].custom()
 
 
-def test_a_value_withheld_on_its_own_still_says_it_is_protected(
+def test_a_field_on_its_own_route_is_protected_whether_or_not_it_is_withheld(
     gate: FakeGate, paired: GateClient
 ) -> None:
     # Withheld and protected are two answers, and both arrive as the gate gave them: a protected

@@ -2447,7 +2447,7 @@ namespace KeePassGate.Tests
         private const string Changed = PairingApprovalForm.NowRestoresTip;
 
         [Test]
-        public void What_changed_in_a_row_reads_as_written()
+        public void The_tip_for_each_change_in_a_row_reads_as_written()
         {
             Assert.That(PairingApprovalForm.NowAddsTip, Is.EqualTo(
                 "The row changed after the profile was first shown: Approve now also adds the profile."));
@@ -4048,7 +4048,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_dialog_says_which_database_and_which_client()
+        public void The_facts_name_the_database_the_client_its_invitation_and_address()
         {
             // A table, because every one of these is a value the operator is checking against what
             // they expect rather than a sentence they are reading. The database by its name as
@@ -4070,7 +4070,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_approving_costs_is_said_where_it_can_be_read()
+        public void The_dialog_states_the_consequence_of_approving()
         {
             // That approving saves the database is the one thing on this dialog that touches the
             // file. An operator who does not expect it finds a saved database and cannot tell what
@@ -4245,7 +4245,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_approved_is_the_profile_rather_than_what_the_table_states_of_it()
+        public void An_approval_names_the_profiles_without_the_state_the_table_shows()
         {
             // The state is for the reader, in a column of its own. A record naming "invented
             // (new)" would be a record for a profile no certificate can carry and no rule can name.
@@ -4413,7 +4413,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_when_nothing_at_all_is_being_asked_for()
+        public void A_request_for_no_profile_is_stated_and_explained_in_a_tooltip()
         {
             // The line naming the table, and in its tooltip what approving then grants.
             using (var dialog = New())
@@ -4446,7 +4446,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_that_it_times_out_and_what_that_costs()
+        public void The_dialog_states_that_it_times_out_and_then_issues_nothing()
         {
             using (var dialog = New("ops"))
             {
@@ -5475,7 +5475,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_plugin_with_no_screen_approves_nothing_and_says_why()
+        public void A_plugin_with_no_screen_approves_nothing_and_gives_a_reason()
         {
             var answer = NoPairingApproval.Instance.Ask(Request(), Timeout, Ample);
 

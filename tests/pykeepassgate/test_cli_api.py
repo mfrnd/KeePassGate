@@ -63,7 +63,7 @@ def given(rest: dict[str, Any]) -> dict[str, Any]:
     return rest
 
 
-def test_whoami_says_who_the_gate_admits_this_client_as(
+def test_whoami_prints_every_member_of_the_identity_the_gate_answers(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # The command prints what holds now. If a profile has been removed since, that is not what
@@ -226,7 +226,7 @@ def test_every_command_that_connects_is_among_them() -> None:
 
 
 @pytest.mark.parametrize("command", CONNECTING)
-def test_what_a_connection_is_made_with_reaches_the_client(
+def test_the_connection_options_of_every_command_reach_the_client(
     kept: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
 ) -> None:
     # An option a command takes and does not hand on parses, and changes nothing without a word.
@@ -390,7 +390,7 @@ def test_a_title_the_rule_withholds_is_listed_as_withheld(
     assert "None" not in printed
 
 
-def test_show_prints_every_string_and_says_which_are_protected(
+def test_show_prints_every_string_and_marks_the_protected_strings(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(
@@ -411,7 +411,7 @@ def test_show_prints_every_string_and_says_which_are_protected(
     assert "an invented service" in printed
 
 
-def test_show_says_a_value_the_rule_withholds_is_withheld(
+def test_show_marks_a_value_the_rule_withholds_as_withheld(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # The module docstring's promise for a rule without `P`. Printed as it arrives, the `null`
@@ -1170,7 +1170,7 @@ def test_a_value_typed_at_a_windows_prompt_is_stored_as_meant_and_its_length_rep
     assert f"read a line of {len(stored)} characters" in capsys.readouterr().err
 
 
-def test_remove_says_what_it_removed(
+def test_remove_prints_the_uuid_of_the_removed_entry(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(gate, {"ok": True})
@@ -1638,7 +1638,7 @@ def test_a_part_the_entry_does_not_carry_fails_as_any_refusal_does(
     assert capsys.readouterr().err.startswith(named)
 
 
-def test_a_command_that_dials_nowhere_says_where_it_tried(
+def test_a_command_whose_dial_fails_names_the_host_it_dialed(
     gate: FakeGate,
     kept: Path,
     capsys: pytest.CaptureFixture[str],
@@ -2076,7 +2076,7 @@ def test_entries_keep_the_expired_ones_unless_told_to_leave_them_out(
     ],
     ids=["never", "expired", "later"],
 )
-def test_show_says_when_an_entry_expires(
+def test_show_prints_the_expiry_and_marks_an_expired_entry(
     gate: FakeGate,
     kept: Path,
     capsys: pytest.CaptureFixture[str],
