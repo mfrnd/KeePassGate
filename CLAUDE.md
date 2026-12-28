@@ -1240,39 +1240,11 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **CodeQL takes some comments for suppressions that do not look like one, and ignores some that
   do.** A Python comment that is `noqa` with no codes after a colon suppresses every rule on its
   line, and an `lgtm` at the start of a comment or after a `;` every rule on its line and the next.
-  A rule named in another case, a list of two in one bracket, a marker after code on its line, and
-  one in a `/* */` over several lines suppress nothing, while spaces inside the brackets are trimmed
-  and the keyword is read in any case. Measured against the pinned bundle by
-  `tools/suppression_vectors.py`, which `tests/tools/SuppressionVectors.json` records.
-- **GitHub refuses a pull request review of more than 80 comments, pending or not, and answers 502
-  to a large one it goes on making.** A review of 81 is refused at once as a secondary rate limit,
-  with no `retry-after` and nothing made, which is the documented 80 content-generating requests a
-  minute with each comment counted as one, and a pending review created with 112 is refused the
-  same way. GitHub takes a quarter to a third of a second a comment, and a review it is still
-  making after about ten seconds is answered 502 and finished all the same, so a 5xx leaves open
-  whether a review landed. Threads added to a pending review one at a time are taken, 92 of them a
-  second apart through GraphQL's `addPullRequestReviewThread`, which answers a line outside the
-  diff with no thread and no error, and submitting all 113 was answered 502 and done. A user has
-  one pending review a pull request. So `tools/suppression_review.py` opens one pending review a
-  push, adds the other threads a second apart and submits it once, reading back what a 5xx left;
-  `spikes/codeql-suppressions` measured it.
-- **GitHub takes a review thread only on a line its own diff shows, and that diff is GitHub's.** A
-  renamed file is listed with its old name and only its changed hunks, a rename that changes
-  nothing takes no thread on any line, and a name git quotes comes back plain. A file of 25,000 new
-  lines refuses every line with 422, "diff is too large", while one of 5,000 takes its lines though
-  GitHub's list of the files gives it no diff either. A comment on the whole file is taken where
-  no line is, and is a thread the merge waits for like any other. So `tools/suppression_review.py`
-  reads what a pull request changes from GitHub's list and puts a note on the whole file where no
-  line takes it; `spikes/codeql-suppressions` measured all of it.
-- **The workflow's own token may delete a review thread it opened, and may not resolve one.** Under
-  the review job's permissions, GraphQL's `resolveReviewThread` answers 200 with a `FORBIDDEN`
-  error, "Resource not accessible by integration", and resolves nothing, whether the thread is
-  outdated, on a line nothing changed or on a whole file; with `contents: write` added it resolves
-  all three. Deleting a thread's only comment, `DELETE /pulls/comments/{id}`, is answered 204 under
-  the same permissions, and the thread goes with it. A push that takes a thread's lines away
-  leaves it outdated and unresolved, and the ruleset wants every comment resolved. So
-  `tools/suppression_review.py` deletes its own threads whose suppression is gone rather than ask
-  for a token that may write to the repository; `spikes/codeql-suppressions` measured it.
+  A rule named in another case, a list of two in one bracket, a marker after a statement on its
+  line, and one in a `/* */` over several lines suppress nothing, while spaces inside the brackets
+  are trimmed and the keyword is read in any case. Measured against CodeQL itself, whose answers
+  `tests/vectors.json` of `mfrnd/suppression-review` records. The measurements of GitHub's review
+  threads and alerts are in that repository's `docs/github-behaviour.md`.
 - **A read on a connection thread misses what KeePass's thread is moving, and cannot tell.** A
   lookup of the last group in its list missed it 20,762 times in two million while the list was
   changed on KeePass's thread, a sweep met a slot a removal had emptied and threw inside
@@ -1409,7 +1381,7 @@ file.
 ```powershell
 .\build.ps1                # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task Lint     # markdownlint, cspell and the suppression comments, on their own
-.\build.ps1 -Task Client   # the Python on its own, PyKeePassGate and the tools: ruff, mypy, pytest
+.\build.ps1 -Task Client   # PyKeePassGate on its own: ruff, mypy, pytest
 .\build.ps1 -Task All      # the default, then the end to end tests
 .\build.ps1 -Task Deploy   # copy the plugin into plugins\KeePassGate in the provided KeePass
 .\build.ps1 -Task Package  # the plugin as Release, zipped with a SHA256SUMS into dist\, from a clean clone
@@ -1527,42 +1499,47 @@ to, never a library's next major version and never a floor in `pyproject.toml`, 
 after its release. Only the prose tools and a minor or patch version of the actions merge
 themselves, through `dependabot-auto-merge.yml`, since a green gate shows that an update breaks
 nothing and not that it is what it claims to be; the libraries, the lock and the hooks wait for a
-person, and so do the actions that workflow's header names. The header also has the reasons for
-judging every head on its own and for merging with a GitHub App's token; without the app's two
-secrets, which `RELEASING.md` lists, nothing merges itself. A security update, which GitHub opens as
-soon as an advisory is out under two settings `RELEASING.md` lists, waits for a person as well.
-KeePass is pinned where no such service reads, so `keepass-watch.yml` opens an issue when it
-releases a newer version, and moving that pin stays a person's job, since `tools/KeePass.ps1`
-refuses a version until its hash is written down, and the person writing it checks the new archive's
-signature by hand first.
+person, and so do the actions of `mfrnd/suppression-review`, a group of their own, and those that
+workflow's header names. The header also has the reasons for judging every head on its own and for
+merging with a GitHub App's token; without the app's two secrets, which `RELEASING.md` lists,
+nothing merges itself. A security update, which GitHub opens as soon as an advisory is out under two
+settings `RELEASING.md` lists, waits for a person as well. KeePass is pinned where no such service
+reads, so `keepass-watch.yml` opens an issue when it releases a newer version, and moving that pin
+stays a person's job, since `tools/KeePass.ps1` refuses a version until its hash is written down,
+and the person writing it checks the new archive's signature by hand first.
 
 **CodeQL reads what the gate does not.** `codeql.yml` analyzes the C#, the Python and the workflows
 on every pull request, every push to `master` and once a week, with what
 `.github/codeql/codeql-config.yml` names: the `security-and-quality` queries and each language's
-alert-suppression query, with no rule left out. The C# is compiled
-by `build.ps1 -Task Build` against the pinned KeePass, because CodeQL analyzes a compiled language
-from what the compiler sees, and without the build every call into KeePass resolves to nothing. The
-CodeQL is the one the pinned action ships, `tools: linked`, so a new version arrives in Dependabot's
-pull request rather than on a day nothing changed. **A pull request's own upload reports only what
-its lines introduce**, and code scanning ignores the mark CodeQL puts on a suppressed finding, so
-each analysis is kept as CodeQL wrote it and judged by the job `code scanning passed`, which
-`tools/code_scanning.py` does the work of: it uploads a pull request's findings without the ones
-the code suppresses and everything else as it is, and fails on any finding nothing suppresses,
-anywhere in the code. **And no suppression merges unseen**: `tools/suppression_review.py` opens a
-review thread on every suppression a pull request adds, changes or removes, which the merge waits
-for, and deletes its own thread again once that suppression is no longer in the pull request,
-unless somebody answered in it or resolved it. It keeps one comment on the pull request listing
-what it suppresses anew and what it changes, and counting the rest by rule, and warns about a
-suppression under which CodeQL found nothing and a finding CodeQL suppressed that no comment
-accounts for. It fails only when it cannot write to the pull request, which is what a fork's pull
-request is given. **And the Security tab lists every suppression**: on `master` and the weekly run,
-`tools/dismissals.py` dismisses the alert of each finding the code suppresses, with the comment's
-reason, and opens again every one it dismissed that the code no longer suppresses, since GitHub
-leaves an alert dismissed after its finding is gone. **And the ruleset holds a merge to all of it**:
-it requires `code scanning passed`, every conversation resolved, and no new CodeQL alert at any
-severity, the last because the CodeQL check succeeds with a new warning and only the ruleset's
-threshold stops one, as `spikes/codeql-suppressions` measured. The PowerShell is left out, because
-CodeQL reads none.
+alert-suppression query, with no rule left out. The C# is compiled by `build.ps1 -Task Build`
+against the pinned KeePass, because CodeQL analyzes a compiled language from what the compiler sees,
+and without the build every call into KeePass resolves to nothing. The CodeQL that runs is what the
+pinned action ships, `tools: linked`, so a new version arrives in Dependabot's pull request rather
+than on a day nothing changed. **A pull request's own upload reports only what its lines
+introduce**, and code scanning ignores the mark CodeQL puts on a suppressed finding, so each
+analysis is kept as CodeQL wrote it and judged by the job `code scanning passed`, with the action
+`judge` of `mfrnd/suppression-review`: it uploads a pull request's findings without those the code
+suppresses and everything else as it is, and fails on any finding nothing suppresses, on any
+suppression under which CodeQL found nothing, but for a branch of a C# `#if`, and on any finding
+CodeQL took a comment to suppress that `judge` does not read as a suppression, anywhere in the code.
+**And no suppression merges unseen**: `suppressions.yml` runs the action `review` of
+`mfrnd/suppression-review`, which opens a review thread on every suppression a pull request adds,
+changes or removes, which the merge waits for, and deletes its own thread again once that
+suppression is no longer in the pull request, unless somebody answered in it or resolved it. It
+keeps one comment on the pull request listing them. It runs on `pull_request_target`, as the
+workflow is on `master` and with a token that may write, so a fork's pull request is reviewed as
+well, and **nothing of the pull request may ever be checked out or run there**. A fork's author may
+resolve the threads, so there the comment is what to read. It rests on settings `RELEASING.md`
+lists: a policy, without which GitHub blocks that event, and its check `suppressions reviewed` in
+the ruleset, without which a review that failed or never started holds no merge. **And the Security
+tab lists every suppression**: on `master` and the weekly run, `judge` dismisses the alert of each
+finding the code suppresses, with the comment's reason, also when that is reworded, and opens again
+every alert it dismissed that the code no longer suppresses, since GitHub leaves an alert dismissed
+after its finding is gone. **And the ruleset holds a merge to all of it**: it requires every
+conversation resolved, `code scanning passed` and no new CodeQL alert at any severity, the last
+because the CodeQL check succeeds with a new warning and only the ruleset's threshold stops the
+merge, as `spikes/codeql-suppressions` measured. The PowerShell is left out, because CodeQL reads
+none.
 
 ## Testing
 
@@ -1585,15 +1562,14 @@ the tools this branch carries.
 - **Python is checked the way the C# is.** `ruff`, `mypy --strict` and `pytest` with a coverage
   floor, all configured in the root `pyproject.toml`, all run by `build.ps1 -Task Client`, which
   `Test` runs. `uv` owns the environment and `uv.lock` is committed, so every machine gets the same
-  versions. The tools written in Python are held to the same checks and the same floor, with their
-  tests in `tests/tools`, and imported by those as the scripts they are.
+  versions.
 
-  **The lock pins what builds the client as well**, in a `build` group that nothing installs:
-  every workflow's setup-uv installs the uv it holds, through `version-file: uv.lock`, and
-  `build.ps1` and `release.yml` hold `uv build` to its hatchling by hash, so a release is built
-  with what the gate built with rather than with whatever was newest that day. Dependabot moves
-  both with the rest of the lock, `uv` included, each a week after its release. A machine of
-  somebody's own keeps its own uv, because nothing sets `required-version`.
+  **The lock pins what builds the client as well**, in a `build` group that nothing installs: every
+  setup-uv a workflow here names installs the uv it holds, through `version-file: uv.lock`, and
+  `build.ps1` and `release.yml` hold `uv build` to its hatchling by hash, so a release is built with
+  what the gate built with rather than with whatever was newest that day. Dependabot moves both with
+  the rest of the lock, `uv` included, each a week after its release. A machine of somebody's own
+  keeps its own uv, because nothing sets `required-version`.
 
   **`ruff check` is the gate and `ruff format` is not**, which is a decision rather than an
   omission: most of the Python files have never been through the formatter, and running it would
@@ -1610,16 +1586,14 @@ the tools this branch carries.
   `# codeql[py/rule-id] why` in Python, with a marker for each rule when two are found on one line,
   `// codeql[cs/one] codeql[cs/two] why`. `build.ps1 -Task Lint` refuses every other: a list in
   one bracket, a rule in another case, a marker after code, above a blank line or above another
-  comment, all of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
-  codes, which suppress more than they look like. `tools/suppressions.py` decides that as CodeQL
-  does: it finds the comments with tree-sitter's grammar of each language and applies CodeQL's own
-  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the CodeQL
-  version it names made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
-  `tokenize`, once both had been built: they found the same comments in every file of the
-  repository and agreed with CodeQL on every vector, and this one is a third of the size, needs no
-  build, and reads every branch of an `#if`, which covers whatever CodeQL reads across the two
-  configurations it builds. A file holding a marker that does not parse cleanly is refused, so a
-  grammar older than the code fails loudly rather than being read with a guess.
+  comment, most of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
+  codes, which suppress more than they look like. The `lint` of `suppression-review` decides that as
+  CodeQL does. It has a repository of its own, `mfrnd/suppression-review`, whose tests hold it to
+  what CodeQL itself answered. It finds the comments with tree-sitter's grammar of each language, in
+  every branch of an `#if`, which covers whatever CodeQL reads across the two configurations it
+  builds. A file that may hold a suppression and that the grammar cannot read for certain is refused
+  rather than read with a guess. Its README lists the C# known to cause that, a variable named
+  `with` among it.
 - **A call into Windows goes through one class on each side**: `Ui/NativeMethods` in the plugin and
   `Shared/TestNativeMethods` in the tests, built alike. The methods every caller uses come first,
   and below them a private class for each DLL holds its declarations, each called once, by the

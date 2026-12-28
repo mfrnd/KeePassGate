@@ -2,9 +2,9 @@
 # other pull request.
 #
 # **Two of the groups `dependabot.yml` makes may**: `prose-tools`, whatever it moves, and `actions`
-# when fetch-metadata names every update in it a minor or a patch version. `python` and
-# `libraries` wait for a person, as does any pull request Dependabot opens outside a group, a
-# security update among them.
+# when fetch-metadata names every update in it a minor or a patch version. `python`, `libraries`
+# and `suppression-review` wait for a person, as does any pull request Dependabot opens outside a
+# group, a security update among them.
 #
 # **Two kinds of action wait for a person even then.** One is an action only the release's
 # publishing jobs run, the jobs of `release.yml` that hold a write permission: a pull request

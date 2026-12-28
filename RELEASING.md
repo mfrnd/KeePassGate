@@ -68,6 +68,16 @@ fails at the step that needs it until it is done.
 11. **GitHub**, under Settings then General then Releases: **Enable release immutability**, once a
     [rehearsal](#a-rehearsal) has passed. A release published after that keeps its files and its
     tag. A release does not fail without it.
+12. **GitHub**, under Settings then Actions then Policies: an active policy for the workflow
+    `.github/workflows/suppressions.yml` alone, whose rule on events permits `pull_request_target`.
+    GitHub blocks that event without such a policy, and the review of a pull request's suppressions
+    then never starts, which shows on the Actions page and not on the pull request. A release does
+    not fail without it.
+13. **GitHub**, under Settings then Rules then Rulesets: `suppressions reviewed` from GitHub
+    Actions among the checks the ruleset on `master` requires, once that workflow has run, since
+    GitHub offers no check before. The ruleset waits for the threads a review opened, and a review
+    that failed, was canceled or never started opened none. Not in `release gate`: the workflow
+    runs on pull requests alone, so no commit on `master` has the check.
 
 ## A rehearsal
 
@@ -103,11 +113,6 @@ builds and checks everything and publishes nothing.
    Each filter names a single test or fixture, because a filter that joins two leaves the explicit
    ones out. Every run has to pass and to report a number of tests above zero, since a filter that
    matches nothing passes as well. A failure is fixed before the version is made.
-
-   Before the same releases, `cliVersion` in `src/defaults.json` of `github/codeql-action`, at the
-   commit `codeql.yml` pins, is compared with the version `tests/tools/SuppressionVectors.json`
-   names. Where it is newer, the file is regenerated as `TESTING.md` describes, in the next step's
-   pull request.
 
 2. **A pull request that makes the version**: `Version` in `Directory.Build.props`, which the
    build writes into the routing document as well, and the version's heading in `CHANGELOG.md`,

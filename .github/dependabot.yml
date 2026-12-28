@@ -26,9 +26,10 @@
 # wait as the whole of its review. An action reaches the release as well: an action merged this
 # way runs in the next release with that job's access, which is why only a minor or a patch
 # version merges itself, a week after its release, and why every action stays pinned by commit.
-# Some actions wait for a person even then, which that workflow's header lists with the reasons. The
-# plugin's libraries ship inside the release zip, and the lock holds what the client installs and
-# what builds the package PyPI is handed, so those wait for a person.
+# Some actions wait for a person even then, which that workflow's header lists with the reasons, and
+# those of `mfrnd/suppression-review` always do, in a group of their own below. The plugin's
+# libraries ship inside the release zip, and the lock holds what the client installs and what
+# builds the package PyPI is handed, so those wait for a person.
 #
 # **KeePass is not here.** It is downloaded and pinned by `keepass.version` and `keepass.sha256`,
 # which no ecosystem below reads, so `keepass-watch.yml` watches for a new release of it instead.
@@ -46,6 +47,13 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # Ahead of `actions`, because an update goes to the first group it matches. Only `actions` may
+      # merge itself, and these wait for a person: `suppressions.yml` runs as it is on `master`, so
+      # the pull request that moves its action does not run the new version, and while that action's
+      # version begins with 0, a minor version may change what it does. The actions they use
+      # themselves, `upload-sarif` among them, move with their releases.
+      suppression-review:
+        patterns: ['mfrnd/suppression-review*']
       actions:
         patterns: ['*']
 
