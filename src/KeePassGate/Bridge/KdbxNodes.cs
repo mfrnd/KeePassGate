@@ -79,9 +79,7 @@ namespace KeePassGate.Bridge
             return () => held;
         }
 
-        /// <summary>
-        /// What a refusal calls a node.
-        /// </summary>
+        /// <summary>The identifier by which a refusal names a node.</summary>
         /// <remarks>
         /// The UUID, never the name. A group is called "Banking" and an entry is called something
         /// worse, and both end up in a log that is meant to be readable by somebody who is not

@@ -101,7 +101,7 @@ namespace KeePassGate.Bridge
         /// store's, has nothing below it.
         /// </param>
         /// <remarks>
-        /// **Walked only where a version lets through, and only below the group.** Where no
+        /// **Walked only where a version lets through, and only below the group.** If no
         /// version of the rules lets a profile through, nothing is walked; otherwise the groups
         /// below the group are walked once, and a node's identifier is written as text only for
         /// a node that lets through and the groups above it up to the group. The group is climbed

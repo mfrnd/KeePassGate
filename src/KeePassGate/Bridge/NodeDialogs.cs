@@ -72,9 +72,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What the store holds for the dialog's node, what arrives at the node and the names the
-        /// database holds, from a reading let go at once, with the reason the tab takes no press
-        /// and the standing versions at the nodes below the node, `StoredRules.Below`.
+        /// Reads what the store holds for the dialog's node, what arrives at the node and the names
+        /// the database holds, and lets go of the reading at once. The answer carries the reason
+        /// the tab takes no press, and <paramref name="below"/> the standing versions at the nodes
+        /// below the node, `StoredRules.Below`.
         /// </summary>
         /// <remarks>
         /// **Read only wherever an OK could only be refused**, and that is known as the dialog
@@ -107,7 +108,10 @@ namespace KeePassGate.Bridge
             }
         }
 
-        /// <summary>Why a press on the tab could only be refused at OK, or null where it can be written.</summary>
+        /// <summary>
+        /// The reason a press on the tab could only be refused at OK, or null where it can be
+        /// written.
+        /// </summary>
         private string Unwritable(NodeDialog node, StoreReading reading)
         {
             var stored = node.Group != null
@@ -132,12 +136,15 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Where an OK on a dialog's tab writes: the plugin's store, through the writer, as a write
-        /// of the operator's own, composed over the reading the write is planned against.
+        /// Writes the rules into the plugin's store at an OK on a dialog's tab: through the writer,
+        /// as a write of the operator's own, composed over the reading the write is planned
+        /// against.
         /// </summary>
         private sealed class DialogRules : INodeRules
         {
-            /// <summary>How many characters of a node's identifier name the node in the log.</summary>
+            /// <summary>
+            /// The number of characters of a node's identifier that name the node in the log.
+            /// </summary>
             private const int NamedBy = 8;
 
             private readonly NodeDialog _node;
@@ -219,7 +226,7 @@ namespace KeePassGate.Bridge
                     return null;
                 }
 
-                // Where some changes were kept, a last line tells where the operator sees which:
+                // If some changes were kept, a last line tells where the operator sees which:
                 // no sentence names a profile.
                 var lines = new[] { written.Wrote ? GrantTab.NotAllKept : GrantTab.NoneKept }.Concat(reasons);
                 return string.Join(Environment.NewLine, written.Wrote ? lines.Concat(new[] { GrantTab.ShownAsKept }) : lines);
@@ -237,7 +244,7 @@ namespace KeePassGate.Bridge
                 return what + (change.Pressed ? " changed on the " + GateName.OnATab + " tab was not written: " : " was left as it was: ") + Why(change.Reason);
             }
 
-            /// <summary>Why a change was not written, for the log.</summary>
+            /// <summary>The reason a change was not written, for the log.</summary>
             private static string Why(RuleLeftReason reason)
             {
                 switch (reason)

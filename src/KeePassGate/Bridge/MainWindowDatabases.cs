@@ -21,8 +21,8 @@ namespace KeePassGate.Bridge
     ///
     /// **The path is what identifies a database across the transition**, not the `PwDatabase`.
     /// `PwDatabase.Close` clears the object, including its `IOConnectionInfo`, so by the time this
-    /// event arrives the database that closed can no longer say which file it was. The event
-    /// carries the path for exactly that reason.
+    /// event arrives the database that closed can no longer name its file. The event carries the
+    /// path for exactly that reason.
     ///
     /// **And a document that is already locked has been through that once already**, so its
     /// `FileClosingPre` carries nothing either. KeePass keeps what it was locked from on the
@@ -130,7 +130,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Remembers what is about to close, because the close itself may not be able to say.
+        /// Remembers the path of the database about to close, because the close itself may not
+        /// carry it.
         /// </summary>
         /// <remarks>
         /// **A close that follows a lock carries no path.** Measured on KeePass 2.61.1: after
@@ -155,11 +156,11 @@ namespace KeePassGate.Bridge
         /// taken away every time names that document and no other.
         ///
         /// **And it is announced**, because being the last moment a database can be read is worth
-        /// more than its path. What a lock answers with is built from what the gate last read, and
-        /// before this nothing read it between a connection and the lock: a Save As moved the path
-        /// under the entry, an authority created on the KPG tab had no entry at all, and one
-        /// deleted there still had one, so the lock that followed matched nothing or answered for
-        /// an authority that was gone.
+        /// more than its path. The answer given under a lock is built from what the gate last read,
+        /// and before this nothing read the database between a connection and the lock: a Save As
+        /// moved the path under the entry, an authority created on the KPG tab had no entry at all,
+        /// and one deleted there still had one, so the lock that followed matched nothing or
+        /// answered for an authority that was gone.
         /// </remarks>
         private void OnFileClosing(object sender, FileClosingEventArgs e)
         {
@@ -183,7 +184,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What file this database is, at the last moment anything can say.
+        /// The path of this database's file, at the last moment anything can name it.
         /// </summary>
         /// <remarks>
         /// Two places to look, because a lock has already cleared the first. `PwDatabase.Close`

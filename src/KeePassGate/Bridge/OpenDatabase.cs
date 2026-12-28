@@ -27,7 +27,7 @@ namespace KeePassGate.Bridge
         /// The same, and able to tell the host that the database has changed.
         /// </summary>
         /// <param name="changed">
-        /// Run after the database is marked, to let the host say so on screen. Optional, because
+        /// Run after the database is marked, to let the host show it on screen. Optional, because
         /// everything above this interface is testable without a window to repaint.
         /// </param>
         public OpenDatabase(PwDatabase database, Action changed)
@@ -37,8 +37,8 @@ namespace KeePassGate.Bridge
 
         /// <summary>The same, and able to write into the plugin's store through the writer.</summary>
         /// <param name="writer">
-        /// What every write into the store goes through, or null for a database the plugin only
-        /// reads: a write is then refused.
+        /// The writer every write into the store goes through, or null for a database the plugin
+        /// only reads: a write is then refused.
         /// </param>
         public OpenDatabase(PwDatabase database, Action changed, DatabaseWriter writer, IGateLog log)
             : this(database, changed, writer, log, null)
@@ -85,7 +85,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What KeePass calls this database: the name it was given, or the file it came from when
+        /// KeePass's name for this database: the name it was given, or the file it came from when
         /// it was given none. A screen naming a database by its fingerprint alone is asking the
         /// operator to recognize sixteen hexadecimal characters.
         /// </summary>
@@ -199,7 +199,10 @@ namespace KeePassGate.Bridge
             }
         }
 
-        /// <summary>What a number box's text reads as, held to its bounds and cut to a whole number, or null where it does not read.</summary>
+        /// <summary>
+        /// The number typed into a number box, held to the box's bounds and cut to a whole number,
+        /// or null where the text is not a number.
+        /// </summary>
         private static decimal? Typed(NumericUpDown box)
         {
             decimal typed;
@@ -220,8 +223,8 @@ namespace KeePassGate.Bridge
         /// looked exactly like one with nothing to save. An operator reading that window
         /// reasonably concludes the change is already on disk, and closes without saving.
         ///
-        /// This still does not save. What it does is stop the window from disagreeing with the
-        /// database behind it, which is what makes the notice on the tab worth reading.
+        /// This still does not save. It stops the window from disagreeing with the database behind
+        /// it, which is what makes the notice on the tab worth reading.
         /// </remarks>
         public void MarkModified()
         {
@@ -263,7 +266,9 @@ namespace KeePassGate.Bridge
                 : _writer.ByOperator(_database, () => _store.Write(acts));
         }
 
-        /// <summary>Why the writer refuses every write of the operator's in this session, or null.</summary>
+        /// <summary>
+        /// The reason the writer refuses every write of the operator's in this session, or null.
+        /// </summary>
         public string Unwritable
         {
             get { return _writer == null ? NoWriter : _writer.Unwritable; }
@@ -301,7 +306,9 @@ namespace KeePassGate.Bridge
         /// write into their stores through the writer.
         /// </summary>
         /// <param name="changed">Handed to every database found, so a change shows on screen.</param>
-        /// <param name="writer">What every write into a database's store goes through, or null.</param>
+        /// <param name="writer">
+        /// The writer every write into a database's store goes through, or null.
+        /// </param>
         public DialogDatabases(IGateLog log, Action changed, DatabaseWriter writer)
         {
             _log = log ?? NullGateLog.Instance;

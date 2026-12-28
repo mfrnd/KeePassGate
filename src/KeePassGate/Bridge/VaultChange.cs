@@ -3,7 +3,9 @@ using KeePassGate.Vault;
 
 namespace KeePassGate.Bridge
 {
-    /// <summary>What a change did, and how to put it back if it never reaches the disk.</summary>
+    /// <summary>
+    /// The result of a change, and how to put it back if it never reaches the disk.
+    /// </summary>
     /// <remarks>
     /// **The undo comes from the change itself**, because only the change knows it: the entry
     /// that was created, the string that was written over, the group a removal came out of. A
@@ -28,7 +30,7 @@ namespace KeePassGate.Bridge
             Changed = true;
         }
 
-        /// <summary>What the caller is told.</summary>
+        /// <summary>The outcome the caller is told.</summary>
         public VaultWrite Outcome { get; private set; }
 
         /// <summary>Puts the database back as it was, or null when nothing was changed.</summary>

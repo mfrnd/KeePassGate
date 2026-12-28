@@ -10,7 +10,7 @@ using KeePassGate.Ui;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// Which groups and entries have a KeePass dialog open on them right now.
+    /// Tracks the groups and entries that have a KeePass dialog open on them right now.
     /// </summary>
     /// <remarks>
     /// KeePass's group dialog copies a group's name, notes and other properties when it opens and
@@ -24,12 +24,12 @@ namespace KeePassGate.Bridge
     /// screen would be destroyed by that dialog's OK exactly as a group's name would, so the same
     /// refusal covers both, per node rather than wholesale.
     ///
-    /// **Three dialogs are about a group whose place in the tree is still being decided**, and a
-    /// node the dialog holds cannot say so. Add Entry and the TAN wizard fill a group on OK that
+    /// **Three dialogs are about a group whose place in the tree is still being decided**, which
+    /// the node a dialog holds cannot reveal. Add Entry and the TAN wizard fill a group on OK that
     /// they hold nothing of, which `BlockingRemoval` answers, and Add Group has put a group into
-    /// the tree that its Cancel takes back out, which `BlockingAdditions` answers. **The TAN
-    /// wizard is answered for its whole database as well**, because it adds those entries from
-    /// inside its own OK, which can be handled part way through a save of the plugin's own, and
+    /// the tree that its Cancel takes back out, which `BlockingAdditions` answers. **The TAN wizard
+    /// is answered for its whole database as well**, because it adds those entries from inside its
+    /// own OK, which can be handled part way through a save of the plugin's own, and
     /// `BlockingSaves` is that question. XML Replace merges from inside its OK the same way.
     ///
     /// **KeePass's attachment editor holds an attachment and not the entry it came from.** The main
@@ -44,7 +44,7 @@ namespace KeePassGate.Bridge
     /// choice, so a removal that makes a database its first bin while one is open is undone by that
     /// dialog's OK. `BlockingRecycleBin` is that question and nothing else asks it.
     ///
-    /// **KeePass's progress window is here for a different reason**: it holds nothing, and says
+    /// **KeePass's progress window is here for a different reason**: it holds nothing, and shows
     /// that KeePass is part way through an operation that pumps messages from inside the live tree.
     /// `Working` is that question, and the writer asks it beside KeePass's own two busy signals,
     /// because XML Replace raises neither of them while it merges into the database.
@@ -143,8 +143,8 @@ namespace KeePassGate.Bridge
         }.Concat(KeePassContract.MainFormLockDeadlineFields).ToArray();
 
         /// <summary>
-        /// Why nothing is written where the watch did not start, in the words the plugin's load
-        /// logs it in.
+        /// The reason nothing is written when the watch did not start, worded as the plugin's load
+        /// logs it.
         /// </summary>
         public const string NotWatched = "the dialogs or the lock of KeePass could not be watched";
 
@@ -220,7 +220,8 @@ namespace KeePassGate.Bridge
         /// </summary>
         /// <remarks>
         /// A name that cannot be looked up is counted as missing, since the question is whether a
-        /// dialog could arrive under it, and a lookup that failed cannot say that one would.
+        /// dialog could arrive under it, and a lookup that failed does not prove that a dialog
+        /// would.
         /// </remarks>
         internal static IReadOnlyList<string> Unrecognized(Assembly keePass, IEnumerable<string> names, IGateLog log)
         {
@@ -248,7 +249,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why nothing may be written to this group right now, or null when something may be.
+        /// The reason nothing may be written to this group right now, or null when something may.
         /// </summary>
         public string Blocking(PwGroup group)
         {
@@ -293,7 +294,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why this group cannot be taken out of the tree right now, or null when it can.
+        /// The reason this group cannot be taken out of the tree right now, or null when it can.
         /// </summary>
         /// <remarks>
         /// **A dialog that adds an entry is about a group it does not hold.** KeePass's Add Entry
@@ -347,7 +348,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why nothing may be saved to this database right now, or null when something may.
+        /// The reason nothing may be saved to this database right now, or null when something may.
         /// </summary>
         /// <remarks>
         /// **A dialog's OK can run inside the plugin's own save.** `MainForm.SaveDatabase` pumps
@@ -405,7 +406,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why nothing may be put into this group right now, or null when something may.
+        /// The reason nothing may be put into this group right now, or null when something may.
         /// </summary>
         /// <remarks>
         /// **Asked only of a group that is about to receive something**, and answered only by Add
@@ -458,8 +459,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why KeePass is showing its progress window for an operation of its own, or null when it
-        /// is not.
+        /// The reason to hold off while KeePass shows its progress window for an operation of its
+        /// own, or null when it shows none.
         /// </summary>
         /// <remarks>
         /// **The operation this is for is XML Replace**, under Tools then Database Tools. It
@@ -470,7 +471,7 @@ namespace KeePassGate.Bridge
         /// a list `ApplyDeletions` is enumerating, the merge throws, and KeePass shows a warning
         /// over a database the write's own save has already put on the disk half merged. KeePass
         /// neither blocks its own interaction for it nor raises the message count, so this window
-        /// is the only thing that says it is running.
+        /// is the only sign that it is running.
         ///
         /// **Any progress window, not only that one's**, because the window does not name what it
         /// is reporting on. An import or a synchronize shown in KeePass's status dialog blocks
@@ -507,7 +508,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why this database cannot be given its first recycle bin right now, or null when it can.
+        /// The reason this database cannot be given its first recycle bin right now, or null when
+        /// it can.
         /// </summary>
         /// <remarks>
         /// **Asked only where a bin would have to be made.** KeePass's database settings dialog
@@ -560,7 +562,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why an entry cannot be written right now, or null when it can.
+        /// The reason an entry cannot be written right now, or null when it can.
         /// </summary>
         /// <remarks>
         /// The entry dialog hands its own copy of the entry's strings to its tabs and writes that
@@ -803,7 +805,7 @@ namespace KeePassGate.Bridge
                 // thread KeePass raised its own event on, with nothing around it, from inside the
                 // dialog that is loading. An exception that escapes here stops that dialog part
                 // way and then reaches WinForms' own error dialog, which offers to quit KeePass.
-                // What it caught is reported as an incident rather than as a log line.
+                // The exception it caught is reported as an incident rather than as a log line.
                 lock (_lock)
                 {
                     _unnoted.Add(form);
@@ -979,8 +981,8 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// The entry behind such a dialog is a synthetic one it built by merging the selection, so
         /// it is reference-equal to none of the real entries and matching on it answers "nothing is
-        /// open" for every one of them. What OK writes back is applied to the whole selection, and
-        /// a key the merged copy does not carry is deleted from all of them, so a field written
+        /// open" for every one of them. The copy OK writes back is applied to the whole selection,
+        /// and a key the merged copy does not carry is deleted from all of them, so a field written
         /// underneath is destroyed across every selected entry at once.
         ///
         /// A dialog whose merged context cannot be looked for is taken to be one, which refuses

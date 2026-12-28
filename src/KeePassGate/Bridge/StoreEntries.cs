@@ -333,9 +333,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why a write asks the entries of its reading what a walk of the tree at its steps would
-        /// answer otherwise, or null where it does not, `TreeEntries.Unsound`: its additions, its
-        /// deletions, the records it sets back and the records it protects again.
+        /// The reason the entries of a write's reading cannot stand in for a walk of the tree at
+        /// each of its steps, or null where they can, `TreeEntries.Unsound`. It is asked of the
+        /// write's additions, its deletions, the records it sets back and the records it protects
+        /// again.
         /// </summary>
         internal static string Unsound(TreeEntries tree, StoreWrite write)
         {

@@ -34,9 +34,9 @@ namespace KeePassGate.Bridge
     /// exported and nothing of the plugin's store, and the exporter pumps, so a read served there
     /// would find a database without an authority.
     ///
-    /// **What it cannot see.** A merge running on another thread, which none of KeePass's own
-    /// does. And a merge that ended early: Cancel on XML Replace's progress window stops the
-    /// method part way, and what it leaves, partly merged, is from then on simply the database.
+    /// **It cannot see two kinds of merge.** One runs on another thread, which none of KeePass's
+    /// own does. The other ended early: Cancel on XML Replace's progress window stops the method
+    /// part way, and what it leaves, partly merged, is from then on simply the database.
     /// </remarks>
     public static class MergeWatch
     {

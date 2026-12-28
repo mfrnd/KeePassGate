@@ -31,8 +31,8 @@ namespace KeePassGate.Bridge
     /// is between two attachments: in the open, or protected.
     ///
     /// **A value kept as a string is that string.** It is handed out as it is, whole and in a
-    /// single piece, with nothing copied here. What writes it into an answer takes it a step
-    /// at a time, `JsonWriter.TextInPieces`.
+    /// single piece, with nothing copied here. The writer that puts it into an answer takes it a
+    /// step at a time, `JsonWriter.TextInPieces`.
     ///
     /// **A value kept as bytes is decrypted and decoded a piece at a time.** The bytes are read
     /// as an attachment's are, `StoredBinaries`, 48 KiB at a time from a copy of each piece,
@@ -44,33 +44,31 @@ namespace KeePassGate.Bridge
     /// is overwritten. A title or an address a listing shows is joined into a single string,
     /// <see cref="Read(ProtectedString)"/>.
     ///
-    /// **Where that cannot be done, KeePass reads**, as it does for an attachment. On a
-    /// KeePass that keeps a value otherwise, checked once and logged as the plugin loads,
-    /// <see cref="WhyNotInPlace"/>, a value that is not protected is read with `ReadString`,
-    /// which hands back the string KeePass keeps, and a protected value with `ReadUtf8`, a
-    /// copy of the whole value that is decoded and overwritten. And the bytes of a value kept
-    /// through another cipher than Windows', or on a KeePass or a Windows where no protected
-    /// attachment is read in place, are read through KeePass by the reader underneath, a copy
-    /// of the whole, `StoredBinaries`. `KeePassContractTests` pins the two fields and what
-    /// KeePass keeps in each.
+    /// **If that cannot be done, KeePass reads**, as it does for an attachment. On a KeePass that
+    /// keeps a value otherwise, checked once and logged as the plugin loads,
+    /// <see cref="WhyNotInPlace"/>, a value that is not protected is read with `ReadString`, which
+    /// hands back the string KeePass keeps, and a protected value with `ReadUtf8`, a copy of the
+    /// whole value that is decoded and overwritten. And the bytes of a value kept through another
+    /// cipher than Windows', or on a KeePass or a Windows where no protected attachment is read in
+    /// place, are read through KeePass by the reader underneath, a copy of the whole,
+    /// `StoredBinaries`. `KeePassContractTests` pins the two fields and what KeePass keeps in each.
     ///
     /// **A value written is handed to KeePass as bytes**, since a `ProtectedString` made from
     /// a string keeps that string, whatever its flag, and a `ProtectedString` made from bytes
     /// with the flag set encrypts a copy of them.
     ///
-    /// **What this keeps and what it does not.** KeePass's protection is of memory that leaves
-    /// the process, a crash dump or the page file, and what this keeps is that the gate does
-    /// not undo it for a value KeePass has not itself decoded. A piece of a value that is
-    /// served is a string in this process until the runtime reuses its memory, and so is the
-    /// answer it is written into: neither can be overwritten. Nothing here is a control
-    /// against code running as the user, which `AGENTS.md` concedes.
+    /// **This keeps a part of KeePass's protection.** KeePass's protection is of memory that leaves
+    /// the process, a crash dump or the page file. The gate does not undo it for a value KeePass
+    /// has not itself decoded, and that is the part kept. A piece of a value that is served is a
+    /// string in this process until the runtime reuses its memory, and so is the answer it is
+    /// written into: neither can be overwritten. Nothing here is a control against code running as
+    /// the user, which `AGENTS.md` concedes.
     /// </remarks>
     internal static class StoredStrings
     {
         /// <summary>
-        /// How many bytes of a value kept as bytes are decoded at a time. The text of a step
-        /// and the string made of it are each under the size the runtime keeps apart for
-        /// large objects.
+        /// The number of bytes decoded at a time from a value kept as bytes. The text of a step and
+        /// the string made of it are each under the size the runtime keeps apart for large objects.
         /// </summary>
         public const int Step = 16 * 1024;
 
@@ -183,8 +181,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Where KeePass keeps a value at this moment: the string or the bytes, never both, or
-        /// false on a KeePass that keeps a value otherwise.
+        /// Finds the string or the bytes KeePass keeps a value in at this moment, never both. False
+        /// on a KeePass that keeps a value otherwise.
         /// </summary>
         /// <remarks>
         /// The bytes are asked for ahead of the string. KeePass's own `ReadString` moves a
@@ -248,7 +246,7 @@ namespace KeePassGate.Bridge
                     }
                 });
 
-                // What a sequence cut short at the very end decodes to.
+                // The text a sequence cut short at the very end decodes to.
                 var last = decoder.GetChars(Array.Empty<byte>(), 0, 0, text, 0, true);
                 if (last > 0)
                 {
@@ -265,8 +263,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why no value is read where KeePass keeps it, or null where KeePass keeps a value as
-        /// it was measured.
+        /// The reason no value is read in place, or null where KeePass keeps a value as it was
+        /// measured.
         /// </summary>
         /// <remarks>
         /// Asked as the plugin loads, `KeePassGateExt`, which logs what it is answered, so
@@ -301,8 +299,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What this reads of a `ProtectedString`, found once, with what is missing where
-        /// nothing can be read in place.
+        /// The fields of a `ProtectedString` that are read here, found once, with what is missing
+        /// where nothing can be read in place.
         /// </summary>
         private sealed class Layout
         {

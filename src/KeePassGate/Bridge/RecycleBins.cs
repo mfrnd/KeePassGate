@@ -52,8 +52,8 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// Makes the recycle bin under this identifier at the end of the root, as KeePass's own
-        /// first delete makes it, and names it as the database's bin; answering how to take both
-        /// back.
+        /// first delete makes it, and names it as the database's bin; <paramref name="unmake"/>
+        /// takes both back.
         /// </summary>
         /// <remarks>
         /// **`RecycleBinChanged` is left alone**, as KeePass's own first delete leaves it. A merge

@@ -12,7 +12,7 @@ using KeePassLib.Utility;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// What a group or an entry holds, condensed into the tag a request can name it by.
+    /// Condenses the content of a group or an entry into the tag a request can name it by.
     /// </summary>
     /// <remarks>
     /// **The tag is the content, not a clock.** KeePass keeps no version counter, and its
@@ -49,21 +49,20 @@ namespace KeePassGate.Bridge
     /// reverses the rule that a tag covered the whole entry and was handed only to a caller
     /// whose one rule read all of it, the operator's ruling of 2026-11-10.
     ///
-    /// **What the entry's own routes serve its caller, as they serve it, and nothing a caller
-    /// may not read.** A protected title or URL a listing of entries shows a caller is in its
-    /// view of the entry, so a read serves it and the tag covers it. A caller holding `read`
-    /// with `attachments` and no `list` has every attachment in its tag, since it reads any of
-    /// them by name though no route lists them to it, `API.md` §410. An
-    /// entry's tag covers its identifier, the group it is in, when it was created and last
-    /// changed, every string with its name, whether it is served as protected and, where its
-    /// caller may read it, its value, every attachment with its name and its size where its
-    /// caller may list attachments and with its bytes where its caller may read them, and when
-    /// it expires; a group's covers its identifier, the group it
-    /// is in, its name, its notes and its two times. The identifier is there so that two nodes
-    /// holding the same never share a tag, which would tell a client they do. A time enters as the
-    /// wire writes it, to the second, because a file reopened keeps no more than that: a fraction
-    /// in the tag changed every tag across a reload for nothing anybody wrote. A rule is left out,
-    /// since no route serves one.
+    /// **The tag covers what the entry's own routes serve its caller, as they serve it, and nothing
+    /// a caller may not read.** A protected title or URL a listing of entries shows a caller is in
+    /// its view of the entry, so a read serves it and the tag covers it. A caller holding `read`
+    /// with `attachments` and no `list` has every attachment in its tag, since it reads any of them
+    /// by name though no route lists them to it, `API.md` §410. An entry's tag covers its
+    /// identifier, the group it is in, when it was created and last changed, every string with its
+    /// name, whether it is served as protected and, where its caller may read it, its value, every
+    /// attachment with its name and its size where its caller may list attachments and with its
+    /// bytes where its caller may read them, and when it expires; a group's covers its identifier,
+    /// the group it is in, its name, its notes and its two times. The identifier is there so that
+    /// two nodes holding the same never share a tag, which would tell a client they do. A time
+    /// enters as the wire writes it, to the second, because a file reopened keeps no more than
+    /// that: a fraction in the tag changed every tag across a reload for nothing anybody wrote. A
+    /// rule is left out, since no route serves one.
     ///
     /// **An entry's tag is taken of the view the routes answer from**, a
     /// <see cref="VaultEntryView"/>, and never of the entry itself, so the tag and the answer are
@@ -145,10 +144,15 @@ namespace KeePassGate.Bridge
     /// </remarks>
     public sealed class NodeTags
     {
-        /// <summary>How many bytes of the HMAC a tag carries: 128 bits, written as 32 hex digits.</summary>
+        /// <summary>
+        /// The number of bytes of the HMAC a tag carries: 128 bits, written as 32 hex digits.
+        /// </summary>
         private const int Width = 16;
 
-        /// <summary>What the key is derived under, so that it is this key and no other the same bytes could make.</summary>
+        /// <summary>
+        /// The label the key is derived under, which sets it apart from any other key the same
+        /// bytes could make.
+        /// </summary>
         private const string Purpose = "KeePassGate node tags";
 
         private static readonly ConditionalWeakTable<ProtectedBinary, Lazy<KeptDigest>> Digests =
@@ -279,11 +283,11 @@ namespace KeePassGate.Bridge
                     }
                 }
 
-                // What the view holds of the attachments and no mark for how far the sight
+                // The tag takes the attachments the view holds and no mark for how far the sight
                 // reaches: a view holding no attachment is tagged alike whether its caller's rule
-                // reaches attachments or the entry has none, since neither caller is shown any.
-                // A rule widened over an entry where nothing new comes into sight therefore moves
-                // no tag, and a `412` is never the answer to a change nobody could see.
+                // reaches attachments or the entry has none, since neither caller is shown any. A
+                // rule widened over an entry where nothing new comes into sight therefore moves no
+                // tag, and a `412` is never the answer to a change nobody could see.
                 var held = view.Attachments ?? Array.Empty<VaultViewAttachment>();
 
                 foreach (var attachment in held.OrderBy(attachment => attachment.Name, StringComparer.Ordinal))
@@ -321,12 +325,12 @@ namespace KeePassGate.Bridge
         /// attachment, as a copy for the caller to overwrite.
         /// </summary>
         /// <remarks>
-        /// What a view's attachment answers its digest with. Kept against the object, for the
+        /// The digest that a view's attachment hands out. It is kept against the object, for the
         /// reasons the class gives: the bytes behind a `ProtectedBinary` never change, and a
         /// failure is never kept. Kept and handed out as a string's digest is,
-        /// <see cref="DigestOf(ProtectedString)"/>: encrypted where KeePass keeps the
-        /// attachment encrypted, and as a copy either way, so that both digests are the
-        /// caller's to overwrite and neither is the kept array itself.
+        /// <see cref="DigestOf(ProtectedString)"/>: encrypted where KeePass keeps the attachment
+        /// encrypted, and as a copy either way, so that both digests are the caller's to overwrite
+        /// and neither is the kept array itself.
         /// </remarks>
         internal static byte[] DigestOf(ProtectedBinary binary)
         {
@@ -338,12 +342,12 @@ namespace KeePassGate.Bridge
         /// KeePass keeps the string, as a copy for the caller to overwrite.
         /// </summary>
         /// <remarks>
-        /// What a view's string answers its digest with. Kept against the object, for the
-        /// reasons the class gives: KeePass replaces a `ProtectedString` and never changes it,
-        /// and a failure is never kept. The digest of a protected value is kept as KeePass
-        /// keeps the value, so what is handed out is decrypted for the caller and is the
-        /// caller's to overwrite; the digest of a value held in the open is copied, so that the
-        /// caller overwriting it leaves the kept digest whole.
+        /// The digest that a view's string hands out. It is kept against the object, for the
+        /// reasons the class gives: KeePass replaces a `ProtectedString` and never changes it, and
+        /// a failure is never kept. The digest of a protected value is kept as KeePass keeps the
+        /// value, so what is handed out is decrypted for the caller and is the caller's to
+        /// overwrite; the digest of a value held in the open is copied, so that the caller
+        /// overwriting it leaves the kept digest whole.
         /// </remarks>
         internal static byte[] DigestOf(ProtectedString value)
         {
@@ -732,7 +736,7 @@ namespace KeePassGate.Bridge
         /// </remarks>
         internal sealed class Pieces : IDisposable
         {
-            /// <summary>How many characters of a value are encoded at a time.</summary>
+            /// <summary>The number of characters of a value encoded at a time.</summary>
             public const int Characters = 16 * 1024;
 
             private char[] _text;

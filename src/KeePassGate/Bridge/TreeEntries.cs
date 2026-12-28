@@ -97,12 +97,12 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why a write with these records asks of this map what a walk of the tree at its steps
-        /// would answer otherwise, or null where it does not: a record added under an identifier
-        /// an entry of the tree holds, a record deleted, set back or protected again that the
-        /// write adds, or a record set back or protected again that the write deletes. A walk
-        /// after the additions would find what they added, and a walk after the deletions would
-        /// not find what they deleted; this map finds neither.
+        /// The reason this map cannot stand in for a walk of the tree at each step of a write with
+        /// these records, or null where it can. It cannot for a record added under an identifier an
+        /// entry of the tree holds, a record deleted, set back or protected again that the write
+        /// adds, or a record set back or protected again that the write deletes. A walk after the
+        /// additions would find what they added, and a walk after the deletions would not find what
+        /// they deleted; this map finds neither.
         /// </summary>
         /// <param name="added">The identifiers of the records the write adds, as lowercase hexadecimal.</param>
         /// <param name="deleted">The identifiers of the records it deletes.</param>

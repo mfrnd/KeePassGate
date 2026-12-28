@@ -54,7 +54,7 @@ namespace KeePassGate.Bridge
         private int _updates;
 
         /// <summary>A save made through KeePass's main window.</summary>
-        /// <param name="window">Whose events report on the save.</param>
+        /// <param name="window">The window whose events report on the save.</param>
         /// <param name="save">Saves a database through that window.</param>
         public OwnSave(MainForm window, Action<PwDatabase> save)
         {
