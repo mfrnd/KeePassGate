@@ -7,12 +7,12 @@ namespace KeePassGate.Tests.Fakes
 {
     /// <summary>
     /// A stream that keeps every write it is handed as a write of its own, so a test can tell
-    /// how what was written was cut up on the way down, and can make a chosen write fail.
+    /// how the content was cut up on the way down, and can make a chosen write fail.
     /// </summary>
     /// <remarks>
-    /// What is underneath the gate's answers turns each write into a TLS record, so how many
-    /// writes a chunk takes and how long each of them is are things a test has to see, and a
-    /// `MemoryStream` runs them together.
+    /// The stream underneath the gate's answers turns each write into a TLS record, so a test has
+    /// to see how many writes a chunk takes and how long each of them is. A `MemoryStream` runs
+    /// them together.
     /// </remarks>
     internal sealed class RecordingStream : Stream
     {
@@ -30,7 +30,7 @@ namespace KeePassGate.Tests.Fakes
             get { return _writes.SelectMany(write => write).ToArray(); }
         }
 
-        /// <summary>How many times it was asked to flush.</summary>
+        /// <summary>The number of times the stream was asked to flush.</summary>
         public int Flushes { get; private set; }
 
         /// <summary>

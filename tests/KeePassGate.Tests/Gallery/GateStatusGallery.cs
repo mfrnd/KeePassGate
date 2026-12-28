@@ -10,10 +10,10 @@ namespace KeePassGate.Tests.Gallery
     /// </summary>
     /// <remarks>
     /// The one window here that is about the plugin rather than about a database, and the only one
-    /// an operator opens when nothing is unlocked. It sizes itself to what it has to say, so what
-    /// varies is how many bands it grows: a gate that is not listening says one more thing than one
-    /// that is, incidents are a row that is usually not there, and what OK last did is a line that
-    /// starts empty.
+    /// an operator opens when nothing is unlocked. It sizes itself to its content, so the number of
+    /// its bands varies: a gate that is not listening has one more thing to report than a gate that
+    /// is, incidents are a row that is usually not there, and the result of the last OK is a line
+    /// that starts empty.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -35,7 +35,7 @@ namespace KeePassGate.Tests.Gallery
 
             // Not serving, with the reason. This is the picture that has to carry the most: what
             // went wrong, that only a restart changes it, and that every setting on the window
-            // still does what it says.
+            // still works.
             Shoot("status-03-refused-the-port", Refused("127.0.0.1:51100 could not be taken: "
                 + "Only one usage of each socket address is normally permitted"), null);
 
@@ -43,7 +43,7 @@ namespace KeePassGate.Tests.Gallery
             // there the rest of the time, so this is the only picture that shows it.
             Shoot("status-04-incidents", Gate(true, 51100), Incidents(3));
 
-            // What OK says once it has been pressed and the port was taken.
+            // The line OK leaves once it has been pressed and the port was taken.
             Shoot("status-05-after-ok", Gate(true, 51100), null, window => window.Keep());
 
             // And once it has been pressed with a port nothing will accept. The line under the
@@ -102,7 +102,7 @@ namespace KeePassGate.Tests.Gallery
             return incidents;
         }
 
-        /// <summary>A gate that says what a picture needs it to say, and listens to nothing.</summary>
+        /// <summary>A gate that reports what a picture needs, and listens to nothing.</summary>
         private sealed class FixedGate : IGateStatus
         {
             public FixedGate(bool listening, int port)

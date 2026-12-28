@@ -9,22 +9,22 @@ namespace KeePassGate.Testing
     /// them is the same picture every time.
     /// </summary>
     /// <remarks>
-    /// **Why written down.** The plugin signs with ECDSA, which picks a random k, so minting the
-    /// same certificate twice gives different bytes and a different fingerprint. A fingerprint that
-    /// does not move therefore means bytes that do not move, and bytes that do not move have to be
-    /// kept somewhere. These are them.
+    /// **Written down, because minting changes the bytes.** The plugin signs with ECDSA, which
+    /// picks a random k, so minting the same certificate twice gives different bytes and a
+    /// different fingerprint. A fingerprint that does not move therefore means bytes that do not
+    /// move, and bytes that do not move have to be kept somewhere. These are them.
     ///
     /// `ThrowawayKeePass` writes them into the file the pictures are taken of, and
     /// `SeededAuthorityTests` keeps watch on their dates. A client record nearing its end is
     /// issued again under this authority, so that the authority's own fingerprint stays.
     ///
-    /// **No `.kdbx` is committed.** What is here is an authority's three parts, which the plugin
+    /// **No `.kdbx` is committed.** This file holds an authority's three parts, which the plugin
     /// writes as one record in its store, and one client's certificate with what its admission
-    /// holds, which the plugin writes as another. A database that holds them is crafted when a
-    /// test runs, and nothing binary goes into the repository. The tests that only need an
-    /// authority mint a fresh one per run, because what they assert is that a request is answered
-    /// rather than what a fingerprint reads; these are for the ones that need the same bytes every
-    /// time, a picture.
+    /// holds, which the plugin writes as another. A database that holds them is crafted when a test
+    /// runs, and nothing binary goes into the repository. The tests that only need an authority
+    /// mint a fresh one per run, because what they assert is that a request is answered rather than
+    /// what a fingerprint reads; these are for the ones that need the same bytes every time, a
+    /// picture.
     ///
     /// **This is a throwaway authority over a database of invented content.** Its private key is
     /// here in the open on purpose, the way `ThrowawayKeePass.DatabasePassword` is: it guards

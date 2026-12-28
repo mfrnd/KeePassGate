@@ -13,11 +13,12 @@ namespace KeePassGate.Tests.Gallery
     /// Renders one surface in one state and writes it out, for somebody to look at.
     /// </summary>
     /// <remarks>
-    /// **These pictures are not assertions and nothing compares them to anything.** What they are
-    /// for is the class of defect no assertion in this repository has ever caught: a label wrapping
-    /// one word early, a column padded out around a heading, a list that has quietly grown a scroll
-    /// bar, a warning band that costs a line when it has nothing to say. Every one of those was
-    /// found by looking at a screenshot, and every one of them was invisible from the code.
+    /// **These pictures are not assertions and nothing compares them to anything.** They are for
+    /// the class of defect no assertion in this repository has ever caught: a label wrapping one
+    /// word early, a column padded out around a heading, a list that has quietly grown a scroll
+    /// bar, a warning band that costs a line when there is nothing to warn about. Every one of
+    /// those was found by looking at a screenshot, and every one of them was invisible from the
+    /// code.
     ///
     /// So the gallery screenshots each surface at its own logic boundaries: the states where the
     /// layout is a different shape rather than the same shape with different words in it. Empty and
@@ -82,12 +83,12 @@ namespace KeePassGate.Tests.Gallery
         private static string _directory;
 
         /// <summary>
-        /// Where the pictures go: `KPG_GALLERY_DIR`, or `.gallery` beside the solution.
+        /// The directory the pictures go to: `KPG_GALLERY_DIR`, or `.gallery` beside the solution.
         /// </summary>
         /// <remarks>
         /// Emptied once per run rather than per fixture, so a picture that stops being taken stops
         /// being there. A directory of images from three different runs is worse than no directory,
-        /// because nothing on it says which is which.
+        /// because nothing in it tells the runs apart.
         /// </remarks>
         public static string Directory
         {
@@ -107,8 +108,8 @@ namespace KeePassGate.Tests.Gallery
 
         /// <summary>Renders a control at a size and writes it out under this name.</summary>
         /// <param name="shown">
-        /// What to do to the control once it is shown and laid out, before it is drawn, such as
-        /// scrolling a table, or null for nothing.
+        /// An action on the control once it is shown and laid out, before it is drawn, such as
+        /// scrolling a table, or null for none.
         /// </param>
         public static void Shot(Control control, Size size, string name, Action shown = null)
         {
@@ -154,9 +155,9 @@ namespace KeePassGate.Tests.Gallery
                     Settle();
 
                     // The whole window, frame and caption included, rather than the client area
-                    // inside it. What is under review is a surface that lives in a window, and a
-                    // rectangle cut out of one is read as though it had the room right up to its
-                    // own edge: the border and the caption are what say where the room stops.
+                    // inside it. The surface under review lives in a window, and a rectangle cut
+                    // out of a window is read as though it had the room right up to its own edge:
+                    // the border and the caption show where the room stops.
                     using (var bitmap = Paint(host, host.Size))
                     {
                         Write(bitmap, name);
@@ -247,13 +248,13 @@ namespace KeePassGate.Tests.Gallery
         /// No flags, which asks the window to paint itself and its children.
         /// </summary>
         /// <remarks>
-        /// **`PW_RENDERFULLCONTENT` was measured here and is worse.** Two renders what the desktop
-        /// composited rather than what the window paints, and on this dialog that lost the Approve
-        /// button altogether, leaving white where it had been, and restyled the caption into
-        /// something no operator running this would see. It did not fix the one thing it was tried
-        /// for either.
+        /// **`PW_RENDERFULLCONTENT` was measured here and is worse.** That flag, 2, renders what
+        /// the desktop composited rather than what the window paints, and on this dialog that lost
+        /// the Approve button altogether, leaving white where it had been, and restyled the caption
+        /// into something no operator running this would see. It did not fix the one thing it was
+        /// tried for either.
         ///
-        /// **What neither renders is a themed scroll bar.** A list that needs one draws it on its
+        /// **Neither renders a themed scroll bar.** A list that needs one draws it on its
         /// non-client area through the theme, and a window asked to paint itself does not repeat
         /// that, so the bar arrives as a pale strip with no thumb and no arrows and reads as
         /// disabled. The control underneath is not: the profile list, asked, has a real
@@ -275,8 +276,8 @@ namespace KeePassGate.Tests.Gallery
         /// <remarks>
         /// **A window rather than a bare rectangle.** These pictures used to be of a frameless
         /// form, which is a crop with no edge in it: a page that is running out of room looks the
-        /// same as one that has room to spare, because there is nothing in the picture to say where
-        /// the room ends. A border and a caption say it.
+        /// same as one that has room to spare, because nothing in the picture shows where the room
+        /// ends. A border and a caption show it.
         ///
         /// **`ClientSize` rather than `Size`**, so the inside stays exactly the room KeePass gives
         /// the page and the frame is added around it. Sizing the window instead would take the
@@ -284,15 +285,15 @@ namespace KeePassGate.Tests.Gallery
         /// narrower than the one an operator gets.
         ///
         /// The caption is the picture's own name. It is not KeePass's caption and does not pretend
-        /// to be: what it buys is that a reviewer with a dozen of these open can tell which is
-        /// which without reading the file name off the title bar of the viewer.
+        /// to be: it lets a reviewer with a dozen of these open tell which is which without reading
+        /// the file name off the title bar of the viewer.
         /// </remarks>
         private static Form OffScreen(Size client, string name)
         {
             return new Form
             {
                 // Fixed, because nothing here is resized and a sizing border is four pixels of
-                // grab handle around every picture that says nothing about the page inside it.
+                // grab handle around every picture that shows nothing about the page inside it.
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 Text = name,
                 MinimizeBox = false,

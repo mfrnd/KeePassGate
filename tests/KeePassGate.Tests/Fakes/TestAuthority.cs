@@ -100,7 +100,9 @@ namespace KeePassGate.Tests.Fakes
             get { return CertificateDigest.Of(_authority); }
         }
 
-        /// <summary>What a screen would call it. Invented, like everything else here.</summary>
+        /// <summary>
+        /// The name a screen would show for the database. Invented, like everything else here.
+        /// </summary>
         public string DatabaseName { get; set; }
 
         /// <summary>
@@ -219,10 +221,11 @@ namespace KeePassGate.Tests.Fakes
         public Exception AskedThrows { get; set; }
 
         /// <summary>
-        /// What this fake's store holds of the profiles a pairing asks for, read from a single
-        /// reading with the store key as the real target reads it, where the store serves this
-        /// authority, and the word the write answers otherwise, judged as the real target judges
-        /// it. Throws as the real target does where the database has gone, <see cref="Shut"/>.
+        /// Reads, from a single reading with the store key as the real target does, what this
+        /// fake's store holds of the profiles a pairing asks for. If the store does not serve this
+        /// authority, returns the word the write answers instead. The store is judged as the real
+        /// target judges it. Throws as the real target does when the database has gone,
+        /// <see cref="Shut"/>.
         /// </summary>
         public AskedProfiles Asked(IReadOnlyCollection<string> profiles)
         {
@@ -336,7 +339,7 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>Set to have the write throw rather than answer, which must not reach the client.</summary>
         public Exception AdmitThrows { get; set; }
 
-        /// <summary>What the last pairing wrote, so a test can look at it.</summary>
+        /// <summary>The record the last pairing wrote, so a test can look at it.</summary>
         public AdmissionRecord Admitted { get; private set; }
 
         /// <summary>
@@ -359,8 +362,8 @@ namespace KeePassGate.Tests.Fakes
         public bool Retired { get; set; }
 
         /// <summary>
-        /// What a write's condition is held to: the admissions and the profile names of this fake's
-        /// store, read in the write's turn.
+        /// The store data a write's condition is checked against: the admissions and the profile
+        /// names of this fake's store, read in the write's turn.
         /// </summary>
         private sealed class ConditionGround : IWriteGround
         {
@@ -749,7 +752,7 @@ namespace KeePassGate.Tests.Fakes
             return IssueClient(subject, Lifetime.Unasked, profiles);
         }
 
-        /// <summary>The same, lasting as long as the caller says.</summary>
+        /// <summary>The same, lasting as long as the caller asks.</summary>
         public X509Certificate2 IssueClient(string subject, TimeSpan lifetime, params string[] profiles)
         {
             // The test client is an SslStream, which will not present a certificate whose key is
@@ -779,10 +782,10 @@ namespace KeePassGate.Tests.Fakes
         }
 
         /// <summary>
-        /// How many references are out, so a test can see one that was never given back.
+        /// The number of references out, so a test can see a reference that was never given back.
         /// </summary>
         /// <remarks>
-        /// The fixture holds the first, so this reads one when nothing else is holding it. A
+        /// The fixture holds the first, so this is 1 when nothing else holds the authority. A
         /// reference the resolver keeps and never hands out is invisible in every other way: the
         /// connection is refused, nothing throws, and the material simply stays in memory.
         /// </remarks>

@@ -11,10 +11,10 @@ namespace KeePassGate.Tests.Fakes
     /// A tree of nodes known by their identifiers, and no database anywhere.
     /// </summary>
     /// <remarks>
-    /// What the profiles page counts over. A rule is a version in the plugin's store, named by its
-    /// node's identifier, and counting them needs no password manager to exist, so the interesting
-    /// cases are three lines, with no temporary `.kdbx`. `DatabaseNodesTests` is where the same
-    /// walk meets the real thing.
+    /// Stands in for the nodes the profiles page counts over. A rule is a version in the plugin's
+    /// store, named by its node's identifier, and counting them needs no password manager to exist,
+    /// so the interesting cases are three lines, with no temporary `.kdbx`. `DatabaseNodesTests` is
+    /// where the same walk meets the real thing.
     /// </remarks>
     public sealed class TestRuledNodes : IRuledNodes
     {
@@ -26,7 +26,7 @@ namespace KeePassGate.Tests.Fakes
             _nodes = new List<TestRuledNode>(nodes);
         }
 
-        /// <summary>How many times the tree has been walked.</summary>
+        /// <summary>The number of times the tree has been walked.</summary>
         public int Walks { get; private set; }
 
         public IEnumerable<IRuledNode> All(StoreReading reading)

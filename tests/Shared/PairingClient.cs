@@ -14,7 +14,7 @@ using KeePassGate.Transport;
 
 namespace KeePassGate.Testing
 {
-    /// <summary>What came back from one pairing call.</summary>
+    /// <summary>The reply to one pairing call.</summary>
     public sealed class PairingReply
     {
         public bool Answered { get; set; }
@@ -46,8 +46,8 @@ namespace KeePassGate.Testing
     /// It exists so that the flow is tested as a conversation rather than as two handlers. Both
     /// halves compute their proofs from <see cref="PairingProof"/>, so the test does not prove that
     /// the constructions are the ones the document describes: the unit tests over the proofs
-    /// themselves do that. What this proves is that a client holding nothing but a token and a port
-    /// reaches a certificate, and that everything short of that is refused.
+    /// themselves do that. This proves that a client holding nothing but a token and a port reaches
+    /// a certificate, and that everything short of that is refused.
     ///
     /// It is a client, so it does what a real one has to do: no trust anchor before pairing, the
     /// server's certificate accepted on the strength of the proof alone, and a fresh name on every
@@ -74,13 +74,15 @@ namespace KeePassGate.Testing
             Timeout = 30000;
         }
 
-        /// <summary>How long to wait for an answer. The approval half of pairing is slow on purpose.</summary>
+        /// <summary>
+        /// The time to wait for an answer. The approval half of pairing is slow on purpose.
+        /// </summary>
         public int Timeout { get; set; }
 
         /// <summary>Sends this instead of the real proof, which is how a refusal is tested.</summary>
         public byte[] WrongProof { get; set; }
 
-        /// <summary>What the server issued, once a request has been approved.</summary>
+        /// <summary>The certificate the server issued, once a request has been approved.</summary>
         public X509Certificate2 Identity { get; private set; }
 
         /// <summary>The authority to pin from now on.</summary>
@@ -139,7 +141,7 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// How long the next request asks its certificate to last, as the wire writes it, or null
+        /// The lifetime the next request asks for its certificate, as the wire writes it, or null
         /// to ask for nothing. Sent as it is and signed for as it is, so the screenshot fixture
         /// asks for exactly the lifetime its picture shows.
         /// </summary>
@@ -304,7 +306,7 @@ namespace KeePassGate.Testing
                         reply.Json = JsonBody.Read(reply.Body);
 
                         // Last, so that everything an assertion reads off this reply is already on
-                        // it by the time it says an answer arrived.
+                        // it by the time it shows that an answer arrived.
                         reply.Status = status;
                         reply.Answered = true;
                     }
@@ -319,7 +321,9 @@ namespace KeePassGate.Testing
             return reply;
         }
 
-        /// <summary>Enough of an unusable answer to say what arrived, without pasting a page of it.</summary>
+        /// <summary>
+        /// Enough of an unusable answer to show what arrived, without pasting a page of it.
+        /// </summary>
         private static string Shorten(string raw)
         {
             var oneLine = raw.Replace('\r', ' ').Replace('\n', ' ');

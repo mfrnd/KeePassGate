@@ -50,8 +50,8 @@ namespace KeePassGate.Tests.Gallery
         [Test]
         public void Screenshot()
         {
-            // Nobody admitted. The table keeps its headings, because they say what would be listed
-            // here, and the line under it says why there is nothing.
+            // Nobody admitted. The table keeps its headings, because they name what would be listed
+            // here, and the line under it explains why there is nothing.
             Shoot("clients-01-empty", Gallery.SettingsPage);
 
             // One client, one profile: the row every other state is read against.
@@ -85,9 +85,9 @@ namespace KeePassGate.Tests.Gallery
                     "a-profile-named-at-length",
                     "another-one-just-as-long"));
 
-            // And a listing that could not be made at all, which is the state this page is
-            // easiest to get wrong: the same empty grid as a database that has admitted
-            // nobody, under a sentence that must not say so.
+            // And a listing that could not be made at all, the state in which this page is easiest
+            // to get wrong: the same empty grid as for a database that has admitted nobody, under a
+            // sentence that must not claim that.
             using (var list = new ClientList(key => null, key => null, key => null))
             {
                 list.Fill(new AdmissionListing(Array.Empty<AdmissionRecord>(), false), null, null);
@@ -149,10 +149,10 @@ namespace KeePassGate.Tests.Gallery
         [Test]
         public void ScreenshotAfterAGesture()
         {
-            // What the page shows when something has just happened. A revocation that went
-            // through puts no sentence under the table, so with the last client gone the line
-            // states only that no client has been admitted, which it once stated beside a
-            // sentence about the revocation.
+            // The page just after something has happened. A revocation that went through puts no
+            // sentence under the table, so with the last client gone the line states only that no
+            // client has been admitted, which it once stated beside a sentence about the
+            // revocation.
             using (var list = new ClientList(key => null, key => null, key => null))
             {
                 list.Fill(Listing(Client("agent-invented", "reader")), null, null);

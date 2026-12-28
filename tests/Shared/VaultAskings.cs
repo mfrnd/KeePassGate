@@ -11,8 +11,8 @@ namespace KeePassGate.Testing
     /// `IVault` takes a <see cref="VaultAsking"/> with every change, so that no route can change a
     /// node without the rules being asked inside the change's own turn. A test arranging a
     /// database, or pinning what a change does to a tree, is not a route and has no rules, so it
-    /// hands over questions that are answered the same way whatever is found. What a change does
-    /// when the rules answer otherwise is tested where the rules are: through the router.
+    /// hands over questions that are answered the same way whatever is found. A change under rules
+    /// that answer otherwise is tested where the rules are: through the router.
     /// </remarks>
     public static class VaultAskings
     {

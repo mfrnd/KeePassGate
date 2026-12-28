@@ -36,7 +36,7 @@ namespace KeePassGate.Tests.Fakes
 
         public TimeSpan LastTimeout { get; private set; }
 
-        /// <summary>How long the dialog was told it may stand at most, for the budget.</summary>
+        /// <summary>The longest the dialog was told it may stand, for the budget.</summary>
         public TimeSpan LastLeft { get; private set; }
 
         /// <summary>The same for every dialog, in the order the dialogs came up.</summary>
@@ -46,8 +46,8 @@ namespace KeePassGate.Tests.Fakes
         public Exception Throws { get; set; }
 
         /// <summary>
-        /// How long the operator takes to answer, which for a real one reading a dialog is never
-        /// nothing and is the whole reason a pairing connection has a budget of its own.
+        /// The time the operator takes to answer. For a real operator reading a dialog it is never
+        /// zero, which is the whole reason a pairing connection has a budget of its own.
         /// </summary>
         public TimeSpan Thinks { get; set; }
 
@@ -66,7 +66,9 @@ namespace KeePassGate.Tests.Fakes
             return new FakePairingApproval(PairingApproval.TimedOut());
         }
 
-        /// <summary>What happens to the store while the request waits for the screen, before its reading.</summary>
+        /// <summary>
+        /// Changes the store while the request waits for the screen, before its reading.
+        /// </summary>
         public Action BeforeShowing { get; set; }
 
         public PairingApproval Ask(PairingRequest request, TimeSpan timeout, TimeSpan left)

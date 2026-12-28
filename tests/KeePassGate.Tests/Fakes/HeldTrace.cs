@@ -40,7 +40,9 @@ namespace KeePassGate.Tests.Fakes
         /// Listens to the trace, holding the first line that holds both texts.
         /// </summary>
         /// <param name="text">Text in the line held, such as the report of a refused write.</param>
-        /// <param name="also">What it also holds, such as the path of the file refused.</param>
+        /// <param name="also">
+        /// Other text in the same line, such as the path of the file refused.
+        /// </param>
         public HeldTrace(string text, string also)
         {
             _text = text;

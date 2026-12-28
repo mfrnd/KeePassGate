@@ -15,7 +15,7 @@ namespace KeePassGate.Tests.Fakes
     {
         private readonly List<string> _copied = new List<string>();
 
-        /// <summary>When set, every copy fails with this. What a busy clipboard looks like.</summary>
+        /// <summary>When set, every copy fails with this, as on a busy clipboard.</summary>
         public Func<Exception> Fails { get; set; }
 
         public IReadOnlyList<string> Copied

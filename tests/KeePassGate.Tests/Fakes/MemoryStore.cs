@@ -29,51 +29,60 @@ namespace KeePassGate.Tests.Fakes
         public string Plugin { get; set; } = "0.4.0";
 
         /// <summary>
-        /// How many summary entries the next summary entry names at which a write compacts first,
-        /// `CompactActs.Planned`: the plugin's own line, or a sequence's smaller line, which the
-        /// tab and the authority plan their writes into this store at as well.
+        /// The line at which a write into this store compacts it first, `CompactActs.Planned`,
+        /// counted in summary entries that the next summary entry names. It is the plugin's own
+        /// line, or a smaller line a sequence sets. The tab and the authority plan their writes
+        /// into this store at the same line.
         /// </summary>
         public int Line { get; set; } = StoreRoom.Line;
 
-        /// <summary>How many writes taken compacted first at <see cref="Line"/>.</summary>
+        /// <summary>
+        /// The number of writes taken that compacted first at <see cref="Line"/>.
+        /// </summary>
         public int CompactedFirst { get; private set; }
 
-        /// <summary>How many writes were made.</summary>
+        /// <summary>The number of writes made.</summary>
         public int Writes { get; private set; }
 
         /// <summary>
-        /// How many readings were asked for, the reading a write plans over apart.
+        /// The number of readings asked for, not counting the reading a write plans over.
         /// </summary>
         public int Reads { get; private set; }
 
-        /// <summary>Why every write is refused, as a writer refuses a write, or null for writes that are made.</summary>
+        /// <summary>
+        /// The reason every write is refused, as a writer refuses a write, or null for writes that
+        /// are made.
+        /// </summary>
         public string RefuseWrites { get; set; }
 
         /// <summary>
-        /// Why no write of the operator's is made in this session, as where the dialogs that would
-        /// take a write back are not watched, or null; a write is refused with it as well.
+        /// The reason no write of the operator's is made in this session, for example because the
+        /// dialogs that would take a write back are not watched, or null. A write is refused with
+        /// it as well.
         /// </summary>
         public string Unwritable { get; set; }
 
-        /// <summary>What a read throws, or null for reads that work.</summary>
+        /// <summary>The exception a read throws, or null for reads that work.</summary>
         public Exception ThrowOnRead { get; set; }
 
         /// <summary>
-        /// What the next read throws, once, or null: a defect in one step of something that reads
-        /// the store several times.
+        /// The exception the next read throws, once, or null. It stands for a defect in one step of
+        /// something that reads the store several times.
         /// </summary>
         public Exception NextReadThrows { get; set; }
 
-        /// <summary>What a write throws, or null for writes that answer.</summary>
+        /// <summary>The exception a write throws, or null for writes that answer.</summary>
         public Exception ThrowOnWrite { get; set; }
 
         /// <summary>
-        /// What changes the store as a write begins, before it reads the store it plans over, or
-        /// null: a merge landing between a caller's last reading and its write.
+        /// Changes the store as a write begins, before the write reads the store it plans over, or
+        /// null. It stands for a merge landing between a caller's last reading and its write.
         /// </summary>
         public Action BeforeWrite { get; set; }
 
-        /// <summary>What happens once a write is through, before its caller has the answer, or null.</summary>
+        /// <summary>
+        /// Runs once a write is through, before its caller has the answer, or null.
+        /// </summary>
         public Action AfterWrite { get; set; }
 
         /// <summary>The acts of every write made, in order.</summary>

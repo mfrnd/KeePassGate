@@ -24,7 +24,9 @@ namespace KeePassGate.Testing
                 .ToList();
         }
 
-        /// <summary>How many identifiers the ledgers in force name, each counted once.</summary>
+        /// <summary>
+        /// The number of identifiers the ledgers in force name, each counted once.
+        /// </summary>
         public static int Named(StoreInForce inForce)
         {
             return inForce.Ledger.Names().Count();

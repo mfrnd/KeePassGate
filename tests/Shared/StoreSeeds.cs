@@ -405,8 +405,8 @@ namespace KeePassGate.Testing
         /// its `id`.
         /// </summary>
         /// <remarks>
-        /// What it stands for is a record that passes its check and holds what no reader takes, as
-        /// an edit by hand or another program leaves.
+        /// It stands for a record that passes its check and holds what no reader takes, as an edit
+        /// by hand or another program leaves.
         /// </remarks>
         public static string Damaged(IGateStore store, string id = null)
         {

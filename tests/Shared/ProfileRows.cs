@@ -62,8 +62,8 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
-        /// What UI automation reads of each row's box, which is the row's text read out, in the
-        /// order of the rows with a box.
+        /// The name UI automation reads for each row's box, which is the row's text read out, in
+        /// the order of the rows with a box.
         /// </summary>
         public static IReadOnlyList<string> Spoken(Control table)
         {

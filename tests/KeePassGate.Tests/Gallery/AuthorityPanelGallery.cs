@@ -48,8 +48,8 @@ namespace KeePassGate.Tests.Gallery
             // The clients page with nobody on it, which is where the invitation lives.
             Shoot("authority-04-clients-page", Gallery.SettingsPage, Clients, panel => panel.CreateAuthority());
 
-            // An invitation outstanding: the code in the box, and the line saying how long it is
-            // good for and what the approval dialog will call it.
+            // An invitation outstanding: the code in the box, and the line that shows how long it
+            // is good for and what the approval dialog will call it.
             Shoot(
                 "authority-05-one-invitation",
                 Gallery.SettingsPage,
@@ -62,9 +62,9 @@ namespace KeePassGate.Tests.Gallery
 
             // The band over the invite button, which shows whenever a code handed out now could
             // not be redeemed. Two sentences can appear there, one at a time and each of them one
-            // line, so this one says how tall the band gets and how much of the list underneath it
-            // takes away. The button under it is dead in the same state: here, an authority made on
-            // the first page and still waiting for the dialog's OK.
+            // line, so this picture shows how tall the band gets and how much of the list
+            // underneath it takes away. The button under it is dead in the same state: here, an
+            // authority made on the first page and still waiting for the dialog's OK.
             Shoot(
                 "authority-06-a-notice-over-the-invite-button",
                 Gallery.SettingsPage,

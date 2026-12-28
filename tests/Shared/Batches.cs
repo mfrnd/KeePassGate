@@ -5,9 +5,9 @@ namespace KeePassGate.Testing
     /// `build.ps1 -Batch`. Every fixture without a category here runs in the first batch.
     /// </summary>
     /// <remarks>
-    /// Which fixtures carry which is only about time, and `TESTING.md` explains how to choose them.
-    /// A fixture carries at most a single category of these, since its tests run in the batch of
-    /// each it carries.
+    /// The choice of fixtures for each category is only about time, and `TESTING.md` explains how
+    /// to make it. A fixture carries at most a single category of these, since its tests run in the
+    /// batch of each it carries.
     /// </remarks>
     internal static class Batches
     {

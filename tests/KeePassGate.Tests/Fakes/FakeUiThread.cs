@@ -18,7 +18,10 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>False for a user interface thread that is busy elsewhere.</summary>
         public bool Runs { get; set; }
 
-        /// <summary>What the writer and the prompt are told before they queue anything, null for nothing.</summary>
+        /// <summary>
+        /// The reason work could not start on the thread now, which the writer and the prompt ask
+        /// for before they queue anything, or null for none.
+        /// </summary>
         public string Stalled { get; set; }
 
         /// <summary>
@@ -27,7 +30,7 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public bool RunsLate { get; set; }
 
-        /// <summary>How long the thread takes to reach the work, as a busy thread does.</summary>
+        /// <summary>The time the thread takes to reach the work, as a busy thread does.</summary>
         public TimeSpan Late { get; set; }
 
         /// <summary>Run as the thread reaches the work: what changed while the work was waiting.</summary>
