@@ -833,7 +833,7 @@ dev = [
     { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.6" },
     { name = "tree-sitter", specifier = ">=0.26" },
-    { name = "tree-sitter-c-sharp", specifier = ">=0.23.5" },
+    { name = "tree-sitter-c-sharp", specifier = ">=0.23.5,<0.25" },
     { name = "tree-sitter-python", specifier = ">=0.25" },
     { name = "twine", specifier = ">=6" },
     { name = "types-pyyaml", specifier = ">=6" },
