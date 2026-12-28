@@ -814,9 +814,6 @@ dev = [
     { name = "pyyaml" },
     { name = "ruff" },
     { name = "suppression-review" },
-    { name = "tree-sitter" },
-    { name = "tree-sitter-c-sharp" },
-    { name = "tree-sitter-python" },
     { name = "twine" },
     { name = "types-pyyaml" },
 ]
@@ -837,9 +834,6 @@ dev = [
     { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.6" },
     { name = "suppression-review", specifier = ">=0.2.0" },
-    { name = "tree-sitter", specifier = ">=0.26" },
-    { name = "tree-sitter-c-sharp", specifier = ">=0.23.5,<0.25" },
-    { name = "tree-sitter-python", specifier = ">=0.25" },
     { name = "twine", specifier = ">=6" },
     { name = "types-pyyaml", specifier = ">=6" },
 ]

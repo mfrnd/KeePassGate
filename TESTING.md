@@ -8,7 +8,7 @@ fails in a way that names its own cause.
 | **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a composited desktop session for the fixtures that show a form or hide a window from captures | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
 | **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a desktop session for the fixtures that show a form | about ten minutes | the same code against real KeePass types, dialogs and events |
 | **End to end** | the same project, category `Live` | a desktop, and the machine to itself | about a quarter of an hour | the plugin loading into a KeePass a user could have started |
-| **Client** | `tests/pykeepassgate`, `tests/tools` | Python, and `uv` to arrange it | under a minute on Linux, two to three minutes on Windows | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced; and the suppression check against vectors CodeQL produced |
+| **Client** | `tests/pykeepassgate` | Python, and `uv` to arrange it | under a minute on Linux, two to three minutes on Windows | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced |
 
 ```powershell
 .\build.ps1                     # the prose, the client tier, then unit and host
@@ -1023,24 +1023,6 @@ Castle's server and Python's `ssl`; and the plugin's framing under the client's 
 `cryptography` release that stopped reading that shape would break every pairing, and that test is
 the one that would show it. It runs where the end to end tier does, so a green client tier
 answers for none of the three.
-
-**Against CodeQL itself.** `tests/tools/test_suppressions.py` holds `tools/suppressions.py`, which
-decides what a suppression comment covers, to `tests/tools/SuppressionVectors.json`: cases of
-comments over findings, each analyzed by the CodeQL version the file names, with every finding
-written down as suppressed or not. The tool has to reach the same answer for every finding, from the same
-source, and the cases in the file have to be the ones the generator writes, so a case edited
-without being analyzed again fails too. The file is regenerated from CodeQL and never from the
-tool, with the bundle of the pinned version, which `github/codeql-action` releases as
-`codeql-bundle-v<version>`. An update of the action merges itself and regenerates nothing, so the
-file can be of an earlier version, which it names, until the next release (`RELEASING.md`):
-
-```powershell
-uv run python tools/suppression_vectors.py --codeql <bundle>\codeql\codeql.exe --python <python.exe>
-```
-
-`--python` names an interpreter for CodeQL's Python extractor, which otherwise asks for the `py`
-launcher, and on Windows a bundle extracted under a long path cannot read its own query packs: a
-drive made with `subst`, or a short folder, keeps every path inside it under 260 characters.
 
 **Some of the client's tests do not run on Windows, and run on Linux in CI.** The client
 narrows the directory and the files it keeps a paired identity in, and a file it fetches, refuses a

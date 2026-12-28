@@ -1242,37 +1242,9 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   line, and an `lgtm` at the start of a comment or after a `;` every rule on its line and the next.
   A rule named in another case, a list of two in one bracket, a marker after a statement on its
   line, and one in a `/* */` over several lines suppress nothing, while spaces inside the brackets
-  are trimmed and the keyword is read in any case. Measured against the pinned bundle by
-  `tools/suppression_vectors.py`, which `tests/tools/SuppressionVectors.json` records.
-- **GitHub refuses a pull request review of more than 80 comments, pending or not, and answers 502
-  to a large one it goes on making.** A review of 81 is refused at once as a secondary rate limit,
-  with no `retry-after` and nothing made, which is the documented 80 content-generating requests a
-  minute with each comment counted as one, and a pending review created with 112 is refused the
-  same way. GitHub takes a quarter to a third of a second a comment, and a review it is still
-  making after about ten seconds is answered 502 and finished all the same, so a 5xx leaves open
-  whether a review landed. Threads added to a pending review one at a time are taken, 92 of them a
-  second apart through GraphQL's `addPullRequestReviewThread`, which answers a line outside the
-  diff with no thread and no error, and submitting all 113 was answered 502 and done. A user has
-  one pending review a pull request. So `tools/suppression_review.py` opens one pending review a
-  push, adds the other threads a second apart and submits it once, reading back what a 5xx left;
-  `spikes/codeql-suppressions` measured it.
-- **GitHub takes a review thread only on a line its own diff shows, and that diff is GitHub's.** A
-  renamed file is listed with its old name and only its changed hunks, a rename that changes
-  nothing takes no thread on any line, and a name git quotes comes back plain. A file of 25,000 new
-  lines refuses every line with 422, "diff is too large", while one of 5,000 takes its lines though
-  GitHub's list of the files gives it no diff either. A comment on the whole file is taken where
-  no line is, and is a thread the merge waits for like any other. So `tools/suppression_review.py`
-  reads what a pull request changes from GitHub's list and puts a note on the whole file where no
-  line takes it; `spikes/codeql-suppressions` measured all of it.
-- **The workflow's own token may delete a review thread it opened, and may not resolve one.** Under
-  the review job's permissions, GraphQL's `resolveReviewThread` answers 200 with a `FORBIDDEN`
-  error, "Resource not accessible by integration", and resolves nothing, whether the thread is
-  outdated, on a line nothing changed or on a whole file; with `contents: write` added it resolves
-  all three. Deleting a thread's only comment, `DELETE /pulls/comments/{id}`, is answered 204 under
-  the same permissions, and the thread goes with it. A push that takes a thread's lines away
-  leaves it outdated and unresolved, and the ruleset wants every comment resolved. So
-  `tools/suppression_review.py` deletes its own threads whose suppression is gone rather than ask
-  for a token that may write to the repository; `spikes/codeql-suppressions` measured it.
+  are trimmed and the keyword is read in any case. Measured against CodeQL itself, whose answers
+  `tests/vectors.json` of `mfrnd/suppression-review` records. The measurements of GitHub's review
+  threads and alerts are in that repository's `docs/github-behaviour.md`.
 - **A read on a connection thread misses what KeePass's thread is moving, and cannot tell.** A
   lookup of the last group in its list missed it 20,762 times in two million while the list was
   changed on KeePass's thread, a sweep met a slot a removal had emptied and threw inside
@@ -1409,7 +1381,7 @@ file.
 ```powershell
 .\build.ps1                # prose, the client, the build, and every test that needs no running KeePass
 .\build.ps1 -Task Lint     # markdownlint, cspell and the suppression comments, on their own
-.\build.ps1 -Task Client   # the Python on its own, PyKeePassGate and the tools: ruff, mypy, pytest
+.\build.ps1 -Task Client   # PyKeePassGate on its own: ruff, mypy, pytest
 .\build.ps1 -Task All      # the default, then the end to end tests
 .\build.ps1 -Task Deploy   # copy the plugin into plugins\KeePassGate in the provided KeePass
 .\build.ps1 -Task Package  # the plugin as Release, zipped with a SHA256SUMS into dist\, from a clean clone
@@ -1590,8 +1562,7 @@ the tools this branch carries.
 - **Python is checked the way the C# is.** `ruff`, `mypy --strict` and `pytest` with a coverage
   floor, all configured in the root `pyproject.toml`, all run by `build.ps1 -Task Client`, which
   `Test` runs. `uv` owns the environment and `uv.lock` is committed, so every machine gets the same
-  versions. The tools written in Python are held to the same checks and the same floor, with their
-  tests in `tests/tools`, and imported by those as the scripts they are.
+  versions.
 
   **The lock pins what builds the client as well**, in a `build` group that nothing installs: every
   setup-uv a workflow here names installs the uv it holds, through `version-file: uv.lock`, and

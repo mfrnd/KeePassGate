@@ -206,7 +206,6 @@ words:
   - nologo
   - noresult
   - Parallelizable
-  - pathspec
   - pycache
   - venv
   - USERPROFILE
@@ -275,11 +274,10 @@ words:
   - mfrnd
   - notmatch
 
-  # keep the analysis clean: the comment ruff and CodeQL both read, the format CodeQL writes its
-  # findings in, and the option pytest finds the tools by
+  # keep the analysis clean: the comment ruff and CodeQL both read, and the format CodeQL writes its
+  # findings in
   - noqa
   - SARIF
-  - pythonpath
 
 # **The British spelling of a word, refused wherever it is written.** This repository writes American
 # English, and choosing the language catches only part of that: the American dictionary accepts

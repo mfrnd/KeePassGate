@@ -114,11 +114,6 @@ builds and checks everything and publishes nothing.
    ones out. Every run has to pass and to report a number of tests above zero, since a filter that
    matches nothing passes as well. A failure is fixed before the version is made.
 
-   Before the same releases, `cliVersion` in `src/defaults.json` of `github/codeql-action`, at the
-   commit `codeql.yml` pins, is compared with the version `tests/tools/SuppressionVectors.json`
-   names. Where it is newer, the file is regenerated as `TESTING.md` describes, in the next step's
-   pull request.
-
 2. **A pull request that makes the version**: `Version` in `Directory.Build.props`, which the
    build writes into the routing document as well, and the version's heading in `CHANGELOG.md`,
    with the date in place of unreleased, as `## 0.1.0, 2026-10-25`, or

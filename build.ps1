@@ -9,7 +9,7 @@
       KeePass  provide the pinned KeePass, which everything else needs
       Build    compile everything, in Debug and in Release
       Lint     check the prose, markdown rules and spelling, and the suppression comments
-      Client   check and test the Python: PyKeePassGate, the reference client, and the tools
+      Client   check and test PyKeePassGate, the reference client
       Unit     run the tests that never load KeePass
       Host     run the tests that drive the real KeePass types in this process
       Coverage run both test tiers and hold what they reach above a floor
@@ -1839,7 +1839,7 @@ function Invoke-Clean {
         }
     }
 
-    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests'), (Join-Path $root 'tools') -Include '__pycache__' -Recurse -Directory |
+    Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests') -Include '__pycache__' -Recurse -Directory |
         ForEach-Object {
             Write-Host "removing $($_.FullName)"
             Remove-Item $_.FullName -Recurse -Force
