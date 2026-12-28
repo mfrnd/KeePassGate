@@ -486,7 +486,8 @@ GitHub does not support container jobs on Windows runners at all.
 **Required status checks were available and not configured** when this was measured, so the
 workflow reported and blocked nothing, which was a property of the repository's settings rather
 than of the gate. It is configured now: a ruleset on `master` requires `gate passed` before a
-merge, and another requires it of a release tag, as `AGENTS.md` has under "There is CI".
+merge, and another requires it of a release tag, as `TESTING.md` has
+under "The build and the checks on GitHub".
 
 ## 20. What a version of a node can be made of
 
@@ -1063,3 +1064,558 @@ KeePass is handed. `PlaceholdersAgainstKeePassTests` keeps what the check rests 
 | **KeePass asks for the newer of Windows' two rich text boxes**, `MsftEdit.dll`, by a switch it sets as it starts, and so does a test process built for .NET Framework 4.8. A program that does neither is given `riched20.dll`, which shows a symbol character as KeePass does and none of the 300 as a brace, so a probe made without that switch measures another box | the libraries KeePass processes had loaded, `Program.InitAppContext` read, and a probe built without a target framework, which found none of the 300 |
 | **The boxes of the entry dialog show a text as it is**, but for the two separators, shown as line breaks, and thirty-seven characters shown as a space | each character of the first plane through a box filled as the dialog fills it |
 | **A click in KeePass's own attachment editor hands over an address with the braces in it, and in an `.rtf` file the target of a link rather than the text shown for it. It hands over no entry**, so a reference to another entry is followed in such an address, and a placeholder about the entry itself, its fields, its group, a one-time password or a new password, stays as it is | clicks on links in both kinds of box, filled as KeePass fills them; `CustomRichTextBoxEx.OnLinkClicked` and `DataViewerForm` read in KeePass 2.62's source; and addresses compiled by KeePass's own `WinUtil.CompileUrl` over a database made for it, without an entry and, for comparison, with it |
+
+## 28. Measured facts that cost time if rediscovered
+
+Every one of these was established by running code, and most contradict what the documentation
+suggests. The code is on branches of its own, each gathering what it settled in its own
+`RESULTS.md`: `spikes/tls-and-certificates` measured TLS and X.509, `spikes/build-environment`
+whether the gate can fail while nothing is wrong, `spikes/revocation-merge` how KeePass merges a
+database's custom data and what KeePassXC and the Android programs do to it, `spikes/entity-tags`
+what a node's version could be made of, and `spikes/automation-unload` why a domain that drove
+KeePass through UI automation cannot unload. Run them from **Windows PowerShell**, not PowerShell
+7, which is .NET Core and answers a different question.
+
+### Certificates and TLS
+
+- **`X509Chain` does not pin an anchor.** `ExtraStore` plus `AllowUnknownCertificateAuthority`
+  accepts a certificate from a completely foreign authority. `X509ChainTrustMode.CustomRootTrust`
+  would fix it and is .NET 5 and later. A pin built on it has to byte-compare the chain's last
+  element and require exactly two elements, which is what this plugin's pin did, `ChainProbe`.
+  **`AnchorPin` builds no chain now**: the anchor has to be an authority signed by itself, the leaf
+  has to name it in its very bytes and carry its signature, and both have to be of the one shape
+  this plugin writes, anything else answered no rather than thrown, `CA.md` §214.
+- **`X509Chain` goes out on the network for a certificate somebody else chose.** When the issuer is
+  not in `ExtraStore`, CryptoAPI follows the `caIssuers` URLs written into the leaf before `Build`
+  returns, so a peer names the address and the process fetches it. Measured at 15.0 seconds for one
+  unanswered address, on a connection thread, with the request really arriving.
+  `X509ChainPolicy.DisableCertificateDownloads` would forbid it and is .NET 5 and later, so on this
+  framework `UrlRetrievalTimeout` is the whole of the vocabulary: zero means the platform's fifteen
+  seconds, and a millisecond takes away the wait and the answer rather than the first packet.
+  Measured by `AnchorPinTests` while the pin built a chain, rather than on a spike branch; the pin
+  fetches nothing now, since it builds no chain:
+  `AnchorPinTests.A_leaf_that_names_a_download_is_answered_without_anything_reaching_the_address`.
+- **`ClientCertificateRequired = false` is what breaks optional client certificates.** Under TLS 1.3
+  the server then sends no `CertificateRequest` at all, so a client holding a good certificate never
+  offers one. Under TLS 1.2 it does, so testing on 1.2 and shipping on 1.3 is a silent
+  authentication bypass. And `= true` requires nothing, since a certificate-less client completes the
+  handshake anyway. `OptionalClientCertProbe`.
+- **`SslPolicyErrors.None` is the wrong test.** A correct deployment always reports
+  `RemoteCertificateChainErrors` (the authority is in no machine store) and
+  `RemoteCertificateNameMismatch` (the SNI rotates). The callback ignores it entirely.
+- **`X509Certificate2.Thumbprint` is SHA-1**, 40 hex characters. Admission keys on SHA-256 over
+  `RawData`. `ChainProbe` prints it.
+- **`new X509Certificate2(byte[])` accepts a PKCS#12, not just a certificate.** The constructor
+  sniffs the blob, so 2350 bytes of password-less PFX load happily, report `HasPrivateKey` true, and
+  answer `RawData` with the 676 bytes of the certificate inside. Anything keyed on the digest of
+  what it stored therefore has to take the digest of `RawData` after parsing and refuse a
+  disagreement, or a record admits a certificate whose stored bytes nobody ever checked and quietly
+  carries a private key besides. `AdmissionRecord` does exactly that; measured by feeding a PFX to
+  the byte constructor on .NET Framework 4.8 and printing all three numbers.
+- **`X509Certificate2.NotAfter` cannot hold a certificate that never expires.** RFC 5280 writes
+  "no well-defined expiration" as `99991231235959Z`, and Bouncy Castle encodes it exactly so, as
+  `CertificateRequest` did. Read back, `NotAfter` converts to local time, and ahead of UTC that
+  moment falls in the year 10000, which no `DateTime` holds: what comes back is
+  `DateTime.MaxValue`, which converted back to UTC is up to fourteen hours early, and nothing
+  throws. Measured in this machine's own zone as well as in simulated ones. The client's half is
+  the same fact: `cryptography` reads the value exactly, and moving that `datetime` into a zone
+  ahead of UTC raises `OverflowError`. A hundred years, the fallback the operator named, is read
+  exactly by every reader on the path in every zone tried. `LongLivedCertificateTests` on this
+  side, and `test_an_authority_and_a_host_good_for_a_hundred_years_are_accepted` on the client's.
+- **Never parse a SAN with `X509Extension.Format` or `GetNameInfo`.** `AddDnsName` accepts text that
+  renders as a URI claim, the labels are localized, and `GetNameInfo` returns one entry. Read the
+  ASN.1 tags: `0x86` URI, `0x82` dNSName, `0x81` rfc822Name. `SanProbe`. **The plugin reads
+  none**: it writes the profile claims and the responder marker, and the marker is for the peer to
+  read, `CA.md` §208. Its tests read what the authority wrote through Bouncy Castle's
+  `GeneralNames`, which is what wrote it.
+- **There is no RFC 5705 exporter** on .NET Framework, but
+  `TransportContext.GetChannelBinding(ChannelBindingKind.Endpoint)` works on both sides under TLS 1.3
+  and both agree. Take the application-data portion by its documented offsets, not the whole blob.
+  `ChannelBindingKind.Unique` returns something under TLS 1.3 where tls-unique is undefined; ignore
+  it. `BindingProbe`.
+- **The SNI needs two labels.** 64 hex characters exceed the 63-octet DNS label limit.
+- **Bouncy Castle turns whatever a server callback throws into a fatal alert.** Its record layer
+  catches every exception on the way through and raises a `TlsFatalAlert` made from it, so a defect
+  in the plugin's own handshake code reaches the connection thread looking exactly like a peer
+  whose handshake failed, and was logged at `Info` as one. `GateTlsServer` keeps the first
+  exception its callbacks throw, in `Failure`, and the listener counts a handshake that failed with
+  one as an incident.
+  `GateListenerTests.A_handshake_this_side_fails_is_counted_rather_than_put_down_to_the_peer`.
+- **A `TcpClient` closed before its stream is taken answers `Client` with null.** `Dispose` clears
+  it on .NET Framework 4.8, so the timeout setters then throw `NullReferenceException` and
+  `GetStream` reads `Client` again: a lock closing an accepted connection before its thread's first
+  line was counted as a defect. `GateListener.Opened` reads the socket once, and null is a
+  connection that ended.
+  `GateListenerTests.A_connection_closed_before_its_thread_starts_is_one_that_ended`.
+- **Under TLS 1.3 a refused handshake's alert can lose the race to the reset behind it.** The gate
+  refuses and closes with the client's request unread, so the client's first read after the
+  handshake meets either the alert or the reset: a client half a second late to read lost the alert
+  five times in five. A test that asks why a handshake was refused reads the gate's log, never what
+  the client read, which is how `GateListenerTests` asks it of a handshake refused to
+  `BouncyCastleGateClient`.
+
+### KeePass's data, its files and its merges
+
+- **Reading the plugin's store at every hold costs a walk of every entry with its history.**
+  Through the real router and vault over ten thousand entries: 3.5 ms for a hold without history
+  and 21 with ten history items on each, a listing of every entry 39 and 86. A version is kept
+  checked between holds by the very string objects it holds, which is right only because KeePass
+  replaces a string's object when its text changes and changes none in place, which
+  `KeePassContractTests` pins. **And a file can bring a key for each of its entries**, since a key
+  is found by passing under itself: asked of every version under every key, a thousand such
+  entries took nineteen seconds a reading, so past `StoreFormat.MaxKeys` nothing is judged and the
+  store is split. `StoreReadingCostTests`, explicit, `StoreReadingBoundTests`, and `FINDINGS.md`
+  section 22.
+- **A KeePass merge of `PwDatabase.CustomData` visits the source's keys and no others, and never
+  reads a value.** `PwDatabase.MergeInDbProperties` is the whole of it, run at the end of every
+  `MergeIn`, which is File then Synchronize and File then Import alike. So no method removes a key
+  the target holds, a removal travels nowhere, and a key that is only ever added and never changed
+  survives every KeePass merge, whatever the clocks read. What each method does with a key both
+  sides hold is `CustomDataMergeRuleTests`, which pins it against the pinned KeePass, and
+  `spikes/revocation-merge` holds the probe that measured every method in both directions and with
+  the times lost on either side.
+- **KeePassXC keeps the plugin's keys when it saves and replaces them when it merges.** Measured on
+  `spikes/revocation-merge` from 2.4.1 to 2.8.0: a save keeps every key and value and usually drops
+  the per-key times, and from 2.4.2 a merge hands the database it merges into the other copy's
+  custom data whole, whenever that copy was read in a later second. Reading the source got the save
+  wrong once: KeePassXC decides the version a file is written as from the rest of the tree, and the
+  times on the database's own custom data do not count toward it. CA.md §204 states what all of
+  that does to a paired database.
+- **A save in KeePassDroid 2.7 deletes the custom data of every group and entry, and a save in
+  KeePassDX 3.2.0 or 3.3.0 that of every group**, moving no modification time, so nothing on the
+  node shows that it went. Measured with the rules that were kept there while a rule was a key
+  of a node's custom data, on `spikes/revocation-merge` in an emulator of Android 11, beside
+  Keepass2Android 1.15-r6 and 1.08d-r5 and KeePassDX 4.5.8, whose saves keep it. No save and no
+  merge in any of them removed a key from the database's custom data. CA.md §204 states what
+  their saves and merges do to a paired database, and a rule is a record of the store now.
+- **KeePass keeps a protected attachment through whatever cipher stands when it last read
+  it.** `ProtectedBinary.ReadData` decrypts the buffer in place under the object's lock and
+  encrypts it again, through Windows' protection of process memory, or through the cipher a
+  plugin set as `ProtectedBinary.ExtCrypt` if any stands then, and a save reads every
+  attachment. So how an attachment is kept is read at every use and never remembered:
+  `StoredBinariesTests.An_attachment_is_read_in_place_or_through_KeePass_by_how_KeePass_keeps_it_at_that_moment`.
+  And at every piece of a read, since no lock is held while a piece is written to a peer:
+  `An_attachment_KeePass_comes_to_keep_another_way_between_two_pieces_is_read_on_through_KeePass`.
+- **Windows decrypts a piece of protected memory on its own, but for its first block.**
+  `ProtectedMemory.Unprotect` on a copy of a piece of a buffer protected whole gives the right
+  bytes in every block after the first, since the protection chains sixteen byte blocks, and
+  the right bytes throughout once the block ahead is decrypted with the piece. Microsoft
+  documents only the whole buffer.
+  `KeePassContractTests` pins it, in
+  `Windows_still_decrypts_a_piece_of_protected_memory_alone_once_the_block_ahead_is_decrypted_with_it`.
+- **A locked document's close carries no path, and the document is what still knows it.** The lock
+  ran `PwDatabase.Close` already, which resets the connection, so both `FileClosingPre` and
+  `FileClosed` announce that document with an empty path. `PwDocument.LockedIoc` is where KeePass
+  moved the file it was locked from, reachable through `MainForm.DocumentManager.FindDocument`.
+  Anything that fills the gap from a single remembered string instead names whichever database last
+  closed with a name. `MainWindowDatabasesTests` drives the four handlers in KeePass's own order.
+- **`ProtectedString.ReadString` ends KeePass's protection of the value it reads.** A protected
+  string a file was loaded with holds encrypted bytes; `ReadString` decodes them, keeps the
+  string in `m_strPlainText` and lets the bytes go, so the value is in memory in the open for as
+  long as the entry is loaded, and a `ProtectedString` made from text keeps that text whatever
+  its flag. `Length`, `ReadUtf8` and `Equals` work on copies and leave the object as it was. So
+  nothing in the plugin calls `ReadString` on a protected string or makes such a string from text:
+  `StoredStrings` reads a protected value a piece at a time from the bytes KeePass keeps for it,
+  `m_pbUtf8`, and with `ReadUtf8` only on a KeePass that keeps a value otherwise, and hands
+  KeePass a protected value as bytes, and the digest a tag takes a protected value by is taken
+  the same way, `NodeTags.DigestOf`. A title or a URL is read only by a listing that shows it:
+  `VaultEntry.Title` and `Url` read when first asked, so describing an entry to find its node
+  reads neither. KeePass's own save reads with `ReadString` each of an entry's five own strings
+  that the database's setting for the name leaves unprotected, whatever the string's flag.
+  `ProtectedInMemoryTests` asks the object's own field after each read and each write route it
+  sends, and `KeePassContractTests` pins what each member does to it.
+- **KeePass tells two database paths apart by lowering them in the current culture**,
+  `Trim().ToLower()`, so under a Turkish culture `I` and `i` are different letters and two paths
+  differing only there are two databases. A path matched against one of KeePass's has to be
+  compared the same way, which is `KeePassPaths`, taking the culture of KeePass's own thread once;
+  `OrdinalIgnoreCase` would join what KeePass keeps apart.
+  `LockInRealDatabaseTests.Two_spellings_KeePass_keeps_apart_are_kept_apart_here_too`, under tr-TR.
+- **KeePass's dictionaries look a key up in the culture of the thread asking, and only KeePass's
+  thread runs in KeePass's.** Custom data, an entry's strings and its attachments are
+  `SortedDictionary` trees under the default comparer. `MainForm` sets its own thread's culture
+  from the language file, while a pool thread keeps the regional format's, because KeePass.exe
+  declares no target framework and .NET Framework then lets no culture flow to a new thread or a
+  pool item. So a tree KeePass's thread sorted is searched in another order, and a key that is
+  there is missed wherever the two cultures order something on the way to it differently: Danish
+  sorts `aa` after `z`. An untranslated KeePass sets no culture, which is why the end to end tier
+  never meets it. `GateListener` serves every connection in the culture of the thread that made
+  it. `KeePassContractTests.A_dictionary_still_finds_a_key_only_in_the_culture_it_was_sorted_in`
+  pins the miss, and
+  `GateListenerTests.A_connection_is_served_in_the_culture_of_the_thread_that_made_the_listener`
+  the listener.
+- **`MainForm.SaveDatabase(db, null)` saves a named database**; `UIFileSave` saves whichever document
+  is active. Pairing names its database, so it uses the first. Neither reports anything, so a write
+  is believed only after reading the record back and finding `PwDatabase.Modified` false. **And
+  `Modified` is not enough on its own**, see "KeePass's save reports nothing to its caller" below:
+  the file is hashed back as well.
+- **KeePass hands an earlier version of an entry over with no parent group.** A revision read
+  from the file is put into the history of its entry and given no parent, measured on KeePass
+  2.62, so the entry dialog opened on it holds an entry from which nothing above can be reached:
+  a walk up from it ends at once, and a tab read through it shows no rule from a group above.
+  The entry of the revision's identifier, found in the database, is the node that stands in the
+  tree. `NodeDialog` reads the tab of an earlier version through that entry, and
+  `GrantEditorInRealDialogsTests.An_earlier_version_read_from_the_file_shows_every_row_the_entry_shows_as_the_rules_stand_now`
+  holds it.
+- **KeePass compares placeholders without case in .NET Framework's terms, which are not Python's.**
+  `OrdinalIgnoreCase` and `char.ToUpperInvariant` leave the Turkish i with no dot, U+0131, and the
+  long s, U+017F, as letters of their own, so `{TITLE}` spelled with the first is no placeholder to
+  KeePass and a reference searching by it is no reference, while Python's `str.upper` turns both
+  into ASCII and would have followed them. A `ü` and a `Ü` are one letter to both. So
+  `pykeepassgate.refs` compares ASCII without case and refuses a placeholder that matches a name only
+  beyond it, rather than guess at .NET Framework's tables. `ReferenceVectors.json` holds the cases,
+  made by KeePass itself.
+- **KeePass's modification time is not a version.** `Touch` stamps `DateTime.UtcNow`, which steps
+  every 0.5 to 1.5 milliseconds here, so a thousand changes back to back shared their times in
+  every pair; a KDBX 4 file keeps whole seconds, so every time moves across a reload; a synchronize
+  takes the other copy's strings at an equal time and leaves the time alone; and a move stamps only
+  `LocationChanged`. `FINDINGS.md` has the table, `NodeTagsTests` drives the merge and the
+  reload, and `spikes/entity-tags` holds the probes.
+
+### KeePass's thread and its dialogs
+
+- **KeePass's managed Argon2 waits on the CLR thread pool from KeePass's own thread.** Without its
+  native library, or with native key transformations turned off, `Argon2Kdf.FillMemoryBlocks`
+  queues every lane with `ThreadPool.QueueUserWorkItem` and blocks the caller on them without
+  pumping, and the caller is KeePass's thread, in every save and every unlock. The pool hands out
+  as many threads at once as there are processors and adds about a thread a second past that, so
+  connections served from it left a save waiting on threads they held: thirty-one writes froze the
+  first save for seventeen to twenty-two seconds, and on four processors answered some of them
+  `503 busy`. `GateListener.Started` serves each connection on a thread of its own for that reason.
+  `GateListenerTests.Connections_that_send_nothing_leave_the_thread_pool_free`.
+- **KeePass's own two busy signals say nothing about an ordinary dialog.**
+  `MainForm.UIIsInteractionBlocked` is raised only through `UIBlockInteraction`, whose callers in
+  2.61.1 are save, save as, opening a database, search, the Find menu's reports, duplicate entry
+  removal, the status dialog and logger, the shell command action and file search.
+  `MessageService.CurrentMessageCount` moves only for message boxes, task dialogs, triggers,
+  `PerformExport` and the secure desktop. An open `DatabaseSettingsForm`, or any plain dialog,
+  raises neither: read off the IL, and a host probe holding the settings dialog open read a count of
+  zero. So the writer's refusal of a write inside an operation KeePass is running covers no ordinary
+  dialog, and the dialogs that write back are covered by `GroupDialogs`, one at a time.
+  `KeePassContractTests` pins both calls, and a save raising the first and an export the second, in
+  `The_main_window_still_says_when_it_has_blocked_itself` and
+  `An_export_still_shows_in_the_count_of_windows_KeePass_is_waiting_on`. **Nor do they say anything
+  about XML Replace**, under Tools then Database Tools, which merges into the live database with
+  KeePass's progress window as its status logger, pumping on every step, and raises neither: a group
+  created under the root there makes the merge throw out of `ApplyDeletions`, after the write's own
+  save. So there is a third signal, the plugin's own: `GroupDialogs.Working` answers whether
+  KeePass's `StatusProgressForm` is open, for any database, and the writer asks it after the two.
+  `VaultWritesUnderDialogsTests` drives the real window and the real merge, registering the window
+  by hand since it is never shown, and `KeePassContractTests` reads off the IL that the window
+  registers itself as it loads and that XML Replace merges under it.
+- **A synchronize shown in KeePass's status dialog pumps before it blocks interaction.**
+  `OnDemandStatusDialog` constructs the progress window, which registers itself and pumps as it
+  starts logging, and raises `UIBlockInteraction` only after; KeePass uses it with
+  `ShowImportStatusDialog` set and for anything that runs before its main window has loaded, such
+  as a synchronize a trigger starts as the first database opens. A call posted at `FileOpened` is
+  delivered there, with the window up and no block, so the authority chooser's question waits on
+  the writer's whole answer about KeePass, `GroupDialogs.Working` included.
+  `AuthorityChooserInRealDatabaseTests` pins the waiting, and `FINDINGS.md` section 21 holds the
+  measurement.
+- **KeePass runs a periodic trigger under a dialog it does not know about.**
+  `MainForm.OnTimerMainTick` raises `TimePeriodic` whenever `GlobalWindowManager.WindowCount` is
+  zero, where a dialog the plugin does not register leaves it: a synchronize ran under the
+  standing authority chooser and brought a third authority, which is why an answer carries the
+  authorities its dialog listed and is refused for any other set.
+  `AuthorityChooserInRealDatabaseTests` drives an authority arriving under the question, and
+  `FINDINGS.md` section 21 holds the measurement.
+- **A modal dialog's `FormClosed` is raised by the dialog's own loop, never by a pump running under
+  it.** A press on OK that arrives while `Application.DoEvents` pumps under a modal dialog is
+  handled inside that pump, as the button's click, and `FormClosing` and `FormClosed` are raised
+  only once the pump has returned to the dialog's loop. A close that arrives as `WM_CLOSE`, from the
+  close box, Alt+F4 or `Form.Close`, raises `FormClosing` inside the pump and `FormClosed` after it.
+  A save of the plugin's own pumps under the settings dialog while a pairing lands, so what the KPG
+  tab does at that dialog's OK always runs after such a save, and the writer's guard against a write
+  inside a save never meets it. Read off the code alone, such an OK looked refused there, with the
+  dialog closing as accepted.
+  `ModalDialogCloseTests.A_modal_dialog_s_close_is_raised_only_once_a_pump_under_it_has_returned`
+  holds the fact over a plain modal form, and
+  `TabOkBesideOwnSaveTests.The_tab_s_OK_pressed_inside_a_pairing_s_save_is_made_once_that_save_has_returned`
+  the sequence over the real writer and a real database, with the tab on a plain modal form,
+  since KeePass's settings dialog cannot be shown outside a running KeePass.
+- **A read on a connection thread misses what KeePass's thread is moving, and cannot tell.** A
+  lookup of the last group in its list missed it 20,762 times in two million while the list was
+  changed on KeePass's thread, a sweep met a slot a removal had emptied and threw inside
+  KeePassLib, and asking `List<T>` for its version caught almost none of it, because the version
+  moves after the size. Holding KeePass's thread still for the read, in a turn of its own, missed
+  nothing. `KdbxVaultTests.A_read_meets_a_tree_standing_still_while_KeePass_changes_it`, and
+  `AclInRealDatabaseTests.A_walk_held_still_finds_a_seal_while_KeePass_moves_the_tree_around_it`
+  for the rules.
+- **A posted message goes ahead of the operator's input and of every timer.** Windows hands out a
+  posted message before input and makes a timer's message only once nothing else is queued, and
+  WinForms runs every queued `BeginInvoke` callback in one go. Thirty-two threads each posting a
+  turn delivered one of sixty mouse moves in three seconds, and turns that let input through by
+  asking first still held a timer off for six hundred milliseconds, which is what KeePass's
+  inactivity lock runs on. Started on `Application.Idle`, which comes after all of them, the same
+  turns left every timer on time. `UiThreadTests.KeePass_s_timers_keep_their_time_under_a_stream_of_work`.
+- **`Application.Idle` is never raised inside `Application.DoEvents`**, and KeePass's save, its
+  merges, XML Replace and its export all pump through `DoEvents`, read off its IL. So a turn that
+  starts only on Idle never starts inside one of KeePass's own operations, where a posted write was
+  delivered and had to be refused. A loop that is not WinForms', a message box's, never raises Idle
+  either, which is why a read also starts on a fallback timer and a write does not.
+  `UiThreadTests.Work_waits_for_KeePass_s_thread_to_be_idle_and_never_starts_inside_DoEvents`.
+- **A native dialog on a thread is a visible window of class `#32770`**, a message box, a task
+  dialog or a file dialog alike, and a WinForms form never is. Any thread can find one with
+  `EnumThreadWindows` in about twenty microseconds without asking the thread anything, which is
+  how a write under one is refused at once rather than after its timeout.
+  `UiThreadTests.A_message_box_on_KeePass_s_thread_is_said_before_anything_is_queued`.
+
+### WinForms
+
+- **A `ToolStripDropDown` must not be disposed inside its own `Closed` handler.** That event is
+  raised while WinForms is still delivering the click or keystroke that closed it, and disposing
+  there disposes the control whose event is running: the next message reaches
+  `ToolStripDropDown.SetVisibleCore` through `ToolStripManager.ModalMenuFilter` and throws
+  `ObjectDisposedException` **into the message loop**, where no handler on the page can see it and
+  KeePass answers by closing the dialog. Rebuilding the grid underneath and restoring the dialog's
+  `AcceptButton` were deferred with it for the same reason. `GrantPanel.Finish` defers all three
+  with `BeginInvoke`, and `GrantPickerTests` reproduces the dispose's crash on a real shown form:
+  revert that deferral and the test host dies rather than the assertion failing. The other two have
+  no reproduction: moved back into the handler, neither fails a test, a picker closed by a posted
+  press elsewhere or a posted Enter included. **And a dropdown can outlive the window it is about.**
+  A dialog closed in code under an open picker, by a close another program posts it, goes first,
+  and WinForms closes the picker at the next change of activation, after the panel and its window
+  have gone. The work, with no window to post to, ran at once then and disposed the dropdown inside
+  `Closed`, and KeePass showed its fatal error and ended. The dropdown still has a window of its
+  own there, so `Finish` posts to that. Disposing it as the panel goes is no alternative: a
+  dropdown disposed while open stays on `ModalMenuFilter`'s list, which closes it at that change
+  of activation all the same and throws in the same place. `GrantPickerTests` closes a window
+  under each picker and then shows the next.
+- **A menu holding nothing but its items owns Enter and Escape while it is open**, which a dropdown
+  hosting a list does not. Enter clicks the highlighted item, or does nothing when none is, Escape
+  closes it, and the dialog's accept button and its own `ProcessDialogKey` see neither. Its
+  `ItemClicked` is raised before its `Closing` and `Closed`, and the item's own `Click` after them,
+  and a press outside it closes it and is then delivered to whatever it landed on. **And it must
+  not be closed by code before its window goes**: the next window's menu then closed the moment it
+  opened, as an `AppFocusChange`. `SplitButton` leans on all of it, and `SplitButtonTests` drives
+  the first three through a real message loop. The fourth is a rule rather than a test: nothing in
+  `SplitButton` closes its menu by code, and the fixture closes every menu it opened with Escape.
+- **A single line `TextBox` never raises `KeyDown` for Enter on a form with an `AcceptButton`.**
+  `IsInputKey` is false for it, so `PreProcessMessage` hands the key to `Form.ProcessDialogKey`,
+  which clicks the accept button and swallows the message: the box's own handler never runs, and
+  `Handled` and `SuppressKeyPress` inside it are never consulted. A control says the key is its own
+  through `PreviewKeyDown` and `IsInputKey`, which is the only thing that works here;
+  `SuppressKeyPress` takes the beep away and nothing else. Measured on KeePass's own
+  `DatabaseSettingsForm`, which does set an accept button and overrides none of the preprocessing.
+  `ProfileListTests.Enter_on_a_dialog_with_an_accept_button_adds_the_name_rather_than_pressing_it`
+  posts the key through a real message loop, which is the only way to see this: a test that calls
+  the handler directly passes either way.
+- **A `DataGridView` takes Enter on every row and Escape on its empty line as its own input.**
+  On .NET Framework 4.8 Enter moves the current cell down a row, and Escape on the line for a
+  new row ends an edit that no read only cell ever began, so on a dialog with an accept and a
+  cancel button Enter never presses OK while the keyboard stands on the table, and Escape
+  leaves the dialog open once the empty line was pressed. `DialogGrid`, which the table of the
+  grant editor and the lists of the KPG tab are, hands both keys to the dialog: Escape through
+  the grid's own handling of a dialog key, and Enter by pressing the accept button. While a
+  mouse button is held Escape stays the grid's, which ends the drag of a column's edge with it.
+  `GrantPickerTests` holds it on a shown form, in `Escape_after_a_press_on_the_table_presses_the_dialog_s_Cancel` and
+  `Enter_after_a_press_on_the_table_presses_the_dialog_s_OK`, and `ListGridTests` for the lists.
+- **KeePass's dialogs scale, and by more than the text does.** They are `AutoScaleMode.Font` against
+  `AutoScaleDimensions` of 6 by 13, so a larger system font makes a larger dialog: the settings
+  dialog's own first page goes from 449 by 314 at font height 13 to 599 by 410 at 16, 674 by 482 at
+  19 and 974 by 628 at 26. A page that fits at one scaling therefore fits at all of them, and a test
+  that grows the text while holding the room is measuring something that cannot happen. What does
+  happen is a window of ours that does not scale while its contents do, which is what a fixed
+  `ClientSize` with no `AutoScaleMode` buys, and a page put on a dialog after the dialog has
+  scaled, which nothing scales unless told to: `TabPageInjector` scales each one by its dialog's
+  own factor as it attaches it. `GateTabFitsTests.Everything_still_fits_when_the_display_is_scaled`.
+- **`Button.PerformClick()` does nothing on a form that was never shown**, silently. What a button
+  does is public on the form, as it is on the tab, so tests reach the decision rather than the
+  control.
+- **A control made visible before its parent has a window gets a window of its own at once**, and
+  when the parent's arrives WinForms moves the control in `Controls` to where its window lands,
+  straight after the last sibling that already had one. Docking and flow order read `Controls`, so
+  they change with nothing in the code having asked: the two lines under the clients list swapped
+  places that way. `ClientList.OnLayout` puts its children back before docking reads them.
+- **GDI+ answers a font family it does not have with Microsoft Sans Serif**, and says nothing. A
+  font asked for by name is checked by name afterwards, which is how `AuthorityPanel.CodeFont`
+  settles on Consolas where it is installed and a monospaced family where it is not.
+- **`ToolTip` reads a tip right to left whenever the top-level form does**, whatever the control
+  under the pointer says, so a tip on a panel pinned left to right is still drawn right to left
+  under a right-to-left translation. `Tooltips.Wrapped` marks both ends of every line left to
+  right, and `TooltipsTests` pins the flag and the drawing.
+
+### UI automation and captured windows
+
+- **A control with an `AccessibleName` reports that to UI automation as its name**, in place of
+  its text. That is why the desktop tests point at a control by its `AutomationId`, which comes
+  from `Name` and is ours: with the lookup keyed on the identifier, `AccessibleName` is free to
+  be the phrase a screen reader should say, and is set only where a control has no text of its
+  own to say it. Keying the lookup on the name instead is what made the two collide.
+- **UI automation's proxy for a Windows button reads its help off the tooltip's window, cut
+  after 127 characters.** A check box is a Windows button, so whatever its accessible object
+  answers as its help, a client of UI automation is handed the text of the tooltip window, with
+  the tooltip's line breaks and direction marks in it, and no more than 127 characters of it.
+  Nothing set on the control changes that reading. The whole text is on the accessible object,
+  which is where a test has to ask for it:
+  `GrantPickerTests.The_box_s_accessible_object_answers_the_whole_of_its_tooltip_as_its_help`.
+  A cell of a `DataGridView` is no button, and its help arrives whole.
+- **A caret cannot be hidden from another process, and both calls say nothing about it.**
+  `HideCaret` hides a caret only if a window in the **calling process** owns it, and `DestroyCaret`
+  destroys one only under the same condition; `AttachThreadInput` shares an input queue rather than
+  ownership, so it does not bridge that. Both return as though they had worked. What does work is
+  moving the focus to a control that draws no caret, which UI automation can do across the
+  boundary. Do not ask the window which control that is: a `NumericUpDown` publishes no editable
+  child, so its row answers as a focused `Pane`, while a grid cell does publish as a focused `Edit`
+  and would be moved off a picture that was already steady. The caller names the control.
+- **UI automation's managed client leaves a thread no AppDomain can unload.** The first walk into
+  a window's controls loads the client-side providers into the domain that asks, and their
+  `WinEventTracker` starts a queue on a background thread waiting in native code with no timeout
+  and no way to be told to stop, so `AppDomain.Unload` gives up on it after fifteen seconds. NUnit
+  unloads the test assembly's domain at the end of a run, which is why every end to end run ended
+  with "Exception encountered unloading application domain". `ClientSideProviderQueue` ends the
+  thread once the last fixture in the `Live` namespace has finished, through the queue's own way
+  in, and `ClientSideProviderQueueTests` pins the framework's private names it reaches for, in the
+  host tier. The run passes either way, exit code and counts alike, so `build.ps1` reads the
+  engine's warning out of `live.trx` and refuses the run that carries it, whatever thread was left.
+  An empty set of client-side providers does not prevent it, and was measured not to;
+  `RunConfiguration.DisableAppDomain` does, and costs `GrantTabFitsTests` its themed child domain
+  for the whole assembly or the end to end runs the test host's binding redirects for them alone.
+  `spikes/automation-unload` holds the probe and the numbers.
+- **`WM_SETTEXT` reaches a `TextBox` and not a `Label`.** A label paints from its managed `Text` and
+  never reads the window's, so writing to one from outside changes nothing and reports success.
+  Three of `Steadied`'s four substitutions were labels and had never once taken effect; what kept
+  those pictures reproducible was the authority being written down rather than the writing. Settle
+  a value at its source, and where that is impossible cover it with `Redacted` rather than trying
+  to type over it.
+
+### The toolchain
+
+- **CodeQL takes some comments for suppressions that do not look like one, and ignores some that
+  do.** A Python comment that is `noqa` with no codes after a colon suppresses every rule on its
+  line, and an `lgtm` at the start of a comment or after a `;` every rule on its line and the next.
+  A rule named in another case, a list of two in one bracket, a marker after a statement on its
+  line, and one in a `/* */` over several lines suppress nothing, while spaces inside the brackets
+  are trimmed and the keyword is read in any case. Measured against CodeQL itself, whose answers
+  `tests/vectors.json` of `mfrnd/suppression-review` records. The measurements of GitHub's review
+  threads and alerts are in that repository's `docs/github-behaviour.md`.
+- **`dotnet test` with a filter that matches nothing exits 0**, having run nothing, and its trx
+  counts nothing. A gate that believes the exit code is green over an empty run, so `build.ps1`
+  reads each tier's trx and refuses one in which nothing executed, `Assert-Executed`.
+- **Dependabot's NuGet discovery evaluates every project with `DesignTimeBuild=true` and runs
+  `ResolveAssemblyReferences`**, with no KeePass anywhere near it (`dependabot-core`'s
+  `DependencyDiscovery.props` and `.targets`, read at `650f2836`). So a check that stops a build
+  without the pinned KeePass has to stand down there, or every project's discovery fails and
+  Dependabot falls back to reading versions out of the XML: `RequireKeePassDevDir` asks
+  `DesignTimeBuild` in the plugin's project and in the host tests'. Measured with MSBuild run the
+  same way and with real builds, with and without KeePass: only the evaluation passes without it.
+- **`File.Delete` and `File.Move` open for backup, so an enabled backup or restore privilege
+  passes every ACL with them**, and Git Bash run elevated enables both in every process it starts.
+  Making a file asks for no such thing, so in a directory sealed against removing and adding the
+  audit set its file aside and then could not make the next file. `PluginFiles.SetAside`, which
+  the audit and the plugin's log both roll through, renames through a handle opened for the right
+  to delete and no other, which Windows holds to the ACLs either way. A test of an ACL that fails
+  only when started from Git Bash is meeting this. `FINDINGS.md` has the measurement, and
+  `BackupPrivileges` is for a test that needs the privileges.
+- **Windows PowerShell 5.1 passes an argument ending in a backslash so that the backslash escapes
+  the closing quote.** `-p:KeePassDevDir=C:\Program Files\KeePass\` reaches `dotnet` as one
+  argument that swallows the `--nologo` after it. `Resolve-KeePass` trims a trailing separator for
+  that reason, keeping it only on a drive root.
+- **`ContinuousIntegrationBuild` maps nothing outside a git checkout.** The SDK builds the `/_/`
+  path map from the source roots its git support reads out of `.git`, so in a source download or a
+  `git archive` the switch is set and every full path is compiled into the plugin and its symbols.
+  `build.ps1 -Task Package` asks git for the top of the repository first and refuses anything else,
+  and refuses a tree with uncommitted changes, since the plugin reports HEAD's commit as the one it
+  was built from.
+- **C# 13 is available, and the packaging is why.** A `.plgx` would be recompiled by KeePass's
+  in-box CodeDOM provider, which caps the language at C# 5. This ships a plain DLL and escapes that
+  entirely; the probes are conservative only because `Add-Type` compiles them. A feature that needs
+  the runtime's help, such as a default interface method, still does not compile for `net48`.
+- **NUnit 4.6 needs C# 13, and neither its package nor the compiler names it.** It adds an
+  `Action` overload beside every `TestDelegate` one, on `Assert.Throws`, `DoesNotThrow`, `Catch`
+  and `That`, and marks the new ones `OverloadResolutionPriority(1)`. A language before 13 ignores
+  the attribute, so a lambda matches both and every call is `CS0121`.
+
+### The trap that shaped the design
+
+**Two dialogs take a copy of custom data and write it back, and the second is easier to miss.**
+
+**`GroupForm` takes a copy of a group's `CustomData` when it opens and writes that copy back on OK.**
+A value written to the live group therefore **survives Cancel and is destroyed by OK**, silently and
+completely.
+
+Two consequences here. The admission record is checked on every connection precisely so that losing
+one to an entry deleted by hand makes the certificate inert rather than invisible and irrevocable.
+And **testing any `CustomData` work means pressing OK, not just looking**: make the change, press
+OK, reopen the dialog, and only then believe it. Do the same after saving and reloading the file,
+because those are two different failures.
+
+**Nothing of the plugin's is on a group or an entry any more**, so the group and entry dialogs'
+copies hold nothing of it: a rule is a record of the store, STORE.md §617, and the grant editor
+writes into no copy. The hazard stays a fact about KeePass, kept measured by
+`SnapshotHazardTests`, and it is the reason for that.
+
+**`DatabaseOperationsForm`, under Tools then Database Maintenance, does the same to
+`PwDatabase.CustomData`**, where this plugin's own keys lived until every one of them became an
+entry of its store, the standing answers to a renewal last. Worse in two ways than the group
+dialog. Its write-back is conditional on the key count differing rather than on anything the
+operator did, so a key landing while it is open is destroyed with the Plugin Data tab never
+opened. And the copy is written back as the dialog closes, whichever way it is closed: its single
+button, which is both the accept and the cancel button, Enter, Escape, the close box and Alt+F4
+alike, so there is no way to decline it. Nothing of the plugin's is in that dictionary, so the
+hazard that made the plugin refuse to write while the dialog stood open is gone with the custom
+data. **Nothing is refused under it, and `GroupDialogs` does not watch it**, which reverses a
+refusal of a pairing, a renewal, a certificate given up and a standing answer to a renewal kept
+for a reason of their own: its buttons delete history items and deletion records, and a press of
+a button can be handled inside a save of the plugin's own, since that save pumps messages.
+Measured through the window's own handlers at every point the save pumps
+(`MaintenancePressInsideASaveTests`) and with the pointer in a real KeePass: every write landed and
+the store stayed whole, and the press that damages, history deleted while a record counts by its
+history, damages before any write, refused or not. STORE.md §626.
+
+**A dialog that is adding something is about a group it does not hold**, which a watch keyed on the
+node a dialog holds cannot see. Add Entry and the TAN wizard put what they made into their group
+only on OK, so that group is empty while they are open and an API removal would pass; Add Group puts
+its group into the tree before it opens and takes it back out on Cancel, with whatever was created
+in it. So `GroupDialogs` also notes the group each of them will fill or may take away, and the vault
+answers `503 busy` to a removal of a group Add Entry or the wizard will fill, and to anything created
+in a group whose Add Group dialog is still open. Edit Group holds nothing about what is inside, so
+creating under it stays allowed.
+
+Equally load bearing: **KeePass's save reports nothing to its caller.** `MainForm.SaveDatabase` is
+`void`, shows its own warnings, and leaves the caller no way to ask whether anything reached the
+disk. What it does say is `PwDatabase.Modified`, which a successful save clears, so that is what a
+write is believed on. Every write waits for its save on KeePass's thread and reads back what it
+wrote, pairing's among them rather than pairing's alone as this once said, and it waits for a turn
+from the one queue on that thread, with a bounded wait, never `Invoke`, which has none. `DESIGN.md`
+§119 says why that wait is safe.
+
+**`Modified` alone turned out to be too generous, and a write is now believed on two things.**
+KeePass clears the flag from what it did in memory, so a save that wrote the file and then failed
+its own verification, or never reached the disk at all, still reads as done. So the file is hashed
+back against `PwDatabase.HashOfFileOnDisk` after every save, and a disagreement answers
+`500 not verified`, which is deliberately not `500 not saved`: the second has been taken back out,
+so a retry duplicates nothing, while the first has not, because nothing knows whether the file holds
+the change. The same asymmetry decides the null case: `Asking` lets an unreadable file through
+because the next save is about to put it back, and the check after the save refuses it, since a
+commit that got as far as deleting the old file is exactly the unreadable case.
+
+## 29. The branches that keep the measurements
+
+The code behind a measurement lives on a branch of its own, which is never merged.
+
+**The code that compared the HTTP libraries is not on any mainline branch.**
+`spikes/http-lib-measurements`, taken from `master` and never merged, keeps the three vendored HTTP
+proofs and gathers what they settled in its own `RESULTS.md`. A spike lives on its own branch so
+that no mainline history has to carry it being added and deleted again.
+
+**How the screenshots are taken was worked out on another.** `spikes/window-capture` holds the
+survey of what Windows offers for getting one window into a file, and what was measured on these
+dialogs: two methods were tried and found wrong before the one in use. What is on the mainline is
+the method and the reason; the alternatives are there.
+
+**The measurements the transport rests on are on two more.** `spikes/tls-and-certificates` holds
+what was measured about TLS and X.509 on .NET Framework, and `spikes/build-environment` whether the
+gate can fail while nothing is wrong. Both are kept runnable rather than retired, because each is a
+claim about somebody else's code that a later release could make false. What they settled is under
+"Measured facts that cost time if rediscovered".
+
+**Whether CI needs a machine of its own was settled on another.** `spikes/hosted-runner-desktop`
+drives a desktop GUI on `windows-latest` and answers yes: the end to end tier runs on a hosted
+runner, with no self-hosted machine and no container. It is a claim about somebody else's runner
+image, so it is kept runnable too.
+
+**How a read holds KeePass's thread still was measured on another.** `spikes/keepass-thread` holds
+the probes behind `DESIGN.md` §119's reads: what a read meets while KeePass changes the tree, what
+holding the thread costs, and which way of taking a turn leaves the operator's input and KeePass's
+timers alone. Each is a claim about KeePass or WinForms that a later release could make false, so
+they are kept runnable as well.

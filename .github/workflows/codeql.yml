@@ -16,10 +16,10 @@
 # pull request of its own that this judges like any other.
 #
 # **Every finding is answered where it is found**: fixed, or suppressed by a `codeql[rule-id]`
-# comment above it that gives the reason, as `AGENTS.md` describes under Conventions. Code scanning
-# ignores the mark CodeQL puts on a suppressed finding, so each analysis is kept as CodeQL wrote it,
-# and the last job uploads it: on a pull request without the findings the code suppresses, so that
-# none becomes an alert there, and on `master` and the weekly run with all of them, where the alert
+# comment above it that gives the reason, as `DECISIONS.md` describes under "Conventions of the
+# code". Code scanning ignores the mark CodeQL puts on a suppressed finding, so each analysis is kept
+# as CodeQL wrote it, and the last job uploads it: on a pull request without the findings the code
+# suppresses, so that none becomes an alert there, and on `master` and the weekly run with all of them, where the alert
 # of each suppressed finding is dismissed with its reason, so the Security tab lists every
 # suppression. Then that job fails on any finding nothing suppresses, on any suppression under which
 # CodeQL found nothing, but for a branch of a C# `#if`, and on any finding CodeQL took a comment to

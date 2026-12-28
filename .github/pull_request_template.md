@@ -9,7 +9,7 @@ who reads nothing else should know what changed. -->
 
 <!-- The defect, the gap or the decision behind the change, and what it cost. Link the design
 section or the issue it answers. If this reverses something that was settled, state that plainly,
-with the new evidence that reopened it: AGENTS.md lists what is already decided. -->
+with the new evidence that reopened it: DECISIONS.md has what is already decided. -->
 
 ## Changes
 

@@ -6,8 +6,8 @@
 # workflow can only be fixed.
 #
 # **No rule is left out.** Every finding is answered where it is found: fixed, or suppressed in the
-# code with the reason, as `AGENTS.md` describes under Conventions. A rule turned off here would
-# answer for every finding it could ever make, in code nobody has read yet.
+# code with the reason, as `DECISIONS.md` describes under "Conventions of the code". A rule turned off
+# here would answer for every finding it could ever make, in code nobody has read yet.
 
 name: KeePassGate
 

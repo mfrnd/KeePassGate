@@ -99,10 +99,10 @@ at the end of a comment line between keys, beside the operation, schema, paramet
 names. A `#` inside a description is part of the text a client reads, so a number is never written
 there, and neither is a reference.
 
-**Nothing else is anchored.** `CONVENTIONS.md`, `AGENTS.md`, `TESTING.md`, `FINDINGS.md` and the
-pages a reader goes through start to finish are read rather than cited, and numbering them would
-put a handle on every paragraph in the repository for the sake of the few that are ever pointed at.
-A document that is historical and frozen is not anchored either.
+**Nothing else is anchored.** `CONVENTIONS.md`, `AGENTS.md`, `DECISIONS.md`, `TESTING.md`,
+`FINDINGS.md` and the pages a reader goes through start to finish are read rather than cited, and
+numbering them would put a handle on every paragraph in the repository for the sake of the few that
+are ever pointed at. A document that is historical and frozen is not anchored either.
 
 ## Versions
 
@@ -181,7 +181,7 @@ button, a third-party option.
   its callers. A reader takes everything in the tree for intended.
 - **The files describe the present state.** A tool or a setting that was dropped leaves no trace in
   them, and the commit message has the history. A decision that was reversed is the exception, a
-  decision about a tool included: the document that records it, `AGENTS.md` among them, keeps the
+  decision about a tool included: the document that records it, `DECISIONS.md` among them, keeps the
   argument.
 - **The steps for moving from a particular version to the next are in `CHANGELOG.md` alone.**
 - **A file is added to a commit by its name**, never with `git add -A`, which takes whatever lies in

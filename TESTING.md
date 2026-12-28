@@ -1219,12 +1219,12 @@ fixtures start a KeePass and then ask it many things.
 ## Before a commit
 
 There is CI, and `master` requires its `gate passed` check before a pull request merges into it, as
-`AGENTS.md` explains. That check passes once every check `build.ps1 -ListGates` names has passed,
-the end to end tier among them, and the coverage floor over their reports, so the default
-`.\build.ps1` is what each commit is held to and not the whole gate. The default runs the prose
-checks, the client's checks beside the rest, the build, and both test tiers with the coverage floor,
-which is `-Task Coverage` on its own; `-Task All` adds the end to end tier. Nothing stops a push to
-a branch that skipped any of them: what is stopped is the merge.
+"The build and the checks on GitHub" below explains. That check passes once every check
+`build.ps1 -ListGates` names has passed, the end to end tier among them, and the coverage floor over
+their reports, so the default `.\build.ps1` is what each commit is held to and not the whole gate.
+The default runs the prose checks, the client's checks beside the rest, the build, and both test
+tiers with the coverage floor, which is `-Task Coverage` on its own; `-Task All` adds the end to end
+tier. Nothing stops a push to a branch that skipped any of them: what is stopped is the merge.
 
 **Every commit of a branch can be held to the gate in CI as well**, each on its own tree and all at
 once, by `.github/workflows/per-commit.yml`, which runs the default `.\build.ps1` at every commit
@@ -1247,3 +1247,172 @@ uv run pre-commit install
 
 It is not the gate, and does not try to be: the C# build and every test tier are left to
 `build.ps1`, which is what a branch is judged by.
+
+## The build and the checks on GitHub
+
+**`build.ps1` is the entry point.** It is also the gate, and CI runs the same script on every pull
+request and on every push to `master`, because there is one definition of clean and it is in that
+file.
+
+```powershell
+.\build.ps1                # prose, the client, the build, and every test that needs no running KeePass
+.\build.ps1 -Task Lint     # markdownlint, cspell and the suppression comments, on their own
+.\build.ps1 -Task Client   # PyKeePassGate on its own: ruff, mypy, pytest
+.\build.ps1 -Task All      # the default, then the end to end tests
+.\build.ps1 -Task Deploy   # copy the plugin into plugins\KeePassGate in the provided KeePass
+.\build.ps1 -Task Package  # the plugin as Release, zipped with a SHA256SUMS into dist\, from a clean clone
+.\run-debug.ps1            # deploy, then start that KeePass, Debug
+.\run-release.ps1          # deploy, then start that KeePass, Release
+```
+
+**The two launchers exist because the step done by hand between a build and a look is the step
+that goes wrong.** They start the KeePass this repository pins and verifies rather than whichever
+is on the `PATH`, which is how a plugin comes to be judged against a version nobody chose, and
+they end by naming the Tools menu item that shows the plugin loaded, since a plugin deployed and
+not loaded looks exactly like a plugin loaded and doing nothing.
+
+**`build.ps1 -ListGates` is what CI asks for.** It answers one line per check and the runner CI
+gives it, and the workflow builds one job per line, so a task added to the script, or a runner added
+for one, is checked without anybody editing `.github/workflows/gate.yml`. Every check runs on
+Windows, and the client's on Linux as well, under PowerShell 7. The unit, host and end to end tiers
+get a line for each batch, since a run takes as long as its longest job, and "How CI splits the test
+tiers" explains the batches. The jobs are never written there and neither is where they run, but for
+the job `coverage floor`, which has to wait for the tiers' reports, so what changes in that file is
+the commit each action is pinned to, as its header explains.
+
+**Every commit of a branch can be gated on its own in CI too.** `.github/workflows/per-commit.yml`
+runs the default `.\build.ps1` at each commit after a base, a job for each commit and all at once,
+started by hand alone, with `gh workflow run per-commit.yml --ref <branch>`. It is not a required
+check, and its last job is `every commit passed` rather than `gate passed`, so that no ruleset
+takes it for the gate, which runs the end to end tier too.
+
+**The fast half can also run at a commit.** `.pre-commit-config.yaml` holds the client's style and
+types, the spelling and the markdown rules, run on what is being committed, and nothing installs it:
+`uv run pre-commit install` does, once per clone. It is not the gate, and "Before a commit" has what
+it leaves to `build.ps1`.
+
+The projects are SDK-style, target `net48` and build with the **.NET SDK's `dotnet` CLI**, which is
+what makes `dotnet test` available. **`global.json` holds the SDK to 9 or later**, the first to
+compile C# 13, and rolls forward to the newest installed, so a machine with only an older SDK
+refuses to build rather than failing on the language. **Never to a preview**, which the SDK's
+resolver takes by default outside Visual Studio: a preview's compiler and analyzers, under
+`TreatWarningsAsErrors`, are the newer SDK that can pass or fail a build on a machine where CI
+judges it otherwise. `msbuild` is not on `PATH`, so if it is
+ever needed directly, locate it:
+
+```powershell
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe"
+```
+
+**KeePass is provided, not found.** `keepass.version` at the root pins the release, `keepass.sha256`
+pins the archive it must arrive as, and `tools/KeePass.ps1` fetches it into `.keepass\<version>\`,
+which is gitignored, and keeps the archive beside it. `Directory.Build.props` reads the same file,
+so an editor build compiles against the same KeePass. Override with `-KeePassDir` or
+`-p:KeePassDevDir=` for a machine that keeps its own somewhere else.
+
+Three things about it that are decisions rather than details. The directory is **named after the
+version**, so changing the pin cannot silently reuse the old directory. **The pinned hash is the
+whole of the verification**, and nothing is extracted from an archive that does not match it: CI
+caches the archive rather than the directory and extracts it afresh on every run once its hash has
+matched, in under a second, so nothing a cache brings back is believed as it came, while a
+directory already on somebody's own machine is taken as it is, being code running as them. And a
+version with no line in `keepass.sha256` is **refused** whether its directory is there or not,
+with the hash that arrived printed and the archive kept, so that whoever moves `keepass.version`
+checks by hand that its `KeePass.exe` carries a valid Authenticode signature of KeePass's author
+before writing that hash down.
+
+**This reverses a second check, of that signature, on every build**, which was described as the
+check that does not depend on where the bytes came from. It checked less than that: the signer by
+a substring of the certificate's subject, which any certificate carrying KeePass's author's name
+inside a longer name passed, and the version by a prefix, so that 2.61.1 took 2.61.10; and on a
+restored cache it judged `KeePass.exe` alone, with every other file beside it believed unchecked.
+Asked again of bytes whose hash matched the pin, a signature settles nothing the hash had not, so
+it is asked once, by a person, when the hash is written down.
+
+A KeePass launched from there writes its own `KeePass.config.xml` next to the exe, which is why
+testing there cannot damage the real configuration.
+
+**The end to end tier can be run in another KeePass than the build is against**:
+`build.ps1 -Task Live -RunInKeePassDir <directory>` has each session copy and start the KeePass
+named, while the plugin and the tests stay compiled against the pinned release or the KeePass
+`-KeePassDir` names. That is the question a new KeePass release asks of a plugin already
+shipped, whether it loads and serves there as it was built, which no tier that builds and runs
+against the same KeePass answers. The plugin's DLL names the KeePass it was compiled against by
+version and loads in a later KeePass because that KeePass redirects every earlier version to
+itself; the reverse does not load. The directory reaches the fixtures in
+`KPG_RUN_IN_KEEPASS_DIR`, and `build.ps1` refuses the parameter with any other task.
+"What the end to end tier builds against" has the rest.
+
+**The plugin's `ProductName` must be exactly `KeePass Plugin`**, which `src/KeePassGate/KeePassGate.csproj`
+sets with `<Product>`. KeePass reads it from the file before it opens the assembly and **silently
+skips** anything else: no error, no message, no entry in its plugin list. `PluginNamingTests` pins it
+against the constant read out of KeePass itself. The entry point must likewise be named for the file,
+`KeePassGate.KeePassGateExt` in `KeePassGate.dll`, namespace included.
+
+**There is CI, and `master` requires it.** The workflow runs every gate on every pull request and on
+every push to `master`, and a ruleset on `master` requires `gate passed`, which passes only when
+every other job did, and `code scanning passed`, below, both on a branch up to date with `master`.
+GitHub does not run a pull request's checks again when `master` moves, so a check that passed before
+another merge landed is no check of the two together; a branch that is behind is updated, which
+runs the gate again, before it merges, and rebased rather than merged, so its commits stay its own.
+So `master` changes through a pull request, merged with a merge commit, and is never force pushed or
+deleted. The ruleset asks for no approval, because a sole maintainer cannot approve their own pull
+request, and the repository's administrators may bypass it. It names `gate passed` rather than each
+gate, because the gates are what `build.ps1 -ListGates` answers, and a list written into a setting
+would go stale the first time a gate was added. This reverses "there is no branch protection", which
+held until the first stack of pull requests had all been merged, since a required check on a stack
+being merged would have held every one of them. **A release tag requires it too, and the code
+scan**: the tag ruleset `release gate` refuses a `v` tag on a commit without GitHub Actions'
+`gate passed` and `code scanning passed`, before the tag exists and with nobody allowed past it,
+since `master` holding a commit is not both having passed on it. `RELEASING.md` lists it among the
+settings a release needs, and `release.yml` asks for both again.
+
+**Pins move in pull requests of their own, proposed rather than noticed.** `.github/dependabot.yml`
+opens one pull request a week for each kind, grouped but for the hooks: the actions' commits,
+`uv.lock`, the prose tools, the plugin's libraries and the commit the pre-commit hooks are pinned
+to, never a library's next major version and never a floor in `pyproject.toml`, and each a week
+after its release. Only the prose tools and a minor or patch version of the actions merge
+themselves, through `dependabot-auto-merge.yml`, since a green gate shows that an update breaks
+nothing and not that it is what it claims to be; the libraries, the lock and the hooks wait for a
+person, and so do the actions of `mfrnd/suppression-review`, a group of their own, and those that
+workflow's header names. The header also has the reasons for judging every head on its own and for
+merging with a GitHub App's token; without the app's two secrets, which `RELEASING.md` lists,
+nothing merges itself. A security update, which GitHub opens as soon as an advisory is out under two
+settings `RELEASING.md` lists, waits for a person as well. KeePass is pinned where no such service
+reads, so `keepass-watch.yml` opens an issue when it releases a newer version, and moving that pin
+stays a person's job, since `tools/KeePass.ps1` refuses a version until its hash is written down,
+and the person writing it checks the new archive's signature by hand first.
+
+**CodeQL reads what the gate does not.** `codeql.yml` analyzes the C#, the Python and the workflows
+on every pull request, every push to `master` and once a week, with what
+`.github/codeql/codeql-config.yml` names: the `security-and-quality` queries and each language's
+alert-suppression query, with no rule left out. The C# is compiled by `build.ps1 -Task Build`
+against the pinned KeePass, because CodeQL analyzes a compiled language from what the compiler sees,
+and without the build every call into KeePass resolves to nothing. The CodeQL that runs is what the
+pinned action ships, `tools: linked`, so a new version arrives in Dependabot's pull request rather
+than on a day nothing changed. **A pull request's own upload reports only what its lines
+introduce**, and code scanning ignores the mark CodeQL puts on a suppressed finding, so each
+analysis is kept as CodeQL wrote it and judged by the job `code scanning passed`, with the action
+`judge` of `mfrnd/suppression-review`: it uploads a pull request's findings without those the code
+suppresses and everything else as it is, and fails on any finding nothing suppresses, on any
+suppression under which CodeQL found nothing, but for a branch of a C# `#if`, and on any finding
+CodeQL took a comment to suppress that `judge` does not read as a suppression, anywhere in the code.
+**And no suppression merges unseen**: `suppressions.yml` runs the action `review` of
+`mfrnd/suppression-review`, which opens a review thread on every suppression a pull request adds,
+changes or removes, which the merge waits for, and deletes its own thread again once that
+suppression is no longer in the pull request, unless somebody answered in it or resolved it. It
+keeps one comment on the pull request listing them. It runs on `pull_request_target`, as the
+workflow is on `master` and with a token that may write, so a fork's pull request is reviewed as
+well, and **nothing of the pull request may ever be checked out or run there**. A fork's author may
+resolve the threads, so there the comment is what to read. It rests on settings `RELEASING.md`
+lists: a policy, without which GitHub blocks that event, and its check `suppressions reviewed` in
+the ruleset, without which a review that failed or never started holds no merge. **And the Security
+tab lists every suppression**: on `master` and the weekly run, `judge` dismisses the alert of each
+finding the code suppresses, with the comment's reason, also when that is reworded, and opens again
+every alert it dismissed that the code no longer suppresses, since GitHub leaves an alert dismissed
+after its finding is gone. **And the ruleset holds a merge to all of it**: it requires every
+conversation resolved, `code scanning passed` and no new CodeQL alert at any severity, the last
+because the CodeQL check succeeds with a new warning and only the ruleset's threshold stops the
+merge, as `spikes/codeql-suppressions` measured. The PowerShell is left out, because CodeQL reads
+none.

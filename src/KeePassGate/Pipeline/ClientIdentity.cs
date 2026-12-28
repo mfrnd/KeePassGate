@@ -161,7 +161,7 @@ namespace KeePassGate.Pipeline
         /// Read off the certificate on the connection, which is the one the record admits: the
         /// record is keyed by its digest. A client certificate ends no later than its authority,
         /// which is issued for a hundred years, so the date reads back exactly here, where one in
-        /// the year 9999 would not: `AGENTS.md` has the reason under "Measured facts".
+        /// the year 9999 would not: `FINDINGS.md` has the reason under "Measured facts".
         /// </remarks>
         public DateTimeOffset? Expires
         {
