@@ -278,23 +278,73 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # The changelog's section for the version, as the text of the release. A release page shows every
+  # line break, and the changelog is wrapped, so the lines of each paragraph and list item are
+  # joined.
+  #
+  # **GitHub's own renderer checks the joined text**: the page has to be the page of the wrapped text
+  # with a space in place of each break, and any other difference fails the job. A release then
+  # publishes nothing. The job runs on a pull request as well, so an entry whose lines cannot be
+  # joined, a quote for example, shows there before a tag is pushed, though no ruleset waits for it.
+  notes:
+    name: the release notes
+    needs: decide
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The changelog's links are relative to the repository, and a release page is not, so each is
+      # pointed at the commit being released.
+      - name: notes
+        run: |
+          awk -v heading="## $VERSION" 'index($0, heading ",") == 1 || $0 == heading { on = 1; next } on && /^## / { exit } on' \
+            CHANGELOG.md |
+            sed -E "s#\]\(([^):/#][^):]*)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/\1)#g" > wrapped.md
+          test -s wrapped.md
+          awk '
+            /^ *```/ { code = !code; fence = 1 }
+            NR > 1 && !code && !fence && joins && NF && !/^ *([-*+]|[0-9]+\.|#+) / && !/^ *[|>]/ {
+              sub(/^ +/, ""); printf " %s", $0; next
+            }
+            { if (NR > 1) print ""; printf "%s", $0; joins = NF && !code && !fence && !/^#+ / && !/^ *[|]/; fence = 0 }
+            END { print "" }
+          ' wrapped.md > notes.md
+
+          page() { gh api markdown -f mode=gfm -f context="$GITHUB_REPOSITORY" -F "text=@$1"; }
+          page wrapped.md | sed -z 's/<br>\n/ /g' > expected.html
+          page notes.md > joined.html
+          diff expected.html joined.html
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
   # A release under the tag, with the changelog's section for the version as its text and the
   # plugin's files attached when the plugin ships. A rehearsal makes the same release as a draft
   # under a tag nobody pushed, which a draft does not create, reads every file back, and deletes
   # it again. A release reads its files back too: an upload that reported success and attached
   # something else is found here, before PyPI.
   #
-  # **After both halves have built**, the client as well as the plugin, each either built or
-  # skipped because it does not ship. A release under the tag is public and the tag never moves,
-  # so a client whose build failed would otherwise leave an `x.y.0` of the plugin out with no
-  # client on PyPI, and a client-only patch announced with nothing published.
+  # **After the notes, and after both halves have built**, the client as well as the plugin, each
+  # either built or skipped because it does not ship. A release under the tag is public and the tag
+  # never moves, so a client whose build failed would otherwise leave an `x.y.0` of the plugin out
+  # with no client on PyPI, and a client-only patch announced with nothing published.
   #
   # The status function is GitHub's, and keeps GitHub's spelling. cspell:ignore cancelled
   github:
     name: the release on GitHub
-    needs: [decide, plugin, client]
+    needs: [decide, notes, plugin, client]
     if: >-
       !cancelled() && needs.decide.result == 'success' && needs.decide.outputs.mode != 'check' &&
+      needs.notes.result == 'success' &&
       (needs.plugin.result == 'success' || needs.plugin.result == 'skipped') &&
       (needs.client.result == 'success' || needs.client.result == 'skipped')
     runs-on: ubuntu-latest
@@ -318,15 +368,12 @@ jobs:
           name: plugin
           path: dist/
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+
       - name: release
         run: |
-          # The changelog's links are relative to the repository, and a release page is not, so
-          # each is pointed at the commit being released.
-          awk -v heading="## $VERSION" 'index($0, heading ",") == 1 || $0 == heading { on = 1; next } on && /^## / { exit } on' \
-            CHANGELOG.md |
-            sed -E "s#\]\(([^):/#][^):]*)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/\1)#g" > notes.md
-          test -s notes.md
-
           # No files at all for a patch to the client alone, whose release is its text, and which is
           # never marked the latest, since that is the release whoever wants the plugin opens first.
           mkdir -p dist

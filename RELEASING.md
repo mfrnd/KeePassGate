@@ -124,7 +124,8 @@ builds and checks everything and publishes nothing.
    build writes into the routing document as well, and the version's heading in `CHANGELOG.md`,
    with the date in place of unreleased, as `## 0.1.0, 2026-10-25`, or
    `## 0.1.1, the plugin, 2026-11-02` for a patch. The gate checks it like any other, and the
-   ruleset on `master` waits for it.
+   ruleset on `master` waits for it. The ruleset does not wait for the checks of `release`, the
+   release notes among them, so those have to be green before the merge as well.
 
    **The same pull request names every dependency the version ships that moved**, since Dependabot
    updates them and cannot write the changelog. A `PackageReference` of the plugin ships, unless it
