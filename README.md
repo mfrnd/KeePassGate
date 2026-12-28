@@ -153,8 +153,11 @@ pairing to writing entries.
 | [`CA.md`](CA.md) | the certificate authority: issuing, claims, validation and revocation |
 | [`PAIRING.md`](PAIRING.md) | how a new program becomes a client, with flow diagrams |
 | [`STORE.md`](STORE.md) | how the plugin keeps its data in a database, and how it is written, read and merged |
+| [`DECISIONS.md`](DECISIONS.md) | the settled decisions, each with its argument and what it reversed |
 | [`FINDINGS.md`](FINDINGS.md) | what was measured instead of assumed, including what turned out wrong |
 | [`ANALYSIS.md`](ANALYSIS.md) | the original design argument, including conclusions that were later reversed |
+| [`CHANGELOG.md`](CHANGELOG.md) | what each version changed, and the steps for moving to it |
+| [`SECURITY.md`](SECURITY.md) | how to report a vulnerability |
 
 ## For contributors
 
@@ -175,10 +178,11 @@ uv run pre-commit install   # once per clone: the fast checks, run at every comm
 release, and `tools/KeePass.ps1` downloads it into `.keepass\`, verified against a pinned SHA-256
 of an archive whose Authenticode signature was checked by hand when it was pinned.
 [`TESTING.md`](TESTING.md) explains what each test tier covers, [`CONVENTIONS.md`](CONVENTIONS.md)
-has the rules every branch follows, and [`DECISIONS.md`](DECISIONS.md) has the settled decisions with
-their arguments; read it before proposing a change. The recording above and the
-screenshots in [`docs/`](docs/README.md) are build outputs as well: `.\build.ps1 -Task Screenshots`
-retakes all of them.
+has the rules every branch follows, and [`DECISIONS.md`](DECISIONS.md) has the settled decisions
+with their arguments; read it before proposing a change. [`AGENTS.md`](AGENTS.md) has all of it in
+short, for people and AI assistants alike, and [`RELEASING.md`](RELEASING.md) covers publishing a
+version. The recording above and the screenshots in [`docs/`](docs/README.md) are build outputs as
+well: `.\build.ps1 -Task Screenshots` retakes all of them.
 
 **Some measurements live on branches of their own** that were never merged into `master`:
 `spikes/tls-and-certificates` covers TLS and X.509 on .NET Framework, `spikes/build-environment`
@@ -192,3 +196,4 @@ could serve. Each keeps its findings in a `RESULTS.md`.
 [MIT](LICENSE). KeePass is GPL-2.0-or-later and has no plugin exception, but the FSF only requires
 a plugin to use a GPL-compatible license, and MIT is one. So a permissively licensed KeePassGate
 holds up under both the strict and the loose reading of the linking question.
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) has the licenses of the libraries that ship with it.
