@@ -242,10 +242,28 @@ namespace KeePassGate.Tests.Fakes
             }
         }
 
+        private string _admissionBlocked;
+
         /// <summary>
         /// Set to refuse the write, which is how a test stands in for a dialog that blocks it.
         /// </summary>
-        public string AdmissionBlocked { get; set; }
+        public string AdmissionBlocked
+        {
+            get
+            {
+                if (BlockAsked != null)
+                {
+                    BlockAsked();
+                }
+
+                return _admissionBlocked;
+            }
+
+            set { _admissionBlocked = value; }
+        }
+
+        /// <summary>Run each time <see cref="AdmissionBlocked"/> is read, before its answer.</summary>
+        public Action BlockAsked { get; set; }
 
         /// <summary>
         /// Nothing. This fake is about the transport, and the transport carries a vault without

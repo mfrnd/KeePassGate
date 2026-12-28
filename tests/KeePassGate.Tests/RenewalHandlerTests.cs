@@ -1604,18 +1604,23 @@ namespace KeePassGate.Tests
             // answered as a renewal under an authority set aside is, `401 unpaired`, rather than
             // `503 busy`, which would invite a retry that cannot be written.
             //
-            // The settle is longer than the operator's two seconds because what is tested is the
-            // approval let go ending the wait, and a loaded machine starting that thread late
-            // would otherwise end it first. The wait ends there, so a longer settle costs nothing.
+            // The approval goes as KeePass is asked for the second time, and a third ask would show
+            // that the wait went on without it. No time is measured, so a slow machine does not
+            // fail the test. The settle is longer than the operator's two seconds, so that its own
+            // end does not come first.
             _options.ApprovalSettle = TimeSpan.FromSeconds(30);
             var operatorAt = FakeRenewalApproval.Approving();
-            System.Threading.Tasks.Task lettingGo = null;
+            var asked = 0;
             operatorAt.Meanwhile = () =>
             {
                 _authority.AdmissionBlocked = "KeePass is saving";
-                lettingGo = System.Threading.Tasks.Task.Run(() =>
+                _authority.BlockAsked = () =>
                 {
-                    System.Threading.Thread.Sleep(300);
+                    if (++asked != 2)
+                    {
+                        return;
+                    }
+
                     if (how == "a lock")
                     {
                         ((IApprovalScreen)_held).Locked();
@@ -1624,17 +1629,14 @@ namespace KeePassGate.Tests
                     {
                         _held.SetAside(new[] { _authority.DatabaseId });
                     }
-                });
+                };
             };
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
             {
-                var spent = System.Diagnostics.Stopwatch.StartNew();
                 var context = Renew(operatorAt, old, "{}");
-                lettingGo.Wait();
 
-                Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "answered as the approval goes");
-
+                Assert.That(asked, Is.EqualTo(2), "the wait ends as the approval goes");
                 Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
                 Assert.That(_authority.Admitted, Is.Null);
@@ -1722,20 +1724,21 @@ namespace KeePassGate.Tests
             // Answered at once, the approval was lost to a moment's save, and a client with a
             // budget for busy answers put the same dialog in front of the operator again.
             //
-            // Longer than the operator's two seconds, for the reason the lock test above gives:
-            // the wait ends as the busy clears, and a late thread must not end it first.
+            // The busy clears as KeePass is asked for the second time. The settle is longer than the
+            // operator's two seconds, so that its own end does not come first.
             _options.ApprovalSettle = TimeSpan.FromSeconds(30);
             var operatorAt = FakeRenewalApproval.Approving();
+            var asked = 0;
             operatorAt.Meanwhile = () =>
             {
                 _authority.AdmissionBlocked = "KeePass is saving";
-                var clears = new System.Threading.Thread(() =>
+                _authority.BlockAsked = () =>
                 {
-                    System.Threading.Thread.Sleep(300);
-                    _authority.AdmissionBlocked = null;
-                });
-                clears.IsBackground = true;
-                clears.Start();
+                    if (++asked == 2)
+                    {
+                        _authority.AdmissionBlocked = null;
+                    }
+                };
             };
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
@@ -1744,6 +1747,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(200), context.Json);
                 Assert.That(operatorAt.Asked, Is.EqualTo(1));
+                Assert.That(asked, Is.EqualTo(2), "written as the busy clears");
             }
         }
 

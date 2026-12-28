@@ -1050,28 +1050,28 @@ namespace KeePassGate.Tests
             // under set aside by the OK of a start of the store, a Recreate or a Delete, which lets
             // go of the approval: the wait ends at once, and the pairing is answered as its write's
             // plan would answer it, `409 no invitation`, rather than `503 busy`, which would invite
-            // a retry that cannot be written. The settle is long, so that what ends the wait is the
-            // approval let go and not a late thread.
+            // a retry that cannot be written. The approval goes as KeePass is asked for the second
+            // time, and a third ask would show that the wait went on without it. No time is
+            // measured, so a slow machine does not fail the test.
             _options = new PairingOptions { ApprovalSettle = TimeSpan.FromSeconds(30) };
-            System.Threading.Tasks.Task settingAside = null;
+            var asked = 0;
             var approval = new FakePairingApproval(request =>
             {
                 _target.AdmissionBlocked = "KeePass is saving";
-                settingAside = System.Threading.Tasks.Task.Run(() =>
+                _target.BlockAsked = () =>
                 {
-                    System.Threading.Thread.Sleep(300);
-                    _held.SetAside(new[] { _target.DatabaseId });
-                });
+                    if (++asked == 2)
+                    {
+                        _held.SetAside(new[] { _target.DatabaseId });
+                    }
+                };
                 return PairingApproval.Approved(Array.Empty<string>());
             });
             Hello(ClientProof());
 
-            var spent = System.Diagnostics.Stopwatch.StartNew();
             var context = Request("agent-fictitious", Array.Empty<string>(), approval);
-            settingAside.Wait();
 
-            Assert.That(spent.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "answered as the approval goes");
-
+            Assert.That(asked, Is.EqualTo(2), "the wait ends as the approval goes");
             Assert.That(context.Status, Is.EqualTo(409), context.Json);
             Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
             Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "nothing is spent");
