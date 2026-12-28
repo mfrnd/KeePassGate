@@ -13,20 +13,20 @@ namespace KeePassGate.Authority
     /// over what passes and is in force, which the write adds, `StoreWrite`.
     /// </summary>
     /// <remarks>
-    /// **What grants nothing is the type's own text**, so that the seal spells nothing a second
+    /// **The text that grants nothing is the type's own**, so that the seal spells nothing a second
     /// way: an empty rule for a profile's row and the switch refusing for a switch, `RuleText`
     /// and `STORE.md` §617, and `refuse:forever` for an answer to a renewal, `RenewalText` and
     /// §618. An object whose text does not read as any of these gets no version, and goes on
     /// refusing. Nor does a recycle bin's, and that is no refusal left over: only a release
     /// settles a bin's lost version, and the group stays out of reach until then, §619.
     ///
-    /// **What each version names is the store's at the write**, `StoreLosses`: in `after` every
-    /// version of its object in force and what those name there, less what a ledger in force
-    /// names, and in `lost` what was lost and
-    /// what those name there, no identifier in both. The act holds what is to be done and is
-    /// composed again over every later reading, `StoreAct.Again`: a version whose text a merge
-    /// brought back is no loss there and gets nothing, a further loss gets its version, and over
-    /// a store that is whole the act comes to nothing.
+    /// **The identifiers each version names are the store's at the write**, `StoreLosses`: in
+    /// `after` every version of its object in force and what those name there, less what a ledger
+    /// in force names, and in `lost` what was lost and what those name there, no identifier in
+    /// both. The act holds what is to be done and is composed again over every later reading,
+    /// `StoreAct.Again`: a version whose text a merge brought back is no loss there and gets
+    /// nothing, a further loss gets its version, and over a store that is whole the act comes to
+    /// nothing.
     ///
     /// **A store set aside is kept**: for each stop a start or a store kept wrote, a keep
     /// record naming the key the stop names, with the stop in `after`, so that the stop counts for
@@ -56,7 +56,7 @@ namespace KeePassGate.Authority
     /// </remarks>
     internal static class SealActs
     {
-        /// <summary>What the log calls the act.</summary>
+        /// <summary>The log's name for the act.</summary>
         public const string Name = "Seal again";
 
         private static readonly char[] Space = { ' ' };
@@ -106,10 +106,10 @@ namespace KeePassGate.Authority
                         continue;
                     }
 
-                    // What a ledger in force names is named for good, `STORE.md` §617; over a
-                    // ledger lost nothing is cut, and every deletion record of a version nothing
-                    // answers is named in `lost`, settled for its object and never taken as the
-                    // plugin's own.
+                    // An identifier a ledger in force names is named for good, `STORE.md` §617;
+                    // over a ledger lost nothing is cut, and every deletion record of a version
+                    // nothing answers is named in `lost`, settled for its object and never taken as
+                    // the plugin's own.
                     var members = new Dictionary<string, string>(StringComparer.Ordinal)
                     {
                         { StoreKinds.ObjectMember, loss.Object },
@@ -158,13 +158,13 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What the seal's ledger names, `STORE.md` §625: everything a compaction's ledger names,
-        /// every version a version in force names in `after` among it, every damaged summary
-        /// entry and ledger, and every deletion record of a ledger that no ledger in force names.
-        /// No deletion record of a version nothing answers: the seal writes a refusal for every
-        /// object it tells of, and names it in that refusal's `lost`. And what each version the
-        /// seal writes names in `after`, the versions it replaces: the ledger is written over the
-        /// store with those versions in it, so that a version they replace is named for good.
+        /// The identifiers the seal's ledger names, `STORE.md` §625: everything a compaction's
+        /// ledger names, every version a version in force names in `after` among it, every damaged
+        /// summary entry and ledger, and every deletion record of a ledger that no ledger in force
+        /// names. No deletion record of a version nothing answers: the seal writes a refusal for
+        /// every object it tells of, and names it in that refusal's `lost`. And what each version
+        /// the seal writes names in `after`, the versions it replaces: the ledger is written over
+        /// the store with those versions in it, so that a version they replace is named for good.
         /// </summary>
         private static IReadOnlyCollection<string> LedgerNames(StoreReading reading, StoreLosses losses, IEnumerable<StoreRecord> written)
         {
@@ -180,9 +180,9 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why the store this reading holds cannot be sealed again, or null where the seal's write
-        /// would be taken and lift the stop: the seal composed and planned over the reading as OK
-        /// plans it, so that the page offers no press OK could not write, `STORE.md` §625.
+        /// The reason the store this reading holds cannot be sealed again, or null where the seal's
+        /// write would be taken and lift the stop: the seal composed and planned over the reading
+        /// as OK plans it, so that the page offers no press OK could not write, `STORE.md` §625.
         /// </summary>
         public static string Unsealable(StoreReading reading)
         {
@@ -211,8 +211,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why this seal, composed over this reading, would not lift the stop, or null where its
-        /// write would be taken and leave the store whole: planned as OK plans it, and read as
+        /// The reason this seal, composed over this reading, would not lift the stop, or null where
+        /// its write would be taken and leave the store whole: planned as OK plans it, and read as
         /// the write leaves the store, `STORE.md` §625.
         /// </summary>
         /// <remarks>

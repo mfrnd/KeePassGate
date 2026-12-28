@@ -5,7 +5,7 @@ using System.Linq;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// What one act writes into the store, composed when it is asked for: its records, the key
+    /// One act on the store, composed when it is asked for: the records it writes, the key
     /// they are under, the name the log gives it, and its ground, `STORE.md` §627.
     /// </summary>
     /// <remarks>
@@ -24,7 +24,7 @@ namespace KeePassGate.Store
         private readonly Func<StoreGround, string> _ground;
 
         /// <summary>An act of these records under this key, held to this ground.</summary>
-        /// <param name="name">What the log calls the act.</param>
+        /// <param name="name">The name the log gives the act.</param>
         /// <param name="key">The store key its records are composed under; the act keeps a copy.</param>
         /// <param name="against">
         /// The name of the store key that stood where the act was composed, which is the key its
@@ -32,8 +32,8 @@ namespace KeePassGate.Store
         /// </param>
         /// <param name="records">Its records, in the order they are written.</param>
         /// <param name="ground">
-        /// Why the act no longer applies to a store as it stands, or null where it applies; null
-        /// for an act with no ground.
+        /// The reason the act no longer applies to a store as it stands, or null where it applies;
+        /// null for an act with no ground.
         /// </param>
         /// <param name="again">
         /// The act composed again against a reading that holds a store key, or null where nothing
@@ -44,7 +44,8 @@ namespace KeePassGate.Store
         /// write, which deletes every entry that is damage, and the only act that may hold no
         /// record, since its write's summary entry is what it writes.
         /// </param>
-        /// <param name="leftOut">What the act left out as it was composed, each with why, for the log; none for null.</param>
+        /// <param name="leftOut">The parts the act left out as it was composed, each with the
+        /// reason, for the log; none for null.</param>
         /// <param name="starts">
         /// Whether the act starts the store again under its key, `STORE.md` §632: its records are
         /// a stop under each key found, then the authority holding its key and a keep record for
@@ -150,17 +151,20 @@ namespace KeePassGate.Store
         internal bool Automatic { get; private set; }
 
         /// <summary>
-        /// How many clients a reading of the store admits, for an act that starts the store again,
-        /// or how many the stores a keep sets aside admit: the answer of whoever composed the act,
-        /// which owns that question, asked of the store the write is planned over. Null for every
-        /// other act.
+        /// The number of clients a reading of the store admits, for an act that starts the store
+        /// again, or the number the stores a keep sets aside admit: the answer of whoever composed
+        /// the act, which owns that question, asked of the store the write is planned over. Null
+        /// for every other act.
         /// </summary>
         internal Func<StoreReading, int> Admitted { get; private set; }
 
-        /// <summary>What the act left out as it was composed, each with why: what the log names.</summary>
+        /// <summary>
+        /// The parts the act left out as it was composed, each with the reason: the parts the log
+        /// names.
+        /// </summary>
         internal IReadOnlyList<string> LeftOut { get; private set; }
 
-        /// <summary>What the log calls the act.</summary>
+        /// <summary>The name the log gives the act.</summary>
         internal string Name { get; private set; }
 
         /// <summary>The records the act writes.</summary>
@@ -176,7 +180,7 @@ namespace KeePassGate.Store
         internal string Against { get; private set; }
 
         /// <summary>
-        /// What is to be done, composed again: the act as a reading that holds a store key calls
+        /// The work to be done, composed again: the act as a reading that holds a store key calls
         /// for it, under that key, or null where nothing is left of it to write there. Null for an
         /// act composed once, at its press, as an act of the authority's is.
         /// </summary>
@@ -193,7 +197,9 @@ namespace KeePassGate.Store
             return (byte[])_key.Clone();
         }
 
-        /// <summary>Why the act no longer applies to the store as the ground has it, or null.</summary>
+        /// <summary>
+        /// The reason the act no longer applies to the store as the ground has it, or null.
+        /// </summary>
         internal string Why(StoreGround ground)
         {
             return _ground == null ? null : _ground(ground);
@@ -207,8 +213,8 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// What an act is held to: the store key that stands and the authorities that stand, with the
-    /// acts before it in the same write taken, `STORE.md` §627.
+    /// The state an act is held to: the store key that stands and the authorities that stand, with
+    /// the acts before it in the same write taken, `STORE.md` §627.
     /// </summary>
     internal sealed class StoreGround
     {
@@ -245,9 +251,9 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// What a write that sealed a stopped store again lifted, `STORE.md` §625, as the store it was
-    /// planned over held it: why the store was stopped, the damaged entries the write deleted, and
-    /// the objects their deletion records leave refusing.
+    /// The account of what a write that sealed a stopped store again lifted, `STORE.md` §625, as
+    /// the store it was planned over held it: why the store was stopped, the damaged entries the
+    /// write deleted, and the objects their deletion records leave refusing.
     /// </summary>
     public sealed class StoreSealed
     {
@@ -258,7 +264,7 @@ namespace KeePassGate.Store
             Refusing = refusing;
         }
 
-        /// <summary>Why the store the write was planned over was stopped.</summary>
+        /// <summary>The reason the store the write was planned over was stopped.</summary>
         public string Stopped { get; private set; }
 
         /// <summary>The identifiers of the damaged entries the write deleted, each with a deletion record.</summary>
@@ -269,9 +275,9 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// What a write that started the store again set aside, `STORE.md` §632, as the store it was
-    /// planned over held it: the name of the new key, the name of every key set aside, and how
-    /// many clients the store admitted, none of whom the new store admits.
+    /// The account of what a write that started the store again set aside, `STORE.md` §632, as the
+    /// store it was planned over held it: the name of the new key, the name of every key set aside,
+    /// and how many clients the store admitted, none of whom the new store admits.
     /// </summary>
     public sealed class StoreStarted
     {
@@ -289,16 +295,18 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> SetAside { get; private set; }
 
         /// <summary>
-        /// How many clients the store the write was planned over admitted, as the act's composer
-        /// counts them, `StoreAct.Admitted`: none where nothing was in force, as under several keys.
+        /// The number of clients the store the write was planned over admitted, as the act's
+        /// composer counts them, `StoreAct.Admitted`: none where nothing was in force, as under
+        /// several keys.
         /// </summary>
         public int Clients { get; private set; }
     }
 
     /// <summary>
-    /// What a write that kept a store among several set aside, `STORE.md` §649, as the store it
-    /// was planned over held it: the name of the key kept, the name of every other key found, and
-    /// how many clients the stores under those keys admitted, none of whom the kept store admits.
+    /// The account of what a write that kept a store among several set aside, `STORE.md` §649, as
+    /// the store it was planned over held it: the name of the key kept, the name of every other key
+    /// found, and how many clients the stores under those keys admitted, none of whom the kept
+    /// store admits.
     /// </summary>
     public sealed class StoreKeptStore
     {
@@ -316,17 +324,18 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> SetAside { get; private set; }
 
         /// <summary>
-        /// How many clients the stores under the keys set aside admitted, each read as if its key
-        /// were kept, as the act's composer counts them, `StoreAct.Admitted`.
+        /// The number of clients the stores under the keys set aside admitted, each read as if its
+        /// key were kept, as the act's composer counts them, `StoreAct.Admitted`.
         /// </summary>
         public int Clients { get; private set; }
     }
 
     /// <summary>
-    /// What a write that compacted the store named, `STORE.md` §643, as the store it was planned
-    /// over held it: how many identifiers its ledger of replaced entries names, how many of those
-    /// are summary entries replaced, how many statements of certificates taken away it carries and
-    /// how many of those it took out of the summary entry, and the ledgers it folded.
+    /// The account of what a write that compacted the store named, `STORE.md` §643, as the store it
+    /// was planned over held it: how many identifiers its ledger of replaced entries names, how
+    /// many of those are summary entries replaced, how many statements of certificates taken away
+    /// it carries and how many of those it took out of the summary entry, and the ledgers it
+    /// folded.
     /// </summary>
     public sealed class StoreCompacted
     {
@@ -341,14 +350,16 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How many statements of certificates taken away the ledger the write added carries,
-        /// `STORE.md` §611: every statement in force, those the ledgers it folded carried among them.
+        /// The number of statements of certificates taken away that the ledger the write added
+        /// carries, `STORE.md` §611: every statement in force, those the ledgers it folded carried
+        /// among them.
         /// </summary>
         public int Carried { get; private set; }
 
         /// <summary>
-        /// How many of those no ledger in force carried before the write, `StoreRoom.Movable`: the
-        /// items it took out of the summary entry, which the dialog of Compact store counts.
+        /// The number of those statements that no ledger in force carried before the write,
+        /// `StoreRoom.Movable`: the items it took out of the summary entry, which the dialog of
+        /// Compact store counts.
         /// </summary>
         public int Moved { get; private set; }
 
@@ -358,12 +369,12 @@ namespace KeePassGate.Store
         /// </summary>
         public bool Automatic { get; private set; }
 
-        /// <summary>How many identifiers the ledger the write added names.</summary>
+        /// <summary>The number of identifiers the ledger the write added names.</summary>
         public int Named { get; private set; }
 
         /// <summary>
-        /// How many summary entries replaced the ledger the write added names, `StoreInForce.HeadsReplaced`:
-        /// what the Store page and the dialog of Compact store count.
+        /// The number of replaced summary entries the ledger the write added names,
+        /// `StoreInForce.HeadsReplaced`: the entries the Store page and the dialog of Compact store count.
         /// </summary>
         public int Replaced { get; private set; }
 
@@ -371,7 +382,9 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> Folded { get; private set; }
     }
 
-    /// <summary>What a write into the store came to: taken, or refused and why, and the acts left out.</summary>
+    /// <summary>
+    /// The outcome of a write into the store: taken, or refused and why, and the acts left out.
+    /// </summary>
     public sealed class StoreWritten
     {
         private StoreWritten(
@@ -399,38 +412,38 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What the write set aside where it kept a store among several and was made, or null:
-        /// told from the write itself, not from a reading before it.
+        /// The account of what the write set aside where it kept a store among several and was
+        /// made, or null: told from the write itself, not from a reading before it.
         /// </summary>
         public StoreKeptStore Kept { get; private set; }
 
         /// <summary>
-        /// What the write named where it compacted the store and was made, or null: told from the
-        /// write itself, not from a reading before it.
+        /// The account of what the write named where it compacted the store and was made, or null:
+        /// told from the write itself, not from a reading before it.
         /// </summary>
         public StoreCompacted Compacted { get; private set; }
 
         /// <summary>
-        /// What the write set aside where it started the store again and was made, or null: told
-        /// from the write itself, not from a reading before it.
+        /// The account of what the write set aside where it started the store again and was made,
+        /// or null: told from the write itself, not from a reading before it.
         /// </summary>
         public StoreStarted Started { get; private set; }
 
         /// <summary>
-        /// What the write lifted where it sealed a stopped store again and was made, or null: told
-        /// from the write itself, not from a reading before it.
+        /// The account of what the write lifted where it sealed a stopped store again and was made,
+        /// or null: told from the write itself, not from a reading before it.
         /// </summary>
         public StoreSealed Sealed { get; private set; }
 
         /// <summary>Whether the write was made, with every act it took.</summary>
         public bool Taken { get; private set; }
 
-        /// <summary>Why nothing was written, or null where the write was made.</summary>
+        /// <summary>The reason nothing was written, or null where the write was made.</summary>
         public string Reason { get; private set; }
 
         /// <summary>
-        /// Where the write was refused for want of room, `STORE.md` §643, what the operator is told
-        /// of it: that the store is full and what makes room. Null otherwise, and where whoever
+        /// The text the operator is told where the write was refused for want of room, `STORE.md`
+        /// §643: that the store is full and what makes room. Null otherwise, and where whoever
         /// wrote does not tell it, as the KPG tab's buffer, whose <see cref="Reason"/> tells it.
         /// </summary>
         public string Full { get; private set; }
@@ -440,7 +453,7 @@ namespace KeePassGate.Store
 
         /// <summary>The acts taken, in the order they were given; none where the write was refused.</summary>
         /// <remarks>
-        /// What the audit of the KPG tab's OK is written from: an act left out wrote nothing.
+        /// The audit of the KPG tab's OK is written from these acts: an act left out wrote nothing.
         /// </remarks>
         public IReadOnlyList<StoreAct> Acts { get; private set; }
 
@@ -504,17 +517,17 @@ namespace KeePassGate.Store
         StoreWritten Write(IReadOnlyList<StoreAct> acts);
 
         /// <summary>
-        /// Why no write of the operator's is made into this store in this session, whatever it
-        /// holds, or null where a write may be made: the dialogs that would take a write back not
-        /// watched. The KPG tab offers no command on the store then.
+        /// The reason no write of the operator's is made into this store in this session, whatever
+        /// it holds, or null where a write may be made: the dialogs that would take a write back
+        /// not watched. The KPG tab offers no command on the store then.
         /// </summary>
         string Unwritable { get; }
 
         /// <summary>
-        /// How many summary entries the next summary entry names at which a write into this store
-        /// compacts it first, `CompactActs.Planned`, `STORE.md` §643: what every plan of a write
-        /// into it is judged at, the tab's and the authority's among them. `StoreRoom.Line` for a
-        /// database's store.
+        /// The number of summary entries the next summary entry names at which a write into this
+        /// store compacts it first, `CompactActs.Planned`, `STORE.md` §643: the line every plan of
+        /// a write into it is judged at, the tab's and the authority's among them. `StoreRoom.Line`
+        /// for a database's store.
         /// </summary>
         int Line { get; }
     }

@@ -10,23 +10,23 @@ namespace KeePassGate.Authority
     /// and each read whole or damaged.
     /// </summary>
     /// <remarks>
-    /// **Which authority is served is decided by the retirements**, by record, by item and by
+    /// **The authority served is decided by the retirements**, by record, by item and by
     /// deletion record, among the records under the single store key that stands, and never by
     /// counting authorities, `StoreInForce.Authorities`. A single standing authority, in a store
     /// that is whole, is served. No standing authority serves nothing, and several serve nothing
     /// until the operator keeps an authority.
     ///
     /// **An authority's document is parsed only where it is asked for**: by the tab, the chooser
-    /// and a write, and by the gate once for each authority it builds what it serves with. Which
-    /// authority stands is answered from the reading alone.
+    /// and a write, and by the gate once for each authority it builds what it serves with. The
+    /// question of which authority stands is answered from the reading alone.
     /// </remarks>
     internal static class StoreAuthorities
     {
         /// <summary>
-        /// What the store holds, as the tab and the chooser read it: none, retired, damaged, whole,
-        /// or several. The caller owns the result and disposes it.
+        /// The state of the store's authorities, as the tab and the chooser read it: none, retired,
+        /// damaged, whole, or several. The caller owns the result and disposes it.
         /// </summary>
-        /// <param name="clientRecords">How many admission records the database holds.</param>
+        /// <param name="clientRecords">The number of admission records the database holds.</param>
         public static AuthorityReading Read(StoreReading reading, int clientRecords)
         {
             if (reading == null)

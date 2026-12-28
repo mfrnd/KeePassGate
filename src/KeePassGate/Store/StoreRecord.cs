@@ -314,9 +314,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Why the reading would not take a record for what it was composed as, or null where it
-        /// would, letting go of the form it read and overwriting the key that form found in an
-        /// authority's or a retirement's content.
+        /// The reason the reading would not take a record for what it was composed as, or null
+        /// where it would, letting go of the form it read and overwriting the key that form found
+        /// in an authority's or a retirement's content.
         /// </summary>
         private static string ReadBack(byte[] key, StoreRecord record)
         {

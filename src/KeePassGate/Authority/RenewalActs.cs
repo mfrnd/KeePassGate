@@ -13,7 +13,7 @@ namespace KeePassGate.Authority
     /// composed over from what its writer was shown.
     /// </summary>
     /// <remarks>
-    /// **What a version names is what its writer was shown**, and nothing that arrived since. A
+    /// **A version names what its writer was shown**, and nothing that arrived since. A
     /// version names in `after` each standing version of the client's answer that its writer was
     /// shown and that still stands, with everything those name in `after`; a lift names in `lost`
     /// each lost version it was shown that is still lost, with everything the versions it
@@ -36,10 +36,10 @@ namespace KeePassGate.Authority
     /// </remarks>
     internal static class RenewalActs
     {
-        /// <summary>What the log calls a refusal's act.</summary>
+        /// <summary>The log's name for a refusal's act.</summary>
         public const string RefuseName = "refusing a client's renewals";
 
-        /// <summary>What the log calls a lift's act.</summary>
+        /// <summary>The log's name for a lift's act.</summary>
         public const string LiftName = "allowing a client's renewal";
 
         /// <summary>The length of an identifier as hexadecimal.</summary>
@@ -112,11 +112,11 @@ namespace KeePassGate.Authority
         /// client.
         /// </summary>
         /// <remarks>
-        /// **What a press was shown is read off the version it composed**: its `after` holds each
-        /// standing version it was shown that still stood, with what those name, and its `lost`
-        /// each lost version it was shown that was still lost. Composed again, every one of them
-        /// that does not stand or is not lost then names nothing, so naming more of what a press
-        /// was shown than stands changes nothing.
+        /// **The versions a press was shown are read off the version it composed**: its `after`
+        /// holds each standing version it was shown that still stood, with what those name, and its
+        /// `lost` each lost version it was shown that was still lost. Composed again, every one of
+        /// them that does not stand or is not lost then names nothing, so naming more of what a
+        /// press was shown than stands changes nothing.
         /// </remarks>
         public static StoreAct Folded(StoreAct earlier, StoreAct later)
         {
@@ -192,8 +192,8 @@ namespace KeePassGate.Authority
                     return null;
                 }
 
-                // What a ledger in force names is named for good, and the version names it no
-                // more, `STORE.md` §617 and §618; `lost` is never cut so.
+                // An identifier a ledger in force names is named for good, and the version names it
+                // no more, `STORE.md` §617 and §618; `lost` is never cut so.
                 var ledger = inForce.Ledger;
                 var members = new Dictionary<string, string>(StringComparer.Ordinal)
                 {

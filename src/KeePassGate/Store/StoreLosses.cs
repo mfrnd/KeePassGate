@@ -74,14 +74,15 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> Lost { get; private set; }
 
         /// <summary>
-        /// What the seal's version names in `after`, ascending: every version of the object in
-        /// force, and everything those name in `after`.
+        /// The identifiers the seal's version names in `after`, ascending: every version of the
+        /// object in force, and everything those name in `after`.
         /// </summary>
         public IReadOnlyList<string> After { get; private set; }
 
         /// <summary>
-        /// What the seal's version names in `lost`, ascending: <see cref="Lost"/> and everything the
-        /// versions of the object in force name in `lost`, none of them in <see cref="After"/>.
+        /// The identifiers the seal's version names in `lost`, ascending: <see cref="Lost"/> and
+        /// everything the versions of the object in force name in `lost`, none of them in
+        /// <see cref="After"/>.
         /// </summary>
         public IReadOnlyList<string> Settles { get; private set; }
     }
@@ -108,8 +109,8 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// What a stopped store lost, gathered from a single reading, `STORE.md` §624 and §625: what
-    /// the seal's dialog shows and what the seal is composed from.
+    /// The losses of a stopped store, gathered from a single reading, `STORE.md` §624 and §625:
+    /// the losses the seal's dialog shows and the seal is composed from.
     /// </summary>
     /// <remarks>
     /// **Every condition that holds, and not the first alone**, which the reading's own reason,
@@ -117,8 +118,8 @@ namespace KeePassGate.Store
     /// room, which it does not, whatever condition comes first, and the seal is composed from every
     /// loss the listing holds, of whichever condition.
     ///
-    /// **What a deletion record alone states is told apart**: a revocation, a retirement, a
-    /// removal and a certificate taken away in force only by a deletion record, which the union
+    /// **The decisions a deletion record alone states are told apart**: a revocation, a retirement,
+    /// a removal and a certificate taken away in force only by a deletion record, which the union
     /// of `STORE.md` §623 step 2 keeps in force and the seal restates, so that the dialog can show
     /// what was deleted with a record and what the seal restates; and apart from those, the same
     /// four about a subject the file names nowhere. The seal's summary entry restates a
@@ -231,7 +232,10 @@ namespace KeePassGate.Store
         /// </summary>
         public IReadOnlyList<KeyValuePair<string, string>> SetAside { get; private set; }
 
-        /// <summary>What a reading of a stopped store lost, or null for a store in any other state.</summary>
+        /// <summary>
+        /// The losses of a stopped store, from a reading of it, or null for a store in any other
+        /// state.
+        /// </summary>
         public static StoreLosses Of(StoreReading reading)
         {
             if (reading == null || reading.State != StoreState.Stopped || reading.InForce == null)

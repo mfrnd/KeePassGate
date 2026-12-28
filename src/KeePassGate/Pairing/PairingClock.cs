@@ -9,11 +9,11 @@ namespace KeePassGate.Pairing
     /// invitation, a hello's challenge or an approval held for a busy KeePass ends.
     /// </summary>
     /// <remarks>
-    /// **What ends goes by elapsed time**, the operator's ruling of 2026-11-08. Measured against
+    /// **The end of each goes by elapsed time**, the operator's ruling of 2026-11-08. Measured against
     /// the system clock, a clock set back while a code was outstanding kept it alive by as much as
     /// the step, and kept an approval writable without a dialog past the pairing budget it was
     /// given in, and a clock set forward ended both early. Elapsed time comes from a `Stopwatch`, which
-    /// no setting of the system clock moves. **What is shown and sent stays the wall clock**, read
+    /// no setting of the system clock moves. **The times shown and sent stay the wall clock's**, read
     /// when the thing is made: an invitation's expiry on the tab, a hello's `expires`, a
     /// `503 busy`'s `heldUntil`. Those can disagree with when it really ends by as much as the
     /// system clock moved since, which is the price of telling a person and a peer a time at all.
@@ -95,10 +95,10 @@ namespace KeePassGate.Pairing
             Elapsed = elapsed;
         }
 
-        /// <summary>What the operator is shown and the client is sent.</summary>
+        /// <summary>The time the operator is shown and the client is sent.</summary>
         public DateTimeOffset Wall { get; }
 
-        /// <summary>What a <see cref="PairingClock"/> compares.</summary>
+        /// <summary>The time a <see cref="PairingClock"/> compares.</summary>
         public TimeSpan Elapsed { get; }
 
         /// <summary>The moment this long after this one, on both clocks.</summary>

@@ -16,7 +16,7 @@ namespace KeePassGate.Authority
     /// </summary>
     /// <remarks>
     /// It carries the certificate rather than only its digest, which is what makes expiry knowable
-    /// and what lets the tab say something useful about a client nobody remembers issuing.
+    /// and what lets the tab show something useful about a client nobody remembers issuing.
     ///
     /// **The profiles here are the ones that count.** A certificate carries the same names as
     /// claims, but only as a convenience for a human reading it. `CA.md` §209 explains: an
@@ -39,7 +39,7 @@ namespace KeePassGate.Authority
         private static readonly IReadOnlyList<string> Nothing =
             new ReadOnlyCollection<string>(Array.Empty<string>());
 
-        /// <summary>What separates the names of `profiles`, `STORE.md` §615.</summary>
+        /// <summary>The separator of the names of `profiles`, `STORE.md` §615.</summary>
         private static readonly char[] Space = { ' ' };
 
         private readonly string _admissionKey;
@@ -133,7 +133,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Which client this is, lowercase hex: for a record a pairing writes, the key
+        /// The key that names this client, lowercase hex: for a record a pairing writes, the key
         /// `CertificateDigest.ClientKeyOf` makes of the certificate it issues, the client's first.
         /// </summary>
         /// <remarks>
@@ -154,8 +154,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What the operator approved, each name once and in ordinal order. The only place a
-        /// ceiling comes from.
+        /// The profiles the operator approved, each name once and in ordinal order. The only place
+        /// a ceiling comes from.
         /// </summary>
         public IReadOnlyList<string> Profiles
         {
@@ -204,10 +204,10 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// Whether the certificate this admits has expired by <paramref name="now"/>, and false when
-        /// it will not read, which says nothing either way.
+        /// it will not read, which tells nothing either way.
         /// </summary>
         /// <remarks>
-        /// For the screens that say who regains a removed profile: an expired certificate regains
+        /// For the screens that show who regains a removed profile: an expired certificate regains
         /// nothing, since the gate refuses it on its dates before any admission is read.
         /// </remarks>
         public bool HasExpired(DateTimeOffset now)

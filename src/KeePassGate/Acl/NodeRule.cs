@@ -6,7 +6,10 @@ using KeePassGate.Store;
 
 namespace KeePassGate.Acl
 {
-    /// <summary>What a standing version of a profile's row at a node holds, as its text reads.</summary>
+    /// <summary>
+    /// The kind of content a standing version of a profile's row at a node holds, as its text
+    /// reads.
+    /// </summary>
     public enum RowVersionKind
     {
         /// <summary>`row:` and letters: the profile is granted the letters, an empty rule granting none.</summary>
@@ -22,7 +25,9 @@ namespace KeePassGate.Acl
         OutOfForm,
     }
 
-    /// <summary>What a standing version of a node's switch holds, as its text reads.</summary>
+    /// <summary>
+    /// The kind of content a standing version of a node's switch holds, as its text reads.
+    /// </summary>
     public enum SwitchVersionKind
     {
         /// <summary>`sw:deny`: the node refuses every profile its rows do not let through.</summary>
@@ -40,11 +45,11 @@ namespace KeePassGate.Acl
     /// the identifiers it names as replaced and the lost identifiers it names as settled.
     /// </summary>
     /// <remarks>
-    /// **What a version names is read on first use**, and kept with the version. A version's
-    /// `after` grows by an identifier for each edit and each renewal until a compaction's ledger
-    /// names them, and the walk never reads it, nor its `lost`: only the acts and the editor do.
-    /// So a version the reading holds keeps the texts of both as the store holds them, and nothing
-    /// parses them at a hold that only asks a rule.
+    /// **The identifiers a version names are read on first use**, and kept with the version. A
+    /// version's `after` grows by an identifier for each edit and each renewal until a compaction's
+    /// ledger names them, and the walk never reads it, nor its `lost`: only the acts and the editor
+    /// do. So a version the reading holds keeps the texts of both as the store holds them, and
+    /// nothing parses them at a hold that only asks a rule.
     /// </remarks>
     public sealed class RuleVersion
     {
@@ -128,7 +133,7 @@ namespace KeePassGate.Acl
     }
 
     /// <summary>
-    /// What the store holds of a single object of a node's rules: a profile's row, or the
+    /// The state the store holds of a single object of a node's rules: a profile's row, or the
     /// node's switch.
     /// </summary>
     public sealed class RuleObject
@@ -172,7 +177,7 @@ namespace KeePassGate.Acl
         /// <summary>The identifier of the version, 32 lowercase hexadecimal characters.</summary>
         public string Id { get; private set; }
 
-        /// <summary>What the version holds.</summary>
+        /// <summary>The kind of content the version holds.</summary>
         public RowVersionKind Kind { get; private set; }
 
         /// <summary>The letters it grants or records; no letter for `off:deny` and for a text out of form.</summary>
@@ -270,9 +275,9 @@ namespace KeePassGate.Acl
         /// names: an order that depends on nothing but the versions themselves.
         /// </summary>
         /// <remarks>
-        /// What a version names is read only to tell apart versions alike in identifier and text,
-        /// which no reading of a store holds, since an identifier is a single version's: so a hold
-        /// never reads it here.
+        /// The identifiers a version names are read only to tell apart versions alike in identifier
+        /// and text, which no reading of a store holds, since an identifier is a single version's:
+        /// so a hold never reads them here.
         /// </remarks>
         internal static IEnumerable<RuleVersion> Ascending(IEnumerable<RuleVersion> versions)
         {
@@ -321,7 +326,7 @@ namespace KeePassGate.Acl
         /// <summary>The identifier of the version, 32 lowercase hexadecimal characters.</summary>
         public string Id { get; private set; }
 
-        /// <summary>What the version holds.</summary>
+        /// <summary>The kind of content the version holds.</summary>
         public SwitchVersionKind Kind { get; private set; }
 
         /// <summary>The profiles the version records letters for, ascending by ordinal; none unless it inherits.</summary>
@@ -351,7 +356,7 @@ namespace KeePassGate.Acl
     /// <remarks>
     /// `STORE.md` §617. The switch **refuses** where any standing version refuses, a text out of
     /// form among them, and where a version is lost, so versions that differ in whether they
-    /// refuse refuse together. Where it lets the walk go on, it lets through for a profile what
+    /// refuse refuse together. A switch that lets the walk go on lets through for a profile what
     /// every standing version recorded for that profile, and nothing for a profile a version
     /// recorded nothing for. A switch with no version cuts nothing.
     /// </remarks>
@@ -401,7 +406,7 @@ namespace KeePassGate.Acl
     }
 
     /// <summary>
-    /// What a node holds for the resolver and the editor, `STORE.md` §617: the row of each
+    /// The rules a node holds for the resolver and the editor, `STORE.md` §617: the row of each
     /// profile and the switch, as the standing and lost versions of their objects read.
     /// </summary>
     /// <remarks>

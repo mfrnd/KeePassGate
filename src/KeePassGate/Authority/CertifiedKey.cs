@@ -79,7 +79,7 @@ namespace KeePassGate.Authority
         internal const int MostParts = 4;
 
         /// <summary>
-        /// How many bags a stored PKCS#12 may hold across its parts, for the reason
+        /// The most bags a stored PKCS#12 may hold across its parts, for the reason
         /// <see cref="MostParts"/> gives: two are written, one in each part.
         /// </summary>
         internal const int MostBags = 4;
@@ -330,8 +330,8 @@ namespace KeePassGate.Authority
         /// its structure before anything in it is derived at a count nobody has bounded.
         /// </summary>
         /// <remarks>
-        /// Throws what the ASN.1 it reads throws, and <see cref="From"/> answers that as it answers
-        /// Bouncy Castle's own reading.
+        /// Throws the exceptions the ASN.1 it reads throws, and <see cref="From"/> answers those as
+        /// it answers Bouncy Castle's own reading.
         /// </remarks>
         private static bool IsShapedAsStored(byte[] pkcs12)
         {

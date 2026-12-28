@@ -17,17 +17,17 @@ namespace KeePassGate.Store
         /// **No step follows a list.** `after` is read as the identifiers it names and nothing is
         /// looked up through them, so a list that names itself, or a circle of lists, reads.
         ///
-        /// **What it costs, with K keys found, at most `StoreFormat.MaxKeys`.** The records: a
+        /// **The cost, with K keys found, at most `StoreFormat.MaxKeys`.** The records: a
         /// lookup for each version of each candidate under each key, from the checked forms. The
         /// keys that stand: a name and a tag for each key and a subject hash for each pair, every
         /// keep relation and every deletion record looked at once, and the marking over K by K
         /// marks between keys, whatever number of keep records the file holds. The marking runs
         /// at most K rounds, each settling in at most K passes of K by K and asking each unmarked
         /// key whether a circle leads back to it, a search of K by K: of the order of K to the
-        /// fourth, about a million steps at the ceiling of 32, a few milliseconds. What is in
-        /// force, whether the store is whole and the room it has: every record and every item
-        /// once, through sets, `StoreInForce`. So the reading grows with the store's entries and
-        /// their history, and with no power of them.
+        /// fourth, about a million steps at the ceiling of 32, a few milliseconds. The part of the
+        /// store in force, whether the store is whole and the room it has: every record and every
+        /// item once, through sets, `StoreInForce`. So the reading grows with the store's entries
+        /// and their history, and with no power of them.
         /// </remarks>
         private sealed class Judgment
         {
@@ -73,7 +73,9 @@ namespace KeePassGate.Store
             /// <summary>Whether anything was judged, which past the ceiling on keys nothing is.</summary>
             public bool Judged { get; private set; } = true;
 
-            /// <summary>What is in force, for a store that is whole or stopped.</summary>
+            /// <summary>
+            /// The part of the store in force, for a store that is whole or stopped.
+            /// </summary>
             public StoreInForce InForce { get; private set; }
 
             /// <summary>The authorities a word is answered under, `STORE.md` §656.</summary>
@@ -388,13 +390,14 @@ namespace KeePassGate.Store
             }
 
             /// <summary>
-            /// Which of the keys found stand, `STORE.md` §649: by the keep records, their items
-            /// and the deletion records that tell of one, less every one another names in `after`.
+            /// The keys found that stand, `STORE.md` §649: by the keep records, their items
+            /// and the deletion records that tell of a keep record, less every keep record another
+            /// names in `after`.
             /// </summary>
             /// <remarks>
-            /// What decides is only which key names which, so the relations that count are made
-            /// into K by K marks first, however many keep records the file holds, and the marking
-            /// runs over those.
+            /// The decision rests only on which key names which, so the relations that count are
+            /// made into K by K marks first, however many keep records the file holds, and the
+            /// marking runs over those.
             /// </remarks>
             private static IReadOnlyList<int> StandingOf(int keys, IReadOnlyList<Relation> relations)
             {

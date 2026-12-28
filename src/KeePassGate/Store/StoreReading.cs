@@ -134,8 +134,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Why the store is in its state, for the log: entries named by the first eight characters
-        /// of their identifiers, and nothing of any content. Null for a store that is whole.
+        /// The reason for the store's state, for the log: entries named by the first eight
+        /// characters of their identifiers, and nothing of any content. Null for a store that is
+        /// whole.
         /// </summary>
         public string Reason { get; private set; }
 
@@ -145,7 +146,9 @@ namespace KeePassGate.Store
         /// </summary>
         public bool Later { get; private set; }
 
-        /// <summary>How many entries are damage under the store key, `STORE.md` §621.</summary>
+        /// <summary>
+        /// The number of entries that are damage under the store key, `STORE.md` §621.
+        /// </summary>
         public int Damage
         {
             get { return Damaged.Count; }
@@ -158,8 +161,8 @@ namespace KeePassGate.Store
         internal IReadOnlyList<StoreDamage> Damaged { get; private set; }
 
         /// <summary>
-        /// How many candidates are no record and no damage under any key found, as the measured
-        /// reading counted them: what the log names beside a state.
+        /// The number of candidates that are no record and no damage under any key found, as the
+        /// measured reading counted them: the number the log names beside a state.
         /// </summary>
         public int Passed { get; private set; }
 
@@ -167,21 +170,23 @@ namespace KeePassGate.Store
         /// Every entry the reading passes over, in the order the entries were walked, `STORE.md`
         /// §621 and §649: under the single key that stands, every candidate that is no record and
         /// no damage under it, an entry under a key set aside among them; every candidate where no
-        /// key is found; and none where no single key stands. What the Store page lists, worked
-        /// out the first time it is asked for and never by a connection.
+        /// key is found; and none where no single key stands. The Store page lists these entries,
+        /// worked out the first time they are asked for and never by a connection.
         /// </summary>
         internal IReadOnlyList<StoreCandidate> PassedOver
         {
             get { return _passedOver ?? (_passedOver = _passedOverOf()); }
         }
 
-        /// <summary>How many records count by a version from their history, `STORE.md` §622.</summary>
+        /// <summary>
+        /// The number of records that count by a version from their history, `STORE.md` §622.
+        /// </summary>
         public int ByHistory { get; private set; }
 
         /// <summary>
-        /// What is in force under the store key, `STORE.md` §623, for a store that is whole, frozen
-        /// or stopped: null for a database with no store key, a store under several keys, and a
-        /// store of a form the plugin does not read.
+        /// The part of the store in force under the store key, `STORE.md` §623, for a store that is
+        /// whole, frozen or stopped: null for a database with no store key, a store under several
+        /// keys, and a store of a form the plugin does not read.
         /// </summary>
         internal StoreInForce InForce
         {
@@ -331,11 +336,11 @@ namespace KeePassGate.Store
         /// judged, or the key is not found here.
         /// </summary>
         /// <remarks>
-        /// **What it judges is the store under that key alone**: its format, whether it is whole,
-        /// its room, what is in force and the authority it serves, as the reading of a store under
-        /// a single standing key judges them. **What it keeps of the whole file** is what a write
-        /// planned over it names of the other keys: every key found, and every keep record read
-        /// under any of them, <see cref="Found"/> and <see cref="KeptRead"/>. Its
+        /// **The store it judges is the store under that key alone**: its format, whether it is
+        /// whole, its room, what is in force and the authority it serves, as the reading of a store
+        /// under a single standing key judges them. **The part it keeps of the whole file** is what
+        /// a write planned over it names of the other keys: every key found, and every keep record
+        /// read under any of them, <see cref="Found"/> and <see cref="KeptRead"/>. Its
         /// <see cref="Standing"/> is the named key alone.
         ///
         /// **A reading of its own for each key asked**, made only where the operator's choice of a
@@ -414,7 +419,7 @@ namespace KeePassGate.Store
         /// where a lender is given.
         /// </summary>
         /// <remarks>
-        /// **What a reading made from another takes of it** (<see cref="AsIf"/> and
+        /// **The forms a reading made from another takes of it** (<see cref="AsIf"/> and
         /// <see cref="AsApplied"/>): the checked form of each version the other read, found by the
         /// entry and the very objects of the version, `StoreKept`, as a gate's reading takes those
         /// of the reading before it, `STORE.md` §620. A form is taken only once that reading is
@@ -478,7 +483,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What this reading answers, or a refusal where it was made from a reading let go since,
+        /// The answer of this reading, or a refusal where it was made from a reading let go since,
         /// <see cref="Owned"/>: that reading overwrote the keys of the forms this took, so a key,
         /// a record or a form holding a key is not handed out, and nothing is composed under bytes
         /// overwritten.

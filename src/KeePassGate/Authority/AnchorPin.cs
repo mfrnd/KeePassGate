@@ -17,8 +17,8 @@ namespace KeePassGate.Authority
     /// <remarks>
     /// **No chain engine, and that is two measurements.** `X509Chain` accepted a certificate from a
     /// completely foreign authority: `ExtraStore` supplies candidates without constraining the
-    /// anchor, and `AllowUnknownCertificateAuthority` tolerates an untrusted root without saying
-    /// which one, so a build succeeded against the machine's own root stores, and the anchor had
+    /// anchor, and `AllowUnknownCertificateAuthority` tolerates an untrusted root without reporting
+    /// which root, so a build succeeded against the machine's own root stores, and the anchor had
     /// to be pinned by comparing the last element's DER. And before `Build` returned it downloaded
     /// whatever a foreign leaf's authority information access extension named, RFC 5280 section
     /// 4.2.2.1, so a stranger who reached this code made the KeePass process open a connection to
@@ -120,7 +120,7 @@ namespace KeePassGate.Authority
                                           || error is ArgumentException
                                           || error is FormatException)
             {
-                // What the checks cannot see coming, each fed to the pin by a test of
+                // The cases the checks cannot see coming, each fed to the pin by a test of
                 // `AnchorPinTests` that would throw without it. `CryptographicException` is Windows
                 // asked for the bytes of a certificate it no longer holds. `GeneralSecurityException`
                 // is Bouncy Castle refusing a basic constraints or key usage value it cannot parse,

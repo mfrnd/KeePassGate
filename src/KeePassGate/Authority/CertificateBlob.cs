@@ -3,7 +3,7 @@ using System;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// How a certificate and its private key become a string, and come back.
+    /// Turns a certificate and its private key into a string, and back.
     /// </summary>
     /// <remarks>
     /// PKCS#12 with no password, base64 encoded. No password because there is nothing for one to

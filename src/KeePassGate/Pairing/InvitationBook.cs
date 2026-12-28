@@ -66,7 +66,7 @@ namespace KeePassGate.Pairing
         public static readonly TimeSpan DefaultLifetime = TimeSpan.FromMinutes(10);
 
         /// <summary>
-        /// How many invitations one database may have outstanding: one.
+        /// The number of invitations one database may have outstanding: one.
         /// </summary>
         /// <remarks>
         /// A new one replaces the old one rather than joining it. Two live codes for one database
@@ -227,7 +227,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Removes one invitation, saying in the log what became of it. False when it was not
+        /// Removes one invitation, recording in the log what became of it. False when it was not
         /// there to remove.
         /// </summary>
         private bool Take(string invitationId, string outcome)
@@ -330,8 +330,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Called with the lock held. What it wants said goes on the list for the caller to say
-        /// once the lock is back, because logging can reach a file.
+        /// Called with the lock held. The lines it wants logged go on the list for the caller to
+        /// log once the lock is back, because logging can reach a file.
         /// </summary>
         private void Sweep(ICollection<string> said)
         {

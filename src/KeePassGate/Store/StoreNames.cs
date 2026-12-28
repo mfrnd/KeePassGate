@@ -12,7 +12,7 @@ namespace KeePassGate.Store
     /// **Read with the checked form of the version that holds the list**, `StoreChecked`, and so
     /// kept between two holds with that form, by the very objects its strings are: a list nothing
     /// changed is never read again, and a hold asks it whether it names a deletion record with no
-    /// text made of either. What it answers is the text's alone, since the same objects are the
+    /// text made of either. The answer it gives is the text's alone, since the same objects are the
     /// same text, `StoreVersion`.
     /// </remarks>
     internal sealed class StoreNames

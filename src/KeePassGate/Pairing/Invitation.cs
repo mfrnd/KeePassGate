@@ -19,8 +19,8 @@ namespace KeePassGate.Pairing
     ///
     /// **It ends by elapsed time**, and so does its challenge, read off the clock it was made by,
     /// so that moving the system clock neither lengthens nor shortens either: see
-    /// <see cref="PairingClock"/>.
-    /// What it shows and sends as its expiry is the wall-clock time read when it was made.
+    /// <see cref="PairingClock"/>. The expiry it shows and sends is the wall-clock time read when
+    /// it was made.
     /// </remarks>
     public sealed class Invitation : IDisposable
     {
@@ -245,7 +245,7 @@ namespace KeePassGate.Pairing
     }
 
     /// <summary>
-    /// What the server sent back in phase 3, and the connection it sent it on.
+    /// The challenge the server sent back in phase 3, and the connection it sent it on.
     /// </summary>
     /// <remarks>
     /// It exists because `tls-server-end-point` is a constant for the life of a certificate rather

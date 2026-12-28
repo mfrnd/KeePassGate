@@ -50,8 +50,8 @@ namespace KeePassGate.Store
 
         /// <summary>The room of a next summary entry naming and holding this many.</summary>
         /// <param name="movable">
-        /// How many of those items are statements a compaction moves into its ledger, `STORE.md`
-        /// §611: none where every statement in force is carried already.
+        /// The number of those items that are statements a compaction moves into its ledger,
+        /// `STORE.md` §611: none where every statement in force is carried already.
         /// </param>
         public StoreRoom(int named, int height, int items, int movable = 0)
         {
@@ -63,9 +63,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How many items of the next summary entry are statements of certificates taken away that
-        /// no ledger in force carries and a compaction's ledger would, `STORE.md` §611 and §643:
-        /// what a compaction gives back of the items.
+        /// The number of items of the next summary entry that are statements of certificates taken
+        /// away that no ledger in force carries and a compaction's ledger would, `STORE.md` §611
+        /// and §643: the items a compaction gives back.
         /// </summary>
         public int Movable { get; private set; }
 
@@ -103,16 +103,20 @@ namespace KeePassGate.Store
             }
         }
 
-        /// <summary>How many summary entries the next summary entry names in its `after`.</summary>
+        /// <summary>
+        /// The number of summary entries the next summary entry names in its `after`.
+        /// </summary>
         public int Named { get; private set; }
 
-        /// <summary>How high the next summary entry is, `STORE.md` §611.</summary>
+        /// <summary>The height of the next summary entry, `STORE.md` §611.</summary>
         public int Height { get; private set; }
 
         /// <summary>The characters of the next summary entry's content, which holds its `after`.</summary>
         public int Content { get; private set; }
 
-        /// <summary>How many items the next summary entry holds, its item `format` among them.</summary>
+        /// <summary>
+        /// The number of items the next summary entry holds, its item `format` among them.
+        /// </summary>
         public int Items { get; private set; }
 
         /// <summary>
@@ -125,9 +129,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How full the room for names is, in whole percent rounded down, 100 at most: the next
-        /// summary entry's content against the longest string the plugin writes, the measure of
-        /// <see cref="Line"/>, `STORE.md` §643.
+        /// The share of the room for names that is taken, in whole percent rounded down, 100 at
+        /// most: the next summary entry's content against the longest string the plugin writes, the
+        /// measure of <see cref="Line"/>, `STORE.md` §643.
         /// </summary>
         public int NamesFull
         {
@@ -135,8 +139,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How full the room for items is, in whole percent rounded down, 100 at most: the next
-        /// summary entry's items against the most a summary entry has names for.
+        /// The share of the room for items that is taken, in whole percent rounded down, 100 at
+        /// most: the next summary entry's items against the most a summary entry has names for.
         /// </summary>
         public int ItemsFull
         {
@@ -182,21 +186,24 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// About how many writes still fit, each naming a summary entry more than the write before
-        /// it: none where the next does not fit.
+        /// The approximate number of writes that still fit, each naming a summary entry more than
+        /// the write before it: none where the next does not fit.
         /// </summary>
         public int Writes
         {
             get { return Content > StoreFormat.MaxWritten ? 0 : ((StoreFormat.MaxWritten - Content) / Listed) + 1; }
         }
 
-        /// <summary>How many further items the next summary entry has names for.</summary>
+        /// <summary>The number of further items the next summary entry has names for.</summary>
         public int ItemsLeft
         {
             get { return Math.Max(0, StoreFormat.MaxItems - Items); }
         }
 
-        /// <summary>Why the store has no room for its next write, for the log, or null where it has room.</summary>
+        /// <summary>
+        /// The reason the store has no room for its next write, for the log, or null where it has
+        /// room.
+        /// </summary>
         public string Reason
         {
             get
@@ -221,7 +228,7 @@ namespace KeePassGate.Store
             }
         }
 
-        /// <summary>How far the store has grown and what it has room for, for the log.</summary>
+        /// <summary>The growth of the store and the room it has left, for the log.</summary>
         public string Grown
         {
             get

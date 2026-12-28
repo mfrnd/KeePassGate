@@ -15,7 +15,7 @@ using Newtonsoft.Json.Linq;
 
 namespace KeePassGate.Pairing
 {
-    /// <summary>How long each half of pairing is allowed to take.</summary>
+    /// <summary>The time each half of pairing is allowed to take.</summary>
     public sealed class PairingOptions
     {
         public PairingOptions()
@@ -27,18 +27,18 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// How long an approval waits for KeePass to stop being busy before it is held and the
+        /// The time an approval waits for KeePass to stop being busy before it is held and the
         /// client is answered `503 busy` with the moment it is held until.
         /// </summary>
         /// <remarks>
         /// As long as the `Retry-After` the client would be told, so a busy that clears that fast
-        /// is written on the same connection rather than on a retry. What keeps the operator's
-        /// decision when a busy lasts longer is <see cref="ApprovalHeld"/>, not this.
+        /// is written on the same connection rather than on a retry. The operator's
+        /// decision is kept by <see cref="ApprovalHeld"/> when a busy lasts longer, not by this.
         /// </remarks>
         public TimeSpan ApprovalSettle { get; set; }
 
         /// <summary>
-        /// How long an approval that could not be written is held for the client's retry, counted
+        /// The time an approval that could not be written is held for the client's retry, counted
         /// from when its request arrived.
         /// </summary>
         /// <remarks>
@@ -49,25 +49,25 @@ namespace KeePassGate.Pairing
         public TimeSpan ApprovalHeld { get; set; }
 
         /// <summary>
-        /// How long a client has to follow a hello with a request. Short, because the two are
+        /// The time a client has to follow a hello with a request. Short, because the two are
         /// consecutive calls by the same program and a challenge that outlives its exchange is a
         /// value sitting in memory for no reason.
         /// </summary>
         public TimeSpan ChallengeLifetime { get; set; }
 
         /// <summary>
-        /// How long the operator has to answer. Long enough to read the dialog and think about it,
+        /// The time the operator has to answer. Long enough to read the dialog and think about it,
         /// short enough that an unanswered pairing frees the connection rather than holding it. A
         /// timeout does not spend the invitation.
         /// </summary>
         /// <remarks>
-        /// What a dialog shown at once is given. A dialog that comes up late is given what is
+        /// The time a dialog shown at once is given. A dialog that comes up late is given what is
         /// left of the pairing budget instead, when that is less: <see cref="DialogLeft"/>.
         /// </remarks>
         public TimeSpan ApprovalTimeout { get; set; }
 
         /// <summary>
-        /// What a pairing or a renewal still waits for once its dialog has closed and before its
+        /// The waits a pairing or a renewal still has once its dialog has closed and before its
         /// save begins: the grace the prompt keeps beyond the dialog, a busy KeePass settling, and
         /// the writer's lock and turn.
         /// </summary>
@@ -89,7 +89,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// How long a dialog asked for now may stand, so that what follows it still ends inside
+        /// The time a dialog asked for now may stand, so that what follows it still ends inside
         /// the pairing budget the request arrived in.
         /// </summary>
         /// <remarks>
@@ -134,7 +134,7 @@ namespace KeePassGate.Pairing
     /// **The operator's answer is written to the audit**, by the invitation it arrived on: approved,
     /// with the key the record admits, once that record is in the database, by the write that put
     /// it there; refused; or unanswered. Nothing is written when nobody could be asked.
-    /// `AdmissionAudit` says what a line holds.
+    /// `AdmissionAudit` describes what a line holds.
     /// </remarks>
     public sealed class PairingHandler
     {
@@ -150,7 +150,7 @@ namespace KeePassGate.Pairing
 
         /// <summary>With the default options, an issuer of its own and the system clocks.</summary>
         /// <param name="audit">
-        /// Where each pairing the operator answers is written down, or null for nowhere.
+        /// The audit each pairing the operator answers is written to, or null for nowhere.
         /// </param>
         public PairingHandler(IInvitations invitations, IPairingApproval approval, AdmissionAudit audit, IGateLog log)
             : this(invitations, approval, new PairingOptions(), new AuthorityIssuer(), null, audit, log)
@@ -163,8 +163,8 @@ namespace KeePassGate.Pairing
         /// clear, or null for a book of this handler's own.
         /// </param>
         /// <param name="incidents">
-        /// Where an answer from the screen that this handler does not name is counted, or null for
-        /// the log alone.
+        /// The incidents that count an answer from the screen that this handler does not name, or
+        /// null for the log alone.
         /// </param>
         public PairingHandler(
             IInvitations invitations,
@@ -243,22 +243,22 @@ namespace KeePassGate.Pairing
         /// </summary>
         /// <remarks>
         /// The router decided that the path and the method are declared and that the operation
-        /// needs no certificate. What it cannot know is that a pairing route is not open to
+        /// needs no certificate. It cannot know that a pairing route is not open to
         /// anybody who reaches the port: the connection has to have arrived on an invitation, and a
         /// client that already holds a certificate has no business here.
         ///
-        /// Neither is answered anything of its own. Both get `Undeclared.Refuse`, which is what
-        /// the router says about a path nobody declared: the `404` an undeclared route gets for an
-        /// admitted client, and for anybody else the `401` every route gets before a certificate
+        /// Neither is answered anything of its own. Both get `Undeclared.Refuse`, which is
+        /// the router's answer for a path nobody declared: the `404` an undeclared route gets for
+        /// an admitted client, and for anybody else the `401` every route gets before a certificate
         /// is proved. Answering `404` to both made this one prefix the only one in the API that
         /// replied differently.
         ///
         /// **That does not hide that these routes exist, and it is not meant to.** The router
         /// answers `405` for a declared path asked for with an undeclared method, and these two
-        /// paths are declared in a document that ships inside the plugin, so `GET /pair/hello` says
-        /// as much as reading that document says. What it keeps is the rule that a caller which may
-        /// not *use* a route is refused the same way everywhere, rather than learning from the
-        /// refusal whether it was close.
+        /// paths are declared in a document that ships inside the plugin, so `GET /pair/hello`
+        /// reveals as much as reading that document does. The refusal keeps the rule that a caller
+        /// which may not *use* a route is refused the same way everywhere, rather than learning
+        /// from the refusal whether it was close.
         /// </remarks>
         private static PairingConnection Reached(IGateContext context)
         {
@@ -371,10 +371,10 @@ namespace KeePassGate.Pairing
             var asked = body.Array("profiles") ?? Array.Empty<string>();
             var offered = Base64(body.Text("proof"));
 
-            // How long the client asks its certificate to last, as it wrote it, which is what the
-            // proof below is computed over. The document holds it to one spelling and this reads
-            // it again: present and not a lifetime is the same refusal as any other body that is
-            // not what the document declares.
+            // The lifetime the client requests for its certificate, as the client wrote it, which
+            // is what the proof below is computed over. The document holds it to one spelling and
+            // this reads it again: present and not a lifetime is the same refusal as any other body
+            // that is not what the document declares.
             var lifetimeWritten = body.Text("lifetime");
             var lifetime = Lifetime.Read(lifetimeWritten);
 
@@ -455,9 +455,9 @@ namespace KeePassGate.Pairing
             // **The request is answered once an approval is written, the operator refuses, or the
             // time is up**, and not where its write finds the approval stale: the same request
             // then puts the dialog to the operator again, from a new reading, and writes what is
-            // approved there. What it carries from one dialog to the next is its own and goes with
-            // it, `Rounds`, so that nothing shown for another request rests on what this dialog
-            // showed or what the operator chose on it.
+            // approved there. The state it carries from one dialog to the next is its own and goes
+            // with it, `Rounds`, so that nothing shown for another request rests on what this
+            // dialog showed or what the operator chose on it.
             using (var rounds = new Rounds(_held.Mark(), new ReadingState(_log, "pairing on invitation " + invitation.Id)))
             {
                 var held = _held.Find(key, connection.Target.DatabaseId);
@@ -500,18 +500,18 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What a pairing request carries from a dialog whose approval its write found stale to
-        /// the dialog it puts to the operator again, and nothing outside the request holds.
+        /// The state a pairing request carries from a dialog whose approval its write found stale
+        /// to the dialog it puts to the operator again, and that nothing outside the request holds.
         /// </summary>
         /// <remarks>
         /// **The place on the screen the request keeps from its first dialog until it is
         /// answered**, so that no other request's dialog comes up between the operator's Approve
-        /// and the dialog shown again, `ScreenPlace`. **What the operator approved on the dialog
-        /// before, and how that dialog marked each name**, which the next dialog opens with: a row
-        /// checked there and marked the same opens checked, every other row unchecked, and its
-        /// lifetime chosen, so that a single Approve grants no more than the operator approved. For
-        /// a held approval the dialog before is the dialog of the request that approved it. **And
-        /// where the book stood when the request arrived**, so that a lock or a close of the
+        /// and the dialog shown again, `ScreenPlace`. **The approval the operator gave on the
+        /// dialog before, and how that dialog marked each name**, which the next dialog opens with:
+        /// a row checked there and marked the same opens checked, every other row unchecked, and
+        /// its lifetime chosen, so that a single Approve grants no more than the operator approved.
+        /// For a held approval the dialog before is the dialog of the request that approved it.
+        /// **And where the book stood when the request arrived**, so that a lock or a close of the
         /// database between two of its dialogs is answered as a lock is.
         ///
         /// **Not the removals a write found**: the next dialog reads the store with the store key
@@ -528,7 +528,9 @@ namespace KeePassGate.Pairing
                 Reading = reading;
             }
 
-            /// <summary>Where the book of approvals stood when the request arrived.</summary>
+            /// <summary>
+            /// The point at which the book of approvals stood when the request arrived.
+            /// </summary>
             public long Mark { get; private set; }
 
             /// <summary>Whether the request's readings of the database fail, across its dialogs.</summary>
@@ -538,12 +540,14 @@ namespace KeePassGate.Pairing
             public ScreenPlace Place { get; } = new ScreenPlace();
 
             /// <summary>
-            /// What the operator approved on the dialog before, once a write found that approval
-            /// stale, and null before any write has.
+            /// The approval the operator gave on the dialog before, once a write found that
+            /// approval stale, and null before any write has.
             /// </summary>
             public PairingApproval Earlier { get; private set; }
 
-            /// <summary>What the dialog before was built from, beside <see cref="Earlier"/>.</summary>
+            /// <summary>
+            /// The reading the dialog before was built from, beside <see cref="Earlier"/>.
+            /// </summary>
             public AskedProfiles Before { get; private set; }
 
             /// <summary>A write found this approval stale.</summary>
@@ -560,7 +564,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Puts the request to the operator, and holds their approval, or answers and says null
+        /// Puts the request to the operator, and holds their approval, or answers and returns null
         /// when there is none.
         /// </summary>
         private HeldApproval Approve(
@@ -686,7 +690,7 @@ namespace KeePassGate.Pairing
                     return null;
 
                 case PairingDecision.Unavailable:
-                    // Nobody was asked, so nothing was decided and the audit has nothing to say.
+                    // Nobody was asked, so nothing was decided and the audit has nothing to record.
                     _log.Warn("pairing on invitation " + invitation.Id + " could not be put to anybody: " +
                               decision.Reason);
                     context.Respond(503, HttpResponse.ErrorBody("busy"));
@@ -750,9 +754,9 @@ namespace KeePassGate.Pairing
             // answered costs a retry rather than the answer. Once each here too, because what comes
             // back is whatever the screen answered and a repeated profile would reach the
             // certificate as a repeated claim. The lifetime is the operator's choice, which the
-            // issuer holds to `Lifetime`'s bounds once more. What the list held of the approved
-            // names is kept with it, because the write compares that under the writer's lock, and
-            // it is the list the dialog last showed, `PairingApproval.Against`, which is what the
+            // issuer holds to `Lifetime`'s bounds once more. The approved names that the list held
+            // are kept with it, because the write compares those under the writer's lock, and the
+            // list is the list the dialog last showed, `PairingApproval.Against`, which is what the
             // operator answered: a fresh read here could take in a name put on the list after the
             // dialog's last reading, which the dialog showed as new, and the write would then find
             // nothing to compare. So are the removals of each name the dialog showed off the list,
@@ -776,9 +780,9 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What a pairing's dialog is built from, read on KeePass's thread with the store key: a
-        /// database gone answered as a lock is, as a reading that does not serve, and a reading
-        /// that fails answered as a failed reading, `AskedProfiles.Unreadable`.
+        /// The reading a pairing's dialog is built from, taken on KeePass's thread with the store
+        /// key: a database gone answered as a lock is, as a reading that does not serve, and a
+        /// reading that fails answered as a failed reading, `AskedProfiles.Unreadable`.
         /// </summary>
         /// <remarks>
         /// **Throws only what no list names**, which is a defect: before a dialog it goes on to the
@@ -855,7 +859,7 @@ namespace KeePassGate.Pairing
         /// the client is answered.
         /// </summary>
         /// <returns>
-        /// False where the write found the approval stale, which answers nothing: what it found is
+        /// False when the write found the approval stale, which answers nothing: what it found is
         /// in <paramref name="rounds"/>, and the request puts the dialog to the operator again.
         /// </returns>
         private bool Write(IGateContext context, PairingConnection connection, string name, HeldApproval held, Rounds rounds)
@@ -952,8 +956,9 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Answers an approval that could not be written yet: `503 busy`, saying until when it is
-        /// held, so that the same request asked again before then is written without the dialog.
+        /// Answers an approval that could not be written yet: `503 busy`, with the moment it is
+        /// held until, so that the same request asked again before then is written without the
+        /// dialog.
         /// </summary>
         internal static void Busy(IGateContext context, HeldApproval held, string what, string why, IGateLog log)
         {
@@ -1068,11 +1073,12 @@ namespace KeePassGate.Pairing
                     return null;
                 };
 
-                // **The connection's deadline goes for the write.** What follows is the writer's
-                // own bounded waits and then a save that no number bounds, with the invitation spent
-                // inside it, so a deadline still running could only lose the certificate of a record
-                // that lands anyway. A write that finds the approval stale saves nothing, and the
-                // dialog the request then puts up again takes the deadline up again, `Request`.
+                // **The connection's deadline goes for the write.** The writer's
+                // own bounded waits follow and then a save that no number bounds, with the
+                // invitation spent inside it, so a deadline still running could only lose the
+                // certificate of a record that lands anyway. A write that finds the approval stale
+                // saves nothing, and the dialog the request then puts up again takes the deadline up
+                // again, `Request`.
                 ConnectionDeadline.Drop(context);
 
                 AdmissionWrite written;
@@ -1114,9 +1120,9 @@ namespace KeePassGate.Pairing
                     return true;
                 }
 
-                // Who and where, and not the profiles. Which profiles a client holds is in the
-                // record already, and a log repeating them is a second copy of the thing worth
-                // stealing, kept in the log's file, which nothing encrypts.
+                // The line names the client and the database, and not the profiles. The profiles a
+                // client holds are in the record already, and a log repeating them is a second copy
+                // of the thing worth stealing, kept in the log's file, which nothing encrypts.
                 _log.Info("paired " + certificate.Subject + " with " +
                           CertificateDigest.Shorten(target.DatabaseId));
 
@@ -1206,8 +1212,8 @@ namespace KeePassGate.Pairing
                     return true;
 
                 case "stale":
-                    // What is known here, and no more: whether the dialog is put up again is the
-                    // request's to find out, and its own line follows where it is not.
+                    // The line states what is known here, and no more: whether the dialog is put up
+                    // again is the request's to find out, and its own line follows where it is not.
                     _log.Warn(what + " was approved and not written, since the database no longer holds what " +
                               "the dialog showed: " + written.Reason);
                     return false;
@@ -1232,9 +1238,10 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What the client is given: its own certificate and key, the authority to pin from now on,
-        /// the gate key every later connection is named from, and the client key its record names
-        /// it by. A renewal answers with the same, so that a client stores either the same way.
+        /// The answer the client is given: its own certificate and key, the authority to pin from
+        /// now on, the gate key every later connection is named from, and the client key its record
+        /// names it by. A renewal answers with the same, so that a client stores either the same
+        /// way.
         /// </summary>
         /// <param name="target">The database the client is admitted to.</param>
         /// <param name="identity">The certificate and key handed over, as they are stored.</param>
@@ -1268,8 +1275,8 @@ namespace KeePassGate.Pairing
                 try
                 {
                     // Written by `Json.NET`, which is here for the request bodies, rather than
-                    // assembled out of punctuation and an escaper of our own. What goes into this
-                    // is a certificate subject and a list of profile names, neither of which this
+                    // assembled out of punctuation and an escaper of our own. A certificate subject
+                    // and a list of profile names go into this, neither of which this
                     // side chose, so the one thing it must not do is depend on a second answer to
                     // what a JSON string looks like.
                     var text = new StringWriter(CultureInfo.InvariantCulture);
@@ -1317,11 +1324,11 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What the operator's dialog calls this database, or empty when reading it fails.
+        /// The name the operator's dialog calls this database by, or empty when reading it fails.
         /// </summary>
         /// <remarks>
         /// A name is worth having and is worth nothing at all compared to the pairing itself, so a
-        /// database that will not say what it is called is shown by its fingerprint alone rather
+        /// database whose name cannot be read is shown by its fingerprint alone rather
         /// than taking the pairing down with it.
         /// </remarks>
         private string Named(IGateTarget target)
@@ -1346,8 +1353,9 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Why a record cannot be written, asked until it can, until the wait runs out or until the
-        /// approval it is for is no longer held, and the last answer, which is null once it can.
+        /// The reason a record cannot be written, asked until it can, until the wait runs out or
+        /// until the approval it is for is no longer held, and the last answer, which is null once
+        /// it can.
         /// </summary>
         /// <remarks>
         /// **An approval let go ends the wait at once.** A lock takes every held approval away, so

@@ -5,7 +5,7 @@ using System.Linq;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// What a write does with the versions it finds replaced, `STORE.md` §617 and §627 step 3:
+    /// The effect of a write on the versions it finds replaced, `STORE.md` §617 and §627 step 3:
     /// the records of kind `version` it deletes, the versions its summary entry restates, and the
     /// identifiers no entry carries that it tells of with a deletion record.
     /// </summary>
@@ -37,9 +37,9 @@ namespace KeePassGate.Store
     /// it. So no deletion record is left that no version in force names, and no record is left in
     /// force that only a version the summary entry leaves out named.
     ///
-    /// **What stays is settled all at once**: each round keeps every version that fails against
-    /// what stays so far, so the outcome is the same whatever order the entries are walked in, and
-    /// two copies holding the same entries settle alike.
+    /// **The versions that stay are settled all at once**: each round keeps every version that
+    /// fails against what stays so far, so the outcome is the same whatever order the entries are
+    /// walked in, and two copies holding the same entries settle alike.
     ///
     /// **A version of the write never names a version of the same write**, `STORE.md` §610: a
     /// version names what its writer had read, and written, the version named would stand beside
@@ -95,10 +95,12 @@ namespace KeePassGate.Store
         public IReadOnlyCollection<string> Told { get; private set; }
 
         /// <summary>
-        /// What a write adding these records does with the versions present, settled as above; with
-        /// no version among them, what a write that adds no version does, which the room counts.
+        /// The effect of a write adding these records on the versions present, settled as above;
+        /// with no version among them, the effect of a write that adds no version, which the room
+        /// counts.
         /// </summary>
-        /// <param name="inForce">What is in force in the store, or null for a write that starts a store.</param>
+        /// <param name="inForce">The part of the store in force, or null for a write that starts a
+        /// store.</param>
         public static StoreReplaced Settle(StoreInForce inForce, IReadOnlyList<StoreRecord> added)
         {
             var made = new StoreReplaced();
@@ -167,10 +169,11 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What a write adding these records does with the versions of a store under its key, and
-        /// which names nothing carries it tells of.
+        /// The effect of a write adding these records on the versions of a store under its key, and
+        /// the names nothing carries that it tells of.
         /// </summary>
-        /// <param name="inForce">What is in force in the store, or null for a write that starts a store.</param>
+        /// <param name="inForce">The part of the store in force, or null for a write that starts a
+        /// store.</param>
         /// <param name="present">The identifier of every entry of the tree, a record or not.</param>
         /// <param name="held">The identifiers the deletion records of the file name.</param>
         public static StoreReplaced Of(

@@ -9,7 +9,7 @@ namespace KeePassGate.Authority
     /// it to put back, is lost after its certificate has been handed over, so every one of those
     /// has to come back as a refusal rather than as a silence.
     ///
-    /// The reason is for the operator's log. What the client is told is a status and nothing else,
+    /// The reason is for the operator's log. The client is told a status and nothing else,
     /// because an unpaired caller has no business learning what is open on somebody's screen.
     /// </remarks>
     public sealed class AdmissionWrite

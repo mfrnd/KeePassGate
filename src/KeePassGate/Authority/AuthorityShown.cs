@@ -1,9 +1,11 @@
 namespace KeePassGate.Authority
 {
-    /// <summary>What an authority is shown as, to the operator and in the log.</summary>
+    /// <summary>The text an authority is shown as, to the operator and in the log.</summary>
     public static class AuthorityShown
     {
-        /// <summary>What an authority whose record names no digest at all is shown as.</summary>
+        /// <summary>
+        /// The text an authority whose record names no digest at all is shown as.
+        /// </summary>
         public const string NoDigest = "(no digest)";
 
         /// <summary>

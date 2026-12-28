@@ -4,7 +4,9 @@ using KeePassGate.Store;
 
 namespace KeePassGate.Authority
 {
-    /// <summary>What the text of a version of a standing answer to a renewal reads as, `STORE.md` §618.</summary>
+    /// <summary>
+    /// The kind the text of a version of a standing answer to a renewal reads as, `STORE.md` §618.
+    /// </summary>
     internal enum RenewalTextKind
     {
         /// <summary>No text the plugin composes: refuses every renewal of its client, and stops nothing.</summary>
@@ -43,7 +45,9 @@ namespace KeePassGate.Authority
         /// <summary>The whole text of a version that refuses every renewal of its client.</summary>
         public const string Forever = "refuse:forever";
 
-        /// <summary>What the text of a version that refuses until a moment begins with, the moment following it.</summary>
+        /// <summary>
+        /// The start of the text of a version that refuses until a moment, the moment following it.
+        /// </summary>
         public const string UntilStart = "refuse:until:";
 
         /// <summary>The whole text of the lift: the operator is asked at the client's next renewal.</summary>
@@ -55,7 +59,9 @@ namespace KeePassGate.Authority
         /// <summary>The length of a moment as `Moments.Wire` writes it.</summary>
         private const int MomentLength = 20;
 
-        /// <summary>What an object of an answer begins with: the type `renew` and the end of a type.</summary>
+        /// <summary>
+        /// The start of an object of an answer: the type `renew` and the end of a type.
+        /// </summary>
         private static readonly string ObjectStart = StoreKinds.RenewType + StoreKinds.ObjectTypeEnd;
 
         /// <summary>The object of the standing answers about a client: `renew:` and the client key.</summary>
@@ -100,7 +106,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What a text reads as, with the moment of a refusal until a moment in
+        /// The kind a text reads as, with the moment of a refusal until a moment in
         /// <paramref name="moment"/>, and the minimum for every other text; total.
         /// </summary>
         public static RenewalTextKind Read(string text, out DateTimeOffset moment)

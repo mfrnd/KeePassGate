@@ -8,7 +8,7 @@ namespace KeePassGate.Acl
     /// </summary>
     /// <remarks>
     /// A seam because reaching every group and entry means KeePass, and counting the rules in
-    /// force at them is worth testing without KeePass. What is behind it walks the tree; what is
+    /// force at them is worth testing without KeePass. The code behind it walks the tree; the code
     /// above it knows each node by its identifier and reads the rules from the plugin's store,
     /// `StoredRules`.
     ///
@@ -45,7 +45,7 @@ namespace KeePassGate.Acl
         string Id { get; }
 
         /// <summary>
-        /// What the node is called, a group's name or an entry's title, read when it is asked
+        /// The name of the node, a group's name or an entry's title, read when it is asked
         /// for: what the dialog that seals the store again names a rule's node by, `STORE.md` §625,
         /// as <see cref="IRuledNodes.Held"/> hands the node over.
         /// </summary>

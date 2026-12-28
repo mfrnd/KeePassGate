@@ -3,8 +3,8 @@ using System;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// What the operator is told, once the renewal dialog has closed, of a standing answer that
-    /// was not kept as given.
+    /// The message to the operator, once the renewal dialog has closed, about a standing answer
+    /// that was not kept as given.
     /// </summary>
     /// <remarks>
     /// **Two cases and no others**, `PAIRING.md` §312. An answer the writer did not take, or took
@@ -26,7 +26,7 @@ namespace KeePassGate.Pairing
         public const string NotConfirmedLead = "The save of the answer to the renewal could not be confirmed: ";
 
         /// <summary>The message for an answer that holds for this session instead.</summary>
-        /// <param name="reason">Why the writer did not take it, as the log names it.</param>
+        /// <param name="reason">The reason the writer did not take it, as the log names it.</param>
         public static string NotWritten(string reason)
         {
             return NotWrittenLead + Sentence(reason) + Environment.NewLine + StaysRefused;

@@ -19,7 +19,7 @@ namespace KeePassGate.Pairing
     /// <remarks>
     /// `PAIRING.md` §312. **Pairing's request, with the client already known.** No invitation and
     /// no proofs, because the certificate on the connection is the proof: the router has checked it
-    /// chains, is current and has a record. What is left is the order that makes pairing safe, kept
+    /// chains, is current and has a record. The part left is the order that makes pairing safe, kept
     /// exactly: refused before the operator is disturbed while KeePass is part way through work of
     /// its own, the TAN wizard or XML Replace is open on the database or the save would stop to ask
     /// something, asked again once the operator has answered, then issued, written and saved, and
@@ -59,11 +59,11 @@ namespace KeePassGate.Pairing
     /// the key issued in its place, once the new record is in the database, by the write that put
     /// it there; refused, with which of the operator's four answers it was, or by one they gave
     /// before; and unanswered. Nothing is written when nobody could be asked. `AdmissionAudit`
-    /// says what a line holds.
+    /// describes what a line holds.
     /// </remarks>
     public sealed class RenewalHandler
     {
-        /// <summary>Where the routing table declares this operation.</summary>
+        /// <summary>The path the routing table declares this operation under.</summary>
         public const string Path = "/gate/renew";
 
         private readonly IRenewalApproval _approval;
@@ -90,7 +90,7 @@ namespace KeePassGate.Pairing
         /// this handler's own.
         /// </param>
         /// <param name="audit">
-        /// Where each renewal the operator answers, or answered before, is written down, or null
+        /// The audit each renewal the operator answers, or answered before, is written to, or null
         /// for nowhere.
         /// </param>
         public RenewalHandler(
@@ -105,8 +105,8 @@ namespace KeePassGate.Pairing
         /// clear, shared with pairing, or null for a book of this handler's own.
         /// </param>
         /// <param name="incidents">
-        /// Where an answer from the screen that this handler does not name is counted, or null for
-        /// the log alone.
+        /// The incidents that count an answer from the screen that this handler does not name, or
+        /// null for the log alone.
         /// </param>
         public RenewalHandler(
             IRenewalApproval approval,
@@ -286,13 +286,13 @@ namespace KeePassGate.Pairing
             // The record too, for pairing's reason that its invitation is spent only after the
             // dialog: a renewal renews a record, and that record can go while the operator decides,
             // by the client's own revocation on another connection, by the operator's, or with an
-            // authority recreated or deleted, which the target answers as no record. What it is told
-            // is then what every connection with this certificate is told, and nothing is audited,
-            // since nothing was admitted. The write asks once more, under the writer's lock, for one
-            // that goes after this. **A store that came to hold the gate back meanwhile, or to hold
-            // several authorities with this connection's among them**, is answered its word as a
-            // connection made now is and as the write would answer it, `undecided` for the second,
-            // with the approval let go.
+            // authority recreated or deleted, which the target answers as no record. The client
+            // is then told what every connection with this certificate is told, and nothing is
+            // audited, since nothing was admitted. The write asks once more, under the writer's
+            // lock, for one that goes after this. **A store that came to hold the gate back
+            // meanwhile, or to hold several authorities with this connection's among them**, is
+            // answered its word as a connection made now is and as the write would answer it,
+            // `undecided` for the second, with the approval let go.
             string word;
             Admitted still;
             if (!Read(context, target, key, out word, out still))
@@ -330,7 +330,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Puts the renewal to the operator, and holds their approval, or answers and says null
+        /// Puts the renewal to the operator, and holds their approval, or answers and returns null
         /// when there is none.
         /// </summary>
         /// <param name="admitted">
@@ -397,7 +397,7 @@ namespace KeePassGate.Pairing
                     return null;
 
                 case PairingDecision.Unavailable:
-                    // Nobody was asked, so nothing was decided and the audit has nothing to say.
+                    // Nobody was asked, so nothing was decided and the audit has nothing to record.
                     _log.Warn("a renewal by " + CertificateDigest.Shorten(key) + " could not be put to anybody: " +
                               decision.Reason);
                     context.Respond(503, HttpResponse.ErrorBody("busy"));
@@ -585,10 +585,10 @@ namespace KeePassGate.Pairing
         /// reading before the dialog held**, <paramref name="shown"/>, and nothing else: an answer
         /// a merge brought in while the dialog stood stands beside it, and the stricter refuses.
         ///
-        /// **Where the write is refused or its save does not land**, the writer has taken the
+        /// **If the write is refused or its save does not land**, the writer has taken the
         /// change back out, and the answer holds for this session instead, answered
         /// `409 this session` until KeePass exits; the operator is told at once, with the writer's
-        /// reason, once the dialog has closed. **Where the save ran and the file does not hold what
+        /// reason, once the dialog has closed. **If the save ran and the file does not hold what
         /// KeePass wrote**, the answer stays in the open database, in force and marked, as a
         /// change of the API's stays, and the operator is told that the save was not confirmed.
         /// `PAIRING.md` §312.
@@ -674,10 +674,10 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What the operator is shown, read from the record and the database rather than from the
-        /// request, or null when the record cannot tell. With the certificate that asked and its
-        /// client, which the screen names when a lock or a close takes the dialog away, and the
-        /// record's names as the reading that found it lists them.
+        /// The content the operator is shown, read from the record and the database rather than
+        /// from the request, or null when the record cannot tell. With the certificate that asked
+        /// and its client, which the screen names when a lock or a close takes the dialog away, and
+        /// the record's names as the reading that found it lists them.
         /// </summary>
         private RenewalRequest Request(
             IGateContext context, IGateTarget target, string key, Admitted admitted, TimeSpan? lifetime)
@@ -875,12 +875,12 @@ namespace KeePassGate.Pairing
 
         /// <summary>Answers a renewal whose new record was not written.</summary>
         /// <remarks>
-        /// Busy keeps the approval held, as pairing's does. What the write's condition refused uses
-        /// it up and is told for what it was: a lock or a close, the record gone, a standing answer
-        /// refusing the client, answered `409` as before any dialog, or the list other than what
-        /// the operator approved against, which asks them again. A store that holds the gate back
-        /// where the write meets it, or holds several authorities with the authority the
-        /// renewal was approved under among them, is answered its word as a connection is,
+        /// Busy keeps the approval held, as pairing's does. A refusal by the write's condition uses
+        /// the approval up and is told for what it was: a lock or a close, the record gone, a
+        /// standing answer refusing the client, answered `409` as before any dialog, or the list
+        /// other than what the operator approved against, which asks them again. A store that holds
+        /// the gate back where the write meets it, or holds several authorities with the authority
+        /// the renewal was approved under among them, is answered its word as a connection is,
         /// `undecided` for the second, and lets the approval go. An authority retired since the
         /// operator answered, which the write finds before the condition is asked, beside a single
         /// authority or none in its plan and beside several before it plans anything, uses it up

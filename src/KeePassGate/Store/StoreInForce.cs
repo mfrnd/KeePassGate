@@ -6,10 +6,10 @@ using System.Linq;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// What is in force under a store key, `STORE.md` §623: the records and the deletion records
-    /// that name them, the summary entries, what is taken away and by what, the highest format
-    /// number and plugin version the store states, the authorities that stand, and the room the
-    /// store has for its next write, `STORE.md` §627.
+    /// The part of the store in force under a store key, `STORE.md` §623: the records and the
+    /// deletion records that name them, the summary entries, what is taken away and by what, the
+    /// highest format number and plugin version the store states, the authorities that stand, and
+    /// the room the store has for its next write, `STORE.md` §627.
     /// </summary>
     /// <remarks>
     /// **Made by the judgment, from what the reading found under a single key**, and handed out
@@ -18,22 +18,22 @@ namespace KeePassGate.Store
     /// under is taken from it, and of a store under several keys it is not made at all, since
     /// <see cref="Standing"/> works out those authorities alone.
     ///
-    /// **Where it may be asked from.** It is made inside the reading, on the thread making it,
+    /// **The places it may be asked from.** It is made inside the reading, on the thread making it,
     /// which is the only caller of `FoundKey.Subject`, `FoundKey.NameTag` and `FoundKey.TagOf`,
     /// and which alone walks the tree it is handed; what is handed out is read and asks the key's
     /// cache for no subject, <see cref="RemovalsOnceKnown"/> hashing the name an addition is
-    /// composed for under the key's bytes, for whoever composes it. What stands and what is lost
-    /// of each object is worked out as it is made, so <see cref="Objects"/>,
+    /// composed for under the key's bytes, for whoever composes it. The standing and the lost
+    /// versions of each object are worked out as it is made, so <see cref="Objects"/>,
     /// <see cref="VersionsOf"/> and <see cref="LostOf"/> take no key and hash nothing.
     /// <see cref="Key"/> holds bytes a writer composes under only where the reading was made
     /// afresh in the writer's own turn, `StoreReading.Afresh`: a gate's reading may hand out
     /// forms whose keys were overwritten as it ended, which is why no connection thread takes a
     /// key from a gate's reading.
     ///
-    /// **What takes access away is a union**, `STORE.md` §623 step 2: the records present, the
-    /// items of every summary entry present, in force or not, and the deletion records that tell
-    /// of a record of a subject the file knows. **A deletion record tells only under its own
-    /// kind's tag**, so the deletion record of an authority, which shares a subject with its
+    /// **The decisions that take access away are a union**, `STORE.md` §623 step 2: the records
+    /// present, the items of every summary entry present, in force or not, and the deletion records
+    /// that tell of a record of a subject the file knows. **A deletion record tells only under its
+    /// own kind's tag**, so the deletion record of an authority, which shares a subject with its
     /// retirement, retires nothing. For a certificate taken away the file knows an admission key
     /// from the `certificate` and the `from` of every record of kind `client` present, in force
     /// or not, and from the `certificate`, `from` and `renewed` of the records and the items of
@@ -58,7 +58,7 @@ namespace KeePassGate.Store
     /// **No step follows a list**, as in the judgment: `after` is read as the identifiers it
     /// names, and nothing is looked up through them.
     ///
-    /// **What it costs.** Every record and every item once, through sets, and each deletion record
+    /// **The cost.** Every record and every item once, through sets, and each deletion record
     /// under the key once, compared as its bytes, `StoreId`, with no text made of it unless it is
     /// handed out. Every list is read once, with the checked form of the version that holds it, and
     /// kept with that form between two holds, `StoreNames`, so a hold reads no name of a list
@@ -73,8 +73,8 @@ namespace KeePassGate.Store
     /// is worked out as the reading is made, but the hash of the name an addition is composed
     /// for: what is handed out is read and never changed, by whichever thread holds the reading.
     ///
-    /// **What the rules cost in hashes**, `STORE.md` §620. A deletion record under the tag of kind
-    /// `version` under which a version is present costs nothing. Every other is placed by its
+    /// **The cost of the rules in hashes**, `STORE.md` §620. A deletion record under the tag of
+    /// kind `version` under which a version is present costs nothing. Every other is placed by its
     /// first ten bytes where a version present begins with them, with no subject hashed and no
     /// tree walked, which places every deletion record of the plugin's own deletions and
     /// renewals, since the version of the same object naming it is at its place. A deletion
@@ -90,7 +90,7 @@ namespace KeePassGate.Store
     /// with the key, so a later hold under the same key hashes only what is new, and walks the tree
     /// again only while a deletion record placed nowhere is left.
     ///
-    /// **What the answers to renewals cost in hashes**, `STORE.md` §618 and §620. An answer's
+    /// **The cost of the answers to renewals in hashes**, `STORE.md` §618 and §620. An answer's
     /// subject is its whole object, `renew:` and the client key, with 0 in bytes 9 and 10, so a
     /// deletion record at the place of an answer present is that answer's, with nothing hashed. A
     /// deletion record placed nowhere that holds 0 costs, after the nodes the objects name and
@@ -103,7 +103,9 @@ namespace KeePassGate.Store
 
         private readonly Dictionary<string, HashSet<string>> _taken = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
-        /// <summary>What a deletion record alone takes away, by kind, <see cref="ByDeletion"/>.</summary>
+        /// <summary>
+        /// The values a deletion record alone takes away, by kind, <see cref="ByDeletion"/>.
+        /// </summary>
         private readonly Dictionary<string, HashSet<string>> _byDeletion = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
         /// <summary>The deletion records behind <see cref="_byDeletion"/>, by kind and value, <see cref="DeletionsOf"/>.</summary>
@@ -128,14 +130,14 @@ namespace KeePassGate.Store
         /// <summary>
         /// The decisions whose subject the file names nowhere, by kind, `STORE.md` §611: of a
         /// revocation and a retirement each keyed tag and subject hash, and of a removal each
-        /// identifier, that a deletion record tells of or an item with no subject holds. What a
-        /// summary entry restates with no subject.
+        /// identifier, that a deletion record tells of or an item with no subject holds. They are
+        /// the decisions a summary entry restates with no subject.
         /// </summary>
         private readonly Dictionary<string, SortedSet<string>> _unnamed = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
 
         /// <summary>
-        /// What the items with no subject of the summary entries present restate, by kind: each
-        /// keyed tag and subject hash, and each identifier of a removal.
+        /// The decisions the items with no subject of the summary entries present restate, by kind:
+        /// each keyed tag and subject hash, and each identifier of a removal.
         /// </summary>
         private readonly HashSet<(string Kind, string Carried)> _restatingUnnamed = new HashSet<(string Kind, string Carried)>();
 
@@ -173,7 +175,10 @@ namespace KeePassGate.Store
         private readonly Dictionary<string, List<FoundRecord>> _admissionsOf =
             new Dictionary<string, List<FoundRecord>>(StringComparer.Ordinal);
 
-        /// <summary>What a write that adds no version does with the versions present: what the room counts.</summary>
+        /// <summary>
+        /// The effect of a write that adds no version on the versions present: the effect the room
+        /// counts.
+        /// </summary>
         private StoreReplaced _settled;
 
         /// <summary>The standing versions of each object, ascending by identifier, `STORE.md` §617.</summary>
@@ -212,9 +217,9 @@ namespace KeePassGate.Store
         public FoundKey Key { get; private set; }
 
         /// <summary>
-        /// What a summary entry written now names in `after`, `STORE.md` §611: every summary
-        /// entry present, everything those name, and every summary entry a deletion record tells
-        /// of, less every identifier a ledger in force names.
+        /// The identifiers a summary entry written now names in `after`, `STORE.md` §611: every
+        /// summary entry present, everything those name, and every summary entry a deletion record
+        /// tells of, less every identifier a ledger in force names.
         /// </summary>
         public IReadOnlyCollection<string> After
         {
@@ -222,9 +227,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How many summary entries <see cref="After"/> names that are out of force: those replaced,
-        /// which every write names again until a ledger of replaced entries takes their names,
-        /// `STORE.md` §611 and §643.
+        /// The number of summary entries <see cref="After"/> names that are out of force: those
+        /// replaced, which every write names again until a ledger of replaced entries takes their
+        /// names, `STORE.md` §611 and §643.
         /// </summary>
         public int HeadsReplaced
         {
@@ -529,7 +534,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How many identifiers the versions in force name in `after` that no ledger in force
+        /// The number of identifiers the versions in force name in `after` that no ledger in force
         /// names, each once: the names of versions a compaction moves into its ledger, `STORE.md`
         /// §617 and §643, which the Store page and the compaction's dialog count. Worked out where
         /// asked, as <see cref="VersionNames"/> is.
@@ -539,7 +544,10 @@ namespace KeePassGate.Store
             return new HashSet<StoreId>(VersionNames().Where(identifier => !Ledger.Replaced(identifier))).Count;
         }
 
-        /// <summary>What the items of the summary entries present restate, by kind, `STORE.md` §658.</summary>
+        /// <summary>
+        /// The decisions the items of the summary entries present restate, by kind, `STORE.md`
+        /// §658.
+        /// </summary>
         private HashSet<(string Kind, string Value, string Id)> Restating { get; set; }
 
         /// <summary>The highest format number the items of the summary entries present state.</summary>
@@ -663,8 +671,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What is in force under this key, from the records found under it and the identifiers
-        /// the deletion records name.
+        /// The part of the store in force under this key, from the records found under it and the
+        /// identifiers the deletion records name.
         /// </summary>
         /// <param name="byTag">
         /// The identifiers the deletion records name that begin with a tag under a key found, by
@@ -880,11 +888,12 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What each kind a summary entry restates by a member takes away: its records, its items,
-        /// and the deletion records and the items with no subject that tell of it about a subject
-        /// the file knows, `STORE.md` §623 step 2; what tells of a subject the file names nowhere,
-        /// `STORE.md` §611; the identifiers of the removals of each name; and the deletion records
-        /// and the items with no subject under the tag of kind `removed`, by subject hash.
+        /// Collects the values each kind a summary entry restates by a member takes away: by its
+        /// records, its items, and the deletion records and the items with no subject that tell of
+        /// it about a subject the file knows, `STORE.md` §623 step 2; and beside them what tells of
+        /// a subject the file names nowhere, `STORE.md` §611; the identifiers of the removals of
+        /// each name; and the deletion records and the items with no subject under the tag of kind
+        /// `removed`, by subject hash.
         /// </summary>
         private void Take(FoundKey key, IReadOnlyDictionary<string, List<StoreId>> byKind)
         {
@@ -961,9 +970,9 @@ namespace KeePassGate.Store
                     }
                 }
 
-                // What a deletion record alone states: a removal by its identifier, which a record
-                // and an item carry as well, and any other kind by its value; and of a subject the
-                // file names nowhere, what an item with no subject is to hold.
+                // The decisions a deletion record alone states: a removal by its identifier, which
+                // a record and an item carry as well, and any other kind by its value; and of a
+                // subject the file names nowhere, what an item with no subject is to hold.
                 var byDeletion = new HashSet<string>(StringComparer.Ordinal);
                 var records = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
                 var removalsByDeletion = new List<KeyValuePair<string, string>>();
@@ -1200,7 +1209,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What an item with no subject of this kind would hold to restate a record of it under
+        /// The text an item with no subject of this kind would hold to restate a record of it under
         /// this identifier: of a removal the identifier, and of any other kind its first 16
         /// characters, its keyed tag and subject hash, `STORE.md` §611.
         /// </summary>
@@ -1211,8 +1220,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What the summary entries present restate, and what the versions in force replace, for
-        /// the question of `STORE.md` §624 whether every decision present is restated.
+        /// Collects the decisions the summary entries present restate, and the versions the
+        /// versions in force replace, for the question of `STORE.md` §624 whether every decision
+        /// present is restated.
         /// </summary>
         private void Restate()
         {
@@ -1323,8 +1333,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What a version in force names of its own object is replaced, `STORE.md` §617: of each
-        /// object, every version present that a version in force of that object names.
+        /// A version that a version in force names of its own object is replaced, `STORE.md` §617:
+        /// of each object, every version present that a version in force of that object names.
         /// </summary>
         /// <remarks>
         /// **Asked of the object, and from whichever side is shorter**: each version of the object
@@ -1386,8 +1396,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What stands and what is lost of each object, whatever its type, `STORE.md` §617: the
-        /// versions in force that no version in force of the same object names; each version
+        /// The standing and the lost versions of each object, whatever its type, `STORE.md` §617:
+        /// the versions in force that no version in force of the same object names; each version
         /// present beside its own deletion record that nothing in force names of its object or
         /// restates; each version whose record and items restate it otherwise; and each object a
         /// deletion record under the tag of kind `version` tells of, where no version in force of
@@ -1525,27 +1535,27 @@ namespace KeePassGate.Store
         /// wherever a version present begins with them, which is how every deletion record of the
         /// plugin's own writes is placed: the version that names it is at its place.
         ///
-        /// **What it hashes, each kept with the key**, `FoundKey`: nothing for a deletion record at
-        /// the place of a version present; for the rest a subject for each node tried, `rule:` for
-        /// each, and `switch:`, `bin:` and `renew:` only where such a deletion record holds 0.
+        /// **The hashes it makes, each kept with the key**, `FoundKey`: none for a deletion record
+        /// at the place of a version present; for the rest a subject for each node tried, `rule:`
+        /// for each, and `switch:`, `bin:` and `renew:` only where such a deletion record holds 0.
         /// Once a deletion record
         /// lies at a node's rows, the tag of each name the file knows, read off the identifier of a
         /// row record where one shows the name and hashed otherwise. Whether a version of another
         /// object names a deletion record changes none of this.
         ///
-        /// **What a deletion record costs**: a lookup of its identifier among the versions present,
-        /// a lookup of its place, and a search for each object it tells of, in what the versions
-        /// in force of it name in `after` and then in `lost`, with no text made of it unless it is
-        /// lost. The lists of an object are joined once, when a deletion record is first asked of
-        /// it, and a single list is taken as it is. What a place tells of is worked out once for
-        /// the place, the first time a deletion record lies there. So a store after many renewals,
-        /// each a deletion record at the place of the version that names it, costs a hold a few
-        /// lookups for each renewal ever made, for good.
+        /// **The cost of a deletion record**: a lookup of its identifier among the versions
+        /// present, a lookup of its place, and a search for each object it tells of, in what the
+        /// versions in force of it name in `after` and then in `lost`, with no text made of it
+        /// unless it is lost. The lists of an object are joined once, when a deletion record is
+        /// first asked of it, and a single list is taken as it is. The objects a place tells of are
+        /// worked out once for the place, the first time a deletion record lies there. So a store
+        /// after many renewals, each a deletion record at the place of the version that names it,
+        /// costs a hold a few lookups for each renewal ever made, for good.
         ///
-        /// **What it adds is bounded**: each deletion record is placed once, and added once to the
-        /// set of each object it tells of, so K deletion records at a node's rows add at most K for
-        /// each of the M names of their tag, M being 1 but where tags meet; the sets are built once
-        /// for the reading.
+        /// **The amount it adds is bounded**: each deletion record is placed once, and added once
+        /// to the set of each object it tells of, so K deletion records at a node's rows add at
+        /// most K for each of the M names of their tag, M being 1 but where tags meet; the sets are
+        /// built once for the reading.
         /// </remarks>
         private sealed class Deletions
         {
@@ -1576,7 +1586,10 @@ namespace KeePassGate.Store
             /// <summary>Each object asked about, with its lists joined, once asked.</summary>
             private readonly Dictionary<string, ObjectTold> _told = new Dictionary<string, ObjectTold>(StringComparer.Ordinal);
 
-            /// <summary>What a deletion record at a node's rows tells of, by the node and its number, once asked.</summary>
+            /// <summary>
+            /// The objects a deletion record at a node's rows tells of, by the node and its number,
+            /// once asked.
+            /// </summary>
             private readonly Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>> _atRows = new Dictionary<(string Node, int Number), IReadOnlyList<ObjectTold>>();
 
             /// <summary>The names the file knows by their tags, worked out once a deletion record lies at a node's rows.</summary>
@@ -1611,7 +1624,7 @@ namespace KeePassGate.Store
             }
 
             /// <summary>
-            /// Tells of each of these deletion records under the tag of kind `version`, putting
+            /// Sorts these deletion records under the tag of kind `version`, putting
             /// into <paramref name="beside"/> each under which a version is present, which is
             /// that version's to judge, and into <paramref name="losing"/> each other by the
             /// objects it is lost to.
@@ -1765,8 +1778,8 @@ namespace KeePassGate.Store
             }
 
             /// <summary>
-            /// What a deletion record at the place of a version of this object tells of: at a
-            /// rule's place the rows of its node, and at a switch's, an answer's or a bin's that
+            /// The objects a deletion record at the place of a version of this object tells of: at
+            /// a rule's place the rows of its node, and at a switch's, an answer's or a bin's that
             /// object, whose subject is the whole object.
             /// </summary>
             private IReadOnlyList<ObjectTold> ToldAt(string objectText, int number)
@@ -1784,8 +1797,8 @@ namespace KeePassGate.Store
             }
 
             /// <summary>
-            /// What a deletion record at a node's rows holding this number tells of: the row of
-            /// every name the file knows whose tag the number is, and with 0 the object of the
+            /// The objects a deletion record at a node's rows holding this number tells of: the row
+            /// of every name the file knows whose tag the number is, and with 0 the object of the
             /// node with no `/` where a version names it.
             /// </summary>
             private IReadOnlyList<ObjectTold> AtRows(string node, int number)
@@ -2064,7 +2077,7 @@ namespace KeePassGate.Store
                 }
             }
 
-            // What a ledger in force names is replaced already, and named again by nothing.
+            // An entry a ledger in force names is replaced already, and named again by nothing.
             named.RemoveWhere(Ledger.Replaced);
             LostHeads = Told.Where(identifier => !replaced.Contains(identifier) && !Ledger.Replaced(identifier))
                 .Distinct(StringComparer.Ordinal)
@@ -2122,8 +2135,8 @@ namespace KeePassGate.Store
         /// The statements a ledger written over this reading carries, `STORE.md` §611, ascending by
         /// identifier: every statement in force, by record, by an item of any summary entry
         /// present, by a ledger present or by a deletion record nothing answers for, each once by
-        /// its identifier. What a compaction's and a seal's ledger carry, so that the ledgers its
-        /// write folds carry nothing it does not.
+        /// its identifier. A compaction's and a seal's ledger carry these statements, so that the
+        /// ledgers its write folds carry nothing it does not.
         /// </summary>
         /// <remarks>
         /// **A statement a ledger cannot hold text for text is left to its item**: a statement
@@ -2359,7 +2372,7 @@ namespace KeePassGate.Store
         /// <summary><see cref="Id"/> as an identifier, where <see cref="Identified"/>.</summary>
         internal StoreId Identifier { get; private set; }
 
-        /// <summary>What it is a version of.</summary>
+        /// <summary>The object it is a version of.</summary>
         public string Object { get; private set; }
 
         /// <summary>The identifiers it names, as its `after` holds them.</summary>

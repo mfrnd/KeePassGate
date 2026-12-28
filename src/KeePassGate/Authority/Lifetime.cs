@@ -6,7 +6,7 @@ using System.Globalization;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// How long a client certificate lasts: as the wire spells it, as the approval dialog offers
+    /// The lifetime of a client certificate: as the wire spells it, as the approval dialog offers
     /// it, and the bounds the issuer holds it to.
     /// </summary>
     /// <remarks>
@@ -30,14 +30,14 @@ namespace KeePassGate.Authority
         public const int LongestDays = 365;
 
         /// <summary>
-        /// What a client that asked for nothing is offered, and what the issuer gives when nobody
-        /// chose.
+        /// The lifetime a client that asked for nothing is offered, and the lifetime the issuer
+        /// gives when nobody chose.
         /// </summary>
         public static readonly TimeSpan Unasked = TimeSpan.FromDays(LongestDays);
 
         /// <summary>
-        /// What the approval dialog offers, in days, shortest first. A lifetime asked for that is
-        /// not one of these is offered as well, as a choice of its own.
+        /// The lifetimes the approval dialog offers, in days, shortest first. A lifetime asked for
+        /// that is not one of these is offered as well, as a choice of its own.
         /// </summary>
         public static readonly IReadOnlyList<int> PresetDays =
             new ReadOnlyCollection<int>(new[] { 1, 7, 30, 90, 365 });

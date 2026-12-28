@@ -5,9 +5,9 @@ using KeePassGate.Pipeline;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// What the transport knows about a pairing connection that the router cannot work out for
-    /// itself: which invitation it arrived on, which certificate it was answered with, and where it
-    /// came from.
+    /// The facts about a pairing connection that the transport knows and the router cannot work out
+    /// for itself: which invitation it arrived on, which certificate it was answered with, and
+    /// where it came from.
     /// </summary>
     /// <remarks>
     /// It travels in <see cref="IGateContext.Items"/> rather than on the context itself, which is
@@ -85,7 +85,10 @@ namespace KeePassGate.Pairing
             get { return (byte[])_nonce.Clone(); }
         }
 
-        /// <summary>Where it came from, for the approval dialog and the log. Never trusted for anything.</summary>
+        /// <summary>
+        /// The address it came from, for the approval dialog and the log. Never trusted for
+        /// anything.
+        /// </summary>
         public string Peer
         {
             get { return _peer; }

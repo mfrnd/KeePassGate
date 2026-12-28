@@ -9,7 +9,7 @@ namespace KeePassGate.Acl
     /// </summary>
     /// <remarks>
     /// **The whole rule fits in one cell and stays legible down a column.** A row of eight check
-    /// boxes says the same thing and says it eight times as wide, and a list of words wraps. Read
+    /// boxes shows the same thing and shows it eight times as wide, and a list of words wraps. Read
     /// down a table, `.R...L..` and `.R...LA.` differ in the place the eye is already looking,
     /// which is the comparison an operator actually makes: this group and the one below it.
     ///
@@ -27,7 +27,7 @@ namespace KeePassGate.Acl
     /// </remarks>
     public static class VerbMask
     {
-        /// <summary>What an empty position looks like. Never a space.</summary>
+        /// <summary>The character at an empty position. Never a space.</summary>
         public const char Absent = '.';
 
         /// <summary>The letters, in order, which is `CRUSDLAP`.</summary>
@@ -45,7 +45,7 @@ namespace KeePassGate.Acl
             }
         }
 
-        /// <summary>How wide a mask always is.</summary>
+        /// <summary>The width every mask has.</summary>
         public static int Width
         {
             get { return AclVerbs.Grantable.Count; }
@@ -79,13 +79,14 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// What a mask says a rule holds, or null for anything that is not exactly a mask.
+        /// The verbs and switches a mask shows a rule to hold, or null for anything that is not
+        /// exactly a mask.
         /// </summary>
         /// <remarks>
         /// Strict, and for the same reason a version's text is: a mask read generously is a rule
-        /// that grants something nobody wrote. What it reads is the grant editor's own cell
+        /// that grants something nobody wrote. The texts it reads are the grant editor's own cell
         /// text and an inherited rule's mask, both written by <see cref="Of"/>, since neither
-        /// column of the editor is typed into, so a mask that is not exactly one is a defect to
+        /// column of the editor is typed into, so a text that is not exactly a mask is a defect to
         /// refuse rather than a rule to guess at. Every position has to be its own letter or a dot,
         /// in order, eight of them, and a letter in the wrong column is refused rather than being
         /// taken to mean the verb it names.

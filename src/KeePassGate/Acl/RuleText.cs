@@ -28,10 +28,16 @@ namespace KeePassGate.Acl
     /// </remarks>
     internal static class RuleText
     {
-        /// <summary>What the text of a version of a row that grants begins with, the letters granted following it.</summary>
+        /// <summary>
+        /// The start of the text of a version of a row that grants, the letters granted following
+        /// it.
+        /// </summary>
         public const string RowStart = "row:";
 
-        /// <summary>What the text of a version of a row that takes the rule off begins with, the letters that arrived following it.</summary>
+        /// <summary>
+        /// The start of the text of a version of a row that takes the rule off, the letters that
+        /// arrived following it.
+        /// </summary>
         public const string TakenOffStart = "off:";
 
         /// <summary>The whole text of a version of a row taken off while the node's own switch refused.</summary>
@@ -41,15 +47,15 @@ namespace KeePassGate.Acl
         public const string SwitchRefusing = "sw:deny";
 
         /// <summary>
-        /// What the text of a version of the switch that inherits begins with, an item for each
+        /// The start of the text of a version of the switch that inherits, an item for each
         /// profile that letters arrived for following it.
         /// </summary>
         public const string SwitchInheriting = "sw:inherit";
 
-        /// <summary>What comes before each item of a switch's text.</summary>
+        /// <summary>The character before each item of a switch's text.</summary>
         private const char ItemStart = ' ';
 
-        /// <summary>What separates the name of an item from its letters.</summary>
+        /// <summary>The character that separates the name of an item from its letters.</summary>
         private const char LettersStart = '=';
 
         /// <summary>The length of a node's identifier as an object writes it.</summary>
@@ -115,8 +121,9 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// What the text of a version of a row reads as, with the letters it grants or records in
-        /// <paramref name="letters"/>, no letter for `off:deny` and for a text out of form; total.
+        /// The kind the text of a version of a row reads as, with the letters it grants or records
+        /// in <paramref name="letters"/>, no letter for `off:deny` and for a text out of form;
+        /// total.
         /// </summary>
         public static RowVersionKind ReadRow(string text, out AclGrant letters)
         {
@@ -148,9 +155,9 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// What the text of a version of the switch reads as, with the letters it records for each
-        /// profile it names in <paramref name="letters"/>, none for `sw:deny` and for a text out of
-        /// form; total.
+        /// The kind the text of a version of the switch reads as, with the letters it records for
+        /// each profile it names in <paramref name="letters"/>, none for `sw:deny` and for a text
+        /// out of form; total.
         /// </summary>
         public static SwitchVersionKind ReadSwitch(string text, out IReadOnlyDictionary<string, AclGrant> letters)
         {
