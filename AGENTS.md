@@ -1,6 +1,7 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for anyone, human or AI assistant, working in this repository.
+Guidance for anyone, human or AI assistant, working in this repository. `CLAUDE.md` only imports this
+file, for Claude Code.
 
 ## What this is
 

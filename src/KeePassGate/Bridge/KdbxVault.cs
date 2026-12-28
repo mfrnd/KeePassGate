@@ -2685,8 +2685,8 @@ namespace KeePassGate.Bridge
         /// `MemoryProtection`, or because the flag on that one string says so. Asking only the
         /// flag read a standard string that some other producer stored unflagged as an ordinary
         /// value: `PUT` refused to write it and `GET` handed it over in clear, reporting it as
-        /// never having been a secret. `CLAUDE.md` and `openapi.yaml` §508 both say the database's
-        /// own setting is what decides, and now both directions ask it.
+        /// never having been a secret. `AGENTS.md` and `openapi.yaml` §508 both have the database's
+        /// own setting decide, and now both directions ask it.
         ///
         /// The flag term stays, because a custom field's protection is only ever the flag: the
         /// database says nothing about a name it does not know, and `UpdateField` keeps whatever

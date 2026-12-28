@@ -486,7 +486,7 @@ GitHub does not support container jobs on Windows runners at all.
 **Required status checks were available and not configured** when this was measured, so the
 workflow reported and blocked nothing, which was a property of the repository's settings rather
 than of the gate. It is configured now: a ruleset on `master` requires `gate passed` before a
-merge, and another requires it of a release tag, as `CLAUDE.md` has under "There is CI".
+merge, and another requires it of a release tag, as `AGENTS.md` has under "There is CI".
 
 ## 20. What a version of a node can be made of
 

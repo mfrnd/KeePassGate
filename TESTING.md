@@ -1219,7 +1219,7 @@ fixtures start a KeePass and then ask it many things.
 ## Before a commit
 
 There is CI, and `master` requires its `gate passed` check before a pull request merges into it, as
-`CLAUDE.md` explains. That check passes once every check `build.ps1 -ListGates` names has passed,
+`AGENTS.md` explains. That check passes once every check `build.ps1 -ListGates` names has passed,
 the end to end tier among them, and the coverage floor over their reports, so the default
 `.\build.ps1` is what each commit is held to and not the whole gate. The default runs the prose
 checks, the client's checks beside the rest, the build, and both test tiers with the coverage floor,

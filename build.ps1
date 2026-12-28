@@ -1010,7 +1010,7 @@ function Invoke-Live {
 # sign is a message. NUnit's engine gives up on the domain after fifteen seconds and reports
 # `NUnitEngineUnloadException` as a warning, and the run passes, its exit code and its counts
 # untouched. The end to end tier ended that way on every run until `LiveRun` ended the one thread
-# UI automation leaves, which `CLAUDE.md` describes, so the warning is read out of the result
+# UI automation leaves, which `AGENTS.md` describes, so the warning is read out of the result
 # file, where the test platform keeps it, and refused. Measured with a test whose thread waits in
 # a `finally`: the run exits zero, and the file holds the warning under `RunInfos`.
 function Assert-Unloaded {

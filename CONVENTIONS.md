@@ -78,7 +78,7 @@ is changed for another reason, and not in a sweep of its own.
 **A reference to a decision names the section that settles it.** These documents settle things:
 `DESIGN.md`, `CA.md`, `PAIRING.md`, `API.md` and `STORE.md`. Every section of each carries a
 number, and everything else points at the number rather than at a title: code comments, the
-operator's pages, `CLAUDE.md` and commit messages alike. The form is a section sign and three
+operator's pages, `AGENTS.md` and commit messages alike. The form is a section sign and three
 digits. One grep then finds the paragraph that decides something and every place leaning on it,
 in one answer, which is what a reference by title never gives. **The routing document settles
 things as well**, `src/KeePassGate/Spec/openapi.yaml`, which settles what each route answers, and
@@ -99,7 +99,7 @@ at the end of a comment line between keys, beside the operation, schema, paramet
 names. A `#` inside a description is part of the text a client reads, so a number is never written
 there, and neither is a reference.
 
-**Nothing else is anchored.** `CONVENTIONS.md`, `CLAUDE.md`, `TESTING.md`, `FINDINGS.md` and the
+**Nothing else is anchored.** `CONVENTIONS.md`, `AGENTS.md`, `TESTING.md`, `FINDINGS.md` and the
 pages a reader goes through start to finish are read rather than cited, and numbering them would
 put a handle on every paragraph in the repository for the sake of the few that are ever pointed at.
 A document that is historical and frozen is not anchored either.
@@ -181,7 +181,7 @@ button, a third-party option.
   its callers. A reader takes everything in the tree for intended.
 - **The files describe the present state.** A tool or a setting that was dropped leaves no trace in
   them, and the commit message has the history. A decision that was reversed is the exception, a
-  decision about a tool included: the document that records it, `CLAUDE.md` among them, keeps the
+  decision about a tool included: the document that records it, `AGENTS.md` among them, keeps the
   argument.
 - **The steps for moving from a particular version to the next are in `CHANGELOG.md` alone.**
 - **A file is added to a commit by its name**, never with `git add -A`, which takes whatever lies in

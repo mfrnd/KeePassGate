@@ -16,7 +16,7 @@
 # pull request of its own that this judges like any other.
 #
 # **Every finding is answered where it is found**: fixed, or suppressed by a `codeql[rule-id]`
-# comment above it that gives the reason, as `CLAUDE.md` describes under Conventions. Code scanning
+# comment above it that gives the reason, as `AGENTS.md` describes under Conventions. Code scanning
 # ignores the mark CodeQL puts on a suppressed finding, so each analysis is kept as CodeQL wrote it,
 # and the last job uploads it: on a pull request without the findings the code suppresses, so that
 # none becomes an alert there, and on `master` and the weekly run with all of them, where the alert
