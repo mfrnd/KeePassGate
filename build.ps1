@@ -1605,9 +1605,9 @@ function Invoke-Package {
     # closing section is the list it keeps of what ships, so an assembly a new reference brings in
     # and nobody wrote a notice for is refused here, by name, rather than zipped.
     $noticesText = Get-Content -LiteralPath (Join-Path $root 'THIRD-PARTY-NOTICES.md') -Raw
-    $section = [regex]::Match($noticesText, '(?ms)^## What is actually redistributed\r?$(.*?)(?=^## |\z)')
+    $section = [regex]::Match($noticesText, '(?ms)^## Redistributed assemblies\r?$(.*?)(?=^## |\z)')
     if (-not $section.Success) {
-        throw "THIRD-PARTY-NOTICES.md has no section 'What is actually redistributed', which is the list of assemblies a package may carry."
+        throw "THIRD-PARTY-NOTICES.md has no section 'Redistributed assemblies', which is the list of assemblies a package may carry."
     }
 
     $named = @([regex]::Matches($section.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value })
@@ -1618,7 +1618,7 @@ function Invoke-Package {
 
         $assembly = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
         if ($named -cnotcontains $assembly) {
-            throw "$($file.Name) would ship without a notice: THIRD-PARTY-NOTICES.md does not name $assembly under 'What is actually redistributed'. Add its license there before packaging."
+            throw "$($file.Name) would ship without a notice: THIRD-PARTY-NOTICES.md does not name $assembly under 'Redistributed assemblies'. Add its license there before packaging."
         }
     }
 

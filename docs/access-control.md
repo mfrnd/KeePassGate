@@ -1,4 +1,4 @@
-# Deciding what a profile reaches
+# Access control for profiles
 
 <!-- The field KeePassRPC keeps in an entry, named the way that plugin names it. -->
 <!-- cspell:ignore KPRPC -->
@@ -18,8 +18,8 @@ Open **File**, **Database Settings**, pick the **KPG** tab, then the **Profiles*
 | | |
 | --- | --- |
 | **Profile** | the name, which is what a rule and a certificate both carry |
-| **Rules** | how many groups and entries have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed or is shown as **Missing** or **Unreadable** does not count, and nothing in the recycle bin counts, since no rule there decides anything |
-| **Clients** | how many admitted clients hold it, counting only those the gate lets in: the clients page marks the rest. Double-clicking the count, or Space on it, opens the [Assignments](clients.md#assignments) page at the profile, with each of those clients |
+| **Rules** | the number of groups and entries that have a rule for it, whatever the rule grants, an empty rule included, which is how many rules removing it leaves inert; a rule that was removed or is shown as **Missing** or **Unreadable** does not count, and nothing in the recycle bin counts, since no rule there decides anything |
+| **Clients** | the number of admitted clients that hold it, counting only those the gate lets in: the clients page marks the rest. Double-clicking the count, or Space on it, opens the [Assignments](clients.md#assignments) page at the profile, with each of those clients |
 | **X** | removes it |
 
 **The database needs its certificate authority before a profile is named.** On a database with no
@@ -210,9 +210,8 @@ there, the same mark whatever the value is, so its tag holds nothing of the valu
 program writes a guess at a value it may not read, its tag moves the same whether the guess was
 right, with the entry's modification time and with nothing else. A protected title or address
 that a listing shows the program, under `L` with `P`, is shown to it by a read as well once it
-holds `R`, and is in its tag: what a program is shown of an entry does not depend on which way
-it asks.
-Two programs that see different
+holds `R`, and is in its tag: the parts of an entry a program is shown do not depend on which way
+it asks. Two programs that see different
 things of an entry hold different tags for it, so a tag passed from one program to another works
 only between programs that see the same. A rule widened or narrowed so that a program sees more
 of an entry or less makes the tag it holds stale, so its next write under that tag is refused
@@ -222,14 +221,14 @@ not read, a password it rotates without `P` beside its `R`, is told that somebod
 that value in between only when the change moved the entry's modification time, to the second,
 which every edit made in KeePass does.
 
-**Nor does writing a value tell such a program what was there.** An update naming only what an
+**Nor does writing a value show such a program the earlier value.** An update naming only what an
 entry, an attachment or a group already holds writes nothing for a program that may read those
 values. For a program that may not, it is written like any change, so sending a guess at a value
 costs the same and looks the same whether the guess was right. A program may read here only what
 reading the entry would show it, a protected title or address under `L` with `P` included.
 
-**Nor does anything tell a program how long a value it may not read is.** No read and no write
-is refused for an entry's size, so no refusal moves with a value: an entry is read whole
+**Nor does anything reveal to a program the length of a value it may not read.** No read and no
+write is refused for an entry's size, so no refusal moves with a value: an entry is read whole
 whatever it holds, with a value the program is withheld left out, and reading that value's
 field alone answers that it is withheld, however long it is.
 
@@ -329,14 +328,14 @@ switches and no verb grants nothing at all.
 
 **`P` is the difference between recognizing an entry and signing in as it.** Without it, a rule that
 grants `R` still answers with the title, the address, the names of every field and the values of the
-ones nothing protects; where a protected value would be, the answer is `null`. `.R...L.P` is the same
-rule with the passwords in it.
+ones nothing protects; in place of a protected value, the answer holds `null`. `.R...L.P` is the
+same rule with the passwords in it.
 
 **`P` beside `L` shows a protected title and address, and nothing else that is protected.** A
 database can protect titles and addresses as it protects passwords. A program is then shown them
 when a rule it holds on the entry carries `P` beside `L` or beside `R`, and it is shown them the
-same way by a listing and by reading the entry, whichever of the two its rules let it do: what a
-program is shown of an entry does not depend on which way it asks. So a program that lists under
+same way by a listing and by reading the entry, whichever of the two its rules let it do: the parts
+of an entry a program is shown do not depend on which way it asks. So a program that lists under
 `L` with `P` and reads under `R` reads the title it was listed, and a program that reads under `R`
 with `P` and lists under `L` is listed the title it reads. The password and every other protected
 field still need `R` and `P` in one rule. Without `R` a rule holding `L` with `P` shows the title
@@ -357,7 +356,7 @@ some fields encrypted in memory, the password by default, and an operator can ma
 unmark one. A field nobody protected is not a secret here however secret it reads, so a program
 given `R` and not `P` will still be told what is in the notes if nothing protects them.
 
-## What a program may write
+## Limits on a program's writes
 
 **A write verb reaches further than the entry it is written on.** KeePass evaluates what a field
 holds rather than using it as it stands, whoever wrote it. It replaces placeholders such as
@@ -661,16 +660,16 @@ the box on this tab lets that profile through with the rest, as above.
 ## Reading the State column
 
 The State cell of a row holds a word, or nothing for a rule set here that stands alone and is in
-force as shown. Hovering over the cell shows a tooltip explaining the word for that row: what
-happened, what the gate grants the profile here, and what a press on the row does.
+force as shown. Hovering over the cell shows a tooltip explaining the word for that row: the event
+behind it, the permissions the gate grants the profile here, and the effect of a press on the row.
 
 | State | The row | The grant for the profile here |
 | --- | --- | --- |
 | *(empty)* | a rule set here | the permissions shown |
 | **Inherited** | gray: no rule here, so the rule of a group above applies | the permissions shown, or, with an **At most** row under it, what both rows share |
 | **Refused** | gray and struck through: **Refuse any profile not named here** is ticked, so the rule from above stops here | nothing |
-| **At most** | under an inherited row, bound to it by a bracket: the rule here was removed when less arrived than arrives now, and this row shows what arrived then | what this row and the inherited row share; the **X** lets the whole rule through |
-| **Unmerged** | a row of several bound by a bracket: copies of the database set the rule differently before they were synchronized, and each row is the rule of a copy | what all the rows share, until a single rule is left; the **X** removes this row |
+| **At most** | under an inherited row, bound to it by a bracket: the rule here was removed when less arrived than arrives now, and this row shows what arrived then | the permissions this row and the inherited row share; the **X** lets the whole rule through |
+| **Unmerged** | a row of several bound by a bracket: copies of the database set the rule differently before they were synchronized, and each row is the rule of a copy | the permissions all the rows share, until a single rule is left; the **X** removes this row |
 | **Removed** | a row among such rows: in this copy the rule was removed | as for **Unmerged** |
 | **Missing** | no letter: the rule's record was deleted by something other than the plugin, and its content is gone | nothing, until a rule is chosen on the row |
 | **Unreadable** | no letter: the rule's record is there and cannot be read | nothing, until a rule is chosen on the row |
@@ -694,7 +693,7 @@ replaced on the group that holds it. A rule goes **Missing** where the entries t
 other than KeePass; some such deletions end the serving of the whole database, as that section
 describes.
 
-## When the tab changes nothing
+## A tab that takes no change
 
 **The tab shows the rules and takes no change** in these cases. The table then has no **X** and
 opens no list, the check box is gray, and a line over the table gives the reason, in place of the
@@ -754,7 +753,7 @@ A message that begins "No change made on the KPG tab was kept:" gives the cause 
 KeePass was part way through something of its own, a dialog was open that would have undone the
 write, the database stopped taking rules while the dialog was open, or the plugin's group has no
 room left for the change. Close what is open, open the tab and make the change again. A [full
-store](getting-started.md#when-the-store-is-full) has a section of its own. A message that begins "A
+store](getting-started.md#a-full-store) has a section of its own. A message that begins "A
 defect stopped the write" is a fault of the plugin's own, and the rules may or may not have been
 kept: open the tab to see. [The plugin's log](getting-started.md#the-plugins-log) names the group or
 entry by the first eight characters of its identifier, never by its title, with every rule that was
@@ -863,13 +862,13 @@ else in it.
 
 **A program can ask what it may do at a group or an entry** before it tries. It is told one mask for
 each profile it holds, written as this tab writes them, and nothing about a profile it does not
-hold. Each mask is what the gate grants that profile at that group or entry: where this tab shows
-an **At most** row or **Unmerged** rows there, the mask is what those leave, and for a **Missing**
-or **Unreadable** rule it holds no letter. It is about that group or entry alone, so a `D` on an
-entry can still be refused by the group it is in, which removing it asks as well. A switch beside
-nothing but `S` or `D` is left out, since it reaches nothing removing does not already take. A group
-or an entry where none of its profiles may do anything is answered as one that does not exist, and
-the audit records the question as it records any other.
+hold. Each mask is what the gate grants that profile at that group or entry: for
+an **At most** row or **Unmerged** rows that this tab shows there, the mask is what those leave, and
+for a **Missing** or **Unreadable** rule it holds no letter. It is about that group or entry alone,
+so a `D` on an entry can still be refused by the group it is in, which removing it asks as well. A
+switch beside nothing but `S` or `D` is left out, since it reaches nothing removing does not already
+take. A group or an entry where none of its profiles may do anything is answered as one that does
+not exist, and the audit records the question as it records any other.
 
 **It is told whether Refuse any profile not named here is ticked there**, as well, so a program
 given a group can check that a grant made above the group reaches no profile the group does not

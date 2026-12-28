@@ -70,8 +70,9 @@ carries the product keeps what a proof established, not the code that establishe
 - **A set of cases is listed in one place.** Every other place points to the list and gives no
   count, because the next case would make each such count wrong.
 
-The rules from `say` on hold for every text that is new or changed. Older text is corrected when it
-is changed for another reason, and not in a sweep of its own.
+The rules from `say` on hold for every text that is new or changed. Older text is reworded in pull
+requests that change the wording and nothing else. `ANALYSIS.md` and the released sections of
+`CHANGELOG.md` keep their words.
 
 ## References
 

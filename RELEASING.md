@@ -1,9 +1,10 @@
 # Releasing
 
-How a version of KeePassGate is published, for whoever maintains the repository. What a version
-number means, and which half a release publishes, is in [`CONVENTIONS.md`](CONVENTIONS.md#versions);
-this is how one gets out. [`.github/workflows/release.yml`](.github/workflows/release.yml) does
-all of it, and its header has the reasons.
+The steps for publishing a version of KeePassGate, for whoever maintains the repository. The meaning
+of a version number, and the half a release publishes, are in
+[`CONVENTIONS.md`](CONVENTIONS.md#versions); this is how one gets out.
+[`.github/workflows/release.yml`](.github/workflows/release.yml) does all of it, and its header has
+the reasons.
 
 **A release is a `v` tag on a commit of `master`.** The version is the one `Directory.Build.props`
 holds, and the tag only picks the commit to release: a tag naming another version, on a commit
@@ -94,10 +95,10 @@ development version of its own: the version being released, `.dev`, the run's nu
 attempt in two digits, so `<version>.dev1201` for run 12, since a number taken there cannot be
 taken again either. **A rehearsal that failed is re-run whole**, with Re-run all jobs: re-running
 the failed jobs alone keeps the version the first attempt decided, which TestPyPI may hold already.
-What a release still does for the first time is the address it publishes to and nothing else, so
-rehearse after any change to the workflow and before the first release. That holds for a change
-Dependabot makes as well, which is why `dependabot-auto-merge.yml` leaves to a person an update to
-an action only the publishing jobs run.
+Only the address it publishes to is still new at a release, so rehearse after any change to the
+workflow and before the first release. That holds for a change Dependabot makes as well, which is
+why `dependabot-auto-merge.yml` leaves to a person an update to an action only the publishing jobs
+run.
 
 A pull request that touches what a release is built from runs the same workflow as a check, which
 builds and checks everything and publishes nothing.

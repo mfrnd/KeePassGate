@@ -85,7 +85,7 @@ copies of the database stands in both versions once the copies are synchronized,
 grants what both allow until the operator has chosen between them, as
 [`access-control.md`](access-control.md#copies-of-a-database) describes.
 
-## How one request is decided
+## The decision about a request
 
 ```mermaid
 sequenceDiagram
@@ -170,9 +170,9 @@ hands back a tag of what it holds, and a program that hands the tag back with it
 refused, with nothing changed, when that changed in between: for an entry anything in it that the
 program may read, its fields and attachments included, and for a group its own name, notes, place
 and times, but not the groups and entries inside it. The change can be an edit made in KeePass,
-another program's write or a synchronize. A program that does not hand one back writes over whatever
-is there, and the entry's history keeps what it replaced, as for any change. The program's author
-chooses between the two, and no rule can require either.
+another program's write or a synchronize. A program that does not hand a tag back writes over
+whatever is there, and the entry's history keeps what it replaced, as for any change. The program's
+author chooses between the two, and no rule can require either.
 
 A tag goes to every program holding `read` on the group or the entry, and an entry's tag covers
 what that program's rules let it read: protected values where the rule holding `read` holds `P` too,

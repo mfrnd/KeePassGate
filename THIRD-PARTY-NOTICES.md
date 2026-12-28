@@ -13,12 +13,12 @@ exist whatever that license were.
 **The HTTP half of the transport is not among them.** The accept loop, the ClientHello peek and the
 request parser are this project's own code. **The TLS half is Bouncy Castle**, and the reason is
 recorded rather than assumed: the platform's own TLS refuses to serve with a key that has not been
-written to the user's profile, and `CA.md` §202 says an authority lives in the database and nowhere
-else. See `DESIGN.md` §133 and `ManagedTlsProbe.cs` on `spikes/tls-and-certificates`.
+written to the user's profile, and `CA.md` §202 settles that an authority lives in the database and
+nowhere else. See `DESIGN.md` §133 and `ManagedTlsProbe.cs` on `spikes/tls-and-certificates`.
 
 **KeePass itself is not redistributed.** The plugin is built against a local copy of `KeePass.exe`
-and ships neither it nor KeePassLib. What a user runs is assembled on their machine, by KeePass's
-own loader, from two separately distributed halves.
+and ships neither it nor KeePassLib. The program a user runs is assembled on their machine, by
+KeePass's own loader, from two separately distributed halves.
 
 ## websocket-sharp, no longer taken
 
@@ -512,7 +512,7 @@ one candidate and links none of the others, so nothing on this side inherits any
 That is what makes the LGPL-2.1 candidate a decision rather than a problem: measuring a library is
 not taking it. The branch carries its own `THIRD-PARTY-NOTICES.md` for what it redistributes.
 
-## What is actually redistributed
+## Redistributed assemblies
 
 Five assemblies, each published under the MIT license, one of them with parts under other notices,
 above: `BouncyCastle.Cryptography`, `Microsoft.OpenApi`, `Microsoft.OpenApi.Readers`, `SharpYaml`

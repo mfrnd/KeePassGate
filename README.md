@@ -110,7 +110,7 @@ eight letters, `CRUSDLAP`:
 | `A` | include an entry's attachments in whatever the rule allows |
 | `P` | include protected values, such as passwords, in whatever the rule allows |
 
-A rule holds for everything below it until a nearer one says otherwise, and a program admitted for
+A rule holds for everything below it until a nearer rule overrides it, and a program admitted for
 several profiles gets what any of them allows. `.R...L..` lets a program list and read the entries
 under a group, but not their passwords or attachments. A group can also refuse every profile it
 does not name, which keeps it private from the rules above it.
@@ -148,16 +148,16 @@ pairing to writing entries.
 | [`docs/`](docs/README.md) | for operators: installing, pairing, writing rules, revoking clients, reading the audit log |
 | [`docs/pykeepassgate.md`](docs/pykeepassgate.md) | for developers writing programs against the API |
 | [`docs/architecture.md`](docs/architecture.md) | an overview of the components |
-| [`DESIGN.md`](DESIGN.md) | what was built and why, plus a section that attacks the design |
-| [`API.md`](API.md) | why the routes look the way they do, with each route specified in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
+| [`DESIGN.md`](DESIGN.md) | the design and its reasons, plus a section that attacks the design |
+| [`API.md`](API.md) | the reasoning behind the routes, with each route specified in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuing, claims, validation and revocation |
-| [`PAIRING.md`](PAIRING.md) | how a new program becomes a client, with flow diagrams |
-| [`STORE.md`](STORE.md) | how the plugin keeps its data in a database, and how it is written, read and merged |
+| [`PAIRING.md`](PAIRING.md) | the process by which a new program becomes a client, with flow diagrams |
+| [`STORE.md`](STORE.md) | the plugin's data in a database, and the way it is written, read and merged |
 | [`DECISIONS.md`](DECISIONS.md) | the settled decisions, each with its argument and what it reversed |
-| [`FINDINGS.md`](FINDINGS.md) | what was measured instead of assumed, including what turned out wrong |
+| [`FINDINGS.md`](FINDINGS.md) | facts measured instead of assumed, including beliefs that turned out wrong |
 | [`ANALYSIS.md`](ANALYSIS.md) | the original design argument, including conclusions that were later reversed |
-| [`CHANGELOG.md`](CHANGELOG.md) | what each version changed, and the steps for moving to it |
-| [`SECURITY.md`](SECURITY.md) | how to report a vulnerability |
+| [`CHANGELOG.md`](CHANGELOG.md) | the changes in each version, and the steps for moving to it |
+| [`SECURITY.md`](SECURITY.md) | the way to report a vulnerability |
 
 ## For contributors
 

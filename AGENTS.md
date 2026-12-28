@@ -22,7 +22,7 @@ Read the document of a subject before proposing a change to it.
 | `FINDINGS.md` | measurements, most of which contradict the documentation of the measured product |
 | `TESTING.md` | the test tiers, the build and the checks on GitHub |
 | `CONVENTIONS.md` | the rules for prose, files, commits and pull requests |
-| `RELEASING.md`, `docs/` | how a version is published, and the operator's manual |
+| `RELEASING.md`, `docs/` | publishing a version, and the operator's manual |
 
 `ANALYSIS.md` is historical and partly reversed: nothing is built from it. A reference such as §617
 is the number of a section: `git grep '^ *#.*§617'` finds it.

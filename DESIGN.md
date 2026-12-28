@@ -6,14 +6,14 @@
 <!-- A method of KeePass's own, named the way KeePass names it. -->
 <!-- cspell:ignore Xorred -->
 
-What to build, and why each part is shaped the way it is. Everything here rests on
-[`FINDINGS.md`](FINDINGS.md), which records what was measured rather than assumed;
+This document sets out what to build, and why each part is shaped the way it is. Everything here
+rests on [`FINDINGS.md`](FINDINGS.md), which records what was measured rather than assumed;
 [`ANALYSIS.md`](ANALYSIS.md) carries the arguments and the rejected alternatives.
 
 The last section, [Challenging this design](#challenging-this-design), attacks it. Read it before
 believing the rest.
 
-## 1. What this is, and is not §101
+## 1. Scope §101
 
 A KeePass 2.x plugin that serves a **small, specification-defined HTTP API over mutual TLS**, so
 that automation and AI agents can be given a narrow, revocable, audited slice of a database.
@@ -94,8 +94,8 @@ Three properties earn it its place:
   and for refusing chunked encoding, so no layer above has to think about framing.
 - **`Client` is not optional, but it can be unauthenticated.** Pairing has to serve a stranger, so
   the transport produces a context whose `Client` is present and carries `IsPaired == false`. Only
-  `/pair/*` accepts one, refused in a single place before dispatch rather than per handler, so a new
-  route is denied by default rather than by remembering.
+  `/pair/*` accepts such a context, refused in a single place before dispatch rather than per
+  handler, so a new route is denied by default rather than by remembering.
 
 `ClientIdentity` is small too, and every member answers one question:
 
@@ -137,7 +137,7 @@ internal HttpConnection (Socket socket, EndPointListener listener) {
   sslStream.AuthenticateAsServer (sslConf.ServerCertificate, ...);
 ```
 
-It is not one. `EndPointListener.onAccept` restarts `BeginAccept` before constructing the
+It is not a seam. `EndPointListener.onAccept` restarts `BeginAccept` before constructing the
 connection, so accepts overlap and mutating a shared property between them is a race.
 
 Owning the accept loop means owning its ceiling on concurrent connections, and the threads they
@@ -151,7 +151,7 @@ save for seventeen to twenty-two seconds, and thirty-one silent sockets held Kee
 work back for about ten. The ceiling bounds the gate's threads now, without defending the gate's
 availability: §110 sets out what that leaves open, and why it is conceded.
 
-### What we do instead §105
+### The transport in place of a library §105
 
 | Step | Ours | Measured in |
 | --- | --- | --- |
@@ -168,13 +168,13 @@ disappears**. The hack the old transport needed existed only because something e
 stream, and it died the moment we took it, one step before the TLS itself stopped being the
 platform's.
 
-### Why the TLS is not the platform's §133
+### Reasons against the platform's TLS §133
 
 **Reversed, on a measurement.** The transport used `SslStream` until it turned out that SChannel
 will not serve with a key that has not been written to the user's profile: an `EphemeralKeySet`
 certificate is refused with `SEC_E_NO_CREDENTIALS`, as a server and as a client. Serving therefore
 meant a host key on the disk for as long as a database was open, which contradicts the one thing
-this design says about where an authority lives.
+this design states about where an authority lives.
 
 So `Org.BouncyCastle.Tls` terminates TLS instead. It parses the stored PKCS#12 itself, so the key is
 an object on the heap and nothing else. Measured in `ManagedTlsProbe`: TLS 1.3 both ways, a client
@@ -193,10 +193,10 @@ for is decided here**, so serving a stranger on the pairing path no longer depen
 `ClientCertificateRequired`, whose plain reading is the opposite of what it does. And the platform's
 two measured traps stop applying at all.
 
-What is given up: SChannel is more exercised than any managed stack, and a bug in this one is ours.
+Given up: SChannel is more exercised than any managed stack, and a bug in this one is ours.
 Against that, the two TLS defects this project has actually hit were both SChannel's.
 
-### Why no HTTP dependency is taken §107
+### Reasons against an HTTP dependency §107
 
 Three candidates were vendored and measured on the `spikes/http-lib-measurements` branch, taken from
 `master` and never merged, before the transport changed. Owning TLS changes what we need from them:
@@ -209,7 +209,7 @@ ranking, so it is worth being explicit rather than inheriting the old answer.
 | websocket-sharp | MIT | 6000 stars, widely used | only via `HttpRequest.ReadRequest`, an `internal static` | reflection into the shipped assembly, and it is the wrong parser |
 | managed `HttpListener` | MIT | Microsoft | yes, but it needed **116** changed lines and 7 stub files | the most work of the three |
 
-**The websocket-sharp row above said "submodule, from-source build, reflection" and that was
+**The websocket-sharp row above read "submodule, from-source build, reflection" and that was
 wrong.** Reflection into the released assembly reaches `HttpRequest.ReadRequest` on its own; the
 submodule is needed only for the `HttpConnection` path, which builds its own `SslStream` and cannot
 be reached any other way. Correcting it makes the option look cheaper, and the real reasons it is
@@ -219,15 +219,15 @@ refused are stronger than the price ever was:
   split the request line, take a substring for the version, set headers. No method token check, no
   target length check, and a request line whose third field is shorter than five characters throws
   out of that substring instead of yielding a 400.
-- **The body read has no ceiling.** It reads whatever `Content-Length` says. The refusal table below
-  promises the opposite, and `/pair/*` is reachable without a client certificate, so the peer that
-  could drive that allocation is any process which completes TLS on the loopback port.
+- **The body read has no ceiling.** It reads whatever `Content-Length` states. The refusal table
+  below promises the opposite, and `/pair/*` is reachable without a client certificate, so the peer
+  that could drive that allocation is any process which completes TLS on the loopback port.
 - **It accepts folded headers**, which this reader refuses deliberately.
 - **It loses the distinction between failures.** Everything becomes one exception type, so
   malformed, timed out and disconnected arrive as the same thing.
 - **It does not deliver `Expect: 100-continue`**, which lives only on the server path.
 
-### The libraries that were looked at, and why they do not fit §134
+### The libraries considered and not taken §134
 
 The seam is "parse a request off a stream that is already authenticated", not "serve HTTP". That is
 what rules most of them out before license is reached, and it is recorded so that the next person
@@ -246,9 +246,9 @@ splitting, the percent decoding, the token rules or the caps, in exchange for a 
 machine unmaintained since about 2013. Harder to audit than what it replaces, on the component that
 is the whole attack surface behind TLS.
 
-### Keep-alive, and why the tunnel argues against it §135
+### Keep-alive, refused because of the tunnel §135
 
-Considered for the remote-access case and refused. What it would buy is amortizing a TLS 1.3
+Considered for the remote-access case and refused. Its benefit would be amortizing a TLS 1.3
 handshake, roughly two round trips including TCP, which matters for a chatty client, and this API is
 deliberately not chatty.
 
@@ -267,30 +267,30 @@ Revocation is unaffected either way, since the admission record is read from the
 request rather than per connection. The thing that would genuinely force a held connection is
 **push**, and both ways of doing that are already the documented trigger to reopen this question.
 
-**uHttpSharp is the one built for this**, and an earlier draft of this section reached the opposite
-conclusion by comparing only against websocket-sharp, whose costs are not uHttpSharp's. Its seam is
-the intended one rather than a hole reflected into, and it compiles on net48 untouched.
+**uHttpSharp is the candidate built for this**, and an earlier draft of this section reached the
+opposite conclusion by comparing only against websocket-sharp, whose costs are not uHttpSharp's. Its
+seam is the intended one rather than a hole reflected into, and it compiles on net48 untouched.
 
-What rules it out is not fit but **license and liveness**. It is LGPL-2.1, and this project chose MIT
-deliberately so that a compiled release package carries no copyleft obligation. Taking it would mean
-shipping it as a separate assembly, preserving the ability to relink, and never merging the plugin
-into a single file. That is a real constraint on distribution, accepted in exchange for a header
-parser, from a tree with no commits since 2021.
+It is ruled out not by fit but by **license and liveness**. It is LGPL-2.1, and this project chose
+MIT deliberately so that a compiled release package carries no copyleft obligation. Taking it would
+mean shipping it as a separate assembly, preserving the ability to relink, and never merging the
+plugin into a single file. That is a real constraint on distribution, accepted in exchange for a
+header parser, from a tree with no commits since 2021.
 
 websocket-sharp keeps the license and the reach but has lost the reason it was chosen. It was
 ranked first because it terminated TLS for us, configured through `SslConfiguration`. We terminate
 TLS ourselves now, so that convenience is worth nothing, and what remains is reflection into an
 `internal static` for a parser.
 
-**Decision: the parser is ours.** That decision is unchanged by taking a TLS dependency: what ruled
-uHttpSharp out was its license and its liveness, and Bouncy Castle fails neither test. A few
-hundred lines, bounded the way websocket-sharp bounds its own: read to the CRLF CRLF that ends a head,
-under a hard cap, reject `Transfer-Encoding`, cap the body by `Content-Length`,
+**Decision: the parser is ours.** That decision is unchanged by taking a TLS dependency:
+uHttpSharp was ruled out by its license and its liveness, and Bouncy Castle fails neither test. A
+few hundred lines, bounded the way websocket-sharp bounds its own: read to the CRLF CRLF that ends a
+head, under a hard cap, reject `Transfer-Encoding`, cap the body by `Content-Length`,
 never offer keep-alive or upgrade. That is a smaller and better understood liability than either
 alternative, and it sits behind the gate and behind TLS, unlike the ClientHello parser we already
 have to write.
 
-**What would flip this.** Wanting WebSocket, HTTP/2 or chunked request bodies makes writing it
+**The trigger to reopen this.** Wanting WebSocket, HTTP/2 or chunked request bodies makes writing it
 here a bad trade immediately. If that happens, uHttpSharp is the candidate to reopen and the
 license question is the one to answer first, because the fit was never in doubt. Writing a
 chunked answer is not that, §143.
@@ -309,8 +309,8 @@ for a listing the descriptions it is written from, and for an attachment a piece
 answer of a bounded size, a single group and everything about the gate and the caller, is handed
 over whole under a `Content-Length`. `FINDINGS.md` has both measured.
 
-**This is the chunked body the paragraph above names, in the direction it does not weigh.**
-What that trigger weighs is this plugin's own parser accumulating cases, and a chunked request
+**This is the chunked body the paragraph above names, in the direction it does not weigh.** That
+trigger weighs this plugin's own parser accumulating cases, and a chunked request
 is such a case: a second way for a peer to mark where a body ends, read by hand-written code
 on the only surface a peer writes to. A chunked answer is a size line ahead of bytes this
 plugin already writes. It parses nothing and gives a peer no new input, so the parser is what
@@ -339,11 +339,11 @@ PyKeePassGate reads a cut answer as a connection that failed. Everything that ca
 lookup, the rules, the tag and the condition, comes before the first byte, and the audit line
 for a withheld value is handed to the audit before the answer is given, so what is left to fail
 is the reading of a value and the connection itself. The two are told apart by whether the stream
-underneath failed, `ChunkedContent.Failed`. What the connection throws is an answer lost, as
-for any answer. What the content throws is thrown again as `AnswerContentFailed`, which no
+underneath failed, `ChunkedContent.Failed`. An exception the connection throws is an answer lost, as
+for any answer. An exception the content throws is thrown again as `AnswerContentFailed`, which no
 filter written for a connection takes, so it reaches the connection's thread and is counted,
 §141: a value that cannot be decrypted throws a `CryptographicException`, which that thread
-otherwise takes for host material released at a close. What the writer of a failed answer
+otherwise takes for host material released at a close. Everything the writer of a failed answer
 still holds is dropped, `ChunkedContent.Abandon`, so nothing of the answer follows the failure
 and a peer that is gone as well does not put its own failure in its place.
 
@@ -378,8 +378,8 @@ against a quarter of a second and 491 MB.
 **This reverses "what the gate hands out it can also be given back".** A read and a write of an
 attachment were held to the same number, so that nothing was read out that could not be put
 back. A write is still held to it, since it arrives as base64 in a request's body. A read is
-held to nothing: what others have written is to be readable, a file attached in KeePass above
-all, and what cannot be written through the gate is written in KeePass.
+held to nothing: an attachment others have written is to be readable, a file attached in KeePass
+above all, and an attachment that cannot be written through the gate is written in KeePass.
 
 **An attachment held in the open is read in place.** Its buffer is its content and never
 changes, so a piece is the buffer at an offset and nothing is copied. A file attached in
@@ -401,11 +401,11 @@ and so are other software's: pykeepass marks an attachment protected unless told
 still decrypt the buffer where it stands, a save among them. And `updateAttachment`, for a caller
 that may read the attachment, compares the stored attachment with the replacement through
 KeePass's own `ProtectedBinary.Equals` when their lengths match, which reads both whole: a
-copy bounded by the 512 KiB a write takes, since the lengths have to match first. What the gate
-itself copies of a protected attachment it overwrites: the decrypted piece, the whole copy where
-KeePass's own read has to be used, below, the block a hasher keeps of what it was fed, and the
-base64 made of a piece. What was written into an answer stays in the buffers of the writer and of
-the TLS under it until that memory is reused, which §136 concedes for a value that is served.
+copy bounded by the 512 KiB a write takes, since the lengths have to match first. The gate
+overwrites everything it itself copies of a protected attachment: the decrypted piece, the whole
+copy where KeePass's own read has to be used, below, the block a hasher keeps of what it was fed,
+and the base64 made of a piece. Bytes written into an answer stay in the buffers of the writer and
+of the TLS under it until that memory is reused, which §136 concedes for a value that is served.
 
 **It rests on what neither KeePass nor Windows promises, and KeePass's own read stands behind
 it.** Private fields of `ProtectedBinary`, and a chaining of blocks that Microsoft does not
@@ -423,15 +423,15 @@ buffer where the reader looks, `StoredBinaries.WhyNothingInPlace`. The bytes of 
 value are read through the same reader, §145, so what holds for a protected attachment here
 holds for them.
 
-**How KeePass keeps a protected attachment is of the moment, and an attachment kept another
+**The way KeePass keeps a protected attachment is of the moment, and an attachment kept another
 way is read through KeePass as well.** `ReadData` encrypts the buffer again through whatever
 cipher stands when it runs, and another plugin can put a cipher of its own in place of
 Windows', through `ProtectedBinary.ExtCrypt`. KeePass's save reads every attachment. So once
 KeePass has saved while such a cipher stood, every protected attachment is kept through it, the
 gate's own among them, and each is read through `ReadData` until KeePass has read it again with
-the cipher gone, which the gate's read through KeePass is as well. How the buffer is kept is
+the cipher gone, which the gate's read through KeePass is as well. The way the buffer is kept is
 asked under KeePass's lock for every piece, and a read that finds it changed between two
-pieces goes on through `ReadData` from where it stands: what an attachment holds never
+pieces goes on through `ReadData` from where it stands: the content of an attachment never
 changes, so the pieces still to come are the same bytes either way. Attachments held in the
 open are read in place as ever.
 
@@ -443,7 +443,7 @@ attachment while such a cipher stood. The operator reversed it the same day, so 
 attachment are read alike and differ in nothing but being protected or not: a field's value was read
 through KeePass's own read whatever kept it and at whatever size, so an attachment KeePass itself
 can read and a client was refused differed from a field in nothing but its reader, and a field is
-read as an attachment is since, §145. What the reversal costs is a copy of the whole attachment for
+read as an attachment is since, §145. The reversal costs a copy of the whole attachment for
 each read that goes that way, alive for as long as its peer takes to read it and held to no ceiling,
 as a field's value is held to none; and a second way of reading that runs only beside such a plugin,
 or on a KeePass or a Windows the first way no longer fits. `StoredBinariesTests` and
@@ -473,12 +473,12 @@ open with nothing allocated, 47 ms protected. It covered an attachment's bytes u
 ceiling only, since a digest took a copy: review 4 measured 201 MiB of memory for every request
 that looked such an entry up.
 
-**What it costs.** A read of a large attachment takes a connection's thread for as long as its peer
+**Cost.** A read of a large attachment takes a connection's thread for as long as its peer
 reads, within the budget a connection is given to have its answer read, so an attachment that cannot
 be sent in that time cannot be read through the gate. A client bounds what it holds: PyKeePassGate
 keeps a whole answer in memory under `max_response_kilobytes`, given for the read or for the
-client, and an attachment arrives as base64, four thirds of its size. What is read through the
-gate can be larger than what is written through it. The gate takes KeePass's own lock on a
+client, and an attachment arrives as base64, four thirds of its size. An attachment read through the
+gate can be larger than an attachment written through it. The gate takes KeePass's own lock on a
 protected attachment, for a copy of 48 KiB at a time where it reads in place, and KeePass takes
 it for its own read of the whole where the gate reads through that. And a change that is the
 first to take a tag over a large attachment digests it inside its turn on KeePass's thread,
@@ -510,8 +510,8 @@ the gate, is kept as UTF-8 in a `ProtectedBinary` of the string's own, protected
 attachment is.
 
 **A value kept as a string is handed out as that string**, in a single piece and with nothing
-copied, as an attachment held in the open is its buffer. What writes it into an answer takes
-it a step at a time, below.
+copied, as an attachment held in the open is its buffer. The code that writes it into an answer
+takes it a step at a time, below.
 
 **A value kept as bytes is decrypted, decoded and escaped a piece at a time.** `StoredStrings`
 reads the bytes through `StoredBinaries`, as an attachment's are read, decodes them 16 KiB at
@@ -539,7 +539,7 @@ a decoder that refuses what is not UTF-8 runs over them; bytes that are not UTF-
 second time and digested as a read decodes them. No tag moves, and no string is made of a
 protected value for its digest.
 
-**Where that cannot be done, KeePass reads**, as for an attachment, §144. On a KeePass that keeps a
+**KeePass reads where that cannot be done**, as for an attachment, §144. On a KeePass that keeps a
 value otherwise, checked as the plugin loads and logged there as a warning,
 `StoredStrings.WhyNotInPlace`, a protected value is read with `ReadUtf8`, a copy of the whole. The
 bytes of a value kept through another cipher than Windows', and of every protected value on a
@@ -552,14 +552,14 @@ string before it lets the bytes go, so the reader asks for the bytes first and f
 the bytes or in the string, and bytes it found stay the value, since a `ProtectedBinary` is never
 changed.
 
-**What it costs, and what it leaves as it was.** Measured in a Release build into a stream
+**The cost, and what stays as it was.** Measured in a Release build into a stream
 that keeps nothing, a protected value of 64 MiB is read in 306 to 307 ms with 0.2 MB alive,
 against 339 to 347 ms with 128 MB alive; of 16 MiB in 79 to 88 ms against 82 to 83 ms; and of
 64 KiB in half a millisecond either way. A value of 64 MiB held in the open is written in 215
 to 216 ms, against 192 to 203 ms by Json.NET's own writer. A value written a step at a time
 allocates seven to eight times its length over the whole of it, in strings of about 40 KB and
 under that are each let go as the next is made, where a value held in the open allocated nothing
-unless it held a long run with nothing to escape ahead of a character to escape. What a write
+unless it held a long run with nothing to escape ahead of a character to escape. The length a write
 takes for a value is unchanged, 65536 characters, and so is the wire: a client reads the JSON
 it read. A piece of a value that is served is a string in the process until the runtime
 reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWriterTests` and
@@ -567,7 +567,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 
 ### Refused at our boundary §110
 
-| Refused | Where |
+| Refused | Place |
 | --- | --- |
 | An unresolvable SNI | the gate, before any TLS work |
 | Any HTTP version but 1.1, HTTP/1.0 included | the request line, 505 |
@@ -576,7 +576,7 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 | Bodies over 1 MiB | by `Content-Length`, before reading |
 | An `Expect` that is not `100-continue` | before the body, 417 |
 | A header block over 8 KB | during the parse |
-| What the grammar does not allow: a control character in a header value, a header folded onto the next line, a character RFC 3986 says to escape arriving bare, a query name sent twice | during the parse, 400 |
+| Anything the grammar does not allow: a control character in a header value, a header folded onto the next line, a character that has to be escaped under RFC 3986 arriving bare, a query name sent twice | during the parse, 400 |
 | A header sent twice, `Content-Length` among them, since keeping one of the two is a guess | during the parse, 400 |
 | A request with no `Host`, which RFC 9112 section 3.2 requires of HTTP/1.1, although routing reads the TLS name instead | once the headers are read, 400 |
 | A path with a segment that is `.` or `..`, escaped or not | during the parse, 400 |
@@ -588,9 +588,9 @@ reuses its memory, as the whole value was, §136. `StoredStringsTests`, `JsonWri
 **A client can read every refusal written back to it.** A socket closed while the peer's bytes
 are still unread is answered by the stack with a reset, which discards the answer already sent,
 so the body a refused head announced is taken off the wire and dropped before the connection
-closes, and a head over 8 KB is read on to its end first. What the head announced is read off
-the whole of it, whatever the refusal was decided on, because the request line comes before the
-length and so may a header that is refused.
+closes, and a head over 8 KB is read on to its end first. The announcement is read off
+the whole of the head, whatever the refusal was decided on, because the request line comes before
+the length and so may a header that is refused.
 
 **And so can every answer, whatever the client sent after its request, so long as it sent it
 before the gate stopped listening for it.** A second request pipelined behind the first, a line
@@ -622,13 +622,13 @@ one by connecting, and enough of them, reopened as each is cut, keep every admit
 per-source cap would mean nothing here, since the gate binds loopback and every peer arrives from
 `127.0.0.1`, whatever arrives through a tunnel included. Closing it
 would mean reserving slots for connections whose name has resolved, or evicting the oldest that
-has not, and that is a decision this design has not taken. What it costs is availability and
+has not, and that is a decision this design has not taken. The concession costs availability and
 nothing else: no secret and no write is reachable from a slot. A name of the gate's shape costs
 KeePass's thread a hold as well, for the read of the open stores the name is compared with, whoever
 sent it; a name of any other shape, `localhost` from a browser among them, is dropped before that
 read. `GateListener.Take` carries the same concession beside the code.
 
-## 5. Identity, and what a certificate means §111
+## 5. Identity and the meaning of a certificate §111
 
 **A certificate proves who a client is. It grants nothing.** [`CA.md`](CA.md) is the reference;
 this is what the rest of the design depends on.
@@ -692,10 +692,10 @@ That works because the name a client verifies is derived from the **authority**,
 is identical wherever the database is served. Measured: a client connecting to `127.0.0.1` by
 address while passing that name as the target host got no `RemoteCertificateNameMismatch`.
 
-**What must not be shared this way.** An earlier draft moved the admission registry into the kdbx so
-it would replicate, then withdrew it as exploitable, then reinstated it once the authority itself
-moved inside. The distinction that makes it safe now: the records are only meaningful under an
-authority that is in the same file, so a prepared database cannot admit a client to anything but
+**Data that must not be shared this way.** An earlier draft moved the admission registry into the
+kdbx so it would replicate, then withdrew it as exploitable, then reinstated it once the authority
+itself moved inside. The distinction that makes it safe now: the records are only meaningful under
+an authority that is in the same file, so a prepared database cannot admit a client to anything but
 itself.
 
 **An invitation does not replicate**, because pairing tokens live in plugin memory. A client pairs
@@ -728,10 +728,10 @@ Both halves live in the database, which is deliberate. The **admission record** 
 the operator approved when the client was admitted, at pairing or at a renewal, and it is what the
 certificate's SAN once did. The SAN still carries them, but only as a convenience for a human
 reading a certificate: a client that presents a valid certificate whose record is missing is refused
-outright rather than falling back to the SAN. [`CA.md`](CA.md) §206 says why that is the only
+outright rather than falling back to the SAN. [`CA.md`](CA.md) §206 explains why that is the only
 arrangement that survives a lost record. Of the record's profiles, only those the database's list
 still names are handed on, so a name the operator removed grants nothing whatever rule still carries
-it; §139 says why that replaced purging the rules.
+it; §139 explains why that replaced purging the rules.
 
 The ACL is `NodeRule`, `StoredRules`, `RuleText`, `AclResolver`, `AclGrant` and `AclVerb`, with
 `KdbxNodes` adapting a `PwGroup` or a `PwEntry` to the one seam the rules need: a node's rules,
@@ -767,7 +767,7 @@ node, an entry made from a template and an earlier version of an entry hold none
 JSON document, chosen as this plugin's own namespace, since sharing a key with another plugin
 would couple two schemas through a file format permanently, and as a single document since
 `CustomData` is a flat string dictionary and a document kept a group's rules readable and atomic
-to write. What reversed it is what other programs and KeePass's own dialogs do to that
+to write. It was reversed by what other programs and KeePass's own dialogs do to that
 dictionary: a KeePassXC merge never merges a group's custom data, so a rule narrowed in a copy
 did not arrive; KeePass's merge takes a node's whole dictionary from whichever copy touched the
 node last; and the group and entry dialogs put their own copy of it back at OK, `CA.md` §204
@@ -848,24 +848,24 @@ including ones it creates after the rule was written, while the group itself sta
 above it allows removals. And `...S....` written on one entry leaves its fields open to stripping
 and the entry itself exempt, while its siblings go on being removed under the group's rule.
 
-**Which means `delete` is granted on the container whose contents may churn**, rather than broadly
+**`delete` is therefore granted on the container whose contents may churn**, rather than broadly
 at the root. Granting it at the root is what would create the need for exemptions, and under this
-reading that instinct is simply wrong: a rule saying removals are allowed here says where.
+reading that instinct is simply wrong: a rule that allows removals here settles where.
 
 **A group is removed only once it is already empty.** A recursive delete would destroy entries that
 were never individually decided or recorded, so a subtree comes apart one node at a time, each
 removal asked on both sides and written to the audit on its own. An entry goes in one act, with its
 fields and its attachments.
 
-**Two costs, neither hidden.** A node removal is decided twice, so the audit says which side refused;
-the resolver already answers with the node that decided, and the design already intersects two
-independent answers for admission, so an AND here is the existing idiom rather than a new one. And
-protecting a group freezes what is under it, since the exemption and the permission are the same
-letter: the contents' container no longer allows removals. That reading is right for "this subtree is
-off limits", and the case it cannot express, a protected group whose contents still churn while its
-parent allows removals, is written instead by not granting `delete` on that parent.
+**Two costs, neither hidden.** A node removal is decided twice, so the audit states which side
+refused; the resolver already answers with the node that decided, and the design already intersects
+two independent answers for admission, so an AND here is the existing idiom rather than a new one.
+And protecting a group freezes what is under it, since the exemption and the permission are the same
+letter: the contents' container no longer allows removals. That reading is right for "this subtree
+is off limits", and the case it cannot express, a protected group whose contents still churn while
+its parent allows removals, is written instead by not granting `delete` on that parent.
 
-**A switch is not a verb.** Each says how far the verbs a rule already grants reach, so a rule
+**A switch is not a verb.** Each sets how far the verbs a rule already grants reach, so a rule
 holding switches and no verb grants nothing at all: it is a scope over nothing.
 
 **`attachments` reaches the attachments inside an entry** as well as its fields; without it they
@@ -889,20 +889,21 @@ string. It was read with `ReadUtf8`, which hands back a copy and keeps nothing, 
 copy and a route serving the value decoding it, and is read a piece at a time from the bytes KeePass
 keeps for it since, §145, each copy of a piece overwritten; and a protected value written through
 the gate is handed to KeePass as bytes, since a `ProtectedString` made from text keeps the text.
-`StoredStrings` is the whole of it. **What that is and is not.** KeePass's protection is of memory
-that leaves the process, a crash dump or the page file, and what is kept is that the gate does not
-undo it for a value KeePass has not itself decoded. A value that is served is a string in the
-process until the runtime reuses its memory, and so is the answer it is written into, and neither
-can be overwritten; the same holds for a protected title or address a listing shows, for the body a
-request carried, and for an attachment's bytes once they are written into an answer. KeePass decodes
-a value itself when the operator uses the entry, and at a save for a string its settings leave
-unprotected. Nothing here defends against code running as the user, which is conceded throughout. A
-title or an address a caller is not shown is not read at all: an entry is described without them,
-and a listing reads each only where it shows it. It costs a read of each protected value in sight
-for the first tag taken over it, a piece at a time since §145 and a copy of the whole before, and a
-copy of each protected title and address a listing shows, for every listing, where KeePass keeping
-the text made every listing after the first cheaper. A read's tag is taken, and a listing written,
-with KeePass's thread free; a change's tags are inside its turn. `FINDINGS.md` has the numbers.
+`StoredStrings` is the whole of it. **The extent and the limits of that.** KeePass's protection is
+of memory that leaves the process, a crash dump or the page file, and what is kept is that the gate
+does not undo it for a value KeePass has not itself decoded. A value that is served is a string in
+the process until the runtime reuses its memory, and so is the answer it is written into, and
+neither can be overwritten; the same holds for a protected title or address a listing shows, for the
+body a request carried, and for an attachment's bytes once they are written into an answer. KeePass
+decodes a value itself when the operator uses the entry, and at a save for a string its settings
+leave unprotected. Nothing here defends against code running as the user, which is conceded
+throughout. A title or an address a caller is not shown is not read at all: an entry is described
+without them, and a listing reads each only where it shows it. It costs a read of each protected
+value in sight for the first tag taken over it, a piece at a time since §145 and a copy of the whole
+before, and a copy of each protected title and address a listing shows, for every listing, where
+KeePass keeping the text made every listing after the first cheaper. A read's tag is taken, and a
+listing written, with KeePass's thread free; a change's tags are inside its turn. `FINDINGS.md` has
+the numbers.
 
 **A tag keeps a digest of each value, and the digest of a protected value is kept as the value is.**
 A tag takes a value by its SHA-256, taken once for as long as KeePass keeps the object the value is
@@ -913,31 +914,30 @@ a key Windows holds. So the digest of a protected value is kept inside a `Protec
 tag is handed a copy that it overwrites; the digest of a value held in the open is kept in the open,
 beside the value. An attachment's digest is kept the same way, encrypted where KeePass keeps the
 attachment encrypted, since a protected attachment can be as short as a password: it was kept in the
-open whatever the attachment until a string's was kept at all. Which of the two it is goes by the
-string's own flag, which is how KeePass holds the value: a string the database protects by its name
-alone is held as text, and so is its digest. **Whether a digest was already kept shows in how long a
-tag takes**, for a long value: the first tag after KeePass puts a value in another object digests
-it, and the tags after it do not. KeePass does that when the value changes, and with the value
-unchanged when the database is locked and unlocked or closed and opened again, when the operator
-accepts the entry's dialog, and when a synchronize takes the entry. So a client that sees the value
-can tell from the timing whether anybody has been handed a tag over it since its object was last
-replaced: that some other client that sees it read the entry, that a change was made by a client
-that sees it, or that the operator locked the database or synchronized it in between. The operator
-ruled on 2026-11-14 to accept that, over a digest kept for each client: the attachments' digests and
-KeePass's own count of a value's characters show the same, it is about what clients, the operator
-and KeePass did and never about a value, and no digest is taken for a caller the value is withheld
-from. **Every value gets a digest, whatever its length**, the same ruling: a threshold, with short
-values digested afresh for every tag, would have kept passwords out of the digests kept and was
-refused as a second way through the
-tag for the sake of a saving nobody would notice, with the digest of a protected value kept
-encrypted in its place. **Nothing bounds the digests kept and nothing evicts any**: each lives as
-long as its value's object, so they come to no more than the database holds, about 12 MB for ten
-thousand entries of six strings, and evicting a digest would be a second thing a client could time.
-**Every entry's tag changed once with this**, since a tag is made of other bytes, which the operator
-accepted: what a tag is made of is no part of the contract, `API.md` §410, and it costs a client one
-`412` and a read.
+open whatever the attachment until a string's was kept at all. The choice between the two goes by
+the string's own flag, which is how KeePass holds the value: a string the database protects by its
+name alone is held as text, and so is its digest. **Whether a digest was already kept shows in how
+long a tag takes**, for a long value: the first tag after KeePass puts a value in another object
+digests it, and the tags after it do not. KeePass does that when the value changes, and with the
+value unchanged when the database is locked and unlocked or closed and opened again, when the
+operator accepts the entry's dialog, and when a synchronize takes the entry. So a client that sees
+the value can tell from the timing whether anybody has been handed a tag over it since its object
+was last replaced: that some other client that sees it read the entry, that a change was made by a
+client that sees it, or that the operator locked the database or synchronized it in between. The
+operator ruled on 2026-11-14 to accept that, over a digest kept for each client: the attachments'
+digests and KeePass's own count of a value's characters show the same, it is about what clients, the
+operator and KeePass did and never about a value, and no digest is taken for a caller the value is
+withheld from. **Every value gets a digest, whatever its length**, the same ruling: a threshold,
+with short values digested afresh for every tag, would have kept passwords out of the digests kept
+and was refused as a second way through the tag for the sake of a saving nobody would notice, with
+the digest of a protected value kept encrypted in its place. **Nothing bounds the digests kept and
+nothing evicts any**: each lives as long as its value's object, so they come to no more than the
+database holds, about 12 MB for ten thousand entries of six strings, and evicting a digest would be
+a second thing a client could time. **Every entry's tag changed once with this**, since a tag is
+made of other bytes, which the operator accepted: the bytes a tag is made of are no part of the
+contract, `API.md` §410, and it costs a client one `412` and a read.
 
-**Neither switch is asked about for a removal.** They say how far the verbs a rule grants see or
+**Neither switch is asked about for a removal.** They set how far the verbs a rule grants see or
 change inside an entry, and removing something shows nobody anything. A rule that may remove an
 entry already takes every attachment and every protected value with it, so asking for a scope before
 one of them can be stripped on its own would forbid the smaller act while allowing the larger.
@@ -946,7 +946,7 @@ entry around them.
 
 **One removal is asked about, and it is a removal only in form.** A rule holding `strip` and
 `create` can take a protected field away and write another under the same name, which is a
-substitution rather than a removal: what it ends with is a protected field holding a value the
+substitution rather than a removal: it ends with a protected field holding a value the
 client chose, and `protected` is exactly the scope that governs writing one. So a strip is refused
 when any rule the client holds could create in that field's place and could not have created a
 protected value there, each profile asked on its own, whichever profile's rule allows the strip. The
@@ -964,7 +964,7 @@ that records only that an update happened. **Nor may such a rule leave the overw
 a URL can hold a text that makes KeePass replace the password as the operator opens it, so a text
 KeePass would evaluate is refused whatever the rule grants, §146.
 
-**What it is keyed on is the database's own mark, not on what reads like a secret.** A password
+**It is keyed on the database's own mark, not on what reads like a secret.** A password
 somebody unprotected is not covered, and notes full of secrets that nobody protected are not covered
 either. The alternative is this plugin deciding what is confidential on somebody's behalf, which it
 would get wrong in both directions and could not explain.
@@ -978,8 +978,8 @@ Both are stored alongside the verbs rather than in members of their own, because
 of what it grants and a reader who has to look in three places for one answer will look in one.
 
 A grant is a **set**, not a rung on a ladder. A ladder where naming a verb carried everything weaker
-would make for a smaller editor, and it would leave no way to say `create` without `read`, which is
-exactly the shape an append-only agent wants.
+would make for a smaller editor, and it would leave no way to express `create` without `read`, which
+is exactly the shape an append-only agent wants.
 
 **The switch is a record of its own**, where it was the document's reserved member `default`,
 which could not collide with a profile because `default` was already refused as a profile name
@@ -1013,8 +1013,8 @@ removal each copy wrote, a removal wins over every addition that did not see it,
 again after it, naming it, stands. A write of the plugin's deletes the additions a removal has
 defeated, and never deletes a removal.
 
-**It holds names and nothing else.** What a name reaches is in the rules, records that name their
-nodes (§136), who holds one is in the admission records, and the set of them is here. Three places,
+**It holds names and nothing else.** The reach of a name is in the rules, records that name their
+nodes (§136), its holders are in the admission records, and the set of names is here. Three places,
 three questions, none of them duplicated, and no fourth place where they could disagree.
 
 **A name this list does not hold grants nothing.** A client is given the profiles its admission
@@ -1022,7 +1022,7 @@ record holds that the list still names, read uncached with the record in its hol
 request, and the resolver is handed only those. So taking a name off the list is the whole of
 taking it away: a rule for it that stays in the store, or comes back with a merge, answers for
 nobody.
-**This reverses what this section first said**, that nothing is authorized by the list and the
+**This reverses what this section first stated**, that nothing is authorized by the list and the
 resolver has never heard of it, which made losing the list cost an operator their pick list rather
 than anybody their access. The intersection makes it load bearing, and fails closed the way
 everything here does: a record of a name that will not read stops the store, `STORE.md` §621 and
@@ -1059,8 +1059,8 @@ written: a removal wins over an addition that did not see it, on the tab as ever
 page's line states while the dialog is open that OK will not add the name, and the log names the
 name at OK, `STORE.md` §627. The name comes back by being added on the page again, an addition
 that names the removal, and the page asks before that wherever rules or clients regain the name,
-as for any removed name typed back in. Where nothing is written into the store in the session, or
-the store is split or outdated, the page offers neither the row that adds a name nor an X,
+as for any removed name typed back in. The page offers neither the row that adds a name nor an X
+where nothing is written into the store in the session, or the store is split or outdated,
 `STORE.md` §636.
 
 The one rule it applies is the issuer's, `AuthorityIssuer.IsUsableProfileName`, because a name that
@@ -1100,7 +1100,7 @@ rule, and an entry's revision holds none, so restoring a revision changes no rul
 counts, for each name, the groups and entries of the tree at which a standing version of its
 rule grants, read from the store, outside the recycle bin and the plugin's own group,
 `STORE.md` §636. **Adding the name back is a full undo** for every rule and every record still
-naming it, so the page asks first, saying how many rules come back into force and
+naming it, so the page asks first, stating how many rules come back into force and
 naming every client that regains the name, each once by its client key, `CA.md` §223, so that a
 client holding two certificates is one client and two that chose one name are two, named apart. A
 client that renewed while the name was off the list was given a record without it,
@@ -1111,14 +1111,14 @@ onto the list.
 ### Resolution §137
 
 **Nearest wins, per profile.** The walk runs from the entry up through its groups to the root and
-stops at the first node whose rule for that profile answers. What that rule grants is the answer,
+stops at the first node whose rule for that profile answers. The answer is what that rule grants,
 even when something further up granted more.
 
 **The walk carries a limit, and a node that lets a profile through cuts it**, `STORE.md` §617.
 The limit starts as every letter. At each node, a row that refuses, for a lost version or a
 text that cannot be read, gives nothing and ends the walk. A row whose standing versions all
 grant answers with the letters all of them hold, cut to the limit, and ends the walk.
-Otherwise the node's switch decides: where it refuses, the profile gets nothing; where it lets
+Otherwise the node's switch decides: if it refuses, the profile gets nothing; if it lets
 the walk go on, the limit is cut to the letters of each standing version that lets the profile
 through, a rule taken off and a box cleared each holding what had arrived when it was written,
 and the walk goes on. Above the root nothing arrives. The limit and the granted letters are
@@ -1158,12 +1158,12 @@ made apart do not all grant it, or a limit here does not let it through, each wi
 store, and every client of the database is answered `stopped`, `STORE.md` §624, where a document
 that would not read refused at its node alone.
 
-**How far in is asked at the same time as what.** An operation reaching an attachment needs the verb
-and the switch from the same rule, so a rule granting `read` without the switch refuses where it is
-found rather than sending the walk up to a rule that would have allowed it. `protected` is answered
-the same way and at a different moment: an attachment is a route of its own, so the router asks
-before dispatch, while a protected value arrives inside the body of a change that is allowed. So
-that question is asked by the handlers of changes rather than the router: each one that takes a
+**The reach is asked at the same time as the verb.** An operation reaching an attachment needs the
+verb and the switch from the same rule, so a rule granting `read` without the switch refuses where
+it is found rather than sending the walk up to a rule that would have allowed it. `protected` is
+answered the same way and at a different moment: an attachment is a route of its own, so the router
+asks before dispatch, while a protected value arrives inside the body of a change that is allowed.
+So that question is asked by the handlers of changes rather than the router: each one that takes a
 field value from a body asks it, creating or updating an entry or a field, and stripping a field,
 through one helper that puts it to the resolver and records a refusal. That is the arrangement
 every other question is kept out of, a check each site has to remember, and it is where this one
@@ -1172,10 +1172,10 @@ field values has to ask it as well. **This used to be asked by the reads and the
 each where it wrote a value into an answer; a read now serves what the caller's view holds, below,
 and a listing asks its own condition of each item without a line.
 
-**And how far a caller may read is asked once more, silently, for the view.** Every answer about an
-entry and the entry's tag are made from one view of it, and the handlers ask the resolver what that
-view may hold: `read`, `read` with `protected`, `read` with `attachments`, `list` with
-`attachments`, and `list` with `protected`, each as one rule has to grant it and with no audit
+**And the resolver is asked once more, silently, how far a caller may read, for the view.** Every
+answer about an entry and the entry's tag are made from one view of it, and the handlers ask the
+resolver what that view may hold: `read`, `read` with `protected`, `read` with `attachments`, `list`
+with `attachments`, and `list` with `protected`, each as one rule has to grant it and with no audit
 line, for every entry read and twice for every change to an entry, of the node the change found
 and of the node it left. The vault leaves out of the view what that answer does not open, so a
 value the rules withhold is not there to be rendered or tagged, `API.md` §410. **A view holds
@@ -1187,7 +1187,7 @@ when the view holds it. **And a read records what its view withheld from the wal
 the view**: the refusal of `read` with `protected` that the sight was made of is kept and handed
 to `AccessCheck.Withheld` through the router's `ProtectedWithheld`, which writes the line an
 operator reads with nothing asked of the rules again, so the line cannot differ from what was
-served. Where everything withheld is a title or a URL, a removed profile is named on the listing's
+served. If everything withheld is a title or a URL, a removed profile is named on the listing's
 reach as well as on the read's. The recorded helper is asked by changes only, where it still
 decides whether a protected value may be set.
 
@@ -1206,11 +1206,11 @@ shows a rule there, so a `delete` the group above refuses and a `strip` on a gro
 operation can use there, are still reported: a mask is what the rules grant at the node, not a
 promise that every operation it names succeeds. Per profile, because a switch belongs to its rule:
 one profile's `read` and another's `protected` do not add up to reading a protected value, and one
-grant made of both would say they do. It is refused, and recorded, as a verb is, unless some profile
-is granted some verb at the node. The title and the URL are the exception a mask does not show: a
-protected title or URL is also read where one profile's mask holds `read` and another's holds `list`
-with `protected`, since a listing shows that client both, §137 above; every other protected value
-needs `read` and `protected` in one mask.
+grant made of both would claim they do. It is refused, and recorded, as a verb is, unless some
+profile is granted some verb at the node. The title and the URL are the exception a mask does not
+show: a protected title or URL is also read where one profile's mask holds `read` and another's
+holds `list` with `protected`, since a listing shows that client both, §137 above; every other
+protected value needs `read` and `protected` in one mask.
 
 **The answer carries the node's own switch as well**, as `sealed`: whether the switch refuses, which
 is when the KPG tab shows **Refuse any profile not named here** on the node ticked, in its third
@@ -1227,7 +1227,7 @@ the box on that node does not show it.
 and never by its title, because those reasons reach the audit log, §120, and a log is meant to be
 readable by somebody not entitled to know what the database holds.
 
-### What a text a client writes may hold §146
+### Limits on the text a client writes §146
 
 **A text KeePass would evaluate is refused wherever a client writes it**, `400 placeholder`. KeePass
 replaces placeholders, references to other entries and environment variables in what a field holds,
@@ -1267,18 +1267,18 @@ follows from the name of its field, which can be in the path.
 
 **Given up**:
 
-- where a URL leads, §140
+- the place a URL leads to, §140
 - a placeholder of a later KeePass, until the list has it, `TESTING.md`
 - the placeholders of other programs, and of a plugin that announces none
 - a placeholder a plugin announces with a tag or one of those 300 characters in its own name
 - a variable whose name does not look like `%API_KEY%`, such as Windows' own `OS`, or whose first
   two characters complete an encoded character that begins before it
-- what the operator builds on a client's values, the ruling of 2026-12-23: a URL or a field with
+- anything the operator builds on a client's values, the ruling of 2026-12-23: a URL or a field with
   placeholders in it, a URL override, a trigger or a reference is to take in only what clients
   trusted with the whole database write, since two harmless texts can make a placeholder together,
   `docs/access-control.md`
-- what an attachment holds, though KeePass evaluates a link clicked in it
-- what is in the database already, since nothing tells the operator's own texts from a client's
+- the content of an attachment, though KeePass evaluates a link clicked in it
+- the texts in the database already, since nothing tells the operator's own texts from a client's
 - that a refusal can tell a client what another plugin announces
 
 **Weighed and not taken**: refusing any name between braces, `${HOME}` among them; the strings in
@@ -1287,7 +1287,7 @@ the placeholders that act and depends on the computer; storing a text whose plac
 constant, since a client can store the constant; and a lookup of this computer's variables, since
 another computer may have others.
 
-### Which window KeePass types an entry into §147
+### The window KeePass types an entry into §147
 
 **KeePass picks the entry for a window by its title.** When the operator presses the global
 auto-type hot key, an entry matches by default where the title of the window in front holds the
@@ -1315,7 +1315,7 @@ types by itself, and a title or a URL sent back as it was moves nothing.
 This is the change of its own the ruling of 2026-11-01 left the renaming to, which until then was a
 warning in the operator's pages.
 
-What is given up, and written down so that it is not rediscovered as a defect:
+Given up, and written down so that it is not rediscovered as a defect:
 
 - **KeePass does not tell the operator why.** Its commands for such an entry are gray and the hot
   key passes it over, so `docs/access-control.md` explains it and names the column of the entry list
@@ -1365,8 +1365,8 @@ The OpenAPI document is the routing table, and it ships as an embedded resource.
 - Path templates capture parameters. Bodies are validated against the declared schema **before a
   handler runs**.
 - **No schema library validates the body**, because every candidate costs more than the subset this
-  wire carries is worth: fourteen assemblies, twenty, or a license an MIT plugin cannot take. What
-  checks a body instead is a checker over that subset, one object of strings and arrays of strings
+  wire carries is worth: fourteen assemblies, twenty, or a license an MIT plugin cannot take. A body
+  is checked instead by a checker over that subset, one object of strings and arrays of strings
   with a map where the schema declares a map, plus a **startup refusal of any schema it does not
   implement**: a body's, a path parameter's or a query parameter's, held keyword by keyword to a
   list of what each type there may state, so that anything the checker would not act on refuses to
@@ -1415,20 +1415,20 @@ rather than from an attribute in code, so the specification stays the single acc
 permits.
 
 **The router asks the rules, not the handler**, because a handler that asked for itself could
-forget to, and a route added later would then be a route with no rules on it. What a route
-supplies is the node it is about, a selector beside its handler, and that is all: an operation
+forget to, and a route added later would then be a route with no rules on it. A route
+supplies the node it is about, a selector beside its handler, and that is all: an operation
 that declares a verb and names no node stops the plugin loading, and so does a node named for an
 operation declaring `none`, since a selector nothing consults reads as authorization that is
 happening and is not. So a route that reads or changes the database arrives with no machinery of
 its own: a verb in the document, a node beside the handler, and the router does the rest.
 
-**What no route serves is left out before the router asks anything.** The node a route names is
-found by the vault, and its lookups and listings leave out the recycle bin and every group the store
-records as a bin, §138, and the plugin's own store, `STORE.md` §633, as nodes that are not there. So
-the router's first question about any of them is the question about an absent node, the rules are
-never asked about them, and no handler is handed such a node: a route added later reaches none of
-them without code of its own, which `StoreOnEveryRouteTests` holds for every route the document
-declares.
+**Nodes that no route serves are left out before the router asks anything.** The node a route names
+is found by the vault, and its lookups and listings leave out the recycle bin and every group the
+store records as a bin, §138, and the plugin's own store, `STORE.md` §633, as nodes that are not
+there. So the router's first question about any of them is the question about an absent node, the
+rules are never asked about them, and no handler is handed such a node: a route added later reaches
+none of them without code of its own, which `StoreOnEveryRouteTests` holds for every route the
+document declares.
 
 **It asks where the database stands still**, §119, which reverses asking once before any handler
 ran: a rule taken away between that answer and the handler's read was served regardless. A
@@ -1482,9 +1482,9 @@ measured what that cost: lookups that missed nodes that were there, sweeps that 
 had emptied, and nothing on the reading side able to tell. A read still runs on the connection's
 thread, and KeePass's thread now waits for it, in a turn of its own.
 
-What the platform actually requires, measured rather than assumed:
+The platform's actual requirements, measured rather than assumed:
 
-| Operation | Thread | Why |
+| Operation | Thread | Reason |
 | --- | --- | --- |
 | Read databases, entries, strings, binaries | **connection thread**, in KeePass's culture, with **KeePass's thread held still** | `DocumentManager.GetOpenDatabases()` answers from a background thread, which the end to end tests exercise from another process; KeePass's own thread changes the tree with no sign of it, as the first rule below explains; every dictionary in the tree is searched in the culture of the thread asking, as the second rule explains |
 | Mutate in memory | **UI thread**, with the save | the objects belong to no thread, and this row read connection thread until the writer was built: a change and the save that keeps it are one marshaled call, so that nothing can open a dialog on the node between them |
@@ -1494,8 +1494,8 @@ What the platform actually requires, measured rather than assumed:
 So the rules here:
 
 - **Reads happen on the request thread, and hold KeePass's thread still while they do.** Running
-  them there is what is proven: KeePass's objects answer a background thread. What is not proven,
-  and turned out false, is that they can be read while KeePass's own thread changes them, which it
+  them there is what is proven: KeePass's objects answer a background thread. It is not proven,
+  and turned out false, that they can be read while KeePass's own thread changes them, which it
   does with no sign of it, for an operator's edit, a merge or this plugin's writer. Measured: a
   lookup of the last group in its list missed it 20,762 times in two million while the list was
   being changed, a sweep met a slot a removal had emptied and threw inside KeePassLib, and asking
@@ -1524,16 +1524,16 @@ So the rules here:
   that, all of one moment. The rules are asked once, there, and no longer before it. A caller the
   database stopped admitting while its request waited is answered inside the hold as its next
   request would be: `401 unpaired`, or the `503` of a database that locked or holds two
-  authorities. **What is not a request keeps a hold per step**: the admission record a
+  authorities. **Anything that is not a request keeps a hold per step**: the admission record a
   connection is judged on as it arrives, and the databases the gate is serving.
 
-  **What is made of an entry's values is made once the hold has ended, and is still of that
+  **Everything made of an entry's values is made once the hold has ended, and is still of that
   moment.** This reverses the handler reading an entry's values and taking its tag inside the
   hold, decided on 2026-11-13 on a measurement. No write is refused for an entry's size, §142,
   so reading an entry's values and digesting them into its tag grow with whatever a client wrote
   there, and inside the hold that work was KeePass's thread standing still for it: about
   forty-five milliseconds for every request handing out the tag of an entry of fifty strings of a
-  million characters. What a read takes of an entry inside the hold is the caller's view of it,
+  million characters. Inside the hold a read takes only the caller's view of the entry,
   `VaultEntryView`, which keeps the objects the strings and attachments were held in at that
   moment and reads none of them. KeePass replaces a `ProtectedString` and a `ProtectedBinary` and
   changes neither in place, and both are built to be read from a second thread;
@@ -1558,22 +1558,23 @@ So the rules here:
   can change in between; the view's strings and attachments are made of those the first time the
   view is asked for them, after the hold, and a name the entry does not hold is found missing there.
   The copy is what still grows with the entry: 0.3 milliseconds for ten thousand strings and three
-  for a hundred thousand. A listing is parted the same way. Which groups and entries a caller is
-  shown, and which titles and addresses of them, are the rules' answers and are asked inside the
-  hold; the listing is written from the descriptions taken there once the hold has ended, each title
-  read then, since writing it is megabytes for a large database and a copy of every protected title
-  it shows decrypted. A group, and what a client may do at a node, are read and answered inside the
-  hold as before.
+  for a hundred thousand. A listing is parted the same way. The groups and entries a caller is
+  shown, and the titles and addresses it is shown of them, are the rules' answers and are asked
+  inside the hold; the listing is written from the descriptions taken there once the hold has ended,
+  each title read then, since writing it is megabytes for a large database and a copy of every
+  protected title it shows decrypted. A group, and what a client may do at a node, are read and
+  answered inside the hold as before.
 
-  **What a whole request holds the thread for is still short.** Over ten thousand entries, through
-  the real router and vault and without the reading of the store, below: twenty-two to twenty-six
-  milliseconds to list every entry, which is the sweep and the rules asked of each, and about
-  thirty-one where the database protects titles and addresses, whether or not the caller is shown
-  them, since whether it is shown them is asked of each entry. The 2.3 MB of JSON is written after
-  the hold, which took the listing to fifty-five milliseconds of hold while it was written inside,
-  and to about ninety where a copy of each protected title was decrypted there, §136. A read of an
-  entry holds the thread to find the entry, ask the rules and copy its lists, and no longer for what
-  the entry holds. `FINDINGS.md` has the table, under "Reading while KeePass changes the tree".
+  **The time a whole request holds the thread for is still short.** Over ten thousand entries,
+  through the real router and vault and without the reading of the store, below: twenty-two to
+  twenty-six milliseconds to list every entry, which is the sweep and the rules asked of each, and
+  about thirty-one where the database protects titles and addresses, whether or not the caller is
+  shown them, since whether it is shown them is asked of each entry. The 2.3 MB of JSON is written
+  after the hold, which took the listing to fifty-five milliseconds of hold while it was written
+  inside, and to about ninety where a copy of each protected title was decrypted there, §136. A read
+  of an entry holds the thread to find the entry, ask the rules and copy its lists, and no longer
+  for what the entry holds. `FINDINGS.md` has the table, under "Reading while KeePass changes the
+  tree".
 
   **The plugin's store is read once for each hold**, `STORE.md` §620, and that reading is part of
   what a request holds the thread for. Every entry of the database is walked with its history,
@@ -1653,7 +1654,7 @@ So the rules here:
   window so that KeePass has handled the dialog's result first; a box of KeePass's own would
   count among the windows KeePass is waiting on, and every write of the API's would be refused
   while it stood. **This reverses a rule written into the dialog's own copy of the node's
-  custom data at every press**, which KeePass put back onto the node at OK, §124. What an OK
+  custom data at every press**, which KeePass put back onto the node at OK, §124. The time an OK
   above many nodes holds KeePass's thread for is measured, beside ten thousand entries, in
   Release: an OK at the root group above 200, 2,000 and 9,000 versions that follow it, each
   written anew, took 126, 489 and 1,928 milliseconds at the median, `STORE.md` §643.
@@ -1690,7 +1691,7 @@ So the rules here:
   this list rather than a refinement of it: the objects belong to no thread, as the reads show,
   but a change made on the request thread and saved on the UI thread has an instant between them
   for a dialog to open on the node, and the whole of the writer's argument is that there must not
-  be one.
+  be such an instant.
 
   **And a change is decided inside its own turn**, for the reason a read is decided inside its
   hold. The router's answer was the only answer, given before the change was queued, and a
@@ -1716,7 +1717,7 @@ So the rules here:
   that is then withdrawn and answered `404` like anything absent. It shows nothing the rules
   would not, and it is what the read would have returned had the save landed. That is accepted
   rather than locked against, because taking the writer's lock for a read is waiting on the user
-  interface thread's save, which is what this rule exists to avoid; `openapi.yaml` §501 says it
+  interface thread's save, which is what this rule exists to avoid; `openapi.yaml` §501 states it
   to the client.
 - **A read runs in KeePass's culture**, which corrects the first row rather than refining it: it
   ran in whatever culture the pool thread had. Every dictionary KeePass keeps by name, custom data
@@ -1724,8 +1725,8 @@ So the rules here:
   collates in the culture of the thread asking. KeePass's thread runs in its translation's, which
   `MainForm` sets from the language file, and a connection's thread in the regional format's,
   because KeePass.exe declares no target framework and .NET Framework then lets no culture flow to
-  a new thread or a pool item. Where the two collate differently, Danish and English among them, a tree
-  sorted in one is searched in the other's order and a key that is there is missed: an admitted
+  a new thread or a pool item. When the two collate differently, Danish and English among them, a
+  tree sorted in one is searched in the other's order and a key that is there is missed: an admitted
   client was refused `401`, a listed field was served empty and a listed attachment answered `404`,
   a seal was walked past to the grant above it, and two authorities were read as one. So
   `GateListener` takes the culture of the thread that makes it, which is KeePass's, and serves
@@ -1733,7 +1734,7 @@ So the rules here:
   making it or this plugin's.
 - **Persistence takes a turn on KeePass's thread and waits for it with a clock**, never
   `Control.Invoke`, which has no timeout. One writer owns every write, so a request thread does
-  wait on the UI thread. What that buys is a wait that ends: a marshal that does not complete fails
+  wait on the UI thread. That buys a wait that ends: a marshal that does not complete fails
   the request rather than deadlocking it. `DatabaseWriter` is that writer, and there is one of it
   rather than one per subject: it was pairing's alone while pairing was the only thing writing,
   and the database API took the same writer and the same rule rather than a second one.
@@ -1842,7 +1843,7 @@ So the rules here:
   **Two remain, and both are a save that has already failed.** `MessageService.ShowSaveWarning`
   when `PwDatabase.Save` throws, and the verification warning when the bytes on disk are not the
   bytes written. Neither can be known before the save, and both report damage the operator has to
-  be told about, so neither is a dialog worth suppressing even if it could be. What they cost is
+  be told about, so neither is a dialog worth suppressing even if it could be. Their cost is
   stated rather than denied: the request that provoked one waits on a person, and the earlier
   claim that no request ever raises a dialog was false for exactly these two.
 
@@ -1865,10 +1866,10 @@ So the rules here:
   unlocked database on its own connection thread for as long as the box stands. **This is KeePass's
   behavior for any failed save, and what this plugin adds is that an unattended agent can provoke
   such a save with nobody at the desk.** Nothing in a plugin can make KeePass lock while the box
-  stands, since KeePass refuses for as long as it does. What narrows that is forestalling the
-  failures that can be seen coming, which is what the three refusals above are, and the writer's own
-  guard, which refuses a second write for as long as the box is counted. **The lock that was asked
-  for is made once the box is answered**, by the plugin, as for every save of its own, below.
+  stands, since KeePass refuses for as long as it does. That is narrowed by forestalling the
+  failures that can be seen coming, which is what the three refusals above are, and by the writer's
+  own guard, which refuses a second write for as long as the box is counted. **The lock that was
+  asked for is made once the box is answered**, by the plugin, as for every save of its own, below.
 
   **KeePass drops that lock during every save of this plugin's, and not only a failed save**,
   since every save blocks interaction for as long as it runs, and this plugin saves whenever a
@@ -1910,18 +1911,18 @@ So the rules here:
   **And the operator's own triggers run inside the save**, which makes them the one dialog a
   request can raise that somebody asked for. `SaveDatabase` raises KeePass's Saving database file
   and Saved database file events, so a trigger the operator set on either runs inside an agent's
-  write exactly as it does inside their own save: one that shows a message puts a box on the
+  write exactly as it does inside their own save: a trigger that shows a message puts a box on the
   screen that the request waits on, and one that uploads, synchronizes or runs a command holds
   KeePass's thread and the writer's lock for as long as it works. That is the operator's
-  configuration doing what it was set up to do, so it is run rather than refused, and it is said
+  configuration doing what it was set up to do, so it is run rather than refused, and it is stated
   here so that the list of what a write can wait on is not read as closed.
 
   **So do other plugins' own handlers.** `SaveDatabase` raises `FileSavingPre`, `FileSaving` and
   `FileSaved` to every plugin KeePass has loaded, on its own thread and inside the same marshaled
   call, so a plugin that uploads the file or shows a box of its own from one of them holds the
-  request and the writer's lock for as long as it takes, as a trigger does. One that cancels the
-  save leaves the database saying it has changes to save, which is what a write is believed on, so
-  the change is taken back out and answered `500 not saved`.
+  request and the writer's lock for as long as it takes, as a trigger does. A plugin that cancels
+  the save leaves the database marked as having changes to save, which is what a write is believed
+  on, so the change is taken back out and answered `500 not saved`.
 
   **A save that failed is `not saved` only where it left the file as it was.** KeePass writes some
   files directly, truncating them first, and a save that stops part way there leaves a file that
@@ -1952,7 +1953,7 @@ So the rules here:
   message, so a write queued by a connection thread is delivered in the middle of whichever of them
   is running, against the tree that operation is walking.
 
-  What that costs, measured rather than reasoned. Inside KeePass's own save, the nested save lands
+  The cost of that, measured rather than reasoned. Inside KeePass's own save, the nested save lands
   and the outer save then commits the serialization it took before the change: the client was
   answered `200` or `201`, the change is in memory, it is not on the disk, and `Modified` is false,
   so nothing will ever write it again. Inside an import, the nested save writes a half-merged
@@ -1984,8 +1985,8 @@ So the rules here:
   pumps as it starts logging, and blocks interaction only after, so for those pumps the window is
   the only sign of them as well. The question of which authority to keep, which is posted rather
   than queued, was delivered there, and waits on the writer's whole answer for that reason,
-  `CA.md` §204. **Reads are not refused by it**: what keeps a read out of a merge, and out of an
-  export that swaps the root group, is the queue's own look at the thread, above. **And a database
+  `CA.md` §204. **Reads are not refused by it**: the queue's own look at the thread, above, is what
+  keeps a read out of a merge, and out of an export that swaps the root group. **And a database
   with unsaved changes is not refused either**: an API write still saves what is in memory, the
   operator's own edits included, which is a documented consequence rather than something to guard
   against.
@@ -2050,7 +2051,7 @@ So the rules here:
   renewals away for a write that would simply have taken its turn.
 - **Every `503` this gate sends carries `Retry-After: 2`**, whichever word it has. One number for
   all of them, written by the response writer rather than by the places that answer, so a refusal
-  added later cannot be the one that forgets. Which refusal it was is in the body, where a client
+  added later cannot be the one that forgets. The refusal is named in the body, where a client
   that treats a lock differently from a busy window reads it; the delay is the same because how long
   any of these lasts is a person's business rather than this gate's, and two numbers would invite
   reading a meaning into the difference that nothing here measured.
@@ -2075,7 +2076,7 @@ So the rules here:
   to the sentence above rather than a departure from it: `UIFileSave` saves whichever document is
   active, and pairing has to save the database the connection resolved to. Both are the same save
   underneath, and neither tells its caller anything, so what "it worked" is made of is the record
-  still being there afterwards and the database no longer saying it has unsaved changes.
+  still being there afterwards and the database no longer being marked as having unsaved changes.
 
   **The record is an entry of the plugin's store, so the write is the store's**, `STORE.md` §627.
   In the writer's turn the store is read afresh with every entry of the tree, the admission is
@@ -2107,21 +2108,21 @@ So the rules here:
   §627; it walks the groups of the tree once more for the group it writes into, and the reading
   walks the tree again only where a deletion record is left that nothing the file names
   explains, `STORE.md` §620. After the save, the record is read back by a search of the tree
-  for each entry the write added. **What that adds beside the save is small, and the save is
-  what grows**, measured beside ten thousand entries
-  in Release, the median of twenty-one pairings after a first: the writer's whole turn with a
-  save that writes nothing, from the reading with every entry to the record read back and the
-  file hashed back, took 7.1 milliseconds, and 34 where every entry holds ten history items;
-  with KeePass's own save of the database, 125 milliseconds, and 1.13 seconds, 1.19 at worst,
-  with the histories. That is a figure, on a developer's machine, for the save no sum of this
-  plugin's timeouts bounds, above. A write that walked the tree again for each step that finds
-  entries took 55 milliseconds and 77 in the same series, `FINDINGS.md` section 22. A pairing
-  that approves 32 names the list does not hold, the most a request can ask for, each an
-  addition of the same write, took 18.6 milliseconds where a pairing for a name the list held
-  took 7.1 in the same series, and 49 against 34 with the histories. And the hold a connection is
-  judged in, which reads the names with the admission, took 2.8 milliseconds beside 32 names
-  against 2.7 without them, and 8.9 beside a name added again after 7,936 removals, the most an
-  addition's content holds. `StoreReadingCostTests.What_a_pairing_s_write_holds_the_thread_for`,
+  for each entry the write added. **The time those steps add beside the save is small, and the save
+  is what grows**, measured beside ten thousand entries in Release, the median of twenty-one
+  pairings after a first: the writer's whole turn with a save that writes nothing, from the reading
+  with every entry to the record read back and the file hashed back, took 7.1 milliseconds, and 34
+  where every entry holds ten history items; with KeePass's own save of the database, 125
+  milliseconds, and 1.13 seconds, 1.19 at worst, with the histories. That is a figure, on a
+  developer's machine, for the save no sum of this plugin's timeouts bounds, above. A write that
+  walked the tree again for each step that finds entries took 55 milliseconds and 77 in the same
+  series, `FINDINGS.md` section 22. A pairing that approves 32 names the list does not hold, the
+  most a request can ask for, each an addition of the same write, took 18.6 milliseconds where a
+  pairing for a name the list held took 7.1 in the same series, and 49 against 34 with the
+  histories. And the hold a connection is judged in, which reads the names with the admission, took
+  2.8 milliseconds beside 32 names against 2.7 without them, and 8.9 beside a name added again after
+  7,936 removals, the most an addition's content holds.
+  `StoreReadingCostTests.What_a_pairing_s_write_holds_the_thread_for`,
   `What_a_pairing_s_write_approving_32_new_names_holds_the_thread_for` and
   `What_a_connection_s_hold_costs_with_the_names_it_reads`, `STORE.md` §620 and §627, and
   `FINDINGS.md` section 22.
@@ -2129,10 +2130,10 @@ So the rules here:
   So the deadlock case is **mitigated rather than absent**, and earlier versions of this section
   claimed otherwise twice over: first that it was absent, then that pairing was the only path that
   waited on the UI thread. Neither is true. Every write marshals the same way, through the same
-  bounded wait, so **every** write can hold a request thread. What keeps the case closed is that the
-  wait ends rather than that most writes avoid it: a write that does not complete fails its request,
-  and a pairing attempt that cannot obtain the lock, or whose save does not complete, fails the
-  pairing rather than waiting on it.
+  bounded wait, so **every** write can hold a request thread. The case stays closed because the
+  wait ends rather than because most writes avoid it: a write that does not complete fails its
+  request, and a pairing attempt that cannot obtain the lock, or whose save does not complete, fails
+  the pairing rather than waiting on it.
 
   **A pairing connection is also given a longer socket deadline**, which is a third correction. The
   transport closes a connection that takes more than `GateOptions.Budget`, and phase 4 exceeds that
@@ -2184,7 +2185,7 @@ So the rules here:
   **And the ordinary budget stops at the end of the request**, which is the half that was got wrong
   while pairing was being counted. A connection's deadline is dropped the moment the whole request
   is off the wire, because that is where the peer stops being able to make the connection take any
-  longer: what is left is this plugin's own write and save, and closing the socket under one frees
+  longer: only this plugin's own write and save are left, and closing the socket under one frees
   neither the thread, which runs on to the end of the save, nor the connection slot, which is given
   back when that thread finishes. All it destroys is the answer to a write that lands anyway,
   leaving a client unable to tell a create that happened from one that did not and holding no
@@ -2201,11 +2202,11 @@ So the rules here:
   short an answer its peer was reading: the answer to a read and never a change, §143.
 
   **This section used to claim a floor instead**, `DatabaseWriter.LockTimeout +
-  DatabaseWriter.WriteTimeout`, and say that a budget above the sum prevented the loss. It does
-  not, and the paragraph above this one says why: `WriteTimeout` bounds the wait for the marshaled
-  call to start, and a call that has started is waited out with no clock on it. No sum of this
-  plugin's timeouts bounds a save, so no budget could be chosen that outlasts one; raising it from
-  thirty seconds to ninety made the loss rarer and nothing else. **Pairing keeps its deadline
+  DatabaseWriter.WriteTimeout`, and state that a budget above the sum prevented the loss. It does
+  not, and the paragraph above this one explains why: `WriteTimeout` bounds the wait for the
+  marshaled call to start, and a call that has started is waited out with no clock on it. No sum of
+  this plugin's timeouts bounds a save, so no budget could be chosen that outlasts one; raising it
+  from thirty seconds to ninety made the loss rarer and nothing else. **Pairing keeps its deadline
   until its write**, because what a pairing waits for ahead of its write is a sum somebody can
   write down, and `PairingBudget` is what it is added up against. **Its write is no different
   from any other**, and the deadline is dropped where the record is handed to the writer: the
@@ -2219,8 +2220,8 @@ So the rules here:
   closed the socket over a record that landed, with the invitation gone and the certificate handed
   to nobody, which is the loss this section removed from every other write.
 
-  **And so does a renewal**, `PAIRING.md` §312, for the same reason: what is left after its
-  request, up to its write, is the screen, which it waits its turn for with every pairing, the
+  **And so does a renewal**, `PAIRING.md` §312, for the same reason: the waits left after its
+  request, up to its write, are the screen, which it waits its turn for with every pairing, the
   dialog, the grace on it and the settling of a busy KeePass, so it is measured against
   `PairingBudget` too, and its deadline is dropped at its write as a pairing's is. The listener
   tells it apart by what it asked for, which is known only once the request is off the wire, and
@@ -2233,9 +2234,9 @@ So the rules here:
   and one renamed still reads as it did. `DatabaseWriter` therefore calls
   `MainForm.UpdateUI(false, null, true, null, true, null, false)` after a change that was made and
   saved, on the thread it made it on and inside its own lock, when the database it changed is the
-  one in front. For one in another tab it makes the same call with both lists left alone, since
-  the tree and the list show the active document only and KeePass rebuilds them when another is
-  brought forward.
+  one in front. For a database in another tab it makes the same call with both lists left alone,
+  since the tree and the list show the active document only and KeePass rebuilds them when another
+  is brought forward.
 
   **Those seven arguments are `UpdateUISyncPost`'s**, which is the call KeePass makes to itself
   after a synchronize: the same situation, a database changed by something other than somebody
@@ -2284,23 +2285,23 @@ So the rules here:
   used to claim: the request's audit line is the permitted line its decision got, since the audit
   records the authorization and not what the request then did (§120). **The content of an answer
   written as it is sent is the exception**, since it runs once the status is on the wire and has
-  no `500` left to become: what it throws comes out of the write as `AnswerContentFailed`, the
-  connection is closed with the last chunk never sent, and the failure is counted as an incident
+  no `500` left to become: an exception it throws comes out of the write as `AnswerContentFailed`,
+  the connection is closed with the last chunk never sent, and the failure is counted as an incident
   the same way, §143.
 - Distribution is a **plain DLL** targeting .NET Framework 4.8, not a `.plgx`, which is what allows
   modern C# and what the packaging measurement showed.
 
-### What catches everything, and why §141
+### Handlers that catch everything §141
 
 **A handler catches what it named**, from the lists `Diagnostics/Expected` keeps, and a few kinds of
 place catch everything instead, each because of what an exception escaping there would do. This is
 the only account of them. Nothing else counts them: each CodeQL suppression of
 `cs/catch-of-all-exceptions` at a place of a listed kind names its kind and this section, so a kind
-added or taken away is an edit here and at the places of that kind. What each kind catches is
+added or taken away is an edit here and at the places of that kind. Everything each kind catches is
 reported through `GateIncidents`, which counts on the plugin's window under Tools, logs at
 `UNEXPECTED`, and stops a debugger attached, with the exception in hand.
 
-**What an escape on KeePass's thread costs is WinForms' own error dialog**, since KeePass gives
+**The cost of an escape on KeePass's thread is WinForms' own error dialog**, since KeePass gives
 WinForms no handler for an unhandled exception, and that cost was measured in KeePass 2.61.1 for
 review 4 rather than assumed: `FINDINGS.md` records it. KeePass pumps messages in the middle of its
 own work, a save, a lock and the closing of its windows among it, so the dialog can come up inside
@@ -2330,9 +2331,9 @@ The kinds:
   what they post to run later, except a handler or override that only asks WinForms for a repaint or
   passes the call on. WinForms runs them with nothing of the plugin's above them, wherever
   KeePass pumps, so a click, a timer's tick or a repaint can be handled inside KeePass's own save or
-  lock. What a handler names it catches itself and puts on its window; the rest is recorded, and the
-  handler's work stops there with the window left standing. A test that sets nothing to record to
-  sees the failure as it was thrown.
+  lock. A handler itself catches what it names and puts it on its window; the rest is recorded, and
+  the handler's work stops there with the window left standing. A test that sets nothing to record
+  to sees the failure as it was thrown.
 - **The connection thread**, where an escape ends the process.
 - **Each step of `Terminate`**: KeePass throws away whatever `Terminate` throws, so an escape would
   cost the steps after it, among them what lets go of KeePass's static window events, the socket and
@@ -2484,14 +2485,14 @@ The operator's word, or the act's, is the decision, so `permitted` keeps meaning
 rules allowed something; `node` and `decidedAt` are null, and so is `operation` on the operator's
 revocation, which no route asked for. **`approved` always names a key that was admitted.** An
 approval whose record never landed, whose invitation was spent elsewhere or whose certificate could
-not be issued admitted nobody, was answered as a failure and said so in the plugin's log, and gets
-no line; nor does a request nobody could be asked about. A dialog a lock, a close of its database
-or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's thread, since at an
-exit nothing waits for the connection that would otherwise write it, `PAIRING.md` §308. Recreating
-or deleting the authority, which takes every record away, the operator's changes to rules and
-profiles, **Allow renewal** and the release of a former recycle bin are not recorded: they wait for
-a design of audit levels. Never a profile: the one place the file names profiles is a refusal that
-a removed profile would have permitted, below.
+not be issued admitted nobody, was answered as a failure and recorded as a failure in the plugin's
+log, and gets no line; nor does a request nobody could be asked about. A dialog a lock, a close of
+its database or KeePass's exit takes away is written `unanswered` as it goes, on KeePass's thread,
+since at an exit nothing waits for the connection that would otherwise write it, `PAIRING.md` §308.
+Recreating or deleting the authority, which takes every record away, the operator's changes to rules
+and profiles, **Allow renewal** and the release of a former recycle bin are not recorded: they wait
+for a design of audit levels. Never a profile: the one place the file names profiles is a refusal
+that a removed profile would have permitted, below.
 
 **Every line names the client as well as the certificate**, under the two names `/gate/whoami`
 answers with, so one word means one thing wherever it is read. `admissionKey` is the certificate on
@@ -2502,12 +2503,12 @@ certificate, under `client`, and the client was found by following each renewal'
 the pairing. The client key comes from the admission record the request already read, so it costs no
 read of its own: an approved pairing's is made from the certificate it issued, and the operator's
 revocation is of the client key itself, with the certificates it ended read from the store just
-before OK is applied, since the write that revokes deletes their records. **Where no record stands
-behind a line it is null**: a pairing nobody approved, which admitted nobody, and a certificate the
-gate refuses, whose record a decision refuses, or is deleted or absent, or is never read because the
-certificate was refused before it. Reading the database again to name a client there would cost a
-read per request for a certificate that reaches nothing, and the revocation's line already names
-both keys.
+before OK is applied, since the write that revokes deletes their records. **The client key is null
+where no record stands behind a line**: a pairing nobody approved, which admitted nobody, and a
+certificate the gate refuses, whose record a decision refuses, or is deleted or absent, or is never
+read because the certificate was refused before it. Reading the database again to name a client
+there would cost a read per request for a certificate that reaches nothing, and the revocation's
+line already names both keys.
 
 **A line about a change that landed is written by the write that landed it.** An approved
 pairing's, an approved renewal's, a standing answer's and a client's own revocation's are written by
@@ -2574,14 +2575,14 @@ writer running between two hand-offs, which takes the first line alone. Without 
 writer waits for a processor as any thread at normal priority does, and the connection runs on until
 it waits or its time slice ends. **That is not a guarantee**: a time slice can end between a
 hand-off and its answer, and on a host with no idle core the scheduler can then run the writer
-between the two. The plugin does not control that; what the connection's own thread runs differs by
-the hand-off alone.
+between the two. The plugin does not control that; the work the connection's own thread runs differs
+by the hand-off alone.
 
 **It used to wait for work and touch the file below normal priority, and that could stop every
 managed thread in KeePass for seconds at a time**, which is what the ruling reverses. Below normal
 was how the raise above was kept off the connection: the raise brought a writer below normal no
 higher than the connection, and Windows hands the processor to a thread made ready only when it
-outranks the thread running. What that missed is the garbage collector. A collection stops every
+outranks the thread running. That missed the garbage collector. A collection stops every
 managed thread, and waits for each to reach a point where it may stop, and on a host whose cores
 other programs keep busy at normal priority a thread below normal that is ready to run runs only
 when the balance set manager raises it, about four seconds later. So a writer below normal that
@@ -2703,14 +2704,14 @@ answers, the writer keeps the queue near empty, so the bound is met once the sto
 answering, or for as long as a burst outruns the writer. Every line held to it is a line already
 answered that a crash would lose: the bound is what that cost is counted in. A thousand is the burst
 a single client is allowed at once, so a client spending its whole burst against a writer that has
-stopped meets the bound and goes no further. **KeePass's own thread waits for nothing**: what it
+stopped meets the bound and goes no further. **KeePass's own thread waits for nothing**: a line it
 records is queued past the bound at once, since a window waiting on the file is what handing lines
 over took away. That covers a pairing's, a renewal's and a client's own revocation's line as each
 lands, the operator's revocation at OK, a dialog taken away unanswered, and every line about the
 store or an authority kept. A pairing's line is queued that way before its client holds its
 certificate, so it still comes before that client's first request.
 
-**What a full queue does to clients is lock them out, and that is accepted.** A connection waiting
+**A full queue locks clients out, and that is accepted.** A connection waiting
 for room keeps its thread and its place among the thirty-two connections the gate serves at once,
 `GateOptions.MaxConnections`, with nothing to cut the wait short: a connection's ordinary deadline
 ends with its request, §119, and a deadline that closes a socket does not end the wait of the thread
@@ -2848,7 +2849,7 @@ reason alone. The plugin reads the audit back for one thing only, when each clie
 request, which the window asking which authority to keep shows, and it finds the members that needs,
 `at`, `admissionKey` and `operation`, by position rather than with `JsonBody`, in the last eight
 megabytes of each file and no more, since a file that could not be set aside has no bound of its own
-and that window waits on the read. **The read waits on the storage as well**: where the audit is on
+and that window waits on the read. **The read waits on the storage as well**: when the audit is on
 a share or a disk that has stopped answering, KeePass's window stands still from the moment that
 question is composed until the storage answers, which a file in the account's own profile, the
 default, does not meet. A file set aside can have passed eight megabytes by the lines of its last
@@ -2938,11 +2939,11 @@ which must never be held. So are an approved renewal's line and a client's own r
 the writer, so those two are recorded without waiting and the client's turn for each is taken once
 the write returns, on its own connection, against the same allowance.
 
-A line carries neither the profiles the client holds nor the verb it asked for. Which profiles a
-client has is in the database already, and a log repeating them is a second copy of the thing worth
+A line carries neither the profiles the client holds nor the verb it asked for. The profiles a
+client has are in the database already, and a log repeating them is a second copy of the thing worth
 stealing. A refusal that the client's whole record would have permitted names the profiles the
 operator removed, under the reason `profile removed`, and that is not the copy: a removed name
-grants nothing, so writing it down says why a request failed without saying what anybody can
+grants nothing, so writing it down shows why a request failed without showing what anybody can
 reach. **That is the single reason for a name withheld**, which reverses a second, `profile list
 unreadable`, the operator's ruling of 2026-11-08, written where the list would not read and so
 named fewer than it held. The names are records of the plugin's store now, and a record of a
@@ -2963,10 +2964,10 @@ connection reaches the pairing routes alone, and a client holding an invitation 
 certificate that asks there for any other operation gains no permission by it, but gets the pairing
 budget on the thread; the line is how the operator sees it.
 
-**What the caller is told is less than what is recorded.** A node it may not reach and a node that
+**The caller is told less than what is recorded.** A node it may not reach and a node that
 is not there answer the same 404, because telling them apart would let a client that may reach
 nothing map the database by asking, one identifier at a time, which is what `list` exists to be able
-to withhold. The audit says which it was.
+to withhold. The audit records which it was.
 
 **Nor is it told by the pace of the answer, so two cases answered alike are paced alike**, the
 operator's ruling of 2026-12-19. A change of a protected string its caller may not set or take away
@@ -3003,7 +3004,7 @@ well**: the absent name's charge waits for room as the refusal's line does,
 more, and nothing is charged for the cases answered alike: only a caller that reaches the node meets
 that refusal, and `getGroupAccess` and `getEntryAccess` already tell it what it may do there, so the
 time gives away nothing those routes do not. The same holds for the charge itself on `updateField`
-and `stripField`: where a protected value would be refused, a name on an entry the caller reaches
+and `stripField`: when a protected value would be refused, a name on an entry the caller reaches
 pays two turns and is answered `404 no field`, and an entry out of reach pays a single turn and is
 answered `404 no such route`. The answer tells the two apart before the time does, and only a caller
 that reaches the entry meets the charge, which is what `getEntryAccess` answers as well. A protected
@@ -3013,8 +3014,8 @@ case without it. Its `HEAD` omits the body, so it answers a withheld value and a
 while only the first writes a line, and that is harmless, because the `GET` under the same rule
 shows the difference.
 
-**Where it is writing is said as it opens, and so is having nowhere to.** Nothing on a screen names
-this file, so a machine where `KEEPASSGATE_AUDIT_FILE` is set, or where the default resolved
+**The path the audit writes to is stated as it opens, and so is having none.** Nothing on a screen
+names this file, so a machine where `KEEPASSGATE_AUDIT_FILE` is set, or where the default resolved
 elsewhere, left the record of what an agent reached to be guessed at; the path now goes into the
 plugin's log as the audit is opened. The case that had to be made audible is the one that made no
 sound at all: with no path there is nothing to record to, every request is still answered, nothing
@@ -3026,7 +3027,7 @@ fixes it. `docs/audit.md` is the same answer written for whoever runs this.
 
 # Challenging this design
 
-Written against the design above, deliberately. Where an objection stands, it says so.
+Written against the design above, deliberately. An objection that stands is stated as standing.
 
 ## The objections that stand §121
 
@@ -3042,9 +3043,9 @@ disagree, with nothing to tell them apart.
 **The resolution is that this plugin owns one namespace and claims nothing else.** Grants lived
 under `KPG` and the tab is labeled for this plugin, so a user running something else that also
 edits access control sees two clearly separate things rather than two pages competing to mean the
-same thing. What could not be defended against was another plugin choosing to write into the same
-key, and nothing in `CustomData` could prevent that. **The storage half has moved since**: a
-grant is a record of the plugin's store, an entry in a group of the plugin's own under a check
+same thing. The case that could not be defended against was another plugin choosing to write into
+the same key, and nothing in `CustomData` could prevent that. **The storage half has moved since**:
+a grant is a record of the plugin's store, an entry in a group of the plugin's own under a check
 keyed by a secret of the database, §114, so no other plugin's key can meet it and nothing of
 the plugin's is in a node's custom data. The half about the screen stands as it was.
 
@@ -3070,7 +3071,7 @@ an `internal static`. But the candidate that genuinely fits the new seam is **uH
 needs no changes at all, and it is ruled out on **license** rather than on fit: LGPL-2.1 against a
 project that chose MIT so a compiled release carries no copyleft obligation.
 
-What is carried instead is about a thousand lines of our own bounded parsing, comments aside, in two
+The plugin carries instead about a thousand lines of our own bounded parsing, comments aside, in two
 pieces: a ClientHello reader, about 320 of them, and an HTTP request reader, the rest, which takes
 the head, the body and the path's escapes. The first is the one that matters, because it faces
 unauthenticated bytes. `SniProbe.cs` on `spikes/tls-and-certificates` measured that a peek of its
@@ -3083,7 +3084,7 @@ mitigating it. The first draft marshaled every read onto the UI thread and then 
 the bottleneck and the deadlock that created. Neither cost turned out to be necessary: reads answer
 from a background thread, and only a write has to marshal, the change together with its save.
 
-What remained was the real objection, and it looked smaller. KeePass documents no thread safety
+The real objection remained, and it looked smaller. KeePass documents no thread safety
 for `PwDatabase`, so a request reading an entry while the user edits that entry in KeePass's own
 dialog is a race in principle.
 
@@ -3099,7 +3100,7 @@ KeePass is idle, or on a timer of the queue's where KeePass runs a loop that nev
 So the operator's input and KeePass's timers wait at most for the read they arrived during, and a
 read whose turn does not come is answered `503 busy`.
 
-**What is added** is the one race that can be closed cheaply: a plugin-wide write lock, so two
+**The addition** closes the one race that can be closed cheaply: a plugin-wide write lock, so two
 requests cannot interleave mutations of the same entry.
 
 **And whatever a record is written with is read again under that lock**, the operator's ruling R11
@@ -3237,7 +3238,7 @@ The key now lives **inside the database**, under the database's own encryption. 
 3. **The blast radius is one database.** The earlier design had a single authority spanning all of
    them, so a stolen key was a total loss. Now it is not.
 
-What genuinely remains: an authority reachable from any process running as the user while the
+This much genuinely remains: an authority reachable from any process running as the user while the
 database is open. That is the conceded local-code-execution case, and no layering answered it before
 either.
 
@@ -3246,8 +3247,8 @@ either.
 **The objection stands for where a URL leads, and is accepted until one checker can answer it.** A
 URL holding a placeholder, a reference to another entry or an environment variable is refused as any
 other text KeePass would evaluate, §146, so a client that may change one entry can no longer have
-the operator's double-click send another entry's value to a host of the client's. What KeePass does
-with the URL as it stands is left:
+the operator's double-click send another entry's value to a host of the client's. The things KeePass
+does with the URL as it stands are left:
 
 - it hands a path, a network share or any scheme Windows has a program for to that program, with
   nothing asked;
@@ -3262,7 +3263,7 @@ starts.
 Two refusals were tried. The first refused `{` and `cmd://` and was a deny-list that every reading
 of KeePass found short. An allow-list of plain `http` and `https` addresses followed, reading
 KeePass's overrides and environment to decide, and it still left open the field an override names.
-Which URL is safe depends on what KeePass is set to do as much as on what the URL holds, and on
+The safety of a URL depends on what KeePass is set to do as much as on what the URL holds, and on
 which client wrote it, so what is to answer this is **one URL checker given the context of the gate
 and of KeePass**, applying different controls by it. Until that exists, a URL is stored wherever it
 leads, `docs/access-control.md` warns the operator against opening a URL a program may have written,
@@ -3292,13 +3293,13 @@ written as it is sent, a value at a time, §143, so the memory the ceiling held 
 longer spent, and no view measures a value. The listing of an entry's fields is written the
 same way and is no longer parted. `API.md` §412 has the order of a read's refusals.
 
-What is given up, and written down so that it is not rediscovered as a defect:
+The following is given up, and written down so that it is not rediscovered as a defect:
 
 - **A read costs what the entry holds, and is refused for none of it.** Reading an entry a client
   has grown reads and writes all of it on the connection's own thread: for fifty protected strings
   of a million characters, about a quarter of a second and 401 MB of short-lived pieces for the
   writing alone, `FINDINGS.md`, beside the tag before it and the TLS under it, within the budget a
-  connection is given to have its answer read. What it keeps alive is a piece of the value being
+  connection is given to have its answer read. A read keeps alive only a piece of the value being
   written, §145. A client reads as much of an answer as its own limit allows, and reads a larger
   entry a field at a time.
 - **Nothing bounds what a client holding `update` or `create` adds to an entry** beyond what a
@@ -3322,14 +3323,14 @@ floor or a rounding for each string, a ceiling for each protection class, the me
 count, random slack in the ceiling, and pacing the refusals. Each leaves an answer to a write
 that moves with a value the writer may not read, which a patient client reads all the same.
 
-## The objections that do not stand, and why §126
+## Refuted objections §126
 
 ### C5. "Terminating TLS ourselves is riskier than letting a library do it" §127
 
 The opposite, here. The server offers TLS 1.3 and nothing else, decided in `GateTlsServer` rather
 than by the operating system's version, which is the same offer a library would make with one less
-layer between the setting and the wire. §133 records why the stack under it is Bouncy Castle. What
-we add is the ClientHello peek in front of it, and that is unavoidable: no library on
+layer between the setting and the wire. §133 records why the stack under it is Bouncy Castle. We add
+only the ClientHello peek in front of it, and that is unavoidable: no library on
 .NET Framework can select a certificate by SNI, because the platform exposes no hook for it.
 
 The genuine new risk is the peek itself, which parses unauthenticated bytes. It is bounded, total,
@@ -3346,12 +3347,13 @@ microseconds.
 
 ### C7. "The ceiling in the certificate is redundant if the ACL decides anyway" §129
 
-It is not, though the shape of the answer changed. The certificate no longer names databases, because
-the issuing authority does that. What remains is an **admission record**, and it is not redundant
-with the ACL: the record says whether this client exists at all and which profiles it was granted,
-the ACL says what those profiles reach. Two independent answers that fail independently, and the
-record additionally fails **closed** when it goes missing, which is what makes a lost record
-survivable, whether a declined save, an older copy of the file or a deletion by hand took it.
+It is not, though the shape of the answer changed. The certificate no longer names databases,
+because the issuing authority does that. The part that remains is an **admission record**, and it is
+not redundant with the ACL: the record states whether this client exists at all and which profiles
+it was granted, the ACL decides what those profiles reach. Two independent answers that fail
+independently, and the record additionally fails **closed** when it goes missing, which is what
+makes a lost record survivable, whether a declined save, an older copy of the file or a deletion by
+hand took it.
 
 ### C8. "A removal is a removal, so the rules have decided everything" §138
 
@@ -3416,7 +3418,7 @@ it would take what the operator ruled out: recognizing a bin by how it was built
 KeePass's own delete, or repairing after a merge. `docs/access-control.md` lists the examples and
 what the operator checks.
 
-## What would falsify the design §131
+## Findings that would falsify the design §131
 
 Written down so that it is possible to be wrong about this on purpose rather than by drift.
 
@@ -3430,10 +3432,10 @@ Written down so that it is possible to be wrong about this on purpose rather tha
 - **If the synchronous marshal on the pairing path proves unusable**, the issuance ordering needs
   replacing rather than adjusting. The wait is there because handing over a certificate before its
   record is saved would tell a client it is paired that can be refused from then on. It is not the
-  only place a request thread waits on the UI thread, which this bullet once said: every write waits
-  there the same way, for a turn and with a bounded wait (§119), and so does every read now. If that
-  wait cannot be made reliable, the alternative is to issue only from the UI thread outright and let
-  the request poll.
+  only place a request thread waits on the UI thread, which this bullet once claimed: every write
+  waits there the same way, for a turn and with a bounded wait (§119), and so does every read now.
+  If that wait cannot be made reliable, the alternative is to issue only from the UI thread outright
+  and let the request poll.
 - **If our own request parser accumulates cases.** It is justified only while the HTTP subset stays
   trivial. If chunked request bodies, keep-alive or upgrade become necessary, writing it here
   stops being the cheaper trade, and uHttpSharp is the candidate to reopen, with its license the

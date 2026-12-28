@@ -1,13 +1,13 @@
 # The API
 
-Why the routes are shaped the way they are, and what was deliberately left out of them.
+The reasons the routes are shaped the way they are, and what was deliberately left out of them.
 
-**What each route answers is the routing document's**,
+**The answers of each route are the routing document's**,
 [`src/KeePassGate/Spec/openapi.yaml`](src/KeePassGate/Spec/openapi.yaml), which ships inside the
-plugin and is read at startup: the statuses, the shapes and the limits, said beside the operation,
+plugin and is read at startup: the statuses, the shapes and the limits, stated beside the operation,
 schema, parameter or response they belong to, and the reason any one of them is so in a comment
 beside it, where a section number in the 500 block marks whatever something cites. This document
-holds what spans the API, which no one key could carry. Where the two disagree, the routing
+holds what spans the API, which no one key could carry. If the two disagree, the routing
 document is right and this is out of date.
 
 Calling it from a program is [`docs/pykeepassgate.md`](docs/pykeepassgate.md), and what decides
@@ -36,7 +36,7 @@ gate refuses then as it does for a ticked box. A client is told only its own mas
 a program given a group cannot check that the group keeps every other profile out: a group that
 lets through whatever a rule above comes to grant somebody else and a group that refuses it look
 the same from inside. It is the node's own setting and nothing more. The answer names no profile
-the client does not hold, and nothing about what the rules grant such a profile. Where `sealed`
+the client does not hold, and nothing about what the rules grant such a profile. If `sealed`
 is true, a profile the client holds that is granted anything there is named by the rules there,
 since nothing from above reaches any other profile. A group above that refuses is not reported
 at a node under it, as the box on that node does not show it either.
@@ -58,7 +58,7 @@ entry is there from `getEntryAccess` if from nothing else, and a caller that may
 is shown the names it carries, so telling a missing part from a missing entry shows it nothing
 the entry does not show already. A caller that may only update or strip is told the word as well,
 the maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
-there from a part that is not. What stays out of reach is as it was, since an entry not there
+there from a part that is not. An entry out of reach is answered as it was, since an entry not there
 and an entry refused are still one answer. On those routes a protected value the caller may not
 write or strip is `no field`, and so is a string whose name begins `KPG.`, so
 that neither reads differently from a name the entry does not hold. `openapi.yaml` §515 has the
@@ -111,16 +111,16 @@ source can already do it in two calls, each properly decided and each recorded.
 **Recursive delete.** A group that still holds something is refused, for the reason `deleteGroup`
 gives.
 
-**Optimistic concurrency was here, and both halves of what this said were wrong.** It read "an
+**Optimistic concurrency was here, and both halves of what this stated were wrong.** It read "an
 `If-Match` over the modification time is the obvious shape and nothing needs it yet". Something
 did: the operator asked for it, for the lost update below. And the modification time turned out
 not to be a shape at all once it was measured. §410 has what replaced it.
 
-**A group's expiry.** KeePass keeps one on a group as well as on an entry, and a group's is neither
-served nor accepted. KeePass does nothing with it but draw the group with its expired icon: the
-entries inside an expired group are listed, searched and auto-typed as any others, so there is
+**A group's expiry.** KeePass keeps an expiry on a group as well as on an entry, and a group's is
+neither served nor accepted. KeePass does nothing with it but draw the group with its expired icon:
+the entries inside an expired group are listed, searched and auto-typed as any others, so there is
 nothing in it for a client to heed. An entry's own is served and set, which `Entry` and
-`EntryFields` say.
+`EntryFields` state.
 
 **An entry's auto-type settings**, whether it auto-types, its sequence and the windows it is
 associated with, are neither served nor accepted, and adding them would be a way around the rules
@@ -175,18 +175,18 @@ KeePass's own window, and an entry keeps only as many revisions as Database Sett
 client that changes it more often than that has pushed out every revision from before it started, as
 `docs/access-control.md` warns the operator.
 
-**What the plugin keeps for itself.** The plugin's own group, with everything in it, every entry
-that carries a string whose name begins `KPG.`, now or in its history, wherever it sits, the recycle
-bin included, are out of reach as the recycle bin is: in no listing and no sweep, not readable, in
-no tag, not offered by the routes that answer what a client may do at a node, and answered like a
-node that is not there, §401. Reading, changing or stripping a string of such a name on any other
-entry is answered as a string the entry does not carry, `no field`, §401, and a body that would
-make such a string is `400 malformed`, through `createField` and among the fields of `createEntry`
-alike, as the `name` of `createField` in `openapi.yaml` describes. A group that holds an entry of
-the store is refused its removal as any group that holds something is, which tells a client that
-something it cannot see is there, as the bin does. Which nodes those are, and why no route may serve
-such a node, is `STORE.md` §633. Every group that was the recycle bin and that the store records is
-out of reach as the bin is, until the operator releases it, `STORE.md` §619.
+**Nodes and strings reserved for the plugin.** The plugin's own group, with everything in it, every
+entry that carries a string whose name begins `KPG.`, now or in its history, wherever it sits, the
+recycle bin included, are out of reach as the recycle bin is: in no listing and no sweep, not
+readable, in no tag, not offered by the routes that answer what a client may do at a node, and
+answered like a node that is not there, §401. Reading, changing or stripping a string of such a name
+on any other entry is answered as a string the entry does not carry, `no field`, §401, and a body
+that would make such a string is `400 malformed`, through `createField` and among the fields of
+`createEntry` alike, as the `name` of `createField` in `openapi.yaml` describes. A group that holds
+an entry of the store is refused its removal as any group that holds something is, which tells a
+client that something it cannot see is there, as the bin does. `STORE.md` §633 states which nodes
+those are, and why no route may serve such a node. Every group that was the recycle bin and that the
+store records is out of reach as the bin is, until the operator releases it, `STORE.md` §619.
 
 **Tags are not here yet, and nothing refuses them.** An entry's tags and a group's are neither
 served nor accepted, and nothing in the rules stands against serving them, or filtering a listing on
@@ -203,7 +203,7 @@ synchronize, is carried over by the old values, and nothing tells either side. A
 caller that does exactly this, because it reads, thinks for a while and then writes.
 
 **So a read of one group or one entry carries an `ETag`, and every request about one may carry
-`If-Match`**, answered `412` when the node no longer holds what the tag says, as RFC 9110 section
+`If-Match`**, answered `412` when the node no longer matches the tag, as RFC 9110 section
 13.1.1 has it. The targets that have a tag are a group, an entry, and an entry's fields and
 attachments, one at a time or listed, which all carry the entry's tag, because a field and an
 attachment are not nodes and the entry answers for them, §401. A listing of groups or entries
@@ -263,7 +263,7 @@ either tag. That rests on an update that would change nothing being written for 
 may not read what it names, below: a skipped guess would leave `modified`, and with it the tag,
 where it was, and show there exactly as it shows in a listing.
 
-**What the third answer costs.** A client writing a protected value it may not read is told that
+**The cost of the third answer.** A client writing a protected value it may not read is told that
 the value changed in between only by the entry's `modified`, which is in every view: a change
 that moves the served second moves its tag, and a change that does not is missed. That is what
 `modified` misses, two changes inside one second, a synchronize taking the other copy's strings
@@ -311,17 +311,17 @@ per state, kept in memory, is gone at every restart, which is the behavior the k
 reversal below took away.
 
 **`If-Match` is optional**, at the operator's word, and that was argued rather than assumed. A
-required one, answering `428` without it, would make the safe write the easy one for an agent; it
-would also turn every write a script makes into a read first, which a script that wanted to write
-blindly would do anyway and learn nothing from. Optional leaves the choice with the caller, which
-is where the knowledge of whether it read anything is.
+required `If-Match`, answering `428` without it, would make the safe write the easy one for an
+agent; it would also turn every write a script makes into a read first, which a script that wanted
+to write blindly would do anyway and learn nothing from. Optional leaves the choice with the caller,
+which is where the knowledge of whether it read anything is.
 
 **The tag is a keyed digest of the content, not a clock.** The modification time was the obvious
-tag and was measured before it was used, `FINDINGS.md` under "What a version of a node can be made
-of": it steps every half to one and a half milliseconds, so two changes inside one step share it; a
-synchronize takes the other copy's strings at an equal time and leaves it alone; a move does not
+tag and was measured before it was used, `FINDINGS.md` under "Possible sources for the version of a
+node": it steps every half to one and a half milliseconds, so two changes inside one step share it;
+a synchronize takes the other copy's strings at an equal time and leaves it alone; a move does not
 touch it; and a plugin that never calls `Touch` moves nothing. A digest of what the routes serve
-misses none of those, for whatever its caller may read. What it covers is what the routes serve
+misses none of those, for whatever its caller may read. It covers what the routes serve
 that caller, as they serve them: the times to the
 second, which is all a file keeps of them, the strings as a read decodes them, and an attachment's
 bytes at any size, since a read hands an attachment out whatever its size, §412. An attachment's
@@ -330,9 +330,9 @@ size stood for its bytes above the largest the gate handed out, while a read was
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
 has it. So nothing outside the gate can compute a tag for a guess, and one content gives one tag
-across a lock, a restart and a reload, until the authority served changes. **What a tag is made of
-is no part of the contract.** A client is promised that a tag it was handed matches while what it
-may read of the node is unchanged, and that a tag that does not match is refused `412`; it is
+across a lock, a restart and a reload, until the authority served changes. **The bytes a tag is made
+of are no part of the contract.** A client is promised that a tag it was handed matches while what
+it may read of the node is unchanged, and that a tag that does not match is refused `412`; it is
 not promised the bytes. So a version of the plugin may make a tag of other bytes, which changes
 every tag it touches once, and costs a client that kept a tag across the upgrade a `412` and a read,
 as a change of the authority served does. That moves no version number by §411, since no program
@@ -346,11 +346,11 @@ operator asked why a tag should change when the node had not.
 thread, against the node as the change finds it, so nothing can land between the check and the
 change, and after every refusal that does not depend on it, as RFC 9110 section 13.2.1 orders
 them: a node gone is `404`, a name taken or a group not empty `409`, and a dialog open on the node
-`503 busy`, whatever the tag says. An update that would change nothing is asked the condition too,
+`503 busy`, whatever the tag is. An update that would change nothing is asked the condition too,
 under the same lock, and then writes nothing, for a caller that may read every value it names; for
 any other caller it is written like any change, so that a guess at a value it may not read costs
-the same right or wrong. What a caller may read is read off its view of the node, the view its
-tag is taken of, so a protected title or URL a listing shows the caller counts as read, on
+the same right or wrong. The values a caller may read are read off its view of the node, the view
+its tag is taken of, so a protected title or URL a listing shows the caller counts as read, on
 `protected` beside `list` as well as beside `read`. A read's is decided against the tag it is
 answered
 with, and the tag and what it is answered with are of one moment: a group's are taken inside the
@@ -361,15 +361,15 @@ client was left an older tag over newer content, which its next write failed ove
 newer tag over older content, which its next write would have carried straight over the change.
 
 **A write answers with the tag it left, in its body as `etag`** and not as an `ETag` header: RFC
-9110 section 9.3.4 makes an `ETag` on the answer to a `PUT` say the body sent was stored as sent,
-and on a `POST` or a `DELETE` it names nothing the request had, while this is the tag of the
+9110 section 9.3.4 makes an `ETag` on the answer to a `PUT` mean that the body sent was stored as
+sent, and on a `POST` or a `DELETE` it names nothing the request had, while this is the tag of the
 caller's view of the whole node. It is taken of the node as the change left it, and of what the
 caller may read of that: a change that makes a string protected leaves a view its own caller
 reads less of, and the tag in the answer is of the view after. Taking a field or an attachment off
 answers the entry's tag, since the entry is still there; removing a group or an entry, or creating
 one, answers none.
 
-**A condition says nothing about a node the caller may not reach.** It is asked after the router
+**A condition reveals nothing about a node the caller may not reach.** It is asked after the router
 has decided, so a refused node is the same `404` whatever tag was named.
 
 **It does tell a client which names an entry carries, where the client may change or strip a part
@@ -401,7 +401,7 @@ millisecond the answer to a name that is not there did not take: what the connec
 two now differs by that hand-off and by a few questions of the rules, some microseconds in all, and
 waking the writer never raises it above the connection that woke it, so its append seldom comes
 ahead of the answer, though on a host with no idle core the scheduler can put it there, which
-`DESIGN.md` §120 states as the scheduler's part. Where the writer's queue is full, the absent name's
+`DESIGN.md` §120 states as the scheduler's part. If the writer's queue is full, the absent name's
 charge waits for room as the refusal's line does, so the two are held alike there too. **The five
 standard names are conceded as well**, being on every entry KeePass or the gate makes, so a
 condition that cannot hold is `412` for a standard string in the
@@ -435,7 +435,7 @@ counted over what its caller would be handed, and answered `413` past that, the 
 has both forms measured: the two hundred fields are about a hundred megabytes of short-lived
 pieces, with a tenth of a megabyte alive at once, and a quarter less time.
 
-**How much of an answer a client holds is the client's to decide.** The gate hands out an entry
+**The amount of an answer a client holds is the client's to decide.** The gate hands out an entry
 of any size, so the bound on what a client reads is its own: a read by PyKeePassGate takes at
 most `max_response_kilobytes` of its answer, 4096 kilobytes of 1024 bytes unless raised for
 that read or for the client, and refuses a larger answer whole. An entry past that is read with
@@ -485,12 +485,12 @@ would come to, protected values included. That count was a measurement of what i
 read. A client holding `update` and not `read`, or `read` without `protected`, padded an entry to
 just under the ceiling and read the length of the values it was withheld off the refusal, and
 with the count left out of the message it would have searched for the padding the refusals began
-at. `FINDINGS.md` has the measurement, under "What a version of a node can be made of".
+at. `FINDINGS.md` has the measurement, under "Possible sources for the version of a node".
 Considered in its place and refused, because each keeps a refusal that depends on a value its
 caller may not read: a floor or a rounding for each string, a ceiling for each protection class,
 the message without its count, random slack in the ceiling, and pacing the refusals.
 
-**What these reversals give up.** Nothing bounds what a client holding `update` or `create`
+**The cost of these reversals.** Nothing bounds what a client holding `update` or `create`
 can add to an entry beyond what a request may carry, 65536 characters in a value and 1 MiB in a
 body, so how large an entry and the file around it grow is that client's to decide, a request
 at a time. And a read of such an entry costs what the entry holds, in time and in short-lived
@@ -500,8 +500,8 @@ beside the tag taken before it and the TLS under it, for as long as its peer tak
 within the budget a connection is given to have its answer read. A client holding
 `read` on an entry it or another client can grow can keep a connection's thread that busy, on
 each of the connections the transport serves at once. PyKeePassGate raises on an answer past
-its own limit and does not go on to read field by field: which strings to fetch of an entry too
-large for it is its caller's decision.
+its own limit and does not go on to read field by field: the strings to fetch of an entry too
+large for it are its caller's decision.
 
 **A tag is still taken over the whole of a caller's view, however large, and it reads each value
 once.** Every answer that hands a tag out, a listing of the fields and a read of a short field among
@@ -601,7 +601,7 @@ create names the group, as every create's line does, and neither the key nor the
 derived from it, `DESIGN.md` §120: a line records the authorization rather than what the body
 carried, and a random value tells the operator reading it nothing.
 
-**What it costs the database.** An identifier made from a random key is as unpredictable as an
+**The cost to the database.** An identifier made from a random key is as unpredictable as an
 identifier KeePass draws, since 122 of its bits come from a digest of the key where 122 of KeePass's
 are random. An entry whose identifier begins as an identifier of the plugin's store does, `STORE.md`
 §609, is served as any other, since the plugin tells its own entries by their strings, `STORE.md`
@@ -612,11 +612,12 @@ them finds one identifier and keeps the later entry.
 ## Durability §408
 
 Every write goes through the plugin's single writer: it takes one lock, marshals to the thread that
-owns the database, makes the change, calls KeePass's own save, and does not answer until KeePass says
-there is nothing unsaved. A `200` that meant "in memory, maybe" would be a lie an agent cannot
-detect. An update that asks for nothing new saves nothing, and its `200` is about the database
-KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a client
-meets that: a read that finds a change before its save lands, and the revision a change leaves.
+owns the database, makes the change, calls KeePass's own save, and does not answer until KeePass
+shows that there is nothing unsaved. A `200` that meant "in memory, maybe" would be a lie an agent
+cannot detect. An update that asks for nothing new saves nothing, and its `200` is about the
+database KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a
+client meets that: a read that finds a change before its save lands, and the revision a change
+leaves.
 
 ## The version is the contract's §411
 

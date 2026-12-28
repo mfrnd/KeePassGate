@@ -90,10 +90,10 @@ already known:
 
 | | |
 | --- | --- |
-| **Database** | what KeePass calls this database. If it is not the database being approved for, refuse. |
+| **Database** | the name KeePass gives this database. If it is not the database being approved for, refuse. |
 | **Fingerprint** | the same database as the Certificate Authority page reports it. Two databases can share a name; none share this. |
 | **Asking to be called** | the name the program chose for itself. It is what appears in the clients list afterwards. |
-| **Invitation id** | which invitation this is against. The clients page shows the same identifier beside the code, so check the two against each other. If it is not the one handed out, refuse. |
+| **Invitation id** | the invitation this is against. The clients page shows the same identifier beside the code, so check the two against each other. If it is not the one handed out, refuse. |
 | **Connected from** | always a loopback address, because the gate listens on nothing else, and a program that reaches it through a tunnel arrives from loopback as well. So this row cannot tell a program on this machine from one elsewhere: the invitation id above is what ties the request to the code handed out. |
 
 Underneath, a table of the profiles the program asked for, a row for each with a check box.
@@ -257,8 +257,8 @@ and so does **a profile a client regains that was not named there under Regained
 approving it again is a decision about the profile as it stands. A profile with a client fewer
 keeps its check. **Such a row is highlighted in light yellow**, and so is a row with a client
 fewer, checked or not, and the pointer resting on it shows what changed, which a screen reader
-reads with the profile's name: where the state changed, what **Approve also** reads now, as in "The
-row changed after the profile was first shown: Approve now also restores the profile.", and where
+reads with the profile's name: if the state changed, the text **Approve also** has now, as in "The
+row changed after the profile was first shown: Approve now also restores the profile.", and if
 only the clients changed, whether clients were added, removed, or added and removed; under a high
 contrast setting
 the row keeps the theme's background and its text takes the theme's link color. A profile left
