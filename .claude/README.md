@@ -1,4 +1,4 @@
-# What is in here
+# Contents of this directory
 
 `settings.json` wires one hook, and it is checked in because it is part of the gate rather than
 somebody's preference. `settings.local.json` is not: it is per machine and gitignored.
@@ -23,7 +23,7 @@ It is started by its path under the project's root, `${CLAUDE_PROJECT_DIR}`, bec
 relative to wherever the session stands names nothing once the session has changed directory, and
 every edit after that would go unchecked.
 
-## What is deliberately not hooked
+## Deliberately left without a hook
 
 **The C# build.** Compiling on every edit would make every edit take seconds, and the compiler
 is not the fast half of anything. `build.ps1` is the gate; the hook is the fast half of it.

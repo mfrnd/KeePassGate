@@ -114,7 +114,7 @@ none, since it releases both.
   program that writes back all it read of an entry names only what it changes. Of generated
   passwords of 20 characters about 1 in 650 is refused: generate another, or leave `{` and `%` out
   of what is generated. A password somebody else chose goes into an attachment, or the operator
-  enters it in KeePass. [What a program may write](docs/access-control.md#what-a-program-may-write)
+  enters it in KeePass. [What a program may write](docs/access-control.md#limits-on-a-programs-writes)
   lists what else an honest program is refused, and `openapi.yaml` has the rule, under `UnfitText`.
 - **A title, a user name, a password, a URL and the name of a group are one line**, and a line break
   or a tab in any of them is `400 control character`, since KeePass types them as Enter and Tab. A

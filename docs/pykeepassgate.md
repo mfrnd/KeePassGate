@@ -90,7 +90,7 @@ operator picks, from a list with the one asked for chosen already, so the lifeti
 to read off what came back: `pair` prints when the certificate expires, and so does
 `credentials.expires`. Asking for nothing is offered a year.
 
-## Where the identity is kept
+## Storage of the identity
 
 Pairing stores what it was handed, a private key among it, in one directory per profile:
 `%LOCALAPPDATA%\pykeepassgate\<profile>` on Windows, and `pykeepassgate/<profile>` under
@@ -402,7 +402,7 @@ failure of the write that stores it, which `renew` reports as a certificate the 
 nothing here holds, naming its admission key, or an answer that does not read, raised as
 `ProtocolError` after the operator approved. The gate admits that certificate all the same, until it
 expires or the operator takes it away alone, as after a renewal
-[ended with Ctrl+C](#read-what-a-command-prints-from-a-program).
+[ended with Ctrl+C](#parse-the-output-of-a-command).
 
 **A file in `.renewing`, `.retired` or the identity's own directory that will not be read stops the
 renewal** with nothing asked, since what it holds may be the only key, and so does a key there in a
@@ -780,7 +780,7 @@ platform. Input that does not decode is refused, exit 2,
 rather than stored as other text, and so is input that ends before a line, piped or typed: an
 empty value is an empty line, which a pipe sends as a line break and a person as Enter on its own.
 Input holding more than a line is refused too, exit 2 with nothing sent, rather than cut to its
-first: [a value over several lines](#what-a-text-may-hold), such as a key in PEM, is a program's to
+first: [a value over several lines](#limits-on-a-text), such as a key in PEM, is a program's to
 send. A prompt on Windows refuses a paste of several lines the same way, along with an arrow or
 an editing key, which would add two characters to the value. On Linux and macOS the terminal hands
 over the first line alone, so check the length `add` and the other commands report on standard
@@ -940,10 +940,10 @@ answer is a change on the disk rather than one in memory. An update naming only 
 holds already saves nothing. On a large database that save takes
 seconds, during which KeePass does not respond, and writes take their turn: one kept waiting more
 than 20 seconds behind others is `GateBusy`.
-[`architecture.md`](architecture.md#how-one-request-is-decided) states what else a save carries with
+[`architecture.md`](architecture.md#the-decision-about-a-request) states what else a save carries with
 it.
 
-## What a text may hold
+## Limits on a text
 
 **The gate refuses a text KeePass would do something with**, in every call that writes a text: a
 field of an entry or its name, a group's name and notes, the name of an attachment. The call raises
@@ -958,7 +958,7 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   between them is enough. Of generated passwords of 20 characters about 1 in 650 is refused:
   generate another, or leave `{` and `%` out of what is generated. A password somebody else chose
   goes into an attachment, or the operator enters it in KeePass.
-  [What a program may write](access-control.md#what-a-program-may-write) lists what else an honest
+  [Limits on a program's writes](access-control.md#limits-on-a-programs-writes) lists what else an honest
   program is refused.
 - **`control character`**: the text holds a character it has no use for. A title, a user name, a
   password, a URL and the name of a group are one line: no tab, no line break, none at the end
@@ -1003,7 +1003,7 @@ break or another control character inside it is written as its escape, as everyw
 and `-o json` gives the value exactly. A value the rule withholds fails `field` with `Withheld` and
 exit code 1 rather than printing anything, since a script would take any word printed in its place
 for the value. **In PowerShell that holds once the console decodes UTF-8**, as
-[reading what a command prints](#read-what-a-command-prints-from-a-program) sets out.
+[reading what a command prints](#parse-the-output-of-a-command) sets out.
 
 `add-field` and `update-field` take the value as `--value`, or read it from standard input when it
 is left off, as `--password` is read, which is the way to give a secret. `--protected` stores the
@@ -1208,7 +1208,7 @@ refused by the gate prints its `412` on standard error and exits `1` with nothin
 `fields` and `attachments` beside each name, so a script can chain writes without reading between
 them. In `plain`, `head` alone prints a tag.
 
-## Ask what it may do before trying
+## Check the permissions first
 
 ```shell
 pykeepassgate access --group root
@@ -1265,7 +1265,7 @@ such a profile. If `sealed` is true, a profile the client holds that is granted 
 named by the node's own rules, since nothing from above reaches any other profile. An `Access` a
 program makes for itself is not sealed unless it is given `sealed=True`.
 
-## Read what a command prints from a program
+## Parse the output of a command
 
 ```shell
 pykeepassgate entries -o json | jq -r '.[] | select(.title == "Invented Service") | .uuid'
@@ -1386,7 +1386,7 @@ except api.RouteRefused:
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. If the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
-| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#what-a-text-may-hold), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the gate could not confirm that the file holds the record, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. `500 internal error` to either hands nothing over as well, though the database may then hold a record of a certificate nobody has. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#limits-on-a-text), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the gate could not confirm that the file holds the record, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. `500 internal error` to either hands nothing over as well, though the database may then hold a record of a certificate nobody has. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` and `refs.resolve_entry` alone: a value they will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.SECONDS` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` and `refs.resolve_entry` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |

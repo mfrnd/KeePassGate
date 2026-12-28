@@ -122,7 +122,7 @@ takes access away is a further entry, never an entry deleted or changed.
 
 ---
 
-## 1. What the store is, and why it is entries §601
+## 1. The store, and the reasons for entries §601
 
 The store is a group of the plugin's own in the database, visible and named
 `KeePassGate (internal state)`, holding an ordinary entry for each thing the plugin has written
@@ -156,7 +156,7 @@ be listed, with that answer stated as a condition. Survival is pass or fail: a p
 that a compatible program loses in a save, an edit, a synchronization or a merge cannot be the
 only carrier of anything the plugin keeps (decision 1). §637 has the programs.
 
-### What was measured of the store of 0.2.0 §603
+### Measurements of the store of 0.2.0 §603
 
 The store of 0.2.0 is the database's own custom data, with a node's rule in that node's custom data,
 `CA.md` §204. What reopened it was measured on `spikes/revocation-merge` and then on
@@ -190,7 +190,7 @@ The store of 0.2.0 is the database's own custom data, with a node's rule in that
 No store inside the file survives everything, this store included: §638 has every sequence that
 still ends wider or refusing.
 
-### What this reverses §604
+### Reversed decisions §604
 
 Each of these is a settled decision of the product, recorded in `DECISIONS.md`, `CA.md` and
 `DESIGN.md`, and each is reversed on the measurements of `spikes/storage-survival`. `EVALUATION.md`
@@ -729,7 +729,7 @@ kind the table does not hold stops the gate**, as a record of such a kind does (
 Without the summary entry as a second carrier, 20 of 20,000 histories failed the model's check,
 against 2 with it (evaluation 4.1).
 
-### What is nowhere §612
+### Deliberately absent §612
 
 - **No custom data**, of the database, of a group or of an entry.
 - **Nothing in the operator's own entries or groups, ever, for any purpose**, and no mark on them
@@ -776,7 +776,7 @@ against 2 with it (evaluation 4.1).
 The members named are those the measured code wrote and read, beside `v` and `nonce`. Where the
 product's own content differs from the probe's stand-in, the paragraph names the item of §646.
 
-### What the core reads of each kind §658
+### Members of each kind the core reads §658
 
 The core of the store reads, checks, orders and restates the records of every kind, and stops
 for a record of a kind it does not know, without knowing what a kind does to access. This table
@@ -3197,7 +3197,7 @@ among them that a store the plugin's writes left hashes nothing and walks no tre
 and `RulesInTheHoldTests`, over the real router and vault, each count above and a rule narrowed
 between two holds granting in the second what it was narrowed to.
 
-### Which entries are records §621
+### Entries that count as records §621
 
 **A candidate** is any entry of the database that carries a string whose name begins `KPG.`, in
 its current version or in an item of its history. Its **versions** are its current strings and
@@ -3687,7 +3687,7 @@ as decided, a revocation, a retirement, a removal, a rule version or a renewal a
 good with a deletion record read as decided in every cell (`measured-decided-store` 3.2, 3.3).
 Both carriers deleted is §639.
 
-### What is in force §623
+### Records in force §623
 
 From the records, the deletion records and the summary entries under the single store key that
 stands (§649). The steps are as measured, for a certificate taken away in `measured-carry` and for
@@ -3770,7 +3770,7 @@ a keep record in `measured-kept-store`.
 
 No step reads a time, the place of a record, or which group is the recycle bin.
 
-### When the whole database stops §624
+### Stop of the whole database §624
 
 Where a single store key stands, the store is whole when all of these hold, and otherwise it is
 stopped. They are as measured; the design paper 5.2 has the same conditions with a plain stop
@@ -4980,7 +4980,7 @@ Database Maintenance; and in a real KeePass by `LiveGrantEditorTests`,
 `SnapshotHazardTests` keeps the group dialog's copy of a group's custom data measured, as the
 reason nothing of the plugin's is kept on a node.
 
-### What the plugin never does §630
+### Things the plugin never does §630
 
 - **It never changes the content of a record it wrote.** The single change it makes to an entry
   of the store is setting an edited entry back to the version it wrote.
@@ -5275,7 +5275,7 @@ entry that held it (§627). The format number is how a plugin learns, before it 
 anything, that the store has a form it was not built for. The rule on a kind it does not know
 is a second safeguard that needs no version record (§621).
 
-### What is recorded §650
+### The version record §650
 
 **A version record** is a record of a kind of its own, under the check as every record is, in
 the plugin's group. Its form is below (S23). In this document the
@@ -5394,7 +5394,7 @@ brings both copies' records together gives the same answer in each copy, and no 
 changes it (reasoning). An import with Create new IDs brings no record together, since what it
 brings are copies (§640).
 
-### What the plugin compares §651
+### Comparison of format numbers §651
 
 The plugin compares its own format number with the highest format number the store states.
 
@@ -5420,7 +5420,7 @@ judge what every earlier reader does with what it writes, and a value set too lo
 gate in the band could not revoke. And the first write of any kind by a newer plugin, a client
 giving a certificate up among them, held every earlier gate back with nobody having decided it.
 
-### What an older and a newer plugin do §652
+### Behavior of an older and a newer plugin §652
 
 **An older plugin on a store that was raised serves nothing.**
 
@@ -5486,7 +5486,7 @@ the rule of §645.
   between the two branches again, and the branch that reads the earlier form builds the button, its
   warning and the refusal (S26, S16).
 
-### What the version record can do to access §653
+### Effect of the version record on access §653
 
 **It makes nothing count that would not count without it.** A version record names no client, no
 key, no authority and no node, and no step of the reading admits, grants or lifts anything
@@ -5690,7 +5690,7 @@ its Edit and Delete buttons enabled, and KeePass's XML export writes protected s
 (`measured-desktop-windows` 4.3). That is the person at the desk, whom the threat model concedes,
 `CA.md` §220.
 
-### What a client is answered while the gate holds back §656
+### Answers to a client while the gate holds back §656
 
 **Each state in which the gate holds back answers a client with a word of its own** (a later
 decision): a word for each reason. **The five words stand, with these meanings** (a later
@@ -7229,7 +7229,7 @@ database (§621). *What covers it:* updating the plugin. Refusing. *Measured:* n
 
 ---
 
-## 12. Growth, and what is deferred §643
+## 12. Growth and deferred work §643
 
 **The store grows without bound, and release 0.3.0 ships without pruning** (decision 21). The
 operator's documentation states the growth, and the KPG tab shows the store's size (§636). Every
@@ -7769,7 +7769,7 @@ stopped in every variant measured.
 
 ---
 
-## 13. What is not measured §644
+## 13. Open measurements §644
 
 Each of these is an obligation of the pull request that builds the part it names. A pull request
 that finds a measurement against a decision reports it and does not design around it.

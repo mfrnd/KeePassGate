@@ -383,7 +383,7 @@ writer like every line, so neither answer waits for the file, and past a thousan
 both wait for room alike. A pairing waits on the operator, and the operator's revocation on
 nobody, so neither is held back.
 
-## When it is not being written
+## A file that is not being written
 
 A failed write costs the lines it was writing, up to a thousand, and never the request. A full disk
 or a file somebody opened exclusively is reported in the plugin's log when it begins and the gate

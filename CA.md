@@ -24,7 +24,7 @@ a client means issuing it a certificate that only that database will ever honor.
 
 ---
 
-## 1. Why an authority at all §201
+## 1. Reasons for an authority §201
 
 The obvious alternative is a password-authenticated key exchange such as SRP: a one-time code, a
 key exchange, a shared secret at both ends, and a few thousand lines of arithmetic and negotiation,
@@ -36,7 +36,7 @@ certificates to trust, which is what an authority is for.
 **What it does not do.** mTLS offloads **authentication**. It does not decide what a client may
 touch and it does not withdraw access. Those stay in the ACL and the admission records.
 
-## 2. Why the authority lives in the database §202
+## 2. The database as the home of the authority §202
 
 The obvious design puts one authority on the host with a registry beside it. That was the first
 draft and it has a hole: the registry has to say which databases a client may reach, and **a
@@ -96,7 +96,7 @@ compares bytes, §214.
 
 ---
 
-## 4. What the database holds §204
+## 4. Contents of the database §204
 
 **The authority, every admission and every revocation are records in the plugin's store**: each
 an entry in a group of the plugin's own, written once, under a check keyed by the store's key.
@@ -459,7 +459,7 @@ While a revocation was a key, deleting it there left the client refused only by 
 record, which a stale copy merged in afterwards could beat. Revoking, recreating and deleting are
 done on the KPG tab, which writes each of them the way this section describes.
 
-### How each value is written §222
+### Encoding of each value §222
 
 A certificate and its key are stored as **base64 of a PKCS#12 with no password**. No password
 because there is nothing for one to protect: the database's own encryption is what guards this, and
@@ -611,7 +611,7 @@ rather than the leaf. So nothing warns as either end approaches, nothing refuses
 it, and neither is reissued or renewed. A leaked key is answered by recreating the authority,
 whatever its dates say. The responder keeps its ninety days, §208.
 
-### Why there are two host certificates §208
+### Reasons for two host certificates §208
 
 A locked KeePass has closed its database, so the authority, the admission records and the normal
 host key are gone. Without help there is nothing to complete a handshake with, and a client gets a
@@ -695,7 +695,7 @@ responder the client refuses, which the client meets the same way.
 
 ---
 
-## 6. What a client certificate says §209
+## 6. Contents of a client certificate §209
 
 Claims travel as subject alternative name URIs carrying **profile names only**:
 
@@ -807,7 +807,7 @@ Order matters, and every failure is a refusal.
    §217.
 8. **The profiles come from that record.**
 
-### The anchor pin, which the obvious code does not do §214
+### The anchor pin, missing from the obvious code §214
 
 **Measured, and this would have shipped.** Two authorities, one client certificate from each,
 validated with the pattern almost anyone writes first:
@@ -881,7 +881,7 @@ deliberately in no machine store, so a correct deployment always reports
 `RemoteCertificateNameMismatch` too. Such a client's callback ignores `SslPolicyErrors` entirely and
 reaches its own verdict; the reference client is not one, and `PAIRING.md` §304 has how it checks.
 
-### Why hostname verification is abandoned §215
+### Hostname verification, abandoned §215
 
 The SNI is rebuilt per connection, so it can never appear in a SAN. Dropping the name is safe only
 because **the authority is single purpose**: hostname verification exists to stop a certificate
@@ -1138,7 +1138,7 @@ Storing the certificate rather than only its digest is what makes any of this po
 
 ---
 
-## 11. What is not defended against §220
+## 11. Threats not defended against §220
 
 - **Local code execution as the user.** It reads the host key, a client's private key and any
   token as typed. Conceded throughout.
@@ -1154,7 +1154,7 @@ Storing the certificate rather than only its digest is what makes any of this po
 
 ---
 
-## 12. What changed, and why §221
+## 12. Changes and their reasons §221
 
 Recorded because a reader seeing only this version will not know which parts were nearly wrong.
 

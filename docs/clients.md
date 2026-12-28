@@ -360,7 +360,7 @@ is told it was refused, and nothing is left for a later save. If the answer cann
 then, because KeePass is part way through work of its own, the TAN wizard, XML Replace or OTP
 Generator Settings is open on that database, an entry of the plugin's own group the answer would
 change is open in KeePass's entry dialog, the plugin is still writing another change, another copy
-has replaced the file, or [the store is full](getting-started.md#when-the-store-is-full), it holds
+has replaced the file, or [the store is full](getting-started.md#a-full-store), it holds
 until KeePass exits instead, as **Refuse in this session** does, and a message under the plugin's
 name comes up once the renewal dialog has gone: "The answer to the renewal was not written:" and the
 reason, then "Renewal stays refused until KeePass exits." **This is where a refusal differs from

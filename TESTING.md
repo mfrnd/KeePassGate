@@ -71,7 +71,7 @@ where an assembly the notices do not name, a file naming the directory it was bu
 document outside `/_/` is refused. No ruleset requires it, so a pull request it fails can still be
 merged by whoever does not read it.
 
-## Why the unit tier does not reference KeePass
+## The unit tier's independence from KeePass
 
 Everything above the KeePass boundary is written against small interfaces: `IWindowEventSource`
 announces dialogs, `IFormMatcher` recognizes them, `IFormDecorator` decorates them,
@@ -93,7 +93,7 @@ once a test reaches the member; the grep above is what catches a creep no test r
 certificates, because none of that needs a password manager. `GateListenerTests` is the one to read
 first: it is where the pieces stop being separately correct and start being a server.
 
-## What the host tier is for
+## Purpose of the host tier
 
 Two jobs.
 
@@ -507,7 +507,7 @@ The plugin's own dialogs are another matter, and `ApprovalsUnderLoadTests` shows
 dialog put up through the real prompt, transparent and off screen, on a message loop of its own,
 so the tier needs a session that can show a form.
 
-## What the end to end tier is for
+## Purpose of the end to end tier
 
 The claims only a KeePass somebody could have started can answer, each held by a fixture of its
 own.
@@ -908,7 +908,7 @@ the first few from `live.trx`, each shortened, with a count of the rest, then th
 plugin log and every such line a session of that run kept, before failing as it would have anyway.
 The next run of the same fixture deletes the directory as it begins.
 
-## What the end to end tier builds against
+## The KeePass under the end to end tier
 
 The KeePass it starts is the one `keepass.version` pins, provided into `.keepass\<version>\` by
 `build.ps1` before anything runs. That matters more here than anywhere else: a live test measures a
@@ -953,7 +953,7 @@ ignore themselves, over a directory with no KeePass in it. What such a run is:
   provided the way any release is: by pinning it in `keepass.version` for one run of
   `.\build.ps1 -Task KeePass`, which `keepass.sha256` allows for every release it has a line for.
 
-## What to check about placeholders when KeePass moves
+## Placeholder checks for a new KeePass version
 
 The gate refuses a text holding a string KeePass would replace or act on, `DESIGN.md` §146, and
 those strings are a list in `Placeholders`. A placeholder that a new release brings is stored until
@@ -975,7 +975,7 @@ title, its URL and the tags: a write that decides the window switches auto-type 
 §147, and no test finds another way. That KeePass picks the entry by its title, and types nothing
 for an entry whose own switch is off, is held by `AutoTypeAfterWritesTests`.
 
-## What the client tier is for
+## Purpose of the client tier
 
 PyKeePassGate has tiers of its own, and the first two draw the same line the C# ones do.
 
@@ -1091,7 +1091,7 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
 - **A fixture parameter is read by every test it runs**, since a test that ignores it runs again
   for each value and measures nothing more.
 
-## What runs at the same time
+## Checks that run in parallel
 
 **The unit tier runs its fixtures side by side**, `[assembly: Parallelizable(ParallelScope.Fixtures)]`
 in `Parallelism.cs`, and the tests inside a fixture still run in order. A fixture or a test marked
@@ -1159,7 +1159,7 @@ test writes, and a test about a timeout gives its own, short and beside what it 
 stand-in's own end waits for the stand-in's default, which is what a program's tests meet, and
 `test_testing.py` holds that default no shorter than `PEER_TIMEOUT`.
 
-## What the coverage floor holds
+## The coverage floor
 
 `.\build.ps1 -Task Coverage` runs the unit and host tiers and measures what they reach in the
 plugin, failing under `-CoverageFloor`, which defaults to 80. Both tiers rather than either,
@@ -1186,7 +1186,7 @@ part of `-Task Coverage` after the tiers. A report that never arrived can only l
 task reads whatever reports are there, so run by hand it answers for every run since `.cov` was last
 emptied.
 
-## How CI splits the test tiers
+## Batches of the test tiers in CI
 
 A run in CI takes as long as its longest job, so `build.ps1 -ListGates` has the unit, host and end
 to end tiers run in batches, each on a runner of its own with `-Batch`. A batch after the first is
@@ -1275,10 +1275,10 @@ not loaded looks exactly like a plugin loaded and doing nothing.
 gives it, and the workflow builds one job per line, so a task added to the script, or a runner added
 for one, is checked without anybody editing `.github/workflows/gate.yml`. Every check runs on
 Windows, and the client's on Linux as well, under PowerShell 7. The unit, host and end to end tiers
-get a line for each batch, since a run takes as long as its longest job, and "How CI splits the test
-tiers" explains the batches. The jobs are never written there and neither is where they run, but for
-the job `coverage floor`, which has to wait for the tiers' reports, so what changes in that file is
-the commit each action is pinned to, as its header explains.
+get a line for each batch, since a run takes as long as its longest job, and "Batches of the test
+tiers in CI" explains the batches. The jobs are never written there and neither is where they run,
+but for the job `coverage floor`, which has to wait for the tiers' reports, so what changes in that
+file is the commit each action is pinned to, as its header explains.
 
 **Every commit of a branch can be gated on its own in CI too.** `.github/workflows/per-commit.yml`
 runs the default `.\build.ps1` at each commit after a base, a job for each commit and all at once,
@@ -1342,7 +1342,7 @@ against the same KeePass answers. The plugin's DLL names the KeePass it was comp
 version and loads in a later KeePass because that KeePass redirects every earlier version to
 itself; the reverse does not load. The directory reaches the fixtures in
 `KPG_RUN_IN_KEEPASS_DIR`, and `build.ps1` refuses the parameter with any other task.
-"What the end to end tier builds against" has the rest.
+"The KeePass under the end to end tier" has the rest.
 
 **The plugin's `ProductName` must be exactly `KeePass Plugin`**, which `src/KeePassGate/KeePassGate.csproj`
 sets with `<Product>`. KeePass reads it from the file before it opens the assembly and **silently

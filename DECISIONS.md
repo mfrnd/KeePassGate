@@ -533,7 +533,7 @@ defects".
   mark and attachments the view does not hold entering nothing, with no mark of how far a rule
   reaches, so what is served and what is tagged cannot drift apart. A clock
   on its own was measured
-  and refused, in `FINDINGS.md` under "What a version of a node can be made of": it misses two
+  and refused, in `FINDINGS.md` under "Possible sources for the version of a node": it misses two
   changes inside one step, a merge at an equal time, a move and a plugin that never calls `Touch`.
   An entry has one tag for itself, its fields and its attachments, as the rules answer for all three
   by the entry. **A tag and what it is served with are of one moment**: a read is decided

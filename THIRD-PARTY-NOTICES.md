@@ -512,7 +512,7 @@ one candidate and links none of the others, so nothing on this side inherits any
 That is what makes the LGPL-2.1 candidate a decision rather than a problem: measuring a library is
 not taking it. The branch carries its own `THIRD-PARTY-NOTICES.md` for what it redistributes.
 
-## What is actually redistributed
+## Redistributed assemblies
 
 Five assemblies, each published under the MIT license, one of them with parts under other notices,
 above: `BouncyCastle.Cryptography`, `Microsoft.OpenApi`, `Microsoft.OpenApi.Readers`, `SharpYaml`

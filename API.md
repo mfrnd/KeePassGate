@@ -316,16 +316,16 @@ would also turn every write a script makes into a read first, which a script tha
 blindly would do anyway and learn nothing from. Optional leaves the choice with the caller, which
 is where the knowledge of whether it read anything is.
 
-**The tag is a keyed digest of the content, not a clock.** The modification time was the obvious
-tag and was measured before it was used, `FINDINGS.md` under "What a version of a node can be made
-of": it steps every half to one and a half milliseconds, so two changes inside one step share it; a
-synchronize takes the other copy's strings at an equal time and leaves it alone; a move does not
+**The tag is a keyed digest of the content, not a clock.** The modification time was the obvious tag
+and was measured before it was used, `FINDINGS.md` under "Possible sources for the version of a
+node": it steps every half to one and a half milliseconds, so two changes inside one step share it;
+a synchronize takes the other copy's strings at an equal time and leaves it alone; a move does not
 touch it; and a plugin that never calls `Touch` moves nothing. A digest of what the routes serve
-misses none of those, for whatever its caller may read. What it covers is what the routes serve
-that caller, as they serve them: the times to the
-second, which is all a file keeps of them, the strings as a read decodes them, and an attachment's
-bytes at any size, since a read hands an attachment out whatever its size, §412. An attachment's
-size stood for its bytes above the largest the gate handed out, while a read was held to that.
+misses none of those, for whatever its caller may read. What it covers is what the routes serve that
+caller, as they serve them: the times to the second, which is all a file keeps of them, the strings
+as a read decodes them, and an attachment's bytes at any size, since a read hands an attachment out
+whatever its size, §412. An attachment's size stood for its bytes above the largest the gate handed
+out, while a read was held to that.
 
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
@@ -485,7 +485,7 @@ would come to, protected values included. That count was a measurement of what i
 read. A client holding `update` and not `read`, or `read` without `protected`, padded an entry to
 just under the ceiling and read the length of the values it was withheld off the refusal, and
 with the count left out of the message it would have searched for the padding the refusals began
-at. `FINDINGS.md` has the measurement, under "What a version of a node can be made of".
+at. `FINDINGS.md` has the measurement, under "Possible sources for the version of a node".
 Considered in its place and refused, because each keeps a refusal that depends on a value its
 caller may not read: a floor or a rounding for each string, a ceiling for each protection class,
 the message without its count, random slack in the ceiling, and pacing the refusals.

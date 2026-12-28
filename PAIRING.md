@@ -515,7 +515,7 @@ and stopped being necessary when the transport became managed code.
 
 ---
 
-## 4. How the client verifies the server §304
+## 4. Verification of the server by the client §304
 
 Hostname verification is gone, deliberately: the SNI is rebuilt every connection, so it can never
 appear in the host certificate's SAN, and the authority is deliberately absent from every machine
@@ -557,7 +557,7 @@ worthless against the real server whose binding is a different value.
 
 ---
 
-## 5. What each phase is actually for §305
+## 5. The purpose of each phase §305
 
 | Phase | Without it |
 | --- | --- |
@@ -613,7 +613,7 @@ spent stays spent, since the record it led to is the database's and a revocation
 
 ---
 
-## 7. What an adversarial review changed §307
+## 7. Changes after an adversarial review §307
 
 Four independent reviewers attacked an earlier version of this flow, each finding then put to a
 separate reviewer told to refute it. One survived, and it needed no attacker at all.
@@ -693,7 +693,7 @@ challenge the server chose makes the request fresh to the server.
 
 ---
 
-## 8. When the database is locked §308
+## 8. A locked database §308
 
 Locking closes the database, and with it the authority, the admission records and the normal host
 key. A **second host certificate**, minted at unlock and again at the lock it answers, held only in
@@ -838,7 +838,7 @@ there went on being answered for.
 
 ---
 
-## 9. What is on the wire §311
+## 9. The messages on the wire §311
 
 Small enough to state completely. Two routes, reachable only on a connection that arrived on an
 invitation and presented no certificate the database admits. Any other is refused the way an
@@ -1529,7 +1529,7 @@ revoke every other certificate under the same name once the client had shown it 
 certificate, and withdrew that the same day, since a name is the client's own choice and two
 programs may share a name.
 
-## 11. What this deliberately does not defend §310
+## 11. Threats deliberately not defended against §310
 
 - **Local code execution as the user.** It reads the host key, a client's private key, the token as typed,
   and the clipboard the tab's copy button puts it on. Conceded everywhere in this design.

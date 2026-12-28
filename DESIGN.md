@@ -13,7 +13,7 @@ What to build, and why each part is shaped the way it is. Everything here rests 
 The last section, [Challenging this design](#challenging-this-design), attacks it. Read it before
 believing the rest.
 
-## 1. What this is, and is not §101
+## 1. Scope §101
 
 A KeePass 2.x plugin that serves a **small, specification-defined HTTP API over mutual TLS**, so
 that automation and AI agents can be given a narrow, revocable, audited slice of a database.
@@ -151,7 +151,7 @@ save for seventeen to twenty-two seconds, and thirty-one silent sockets held Kee
 work back for about ten. The ceiling bounds the gate's threads now, without defending the gate's
 availability: §110 sets out what that leaves open, and why it is conceded.
 
-### What we do instead §105
+### The transport in place of a library §105
 
 | Step | Ours | Measured in |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ disappears**. The hack the old transport needed existed only because something e
 stream, and it died the moment we took it, one step before the TLS itself stopped being the
 platform's.
 
-### Why the TLS is not the platform's §133
+### Reasons against the platform's TLS §133
 
 **Reversed, on a measurement.** The transport used `SslStream` until it turned out that SChannel
 will not serve with a key that has not been written to the user's profile: an `EphemeralKeySet`
@@ -196,7 +196,7 @@ two measured traps stop applying at all.
 What is given up: SChannel is more exercised than any managed stack, and a bug in this one is ours.
 Against that, the two TLS defects this project has actually hit were both SChannel's.
 
-### Why no HTTP dependency is taken §107
+### Reasons against an HTTP dependency §107
 
 Three candidates were vendored and measured on the `spikes/http-lib-measurements` branch, taken from
 `master` and never merged, before the transport changed. Owning TLS changes what we need from them:
@@ -227,7 +227,7 @@ refused are stronger than the price ever was:
   malformed, timed out and disconnected arrive as the same thing.
 - **It does not deliver `Expect: 100-continue`**, which lives only on the server path.
 
-### The libraries that were looked at, and why they do not fit §134
+### The libraries considered and not taken §134
 
 The seam is "parse a request off a stream that is already authenticated", not "serve HTTP". That is
 what rules most of them out before license is reached, and it is recorded so that the next person
@@ -246,7 +246,7 @@ splitting, the percent decoding, the token rules or the caps, in exchange for a 
 machine unmaintained since about 2013. Harder to audit than what it replaces, on the component that
 is the whole attack surface behind TLS.
 
-### Keep-alive, and why the tunnel argues against it §135
+### Keep-alive, refused because of the tunnel §135
 
 Considered for the remote-access case and refused. What it would buy is amortizing a TLS 1.3
 handshake, roughly two round trips including TCP, which matters for a chatty client, and this API is
@@ -628,7 +628,7 @@ KeePass's thread a hold as well, for the read of the open stores the name is com
 sent it; a name of any other shape, `localhost` from a browser among them, is dropped before that
 read. `GateListener.Take` carries the same concession beside the code.
 
-## 5. Identity, and what a certificate means §111
+## 5. Identity and the meaning of a certificate §111
 
 **A certificate proves who a client is. It grants nothing.** [`CA.md`](CA.md) is the reference;
 this is what the rest of the design depends on.
@@ -1227,7 +1227,7 @@ the box on that node does not show it.
 and never by its title, because those reasons reach the audit log, §120, and a log is meant to be
 readable by somebody not entitled to know what the database holds.
 
-### What a text a client writes may hold §146
+### Limits on the text a client writes §146
 
 **A text KeePass would evaluate is refused wherever a client writes it**, `400 placeholder`. KeePass
 replaces placeholders, references to other entries and environment variables in what a field holds,
@@ -1287,7 +1287,7 @@ the placeholders that act and depends on the computer; storing a text whose plac
 constant, since a client can store the constant; and a lookup of this computer's variables, since
 another computer may have others.
 
-### Which window KeePass types an entry into §147
+### The window KeePass types an entry into §147
 
 **KeePass picks the entry for a window by its title.** When the operator presses the global
 auto-type hot key, an entry matches by default where the title of the window in front holds the
@@ -2290,7 +2290,7 @@ So the rules here:
 - Distribution is a **plain DLL** targeting .NET Framework 4.8, not a `.plgx`, which is what allows
   modern C# and what the packaging measurement showed.
 
-### What catches everything, and why §141
+### Handlers that catch everything §141
 
 **A handler catches what it named**, from the lists `Diagnostics/Expected` keeps, and a few kinds of
 place catch everything instead, each because of what an exception escaping there would do. This is
@@ -3322,7 +3322,7 @@ floor or a rounding for each string, a ceiling for each protection class, the me
 count, random slack in the ceiling, and pacing the refusals. Each leaves an answer to a write
 that moves with a value the writer may not read, which a patient client reads all the same.
 
-## The objections that do not stand, and why §126
+## Refuted objections §126
 
 ### C5. "Terminating TLS ourselves is riskier than letting a library do it" §127
 
@@ -3416,7 +3416,7 @@ it would take what the operator ruled out: recognizing a bin by how it was built
 KeePass's own delete, or repairing after a merge. `docs/access-control.md` lists the examples and
 what the operator checks.
 
-## What would falsify the design §131
+## Findings that would falsify the design §131
 
 Written down so that it is possible to be wrong about this on purpose rather than by drift.
 

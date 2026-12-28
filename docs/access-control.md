@@ -1,4 +1,4 @@
-# Deciding what a profile reaches
+# Access control for profiles
 
 <!-- The field KeePassRPC keeps in an entry, named the way that plugin names it. -->
 <!-- cspell:ignore KPRPC -->
@@ -357,7 +357,7 @@ some fields encrypted in memory, the password by default, and an operator can ma
 unmark one. A field nobody protected is not a secret here however secret it reads, so a program
 given `R` and not `P` will still be told what is in the notes if nothing protects them.
 
-## What a program may write
+## Limits on a program's writes
 
 **A write verb reaches further than the entry it is written on.** KeePass evaluates what a field
 holds rather than using it as it stands, whoever wrote it. It replaces placeholders such as
@@ -694,7 +694,7 @@ replaced on the group that holds it. A rule goes **Missing** where the entries t
 other than KeePass; some such deletions end the serving of the whole database, as that section
 describes.
 
-## When the tab changes nothing
+## A tab that takes no change
 
 **The tab shows the rules and takes no change** in these cases. The table then has no **X** and
 opens no list, the check box is gray, and a line over the table gives the reason, in place of the
@@ -754,7 +754,7 @@ A message that begins "No change made on the KPG tab was kept:" gives the cause 
 KeePass was part way through something of its own, a dialog was open that would have undone the
 write, the database stopped taking rules while the dialog was open, or the plugin's group has no
 room left for the change. Close what is open, open the tab and make the change again. A [full
-store](getting-started.md#when-the-store-is-full) has a section of its own. A message that begins "A
+store](getting-started.md#a-full-store) has a section of its own. A message that begins "A
 defect stopped the write" is a fault of the plugin's own, and the rules may or may not have been
 kept: open the tab to see. [The plugin's log](getting-started.md#the-plugins-log) names the group or
 entry by the first eight characters of its identifier, never by its title, with every rule that was

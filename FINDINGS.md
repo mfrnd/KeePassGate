@@ -346,7 +346,7 @@ the TLS and X.509 probes on `spikes/tls-and-certificates`. To rebuild any of the
 `TlsProbe.cs` on `spikes/tls-and-certificates` is kept because it answers the TLS question in
 isolation and is the cheapest way to re-check it on a new machine.
 
-## 18. What KeePass does with a change, measured
+## 18. KeePass's handling of a change, measured
 
 **A `.kdbx` silently drops 2,079 of the 65,536 code points in the basic multilingual plane.** KeePass
 writes every unprotected string through `StrUtil.SafeXmlString`, which removes what XML 1.0 cannot
@@ -489,7 +489,7 @@ than of the gate. It is configured now: a ruleset on `master` requires `gate pas
 merge, and another requires it of a release tag, as `TESTING.md` has
 under "The build and the checks on GitHub".
 
-## 20. What a version of a node can be made of
+## 20. Possible sources for the version of a node
 
 **KeePass keeps no version of a group or an entry, and its modification time is not one.** The
 obvious tag for `If-Match` was the modification time, perhaps beside the time a node last moved,
@@ -979,7 +979,7 @@ with both privileges enabled, and once from an elevated PowerShell, holding both
 | **A rename that replaces the previous file asks the previous file's ACL as well**: refused when the previous file allows only appending and its directory refuses removal, done when either lets it go | the probe's replacing cases |
 | **A reader holding the previous file holds that rename off whatever it shares**, the right to delete included, where `File.Delete` lets the name go on this Windows | the probe, with a reader sharing reading alone and a reader sharing everything, and `File.Delete` and then `File.Move` under the second |
 
-## 25. What KeePass's window does to an entry by hand
+## 25. Changes by hand to an entry in KeePass's window
 
 **A person's change in KeePass's window was believed to reach an entry only through the menus and
 the entry dialog's save, and KeePass reaches an entry in more ways than either.** Measured in
@@ -1044,7 +1044,7 @@ foreground window. `DESIGN.md` §120 is what this corrected.
 | **At normal priority with Windows' raise turned off, under the same load, nothing backed up and nothing stopped**: over eight runs at twenty, fifty and two hundred lines a second, a burst followed by ten a second and a burst of a thousand alone, the queue peaked at 1 to 11 lines, no call into `Record` took longer than 1.3 ms, every line was in the file as the load ended, no stretch with lines queued and the file not growing lasted longer than 0.06 s, and the sampler's longest wait was 111 ms, against 96 ms with no other program busy | the build that runs the writer at normal priority with the raise off, two runs at each rate, one of each burst, and a run at fifty a second with nothing else busy |
 | **Without the raise, the wake costs the caller a few hundredths of a millisecond, and with it more than a millisecond**: where the writer waited for each line, at twenty and fifty a second, the median call into `Record` took 0.021 to 0.024 ms, against 1.267, 1.465 and 1.510 ms for the same build with the raise left on, 0.006 to 0.009 ms below normal in the same batch, and 0.014 ms with no other program busy; where it was mostly busy, at two hundred a second and in the burst alone, 0.004 and 0.003 ms and under 0.05 ms at the 99th percentile, against a median of 0.006 ms and 4.1 ms at the 99th percentile at two hundred a second with the raise | the same timing, in the same runs, and the same build with the raise left on, twice at fifty a second alternated with two more runs without it, which matched, and once each at twenty and two hundred |
 
-## 27. What KeePass's entry view makes of a text
+## 27. The text in KeePass's entry view
 
 **A text was believed to be shown in KeePass as it is stored, so that judging what is stored judged
 all that KeePass evaluates, and a link in the pane under its entry list is evaluated as it is

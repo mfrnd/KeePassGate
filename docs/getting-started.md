@@ -271,7 +271,7 @@ saves it before handing a certificate over, and [`pairing.md`](pairing.md) state
 renewal dialog, for an approval, **Refuse until a date** and **Refuse forever**. And every
 change a program makes through the gate is saved as it is made, along with anything else in that
 database that had not been saved yet, an edit made in KeePass included:
-[`architecture.md`](architecture.md#how-one-request-is-decided) states what else follows from that.
+[`architecture.md`](architecture.md#the-decision-about-a-request) states what else follows from that.
 
 ## Recreating and deleting
 
@@ -282,7 +282,7 @@ to remove one program: for that, see [`clients.md`](clients.md).
 **Delete authority** stops this database being served at all, and the Certificate Authority page
 then shows every authority this database has held as retired. When the Delete takes the last of the
 store's room, described below, the page states as well that [the store is
-full](#when-the-store-is-full), and what gives it room.
+full](#a-full-store), and what gives it room.
 
 Both ask first, and both state how many clients are about to be cut off, because that is the
 number nobody can work out unaided. Both retire the old authority rather than only removing it, so
@@ -306,7 +306,7 @@ change from elsewhere, such as a pairing, takes the last of the room. **The ques
 the button is pressed, and not at OK**: a pairing that lands while the dialog is open can still
 leave the store full once OK writes the change. **Delete authority is not held back this way**, and
 neither is keeping an authority: either can take the last of the room, and [the store is then
-full](#when-the-store-is-full).
+full](#a-full-store).
 
 ## The plugin's group
 
@@ -331,7 +331,7 @@ refused as well while KeePass's OTP Generator Settings dialog is open on the dat
 back a copy of an entry too. The operator is told the choice was not kept: close the dialog, and
 choose again.
 
-## When a database holds more than one authority
+## Several authorities in a database
 
 Copies of one database that each created or recreated an authority, and were then synchronized, hold
 every authority they made. The plugin will not guess which authority is trusted, so it serves none
@@ -380,14 +380,14 @@ has held as retired, and nothing undoes that. Create a new authority, and pair e
 **So answer on one copy**, save it, and synchronize it into every other copy before answering there:
 a copy that already holds the answer does not ask.
 
-## When the store is stopped
+## A stopped store
 
 **A store that is not whole serves nothing.** The Certificate Authority page then reads **The store
 of this database is stopped.**, with why under it: no summary entry of the plugin's group in force,
 a summary entry deleted that nothing replaces, an entry of the group edited until no version of it
 passes, a record no summary entry restates, or the ledger of replaced entries deleted. Every client
 is answered `503 stopped` until the stop is lifted, in this copy and in every copy the deletion or
-the edit reaches. A store that has no room left is not stopped but [full](#when-the-store-is-full).
+the edit reaches. A store that has no room left is not stopped but [full](#a-full-store).
 
 ![The Certificate Authority page over a stopped store](images/store-stopped.png)
 
@@ -439,7 +439,7 @@ the renewals are refused until they are allowed again on the Clients page, and t
 hidden from clients until it is released on the Store page. A ledger deleted with no deletion record
 has no row, and the rules it answered for are listed each as a rule of its own all the same.
 
-## When the store is full
+## A full store
 
 **A store with no room left for its next write is full.** It is whole, so every program is served as
 before, reads and changes to the database's entries alike, except a removal that would make the
@@ -647,7 +647,7 @@ reads the same once the store kept is lost. Sealing it keeps the earlier store, 
 its rules as they were before the start; should the new key come back by a merge, both stores stand
 and nothing is served until a store is kept or started again.
 
-## When a database holds more than one store
+## Several stores in a database
 
 **Records of the plugin's store can stand under more than one store key**: a synchronize with a
 copy that made a store of its own brings them together, and so does a merge that brings back the
@@ -755,7 +755,7 @@ handed:
   file, which nothing but the plugin reads, and `KEEPASSGATE_PORT` where it is set.
 - The parts each paired program was handed, its private key among them, which stay where the program
   stored them. The reference client gives its identity up with `pykeepassgate revoke` while the gate
-  still serves it, and [`pykeepassgate.md`](pykeepassgate.md#where-the-identity-is-kept) names the
+  still serves it, and [`pykeepassgate.md`](pykeepassgate.md#storage-of-the-identity) names the
   directory to delete once the gate is gone.
 
 ## Next
