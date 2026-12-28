@@ -6,7 +6,7 @@ using System.Linq;
 namespace KeePassGate.Acl
 {
     /// <summary>
-    /// What a rule grants: six verbs, and two switches that say how far they reach.
+    /// The parts of a rule's grant: six verbs, and two switches that set the reach of the verbs.
     /// </summary>
     /// <remarks>
     /// **Six verbs, and no more without a reason.** A verb exists so that a rule can be written
@@ -14,19 +14,19 @@ namespace KeePassGate.Acl
     /// separately. Splitting them finer would make the editor longer without making anybody safer,
     /// and lumping them together would make "may read" and "may delete" the same permission.
     ///
-    /// **Neither switch is a seventh verb.** `Attachments` says that whichever of the six a rule
-    /// grants reach that entry's attachments as well as its fields; without it they reach the
+    /// **Neither switch is a seventh verb.** `Attachments` extends whichever of the six a rule
+    /// grants to that entry's attachments as well as its fields; without it they reach the
     /// fields only, so an attachment is not listed, read, added or replaced no matter what else the
-    /// rule says. That is the right way round because an attachment is usually the highest risk
+    /// rule holds. That is the right way round because an attachment is usually the highest risk
     /// thing a database holds, and because "may read this entry" and "may take the file out of it"
-    /// are two decisions an operator makes separately. `Protected` says the same about the values
+    /// are two decisions an operator makes separately. `Protected` does the same for the values
     /// the database keeps encrypted, so a rule can hand over everything about an entry except what
     /// somebody could sign in with. Neither is asked about for a removal, because removing shows
     /// nobody anything.
     ///
     /// They are stored alongside the verbs rather than as members of their own, because a rule is
     /// one list of what it grants and a reader that has to look in three places for one answer is a
-    /// reader that will look in one. What they mean is a scope, and the editor shows them that way.
+    /// reader that will look in one. Their meaning is a scope, and the editor shows them that way.
     ///
     /// **Declared in the order they are shown**, which is `CRUSDLAP`, so a stored rule lists what
     /// it grants in the same order the editor does. `Strip` sits beside `Delete` because the two are
@@ -36,11 +36,11 @@ namespace KeePassGate.Acl
     /// `List` is below `Read` on purpose: knowing that an entry exists is not knowing what is in it,
     /// and an agent that may search a database without opening it is a useful thing to describe.
     ///
-    /// The operation declares which verb it needs, in the routing table, as `x-kpg-verb`, and says
-    /// separately whether it reaches attachment contents. Both are declared there rather than as
-    /// attributes in code so that the document stays the single account of what this API permits,
-    /// and **an operation that declares no verb does not load**, so a route added without thinking
-    /// about authorization is a route that will not serve.
+    /// The operation declares which verb it needs, in the routing table, as `x-kpg-verb`, and
+    /// declares separately whether it reaches attachment contents. Both are declared there rather
+    /// than as attributes in code so that the document stays the single account of what this API
+    /// permits, and **an operation that declares no verb does not load**, so a route added without
+    /// thinking about authorization is a route that will not serve.
     ///
     /// `None` is not a weaker verb, and it has no letter. It is for an operation that no rule
     /// governs: the status route and the caller's identity, which read nothing a rule is about, a
@@ -62,7 +62,7 @@ namespace KeePassGate.Acl
         /// <summary>Adds a group or an entry to a group, or a field or an attachment to an entry.</summary>
         Create,
 
-        /// <summary>Reads what a group or an entry holds, except the values the database
+        /// <summary>Reads the content of a group or an entry, except the values the database
         /// protects, which the <see cref="Protected"/> switch adds.</summary>
         Read,
 
@@ -136,7 +136,7 @@ namespace KeePassGate.Acl
         });
 
         /// <summary>
-        /// Whether this says how far a rule reaches rather than what it may do.
+        /// Whether this sets the reach of a rule rather than what it may do.
         /// </summary>
         /// <remarks>
         /// True for `Attachments` and `Protected`, and neither can be declared as the verb an
@@ -200,7 +200,10 @@ namespace KeePassGate.Acl
             }
         }
 
-        /// <summary>How a verb is written, which is how the routing document and the editor both spell it.</summary>
+        /// <summary>
+        /// The written form of a verb, which is how the routing document and the editor both spell
+        /// it.
+        /// </summary>
         public static string Write(AclVerb verb)
         {
             switch (verb)

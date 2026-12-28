@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace KeePassGate.Acl
 {
     /// <summary>
-    /// What a node already has in force before it says anything of its own.
+    /// The grants a node already has in force before it holds any rule of its own.
     /// </summary>
     /// <remarks>
     /// For showing rather than for deciding. `AclResolver.Decide` is what authorizes a request, and
@@ -49,8 +49,8 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// What arrives for a profile from the rule in force above, or null when no walk above
-        /// ends at a row for it.
+        /// The grant that arrives for a profile from the rule in force above, or null when no walk
+        /// above ends at a row for it.
         /// </summary>
         /// <remarks>
         /// An empty grant and null are the two answers that look alike here as everywhere else: the

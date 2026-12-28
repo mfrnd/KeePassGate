@@ -4,7 +4,9 @@ using System.Linq;
 
 namespace KeePassGate.Acl
 {
-    /// <summary>What a press on a profile's row of the KPG tab of a node's dialog asks for.</summary>
+    /// <summary>
+    /// The kind of change a press on a profile's row of the KPG tab of a node's dialog asks for.
+    /// </summary>
     public enum RowChangeKind
     {
         /// <summary>A rule chosen on the row: the profile is to be granted the letters wanted.</summary>
@@ -25,10 +27,11 @@ namespace KeePassGate.Acl
     /// tab showed them at that press.
     /// </summary>
     /// <remarks>
-    /// **What the tab showed, and nothing read at OK.** A version the OK writes names what the tab
-    /// showed at the press and never a version that reached the database while the dialog stood,
-    /// `STORE.md` §629, so the rules shown are held here with the press, and the letters shown
-    /// arriving with them, and the versions below the node that the write above may renew.
+    /// **The press holds what the tab showed, and nothing read at OK.** A version the OK writes
+    /// names what the tab showed at the press and never a version that reached the database while
+    /// the dialog stood, `STORE.md` §629, so the rules shown are held here with the press, and the
+    /// letters shown arriving with them, and the versions below the node that the write above may
+    /// renew.
     /// </remarks>
     public sealed class RowChange
     {
@@ -61,7 +64,7 @@ namespace KeePassGate.Acl
             Below = Kept(below);
         }
 
-        /// <summary>What the press asks for.</summary>
+        /// <summary>The kind of change the press asks for.</summary>
         public RowChangeKind Kind { get; private set; }
 
         /// <summary>The profile whose row was pressed.</summary>
@@ -162,8 +165,8 @@ namespace KeePassGate.Acl
     }
 
     /// <summary>
-    /// What the KPG tab of a node's dialog holds for OK, `STORE.md` §629: the press that decides
-    /// each row changed, and the last press on the box.
+    /// The changes the KPG tab of a node's dialog holds for OK, `STORE.md` §629: the press that
+    /// decides each row changed, and the last press on the box.
     /// </summary>
     public sealed class RuleChanges
     {

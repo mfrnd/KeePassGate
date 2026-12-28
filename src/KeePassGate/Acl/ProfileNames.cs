@@ -11,8 +11,8 @@ namespace KeePassGate.Acl
     /// operator may grant, and a client may be approved for.
     /// </summary>
     /// <remarks>
-    /// **A profile is a name on this list, and nothing else makes a profile.** What a name reaches
-    /// is on the nodes, and who holds it is in the admissions. Three places, three questions, none
+    /// **A profile is a name on this list, and nothing else makes a profile.** The reach of a name
+    /// is on the nodes, and its holders are in the admissions. Three places, three questions, none
     /// of them duplicated.
     ///
     /// **A name is on the list by its records.** An addition puts it there where it names every
@@ -97,7 +97,7 @@ namespace KeePassGate.Acl
             return name != null && _held.Contains(name);
         }
 
-        /// <summary>Why a text cannot be a profile name, or null where it can.</summary>
+        /// <summary>The reason a text cannot be a profile name, or null where it can.</summary>
         /// <remarks>
         /// The same rule the issuer applies, and only that rule, because a profile that cannot
         /// travel as a claim is a profile no client can ever hold: it would be granted here and

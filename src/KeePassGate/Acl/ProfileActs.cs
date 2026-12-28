@@ -27,10 +27,10 @@ namespace KeePassGate.Acl
     /// </remarks>
     internal static class ProfileActs
     {
-        /// <summary>What the log calls an addition's act.</summary>
+        /// <summary>The log's name for an addition's act.</summary>
         public const string AddName = "adding a profile";
 
-        /// <summary>What the log calls a removal's act.</summary>
+        /// <summary>The log's name for a removal's act.</summary>
         public const string RemoveName = "removing a profile";
 
         /// <summary>
@@ -75,9 +75,9 @@ namespace KeePassGate.Acl
         /// <remarks>
         /// Asked only of an act whose composition at the settings dialog's OK came to nothing, and
         /// an addition comes to nothing under a key that stands only where the list holds its name
-        /// or such a removal stands, so the list alone tells the two apart. What an operator who
-        /// pressed Add is told was not written, and why: the name was removed apart, after the
-        /// press, and putting it back is a decision of its own.
+        /// or such a removal stands, so the list alone tells the two apart. An operator who
+        /// pressed Add is told that the addition was not written, and why: the name was removed
+        /// apart, after the press, and putting it back is a decision of its own.
         /// </remarks>
         public static bool Overtaken(StoreReading reading, StoreAct act)
         {
