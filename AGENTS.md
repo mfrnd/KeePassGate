@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Instructions for anyone, human or AI assistant, working in this repository. `CLAUDE.md` only imports
-this file, for Claude Code.
+this file, for Claude Code. `src/KeePassGate`, `src/KeePassGate/Ui`, `src/pykeepassgate` and `tests`
+each have an `AGENTS.md` with the traps of that folder: read it before changing a file there.
 
 KeePassGate is a KeePass 2.x plugin that serves a small HTTP API over mutual TLS on loopback, so
 that automation and AI agents each get a narrow, revocable, audited slice of a database.
@@ -169,5 +170,6 @@ under the heading given here.
   `Ui/NativeMethods` in the plugin and `Shared/TestNativeMethods` in the tests.
 - **`ruff format` is not run**: most files were never formatted with it. `ruff check` is the gate.
 - **The version is written once**, in `Directory.Build.props`.
-- **This file stays under 200 lines**, because every session loads all of it. An entry is a line or two
-  with a pointer, and the reason goes into the document of its subject.
+- **A new `AGENTS.md` gets a `CLAUDE.md` beside it** that only imports it, and the lint refuses an
+  `AGENTS.md` without it. An entry is a line or two with a pointer, and the reason goes into the
+  document of its subject. This file stays under 200 lines, because every session loads all of it.

@@ -49,6 +49,10 @@ pattern = "<Version>(?P<version>[^<]+)</Version>"
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { dir = "src" }, { file = "Directory.Build.props" }]
 
+# The instructions for coding agents are for this repository and no part of the package.
+[tool.hatch.build]
+exclude = ["AGENTS.md", "CLAUDE.md"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/pykeepassgate"]
 

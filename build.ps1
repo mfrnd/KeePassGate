@@ -433,6 +433,25 @@ function Invoke-Lint {
         Write-Host '  no link to a session and no footer of a tool.' -ForegroundColor DarkGray
     }
 
+    # Claude Code reads no `AGENTS.md` in a folder below a `CLAUDE.md`, and nothing shows that it
+    # skipped the file. So each `AGENTS.md` has a `CLAUDE.md` beside it that imports it.
+    Invoke-Step 'agent instructions' {
+        $files = @(& git ls-files -- 'AGENTS.md' '*/AGENTS.md')
+        if ($LASTEXITCODE -ne 0) {
+            throw 'git could not list the AGENTS.md files.'
+        }
+
+        $missing = @($files | Where-Object {
+            $import = Join-Path $root ($_ -replace 'AGENTS\.md$', 'CLAUDE.md')
+            -not (Test-Path -LiteralPath $import) -or @(Get-Content -LiteralPath $import) -cnotcontains '@AGENTS.md'
+        })
+        if ($missing.Count -gt 0) {
+            throw "No CLAUDE.md that imports it beside: $($missing -join ', ')"
+        }
+
+        Write-Host "  $($files.Count) AGENTS.md, each imported by a CLAUDE.md." -ForegroundColor DarkGray
+    }
+
     # A decision is cited by number rather than by title, so that one grep finds the paragraph
     # that settles something and every place leaning on it. This is what keeps those numbers
     # unique, inside their own document's hundred, and pointing at something that exists.

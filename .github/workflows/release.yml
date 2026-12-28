@@ -197,6 +197,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) {
               throw "git could not list the files changed since $previous."
             }
+            # The instructions for coding agents lie in both folders and in neither package.
+            $changed = @($changed | Where-Object { $_ -notmatch '(^|/)(AGENTS|CLAUDE)\.md$' })
             $settings = @(& git diff --unified=0 "$previous" HEAD -- Directory.Build.props | Where-Object {
               $_ -match '^[-+]' -and $_ -notmatch '^(\+\+\+|---) ' -and $_ -notmatch '^[-+]\s*<Version>[^<]*</Version>\s*$'
             })
